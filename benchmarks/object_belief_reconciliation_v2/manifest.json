@@ -1,0 +1,14 @@
+{
+  "benchmark_version": "object-belief-reconciliation-v2",
+  "case_count": 20,
+  "derived_after_v1_live_adjudication": true,
+  "files": {
+    "README.md": "b035d8ed3404afb83d3db19d2a89ca2a9dc115906957fa9837142b7d5c5e5787",
+    "cases.jsonl": "e44c5a802cded20abf86dfb705d3383456fe1f68a0a1fe37082eddeae7ee20bb",
+    "checkpoint_020.json": "38fab1b80878f74739ca77d8ee8d7b0f1acc356eb097480e511446911641677d"
+  },
+  "frozen_before_live_calls": true,
+  "schema_version": 1,
+  "source_benchmark": "fyralis-world-model-v1",
+  "source_manifest_sha256": "1662e246874cb0850f1a2efcca49d0933e467372025f05475db91d35adb83807"
+}

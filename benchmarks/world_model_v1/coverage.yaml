@@ -1,0 +1,219 @@
+{
+  "benchmark_version": "fyralis-world-model-v1",
+  "cases": [
+    {
+      "case_id": "repeated_agreement",
+      "evidence_ids": [
+        "E007",
+        "E008",
+        "E009"
+      ],
+      "gold_behavior": "One fused Orion status and dependency gain corroborating basis; no report-per-source State."
+    },
+    {
+      "case_id": "disagreement",
+      "evidence_ids": [
+        "E006",
+        "E007"
+      ],
+      "gold_behavior": "Security's authoritative block refines the compatible review stage; unsupported schedule rumor stays out."
+    },
+    {
+      "case_id": "same_source_updates",
+      "evidence_ids": [
+        "E001",
+        "E006"
+      ],
+      "gold_behavior": "The same Jira item revises Orion from queued to Security review."
+    },
+    {
+      "case_id": "late_evidence",
+      "evidence_ids": [
+        "E051",
+        "E053",
+        "E055"
+      ],
+      "gold_behavior": "Late February and January Evidence remains history and never regresses current Atlas State."
+    },
+    {
+      "case_id": "explicit_correction",
+      "evidence_ids": [
+        "E031",
+        "E032",
+        "E035"
+      ],
+      "gold_behavior": "USD 4.0 million is superseded by corrected and signed USD 4.2 million."
+    },
+    {
+      "case_id": "stale_source",
+      "evidence_ids": [
+        "E032",
+        "E033",
+        "E037",
+        "E038"
+      ],
+      "gold_behavior": "Known replicas cannot reverse newer value or owner records."
+    },
+    {
+      "case_id": "rumor",
+      "evidence_ids": [
+        "E010",
+        "E034",
+        "E070",
+        "E085"
+      ],
+      "gold_behavior": "Ungrounded possibilities remain Evidence only."
+    },
+    {
+      "case_id": "measurement_vs_opinion",
+      "evidence_ids": [
+        "E016",
+        "E017",
+        "E020",
+        "E083",
+        "E084"
+      ],
+      "gold_behavior": "Measured conditions and attributed leadership perspectives occupy separate dimensions."
+    },
+    {
+      "case_id": "different_dimensions",
+      "evidence_ids": [
+        "E026",
+        "E027",
+        "E028",
+        "E029"
+      ],
+      "gold_behavior": "Customer commitment, Engineering feasibility and Sales outlook do not overwrite one another."
+    },
+    {
+      "case_id": "dependency",
+      "evidence_ids": [
+        "E018",
+        "E019",
+        "E021"
+      ],
+      "gold_behavior": "Orion-to-Nimbus exists only while the capacity condition is active."
+    },
+    {
+      "case_id": "dormant_condition",
+      "evidence_ids": [
+        "E004",
+        "E041",
+        "E042"
+      ],
+      "gold_behavior": "CP-9 belongs to the requirement Object and does not enter contract dependency State before exact activation."
+    },
+    {
+      "case_id": "activation",
+      "evidence_ids": [
+        "E043",
+        "E044"
+      ],
+      "gold_behavior": "The approved active EMEA expansion activates CP-9 and its Aster dependency."
+    },
+    {
+      "case_id": "completion",
+      "evidence_ids": [
+        "E013",
+        "E014",
+        "E046",
+        "E048"
+      ],
+      "gold_behavior": "Completed prerequisites leave current outcomes and retire active dependency dimensions."
+    },
+    {
+      "case_id": "retraction",
+      "evidence_ids": [
+        "E076",
+        "E078",
+        "E079"
+      ],
+      "gold_behavior": "Globex's commitment closes while independent Engineering feasibility remains current."
+    },
+    {
+      "case_id": "ownership_change",
+      "evidence_ids": [
+        "E036",
+        "E037",
+        "E038",
+        "E040"
+      ],
+      "gold_behavior": "Support replaces Sales; stale ownership is historical."
+    },
+    {
+      "case_id": "cross_object_consequence",
+      "evidence_ids": [
+        "E012",
+        "E014",
+        "E091",
+        "E094"
+      ],
+      "gold_behavior": "Active dependency edges appear and disappear with their source dimensions."
+    },
+    {
+      "case_id": "historical_relevance",
+      "evidence_ids": [
+        "E051",
+        "E053",
+        "E056",
+        "E057",
+        "E059"
+      ],
+      "gold_behavior": "LT-7 Evidence becomes retrieval context but never moves into current State."
+    },
+    {
+      "case_id": "no_op",
+      "evidence_ids": [
+        "E005",
+        "E015",
+        "E030",
+        "E050",
+        "E075",
+        "E080",
+        "E090",
+        "E100"
+      ],
+      "gold_behavior": "Routine refreshes cause zero State writes."
+    },
+    {
+      "case_id": "restricted_evidence",
+      "evidence_ids": [
+        "E066",
+        "E067",
+        "E068",
+        "E071",
+        "E072"
+      ],
+      "gold_behavior": "Sensitive cause and edge exist only in the restricted view; public State stays cause-free."
+    },
+    {
+      "case_id": "source_semantics",
+      "evidence_ids": [
+        "E025",
+        "E039",
+        "E099"
+      ],
+      "gold_behavior": "Schema explanations describe sources or workflows and never become company State."
+    },
+    {
+      "case_id": "negative_admission",
+      "evidence_ids": [
+        "E033",
+        "E034",
+        "E042",
+        "E055",
+        "E070",
+        "E098"
+      ],
+      "gold_behavior": "Stale, hypothetical, inactive, rumored and superseded meaning stays below hot State."
+    },
+    {
+      "case_id": "independent_lifecycle",
+      "evidence_ids": [
+        "E078",
+        "E079"
+      ],
+      "gold_behavior": "Closing a customer commitment does not close an Engineering feasibility dimension."
+    }
+  ]
+}

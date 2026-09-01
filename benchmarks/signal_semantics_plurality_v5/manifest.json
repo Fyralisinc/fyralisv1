@@ -1,0 +1,14 @@
+{
+  "benchmark_version": "signal-semantics-plurality-v5",
+  "consequential_case_count": 21,
+  "files": {
+    "README.md": "29ddb7424b0bb527218032acc250fc3edff0f47c5c7c42ab3fc934e74e7c37d8",
+    "cases.jsonl": "f66e269f15204a3600c82f125715b6d94f887b24aa44e186656fefad84d95e22",
+    "consequential-cases.jsonl": "cd42964b7a87e7899d7c3837f021100e196d578f2ad3a751772e9de294aa35ab"
+  },
+  "frozen_before_live_calls": true,
+  "plurality_case_count": 18,
+  "preserves_version": "signal-semantics-plurality-v4",
+  "schema_version": 1,
+  "total_case_count": 39
+}

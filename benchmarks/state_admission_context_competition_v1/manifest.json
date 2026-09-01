@@ -1,0 +1,8 @@
+{
+  "benchmark_version": "state-admission-context-competition-v1",
+  "description": "Exact model-visible semantics from CompanyYear batch 181-200, frozen for isolation-versus-mixed-context diagnosis.",
+  "evidence_count": 18,
+  "files": {
+    "request.json": "426ba74e2e2a2c1b3feec9a76b26755274cc531a7534c4706cb14036bb22ed27"
+  }
+}

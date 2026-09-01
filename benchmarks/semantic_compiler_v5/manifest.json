@@ -1,0 +1,16 @@
+{
+  "benchmark_version": "semantic-compiler-v5",
+  "base_benchmark_version": "semantic-compiler-v4",
+  "base_case_count": 18,
+  "extension_case_count": 6,
+  "case_count": 24,
+  "files": {
+    "README.md": "1b65ef3ec20ab2f6d03a08e5fdbddbb1a70071a8cb3751083d903109e40fb8a0",
+    "base_manifest.json": "ddeb902ec5772101303d8d66246decbeef1fca6cac6c4d0c15434b51e040b11f",
+    "base_cases.jsonl": "367c47c007fd2dad010b5230020c5b9b2fd46f799a116424575eb997aa848290",
+    "extension-cases.jsonl": "7b86289ff66e2f318dcaff3991caaaf767866eb9067a7afb6a1c551c75fad08b"
+  },
+  "preserves_prior_versions": true,
+  "model_visible_evaluation_metadata": false,
+  "schema_version": 1
+}

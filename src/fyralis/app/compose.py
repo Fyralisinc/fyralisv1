@@ -1,0 +1,269 @@
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import timedelta
+from typing import Any
+
+from psycopg import Connection
+
+from fyralis.answering import QuestionAnsweringService
+from fyralis.connectors import PostgresDocumentCheckpoints, SyntheticConnector
+from fyralis.evaluation import CanonicalReaderFake, ReferenceMemory
+from fyralis.evidence import EvidenceLedger
+from fyralis.foundation import Clock
+from fyralis.memory import MemoryLedger
+from fyralis.objects import ObjectRegistry
+from fyralis.providers import ScriptedProvider
+from fyralis.retrieval import CandidateSearchBackend, PostgresRetrieval
+from fyralis.semantic_loop import (
+    STATE_ONLY_PROMPT_VERSION,
+    STATE_ONLY_PROTOCOL_VERSION,
+    BeliefReconciliationModel,
+    LearningModel,
+    NoChangeCall,
+    PostgresInvestigationStore,
+    PostgresLearningLoop,
+    PostgresLearningStateWriter,
+    PostgresObjectLocalStateStore,
+    PostgresRunJournal,
+    PostgresScientificLearningLoop,
+    ReconciliationSemanticModel,
+    RunCapability,
+    ScientificLearningModel,
+    SemanticExecutionConfig,
+    SemanticLoop,
+    SemanticModel,
+    SemanticTurnResponse,
+    TrustedAdmission,
+)
+from fyralis.workflows import (
+    AssimilationBatchPolicy,
+    AssimilationWorker,
+    DocumentRouteCoordinator,
+    FixedCountBatchPolicy,
+    PostgresAssimilationBatches,
+    PostgresAssimilationJobs,
+    PostgresReconciliationStore,
+    ReconciliationFaultInjector,
+    ReconciliationImpactSelector,
+    ReconciliationWorker,
+    WorkflowFaultInjector,
+)
+
+ConnectionFactory = Callable[[], Connection[Any]]
+
+
+@dataclass(frozen=True)
+class Phase0Application:
+    connector: SyntheticConnector
+    provider: ScriptedProvider
+    canonical_reader: CanonicalReaderFake
+    reference_memory: ReferenceMemory
+
+
+@dataclass(frozen=True)
+class RuntimeApplication:
+    """One authoritative composition of the implemented PostgreSQL runtime."""
+
+    evidence: EvidenceLedger
+    objects: ObjectRegistry
+    memory: MemoryLedger
+    retrieval: PostgresRetrieval
+    journal: PostgresRunJournal
+    investigations: PostgresInvestigationStore
+    object_states: PostgresObjectLocalStateStore
+    learning: PostgresLearningStateWriter
+    learning_loop: PostgresLearningLoop | None
+    scientific_learning_loop: PostgresScientificLearningLoop | None
+    semantic_loop: SemanticLoop
+    assimilation_jobs: PostgresAssimilationJobs
+    assimilation_batches: PostgresAssimilationBatches
+    assimilation: AssimilationWorker
+    document_checkpoints: PostgresDocumentCheckpoints
+    document_routes: DocumentRouteCoordinator
+    reconciliation_store: PostgresReconciliationStore
+    reconciliation: ReconciliationWorker
+    answering: QuestionAnsweringService
+
+
+def compose_phase0() -> Phase0Application:
+    """Compose contract-complete fakes only; no runtime component is implied."""
+
+    return Phase0Application(
+        connector=SyntheticConnector(pages=()),
+        provider=ScriptedProvider(
+            responses=(
+                SemanticTurnResponse(
+                    calls=(NoChangeCall(reason="Phase 0 no-op composition"),),
+                ),
+            )
+        ),
+        canonical_reader=CanonicalReaderFake(),
+        reference_memory=ReferenceMemory(),
+    )
+
+
+def compose_runtime(
+    connect: ConnectionFactory,
+    model: SemanticModel,
+    *,
+    clock: Clock | None = None,
+    candidate_backend: CandidateSearchBackend | None = None,
+    semantic_config: SemanticExecutionConfig | None = None,
+    semantic_lease_duration: timedelta = timedelta(minutes=15),
+    workflow_lease_duration: timedelta = timedelta(minutes=5),
+    workflow_max_attempts: int = 2,
+    assimilation_batch_size: int = 1,
+    assimilation_batch_policy: AssimilationBatchPolicy | None = None,
+    normal_write_capabilities: frozenset[RunCapability] | None = None,
+    assimilation_fault_injector: WorkflowFaultInjector | None = None,
+    reconciliation_fault_injector: ReconciliationFaultInjector | None = None,
+    learning_model: LearningModel | None = None,
+    scientific_learning_model: ScientificLearningModel | None = None,
+    belief_reconciliation_model: BeliefReconciliationModel | None = None,
+) -> RuntimeApplication:
+    """Wire every implemented runtime component through its public contract.
+
+    Provider and optional vector selection remain caller-owned. This function never chooses or
+    contacts an external model and is the only non-test composition root for the current runtime.
+    """
+
+    write_capabilities = normal_write_capabilities or frozenset(
+        {RunCapability.SEARCH, RunCapability.OBJECT_STATE}
+    )
+    state_only = (
+        RunCapability.OBJECT_STATE in write_capabilities
+        and RunCapability.MEMORY_EDIT not in write_capabilities
+    )
+    config = semantic_config or SemanticExecutionConfig()
+    if state_only:
+        config = config.model_copy(
+            update={
+                "prompt_version": STATE_ONLY_PROMPT_VERSION,
+                "protocol_version": STATE_ONLY_PROTOCOL_VERSION,
+            }
+        )
+    evidence = EvidenceLedger(connect, clock=clock)
+    objects = ObjectRegistry(connect, evidence, clock=clock)
+    memory = MemoryLedger(connect, clock=clock)
+    retrieval = PostgresRetrieval(connect, candidate_backend=candidate_backend, clock=clock)
+    journal = PostgresRunJournal(
+        connect,
+        clock=clock,
+        lease_duration=semantic_lease_duration,
+    )
+    investigations = PostgresInvestigationStore(connect, clock=clock)
+    object_states = PostgresObjectLocalStateStore(connect, clock=clock)
+    learning = PostgresLearningStateWriter(connect, object_states, clock=clock)
+    learning_loop = (
+        None
+        if learning_model is None
+        else PostgresLearningLoop(connect, learning_model, learning, clock=clock)
+    )
+    scientific_learning_loop = (
+        None
+        if scientific_learning_model is None
+        else PostgresScientificLearningLoop(
+            connect,
+            scientific_learning_model,
+            retrieval,
+            object_states,
+            learning,
+            investigations,
+            clock=clock,
+        )
+    )
+    selected_model = (
+        model
+        if belief_reconciliation_model is None
+        else ReconciliationSemanticModel(belief_reconciliation_model, model)
+    )
+    referenced_state_evidence_hydrator = (
+        None if belief_reconciliation_model is None else retrieval
+    )
+    semantic_loop = SemanticLoop(
+        selected_model,
+        retrieval,
+        retrieval,
+        TrustedAdmission(evidence, objects),
+        memory,
+        journal,
+        investigations,
+        object_states,
+        referenced_state_evidence_hydrator,
+    )
+    if assimilation_batch_policy is not None and assimilation_batch_size != 1:
+        raise ValueError("set assimilation_batch_size or assimilation_batch_policy, not both")
+    batch_policy = assimilation_batch_policy or FixedCountBatchPolicy(assimilation_batch_size)
+    assimilation_jobs = PostgresAssimilationJobs(connect, clock=clock)
+    assimilation_batches = PostgresAssimilationBatches(connect, clock=clock)
+    assimilation = AssimilationWorker(
+        evidence,
+        retrieval,
+        semantic_loop,
+        assimilation_jobs,
+        batches=assimilation_batches,
+        batch_policy=batch_policy,
+        capabilities=write_capabilities,
+        config=config,
+        clock=clock,
+        lease_duration=workflow_lease_duration,
+        max_attempts=workflow_max_attempts,
+        fault_injector=assimilation_fault_injector,
+    )
+    document_checkpoints = PostgresDocumentCheckpoints(connect, clock=clock)
+    document_routes = DocumentRouteCoordinator(
+        evidence,
+        clock=clock,
+        lease_duration=workflow_lease_duration,
+    )
+    reconciliation_store = PostgresReconciliationStore(
+        connect,
+        evidence,
+        memory,
+        objects,
+        clock=clock,
+    )
+    reconciliation = ReconciliationWorker(
+        evidence,
+        objects,
+        evidence,
+        objects,
+        ReconciliationImpactSelector(memory),
+        retrieval,
+        semantic_loop,
+        reconciliation_store,
+        capabilities=write_capabilities,
+        config=config,
+        clock=clock,
+        lease_duration=workflow_lease_duration,
+        max_attempts=workflow_max_attempts,
+        fault_injector=reconciliation_fault_injector,
+    )
+    answering = QuestionAnsweringService(
+        retrieval,
+        semantic_loop,
+        reconciliation_store,
+        evidence,
+        evidence,
+    )
+    return RuntimeApplication(
+        evidence=evidence,
+        objects=objects,
+        memory=memory,
+        retrieval=retrieval,
+        journal=journal,
+        investigations=investigations,
+        object_states=object_states,
+        learning=learning,
+        learning_loop=learning_loop,
+        scientific_learning_loop=scientific_learning_loop,
+        semantic_loop=semantic_loop,
+        assimilation_jobs=assimilation_jobs,
+        assimilation_batches=assimilation_batches,
+        assimilation=assimilation,
+        document_checkpoints=document_checkpoints,
+        document_routes=document_routes,
+        reconciliation_store=reconciliation_store,
+        reconciliation=reconciliation,
+        answering=answering,
+    )

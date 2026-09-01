@@ -1,0 +1,13 @@
+{
+  "benchmark_version": "mandatory-investigation-v1",
+  "case_count": 13,
+  "files": {
+    "README.md": "a88dc8f9b0532a1db2c2351ac26d0daded3dd84e9aaf49707b9c0a6e6da8aa23",
+    "cases.jsonl": "46af1ddb5c44aef6834912b5baa20eafaba47ec5ec1b02586bbde6fe989a0192"
+  },
+  "frozen_before_live_calls": true,
+  "negative_case_count": 10,
+  "positive_case_count": 3,
+  "schema_version": 1,
+  "source_failure_receipt": "companyyear-belief-reconciliation-live-3000x20-prompt-v19"
+}

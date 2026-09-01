@@ -1,0 +1,197 @@
+{
+  "benchmark_version": "fyralis-world-model-v1",
+  "objects": [
+    {
+      "description": "Synthetic B2B cloud-software company.",
+      "kind": "company",
+      "name": "Northstar Systems",
+      "object_id": "northstar"
+    },
+    {
+      "description": "Production platform modernization project.",
+      "kind": "project",
+      "name": "Orion",
+      "object_id": "orion"
+    },
+    {
+      "description": "Regulated customer delivery project.",
+      "kind": "project",
+      "name": "Atlas",
+      "object_id": "atlas"
+    },
+    {
+      "description": "Customer analytics rollout project.",
+      "kind": "project",
+      "name": "Beacon",
+      "object_id": "beacon"
+    },
+    {
+      "description": "Internal developer-experience project.",
+      "kind": "project",
+      "name": "Nova",
+      "object_id": "nova"
+    },
+    {
+      "description": "Northstar's enterprise cloud product.",
+      "kind": "product",
+      "name": "Helios Cloud",
+      "object_id": "helios"
+    },
+    {
+      "description": "Northstar's workflow automation product.",
+      "kind": "product",
+      "name": "Relay",
+      "object_id": "relay"
+    },
+    {
+      "description": "Enterprise customer expanding into EMEA.",
+      "kind": "customer",
+      "name": "Acme Industries",
+      "object_id": "acme"
+    },
+    {
+      "description": "Regulated financial-services customer.",
+      "kind": "customer",
+      "name": "Vega Bank",
+      "object_id": "vega"
+    },
+    {
+      "description": "Customer planning a Beacon pilot.",
+      "kind": "customer",
+      "name": "Globex",
+      "object_id": "globex"
+    },
+    {
+      "description": "Commercial agreement governing Acme's production expansion.",
+      "kind": "contract",
+      "name": "Acme Expansion MSA",
+      "object_id": "acme_expansion_msa"
+    },
+    {
+      "description": "Commercial renewal tied to the Atlas launch.",
+      "kind": "contract",
+      "name": "Vega Renewal",
+      "object_id": "vega_renewal"
+    },
+    {
+      "description": "Engineering team responsible for production delivery.",
+      "kind": "team",
+      "name": "Platform",
+      "object_id": "platform"
+    },
+    {
+      "description": "Team responsible for approvals and incident response.",
+      "kind": "team",
+      "name": "Security",
+      "object_id": "security"
+    },
+    {
+      "description": "Team responsible for customer commitments and renewals.",
+      "kind": "team",
+      "name": "Sales",
+      "object_id": "sales"
+    },
+    {
+      "description": "Team responsible for post-sale customer ownership.",
+      "kind": "team",
+      "name": "Support",
+      "object_id": "support"
+    },
+    {
+      "description": "Orion project manager.",
+      "kind": "person",
+      "name": "Alice Park",
+      "object_id": "alice"
+    },
+    {
+      "description": "Security program lead.",
+      "kind": "person",
+      "name": "Bob Singh",
+      "object_id": "bob"
+    },
+    {
+      "description": "Vega account executive.",
+      "kind": "person",
+      "name": "Maya Chen",
+      "object_id": "maya"
+    },
+    {
+      "description": "Platform engineering lead.",
+      "kind": "person",
+      "name": "Priya Shah",
+      "object_id": "priya"
+    },
+    {
+      "description": "Acme support lead.",
+      "kind": "person",
+      "name": "Leo Martin",
+      "object_id": "leo"
+    },
+    {
+      "description": "Legal operations lead.",
+      "kind": "person",
+      "name": "June Alvarez",
+      "object_id": "june"
+    },
+    {
+      "description": "Site reliability engineer.",
+      "kind": "person",
+      "name": "Omar Reed",
+      "object_id": "omar"
+    },
+    {
+      "description": "External compliance assessment vendor.",
+      "kind": "vendor",
+      "name": "Aster Security",
+      "object_id": "aster"
+    },
+    {
+      "description": "Cloud infrastructure vendor.",
+      "kind": "vendor",
+      "name": "Nimbus Cloud",
+      "object_id": "nimbus"
+    },
+    {
+      "description": "Control required when an EMEA expansion is active.",
+      "kind": "requirement",
+      "name": "CP-9",
+      "object_id": "cp9"
+    },
+    {
+      "description": "Performance review policy activated above 300 ms p95.",
+      "kind": "requirement",
+      "name": "VL-4",
+      "object_id": "vl4"
+    },
+    {
+      "description": "Workflow that transfers approved launches from Legal to Platform.",
+      "kind": "workflow",
+      "name": "Legal to Platform Handoff",
+      "object_id": "legal_platform_handoff"
+    },
+    {
+      "description": "Workflow coordinating regulated enterprise launches.",
+      "kind": "workflow",
+      "name": "Enterprise Launch",
+      "object_id": "enterprise_launch"
+    },
+    {
+      "description": "Orion reliability budget.",
+      "kind": "metric",
+      "name": "API Error Budget",
+      "object_id": "api_error_budget"
+    },
+    {
+      "description": "Helios enterprise p95 latency metric.",
+      "kind": "metric",
+      "name": "Enterprise Latency",
+      "object_id": "enterprise_latency"
+    },
+    {
+      "description": "Historical Atlas capacity incident.",
+      "kind": "incident",
+      "name": "LT-7",
+      "object_id": "lt7"
+    }
+  ]
+}

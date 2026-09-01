@@ -1,0 +1,25 @@
+{
+  "accepted_diagnostics": [
+    "E018:unexpected_support:orion.operational_health"
+  ],
+  "base_benchmark": "object-belief-reconciliation-v2",
+  "meaning_equivalences": [
+    {
+      "case": "E004",
+      "failure": "missing_meaning:cp9.applicability_status",
+      "required_fragments": [
+        "CP-9",
+        "Acme",
+        "EMEA",
+        "expansion"
+      ],
+      "required_status_alternatives": [
+        "not currently applicable",
+        "currently inapplicable"
+      ]
+    }
+  ],
+  "recall_policy": "object-belief-reconciliation-v4",
+  "schema_version": 1,
+  "supersedes_adjudication_policy": "object-belief-reconciliation-v5"
+}

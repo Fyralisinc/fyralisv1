@@ -1,0 +1,23 @@
+{
+  "schema_version": 4,
+  "policy_version": "semantic-reconciliation-policy-v4",
+  "belief_interface": "stable-question-total-decision-null-unchanged-answer",
+  "storage_operations_model_visible": false,
+  "storage_lifecycle_model_visible": false,
+  "belief_policy": "every active belief is the current answer to one stable Object-local question",
+  "total_decision_policy": "every issued belief must appear exactly once as current, unaffected, or remove",
+  "new_belief_policy": "new beliefs are considered only after every issued stable question is decided",
+  "unaffected_policy": "unaffected uses null question, answer, admission and consequence plus false retention and empty basis",
+  "existing_unchanged_answer": "return current with current_answer null; trusted code restores exact issued bytes",
+  "existing_changed_answer": "return current with one complete non-null changed answer",
+  "independent_corroboration": "required current null-answer response; trusted code derives SUPPORT",
+  "same_lineage_or_nonmaterial_evidence": "unaffected plus trigger-level NO_CHANGE accounting",
+  "assessment_ownership": "assessed_object_with_speaker_attribution",
+  "measurement_policy": "keep_measurement_inside_condition_when_it_directly_defines_that_condition",
+  "completion_policy": "close every ended visible belief; add current status only when signal authority establishes it",
+  "newsroom_authority": "publication normally establishes the published claim, not its embedded status as governing truth",
+  "closure_policy": "any active issued belief may close when visible Evidence proves it is no longer useful current State",
+  "referenced_closure_policy": "every referenced-close-only belief requires an explicit unaffected or remove decision",
+  "question_identity_policy": "existing beliefs use issued handles; new question meaning is graded across stable question and current answer",
+  "minimal_write_policy": "unchanged answers cannot revise; useful independent Evidence supports, otherwise no-change"
+}

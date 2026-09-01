@@ -1,0 +1,26 @@
+{
+  "benchmark_version": "fyralis-world-model-v1",
+  "created_at": "2026-08-24T00:00:00-04:00",
+  "files": {
+    "README.md": "dafc056dc90dec45ed26912b1afd948c2bf76810f8ba0cf8cd2417967e9e2b16",
+    "checkpoints/checkpoint_020.json": "a58f86d0319545c268909c8ee42c65d4de2617eca02d687bccaba0372751c1bc",
+    "checkpoints/checkpoint_040.json": "f2ddee6085a5af9be56a4a72948f83df166e3f03414e3bdd5f983c147c62a635",
+    "checkpoints/checkpoint_060.json": "a8e5ca16bde0805b6eadd320cc9e1cba06b7d56b6f9f103517a2d9d86e7af061",
+    "checkpoints/checkpoint_080.json": "bde217c958ea43983d0b5cdf18135969998928e17fe07c477c4640a5311b7b33",
+    "checkpoints/checkpoint_100.json": "fd721ad4a0f42cdde1d6e6b5bd85f51592a3ceef178501a0dde7a3f1ec17eec0",
+    "coverage.yaml": "13933ae4292a272ed090e9e15898160403428132ba7586cbd79b74de873d0cc7",
+    "dimensions.yaml": "31ec5cc874dd6228da4e75d2c962f5d7823a9e3ed3848ff2c163fa6ef2dc25b8",
+    "evidence.jsonl": "6fae909f6964ab10f6fc7ae496d0250bf2edf38fc7093fac84b61767f2ade078",
+    "fyralis-world-model-benchmark-v1.md": "4d460c5d7d1eb3bbfac612f1152734e91efc98bb2d2251b108e516ca27241796",
+    "gold_operations.jsonl": "0a76cfe56e03e0abe1f882b50bb666c9f986f9cb4e5912a39cac3865cf5d20fa",
+    "gold_relationships.jsonl": "b15d63098024029f9e5c3a8f89e7e811cb212732352b26595e9388f985661d97",
+    "gold_state.jsonl": "420d8f8820a6734c763e825ae1fd2283f95bf83be556481106aab48899592b76",
+    "learning/expected_learnings.jsonl": "2ae95b0c7113dda29c347f8d9fbbd0da4e013f8892a443bfadea5dceb0057c70",
+    "learning/trajectories.jsonl": "74ec80bff8c4c25af988b1aaf37294774eac452f6fa1d97460e296b896c66be0",
+    "objects.yaml": "d0335dfacbeddbf23e4c3cea361c391d82d445b95a2dfe23e467a207cd9289f3",
+    "questions.jsonl": "79c03570a73404173f53eea0e1a324e531609d5ff7431be58dee644be255af9f",
+    "scoring.md": "a1373d9578e2e0d079dda34ddddbd319ece3c69a2ffb61a1385eddfb683fd344",
+    "sources.yaml": "616b13328626cedc437338cd481d7cb722760295b0536258c39abdf815198871"
+  },
+  "freeze_rule": "Create a new benchmark version for any expected-output correction; do not edit v1 in place."
+}

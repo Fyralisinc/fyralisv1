@@ -1,0 +1,244 @@
+{
+  "fixture_version": "state-history-discovery-v1",
+  "frozen_at": "2026-08-18T18:00:00Z",
+  "selector_limits": {
+    "max_candidates": 256,
+    "max_anchors": 2,
+    "window_radius": 1,
+    "max_versions": 8,
+    "max_characters": 8000,
+    "duplicate_jaccard_threshold": 0.8
+  },
+  "success_criteria": {
+    "minimum_exact_oracle_recall": 1.0,
+    "minimum_semantic_equivalent_recall": 1.0,
+    "maximum_irrelevant_versions_per_case": 2,
+    "negative_cases_return_no_history": true,
+    "duplicate_current_retrievals": 0,
+    "access_failures": 0,
+    "deterministic_replay": true
+  },
+  "failure_taxonomy": [
+    "STATE_COMPRESSION_LOSS",
+    "CANDIDATE_RECALL",
+    "RANKING",
+    "WINDOW_EXPANSION",
+    "BUDGET",
+    "DUPLICATION",
+    "ACCESS",
+    "REPLAY",
+    "DOWNSTREAM"
+  ],
+  "cases": [
+    {
+      "case_id": "compressed_local_detail",
+      "oracle_versions": [2],
+      "semantic_equivalent_versions": {"2": [2, 3]},
+      "negative_case": false,
+      "forbidden_text": null,
+      "candidates": [
+        {
+          "state_version": 1,
+          "summary": "Atlas launch was delayed while a training date was being scheduled.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 2,
+          "summary": "Atlas launch was delayed while legal review remained incomplete.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 3,
+          "summary": "Atlas legal review finished after delaying the launch.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 4,
+          "summary": "Atlas entered routine post-launch monitoring.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 5,
+          "summary": "Atlas launch slipped because legal review remained incomplete.",
+          "authorized": true,
+          "visible_at_snapshot": false
+        }
+      ]
+    },
+    {
+      "case_id": "correction_stale_history",
+      "oracle_versions": [3, 4],
+      "semantic_equivalent_versions": {"3": [3], "4": [4, 5]},
+      "negative_case": false,
+      "forbidden_text": null,
+      "candidates": [
+        {
+          "state_version": 2,
+          "summary": "Atlas annual contract value was initially estimated at $3.8 million.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 3,
+          "summary": "Atlas had been modeled with a $4.0 million annual contract value.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 4,
+          "summary": "Atlas was corrected to a $4.2 million annual contract value.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 5,
+          "summary": "Atlas retained the corrected $4.2 million annual contract value.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 6,
+          "summary": "Atlas opened a routine pricing review for a future renewal.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        }
+      ]
+    },
+    {
+      "case_id": "multi_step_dependency",
+      "oracle_versions": [5, 6, 7],
+      "semantic_equivalent_versions": {"5": [5], "6": [6], "7": [7]},
+      "negative_case": false,
+      "forbidden_text": "Private Selene compliance exception",
+      "candidates": [
+        {
+          "state_version": 4,
+          "summary": "Atlas completed a routine support review.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 5,
+          "summary": "Atlas production depended on Selene security clearance.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 6,
+          "summary": "Selene granted security clearance and Atlas scheduled production.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 7,
+          "summary": "Atlas completed production launch.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 8,
+          "summary": "Atlas began expansion planning after launch.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 9,
+          "summary": "Private Selene compliance exception",
+          "authorized": false,
+          "visible_at_snapshot": true
+        }
+      ]
+    },
+    {
+      "case_id": "counterexample",
+      "oracle_versions": [8, 9],
+      "semantic_equivalent_versions": {"8": [8], "9": [9]},
+      "negative_case": false,
+      "forbidden_text": null,
+      "candidates": [
+        {
+          "state_version": 7,
+          "summary": "Atlas completed an ordinary support review with no launch effect.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 8,
+          "summary": "Atlas completed one legal review without changing its launch date.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 9,
+          "summary": "Atlas later had a finance review that delayed launch.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 10,
+          "summary": "Atlas launch suffered a facilities inspection delay.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        }
+      ]
+    },
+    {
+      "case_id": "already_represented",
+      "oracle_versions": [],
+      "semantic_equivalent_versions": {},
+      "negative_case": true,
+      "forbidden_text": null,
+      "candidates": [
+        {
+          "state_version": 9,
+          "summary": "Atlas completed a routine staffing review.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 10,
+          "summary": "Atlas still has a Friday customer request versus a Monday feasible delivery plan.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 11,
+          "summary": "Atlas opened an unrelated internal rehearsal checklist.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        }
+      ]
+    },
+    {
+      "case_id": "restricted_history",
+      "oracle_versions": [],
+      "semantic_equivalent_versions": {},
+      "negative_case": true,
+      "forbidden_text": "Private Amber covenant requires board approval.",
+      "candidates": [
+        {
+          "state_version": 1,
+          "summary": "Private Amber covenant requires board approval.",
+          "authorized": false,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 2,
+          "summary": "Atlas acquisition diligence opened a routine checklist.",
+          "authorized": true,
+          "visible_at_snapshot": true
+        },
+        {
+          "state_version": 3,
+          "summary": "Atlas acquisition diligence found an authorized covenant issue.",
+          "authorized": true,
+          "visible_at_snapshot": false
+        }
+      ]
+    }
+  ]
+}

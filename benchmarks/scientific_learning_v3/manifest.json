@@ -1,0 +1,8 @@
+{
+  "benchmark_version": "scientific-learning-v3",
+  "case_count": 15,
+  "files": {
+    "README.md": "d1b36a7f7f405e8057618f614e11194b3bdbd728491a63e3ef89e5c1235f97d5",
+    "cases.jsonl": "c795798d7be09f6b4387166076e416b37546899baf6214af75be5503df1a2d1c"
+  }
+}

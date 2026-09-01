@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "source_bundle": "artifacts/evaluation/companyyear-executions/open-live-reviewer-v6-cap1000-20260813",
+  "source_artifacts": {
+    "analysis.json": "59c0068eeb4f6675d03fae3e69d9bf22f3a96aae2438af2b24da9dbec19dbc53",
+    "events.jsonl": "b2b4ad6ae1e23003bbb9ff633e353baa71df3415f2680997437f76e2bc751d51",
+    "model-calls.jsonl": "003966c9f7f846bf496af21c233eb05c11bf07356510473f7fb7af6e16a30eb7",
+    "run.json": "68b8160285b7a6c8573b484cf7d862139442503497b3752ef335b1c94b408a56",
+    "state.json": "99341dcb1e853e332edec5cedef1eb94cb5bc8f615ee44e7b91a5cfaa768cf4d"
+  },
+  "accepted_fixture": {
+    "path": "tests/semantic_loop/fixtures/companyyear_v6_pronoun_six_action.json",
+    "sha256": "861388a399a0227c0a3164aa477ae52205fae16fa805946ab3c1f4970259b301"
+  },
+  "unique_pronoun_failures": [
+    {
+      "semantic_run_id": "assimilation-batch:63b16f9c5b5e38cd7f5808c1c0c1c53d:1",
+      "request_digest": "de0967d6257c318a27678c5eac3aa41c3f1bece9f0beb48a950db397aab62a1f",
+      "response_digest": "d3f54c263238cded258384d8565094ee2b8222a50be75ed766d29bc0e1943740",
+      "error_code": "unknown_object[its]",
+      "repaired_action_count": 19
+    },
+    {
+      "semantic_run_id": "assimilation-batch:a36999385cfdbda0cfb6d3bb4c407ac5:1",
+      "request_digest": "ccdf26d7204e4f9065ca3d01b3bf5205c50bacec6d9e90da6dfeffb0b83e2265",
+      "response_digest": "713ad6715bac6a93f9f7bb21eeb9d77fc098c6e18dcd59fee931175c81c70b2b",
+      "error_code": "unknown_object[its]",
+      "repaired_action_count": 20
+    },
+    {
+      "semantic_run_id": "assimilation-batch:f2b732c16b010dbd2f31a2d27ba0fd1e:1",
+      "request_digest": "04537203b27974c80ff8c88c0fe4adf6b961493a0120f1ba2ae67196aa61ec71",
+      "response_digest": "add67233bd5a8381f46633f8e74cfff7d8c0d19b258f3906106b8b44ace9cf5c",
+      "error_code": "unknown_object[it]",
+      "repaired_action_count": 7
+    },
+    {
+      "semantic_run_id": "reconcile-c18f0325426dc3603159299817b1a6ea",
+      "request_digest": "fd5b1452cc8b46601df8ae0a88eaf6462d7a569e22c73da1d898df23057cf3d6",
+      "response_digest": "aeddb0b49a88ed67da903934f899200c2bf177db26678f2a2e69a4e63e3ada36",
+      "error_code": "unknown_object[its]",
+      "repaired_action_count": 1
+    }
+  ]
+}

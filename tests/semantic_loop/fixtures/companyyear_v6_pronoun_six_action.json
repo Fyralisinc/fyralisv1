@@ -1,0 +1,45 @@
+{
+  "source_bundle": "open-live-reviewer-v6-cap1000-20260813",
+  "semantic_run_id": "assimilation-batch:63b16f9c5b5e38cd7f5808c1c0c1c53d:1",
+  "request_digest": "de0967d6257c318a27678c5eac3aa41c3f1bece9f0beb48a950db397aab62a1f",
+  "rejected_response_digest": "d3f54c263238cded258384d8565094ee2b8222a50be75ed766d29bc0e1943740",
+  "observed_error_code": "unknown_object[its]",
+  "observed_repair": {
+    "actions": 19,
+    "multi_evidence_actions": 0
+  },
+  "response_json": {
+    "search": null,
+    "finalization": {
+      "actions": [
+        {
+          "tool": "remember",
+          "statement": "As of January 23, 2022, Avery Khan 333's customer-impact note reported Project CA6303 as blocked and described its delivery date as provisional. ⟦h_52ea91b4273e7e7d0f0bc758⟧"
+        },
+        {
+          "tool": "remember",
+          "statement": "As of January 23, 2022, Maya Khan 203's governance operating update reported Project 6C4D8A as blocked. ⟦h_69f49f821fa93f24ce5b1485⟧"
+        },
+        {
+          "tool": "remember",
+          "statement": "As of January 23, 2022, Theo Torres 081's customer-impact note reported Project EADD6F as blocked and described its delivery date as provisional. ⟦h_f64249f956b43addb0060882⟧"
+        },
+        {
+          "tool": "remember",
+          "statement": "As of January 23, 2022, Ravi Park 169's decision note reported Project 285691 as blocked while its owner and follow-up remained unresolved. ⟦h_7bdefc02f8279c15196f723e⟧"
+        },
+        {
+          "tool": "remember",
+          "statement": "On January 23, 2022, records disagreed on Project 9CDDC4's state: Sam Nguyen 036 offered an unconfirmed perspective that Vendor 6D1A61 might be blocking it, a Backstage record described it as queued with an open dependency, a Buildkite record described it as complete while referencing a failing check, and a public Statuspage record described it as blocked. ⟦h_653a10bd89b2aa0ca1468ea4⟧ ⟦h_bc7b931e4ca3c505c50fd4bb⟧ ⟦h_f48eb3d8b1348b59aae70edc⟧ ⟦h_30624bc44888b60893d88704⟧"
+        },
+        {
+          "tool": "remember",
+          "statement": "On January 23, 2022, records disagreed on Project 28ABA7's state: Theo Chen 163's people-operations update said it needed follow-up with a tentative owner, while Sam Patel 240's Snyk note described it as complete without establishing verified security closure. ⟦h_882f07a0c49f27fb71d18372⟧ ⟦h_e009a8dd7fee5b2c58d751bd⟧"
+        }
+      ],
+      "no_change": null,
+      "abstain": null,
+      "answer": null
+    }
+  }
+}

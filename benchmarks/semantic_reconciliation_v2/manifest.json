@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "semantic-reconciliation-v2",
+  "case_count": 14,
+  "frozen_at": "2026-08-29T12:00:00Z",
+  "files": {
+    "README.md": "2907ca979e22b36d94441d5fdf380b8753610245aaf2302b7d4586dffde779b0",
+    "cases.jsonl": "cc1a5c8d243a76fd3ed5c67b3fabf629d9e870b7c533201c1fb6bce28cd123e4",
+    "policy.json": "cce7017fd84147ad5619af968bcc44352ac8d92c3d448b502a5e1cace13bb170"
+  },
+  "supersedes_for_current_qualification": "semantic-reconciliation-v1",
+  "preserves": [
+    "semantic_reconciliation_v1 benchmark bytes",
+    "all v1 raw receipts and adjudications",
+    "historical Object-State lifecycle storage"
+  ],
+  "live_authorized": false
+}

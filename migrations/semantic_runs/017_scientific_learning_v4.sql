@@ -1,0 +1,15 @@
+ALTER TABLE semantic_runs.learning_batches
+    DROP CONSTRAINT learning_batches_contract_version_check;
+
+ALTER TABLE semantic_runs.learning_batches
+    ADD CONSTRAINT learning_batches_contract_version_check
+    CHECK (
+        contract_version IN (
+            'learning-runtime-v2',
+            'scientific-learning-v3',
+            'scientific-learning-v4'
+        )
+    );
+
+COMMENT ON COLUMN semantic_runs.learning_batches.contract_version IS
+    'v2 fixed-cohort history or versioned scientific Learning contract';

@@ -1,0 +1,14 @@
+{
+  "benchmark_version": "signal-semantics-plurality-v4",
+  "consequential_case_count": 10,
+  "files": {
+    "README.md": "f4541bae034da0ff76ffaf16bd8b2c7f2f33e5d2b2f60551a91d61faf831000f",
+    "cases.jsonl": "f66e269f15204a3600c82f125715b6d94f887b24aa44e186656fefad84d95e22",
+    "consequential-cases.jsonl": "46b53b648bf531ee4b002d2a53614693b539e86f211c5884bd68d819cf90d8cb"
+  },
+  "frozen_before_live_calls": true,
+  "plurality_case_count": 18,
+  "schema_version": 1,
+  "source_failure_receipt": "companyyear-belief-reconciliation-live-500x20-prompt-v16-v1",
+  "total_case_count": 28
+}

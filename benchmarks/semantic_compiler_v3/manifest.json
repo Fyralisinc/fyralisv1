@@ -1,0 +1,11 @@
+{
+  "benchmark_version": "semantic-compiler-v3",
+  "case_count": 18,
+  "files": {
+    "README.md": "1b5bda1bbdab55bb6e2762bf35ddde01b01c5adbb6fc6fbbe378004fc9fe5782",
+    "cases.jsonl": "60ba83f0c5d6b317e5b28ece71bdf6c71dd990190cff0556db34897829c4f2c6"
+  },
+  "preserves_prior_versions": true,
+  "model_visible_evaluation_metadata": false,
+  "schema_version": 1
+}

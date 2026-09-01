@@ -1,0 +1,961 @@
+import hashlib
+import re
+import unicodedata
+from collections.abc import Callable
+from datetime import datetime
+from typing import Annotated, Any, Protocol
+
+from psycopg import Connection
+from psycopg.rows import dict_row
+from pydantic import Field, model_validator
+
+from fyralis.foundation import (
+    Clock,
+    Contract,
+    EvidenceId,
+    ObjectId,
+    PrincipalContext,
+    PropositionId,
+    RunId,
+    SystemClock,
+    TenantId,
+)
+from fyralis.semantic_loop.types import (
+    InvestigationActivationRoute,
+    InvestigationDisposition,
+    InvestigationDurability,
+    InvestigationEffectReceipt,
+    InvestigationHandle,
+    InvestigationSettlementReceipt,
+)
+
+ConnectionFactory = Callable[[], Connection[Any]]
+NonEmpty = Annotated[str, Field(min_length=1)]
+_WORD = re.compile(r"[\w'-]+", re.UNICODE)
+_STOP_WORDS = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "for",
+        "how",
+        "in",
+        "is",
+        "of",
+        "on",
+        "or",
+        "status",
+        "the",
+        "to",
+        "what",
+        "when",
+        "who",
+        "why",
+    }
+)
+_GENERIC_RESOLUTION_WORDS = frozenset(
+    {
+        "block",
+        "blocked",
+        "blocking",
+        "confirm",
+        "confirmed",
+        "dependency",
+        "evidence",
+        "owner",
+        "project",
+        "reject",
+        "rejected",
+        "report",
+        "reported",
+        "status",
+    }
+)
+_MAX_STATE_EVIDENCE = 256
+
+
+class InvestigationStoreError(RuntimeError):
+    """Frontier state could not be safely read or changed."""
+
+
+class InvestigationStoreConflict(InvestigationStoreError):
+    """A replay or concurrent effect disagreed with durable frontier state."""
+
+
+class InvestigationCapacityExceeded(InvestigationStoreError):
+    """The tenant's bounded open-investigation backlog is full."""
+
+
+class InvestigationActivationRecord(Contract):
+    investigation_id: NonEmpty
+    handle: InvestigationHandle
+    focus_object_ids: Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]
+    question: Annotated[str, Field(min_length=1, max_length=500)]
+    materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
+    resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
+    working_state: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    next_needed: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    progress_count: Annotated[int, Field(ge=0)] = 0
+    no_progress_count: Annotated[int, Field(ge=0)] = 0
+    created_at: datetime
+    created_evidence_sequence: Annotated[int, Field(ge=1)]
+    last_evaluated_evidence_sequence: Annotated[int, Field(ge=1)]
+    matching_evidence_sequence: Annotated[int, Field(ge=1)]
+    matching_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1)]
+    activation_routes: Annotated[tuple[InvestigationActivationRoute, ...], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def valid_match(self) -> "InvestigationActivationRecord":
+        if len(self.focus_object_ids) != len(set(self.focus_object_ids)):
+            raise ValueError("investigation focus Object IDs must be unique")
+        if tuple(sorted(self.focus_object_ids, key=str)) != self.focus_object_ids:
+            raise ValueError("investigation focus Object IDs must be ordered")
+        if len(self.activation_routes) != len(set(self.activation_routes)):
+            raise ValueError("investigation activation routes must be unique")
+        if len(self.matching_evidence_ids) != len(set(self.matching_evidence_ids)):
+            raise ValueError("matching investigation Evidence IDs must be unique")
+        return self
+
+
+class InvestigationActivation(Contract):
+    records: tuple[InvestigationActivationRecord, ...] = ()
+    expired_investigation_ids: tuple[NonEmpty, ...] = ()
+    open_investigation_backlog: Annotated[int, Field(ge=0)] = 0
+
+    @model_validator(mode="after")
+    def unique_records(self) -> "InvestigationActivation":
+        identities = [item.investigation_id for item in self.records]
+        if len(identities) != len(set(identities)):
+            raise ValueError("activated investigations must be unique")
+        if len(self.expired_investigation_ids) != len(set(self.expired_investigation_ids)):
+            raise ValueError("expired investigations must be unique")
+        if set(identities) & set(self.expired_investigation_ids):
+            raise ValueError("one investigation cannot be activated and expired")
+        return self
+
+
+class InvestigationOpenEffect(Contract):
+    effect_ordinal: Annotated[int, Field(ge=1)]
+    question: Annotated[str, Field(min_length=1, max_length=500)]
+    normalized_question: NonEmpty
+    materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
+    resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
+    focus_object_ids: Annotated[tuple[ObjectId, ...], Field(min_length=1)]
+    seed_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1, max_length=8)]
+    access_compartments: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def coherent_opening(self) -> "InvestigationOpenEffect":
+        if self.normalized_question != normalize_investigation_question(self.question):
+            raise ValueError("normalized investigation question does not match its text")
+        if len(self.seed_evidence_ids) != len(set(self.seed_evidence_ids)):
+            raise ValueError("investigation seed Evidence IDs must be unique")
+        if len(self.focus_object_ids) != len(set(self.focus_object_ids)):
+            raise ValueError("investigation focus Object IDs must be unique")
+        if tuple(sorted(self.focus_object_ids, key=str)) != self.focus_object_ids:
+            raise ValueError("investigation focus Object IDs must be ordered")
+        if tuple(sorted(set(self.access_compartments))) != self.access_compartments:
+            raise ValueError("investigation access compartments must be sorted and unique")
+        return self
+
+
+class InvestigationDecisionEffect(Contract):
+    effect_ordinal: Annotated[int, Field(ge=1)]
+    investigation_id: NonEmpty
+    disposition: InvestigationDisposition
+    reason: NonEmpty
+    evidence_ids: tuple[EvidenceId, ...] = ()
+    matched_evidence_sequence: Annotated[int, Field(ge=1)]
+    working_state: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    next_needed: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    durability: InvestigationDurability | None = None
+    represented_by_proposition_id: PropositionId | None = None
+
+    @model_validator(mode="after")
+    def unique_evidence(self) -> "InvestigationDecisionEffect":
+        if len(self.evidence_ids) != len(set(self.evidence_ids)):
+            raise ValueError("investigation decision Evidence IDs must be unique")
+        if self.disposition == InvestigationDisposition.KEEP_OPEN:
+            if (self.working_state is None) != (self.next_needed is None):
+                raise ValueError("keep_open working state and next needed must be paired")
+        elif self.working_state is not None or self.next_needed is not None:
+            raise ValueError("only keep_open may update investigation working state")
+        if self.disposition == InvestigationDisposition.RESOLVED:
+            if (
+                self.durability == InvestigationDurability.LOCAL_ONLY
+                and self.represented_by_proposition_id is not None
+            ):
+                raise ValueError("local-only settlement cannot name a Proposition")
+            if self.durability is None and self.represented_by_proposition_id is not None:
+                raise ValueError("legacy settlement cannot name a Proposition")
+        elif self.durability is not None or self.represented_by_proposition_id is not None:
+            raise ValueError("only resolved investigations carry settlement metadata")
+        return self
+
+
+class InvestigationStore(Protocol):
+    def activate(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        semantic_run_id: RunId,
+        trigger_evidence_ids: tuple[EvidenceId, ...],
+        *,
+        evidence_cutoff_sequence: int,
+        max_results: int,
+        inactivity_window: int,
+        focus_suppression_after_no_progress: int = 3,
+    ) -> InvestigationActivation: ...
+
+    def apply_effects(
+        self,
+        tenant_id: TenantId,
+        semantic_run_id: RunId,
+        openings: tuple[InvestigationOpenEffect, ...],
+        decisions: tuple[InvestigationDecisionEffect, ...],
+        *,
+        max_open: int,
+        inactivity_window: int,
+        expired_investigation_ids: tuple[str, ...] = (),
+    ) -> InvestigationEffectReceipt: ...
+
+
+class PostgresInvestigationStore:
+    """Bounded noncanonical frontier using existing Evidence and Object bindings."""
+
+    def __init__(self, connect: ConnectionFactory, *, clock: Clock | None = None) -> None:
+        self._connect = connect
+        self._clock = clock or SystemClock()
+
+    def activate(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        semantic_run_id: RunId,
+        trigger_evidence_ids: tuple[EvidenceId, ...],
+        *,
+        evidence_cutoff_sequence: int,
+        max_results: int,
+        inactivity_window: int,
+        focus_suppression_after_no_progress: int = 3,
+    ) -> InvestigationActivation:
+        if principal.tenant_id != tenant_id:
+            raise InvestigationStoreConflict("investigation Principal and tenant must match")
+        if not trigger_evidence_ids or max_results == 0:
+            return InvestigationActivation()
+        if len(trigger_evidence_ids) != len(set(trigger_evidence_ids)):
+            raise InvestigationStoreConflict("trigger Evidence IDs must be unique")
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _tenant_lock(cursor, tenant_id)
+            cursor.execute(
+                """
+                SELECT evidence_id, evidence_sequence, content,
+                       source_instance_id, source_item_key
+                FROM evidence.items
+                WHERE tenant_id = %s
+                  AND evidence_id = ANY(%s)
+                  AND evidence_sequence <= %s
+                  AND access_compartments <@ %s::text[]
+                ORDER BY evidence_sequence, evidence_id
+                """,
+                (
+                    str(tenant_id),
+                    [str(item) for item in trigger_evidence_ids],
+                    evidence_cutoff_sequence,
+                    sorted(principal.compartments),
+                ),
+            )
+            trigger_rows = cursor.fetchall()
+            if len(trigger_rows) != len(trigger_evidence_ids):
+                raise InvestigationStoreConflict(
+                    "investigation activation requires visible frozen trigger Evidence"
+                )
+            trigger_content = {
+                EvidenceId(row["evidence_id"]): row["content"] for row in trigger_rows
+            }
+            trigger_lineage = {
+                EvidenceId(row["evidence_id"]): (
+                    row["source_instance_id"],
+                    row["source_item_key"],
+                )
+                for row in trigger_rows
+            }
+            current_sequence = max(int(row["evidence_sequence"]) for row in trigger_rows)
+            cursor.execute(
+                """
+                SELECT count(*)
+                FROM semantic_runs.investigations
+                WHERE tenant_id = %s
+                  AND status = 'open'
+                  AND frontier_contract_version <> 2
+                """,
+                (str(tenant_id),),
+            )
+            legacy_row = cursor.fetchone()
+            assert legacy_row is not None
+            if int(legacy_row["count"]):
+                raise InvestigationStoreConflict(
+                    "open v1 investigations must be closed before frontier v2 activation"
+                )
+            cursor.execute(
+                """
+                UPDATE semantic_runs.investigations
+                SET status = 'expired',
+                    closed_by_run = %s,
+                    closed_at = %s,
+                    close_reason = 'inactivity_window_elapsed'
+                WHERE tenant_id = %s
+                  AND status = 'open'
+                  AND frontier_contract_version = 2
+                  AND expires_after_evidence_sequence < %s
+                """,
+                (str(semantic_run_id), self._clock.now(), str(tenant_id), current_sequence),
+            )
+            cursor.execute(
+                """
+                SELECT investigation_id
+                FROM semantic_runs.investigations
+                WHERE tenant_id = %s
+                  AND status = 'expired'
+                  AND closed_by_run = %s
+                  AND close_reason = 'inactivity_window_elapsed'
+                ORDER BY investigation_id
+                """,
+                (str(tenant_id), str(semantic_run_id)),
+            )
+            expired = tuple(row["investigation_id"] for row in cursor.fetchall())
+            cursor.execute(
+                """
+                SELECT binding.evidence_id,
+                       array_agg(DISTINCT object.object_id ORDER BY object.object_id) AS object_ids
+                FROM objects.current_evidence_bindings AS binding
+                JOIN objects.evidence_binding_decisions AS decision
+                  ON decision.tenant_id = binding.tenant_id
+                 AND decision.binding_id = binding.binding_id
+                 AND decision.resolution_kind = 'resolved'
+                JOIN objects.evidence_binding_objects AS object
+                  ON object.tenant_id = binding.tenant_id
+                 AND object.binding_id = binding.binding_id
+                WHERE binding.tenant_id = %s
+                  AND binding.evidence_id = ANY(%s)
+                GROUP BY binding.evidence_id
+                """,
+                (
+                    str(tenant_id),
+                    [str(item) for item in trigger_evidence_ids],
+                ),
+            )
+            trigger_objects = {
+                EvidenceId(row["evidence_id"]): {
+                    ObjectId(item) for item in (row["object_ids"] or ())
+                }
+                for row in cursor.fetchall()
+            }
+            cursor.execute(
+                """
+                SELECT investigation.investigation_id,
+                       investigation.question,
+                       investigation.materiality,
+                       investigation.resolution_need,
+                       investigation.focus_object_ids,
+                       investigation.working_state,
+                       investigation.next_needed,
+                       investigation.progress_count,
+                       investigation.no_progress_count,
+                       investigation.created_at,
+                       investigation.created_evidence_sequence,
+                       investigation.last_evaluated_evidence_sequence,
+                       COALESCE(
+                           (
+                               SELECT jsonb_agg(
+                                   DISTINCT jsonb_build_array(
+                                       evidence.source_instance_id,
+                                       evidence.source_item_key
+                                   )
+                               )
+                               FROM evidence.items AS evidence
+                               WHERE evidence.tenant_id = investigation.tenant_id
+                                 AND (
+                                     evidence.evidence_id = ANY(
+                                         investigation.state_evidence_ids
+                                     )
+                                     OR EXISTS (
+                                         SELECT 1
+                                         FROM semantic_runs.investigation_seed_evidence AS seed
+                                         WHERE seed.tenant_id = investigation.tenant_id
+                                           AND seed.investigation_id =
+                                               investigation.investigation_id
+                                           AND seed.evidence_id = evidence.evidence_id
+                                     )
+                                 )
+                           ),
+                           '[]'::jsonb
+                       ) AS lineage_roots
+                FROM semantic_runs.investigations AS investigation
+                WHERE investigation.tenant_id = %s
+                  AND investigation.status = 'open'
+                  AND investigation.frontier_contract_version = 2
+                  AND investigation.created_by_run <> %s
+                  AND investigation.access_compartments <@ %s::text[]
+                ORDER BY investigation.last_evaluated_evidence_sequence,
+                         investigation.investigation_id
+                """,
+                (str(tenant_id), str(semantic_run_id), sorted(principal.compartments)),
+            )
+            candidates = cursor.fetchall()
+            ranked: list[
+                tuple[
+                    int,
+                    int,
+                    str,
+                    dict[str, Any],
+                    tuple[EvidenceId, ...],
+                    tuple[InvestigationActivationRoute, ...],
+                ]
+            ] = []
+            for row in candidates:
+                focus = {ObjectId(item) for item in row["focus_object_ids"]}
+                resolution_terms = _resolution_terms(row["resolution_need"])
+                lineage_roots = {(item[0], item[1]) for item in row["lineage_roots"]}
+                matched_ids: set[EvidenceId] = set()
+                route_set: set[InvestigationActivationRoute] = set()
+                for evidence_id, content in trigger_content.items():
+                    overlap = focus & trigger_objects.get(evidence_id, set())
+                    exact_focus = len(focus) >= 2 and len(overlap) >= min(2, len(focus))
+                    focus_resolution = (
+                        bool(overlap) and len(resolution_terms & _terms(content)) >= 2
+                    )
+                    direct_lineage = trigger_lineage[evidence_id] in lineage_roots
+                    if int(row["no_progress_count"]) >= focus_suppression_after_no_progress:
+                        focus_resolution = False
+                    evidence_routes = (
+                        InvestigationActivationRoute.EXACT_FOCUS if exact_focus else None,
+                        (
+                            InvestigationActivationRoute.FOCUS_RESOLUTION
+                            if focus_resolution
+                            else None
+                        ),
+                        (InvestigationActivationRoute.DIRECT_LINEAGE if direct_lineage else None),
+                    )
+                    selected_routes = tuple(item for item in evidence_routes if item is not None)
+                    if selected_routes:
+                        matched_ids.add(evidence_id)
+                        route_set.update(selected_routes)
+                matched = tuple(sorted(matched_ids, key=str))
+                if not matched:
+                    continue
+                routes = tuple(
+                    route for route in InvestigationActivationRoute if route in route_set
+                )
+                lane = min(
+                    {
+                        InvestigationActivationRoute.EXACT_FOCUS: 0,
+                        InvestigationActivationRoute.DIRECT_LINEAGE: 1,
+                        InvestigationActivationRoute.FOCUS_RESOLUTION: 2,
+                    }[route]
+                    for route in routes
+                )
+                ranked.append(
+                    (
+                        lane,
+                        int(row["last_evaluated_evidence_sequence"]),
+                        row["investigation_id"],
+                        row,
+                        matched,
+                        routes,
+                    )
+                )
+            ranked.sort(key=lambda item: (item[0], item[1], item[2]))
+            records = tuple(
+                InvestigationActivationRecord(
+                    investigation_id=row["investigation_id"],
+                    handle=_investigation_handle(
+                        tenant_id, semantic_run_id, row["investigation_id"]
+                    ),
+                    focus_object_ids=tuple(
+                        sorted((ObjectId(item) for item in row["focus_object_ids"]), key=str)
+                    ),
+                    question=row["question"],
+                    materiality=row["materiality"],
+                    resolution_need=row["resolution_need"],
+                    working_state=row["working_state"],
+                    next_needed=row["next_needed"],
+                    progress_count=int(row["progress_count"]),
+                    no_progress_count=int(row["no_progress_count"]),
+                    created_at=row["created_at"],
+                    created_evidence_sequence=int(row["created_evidence_sequence"]),
+                    last_evaluated_evidence_sequence=int(row["last_evaluated_evidence_sequence"]),
+                    matching_evidence_sequence=current_sequence,
+                    matching_evidence_ids=matched,
+                    activation_routes=routes,
+                )
+                for _, _, _, row, matched, routes in ranked[:max_results]
+            )
+            cursor.execute(
+                """
+                SELECT count(*)
+                FROM semantic_runs.investigations
+                WHERE tenant_id = %s AND status = 'open'
+                """,
+                (str(tenant_id),),
+            )
+            count_row = cursor.fetchone()
+            assert count_row is not None
+            return InvestigationActivation(
+                records=records,
+                expired_investigation_ids=expired,
+                open_investigation_backlog=int(count_row["count"]),
+            )
+
+    def apply_effects(
+        self,
+        tenant_id: TenantId,
+        semantic_run_id: RunId,
+        openings: tuple[InvestigationOpenEffect, ...],
+        decisions: tuple[InvestigationDecisionEffect, ...],
+        *,
+        max_open: int,
+        inactivity_window: int,
+        expired_investigation_ids: tuple[str, ...] = (),
+    ) -> InvestigationEffectReceipt:
+        ordinals = [item.effect_ordinal for item in openings] + [
+            item.effect_ordinal for item in decisions
+        ]
+        if len(ordinals) != len(set(ordinals)):
+            raise InvestigationStoreConflict("investigation effect ordinals must be unique")
+        opened: list[str] = []
+        deduplicated: list[str] = []
+        kept: list[str] = []
+        resolved: list[str] = []
+        rejected: list[str] = []
+        settlements: list[InvestigationSettlementReceipt] = []
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _tenant_lock(cursor, tenant_id)
+            for opening in openings:
+                seed_rows = _seed_rows(cursor, tenant_id, opening.seed_evidence_ids)
+                derived_access = tuple(
+                    sorted(set().union(*(set(row["access_compartments"]) for row in seed_rows)))
+                )
+                if derived_access != opening.access_compartments:
+                    raise InvestigationStoreConflict(
+                        "investigation access must be derived from its seed Evidence"
+                    )
+                cursor.execute(
+                    """
+                    SELECT investigation_id, question, normalized_question, materiality,
+                           resolution_need, focus_object_ids, access_compartments,
+                           frontier_contract_version
+                    FROM semantic_runs.investigations
+                    WHERE tenant_id = %s AND created_by_run = %s AND creation_ordinal = %s
+                    """,
+                    (str(tenant_id), str(semantic_run_id), opening.effect_ordinal),
+                )
+                replay = cursor.fetchone()
+                if replay is not None:
+                    cursor.execute(
+                        """
+                        SELECT evidence_id
+                        FROM semantic_runs.investigation_seed_evidence
+                        WHERE tenant_id = %s AND investigation_id = %s
+                        ORDER BY evidence_sequence, evidence_id
+                        """,
+                        (str(tenant_id), replay["investigation_id"]),
+                    )
+                    replay_seed_ids = tuple(
+                        EvidenceId(item["evidence_id"]) for item in cursor.fetchall()
+                    )
+                    if (
+                        replay["question"] != opening.question
+                        or replay["normalized_question"] != opening.normalized_question
+                        or replay["materiality"] != opening.materiality
+                        or replay["resolution_need"] != opening.resolution_need
+                        or tuple(ObjectId(item) for item in replay["focus_object_ids"])
+                        != opening.focus_object_ids
+                        or int(replay["frontier_contract_version"]) != 2
+                        or tuple(replay["access_compartments"]) != opening.access_compartments
+                        or replay_seed_ids != opening.seed_evidence_ids
+                    ):
+                        raise InvestigationStoreConflict("investigation creation replay changed")
+                    opened.append(replay["investigation_id"])
+                    continue
+                cursor.execute(
+                    """
+                    SELECT investigation_id
+                    FROM semantic_runs.investigations
+                    WHERE tenant_id = %s AND status = 'open'
+                      AND normalized_question = %s
+                      AND access_compartments = %s::text[]
+                    """,
+                    (
+                        str(tenant_id),
+                        opening.normalized_question,
+                        list(opening.access_compartments),
+                    ),
+                )
+                duplicate = cursor.fetchone()
+                if duplicate is not None:
+                    deduplicated.append(duplicate["investigation_id"])
+                    continue
+                cursor.execute(
+                    """
+                    SELECT count(*)
+                    FROM semantic_runs.investigations
+                    WHERE tenant_id = %s AND status = 'open'
+                    """,
+                    (str(tenant_id),),
+                )
+                count_row = cursor.fetchone()
+                assert count_row is not None
+                if int(count_row["count"]) >= max_open:
+                    raise InvestigationCapacityExceeded(
+                        "open investigation backlog reached its configured cap"
+                    )
+                investigation_id = _investigation_id(
+                    tenant_id, semantic_run_id, opening.effect_ordinal
+                )
+                creation_sequence = max(int(row["evidence_sequence"]) for row in seed_rows)
+                cursor.execute(
+                    """
+                    INSERT INTO semantic_runs.investigations (
+                        tenant_id, investigation_id, question, normalized_question, status,
+                        access_compartments, created_by_run, creation_ordinal, created_at,
+                        created_evidence_sequence, last_matched_evidence_sequence,
+                        last_evaluated_evidence_sequence, expires_after_evidence_sequence,
+                        frontier_contract_version, materiality, resolution_need, focus_object_ids
+                    ) VALUES (
+                        %s, %s, %s, %s, 'open', %s, %s, %s, %s,
+                        %s, %s, %s, %s, 2, %s, %s, %s
+                    )
+                    """,
+                    (
+                        str(tenant_id),
+                        investigation_id,
+                        opening.question,
+                        opening.normalized_question,
+                        list(opening.access_compartments),
+                        str(semantic_run_id),
+                        opening.effect_ordinal,
+                        self._clock.now(),
+                        creation_sequence,
+                        creation_sequence,
+                        creation_sequence,
+                        creation_sequence + inactivity_window,
+                        opening.materiality,
+                        opening.resolution_need,
+                        [str(item) for item in opening.focus_object_ids],
+                    ),
+                )
+                cursor.executemany(
+                    """
+                    INSERT INTO semantic_runs.investigation_seed_evidence (
+                        tenant_id, investigation_id, evidence_id, evidence_sequence
+                    ) VALUES (%s, %s, %s, %s)
+                    """,
+                    [
+                        (
+                            str(tenant_id),
+                            investigation_id,
+                            row["evidence_id"],
+                            int(row["evidence_sequence"]),
+                        )
+                        for row in seed_rows
+                    ],
+                )
+                opened.append(investigation_id)
+            for decision_effect in decisions:
+                cursor.execute(
+                    """
+                    SELECT *
+                    FROM semantic_runs.investigations
+                    WHERE tenant_id = %s AND investigation_id = %s
+                    FOR UPDATE
+                    """,
+                    (str(tenant_id), decision_effect.investigation_id),
+                )
+                row = cursor.fetchone()
+                if row is None:
+                    raise InvestigationStoreConflict("issued investigation no longer exists")
+                if row["last_effect_run"] == str(semantic_run_id):
+                    if (
+                        int(row["last_effect_ordinal"]) != decision_effect.effect_ordinal
+                        or row["last_effect_disposition"] != decision_effect.disposition.value
+                        or row["last_effect_digest"] != _decision_digest(decision_effect)
+                    ):
+                        raise InvestigationStoreConflict("investigation decision replay changed")
+                    _append_disposition(
+                        decision_effect.disposition,
+                        decision_effect.investigation_id,
+                        kept,
+                        resolved,
+                        rejected,
+                    )
+                    if (
+                        decision_effect.disposition == InvestigationDisposition.RESOLVED
+                        and decision_effect.durability is not None
+                    ):
+                        settlements.append(
+                            InvestigationSettlementReceipt(
+                                investigation_id=decision_effect.investigation_id,
+                                durability=decision_effect.durability,
+                                represented_by_proposition_id=(
+                                    decision_effect.represented_by_proposition_id
+                                ),
+                            )
+                        )
+                    continue
+                if row["status"] != "open":
+                    raise InvestigationStoreConflict(
+                        "only an open issued investigation may be decided"
+                    )
+                if decision_effect.evidence_ids:
+                    _seed_rows(cursor, tenant_id, decision_effect.evidence_ids)
+                state_evidence_ids = tuple(
+                    sorted(
+                        {
+                            *(EvidenceId(item) for item in row["state_evidence_ids"]),
+                            *decision_effect.evidence_ids,
+                        },
+                        key=str,
+                    )
+                )
+                if len(state_evidence_ids) > _MAX_STATE_EVIDENCE:
+                    raise InvestigationStoreConflict(
+                        "investigation working-state Evidence basis exceeded its bounded cap"
+                    )
+                if decision_effect.disposition == InvestigationDisposition.KEEP_OPEN:
+                    current_state = (row["working_state"], row["next_needed"])
+                    next_state = (
+                        decision_effect.working_state,
+                        decision_effect.next_needed,
+                    )
+                    new_evidence = set(decision_effect.evidence_ids) - {
+                        EvidenceId(item) for item in row["state_evidence_ids"]
+                    }
+                    made_progress = current_state != next_state and bool(new_evidence)
+                    cursor.execute(
+                        """
+                        UPDATE semantic_runs.investigations
+                        SET last_matched_evidence_sequence = GREATEST(
+                                last_matched_evidence_sequence, %s
+                            ),
+                            last_evaluated_evidence_sequence = GREATEST(
+                                last_evaluated_evidence_sequence, %s
+                            ),
+                            expires_after_evidence_sequence = CASE
+                                WHEN %s THEN GREATEST(
+                                    expires_after_evidence_sequence, %s + %s
+                                )
+                                ELSE expires_after_evidence_sequence
+                            END,
+                            working_state = %s,
+                            next_needed = %s,
+                            state_evidence_ids = %s,
+                            progress_count = progress_count + CASE WHEN %s THEN 1 ELSE 0 END,
+                            no_progress_count = CASE
+                                WHEN %s THEN 0 ELSE no_progress_count + 1
+                            END,
+                            last_progress_evidence_sequence = CASE
+                                WHEN %s THEN %s ELSE last_progress_evidence_sequence
+                            END,
+                            last_effect_run = %s,
+                            last_effect_ordinal = %s,
+                            last_effect_disposition = %s,
+                            last_effect_digest = %s
+                        WHERE tenant_id = %s AND investigation_id = %s
+                        """,
+                        (
+                            decision_effect.matched_evidence_sequence,
+                            decision_effect.matched_evidence_sequence,
+                            made_progress,
+                            decision_effect.matched_evidence_sequence,
+                            inactivity_window,
+                            decision_effect.working_state,
+                            decision_effect.next_needed,
+                            [str(item) for item in state_evidence_ids],
+                            made_progress,
+                            made_progress,
+                            made_progress,
+                            decision_effect.matched_evidence_sequence,
+                            str(semantic_run_id),
+                            decision_effect.effect_ordinal,
+                            decision_effect.disposition.value,
+                            _decision_digest(decision_effect),
+                            str(tenant_id),
+                            decision_effect.investigation_id,
+                        ),
+                    )
+                else:
+                    cursor.execute(
+                        """
+                        UPDATE semantic_runs.investigations
+                        SET status = %s,
+                            last_matched_evidence_sequence = GREATEST(
+                                last_matched_evidence_sequence, %s
+                            ),
+                            last_evaluated_evidence_sequence = GREATEST(
+                                last_evaluated_evidence_sequence, %s
+                            ),
+                            state_evidence_ids = %s,
+                            progress_count = progress_count + 1,
+                            no_progress_count = 0,
+                            last_progress_evidence_sequence = %s,
+                            closed_by_run = %s,
+                            closed_at = %s,
+                            close_reason = %s,
+                            close_durability = %s,
+                            represented_by_proposition_id = %s,
+                            last_effect_run = %s,
+                            last_effect_ordinal = %s,
+                            last_effect_disposition = %s,
+                            last_effect_digest = %s
+                        WHERE tenant_id = %s AND investigation_id = %s
+                        """,
+                        (
+                            decision_effect.disposition.value,
+                            decision_effect.matched_evidence_sequence,
+                            decision_effect.matched_evidence_sequence,
+                            [str(item) for item in state_evidence_ids],
+                            decision_effect.matched_evidence_sequence,
+                            str(semantic_run_id),
+                            self._clock.now(),
+                            decision_effect.reason,
+                            (
+                                None
+                                if decision_effect.durability is None
+                                else decision_effect.durability.value
+                            ),
+                            (
+                                None
+                                if decision_effect.represented_by_proposition_id is None
+                                else str(decision_effect.represented_by_proposition_id)
+                            ),
+                            str(semantic_run_id),
+                            decision_effect.effect_ordinal,
+                            decision_effect.disposition.value,
+                            _decision_digest(decision_effect),
+                            str(tenant_id),
+                            decision_effect.investigation_id,
+                        ),
+                    )
+                _append_disposition(
+                    decision_effect.disposition,
+                    decision_effect.investigation_id,
+                    kept,
+                    resolved,
+                    rejected,
+                )
+                if (
+                    decision_effect.disposition == InvestigationDisposition.RESOLVED
+                    and decision_effect.durability is not None
+                ):
+                    settlements.append(
+                        InvestigationSettlementReceipt(
+                            investigation_id=decision_effect.investigation_id,
+                            durability=decision_effect.durability,
+                            represented_by_proposition_id=(
+                                decision_effect.represented_by_proposition_id
+                            ),
+                        )
+                    )
+            cursor.execute(
+                """
+                SELECT count(*)
+                FROM semantic_runs.investigations
+                WHERE tenant_id = %s AND status = 'open'
+                """,
+                (str(tenant_id),),
+            )
+            count_row = cursor.fetchone()
+            assert count_row is not None
+            return InvestigationEffectReceipt(
+                opened_investigation_ids=tuple(opened),
+                deduplicated_investigation_ids=tuple(deduplicated),
+                kept_open_investigation_ids=tuple(kept),
+                resolved_investigation_ids=tuple(resolved),
+                rejected_investigation_ids=tuple(rejected),
+                expired_investigation_ids=expired_investigation_ids,
+                open_investigation_backlog=int(count_row["count"]),
+                settlements=tuple(settlements),
+            )
+
+
+def normalize_investigation_question(value: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+
+def _decision_digest(effect: InvestigationDecisionEffect) -> str:
+    return hashlib.sha256(effect.model_dump_json().encode()).hexdigest()
+
+
+def _seed_rows(
+    cursor: Any,
+    tenant_id: TenantId,
+    evidence_ids: tuple[EvidenceId, ...],
+) -> tuple[dict[str, Any], ...]:
+    cursor.execute(
+        """
+        SELECT evidence_id, evidence_sequence, access_compartments
+        FROM evidence.items
+        WHERE tenant_id = %s AND evidence_id = ANY(%s)
+        ORDER BY evidence_sequence, evidence_id
+        """,
+        (str(tenant_id), [str(item) for item in evidence_ids]),
+    )
+    rows = tuple(cursor.fetchall())
+    if len(rows) != len(evidence_ids):
+        raise InvestigationStoreConflict("investigation Evidence belongs to another tenant")
+    return rows
+
+
+def _tenant_lock(cursor: Any, tenant_id: TenantId) -> None:
+    cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (str(tenant_id),))
+
+
+def _investigation_id(tenant_id: TenantId, run_id: RunId, ordinal: int) -> str:
+    digest = hashlib.sha256(f"{tenant_id}:{run_id}:{ordinal}".encode()).hexdigest()[:32]
+    return f"inv_{digest}"
+
+
+def _investigation_handle(
+    tenant_id: TenantId,
+    run_id: RunId,
+    investigation_id: str,
+) -> InvestigationHandle:
+    digest = hashlib.sha256(
+        f"{tenant_id}:{run_id}:investigation:{investigation_id}".encode()
+    ).hexdigest()[:24]
+    return InvestigationHandle(token=f"ih_{digest}")
+
+
+def _terms(value: str) -> frozenset[str]:
+    return frozenset(
+        token
+        for token in (item.casefold() for item in _WORD.findall(value))
+        if len(token) >= 2 and token not in _STOP_WORDS
+    )
+
+
+def _resolution_terms(value: str) -> frozenset[str]:
+    return _terms(value) - _GENERIC_RESOLUTION_WORDS
+
+
+def _append_disposition(
+    disposition: InvestigationDisposition,
+    investigation_id: str,
+    kept: list[str],
+    resolved: list[str],
+    rejected: list[str],
+) -> None:
+    {
+        InvestigationDisposition.KEEP_OPEN: kept,
+        InvestigationDisposition.RESOLVED: resolved,
+        InvestigationDisposition.REJECTED: rejected,
+    }[disposition].append(investigation_id)

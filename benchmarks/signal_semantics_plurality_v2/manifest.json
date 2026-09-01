@@ -1,0 +1,11 @@
+{
+  "benchmark_version": "signal-semantics-plurality-v2",
+  "case_count": 10,
+  "files": {
+    "README.md": "65af5ce487f1a55840c1b9965820f2db6008098ce127185bef186557b9de5815",
+    "cases.jsonl": "de860e0b0c06ce2c42c3bb41b51247f7f20c5f61ba033fb99485f93ed7eb8d14"
+  },
+  "frozen_before_live_calls": true,
+  "schema_version": 1,
+  "source_failure_receipt": "companyyear-belief-reconciliation-live-500x20-signal-types-v2"
+}

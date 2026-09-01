@@ -1,0 +1,842 @@
+from collections.abc import Callable
+from datetime import datetime
+
+import pytest
+from psycopg import Connection
+
+from fyralis.evidence import Evidence, EvidenceLedger, RevisionCapability
+from fyralis.foundation import EvidenceId, FrozenClock, ObjectId, PrincipalContext, RunId, TenantId
+from fyralis.objects import ObjectKind, ObjectRegistry
+from fyralis.retrieval import (
+    BootstrapMode,
+    BootstrapRequest,
+    ContextBundle,
+    PostgresRetrieval,
+)
+from fyralis.semantic_loop import (
+    InvestigationCapacityExceeded,
+    InvestigationDecisionEffect,
+    InvestigationDisposition,
+    InvestigationOpenEffect,
+    InvestigationStoreConflict,
+    PostgresInvestigationStore,
+    PostgresRunJournal,
+    RunCapability,
+    RunMode,
+    SemanticRunRequest,
+    normalize_investigation_question,
+)
+from tests.retrieval.conftest import (
+    bind_objects,
+    commit_evidence,
+    principal,
+    register_object,
+)
+
+
+def _run(
+    retrieval: PostgresRetrieval,
+    journal: PostgresRunJournal,
+    tenant: TenantId,
+    viewer: PrincipalContext,
+    evidence: Evidence,
+    run_id: str,
+) -> ContextBundle:
+    context = retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId(run_id),
+            trigger_evidence_id=evidence.evidence_id,
+        ),
+    )
+    journal.begin_or_load(
+        SemanticRunRequest(
+            tenant_id=tenant,
+            semantic_run_id=RunId(run_id),
+            principal=viewer,
+            mode=RunMode.ASSIMILATE,
+            capabilities=frozenset({RunCapability.SEARCH, RunCapability.MEMORY_EDIT}),
+            context=context,
+        )
+    )
+    return context
+
+
+def _open_effect(
+    *,
+    question: str,
+    seed_evidence_ids: tuple[EvidenceId, ...],
+    focus_object_ids: tuple[ObjectId, ...],
+    resolution_need: str,
+    effect_ordinal: int = 1,
+    access_compartments: tuple[str, ...] = (),
+) -> InvestigationOpenEffect:
+    return InvestigationOpenEffect(
+        effect_ordinal=effect_ordinal,
+        question=question,
+        normalized_question=normalize_investigation_question(question),
+        materiality=(
+            "Resolving this uncertainty would materially change durable company understanding."
+        ),
+        resolution_need=resolution_need,
+        focus_object_ids=tuple(sorted(focus_object_ids, key=str)),
+        seed_evidence_ids=seed_evidence_ids,
+        access_compartments=access_compartments,
+    )
+
+
+def test_investigation_store_deduplicates_by_exact_question_and_access(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    store = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant))
+    public = principal(tenant)
+    private = principal(tenant, "leadership")
+    atlas = register_object(object_registry, tenant, "Atlas", "frontier-atlas")
+    public_seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="frontier-public",
+        item="seed",
+        content="Atlas recovery required manual intervention.",
+    )
+    private_seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="frontier-private",
+        item="seed",
+        content="Atlas recovery required manual intervention.",
+        compartments=frozenset({"leadership"}),
+    )
+    bind_objects(object_registry, public_seed, (atlas,), public)
+    bind_objects(object_registry, private_seed, (atlas,), private)
+    _run(retrieval, journal, tenant, public, public_seed, "frontier-open-public")
+    _run(retrieval, journal, tenant, private, private_seed, "frontier-open-private")
+    question = "Why does Atlas recovery require manual intervention?"
+    public_effect = _open_effect(
+        question=question,
+        seed_evidence_ids=(public_seed.evidence_id,),
+        focus_object_ids=(atlas.object_id,),
+        resolution_need="Atlas recovery records explaining repeated manual intervention.",
+    )
+    first = store.apply_effects(
+        tenant,
+        RunId("frontier-open-public"),
+        (public_effect,),
+        (),
+        max_open=100,
+        inactivity_window=100,
+    )
+    replay = store.apply_effects(
+        tenant,
+        RunId("frontier-open-public"),
+        (public_effect,),
+        (),
+        max_open=100,
+        inactivity_window=100,
+    )
+    duplicate_run = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="frontier-public-duplicate",
+        item="seed",
+        content="Atlas recovery required manual intervention again.",
+    )
+    bind_objects(object_registry, duplicate_run, (atlas,), public)
+    _run(retrieval, journal, tenant, public, duplicate_run, "frontier-open-duplicate")
+    duplicate = store.apply_effects(
+        tenant,
+        RunId("frontier-open-duplicate"),
+        (public_effect.model_copy(update={"seed_evidence_ids": (duplicate_run.evidence_id,)}),),
+        (),
+        max_open=100,
+        inactivity_window=100,
+    )
+    with pytest.raises(InvestigationStoreConflict, match="creation replay changed"):
+        store.apply_effects(
+            tenant,
+            RunId("frontier-open-public"),
+            (public_effect.model_copy(update={"seed_evidence_ids": (duplicate_run.evidence_id,)}),),
+            (),
+            max_open=100,
+            inactivity_window=100,
+        )
+    private_effect = public_effect.model_copy(
+        update={
+            "seed_evidence_ids": (private_seed.evidence_id,),
+            "access_compartments": ("leadership",),
+        }
+    )
+    private_result = store.apply_effects(
+        tenant,
+        RunId("frontier-open-private"),
+        (private_effect,),
+        (),
+        max_open=100,
+        inactivity_window=100,
+    )
+
+    assert replay == first
+    assert duplicate.deduplicated_investigation_ids == first.opened_investigation_ids
+    assert private_result.opened_investigation_ids != first.opened_investigation_ids
+    assert private_result.open_investigation_backlog == 2
+    with pytest.raises(InvestigationStoreConflict, match="another tenant"):
+        store.apply_effects(
+            TenantId("frontier-other-tenant"),
+            RunId("frontier-open-public"),
+            (public_effect,),
+            (),
+            max_open=100,
+            inactivity_window=100,
+        )
+
+
+def test_activation_is_bounded_access_safe_and_replayable(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    store = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant))
+    viewer = principal(tenant)
+    atlas = register_object(object_registry, tenant, "Atlas", "activation-atlas")
+    seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="activation-seed",
+        item="seed",
+        content="Atlas deployment repeatedly stalls at compliance review.",
+    )
+    bind_objects(object_registry, seed, (atlas,), viewer)
+    _run(retrieval, journal, tenant, viewer, seed, "activation-open")
+    question = "Why does Atlas deployment repeatedly stall at compliance review?"
+    opened = store.apply_effects(
+        tenant,
+        RunId("activation-open"),
+        (
+            _open_effect(
+                question=question,
+                seed_evidence_ids=(seed.evidence_id,),
+                focus_object_ids=(atlas.object_id,),
+                resolution_need="Atlas compliance review and deployment stall records.",
+            ),
+        ),
+        (),
+        max_open=100,
+        inactivity_window=100,
+    )
+    trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="activation-future",
+        item="future",
+        content="Atlas deployment stalled again during compliance review.",
+    )
+    bind_objects(object_registry, trigger, (atlas,), viewer)
+    context = _run(retrieval, journal, tenant, viewer, trigger, "activation-future")
+    activation = store.activate(
+        tenant,
+        viewer,
+        RunId("activation-future"),
+        (trigger.evidence_id,),
+        evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+        max_results=3,
+        inactivity_window=100,
+    )
+    record = activation.records[0]
+
+    assert record.investigation_id == opened.opened_investigation_ids[0]
+    assert record.focus_object_ids == (atlas.object_id,)
+    assert record.matching_evidence_ids == (trigger.evidence_id,)
+    assert tuple(item.value for item in record.activation_routes) == ("focus_resolution",)
+
+    kept = store.apply_effects(
+        tenant,
+        RunId("activation-future"),
+        (),
+        (
+            InvestigationDecisionEffect(
+                effect_ordinal=1,
+                investigation_id=record.investigation_id,
+                disposition=InvestigationDisposition.KEEP_OPEN,
+                reason="The repeated stall is relevant, but its cause remains unresolved.",
+                evidence_ids=(trigger.evidence_id,),
+                matched_evidence_sequence=record.matching_evidence_sequence,
+                working_state=(
+                    "Atlas repeatedly stalls during compliance review; the cause remains unknown."
+                ),
+                next_needed="An authoritative Atlas compliance decision or direct revision.",
+            ),
+        ),
+        max_open=100,
+        inactivity_window=100,
+    )
+    replay = store.apply_effects(
+        tenant,
+        RunId("activation-future"),
+        (),
+        (
+            InvestigationDecisionEffect(
+                effect_ordinal=1,
+                investigation_id=record.investigation_id,
+                disposition=InvestigationDisposition.KEEP_OPEN,
+                reason="The repeated stall is relevant, but its cause remains unresolved.",
+                evidence_ids=(trigger.evidence_id,),
+                matched_evidence_sequence=record.matching_evidence_sequence,
+                working_state=(
+                    "Atlas repeatedly stalls during compliance review; the cause remains unknown."
+                ),
+                next_needed="An authoritative Atlas compliance decision or direct revision.",
+            ),
+        ),
+        max_open=100,
+        inactivity_window=100,
+    )
+    assert replay == kept
+    changed_decision = InvestigationDecisionEffect(
+        effect_ordinal=1,
+        investigation_id=record.investigation_id,
+        disposition=InvestigationDisposition.KEEP_OPEN,
+        reason="A changed replay reason must be rejected.",
+        evidence_ids=(trigger.evidence_id,),
+        matched_evidence_sequence=record.matching_evidence_sequence,
+        working_state="Atlas still stalls during compliance review.",
+        next_needed="A different authoritative record.",
+    )
+    with pytest.raises(InvestigationStoreConflict, match="decision replay changed"):
+        store.apply_effects(
+            tenant,
+            RunId("activation-future"),
+            (),
+            (changed_decision,),
+            max_open=100,
+            inactivity_window=100,
+        )
+
+    public_without_private = principal(tenant)
+    hidden_seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="activation-hidden",
+        item="seed",
+        content="Atlas leadership review stalled.",
+        compartments=frozenset({"leadership"}),
+    )
+    private = principal(tenant, "leadership")
+    bind_objects(object_registry, hidden_seed, (atlas,), private)
+    _run(retrieval, journal, tenant, private, hidden_seed, "activation-hidden-open")
+    hidden_question = "Why does Atlas leadership review stall?"
+    store.apply_effects(
+        tenant,
+        RunId("activation-hidden-open"),
+        (
+            _open_effect(
+                question=hidden_question,
+                seed_evidence_ids=(hidden_seed.evidence_id,),
+                focus_object_ids=(atlas.object_id,),
+                resolution_need="Atlas leadership review records explaining the stall.",
+                access_compartments=("leadership",),
+            ),
+        ),
+        (),
+        max_open=100,
+        inactivity_window=100,
+    )
+    public_activation = store.activate(
+        tenant,
+        public_without_private,
+        RunId("activation-future"),
+        (trigger.evidence_id,),
+        evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+        max_results=3,
+        inactivity_window=100,
+    )
+    assert all(item.question != hidden_question for item in public_activation.records)
+
+
+def test_frontier_backlog_cap_and_lazy_expiry_are_fail_closed(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    store = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant))
+    viewer = principal(tenant)
+    atlas = register_object(object_registry, tenant, "Atlas", "bounded-atlas")
+    seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="bounded-seed",
+        item="seed",
+        content="Atlas status remains unexplained.",
+    )
+    bind_objects(object_registry, seed, (atlas,), viewer)
+    _run(retrieval, journal, tenant, viewer, seed, "bounded-open")
+    question = "Why does Atlas status remain unexplained?"
+    opened = store.apply_effects(
+        tenant,
+        RunId("bounded-open"),
+        (
+            _open_effect(
+                question=question,
+                seed_evidence_ids=(seed.evidence_id,),
+                focus_object_ids=(atlas.object_id,),
+                resolution_need="Atlas operational records explaining the unresolved state.",
+            ),
+        ),
+        (),
+        max_open=1,
+        inactivity_window=1,
+    )
+    second_seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="bounded-second",
+        item="seed",
+        content="Atlas ownership is also unexplained.",
+    )
+    bind_objects(object_registry, second_seed, (atlas,), viewer)
+    _run(retrieval, journal, tenant, viewer, second_seed, "bounded-second")
+    with pytest.raises(InvestigationCapacityExceeded):
+        store.apply_effects(
+            tenant,
+            RunId("bounded-second"),
+            (
+                _open_effect(
+                    question="Why is Atlas ownership unexplained?",
+                    seed_evidence_ids=(second_seed.evidence_id,),
+                    focus_object_ids=(atlas.object_id,),
+                    resolution_need="Atlas ownership records identifying accountable leadership.",
+                ),
+            ),
+            (),
+            max_open=1,
+            inactivity_window=1,
+        )
+    trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="bounded-trigger",
+        item="later",
+        content="An unrelated routine observation arrived later.",
+    )
+    context = _run(retrieval, journal, tenant, viewer, trigger, "bounded-expiry")
+    activation = store.activate(
+        tenant,
+        viewer,
+        RunId("bounded-expiry"),
+        (trigger.evidence_id,),
+        evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+        max_results=3,
+        inactivity_window=1,
+    )
+    replayed_activation = store.activate(
+        tenant,
+        viewer,
+        RunId("bounded-expiry"),
+        (trigger.evidence_id,),
+        evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+        max_results=3,
+        inactivity_window=1,
+    )
+
+    assert replayed_activation == activation
+    assert activation.records == ()
+    assert activation.expired_investigation_ids == opened.opened_investigation_ids
+    assert activation.open_investigation_backlog == 0
+
+
+def test_precise_activation_routes_are_input_order_stable(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    store = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant))
+    viewer = principal(tenant)
+    atlas = register_object(object_registry, tenant, "Atlas", "rank-atlas")
+    finance = register_object(
+        object_registry,
+        tenant,
+        "Finance",
+        "rank-finance",
+        kind=ObjectKind.ORGANIZATION,
+    )
+    exact_seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="rank-exact-seed",
+        item="seed",
+        content="Atlas and Finance have an unresolved approval dependency.",
+    )
+    focus_seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="rank-focus-seed",
+        item="seed",
+        content="Atlas deployment cadence remains unexplained.",
+    )
+    bind_objects(object_registry, exact_seed, (atlas, finance), viewer)
+    bind_objects(object_registry, focus_seed, (atlas,), viewer)
+    _run(retrieval, journal, tenant, viewer, exact_seed, "rank-exact-open")
+    _run(retrieval, journal, tenant, viewer, focus_seed, "rank-focus-open")
+    exact_opened = store.apply_effects(
+        tenant,
+        RunId("rank-exact-open"),
+        (
+            _open_effect(
+                question="Why is the Atlas and Finance approval path delayed?",
+                seed_evidence_ids=(exact_seed.evidence_id,),
+                focus_object_ids=(atlas.object_id, finance.object_id),
+                resolution_need="Atlas Finance approval review and policy timing records.",
+            ),
+        ),
+        (),
+        max_open=100,
+        inactivity_window=100,
+    )
+    focus_opened = store.apply_effects(
+        tenant,
+        RunId("rank-focus-open"),
+        (
+            _open_effect(
+                question="Why does Atlas deployment cadence repeat?",
+                seed_evidence_ids=(focus_seed.evidence_id,),
+                focus_object_ids=(atlas.object_id,),
+                resolution_need="Atlas deployment cadence anomaly and recurrence records.",
+            ),
+        ),
+        (),
+        max_open=100,
+        inactivity_window=100,
+    )
+    exact_trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="rank-exact-trigger",
+        item="future",
+        content="Atlas and Finance entered another approval review.",
+    )
+    focus_trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="rank-focus-trigger",
+        item="future",
+        content="Atlas deployment cadence anomaly recurred.",
+    )
+    bind_objects(object_registry, exact_trigger, (atlas, finance), viewer)
+    bind_objects(object_registry, focus_trigger, (atlas,), viewer)
+    context = _run(retrieval, journal, tenant, viewer, focus_trigger, "rank-activation")
+    forward = store.activate(
+        tenant,
+        viewer,
+        RunId("rank-activation"),
+        (exact_trigger.evidence_id, focus_trigger.evidence_id),
+        evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+        max_results=2,
+        inactivity_window=100,
+    )
+    reverse = store.activate(
+        tenant,
+        viewer,
+        RunId("rank-activation"),
+        (focus_trigger.evidence_id, exact_trigger.evidence_id),
+        evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+        max_results=2,
+        inactivity_window=100,
+    )
+
+    assert tuple(item.investigation_id for item in forward.records) == (
+        exact_opened.opened_investigation_ids[0],
+        focus_opened.opened_investigation_ids[0],
+    )
+    assert reverse == forward
+    assert tuple(item.value for item in forward.records[0].activation_routes) == (
+        "exact_focus",
+        "focus_resolution",
+    )
+    assert tuple(item.value for item in forward.records[1].activation_routes) == (
+        "focus_resolution",
+    )
+
+
+def test_generic_object_or_question_vocabulary_does_not_activate(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    store = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant))
+    viewer = principal(tenant)
+    atlas = register_object(object_registry, tenant, "Atlas", "generic-atlas")
+    seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="generic-seed",
+        item="seed",
+        content="Atlas may depend on a vendor contract approval.",
+    )
+    bind_objects(object_registry, seed, (atlas,), viewer)
+    _run(retrieval, journal, tenant, viewer, seed, "generic-open")
+    store.apply_effects(
+        tenant,
+        RunId("generic-open"),
+        (
+            _open_effect(
+                question="Is a vendor blocking Atlas?",
+                seed_evidence_ids=(seed.evidence_id,),
+                focus_object_ids=(atlas.object_id,),
+                resolution_need="Atlas vendor contract approval and procurement timing records.",
+            ),
+        ),
+        (),
+        max_open=100,
+        inactivity_window=100,
+    )
+    trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="generic-trigger",
+        item="future",
+        content="Atlas project status has another owner-reported dependency.",
+    )
+    bind_objects(object_registry, trigger, (atlas,), viewer)
+    context = _run(retrieval, journal, tenant, viewer, trigger, "generic-activation")
+
+    activation = store.activate(
+        tenant,
+        viewer,
+        RunId("generic-activation"),
+        (trigger.evidence_id,),
+        evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+        max_results=3,
+        inactivity_window=100,
+    )
+
+    assert activation.records == ()
+
+
+def test_no_progress_suppresses_broad_activation_but_direct_lineage_reactivates(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    store = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant))
+    viewer = principal(tenant)
+    atlas = register_object(object_registry, tenant, "Atlas", "progress-atlas")
+    seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="progress-source",
+        item="atlas-state",
+        revision="r1",
+        order=1,
+        capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        content="Atlas compliance review delayed deployment timing.",
+    )
+    bind_objects(object_registry, seed, (atlas,), viewer)
+    _run(retrieval, journal, tenant, viewer, seed, "progress-open")
+    opened = store.apply_effects(
+        tenant,
+        RunId("progress-open"),
+        (
+            _open_effect(
+                question="Why does Atlas compliance review delay deployment?",
+                seed_evidence_ids=(seed.evidence_id,),
+                focus_object_ids=(atlas.object_id,),
+                resolution_need="Atlas compliance review and deployment timing records.",
+            ),
+        ),
+        (),
+        max_open=100,
+        inactivity_window=1_000,
+    )
+    investigation_id = opened.opened_investigation_ids[0]
+    working_state = "Atlas compliance review correlates with delayed deployment timing."
+    next_needed = "An authoritative Atlas decision identifying the cause."
+    first_progress_sequence: int | None = None
+
+    for index in range(5):
+        trigger = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source=f"progress-observation-{index}",
+            item="status",
+            content="Atlas compliance review again delayed deployment timing.",
+        )
+        bind_objects(object_registry, trigger, (atlas,), viewer)
+        run_id = RunId(f"progress-observation-{index}")
+        context = _run(retrieval, journal, tenant, viewer, trigger, str(run_id))
+        activation = store.activate(
+            tenant,
+            viewer,
+            run_id,
+            (trigger.evidence_id,),
+            evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+            max_results=3,
+            inactivity_window=1_000,
+        )
+        if index == 4:
+            assert activation.records == ()
+            break
+        record = activation.records[0]
+        if index == 0:
+            first_progress_sequence = record.matching_evidence_sequence
+        store.apply_effects(
+            tenant,
+            run_id,
+            (),
+            (
+                InvestigationDecisionEffect(
+                    effect_ordinal=1,
+                    investigation_id=investigation_id,
+                    disposition=InvestigationDisposition.KEEP_OPEN,
+                    reason="The observation repeats the pattern without resolving its cause.",
+                    evidence_ids=(trigger.evidence_id,),
+                    matched_evidence_sequence=record.matching_evidence_sequence,
+                    working_state=working_state,
+                    next_needed=next_needed,
+                ),
+            ),
+            max_open=100,
+            inactivity_window=1_000,
+        )
+
+    with connection_factory() as connection:
+        counters = connection.execute(
+            """
+            SELECT progress_count, no_progress_count,
+                   last_progress_evidence_sequence, expires_after_evidence_sequence
+            FROM semantic_runs.investigations
+            WHERE tenant_id = %s AND investigation_id = %s
+            """,
+            (str(tenant), investigation_id),
+        ).fetchone()
+    assert first_progress_sequence is not None
+    assert counters == (
+        1,
+        3,
+        first_progress_sequence,
+        first_progress_sequence + 1_000,
+    )
+
+    lineage = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="progress-source",
+        item="atlas-state",
+        revision="r2",
+        predecessor="r1",
+        order=2,
+        capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        content="Atlas compliance review received an authoritative revised decision.",
+    )
+    bind_objects(object_registry, lineage, (atlas,), viewer)
+    lineage_context = _run(retrieval, journal, tenant, viewer, lineage, "progress-lineage")
+    lineage_activation = store.activate(
+        tenant,
+        viewer,
+        RunId("progress-lineage"),
+        (lineage.evidence_id,),
+        evidence_cutoff_sequence=lineage_context.snapshot.evidence_cutoff_sequence,
+        max_results=3,
+        inactivity_window=1_000,
+    )
+
+    assert tuple(item.value for item in lineage_activation.records[0].activation_routes) == (
+        "direct_lineage",
+    )
+
+
+def test_v2_activation_refuses_an_open_v1_investigation(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    store = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant))
+    viewer = principal(tenant)
+    atlas = register_object(object_registry, tenant, "Atlas", "legacy-atlas")
+    seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="legacy-seed",
+        item="seed",
+        content="Atlas compliance review is unexplained.",
+    )
+    bind_objects(object_registry, seed, (atlas,), viewer)
+    _run(retrieval, journal, tenant, viewer, seed, "legacy-open")
+    opened = store.apply_effects(
+        tenant,
+        RunId("legacy-open"),
+        (
+            _open_effect(
+                question="Why is Atlas compliance review unexplained?",
+                seed_evidence_ids=(seed.evidence_id,),
+                focus_object_ids=(atlas.object_id,),
+                resolution_need="Atlas compliance review decision and timing records.",
+            ),
+        ),
+        (),
+        max_open=100,
+        inactivity_window=100,
+    )
+    with connection_factory() as connection:
+        connection.execute(
+            """
+            UPDATE semantic_runs.investigations
+            SET frontier_contract_version = 1,
+                materiality = NULL,
+                resolution_need = NULL,
+                focus_object_ids = '{}'
+            WHERE tenant_id = %s AND investigation_id = %s
+            """,
+            (str(tenant), opened.opened_investigation_ids[0]),
+        )
+        connection.commit()
+    trigger = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="legacy-trigger",
+        item="future",
+        content="Atlas compliance review remains unexplained.",
+    )
+    bind_objects(object_registry, trigger, (atlas,), viewer)
+    context = _run(retrieval, journal, tenant, viewer, trigger, "legacy-activation")
+
+    with pytest.raises(InvestigationStoreConflict, match="v1 investigations"):
+        store.activate(
+            tenant,
+            viewer,
+            RunId("legacy-activation"),
+            (trigger.evidence_id,),
+            evidence_cutoff_sequence=context.snapshot.evidence_cutoff_sequence,
+            max_results=3,
+            inactivity_window=100,
+        )

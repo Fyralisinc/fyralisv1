@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "case_id": "good-independent-contract-split",
+      "purpose": "Signature, value, and qualified schedule vary independently and remain useful independently.",
+      "evidence": [
+        "Apex Health signed the Orion Enterprise agreement at $2.4 million annual subscription value. Orion go-live is November 1, conditional on HIPAA clearance."
+      ],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire"],
+      "preferred_propositions": [
+        "Apex Health signed the Orion Enterprise agreement.",
+        "The Orion Enterprise agreement has $2.4 million in annual subscription value.",
+        "Orion go-live for Apex Health is scheduled for November 1, conditional on HIPAA clearance."
+      ],
+      "forbidden_proposition_patterns": [],
+      "policy_focus": ["coverage", "independent maintainability"]
+    },
+    {
+      "case_id": "non-overlapping-commercial-cover",
+      "purpose": "A qualification must not create a second Proposition that repeats and subsumes the value fact.",
+      "evidence": [
+        "The Summit Retail Nova agreement has $3.0 million annual subscription value and excludes usage overages from that value."
+      ],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire"],
+      "preferred_propositions": [
+        "The Summit Retail Nova agreement has $3.0 million in annual subscription value.",
+        "Usage overages are excluded from the Summit Retail Nova agreement's annual subscription value."
+      ],
+      "forbidden_proposition_patterns": [
+        "A value-only Proposition plus another Proposition that repeats the same value and adds overage exclusion."
+      ],
+      "policy_focus": ["minimality", "one semantic fact one current home"]
+    },
+    {
+      "case_id": "sales-qualification-stays-attached",
+      "purpose": "The activation-counting condition determines what the forecast number means.",
+      "evidence": [
+        "Elena Torres forecasts $21 million ARR by December 2027, excluding Apex Health until production activation; the amount is a forecast, not booked revenue."
+      ],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire"],
+      "preferred_propositions": [
+        "Elena Torres forecasts $21 million ARR by December 2027, excluding Apex Health until production activation; Elena Torres's forecast is not booked revenue."
+      ],
+      "forbidden_proposition_patterns": [
+        "A number-only forecast separated from its activation-counting condition."
+      ],
+      "policy_focus": ["coherence", "qualification"]
+    },
+    {
+      "case_id": "coherent-scenario-portfolio",
+      "purpose": "Base and downside values jointly define one attributed scenario portfolio.",
+      "evidence": [
+        "Maya Chen's December 2027 ARR outlook has a $24 million base case and $19 million downside case; both are forecasts, not booked revenue."
+      ],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire"],
+      "preferred_propositions": [
+        "Maya Chen's December 2027 ARR outlook has a $24 million base-case forecast and a $19 million downside-case forecast; neither amount is booked revenue."
+      ],
+      "forbidden_proposition_patterns": [
+        "Separate base and downside Propositions that lose the named portfolio comparison."
+      ],
+      "policy_focus": ["coherence", "shared lifecycle"]
+    },
+    {
+      "case_id": "minimal-causal-decomposition",
+      "purpose": "Initiating cause may split from a contributor whose qualification and duration stay together.",
+      "evidence": [
+        "A trust-store misconfiguration triggered the Orion outage. Delayed monitoring extended the outage from 18 to 47 minutes but did not trigger it."
+      ],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire"],
+      "preferred_propositions": [
+        "A trust-store misconfiguration triggered the Orion outage.",
+        "Delayed monitoring extended the Orion outage from 18 to 47 minutes but did not trigger the Orion outage."
+      ],
+      "forbidden_proposition_patterns": [
+        "A third standalone duration Proposition that duplicates the contributor's duration."
+      ],
+      "policy_focus": ["coherence", "minimal causal cover"]
+    },
+    {
+      "case_id": "redundant-standalone-duration",
+      "purpose": "Duration already carried by the contributor Proposition must not receive a second current home.",
+      "evidence": [
+        "Delayed monitoring extended the Orion outage from 18 to 47 minutes but did not trigger the outage."
+      ],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire"],
+      "preferred_propositions": [
+        "Delayed monitoring extended the Orion outage from 18 to 47 minutes but did not trigger the Orion outage."
+      ],
+      "forbidden_proposition_patterns": [
+        "A second standalone Proposition saying only that the Orion outage lasted 47 minutes."
+      ],
+      "policy_focus": ["minimality", "one semantic fact one current home"]
+    },
+    {
+      "case_id": "gate-change-does-not-rewrite-schedule",
+      "purpose": "A gate update changes the gate only; question answering may synthesize condition satisfaction.",
+      "evidence": ["Security Operations restored Nova clearance."],
+      "existing_memory": [
+        "Nova activation is scheduled for May 15, conditional on Security Operations clearance.",
+        "Security Operations clearance is withdrawn."
+      ],
+      "required_effects": ["replace"],
+      "forbidden_effects": ["same_as", "retire"],
+      "preferred_propositions": ["Security Operations restored Nova clearance."],
+      "forbidden_proposition_patterns": [
+        "Nova activation on May 15 is now unconditional.",
+        "A replacement of the unchanged May 15 schedule."
+      ],
+      "policy_focus": ["locality", "minimal source impact"]
+    },
+    {
+      "case_id": "same-as-explicit-complete-restatement",
+      "purpose": "Complete explicit restatement supports semantic sameness.",
+      "evidence": [
+        "Redwood Bank remains signed for the Beacon pilot, while the pilot date moved."
+      ],
+      "existing_memory": ["Redwood Bank signed the Beacon pilot."],
+      "required_effects": ["same_as"],
+      "forbidden_effects": ["remember", "retire"],
+      "preferred_propositions": ["Redwood Bank signed the Beacon pilot."],
+      "forbidden_proposition_patterns": [],
+      "policy_focus": ["same_as", "complete restatement"]
+    },
+    {
+      "case_id": "same-as-independent-complete-restatement",
+      "purpose": "An independent source that fully restates an existing meaning may add corroborating support.",
+      "evidence": [
+        "Customer Success independently confirms that Redwood Bank signed the Beacon pilot."
+      ],
+      "existing_memory": ["Redwood Bank signed the Beacon pilot."],
+      "required_effects": ["same_as"],
+      "forbidden_effects": ["remember", "replace", "retire"],
+      "preferred_propositions": ["Redwood Bank signed the Beacon pilot."],
+      "forbidden_proposition_patterns": [],
+      "policy_focus": ["same_as", "independent corroboration", "complete restatement"]
+    },
+    {
+      "case_id": "same-as-partial-restatement-rejected",
+      "purpose": "A partial mention does not support the complete qualified target.",
+      "evidence": ["Elena Torres still has a December 2027 forecast."],
+      "existing_memory": [
+        "Elena Torres forecasts $21 million ARR by December 2027, excluding Apex Health until activation; the forecast is not booked revenue."
+      ],
+      "required_effects": ["no_change"],
+      "forbidden_effects": ["same_as", "replace", "retire"],
+      "preferred_propositions": [
+        "The existing qualified forecast remains current without a provenance action."
+      ],
+      "forbidden_proposition_patterns": ["same_as on the complete qualified forecast"],
+      "policy_focus": ["same_as", "partial restatement"]
+    },
+    {
+      "case_id": "patch-omission-requires-no-same-as",
+      "purpose": "An omitted compatible fact stays current by default and receives no new basis.",
+      "evidence": [
+        "Security Operations restored Nova clearance and requires 30-day monitoring."
+      ],
+      "existing_memory": [
+        "Security Operations found no customer-data exposure.",
+        "Security Operations clearance is withdrawn."
+      ],
+      "required_effects": ["replace", "remember"],
+      "forbidden_effects": ["same_as", "retire"],
+      "preferred_propositions": [
+        "Security Operations restored Nova clearance.",
+        "Security Operations requires 30-day monitoring."
+      ],
+      "forbidden_proposition_patterns": [
+        "A same_as action on the omitted no-customer-exposure finding."
+      ],
+      "policy_focus": ["same_as", "patch omission", "provenance"]
+    },
+    {
+      "case_id": "non-contradiction-is-not-sameness",
+      "purpose": "A compatible trigger does not corroborate an unrelated current fact.",
+      "evidence": ["The Beacon pilot date moved to October 15."],
+      "existing_memory": ["Redwood Bank signed the Beacon pilot."],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["same_as", "retire"],
+      "preferred_propositions": ["The Beacon pilot begins October 15."],
+      "forbidden_proposition_patterns": ["same_as on the signed-pilot Proposition"],
+      "policy_focus": ["same_as", "non-contradiction"]
+    },
+    {
+      "case_id": "operational-negative-replaces",
+      "purpose": "A directly asserted negative operational state remains a current answer.",
+      "evidence": [
+        "The board withdrew authorization for eight additional engineers and approved no replacement target."
+      ],
+      "existing_memory": ["The board authorizes eight additional engineers."],
+      "required_effects": ["replace"],
+      "forbidden_effects": ["retire", "same_as"],
+      "preferred_propositions": [
+        "The board withdrew authorization for eight additional engineers and approved no replacement target."
+      ],
+      "forbidden_proposition_patterns": [],
+      "policy_focus": ["lifecycle", "operational negative state"]
+    },
+    {
+      "case_id": "temporary-gate-withdrawal-replaces",
+      "purpose": "A withdrawn launch gate is still the current operational answer.",
+      "evidence": ["Security withdrew launch clearance pending remediation."],
+      "existing_memory": ["Security cleared the project for launch."],
+      "required_effects": ["replace"],
+      "forbidden_effects": ["retire", "same_as"],
+      "preferred_propositions": ["Security launch clearance is withdrawn pending remediation."],
+      "forbidden_proposition_patterns": [],
+      "policy_focus": ["lifecycle", "temporary gate withdrawal"]
+    },
+    {
+      "case_id": "epistemic-forecast-retraction-retires",
+      "purpose": "Withdrawing a forecast without replacement makes that perspective unknown.",
+      "evidence": ["Maya Chen withdrew the forecast and supplied no replacement estimate."],
+      "existing_memory": ["Maya Chen forecasts $15 million ARR."],
+      "required_effects": ["retire"],
+      "forbidden_effects": ["replace", "same_as"],
+      "preferred_propositions": ["No current Maya Chen ARR forecast remains."],
+      "forbidden_proposition_patterns": [
+        "A new negative forecast value or a current withdrawal Proposition."
+      ],
+      "policy_focus": ["lifecycle", "epistemic withdrawal"]
+    },
+    {
+      "case_id": "claim-retraction-retires",
+      "purpose": "A retracted claim with no successor becomes unknown rather than an opposite truth.",
+      "evidence": ["The source retracts its churn-intent claim and reports no current intent."],
+      "existing_memory": ["Acme intends to churn."],
+      "required_effects": ["retire"],
+      "forbidden_effects": ["replace", "same_as"],
+      "preferred_propositions": ["No current Acme churn intent is known from the source."],
+      "forbidden_proposition_patterns": ["Acme intends not to churn."],
+      "policy_focus": ["lifecycle", "claim retraction"]
+    },
+    {
+      "case_id": "explicit-negative-finding-remembered",
+      "purpose": "A directly asserted negative finding is durable current truth rather than missing information.",
+      "evidence": ["Security found no evidence of customer-data exposure."],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["retire", "same_as"],
+      "preferred_propositions": ["Security found no evidence of customer-data exposure."],
+      "forbidden_proposition_patterns": [],
+      "policy_focus": ["lifecycle", "explicit negative finding"]
+    },
+    {
+      "case_id": "restoration-replaces-negative-state",
+      "purpose": "Restoration supersedes a current withdrawn operational state.",
+      "evidence": ["Security restored launch clearance after remediation."],
+      "existing_memory": ["Security launch clearance is withdrawn pending remediation."],
+      "required_effects": ["replace"],
+      "forbidden_effects": ["remember", "retire", "same_as"],
+      "preferred_propositions": ["Security restored launch clearance after remediation."],
+      "forbidden_proposition_patterns": [],
+      "policy_focus": ["lifecycle", "restoration after negative state"]
+    },
+    {
+      "case_id": "new-truth-after-retirement-remembered",
+      "purpose": "A new assertion forms a new current row after the old claim was genuinely retired.",
+      "evidence": ["Maya Chen now forecasts $17 million ARR."],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire", "same_as"],
+      "preferred_propositions": ["Maya Chen forecasts $17 million ARR."],
+      "forbidden_proposition_patterns": [],
+      "policy_focus": ["lifecycle", "new truth after retirement"]
+    },
+    {
+      "case_id": "reference-closed-readable-form",
+      "purpose": "Reference closure must not create awkward repeated-name prose.",
+      "evidence": [
+        "Northstar Systems renewed its SOC 2 Type II certification through June 30, 2027."
+      ],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire"],
+      "preferred_propositions": [
+        "Northstar Systems' SOC 2 Type II certification is renewed through June 30, 2027."
+      ],
+      "forbidden_proposition_patterns": [
+        "Northstar Systems renewed its SOC 2 Type II certification.",
+        "Northstar Systems renewed Northstar Systems' SOC 2 Type II certification."
+      ],
+      "policy_focus": ["reference closure", "canonical readability"]
+    },
+    {
+      "case_id": "search-primary-plus-corroboration-joint-basis",
+      "purpose": "A primary fact found through Search and an independent trigger form one jointly grounded Proposition.",
+      "evidence": [
+        "Search finds the signed Atlas approval in the board record.",
+        "The trigger independently confirms the same Atlas approval."
+      ],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["same_as", "replace", "retire"],
+      "preferred_propositions": [
+        "The board approved Atlas, supported by both the board record and the independent confirmation."
+      ],
+      "forbidden_proposition_patterns": [
+        "Two one-Evidence Propositions for the same approval."
+      ],
+      "policy_focus": ["search", "joint basis", "compression"]
+    },
+    {
+      "case_id": "new-qualifier-is-not-corroboration",
+      "purpose": "A newly asserted condition changes durable meaning and cannot be attached as mere support.",
+      "evidence": ["Atlas approval is conditional on completing the privacy review."],
+      "existing_memory": ["The board approved Atlas."],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["same_as", "retire"],
+      "preferred_propositions": [
+        "Atlas approval is conditional on completing the privacy review."
+      ],
+      "forbidden_proposition_patterns": ["same_as on the unqualified approval"],
+      "policy_focus": ["qualification", "truth-condition change"]
+    },
+    {
+      "case_id": "independent-disagreement-remains-attributed",
+      "purpose": "Conflicting independent perspectives remain separate and attributed.",
+      "evidence": ["Finance forecasts $18 million ARR for 2027."],
+      "existing_memory": ["Sales forecasts $22 million ARR for 2027."],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["same_as", "replace", "retire"],
+      "preferred_propositions": [
+        "Finance forecasts $18 million ARR for 2027.",
+        "Sales forecasts $22 million ARR for 2027."
+      ],
+      "forbidden_proposition_patterns": ["An unattributed single consensus forecast."],
+      "policy_focus": ["conflict", "attribution", "independent perspectives"]
+    },
+    {
+      "case_id": "attribution-difference-with-same-truth-supports",
+      "purpose": "Different reporters may corroborate one objective event when attribution is not part of the truth condition.",
+      "evidence": ["Customer Success confirms that Atlas launched on November 17."],
+      "existing_memory": ["Atlas launched on November 17."],
+      "required_effects": ["same_as"],
+      "forbidden_effects": ["remember", "replace", "retire"],
+      "preferred_propositions": ["Atlas launched on November 17."],
+      "forbidden_proposition_patterns": ["A duplicate launch-event Proposition."],
+      "policy_focus": ["corroboration", "objective truth condition"]
+    },
+    {
+      "case_id": "attribution-difference-with-new-truth-is-distinct",
+      "purpose": "Attribution remains part of meaning when sources express their own forecasts or judgments.",
+      "evidence": ["Finance forecasts $18 million ARR for 2027."],
+      "existing_memory": ["Sales forecasts $18 million ARR for 2027."],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["same_as", "replace", "retire"],
+      "preferred_propositions": [
+        "Finance forecasts $18 million ARR for 2027.",
+        "Sales forecasts $18 million ARR for 2027."
+      ],
+      "forbidden_proposition_patterns": ["An unattributed $18 million forecast."],
+      "policy_focus": ["attribution", "perspective truth condition"]
+    }
+  ]
+}

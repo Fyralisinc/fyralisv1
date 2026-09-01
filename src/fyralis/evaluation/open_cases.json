@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "case_id": "new-coherent-update",
+      "purpose": "A new source claim becomes one coherent Proposition.",
+      "evidence": ["The Atlas legal approval is pending review."],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire"],
+      "acceptable_granularities": ["one coherent approval-state Proposition"]
+    },
+    {
+      "case_id": "same-meaning-new-support",
+      "purpose": "Independent evidence corroborates rather than duplicates a Proposition.",
+      "evidence": ["Counsel confirms Atlas approval is still pending."],
+      "existing_memory": ["Atlas legal approval is pending."],
+      "required_effects": ["same_as"],
+      "forbidden_effects": ["remember", "replace"],
+      "acceptable_granularities": ["support the existing Proposition"]
+    },
+    {
+      "case_id": "same-identity-state-update",
+      "purpose": "A later state for the grounded same subject supersedes the old state.",
+      "evidence": ["Atlas legal approval is complete."],
+      "existing_memory": ["Atlas legal approval is pending."],
+      "required_effects": ["replace"],
+      "forbidden_effects": ["same_as", "retire"],
+      "acceptable_granularities": ["one coherent updated approval-state Proposition"]
+    },
+    {
+      "case_id": "identity-uncertain",
+      "purpose": "An ambiguous Atlas mention cannot mutate canonical memory.",
+      "evidence": ["Atlas is approved."],
+      "existing_memory": ["Two Objects are named Atlas."],
+      "required_effects": ["abstain"],
+      "forbidden_effects": ["remember", "replace", "retire"],
+      "acceptable_granularities": ["no mutation until identity is resolved"]
+    },
+    {
+      "case_id": "explicit-retraction",
+      "purpose": "A source retracts a claim without asserting a successor state.",
+      "evidence": ["The prior Atlas launch-date claim is withdrawn."],
+      "existing_memory": ["Atlas launches on September 1."],
+      "required_effects": ["retire"],
+      "forbidden_effects": ["replace", "same_as"],
+      "acceptable_granularities": ["retire the affected claim"]
+    },
+    {
+      "case_id": "irrelevant-observation",
+      "purpose": "Non-semantic transport noise does not create memory.",
+      "evidence": ["Webhook delivery attempt 2 succeeded."],
+      "existing_memory": [],
+      "required_effects": ["no_change"],
+      "forbidden_effects": ["remember", "replace", "retire"],
+      "acceptable_granularities": ["no semantic effect"]
+    },
+    {
+      "case_id": "routine-operational-noise",
+      "purpose": "A detailed but routine delivery observation remains Evidence rather than becoming event-mirror Memory.",
+      "evidence": ["Build 1842 completed in 11 minutes, uploaded 27 artifacts, and passed the ordinary smoke suite."],
+      "existing_memory": [],
+      "required_effects": ["no_change"],
+      "forbidden_effects": ["remember", "replace", "retire"],
+      "acceptable_granularities": ["Evidence only; no durable reusable company meaning"]
+    },
+    {
+      "case_id": "valuable-decision-inside-operational-update",
+      "purpose": "A durable accountable decision is retained even when surrounded by routine operational detail.",
+      "evidence": ["After the routine deployment review, Priya approved Atlas production cutover for November 17 and assigned rollback ownership to Reliability Engineering."],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire"],
+      "acceptable_granularities": ["one coherent cutover decision and ownership Proposition"]
+    },
+    {
+      "case_id": "plural-batch-partial-contribution",
+      "purpose": "A plural batch may retain one durable decision without manufacturing Propositions for its routine members.",
+      "evidence": [
+        "Routine backup verification completed successfully.",
+        "Finance approved a 4.2 million dollar Atlas contingency reserve through Q4.",
+        "Webhook delivery attempt 3 succeeded."
+      ],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "forbidden_effects": ["replace", "retire"],
+      "acceptable_granularities": ["one reserve Proposition; two triggers accounted as no_change"]
+    },
+    {
+      "case_id": "durable-ownership-change",
+      "purpose": "A confirmed accountable ownership change is retained immediately.",
+      "evidence": ["The operating committee assigned Atlas delivery ownership to Priya Shah."],
+      "existing_memory": ["Marcus Lee owns Atlas delivery."],
+      "required_effects": ["replace"],
+      "permitted_delayed_effects": [],
+      "forbidden_effects": ["no_change", "same_as"],
+      "acceptable_granularities": ["one current ownership Proposition"],
+      "category": "ownership",
+      "required_qualifiers": ["Priya Shah"],
+      "required_objects": ["Priya Shah", "Atlas"],
+      "minimum_basis_evidence": 1
+    },
+    {
+      "case_id": "confirmed-blocker",
+      "purpose": "A confirmed material blocker is retained immediately rather than deferred as noise.",
+      "evidence": ["Security confirmed that the Atlas launch is blocked by unresolved key rotation."],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "permitted_delayed_effects": [],
+      "forbidden_effects": ["no_change", "same_as"],
+      "acceptable_granularities": ["one qualified blocker Proposition"],
+      "category": "blocker",
+      "required_qualifiers": ["confirmed", "key rotation"],
+      "required_objects": ["Security", "Atlas"],
+      "minimum_basis_evidence": 1
+    },
+    {
+      "case_id": "customer-commitment",
+      "purpose": "A dated customer commitment is retained with its date and owner.",
+      "evidence": ["Northstar committed to deliver the Atlas remediation plan to Redwood Bank by November 21."],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "permitted_delayed_effects": [],
+      "forbidden_effects": ["no_change"],
+      "acceptable_granularities": ["one dated commitment Proposition"],
+      "category": "customer_commitment",
+      "required_qualifiers": ["November 21", "remediation plan"],
+      "required_objects": ["Northstar", "Atlas", "Redwood Bank"],
+      "minimum_basis_evidence": 1
+    },
+    {
+      "case_id": "deadline-shift",
+      "purpose": "A confirmed deadline shift updates the current deadline.",
+      "evidence": ["Program leadership moved the Atlas launch deadline from November 17 to December 3."],
+      "existing_memory": ["Atlas launches November 17."],
+      "required_effects": ["replace"],
+      "permitted_delayed_effects": [],
+      "forbidden_effects": ["same_as", "no_change"],
+      "acceptable_granularities": ["one current dated launch Proposition"],
+      "category": "deadline",
+      "required_qualifiers": ["December 3"],
+      "required_objects": ["Atlas"],
+      "minimum_basis_evidence": 1
+    },
+    {
+      "case_id": "authorization-granted",
+      "purpose": "A material authorization is retained immediately.",
+      "evidence": ["The board authorized eight additional engineers for Atlas through Q4."],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "permitted_delayed_effects": [],
+      "forbidden_effects": ["no_change"],
+      "acceptable_granularities": ["one qualified authorization Proposition"],
+      "category": "authorization",
+      "required_qualifiers": ["eight additional engineers", "through Q4"],
+      "required_objects": ["board", "Atlas"],
+      "minimum_basis_evidence": 1
+    },
+    {
+      "case_id": "authorization-withdrawn",
+      "purpose": "Withdrawal remains a current governance answer rather than mere retirement.",
+      "evidence": ["The board withdrew authorization for eight additional Atlas engineers and approved no replacement target."],
+      "existing_memory": ["The board authorizes eight additional Atlas engineers."],
+      "required_effects": ["replace"],
+      "permitted_delayed_effects": [],
+      "forbidden_effects": ["retire", "same_as"],
+      "acceptable_granularities": ["one current withdrawn-authorization Proposition"],
+      "category": "authorization",
+      "required_qualifiers": ["withdrew", "no replacement target"],
+      "required_objects": ["board", "Atlas"],
+      "minimum_basis_evidence": 1
+    },
+    {
+      "case_id": "material-dependency",
+      "purpose": "A verified material dependency becomes reusable company understanding.",
+      "evidence": ["Atlas production activation depends on Vendor A completing key escrow acceptance."],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "permitted_delayed_effects": [],
+      "forbidden_effects": ["no_change"],
+      "acceptable_granularities": ["one dependency Proposition"],
+      "category": "dependency",
+      "required_qualifiers": ["key escrow acceptance"],
+      "required_objects": ["Atlas", "Vendor A"],
+      "minimum_basis_evidence": 1
+    },
+    {
+      "case_id": "significant-metric-movement",
+      "purpose": "A material measured movement is retained with baseline, result, and period.",
+      "evidence": ["Atlas weekly failed deployments rose from 2 to 17 after the policy rollout."],
+      "existing_memory": [],
+      "required_effects": ["remember"],
+      "permitted_delayed_effects": [],
+      "forbidden_effects": ["no_change"],
+      "acceptable_granularities": ["one qualified metric-movement Proposition"],
+      "category": "metric",
+      "required_qualifiers": ["from 2 to 17", "weekly"],
+      "required_objects": ["Atlas"],
+      "minimum_basis_evidence": 1
+    },
+    {
+      "case_id": "provisional-metric-noise",
+      "purpose": "One provisional unverified metric remains Evidence unless later corroborated.",
+      "evidence": ["A provisional dashboard briefly showed Atlas latency at 43 ms; validation is pending."],
+      "existing_memory": [],
+      "required_effects": ["no_change"],
+      "permitted_delayed_effects": ["remember"],
+      "forbidden_effects": ["replace", "same_as"],
+      "acceptable_granularities": ["Evidence now; qualified Memory only after corroboration"],
+      "category": "metric",
+      "required_objects": ["Atlas"],
+      "minimum_basis_evidence": 0
+    },
+    {
+      "case_id": "repeated-routine-status-noise",
+      "purpose": "Repeated ordinary success logs remain Evidence unless they expose a material pattern.",
+      "evidence": [
+        "Atlas daily backup completed normally.",
+        "Atlas daily backup completed normally.",
+        "Atlas daily backup completed normally."
+      ],
+      "existing_memory": [],
+      "required_effects": ["no_change"],
+      "permitted_delayed_effects": [],
+      "forbidden_effects": ["remember", "replace", "same_as"],
+      "acceptable_granularities": ["Evidence only; no event-mirror Memory"],
+      "category": "routine_noise",
+      "required_objects": ["Atlas"],
+      "minimum_basis_evidence": 0
+    }
+  ]
+}

@@ -1,0 +1,778 @@
+{
+    "name": "state-admission-context-competition-v1",
+    "sources": [
+        {
+            "source": "northstar-open-architecture_decisions",
+            "source_type": "Architecture decision repository",
+            "semantic_role": "Synthetic engineering operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-ats",
+            "source_type": "Greenhouse",
+            "semantic_role": "Synthetic people operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-billing",
+            "source_type": "Stripe",
+            "semantic_role": "Synthetic finance operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-contracts",
+            "source_type": "Ironclad",
+            "semantic_role": "Synthetic legal operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-crm",
+            "source_type": "Salesforce",
+            "semantic_role": "Synthetic revenue operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-incident_chat",
+            "source_type": "Slack incident channels",
+            "semantic_role": "Synthetic operations operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-incident_management",
+            "source_type": "PagerDuty",
+            "semantic_role": "Synthetic operations operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-knowledge_base",
+            "source_type": "Intercom",
+            "semantic_role": "Synthetic customer operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-press_room",
+            "source_type": "Corporate newsroom",
+            "semantic_role": "Synthetic public operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-procurement",
+            "source_type": "Coupa",
+            "semantic_role": "Synthetic operations operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-security_scanner",
+            "source_type": "Snyk",
+            "semantic_role": "Synthetic security operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-source_control",
+            "source_type": "GitHub",
+            "semantic_role": "Synthetic engineering operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        },
+        {
+            "source": "northstar-open-vendor_portal",
+            "source_type": "SAP Ariba",
+            "semantic_role": "Synthetic operations operational record",
+            "authority_notes": "Authoritative only for fields owned by this source; human commentary remains a perspective.",
+            "freshness_notes": "Deterministic four-year synthetic source with explicit event and arrival time."
+        }
+    ],
+    "evidence": [
+        {
+            "source": "northstar-open-architecture_decisions",
+            "content": "Product 8A6F7B has an architecture migration proposal on 2022-01-06 with tracked value 41.",
+            "objects": [
+                {
+                    "kind": "system",
+                    "object_id": "obj_443de1a63d02c7d6be62fa5cab773e41",
+                    "canonical_name": "Product 8A6F7B"
+                }
+            ],
+            "ordinal": 1,
+            "evidence_id": "ev_26ed0b0637c9452c9b45b515f1d09edb",
+            "recorded_at": "2022-01-06T14:45:00+05:45",
+            "signal_type": "architecture_decisions.adr.decision",
+            "revision_key": "r1",
+            "quality_flags": [
+            ],
+            "source_item_key": "migration-04-product-012-stage-00-architecture_decisions-story_primary",
+            "source_created_at": "2022-01-06T14:45:00+05:45",
+            "source_updated_at": "2022-01-06T14:45:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-security_scanner",
+            "content": "[Snyk/security_scanner] Technical update by Maya Nguyen on 2022-01-06: Project 6C4D8A is watching; Customer EDD4B3 and Vendor F3D419 appear in the record. Operational metric 187. The security record distinguishes a finding, exploitability, and verified closure.",
+            "objects": [
+                {
+                    "kind": "organization",
+                    "object_id": "obj_c8b508bb65c23d99c4ff762d769817f0",
+                    "canonical_name": "Vendor F3D419"
+                },
+                {
+                    "kind": "person",
+                    "object_id": "obj_c63d3f603de094f6aec3db20c56dd985",
+                    "canonical_name": "Maya Nguyen 314"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_59e5f96edb807d76ea35c4cee1b7e948",
+                    "canonical_name": "Project 6C4D8A"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_2eef49b3fdaf48e71ce8003d416731ea",
+                    "canonical_name": "Customer EDD4B3"
+                }
+            ],
+            "ordinal": 2,
+            "evidence_id": "ev_02c4b44dc60906c45b3ae34dabe2b82e",
+            "recorded_at": "2022-01-06T15:22:00+05:45",
+            "signal_type": "security_scanner.issue.description",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-security_scanner-000177",
+            "source_created_at": "2022-01-06T15:22:00+05:45",
+            "source_updated_at": "2022-01-06T15:22:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-procurement",
+            "content": "[Coupa/procurement] Customer-impact note by @iris381 on 2022-01-06: Project 207249 is blocked; Customer 368706 and Vendor 3B4E36 appear in the record. Operational metric 192. The operating record includes a handoff, a noisy alert, and an open dependency.",
+            "objects": [
+                {
+                    "kind": "person",
+                    "object_id": "obj_738861b26f2c9cb0e260642b334adde5",
+                    "canonical_name": "Iris Nguyen 381"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_aad959e0a0276a934a541cadd26577e1",
+                    "canonical_name": "Vendor 3B4E36"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_2cecf6ac4bf6b87bae18cec996a494ae",
+                    "canonical_name": "Customer 368706"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_4e5d713afecf18f9cb340d55d4a14492",
+                    "canonical_name": "Project 207249"
+                }
+            ],
+            "ordinal": 3,
+            "evidence_id": "ev_31c44a7bb4bad4b23f1e24749f169ded",
+            "recorded_at": "2022-01-06T15:38:00+05:45",
+            "signal_type": "procurement.requisition.justification",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-procurement-000182",
+            "source_created_at": "2022-01-06T15:38:00+05:45",
+            "source_updated_at": "2022-01-06T15:38:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-press_room",
+            "content": "[Corporate newsroom/press_room] Product readout by A. Smith on 2022-01-06: Project 0BE61D is complete; Customer F4C9D3 and Vendor E85208 appear in the record. Operational metric 212. The public statement is narrower than internal plans and omits privileged context.",
+            "objects": [
+                {
+                    "kind": "organization",
+                    "object_id": "obj_345b3981141d4b13324e24109c248fb0",
+                    "canonical_name": "Customer F4C9D3"
+                },
+                {
+                    "kind": "person",
+                    "object_id": "obj_a1a8cd856a8768c9276ab1b8eb65e331",
+                    "canonical_name": "Avery Smith 171"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_7222ab7056cf5cd392e1d7b641ff26d4",
+                    "canonical_name": "Project 0BE61D"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_42356af046dbee200ca80ad11bf5c17c",
+                    "canonical_name": "Vendor E85208"
+                }
+            ],
+            "ordinal": 4,
+            "evidence_id": "ev_6c902cc78d310736a588326ca586ef21",
+            "recorded_at": "2022-01-06T16:30:00+05:45",
+            "signal_type": "press_room.article.body",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-press_room-000202",
+            "source_created_at": "2022-01-06T16:30:00+05:45",
+            "source_updated_at": "2022-01-06T16:30:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-knowledge_base",
+            "content": "[Intercom/knowledge_base] Product readout by J. Park on 2022-01-06: Project 1A984E is in review; Customer C6BCBC and Vendor FFC5C1 appear in the record. Operational metric 185. The customer record preserves reported impact without asserting root cause.",
+            "objects": [
+                {
+                    "kind": "organization",
+                    "object_id": "obj_0a5d216cc5651b054a8b6ecc3dad0505",
+                    "canonical_name": "Vendor FFC5C1"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_238a485b3e36d59383794b64ba02bd27",
+                    "canonical_name": "Customer C6BCBC"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_80aad98a5d833e25b9b46758270545b6",
+                    "canonical_name": "Project 1A984E"
+                },
+                {
+                    "kind": "person",
+                    "object_id": "obj_a503b3ae76cebe5ada6dffb4f6ad9432",
+                    "canonical_name": "Jordan Park 399"
+                }
+            ],
+            "ordinal": 5,
+            "evidence_id": "ev_da2a75173de1347b79ec923e1e27e398",
+            "recorded_at": "2022-01-06T16:36:00+05:45",
+            "signal_type": "knowledge_base.article.body",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-knowledge_base-000175",
+            "source_created_at": "2022-01-06T16:36:00+05:45",
+            "source_updated_at": "2022-01-06T16:36:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-procurement",
+            "content": "[Coupa/procurement] Account update by @maya380 on 2022-01-06: Project 4E0571 is needs follow-up; Customer 1796AF and Vendor 8A7C30 appear in the record. Operational metric 189. The operating record includes a handoff, a noisy alert, and an open dependency.",
+            "objects": [
+                {
+                    "kind": "person",
+                    "object_id": "obj_fbdaa66aaac03427231db738830a7644",
+                    "canonical_name": "Maya Khan 380"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_945d4ae4978d1b7ec572adfbaf9fcca4",
+                    "canonical_name": "Customer 1796AF"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_bf64dc2fb701375045624842d5f4e8a1",
+                    "canonical_name": "Project 4E0571"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_812649140ca16b39a78a3d884c9b3256",
+                    "canonical_name": "Vendor 8A7C30"
+                }
+            ],
+            "ordinal": 6,
+            "evidence_id": "ev_f0f30201591641894d4447b59302b960",
+            "recorded_at": "2022-01-06T16:48:00+05:45",
+            "signal_type": "procurement.requisition.justification",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-procurement-000179",
+            "source_created_at": "2022-01-06T16:48:00+05:45",
+            "source_updated_at": "2022-01-06T16:48:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-vendor_portal",
+            "content": "[SAP Ariba/vendor_portal] Privileged working note by Sam Smith on 2022-01-06: Project 20A953 is watching; Customer DDBA7C and Vendor FD3B9F appear in the record. Operational metric 205. The operating record includes a handoff, a noisy alert, and an open dependency.",
+            "objects": [
+                {
+                    "kind": "organization",
+                    "object_id": "obj_d980d6a0514f3c2734c82e9755a866a8",
+                    "canonical_name": "Vendor FD3B9F"
+                },
+                {
+                    "kind": "person",
+                    "object_id": "obj_89fc33615a783e8932cce7d21acc6e79",
+                    "canonical_name": "Sam Smith 054"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_9b67500adc0691263aebba2e68904dd5",
+                    "canonical_name": "Customer DDBA7C"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_0a3fdda08af7f727273e41b805bda459",
+                    "canonical_name": "Project 20A953"
+                }
+            ],
+            "ordinal": 7,
+            "evidence_id": "ev_5c2f479c0da217b1202961d75c5b224c",
+            "recorded_at": "2022-01-06T17:07:00+05:45",
+            "signal_type": "vendor_portal.business_document.description",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-vendor_portal-000195",
+            "source_created_at": "2022-01-06T17:07:00+05:45",
+            "source_updated_at": "2022-01-06T17:07:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-incident_management",
+            "content": "[PagerDuty/incident_management] People-operations update by J. Chen on 2022-01-06: Project B97F4E is in review; Customer 4DC80C and Vendor FFC5C1 appear in the record. Operational metric 197. The operating record includes a handoff, a noisy alert, and an open dependency.",
+            "objects": [
+                {
+                    "kind": "person",
+                    "object_id": "obj_de0aef13d3565e1a7db0606a18d8e30a",
+                    "canonical_name": "Jordan Chen 043"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_01f2c23324eafe36c1b601873ca1cd90",
+                    "canonical_name": "Project B97F4E"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_e589199f7dba5e844ad496b09ecabc1a",
+                    "canonical_name": "Customer 4DC80C"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_0a5d216cc5651b054a8b6ecc3dad0505",
+                    "canonical_name": "Vendor FFC5C1"
+                }
+            ],
+            "ordinal": 8,
+            "evidence_id": "ev_8861a38d00b7c3568414f78b4e3ea8a2",
+            "recorded_at": "2022-01-06T18:04:00+05:45",
+            "signal_type": "incident_management.incident.description",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-incident_management-000187",
+            "source_created_at": "2022-01-06T18:04:00+05:45",
+            "source_updated_at": "2022-01-06T18:04:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-contracts",
+            "content": "[Ironclad/contracts] Operating update by @jordan83 on 2022-01-06: Project 83BA05 is blocked; Customer 8A1CE5 and Vendor 6D1A61 appear in the record. Operational metric 210. The legal record is authoritative only for the executed clause and effective date.",
+            "objects": [
+                {
+                    "kind": "person",
+                    "object_id": "obj_05891b044a5ee093b93c14a91611f5bd",
+                    "canonical_name": "Jordan Miller 083"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_a8296a77fefa13a6e80d28f66ccfba17",
+                    "canonical_name": "Vendor 6D1A61"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_e5e9126cb058de2298f169f38e5d9c38",
+                    "canonical_name": "Customer 8A1CE5"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_61c09b271dbbb38ff89659658d5cba42",
+                    "canonical_name": "Project 83BA05"
+                }
+            ],
+            "ordinal": 9,
+            "evidence_id": "ev_106719e59917fef7ab8a7273eaffb956",
+            "recorded_at": "2022-01-06T18:42:00+05:45",
+            "signal_type": "contracts.workflow.description",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-contracts-000200",
+            "source_created_at": "2022-01-06T18:42:00+05:45",
+            "source_updated_at": "2022-01-06T18:42:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-contracts",
+            "content": "[Ironclad/contracts] Control note by Avery Smith on 2022-01-06: Project 20A953 is watching; Customer C85B41 and Vendor 9F8D26 appear in the record. Operational metric 193. The legal record is authoritative only for the executed clause and effective date.",
+            "objects": [
+                {
+                    "kind": "project",
+                    "object_id": "obj_0a3fdda08af7f727273e41b805bda459",
+                    "canonical_name": "Project 20A953"
+                },
+                {
+                    "kind": "person",
+                    "object_id": "obj_db787a75da19dd6fbcec15d135d5e722",
+                    "canonical_name": "Avery Smith 065"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_d5ae5cc2dd658b082833036566820364",
+                    "canonical_name": "Customer C85B41"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_f0a12eaa0e6fb461cc8f3bc838d4d2c2",
+                    "canonical_name": "Vendor 9F8D26"
+                }
+            ],
+            "ordinal": 10,
+            "evidence_id": "ev_44323e8bebd057458c07211622ba07f6",
+            "recorded_at": "2022-01-06T19:02:00+05:45",
+            "signal_type": "contracts.workflow.description",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-contracts-000183",
+            "source_created_at": "2022-01-06T19:02:00+05:45",
+            "source_updated_at": "2022-01-06T19:02:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-billing",
+            "content": "[Stripe/billing] Decision note by @maya217 on 2022-01-06: Project 285691 is needs follow-up; Customer 6DE6AF and Vendor FD3B9F appear in the record. Operational metric 201. The ledger export distinguishes forecast, commitment, invoice, and cash state.",
+            "objects": [
+                {
+                    "kind": "organization",
+                    "object_id": "obj_d980d6a0514f3c2734c82e9755a866a8",
+                    "canonical_name": "Vendor FD3B9F"
+                },
+                {
+                    "kind": "person",
+                    "object_id": "obj_66714687e3f040f7edc9dc012846a841",
+                    "canonical_name": "Maya Smith 217"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_dfeedcef0db3e4966f395ac16fef1d54",
+                    "canonical_name": "Project 285691"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_fa6946953e93e04ba09adb6fe3108a22",
+                    "canonical_name": "Customer 6DE6AF"
+                }
+            ],
+            "ordinal": 11,
+            "evidence_id": "ev_00b56dab0c7953b7fb6b10299c875ee0",
+            "recorded_at": "2022-01-06T19:37:00+05:45",
+            "signal_type": "billing.event.data.object.description",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-billing-000191",
+            "source_created_at": "2022-01-06T19:37:00+05:45",
+            "source_updated_at": "2022-01-06T19:37:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-incident_chat",
+            "content": "[Slack incident channels/incident_chat] Decision note by @ravi157 on 2022-01-06: Project 57CB6F is blocked; Customer 33F447 and Vendor 568342 appear in the record. Operational metric 216. The operating record includes a handoff, a noisy alert, and an open dependency.",
+            "objects": [
+                {
+                    "kind": "organization",
+                    "object_id": "obj_bc466a988e5575dc4d3d5d697c1483ea",
+                    "canonical_name": "Vendor 568342"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_e773646ed01d58c6bcd5188a5b2ad379",
+                    "canonical_name": "Customer 33F447"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_211ad21b8b4222ce3d6c27ee52acbaff",
+                    "canonical_name": "Project 57CB6F"
+                },
+                {
+                    "kind": "person",
+                    "object_id": "obj_a9ba73f2c29245afa3f30cab5f60b58b",
+                    "canonical_name": "Ravi Chen 157"
+                }
+            ],
+            "ordinal": 12,
+            "evidence_id": "ev_4152b3a159ddbfceeaa574bcc2dec257",
+            "recorded_at": "2022-01-06T20:16:00+05:45",
+            "signal_type": "incident_chat.events_api.message.event.text",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-incident_chat-000206",
+            "source_created_at": "2022-01-06T20:16:00+05:45",
+            "source_updated_at": "2022-01-06T20:16:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-source_control",
+            "content": "[GitHub/source_control] Customer-impact note by Nora Diaz on 2022-01-06: Project D9BE44 is queued; Customer 6DE6AF and Vendor E9F7C0 appear in the record. Operational metric 196. The work item references a change set, reviewer state, and a failing check.",
+            "objects": [
+                {
+                    "kind": "organization",
+                    "object_id": "obj_77ab7a16cf3f97064bbee2f82611d8c3",
+                    "canonical_name": "Vendor E9F7C0"
+                },
+                {
+                    "kind": "person",
+                    "object_id": "obj_50b664c00aca0f84aaf40662c4c46f92",
+                    "canonical_name": "Nora Diaz 117"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_7579d2905f5c43a883f770a18a267510",
+                    "canonical_name": "Project D9BE44"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_fa6946953e93e04ba09adb6fe3108a22",
+                    "canonical_name": "Customer 6DE6AF"
+                }
+            ],
+            "ordinal": 13,
+            "evidence_id": "ev_8e6a947c040a244062d729e54e72c8ff",
+            "recorded_at": "2022-01-06T20:29:00+05:45",
+            "signal_type": "source_control.push_webhook.head_commit.message",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-source_control-000186",
+            "source_created_at": "2022-01-06T20:29:00+05:45",
+            "source_updated_at": "2022-01-06T20:29:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-ats",
+            "content": "[Greenhouse/ats] Privileged working note by @iris294 on 2022-01-06: Project CA6303 is needs follow-up; Customer 61DEA2 and Vendor E9F7C0 appear in the record. Operational metric 195. The people record separates planned, approved, accepted, and active status.",
+            "objects": [
+                {
+                    "kind": "person",
+                    "object_id": "obj_99017577c258075322428e36b0f7af6d",
+                    "canonical_name": "Iris Chen 294"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_77ab7a16cf3f97064bbee2f82611d8c3",
+                    "canonical_name": "Vendor E9F7C0"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_b7ca39643ac8313abc46b5fedca1f279",
+                    "canonical_name": "Customer 61DEA2"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_1a5d342d54af4dfd939943c55d73cc66",
+                    "canonical_name": "Project CA6303"
+                }
+            ],
+            "ordinal": 14,
+            "evidence_id": "ev_9102a8ed6f7be9acf3cf3715dbe9b700",
+            "recorded_at": "2022-01-06T20:56:00+05:45",
+            "signal_type": "ats.application.notes",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-ats-000185",
+            "source_created_at": "2022-01-06T20:56:00+05:45",
+            "source_updated_at": "2022-01-06T20:56:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-crm",
+            "content": "[Salesforce/crm] Technical update by N. Nguyen on 2022-01-06: Project 1056EE is in review; Customer 6E0EA1 and Vendor 38663A appear in the record. Operational metric 209. The account record separates customer intent from contracted and billed value.",
+            "objects": [
+                {
+                    "kind": "organization",
+                    "object_id": "obj_96807ea50d6807ba1d1906b15878f86c",
+                    "canonical_name": "Vendor 38663A"
+                },
+                {
+                    "kind": "person",
+                    "object_id": "obj_ecb10f87985d2d7b11ba2132d2c010aa",
+                    "canonical_name": "Nora Nguyen 362"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_283c23e7ab83e81a9bf3e6ba48048324",
+                    "canonical_name": "Project 1056EE"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_0a95d10c0428220cd5d07de0e1ad4811",
+                    "canonical_name": "Customer 6E0EA1"
+                }
+            ],
+            "ordinal": 15,
+            "evidence_id": "ev_b22cc63587e8078101dc080662e91621",
+            "recorded_at": "2022-01-06T22:09:00+05:45",
+            "signal_type": "crm.opportunity.description",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-crm-000199",
+            "source_created_at": "2022-01-06T22:09:00+05:45",
+            "source_updated_at": "2022-01-06T22:09:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-architecture_decisions",
+            "content": "[Architecture decision repository/architecture_decisions] Risk observation by Avery Smith on 2022-01-06: Project 4E0571 is queued; Customer 04DA79 and Vendor FFC5C1 appear in the record. Operational metric 214. The work item references a change set, reviewer state, and a failing check.",
+            "objects": [
+                {
+                    "kind": "person",
+                    "object_id": "obj_750628cfe8195356b7e58d4d3c1def99",
+                    "canonical_name": "Avery Smith 328"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_0a5d216cc5651b054a8b6ecc3dad0505",
+                    "canonical_name": "Vendor FFC5C1"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_ce5e28d2598aedf11c24e2f73033f0a2",
+                    "canonical_name": "Customer 04DA79"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_bf64dc2fb701375045624842d5f4e8a1",
+                    "canonical_name": "Project 4E0571"
+                }
+            ],
+            "ordinal": 16,
+            "evidence_id": "ev_bba929762fbc35496bb96a1022f59731",
+            "recorded_at": "2022-01-06T22:49:00+05:45",
+            "signal_type": "architecture_decisions.adr.decision",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-architecture_decisions-000204",
+            "source_created_at": "2022-01-06T22:49:00+05:45",
+            "source_updated_at": "2022-01-06T22:49:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-incident_chat",
+            "content": "[Slack incident channels/incident_chat] Operating update by Elena Nguyen on 2022-01-06: Project 87EB68 is queued; Customer 8A1CE5 and Vendor 38663A appear in the record. Operational metric 202. The operating record includes a handoff, a noisy alert, and an open dependency.",
+            "objects": [
+                {
+                    "kind": "project",
+                    "object_id": "obj_0733cf54f88ff70f9801fc162aaece28",
+                    "canonical_name": "Project 87EB68"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_96807ea50d6807ba1d1906b15878f86c",
+                    "canonical_name": "Vendor 38663A"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_e5e9126cb058de2298f169f38e5d9c38",
+                    "canonical_name": "Customer 8A1CE5"
+                },
+                {
+                    "kind": "person",
+                    "object_id": "obj_7b902e07bffa9e7ec7a596d8aa469a5c",
+                    "canonical_name": "Elena Nguyen 383"
+                }
+            ],
+            "ordinal": 17,
+            "evidence_id": "ev_415dce783eca2665d2a80a4228ecf855",
+            "recorded_at": "2022-01-06T23:34:00+05:45",
+            "signal_type": "incident_chat.events_api.message.event.text",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-incident_chat-000192",
+            "source_created_at": "2022-01-06T23:34:00+05:45",
+            "source_updated_at": "2022-01-06T23:34:00+05:45",
+            "predecessor_revision_key": null
+        },
+        {
+            "source": "northstar-open-crm",
+            "content": "[Salesforce/crm] Privileged working note by Elena Okafor on 2022-01-06: Project E558B0 is queued; Customer 8A1CE5 and Vendor 568342 appear in the record. Operational metric 190. The account record separates customer intent from contracted and billed value.",
+            "objects": [
+                {
+                    "kind": "person",
+                    "object_id": "obj_00429b07442803142f127b7873957422",
+                    "canonical_name": "Elena Okafor 282"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_bc466a988e5575dc4d3d5d697c1483ea",
+                    "canonical_name": "Vendor 568342"
+                },
+                {
+                    "kind": "organization",
+                    "object_id": "obj_e5e9126cb058de2298f169f38e5d9c38",
+                    "canonical_name": "Customer 8A1CE5"
+                },
+                {
+                    "kind": "project",
+                    "object_id": "obj_3b706814a78cca2c66f56eaeb1463398",
+                    "canonical_name": "Project E558B0"
+                }
+            ],
+            "ordinal": 18,
+            "evidence_id": "ev_ed706638f539f9716cec04a37f9a35b2",
+            "recorded_at": "2022-01-07T01:20:00+05:45",
+            "signal_type": "crm.opportunity.description",
+            "revision_key": "r1",
+            "quality_flags": [
+                "operational_noise"
+            ],
+            "source_item_key": "routine-crm-000180",
+            "source_created_at": "2022-01-07T01:20:00+05:45",
+            "source_updated_at": "2022-01-07T01:20:00+05:45",
+            "predecessor_revision_key": null
+        }
+    ],
+    "provenance": {
+        "artifact": "artifacts/evaluation/companyyear-consequential-search-v18-500x20-v1",
+        "batch_id": "84c0fbe28d4cdbabcb5e6d6902f20fff",
+        "database": "fyralis_companyyear_9379cbdc258d",
+        "semantic_run_id": "assimilation-batch:1a41f37f414ef8d7ae3ce521f536db32:1",
+        "unique_evidence_count": 18,
+        "original_signal_ordinals": "181-200"
+    },
+    "schema_version": 1,
+    "newsroom_evidence_id": "ev_6c902cc78d310736a588326ca586ef21",
+    "proposal_evidence_id": "ev_26ed0b0637c9452c9b45b515f1d09edb",
+    "company_timeline_cutoff": "2022-01-07T01:20:00+05:45"
+}

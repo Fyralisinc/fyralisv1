@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "evaluation_version": "phase9-qualification-v1",
+  "execution_variants": [
+    "full_system",
+    "oracle_objects",
+    "oracle_retrieval",
+    "oracle_actions",
+    "raw_evidence_rag",
+    "rolling_summary",
+    "proposition_memory"
+  ],
+  "robustness_variants": [
+    "canonical",
+    "reversed_delivery",
+    "duplicate_delivery",
+    "delayed_revision",
+    "repeat_run",
+    "index_rebuild",
+    "worker_crash"
+  ],
+  "budget": {
+    "max_model_calls": 2,
+    "max_input_characters": 100000,
+    "max_output_characters": 10000,
+    "max_input_tokens": 30000,
+    "max_output_tokens": 4000,
+    "max_cost_microusd": 1000000
+  },
+  "matcher": {
+    "version": "semantic-slot-v1",
+    "automatic_match_threshold": 1.0,
+    "adjudication_threshold": 0.6
+  },
+  "thresholds": {
+    "minimum_full_system_pass_rate": 1.0,
+    "maximum_critical_failures": 0,
+    "maximum_unadjudicated_ambiguities": 0,
+    "require_all_robustness_variants": true,
+    "require_replay_digest_equality": true
+  },
+  "live": {
+    "enabled": false,
+    "open_physical_call_limit": 0,
+    "sealed_physical_call_limit": 0,
+    "total_cost_microusd_limit": 0
+  }
+}

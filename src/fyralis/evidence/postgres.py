@@ -1,0 +1,1088 @@
+from collections.abc import Callable
+from datetime import datetime
+from typing import Any, Protocol, cast
+
+from psycopg import Connection
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+from fyralis.evidence.document_types import (
+    DocumentCitationMetadata,
+    DocumentEntitlement,
+    DocumentEntitlementReceipt,
+    DocumentIngestReceipt,
+    DocumentManifest,
+    DocumentRouteEvent,
+    NormalizedDocumentRevision,
+    PriorDocumentSection,
+)
+from fyralis.evidence.errors import (
+    EvidenceCommandConflict,
+    EvidencePayloadConflict,
+    OutboxClaimConflict,
+    SourceDescriptorConflict,
+    SourceDescriptorNotFound,
+)
+from fyralis.evidence.payload import (
+    evidence_id_for,
+    route_event_id,
+    source_descriptor_digest,
+    stable_payload_digest,
+)
+from fyralis.evidence.revision import classify_revision
+from fyralis.evidence.types import (
+    AppendDisposition,
+    AppendResult,
+    Evidence,
+    EvidenceCandidate,
+    EvidenceKind,
+    EvidenceRouteEvent,
+    OutboxStatus,
+    RevisionCapability,
+    SemanticRoute,
+    SourceDescriptor,
+    SourceHead,
+)
+from fyralis.foundation import (
+    AccessLabel,
+    Clock,
+    EvidenceId,
+    PrincipalContext,
+    SourceInstanceId,
+    SystemClock,
+    TenantId,
+    can_read,
+)
+
+ConnectionFactory = Callable[[], Connection[Any]]
+
+
+class FaultInjector(Protocol):
+    def hit(self, point: str) -> None: ...
+
+
+class EvidenceLedger:
+    """The sole PostgreSQL writer and canonical reader for Evidence."""
+
+    def __init__(
+        self,
+        connect: ConnectionFactory,
+        *,
+        clock: Clock | None = None,
+        fault_injector: FaultInjector | None = None,
+    ) -> None:
+        self._connect = connect
+        self._clock = clock or SystemClock()
+        self._fault_injector = fault_injector
+
+    def register_source(self, descriptor: SourceDescriptor) -> SourceDescriptor:
+        digest = source_descriptor_digest(descriptor)
+        now = self._clock.now()
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _advisory_lock(
+                cursor,
+                f"source-descriptor:{descriptor.tenant_id}:{descriptor.source_instance_id}",
+            )
+            cursor.execute(
+                """
+                    SELECT revision_capability
+                    FROM evidence.source_descriptors
+                    WHERE tenant_id = %s AND source_instance_id = %s
+                    ORDER BY descriptor_version DESC
+                    LIMIT 1
+                    """,
+                (str(descriptor.tenant_id), str(descriptor.source_instance_id)),
+            )
+            prior = cursor.fetchone()
+            if (
+                prior is not None
+                and prior["revision_capability"] != descriptor.revision_capability.value
+            ):
+                raise SourceDescriptorConflict(
+                    "revision capability cannot change for an existing source instance"
+                )
+            cursor.execute(
+                """
+                    SELECT payload_digest
+                    FROM evidence.source_descriptors
+                    WHERE tenant_id = %s
+                      AND source_instance_id = %s
+                      AND descriptor_version = %s
+                    """,
+                (
+                    str(descriptor.tenant_id),
+                    str(descriptor.source_instance_id),
+                    descriptor.descriptor_version,
+                ),
+            )
+            existing = cursor.fetchone()
+            if existing is not None:
+                if existing["payload_digest"] != digest:
+                    raise SourceDescriptorConflict(
+                        "source descriptor replay changed immutable fields"
+                    )
+                return descriptor
+            cursor.execute(
+                """
+                    INSERT INTO evidence.source_descriptors (
+                        tenant_id,
+                        source_instance_id,
+                        descriptor_version,
+                        source_type,
+                        semantic_role,
+                        authority_notes,
+                        freshness_notes,
+                        revision_capability,
+                        payload_digest,
+                        registered_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    """,
+                (
+                    str(descriptor.tenant_id),
+                    str(descriptor.source_instance_id),
+                    descriptor.descriptor_version,
+                    descriptor.source_type,
+                    descriptor.semantic_role,
+                    descriptor.authority_notes,
+                    descriptor.freshness_notes,
+                    descriptor.revision_capability.value,
+                    digest,
+                    now,
+                ),
+            )
+            self._hit("after_source_descriptor_insert")
+        return descriptor
+
+    def descriptor(
+        self, tenant_id: TenantId, source_instance_id: SourceInstanceId, version: int
+    ) -> SourceDescriptor:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                    SELECT * FROM evidence.source_descriptors
+                    WHERE tenant_id = %s
+                      AND source_instance_id = %s
+                      AND descriptor_version = %s
+                    """,
+                (str(tenant_id), str(source_instance_id), version),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                raise SourceDescriptorNotFound(
+                    f"no SourceDescriptor {source_instance_id} version {version}"
+                )
+            return _row_to_descriptor(row)
+
+    def append(self, candidate: EvidenceCandidate, command_id: str) -> AppendResult:
+        if not command_id.strip():
+            raise ValueError("command_id cannot be blank")
+        digest = stable_payload_digest(candidate)
+        now = self._clock.now()
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _advisory_lock(cursor, f"append:{candidate.tenant_id}:{command_id}")
+            receipt = _load_receipt(cursor, candidate.tenant_id, command_id)
+            if receipt is not None:
+                if receipt["request_digest"] != digest:
+                    raise EvidenceCommandConflict(
+                        "command replay changed its EvidenceCandidate payload"
+                    )
+                return _result_from_receipt(cursor, receipt)
+
+            descriptor = _latest_descriptor(
+                cursor, candidate.tenant_id, candidate.source_instance_id
+            )
+            cursor.execute(
+                """
+                    INSERT INTO evidence.source_items (
+                        tenant_id,
+                        source_instance_id,
+                        source_item_key,
+                        revision_capability,
+                        updated_at
+                    ) VALUES (%s, %s, %s, %s, %s)
+                    ON CONFLICT (tenant_id, source_instance_id, source_item_key) DO NOTHING
+                    """,
+                (
+                    str(candidate.tenant_id),
+                    str(candidate.source_instance_id),
+                    candidate.source_item_key,
+                    descriptor.revision_capability.value,
+                    now,
+                ),
+            )
+            self._hit("after_source_item_upsert")
+            cursor.execute(
+                """
+                    SELECT * FROM evidence.source_items
+                    WHERE tenant_id = %s
+                      AND source_instance_id = %s
+                      AND source_item_key = %s
+                    FOR UPDATE
+                    """,
+                (
+                    str(candidate.tenant_id),
+                    str(candidate.source_instance_id),
+                    candidate.source_item_key,
+                ),
+            )
+            source_item = cursor.fetchone()
+            if source_item is None:
+                raise RuntimeError("source item disappeared after insert")
+            if source_item["revision_capability"] != descriptor.revision_capability.value:
+                raise SourceDescriptorConflict(
+                    "selected descriptor conflicts with the source item's revision capability"
+                )
+            head = _source_head_from_row(source_item)
+
+            cursor.execute(
+                """
+                    SELECT * FROM evidence.items
+                    WHERE tenant_id = %s
+                      AND source_instance_id = %s
+                      AND source_item_key = %s
+                      AND revision_key = %s
+                    """,
+                (
+                    str(candidate.tenant_id),
+                    str(candidate.source_instance_id),
+                    candidate.source_item_key,
+                    candidate.revision_key,
+                ),
+            )
+            existing = cursor.fetchone()
+            if existing is not None:
+                if existing["stable_payload_digest"] != digest:
+                    raise EvidencePayloadConflict(
+                        "the same source revision has different immutable payload fields"
+                    )
+                result = AppendResult(
+                    evidence=_row_to_evidence(existing),
+                    disposition=AppendDisposition.DUPLICATE,
+                    semantic_route=SemanticRoute.NONE,
+                    old_head_evidence_id=None if head is None else head.evidence_id,
+                    new_head_evidence_id=None if head is None else head.evidence_id,
+                )
+                _insert_receipt(cursor, candidate.tenant_id, command_id, digest, result, now)
+                self._hit("after_receipt_insert")
+                return result
+
+            predecessor_is_known = _revision_exists(
+                cursor,
+                candidate,
+                candidate.predecessor_revision_key,
+            )
+            decision = classify_revision(
+                descriptor.revision_capability,
+                candidate,
+                head,
+                predecessor_is_known,
+            )
+            sequence = _next_sequence(cursor, candidate.tenant_id)
+            self._hit("after_sequence_increment")
+            evidence_id = EvidenceId(evidence_id_for(candidate))
+            cursor.execute(
+                """
+                    INSERT INTO evidence.items (
+                        tenant_id,
+                        evidence_id,
+                        evidence_sequence,
+                        source_instance_id,
+                        source_descriptor_version,
+                        source_item_key,
+                        revision_key,
+                        predecessor_revision_key,
+                        revision_order,
+                        evidence_kind,
+                        content,
+                        source_created_at,
+                        source_updated_at,
+                        author_locator,
+                        source_locator,
+                        access_compartments,
+                        attributes,
+                        stable_payload_digest,
+                        recorded_at,
+                        historical_no_semantic_route
+                    ) VALUES (
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+                    )
+                    """,
+                (
+                    str(candidate.tenant_id),
+                    str(evidence_id),
+                    sequence,
+                    str(candidate.source_instance_id),
+                    descriptor.descriptor_version,
+                    candidate.source_item_key,
+                    candidate.revision_key,
+                    candidate.predecessor_revision_key,
+                    candidate.revision_order,
+                    candidate.kind.value,
+                    candidate.content,
+                    candidate.source_created_at,
+                    candidate.source_updated_at,
+                    candidate.author_locator,
+                    candidate.source_locator,
+                    sorted(candidate.access.required_compartments),
+                    Jsonb([list(item) for item in candidate.attributes]),
+                    digest,
+                    now,
+                    decision.suppress_semantic_route,
+                ),
+            )
+            self._hit("after_evidence_insert")
+            old_head_id = None if head is None else head.evidence_id
+            if decision.move_head:
+                cursor.execute(
+                    """
+                        UPDATE evidence.source_items
+                        SET current_head_evidence_id = %s,
+                            current_head_revision_key = %s,
+                            current_head_revision_order = %s,
+                            updated_at = %s
+                        WHERE tenant_id = %s
+                          AND source_instance_id = %s
+                          AND source_item_key = %s
+                        """,
+                    (
+                        str(evidence_id),
+                        candidate.revision_key,
+                        candidate.revision_order,
+                        now,
+                        str(candidate.tenant_id),
+                        str(candidate.source_instance_id),
+                        candidate.source_item_key,
+                    ),
+                )
+                self._hit("after_head_update")
+                new_head_id: EvidenceId | None = evidence_id
+            else:
+                new_head_id = old_head_id
+
+            if decision.anomaly is not None:
+                anomaly_kind = (
+                    "revision_gap"
+                    if decision.disposition == AppendDisposition.INSERTED_REVISION_GAP
+                    else "revision_conflict"
+                )
+                cursor.execute(
+                    """
+                        INSERT INTO evidence.revision_anomalies (
+                            tenant_id,
+                            evidence_id,
+                            anomaly_kind,
+                            head_evidence_id,
+                            detail,
+                            recorded_at
+                        ) VALUES (%s, %s, %s, %s, %s, %s)
+                        """,
+                    (
+                        str(candidate.tenant_id),
+                        str(evidence_id),
+                        anomaly_kind,
+                        None if old_head_id is None else str(old_head_id),
+                        decision.anomaly,
+                        now,
+                    ),
+                )
+                self._hit("after_anomaly_insert")
+
+            result = AppendResult(
+                evidence=Evidence(
+                    evidence_id=evidence_id,
+                    evidence_sequence=sequence,
+                    source_descriptor_version=descriptor.descriptor_version,
+                    candidate=candidate,
+                    stable_payload_digest=digest,
+                    recorded_at=now,
+                    historical_no_semantic_route=decision.suppress_semantic_route,
+                ),
+                disposition=decision.disposition,
+                semantic_route=decision.route,
+                old_head_evidence_id=old_head_id,
+                new_head_evidence_id=new_head_id,
+            )
+            if decision.route != SemanticRoute.NONE:
+                if new_head_id is None:
+                    raise RuntimeError("a semantic route requires a new head")
+                _insert_outbox(cursor, result, now)
+                self._hit("after_outbox_insert")
+            _insert_receipt(cursor, candidate.tenant_id, command_id, digest, result, now)
+            self._hit("after_receipt_insert")
+            return result
+
+    def get(
+        self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
+    ) -> Evidence | None:
+        if principal.tenant_id != tenant_id:
+            return None
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT * FROM evidence.items WHERE tenant_id = %s AND evidence_id = %s",
+                (str(tenant_id), str(evidence_id)),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                return None
+            evidence = _row_to_evidence(row)
+            if not can_read(evidence.candidate.access, principal):
+                return None
+            cursor.execute(
+                """
+                SELECT evidence.current_document_evidence_visible(%s, %s, %s, %s::text[])
+                    AS visible
+                """,
+                (
+                    str(tenant_id),
+                    str(evidence_id),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            visibility = cursor.fetchone()
+            return evidence if visibility is not None and visibility["visible"] else None
+
+    def through_sequence(
+        self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
+    ) -> tuple[Evidence, ...]:
+        if maximum_sequence < 0:
+            raise ValueError("maximum_sequence cannot be negative")
+        if principal.tenant_id != tenant_id:
+            return ()
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                    SELECT * FROM evidence.items
+                    WHERE tenant_id = %s AND evidence_sequence <= %s
+                      AND evidence.current_document_evidence_visible(
+                          tenant_id, evidence_id, %s, %s::text[]
+                      )
+                    ORDER BY evidence_sequence
+                    """,
+                (
+                    str(tenant_id),
+                    maximum_sequence,
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            return tuple(
+                evidence
+                for row in cursor.fetchall()
+                if can_read(
+                    (evidence := _row_to_evidence(row)).candidate.access,
+                    principal,
+                )
+            )
+
+    def append_document_revision(
+        self,
+        revision: NormalizedDocumentRevision,
+        command_id: str,
+    ) -> DocumentIngestReceipt:
+        from fyralis.evidence.document_store import append_document_revision
+
+        return append_document_revision(
+            self._connect,
+            self._clock,
+            self._fault_injector,
+            revision,
+            command_id,
+        )
+
+    def append_document_entitlement(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+        entitlement: DocumentEntitlement,
+        command_id: str,
+    ) -> DocumentEntitlementReceipt:
+        from fyralis.evidence.document_store import append_document_entitlement
+
+        return append_document_entitlement(
+            self._connect,
+            self._clock,
+            self._fault_injector,
+            tenant_id,
+            source_instance_id,
+            document_key,
+            entitlement,
+            command_id,
+        )
+
+    def prior_document_sections(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+        revision_key: str | None,
+    ) -> tuple[PriorDocumentSection, ...]:
+        from fyralis.evidence.document_store import prior_document_sections
+
+        return prior_document_sections(
+            self._connect,
+            tenant_id,
+            source_instance_id,
+            document_key,
+            revision_key,
+        )
+
+    def document_manifest(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+        principal: PrincipalContext,
+        *,
+        revision_key: str | None = None,
+    ) -> DocumentManifest | None:
+        from fyralis.evidence.document_store import get_document_manifest
+
+        return get_document_manifest(
+            self._connect,
+            tenant_id,
+            source_instance_id,
+            document_key,
+            principal,
+            revision_key=revision_key,
+        )
+
+    def claim_document_outbox(
+        self,
+        tenant_id: TenantId,
+        worker_id: str,
+        limit: int,
+        lease_until: datetime,
+    ) -> tuple[DocumentRouteEvent, ...]:
+        from fyralis.evidence.document_store import claim_document_outbox
+
+        return claim_document_outbox(
+            self._connect,
+            self._clock,
+            tenant_id,
+            worker_id,
+            limit,
+            lease_until,
+        )
+
+    def acknowledge_document_outbox(
+        self,
+        tenant_id: TenantId,
+        event_id: str,
+        worker_id: str,
+    ) -> None:
+        from fyralis.evidence.document_store import acknowledge_document_outbox
+
+        acknowledge_document_outbox(
+            self._connect,
+            self._clock,
+            tenant_id,
+            event_id,
+            worker_id,
+        )
+
+    def current_document_versions(self, tenant_id: TenantId) -> tuple[int, int]:
+        from fyralis.evidence.document_store import current_document_versions
+
+        return current_document_versions(self._connect, tenant_id)
+
+    def visible_evidence_ids(
+        self,
+        tenant_id: TenantId,
+        evidence_ids: frozenset[EvidenceId],
+        principal: PrincipalContext,
+        *,
+        catalog_version: int | None = None,
+        entitlement_version: int | None = None,
+    ) -> frozenset[EvidenceId]:
+        from fyralis.evidence.document_store import visible_evidence_ids
+
+        return visible_evidence_ids(
+            self._connect,
+            tenant_id,
+            evidence_ids,
+            principal,
+            catalog_version=catalog_version,
+            entitlement_version=entitlement_version,
+        )
+
+    def document_citation(
+        self,
+        tenant_id: TenantId,
+        evidence_id: EvidenceId,
+        *,
+        catalog_version: int,
+    ) -> DocumentCitationMetadata | None:
+        from fyralis.evidence.document_store import document_citation
+
+        return document_citation(
+            self._connect,
+            tenant_id,
+            evidence_id,
+            catalog_version=catalog_version,
+        )
+
+    def head(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        source_item_key: str,
+    ) -> SourceHead | None:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                    SELECT * FROM evidence.source_items
+                    WHERE tenant_id = %s
+                      AND source_instance_id = %s
+                      AND source_item_key = %s
+                    """,
+                (str(tenant_id), str(source_instance_id), source_item_key),
+            )
+            row = cursor.fetchone()
+            return None if row is None else _source_head_from_row(row)
+
+    def claim_outbox(
+        self,
+        tenant_id: TenantId,
+        worker_id: str,
+        limit: int,
+        lease_until: datetime,
+        *,
+        semantic_route: SemanticRoute | None = None,
+        minimum: int = 1,
+    ) -> tuple[EvidenceRouteEvent, ...]:
+        now = self._clock.now()
+        if not worker_id.strip():
+            raise ValueError("worker_id cannot be blank")
+        if not 1 <= limit <= 100:
+            raise ValueError("outbox claim limit must be between 1 and 100")
+        if not 1 <= minimum <= limit:
+            raise ValueError("outbox claim minimum must be between 1 and limit")
+        if lease_until.tzinfo is None or lease_until <= now:
+            raise ValueError("lease_until must be a future timezone-aware instant")
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                """
+                    WITH selected AS (
+                        SELECT tenant_id, event_id
+                        FROM evidence.route_outbox
+                        WHERE tenant_id = %s
+                          AND (%s::text IS NULL OR semantic_route = %s)
+                          AND (
+                              status = 'pending'
+                              OR (status = 'processing' AND lease_until <= %s)
+                          )
+                        ORDER BY created_at, event_id
+                        FOR UPDATE SKIP LOCKED
+                        LIMIT %s
+                    ), claimable AS (
+                        SELECT tenant_id, event_id
+                        FROM selected
+                        WHERE (SELECT count(*) FROM selected) >= %s
+                    )
+                    UPDATE evidence.route_outbox AS outbox
+                    SET status = 'processing',
+                        attempts = outbox.attempts + 1,
+                        lease_until = %s,
+                        claimed_by = %s
+                    FROM claimable
+                    WHERE outbox.tenant_id = claimable.tenant_id
+                      AND outbox.event_id = claimable.event_id
+                    RETURNING outbox.*
+                    """,
+                (
+                    str(tenant_id),
+                    None if semantic_route is None else semantic_route.value,
+                    None if semantic_route is None else semantic_route.value,
+                    now,
+                    limit,
+                    minimum,
+                    lease_until,
+                    worker_id,
+                ),
+            )
+            rows = sorted(
+                cursor.fetchall(),
+                key=lambda row: (row["created_at"], row["event_id"]),
+            )
+            return tuple(_row_to_route_event(row) for row in rows)
+
+    def claim_outbox_events(
+        self,
+        tenant_id: TenantId,
+        event_ids: tuple[str, ...],
+        worker_id: str,
+        lease_until: datetime,
+    ) -> tuple[EvidenceRouteEvent, ...]:
+        now = self._clock.now()
+        if not event_ids or len(event_ids) > 100 or len(event_ids) != len(set(event_ids)):
+            raise ValueError("exact outbox claim requires one to 100 unique event IDs")
+        if not worker_id.strip():
+            raise ValueError("worker_id cannot be blank")
+        if lease_until.tzinfo is None or lease_until <= now:
+            raise ValueError("lease_until must be a future timezone-aware instant")
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                """
+                    WITH selected AS (
+                        SELECT tenant_id, event_id
+                        FROM evidence.route_outbox
+                        WHERE tenant_id = %s
+                          AND event_id = ANY(%s::text[])
+                          AND (
+                              status = 'pending'
+                              OR (status = 'processing' AND lease_until <= %s)
+                          )
+                        FOR UPDATE SKIP LOCKED
+                    ), claimable AS (
+                        SELECT tenant_id, event_id
+                        FROM selected
+                        WHERE (SELECT count(*) FROM selected) = %s
+                    )
+                    UPDATE evidence.route_outbox AS outbox
+                    SET status = 'processing',
+                        attempts = outbox.attempts + 1,
+                        lease_until = %s,
+                        claimed_by = %s
+                    FROM claimable
+                    WHERE outbox.tenant_id = claimable.tenant_id
+                      AND outbox.event_id = claimable.event_id
+                    RETURNING outbox.*
+                    """,
+                (
+                    str(tenant_id),
+                    list(event_ids),
+                    now,
+                    len(event_ids),
+                    lease_until,
+                    worker_id,
+                ),
+            )
+            rows = cursor.fetchall()
+            if not rows:
+                return ()
+            by_event_id = {row["event_id"]: row for row in rows}
+            if len(rows) != len(event_ids):
+                raise OutboxClaimConflict("exact outbox claim was not atomic")
+            return tuple(_row_to_route_event(by_event_id[event_id]) for event_id in event_ids)
+
+    def acknowledge_outbox(self, tenant_id: TenantId, event_id: str, worker_id: str) -> None:
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor() as cursor,
+        ):
+            cursor.execute(
+                """
+                    UPDATE evidence.route_outbox
+                    SET status = 'published',
+                        published_at = %s,
+                        lease_until = NULL,
+                        claimed_by = NULL
+                    WHERE tenant_id = %s
+                      AND event_id = %s
+                      AND status = 'processing'
+                      AND claimed_by = %s
+                    """,
+                (self._clock.now(), str(tenant_id), event_id, worker_id),
+            )
+            if cursor.rowcount != 1:
+                raise OutboxClaimConflict("outbox event is not held by the acknowledging worker")
+
+    def acknowledge_outbox_batch(
+        self,
+        tenant_id: TenantId,
+        event_ids: tuple[str, ...],
+        worker_id: str,
+    ) -> None:
+        if not event_ids or len(event_ids) != len(set(event_ids)):
+            raise ValueError("outbox batch acknowledgement requires unique event IDs")
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor() as cursor,
+        ):
+            cursor.execute(
+                """
+                    UPDATE evidence.route_outbox
+                    SET status = 'published',
+                        published_at = %s,
+                        lease_until = NULL,
+                        claimed_by = NULL
+                    WHERE tenant_id = %s
+                      AND event_id = ANY(%s::text[])
+                      AND status = 'processing'
+                      AND claimed_by = %s
+                    """,
+                (self._clock.now(), str(tenant_id), list(event_ids), worker_id),
+            )
+            if cursor.rowcount != len(event_ids):
+                raise OutboxClaimConflict(
+                    "not every outbox batch event is held by the acknowledging worker"
+                )
+
+    def _hit(self, point: str) -> None:
+        if self._fault_injector is not None:
+            self._fault_injector.hit(point)
+
+
+def _advisory_lock(cursor: Any, key: str) -> None:
+    cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (key,))
+
+
+def _latest_descriptor(
+    cursor: Any, tenant_id: TenantId, source_instance_id: SourceInstanceId
+) -> SourceDescriptor:
+    cursor.execute(
+        """
+        SELECT * FROM evidence.source_descriptors
+        WHERE tenant_id = %s AND source_instance_id = %s
+        ORDER BY descriptor_version DESC
+        LIMIT 1
+        """,
+        (str(tenant_id), str(source_instance_id)),
+    )
+    row = cursor.fetchone()
+    if row is None:
+        raise SourceDescriptorNotFound(f"no registered SourceDescriptor for {source_instance_id}")
+    return _row_to_descriptor(row)
+
+
+def _load_receipt(cursor: Any, tenant_id: TenantId, command_id: str) -> dict[str, Any] | None:
+    cursor.execute(
+        """
+        SELECT * FROM evidence.append_receipts
+        WHERE tenant_id = %s AND command_id = %s
+        """,
+        (str(tenant_id), command_id),
+    )
+    return cast(dict[str, Any] | None, cursor.fetchone())
+
+
+def _result_from_receipt(cursor: Any, receipt: dict[str, Any]) -> AppendResult:
+    cursor.execute(
+        "SELECT * FROM evidence.items WHERE tenant_id = %s AND evidence_id = %s",
+        (receipt["tenant_id"], receipt["evidence_id"]),
+    )
+    row = cursor.fetchone()
+    if row is None:
+        raise RuntimeError("append receipt references missing Evidence")
+    return AppendResult(
+        evidence=_row_to_evidence(row),
+        disposition=AppendDisposition(receipt["disposition"]),
+        semantic_route=SemanticRoute(receipt["semantic_route"]),
+        old_head_evidence_id=_optional_evidence_id(receipt["old_head_evidence_id"]),
+        new_head_evidence_id=_optional_evidence_id(receipt["new_head_evidence_id"]),
+    )
+
+
+def _revision_exists(cursor: Any, candidate: EvidenceCandidate, revision_key: str | None) -> bool:
+    if revision_key is None:
+        return False
+    cursor.execute(
+        """
+        SELECT 1 FROM evidence.items
+        WHERE tenant_id = %s
+          AND source_instance_id = %s
+          AND source_item_key = %s
+          AND revision_key = %s
+        """,
+        (
+            str(candidate.tenant_id),
+            str(candidate.source_instance_id),
+            candidate.source_item_key,
+            revision_key,
+        ),
+    )
+    return cursor.fetchone() is not None
+
+
+def _next_sequence(cursor: Any, tenant_id: TenantId) -> int:
+    cursor.execute(
+        """
+        INSERT INTO evidence.tenant_sequences (tenant_id, last_evidence_sequence)
+        VALUES (%s, 0)
+        ON CONFLICT (tenant_id) DO NOTHING
+        """,
+        (str(tenant_id),),
+    )
+    cursor.execute(
+        """
+        UPDATE evidence.tenant_sequences
+        SET last_evidence_sequence = last_evidence_sequence + 1
+        WHERE tenant_id = %s
+        RETURNING last_evidence_sequence
+        """,
+        (str(tenant_id),),
+    )
+    row = cursor.fetchone()
+    if row is None:
+        raise RuntimeError("tenant Evidence sequence update returned no row")
+    return int(row["last_evidence_sequence"])
+
+
+def _insert_outbox(cursor: Any, result: AppendResult, now: datetime) -> None:
+    if result.semantic_route == SemanticRoute.NONE or result.new_head_evidence_id is None:
+        raise ValueError("outbox only accepts routed Evidence")
+    event_id = route_event_id(
+        str(result.evidence.candidate.tenant_id),
+        str(result.evidence.evidence_id),
+        result.semantic_route.value,
+    )
+    cursor.execute(
+        """
+        INSERT INTO evidence.route_outbox (
+            tenant_id,
+            event_id,
+            evidence_id,
+            semantic_route,
+            old_head_evidence_id,
+            new_head_evidence_id,
+            status,
+            created_at
+        ) VALUES (%s, %s, %s, %s, %s, %s, 'pending', %s)
+        """,
+        (
+            str(result.evidence.candidate.tenant_id),
+            event_id,
+            str(result.evidence.evidence_id),
+            result.semantic_route.value,
+            None if result.old_head_evidence_id is None else str(result.old_head_evidence_id),
+            str(result.new_head_evidence_id),
+            now,
+        ),
+    )
+
+
+def _insert_receipt(
+    cursor: Any,
+    tenant_id: TenantId,
+    command_id: str,
+    request_digest: str,
+    result: AppendResult,
+    now: datetime,
+) -> None:
+    cursor.execute(
+        """
+        INSERT INTO evidence.append_receipts (
+            tenant_id,
+            command_id,
+            request_digest,
+            evidence_id,
+            disposition,
+            semantic_route,
+            old_head_evidence_id,
+            new_head_evidence_id,
+            committed_at
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """,
+        (
+            str(tenant_id),
+            command_id,
+            request_digest,
+            str(result.evidence.evidence_id),
+            result.disposition.value,
+            result.semantic_route.value,
+            None if result.old_head_evidence_id is None else str(result.old_head_evidence_id),
+            None if result.new_head_evidence_id is None else str(result.new_head_evidence_id),
+            now,
+        ),
+    )
+
+
+def _source_head_from_row(row: dict[str, Any]) -> SourceHead | None:
+    if row["current_head_evidence_id"] is None:
+        return None
+    return SourceHead(
+        tenant_id=TenantId(row["tenant_id"]),
+        source_instance_id=SourceInstanceId(row["source_instance_id"]),
+        source_item_key=row["source_item_key"],
+        evidence_id=EvidenceId(row["current_head_evidence_id"]),
+        revision_key=row["current_head_revision_key"],
+        revision_order=row["current_head_revision_order"],
+        revision_capability=RevisionCapability(row["revision_capability"]),
+    )
+
+
+def _row_to_descriptor(row: dict[str, Any]) -> SourceDescriptor:
+    return SourceDescriptor(
+        source_instance_id=SourceInstanceId(row["source_instance_id"]),
+        tenant_id=TenantId(row["tenant_id"]),
+        descriptor_version=row["descriptor_version"],
+        source_type=row["source_type"],
+        semantic_role=row["semantic_role"],
+        authority_notes=row["authority_notes"],
+        freshness_notes=row["freshness_notes"],
+        revision_capability=RevisionCapability(row["revision_capability"]),
+    )
+
+
+def _row_to_evidence(row: dict[str, Any]) -> Evidence:
+    tenant_id = TenantId(row["tenant_id"])
+    attributes = tuple((str(item[0]), str(item[1])) for item in row["attributes"])
+    candidate = EvidenceCandidate(
+        tenant_id=tenant_id,
+        source_instance_id=SourceInstanceId(row["source_instance_id"]),
+        source_item_key=row["source_item_key"],
+        revision_key=row["revision_key"],
+        predecessor_revision_key=row["predecessor_revision_key"],
+        revision_order=row["revision_order"],
+        kind=EvidenceKind(row["evidence_kind"]),
+        content=row["content"],
+        source_created_at=row["source_created_at"],
+        source_updated_at=row["source_updated_at"],
+        author_locator=row["author_locator"],
+        source_locator=row["source_locator"],
+        access=AccessLabel(
+            tenant_id=tenant_id,
+            required_compartments=frozenset(row["access_compartments"]),
+        ),
+        attributes=attributes,
+    )
+    return Evidence(
+        evidence_id=EvidenceId(row["evidence_id"]),
+        evidence_sequence=row["evidence_sequence"],
+        source_descriptor_version=row["source_descriptor_version"],
+        candidate=candidate,
+        stable_payload_digest=row["stable_payload_digest"],
+        recorded_at=row["recorded_at"],
+        historical_no_semantic_route=row["historical_no_semantic_route"],
+    )
+
+
+def _row_to_route_event(row: dict[str, Any]) -> EvidenceRouteEvent:
+    return EvidenceRouteEvent(
+        event_id=row["event_id"],
+        tenant_id=TenantId(row["tenant_id"]),
+        evidence_id=EvidenceId(row["evidence_id"]),
+        semantic_route=SemanticRoute(row["semantic_route"]),
+        old_head_evidence_id=_optional_evidence_id(row["old_head_evidence_id"]),
+        new_head_evidence_id=EvidenceId(row["new_head_evidence_id"]),
+        status=OutboxStatus(row["status"]),
+        attempts=row["attempts"],
+        created_at=row["created_at"],
+        lease_until=row["lease_until"],
+        claimed_by=row["claimed_by"],
+    )
+
+
+def _optional_evidence_id(value: str | None) -> EvidenceId | None:
+    return None if value is None else EvidenceId(value)

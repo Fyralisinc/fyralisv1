@@ -1,0 +1,47 @@
+{
+  "after_evidence_id": "E020",
+  "active_beliefs": [
+    {
+      "belief_id": "acme_expansion_msa.customer_delivery_commitment",
+      "owner": "acme_expansion_msa",
+      "topic": "customer delivery commitment",
+      "lifecycle": "episodic"
+    },
+    {
+      "belief_id": "cp9.applicability_status",
+      "owner": "cp9",
+      "topic": "applicability status",
+      "lifecycle": "continuous"
+    },
+    {
+      "belief_id": "orion.execution_status",
+      "owner": "orion",
+      "topic": "execution status",
+      "lifecycle": "continuous"
+    },
+    {
+      "belief_id": "orion.infrastructure_dependency",
+      "owner": "orion",
+      "topic": "infrastructure dependency",
+      "lifecycle": "episodic"
+    },
+    {
+      "belief_id": "orion.leadership_operational_assessment",
+      "owner": "orion",
+      "topic": "leadership operational assessment",
+      "lifecycle": "episodic"
+    },
+    {
+      "belief_id": "orion.operational_health",
+      "owner": "orion",
+      "topic": "operational health",
+      "lifecycle": "episodic"
+    }
+  ],
+  "forbidden_active_beliefs": [
+    "orion.engineering_feasible_date",
+    "orion.leadership_launch_assessment",
+    "acme_expansion_msa.production_dependency",
+    "orion.security_dependency"
+  ]
+}

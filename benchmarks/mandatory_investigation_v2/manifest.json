@@ -1,0 +1,13 @@
+{
+  "benchmark_version": "mandatory-investigation-v2",
+  "case_count": 13,
+  "files": {
+    "README.md": "e5d215bd7c9a7caeba98712335e8f88edcf3ce76a679c7d5b1943e8f01a95d24"
+  },
+  "frozen_before_live_calls": true,
+  "negative_case_count": 10,
+  "positive_case_count": 3,
+  "preserves_case_bytes_from": "mandatory-investigation-v1",
+  "schema_version": 1,
+  "source_cases_sha256": "46af1ddb5c44aef6834912b5baa20eafaba47ec5ec1b02586bbde6fe989a0192"
+}

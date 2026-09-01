@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "policy_version": "semantic-reconciliation-policy-v2",
+  "belief_interface": "stable-question-current-answer",
+  "storage_operations_model_visible": false,
+  "storage_lifecycle_model_visible": false,
+  "belief_policy": "every active belief is the current answer to one stable Object-local question",
+  "assessment_ownership": "assessed_object_with_speaker_attribution",
+  "measurement_policy": "keep_measurement_inside_condition_when_it_directly_defines_that_condition",
+  "completion_policy": "close_ended_belief_and_create_or_revise_any_independently_useful_current_answer",
+  "unchanged_policy": {
+    "independent_material_evidence": "support",
+    "same_lineage_stale_or_already_attached_evidence": "no_change"
+  },
+  "closure_policy": "any active issued belief may close when visible Evidence proves it is no longer useful current State",
+  "referenced_closure_policy": "exact active grounded references may be exposed close-only regardless of historical lifecycle metadata",
+  "question_identity_policy": "existing beliefs use issued handles; new question wording is graded by versioned meaning rather than exact spelling",
+  "minimal_write_policy": "omit current beliefs that remain unchanged unless new Evidence materially supports them"
+}

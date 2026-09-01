@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "generator_version": "massive-company-native-v5",
+  "start_date": "2022-01-01",
+  "end_date": "2025-12-31",
+  "routine_signals_per_day": 35,
+  "arc_instances_per_template": 4,
+  "companies": [
+    {
+      "partition": "open",
+      "seed": 240201,
+      "company_id": "northstar-open",
+      "company_name": "Northstar Dynamics"
+    },
+    {
+      "partition": "sealed",
+      "seed": 920240,
+      "company_id": "northstar-sealed",
+      "company_name": "Northstar Meridian"
+    }
+  ],
+  "minimums": {
+    "signals_per_company": 50000,
+    "source_channels": 48,
+    "entities_per_company": 540,
+    "narrative_arcs_per_company": 48,
+    "semantic_events_per_company": 570,
+    "checkpoints_per_company": 60,
+    "questions_per_company": 180,
+    "duplicate_signals_per_company": 400,
+    "revision_signals_per_company": 300,
+    "delayed_signals_per_company": 1600,
+    "restricted_signals_per_company": 18000,
+    "active_authors_per_company": 390,
+    "cross_source_arcs_per_company": 48,
+    "perspective_conflicts_per_company": 350,
+    "extreme_delays_per_company": 100,
+    "access_compartments_per_company": 8,
+    "longest_arc_days": 300,
+    "long_documents_per_company": 40,
+    "notion_long_documents_per_company": 20,
+    "google_docs_long_documents_per_company": 20,
+    "minimum_long_document_characters": 4000
+  }
+}

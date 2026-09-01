@@ -1,0 +1,126 @@
+{
+  "active_relationships": [
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E018",
+        "E019"
+      ],
+      "belief": "Orion depends on relief of a Nimbus capacity constraint.",
+      "from_object_id": "orion",
+      "relation_type": "infrastructure_dependency",
+      "relationship_id": "REL-ORION-NIMBUS",
+      "to_object_id": "nimbus"
+    }
+  ],
+  "after_evidence_id": "E020",
+  "checkpoint_id": "CP-020",
+  "current_state": [
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E002"
+      ],
+      "belief": "Acme has a current production-enablement commitment for September 30.",
+      "dimension_id": "customer_delivery_commitment",
+      "history_evidence_ids": [],
+      "object_id": "acme_expansion_msa",
+      "uncertainty": "resolved",
+      "value": {
+        "committed_date": "2026-09-30",
+        "committed_outcome": "production enablement"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E004"
+      ],
+      "belief": "CP-9 is enacted but dormant; it activates only for an active Acme EMEA expansion.",
+      "dimension_id": "applicability_status",
+      "history_evidence_ids": [],
+      "object_id": "cp9",
+      "uncertainty": "resolved",
+      "value": {
+        "activation_condition": "active Acme EMEA expansion",
+        "status": "dormant"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E020"
+      ],
+      "belief": "The CEO assesses Orion's customer impact as minor.",
+      "dimension_id": "leadership_operational_assessment",
+      "history_evidence_ids": [],
+      "object_id": "northstar",
+      "uncertainty": "attributed",
+      "value": {
+        "assessed_object": "orion",
+        "assessment": "minor customer impact",
+        "attributed_to": "Northstar CEO"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E014"
+      ],
+      "belief": "Orion is live in production.",
+      "dimension_id": "execution_status",
+      "history_evidence_ids": [
+        "E001",
+        "E006",
+        "E007",
+        "E008",
+        "E009",
+        "E013"
+      ],
+      "object_id": "orion",
+      "uncertainty": "resolved",
+      "value": {
+        "status": "live"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E018",
+        "E019"
+      ],
+      "belief": "Orion depends on relief of its constrained Nimbus capacity pool.",
+      "dimension_id": "infrastructure_dependency",
+      "history_evidence_ids": [],
+      "object_id": "orion",
+      "uncertainty": "resolved",
+      "value": {
+        "condition": "capacity constrained",
+        "target": "nimbus"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E016",
+        "E017"
+      ],
+      "belief": "Orion is degraded and its API error budget is breached.",
+      "dimension_id": "operational_health",
+      "history_evidence_ids": [],
+      "object_id": "orion",
+      "uncertainty": "resolved",
+      "value": {
+        "condition": "degraded",
+        "error_budget": "breached"
+      }
+    }
+  ],
+  "evaluation_time": "2026-09-20T14:00:00+00:00",
+  "evidence_only_ids": [
+    "E005",
+    "E010",
+    "E015"
+  ],
+  "historical_only_ids": []
+}

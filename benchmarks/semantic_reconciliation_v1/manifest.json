@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "semantic-reconciliation-v1",
+  "frozen": true,
+  "case_count": 14,
+  "source_benchmark": "semantic-compiler-v1",
+  "source_manifest_sha256": "97d58253204430060fb13369f8a74aff3e20734bf86aa65c8ddd5db29f6f1c20",
+  "source_cases_sha256": "67e2c6ec164673d335efaf20793062949a55d6fff07bc7d26afc2b319a64d52c",
+  "files": {
+    "README.md": "e10df48c010e060c4fd493e3e27ab0091c35e19c4e30ac9c8070418e2987ce8f",
+    "cases.jsonl": "0161cb84edb7363b035324cd93f35395ff221b27523a3c86be34c41c793b8e58",
+    "policy.json": "d9c03e8fa0634d6a1d7f2745877f934e26947f87d1d2102eb58735784dbe0fc5"
+  }
+}

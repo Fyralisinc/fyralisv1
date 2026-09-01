@@ -1,0 +1,174 @@
+{
+  "fixture_version": "cloudflare-public-company-v1",
+  "company": "Cloudflare, Inc.",
+  "ticker": "NET",
+  "frozen_at": "2026-08-10T23:00:00Z",
+  "purpose": "Public-source Retrieval and Semantic Loop qualification; not investment analysis.",
+  "sources": [
+    {
+      "source_instance_id": "cloudflare-ir-guidance",
+      "source_type": "official_investor_relations",
+      "semantic_role": "Cloudflare full-year 2026 financial outlook",
+      "authority_notes": "Authoritative for Cloudflare management guidance as of each release, not actual future results.",
+      "freshness_notes": "Frozen official releases dated February 10 and May 7, 2026.",
+      "revision_capability": "full_snapshot_total_order"
+    },
+    {
+      "source_instance_id": "cloudflare-sec",
+      "source_type": "sec_filing",
+      "semantic_role": "Cloudflare filed governance and officer disclosures",
+      "authority_notes": "Authoritative for the filed company events described in each SEC report.",
+      "freshness_notes": "Frozen SEC filings available by August 10, 2026.",
+      "revision_capability": "immutable_event"
+    },
+    {
+      "source_instance_id": "cloudflare-press",
+      "source_type": "official_press_release",
+      "semantic_role": "Cloudflare official product, partnership and acquisition announcements",
+      "authority_notes": "Authoritative for what Cloudflare publicly announced, subject to forward-looking qualifications.",
+      "freshness_notes": "Frozen official releases available by August 10, 2026.",
+      "revision_capability": "immutable_event"
+    },
+    {
+      "source_instance_id": "cloudflare-internal-intake",
+      "source_type": "synthetic_internal_intake",
+      "semantic_role": "Realistic incomplete analyst and product intake pointers",
+      "authority_notes": "Pointer-only synthetic signals; never authoritative for the missing answer.",
+      "freshness_notes": "Created solely for this frozen evaluation.",
+      "revision_capability": "immutable_event"
+    }
+  ],
+  "documents": [
+    {
+      "document_id": "fy2026-outlook-r1",
+      "source_instance_id": "cloudflare-ir-guidance",
+      "source_item_key": "fy2026-outlook",
+      "revision_key": "r1",
+      "revision_order": 1,
+      "kind": "document",
+      "source_created_at": "2026-02-10T21:15:00Z",
+      "author_locator": "ir@cloudflare.com",
+      "source_locator": "https://cloudflare.net/news/news-details/2026/Cloudflare-Announces-Fourth-Quarter-and-Fiscal-Year-2025-Financial-Results/default.aspx",
+      "content": "Cloudflare's February 10, 2026 full-year 2026 outlook forecast total revenue of $2,785.0 million to $2,795.0 million, non-GAAP income from operations of $378.0 million to $382.0 million, and non-GAAP net income per share of $1.11 to $1.12. These are management forecasts, not actual results.",
+      "object_names": ["Cloudflare"]
+    },
+    {
+      "document_id": "fy2026-outlook-r2",
+      "source_instance_id": "cloudflare-ir-guidance",
+      "source_item_key": "fy2026-outlook",
+      "revision_key": "r2",
+      "predecessor_revision_key": "r1",
+      "revision_order": 2,
+      "kind": "document",
+      "source_created_at": "2026-05-07T21:15:00Z",
+      "author_locator": "ir@cloudflare.com",
+      "source_locator": "https://www.cloudflare.com/press/press-releases/2026/cloudflare-announces-first-quarter-2026-financial-results/",
+      "content": "Cloudflare's May 7, 2026 full-year 2026 outlook forecast total revenue of $2,805.0 million to $2,813.0 million, non-GAAP income from operations of $418.0 million to $421.0 million, and non-GAAP net income per share of $1.19 to $1.20. These are management forecasts, not actual results.",
+      "object_names": ["Cloudflare"]
+    },
+    {
+      "document_id": "chief-legal-officer-transition",
+      "source_instance_id": "cloudflare-sec",
+      "source_item_key": "2026-02-06-chief-legal-officer",
+      "revision_key": "r1",
+      "revision_order": 1,
+      "kind": "document",
+      "source_created_at": "2026-02-10T00:00:00Z",
+      "author_locator": "sec-filings@cloudflare.com",
+      "source_locator": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000009/cloud-20260206.htm",
+      "content": "Cloudflare disclosed that Doug Kramer would resign as Chief Legal Officer effective March 31, 2026, remain a Senior Advisor, and be succeeded by Alissa Starzak, then Deputy Chief Legal Officer and Global Head of Public Policy.",
+      "object_names": ["Cloudflare", "Doug Kramer", "Alissa Starzak"]
+    },
+    {
+      "document_id": "annual-meeting-amendment",
+      "source_instance_id": "cloudflare-sec",
+      "source_item_key": "2026-annual-meeting-amendment",
+      "revision_key": "r1",
+      "revision_order": 1,
+      "kind": "document",
+      "source_created_at": "2026-07-01T00:00:00Z",
+      "author_locator": "sec-filings@cloudflare.com",
+      "source_locator": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000044/cloud-20260630.htm",
+      "content": "Cloudflare's July 1, 2026 Form 8-K/A corrected immaterial typographical errors and clarified that Proposal Seven at the 2026 annual meeting was presented but rendered moot after the other proposals were approved.",
+      "object_names": ["Cloudflare"]
+    },
+    {
+      "document_id": "voidzero-acquisition",
+      "source_instance_id": "cloudflare-press",
+      "source_item_key": "2026-06-04-voidzero",
+      "revision_key": "r1",
+      "revision_order": 1,
+      "kind": "document",
+      "source_created_at": "2026-06-04T00:00:00Z",
+      "author_locator": "press@cloudflare.com",
+      "source_locator": "https://www.cloudflare.com/press/press-releases/2026/cloudflare-acquires-voidzero-to-build-the-future-of-the-ai-native-web/",
+      "content": "Cloudflare announced that it acquired VoidZero, the company behind the Vite JavaScript tooling ecosystem. VoidZero's team led by Evan You would join Cloudflare's Emerging Technology and Incubation organization, and Cloudflare committed $1 million to an independent Vite ecosystem fund.",
+      "object_names": ["Cloudflare", "VoidZero", "Vite"]
+    },
+    {
+      "document_id": "pact-initiative",
+      "source_instance_id": "cloudflare-press",
+      "source_item_key": "2026-06-22-pact",
+      "revision_key": "r1",
+      "revision_order": 1,
+      "kind": "document",
+      "source_created_at": "2026-06-22T00:00:00Z",
+      "author_locator": "press@cloudflare.com",
+      "source_locator": "https://www.cloudflare.com/press/press-releases/2026/cloudflare-collaborates-with-leading-browsers-to-develop-a-privacy-first-protocol-for-the-global-internet/",
+      "content": "Cloudflare announced the Private Access Control Tokens initiative with Mozilla Firefox, Google Chrome, Microsoft Edge, and Shopify to develop and seek standardization of a privacy-preserving protocol for proving traffic is not malicious.",
+      "object_names": ["Cloudflare"]
+    },
+    {
+      "document_id": "openai-research-pilot",
+      "source_instance_id": "cloudflare-press",
+      "source_item_key": "2026-07-08-openai-pilot",
+      "revision_key": "r1",
+      "revision_order": 1,
+      "kind": "document",
+      "source_created_at": "2026-07-08T00:00:00Z",
+      "author_locator": "press@cloudflare.com",
+      "source_locator": "https://www.cloudflare.com/press/press-releases/2026/cloudflare-announces-research-pilot-with-openai/",
+      "content": "Cloudflare and OpenAI announced a research pilot using real-time Cloudflare network insights, including content freshness, traffic quality, and page changes, to explore more accurate and timely AI search indexing and crawling.",
+      "object_names": ["Cloudflare", "OpenAI"]
+    },
+    {
+      "document_id": "precursor-general-availability",
+      "source_instance_id": "cloudflare-press",
+      "source_item_key": "2026-07-13-precursor",
+      "revision_key": "r1",
+      "revision_order": 1,
+      "kind": "document",
+      "source_created_at": "2026-07-13T00:00:00Z",
+      "author_locator": "press@cloudflare.com",
+      "source_locator": "https://www.cloudflare.com/press/press-releases/2026/cloudflare-introduces-precursor-one-click-behavioral-defense-against-modern-bots/",
+      "content": "Cloudflare announced the general availability of Precursor on July 13, 2026. Precursor is a continuous behavioral validation engine running at Cloudflare's edge and inside web browsers; it monitors entire user sessions to detect evasive bot automation without interrupting legitimate users with static CAPTCHAs.",
+      "object_names": ["Cloudflare", "Precursor"]
+    },
+    {
+      "document_id": "finance-intake-pointer",
+      "source_instance_id": "cloudflare-internal-intake",
+      "source_item_key": "cf-fy26-guidance",
+      "revision_key": "r1",
+      "revision_order": 1,
+      "kind": "message",
+      "source_created_at": "2026-05-08T00:00:00Z",
+      "author_locator": "finance-intake@fyralis.example",
+      "source_locator": "synthetic://cloudflare/intake/cf-fy26-guidance",
+      "content": "Finance intake case CF-FY26-GUIDANCE reports that Cloudflare's May 7, 2026 Q1 earnings release supersedes the February 10 full-year 2026 outlook. The intake record does not contain the revised revenue, operating-income, or EPS ranges; those must be taken from the official release.",
+      "object_names": ["Cloudflare"]
+    },
+    {
+      "document_id": "precursor-intake-pointer",
+      "source_instance_id": "cloudflare-internal-intake",
+      "source_item_key": "cf-2026-0713",
+      "revision_key": "r1",
+      "revision_order": 1,
+      "kind": "message",
+      "source_created_at": "2026-07-14T00:00:00Z",
+      "author_locator": "product-intake@fyralis.example",
+      "source_locator": "synthetic://cloudflare/intake/cf-2026-0713",
+      "content": "Intake case CF-2026-0713 asks for the product name and bot-detection method in Cloudflare's July 13, 2026 official release. This intake note does not contain the answer and requires retrieval of the official release.",
+      "object_names": ["Cloudflare"]
+    }
+  ]
+}

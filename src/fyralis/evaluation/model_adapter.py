@@ -1,0 +1,445 @@
+import json
+import time
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+from fyralis.evaluation.qualification import UsageAccounting
+from fyralis.semantic_loop import (
+    SemanticModel,
+    SemanticModelPreflightError,
+    SemanticTurnRequest,
+    SemanticTurnResponse,
+)
+
+
+class PhysicalCallLimitExceeded(RuntimeError):
+    """The frozen evaluation call allowance was exhausted before another call began."""
+
+
+class RenderedPromptLimitExceeded(SemanticModelPreflightError):
+    """The rendered provider prompt exceeded the frozen pre-call quality limit."""
+
+    def __init__(self, *, rendered_characters: int, limit: int) -> None:
+        self.rendered_characters = rendered_characters
+        self.limit = limit
+        super().__init__(f"rendered_prompt_limit[{rendered_characters}]")
+
+
+@dataclass(frozen=True)
+class EvaluationModelPricing:
+    input_microusd_per_million_tokens: int = 0
+    output_microusd_per_million_tokens: int = 0
+
+    def __post_init__(self) -> None:
+        if (
+            self.input_microusd_per_million_tokens < 0
+            or self.output_microusd_per_million_tokens < 0
+        ):
+            raise ValueError("evaluation model pricing cannot be negative")
+
+
+@dataclass(frozen=True)
+class PromptComponentSizes:
+    """Character sizes of the trusted semantic-request components sent to a model."""
+
+    instructions: int
+    trigger: int
+    current_propositions: int
+    historical_propositions: int
+    directly_affected_propositions: int
+    visible_evidence: int
+    objects_and_sources: int
+    retrieval_metadata: int
+    search_history: int
+    capabilities_and_handles: int
+    other_request_structure: int
+    provider_wrapper: int
+    investigations: int = 0
+    provider_projection: int = 0
+    record_catalog: int = 0
+    object_dossier_index: int = 0
+    unresolved_evidence: int = 0
+
+
+@dataclass(frozen=True)
+class EvaluationCallRecord:
+    ordinal: int
+    semantic_phase: str
+    semantic_request_characters: int
+    rendered_prompt_characters: int
+    usage: UsageAccounting
+    succeeded: bool
+    token_counts_are_estimates: bool
+    response_kind: str | None = None
+    error_type: str | None = None
+    failure_category: str | None = None
+    prompt_component_sizes: PromptComponentSizes | None = None
+    semantic_run_id: str | None = None
+
+
+class EvaluationOnlyModelAdapter:
+    """Hard-cap an explicitly supplied model and retain per-physical-call accounting.
+
+    Construction and inspection are provider-free. A physical call happens only when the caller
+    explicitly invokes ``deliberate``. Token counts use a declared deterministic estimate because
+    the current SemanticModel contract does not expose provider usage metadata.
+    """
+
+    def __init__(
+        self,
+        delegate: SemanticModel,
+        *,
+        physical_call_limit: int,
+        pricing: EvaluationModelPricing | None = None,
+        prior_records: Sequence[EvaluationCallRecord] = (),
+        record_sink: Callable[[EvaluationCallRecord], None] | None = None,
+        rendered_prompt_character_limit: int | None = None,
+    ) -> None:
+        if physical_call_limit < 0:
+            raise ValueError("physical call limit cannot be negative")
+        if rendered_prompt_character_limit is not None and rendered_prompt_character_limit <= 0:
+            raise ValueError("rendered prompt character limit must be positive")
+        self._delegate = delegate
+        self._physical_call_limit = physical_call_limit
+        self._pricing = pricing or EvaluationModelPricing()
+        self._records = list(prior_records)
+        self._record_sink = record_sink
+        self._rendered_prompt_character_limit = rendered_prompt_character_limit
+        if len(self._records) > physical_call_limit:
+            raise ValueError("prior evaluation calls exceed the physical-call limit")
+        if tuple(item.ordinal for item in self._records) != tuple(range(1, len(self._records) + 1)):
+            raise ValueError("prior evaluation call ordinals must be contiguous")
+
+    @property
+    def records(self) -> tuple[EvaluationCallRecord, ...]:
+        return tuple(self._records)
+
+    @property
+    def remaining_calls(self) -> int:
+        return self._physical_call_limit - len(self._records)
+
+    @property
+    def usage(self) -> UsageAccounting:
+        total = UsageAccounting()
+        for record in self._records:
+            total = total.plus(record.usage)
+        return total
+
+    def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+        if self.remaining_calls <= 0:
+            raise PhysicalCallLimitExceeded("evaluation physical-call limit exhausted")
+        semantic_request_characters = len(request.model_dump_json())
+        (
+            rendered_prompt_characters,
+            provider_projection_characters,
+            provider_payload,
+        ) = self.preflight(request)
+        prompt_component_sizes = _prompt_component_sizes(
+            request,
+            semantic_request_characters=semantic_request_characters,
+            rendered_prompt_characters=rendered_prompt_characters,
+            provider_projection_characters=provider_projection_characters,
+            provider_payload=provider_payload,
+        )
+        input_tokens = _estimated_tokens(rendered_prompt_characters)
+        phase = request.__dict__.get("phase")
+        semantic_phase = "unknown" if phase is None else phase.value
+        semantic_run_id = _semantic_run_id(request)
+        started = time.perf_counter_ns()
+        try:
+            response = self._delegate.deliberate(request)
+        except Exception as error:
+            self._record(
+                EvaluationCallRecord(
+                    ordinal=len(self._records) + 1,
+                    semantic_phase=semantic_phase,
+                    semantic_request_characters=semantic_request_characters,
+                    rendered_prompt_characters=rendered_prompt_characters,
+                    usage=_usage(
+                        input_characters=rendered_prompt_characters,
+                        output_characters=0,
+                        input_tokens=input_tokens,
+                        output_tokens=0,
+                        elapsed_ns=time.perf_counter_ns() - started,
+                        pricing=self._pricing,
+                    ),
+                    succeeded=False,
+                    token_counts_are_estimates=True,
+                    error_type=type(error).__name__,
+                    failure_category=_failure_category(error),
+                    prompt_component_sizes=prompt_component_sizes,
+                    semantic_run_id=semantic_run_id,
+                )
+            )
+            raise
+        output_characters = len(response.model_dump_json())
+        output_tokens = _estimated_tokens(output_characters)
+        self._record(
+            EvaluationCallRecord(
+                ordinal=len(self._records) + 1,
+                semantic_phase=semantic_phase,
+                semantic_request_characters=semantic_request_characters,
+                rendered_prompt_characters=rendered_prompt_characters,
+                usage=_usage(
+                    input_characters=rendered_prompt_characters,
+                    output_characters=output_characters,
+                    input_tokens=input_tokens,
+                    output_tokens=output_tokens,
+                    elapsed_ns=time.perf_counter_ns() - started,
+                    pricing=self._pricing,
+                ),
+                succeeded=True,
+                token_counts_are_estimates=True,
+                response_kind="search" if response.search is not None else "finalization",
+                prompt_component_sizes=prompt_component_sizes,
+                semantic_run_id=semantic_run_id,
+            )
+        )
+        return response
+
+    def preflight(self, request: SemanticTurnRequest) -> tuple[int, int, object | None]:
+        """Render and enforce the quality limit without beginning a physical call."""
+
+        rendered, projection, provider_payload = _rendered_prompt_details(self._delegate, request)
+        if (
+            self._rendered_prompt_character_limit is not None
+            and rendered > self._rendered_prompt_character_limit
+        ):
+            raise RenderedPromptLimitExceeded(
+                rendered_characters=rendered,
+                limit=self._rendered_prompt_character_limit,
+            )
+        return rendered, projection, provider_payload
+
+    def _record(self, record: EvaluationCallRecord) -> None:
+        self._records.append(record)
+        if self._record_sink is not None:
+            self._record_sink(record)
+
+
+def _rendered_prompt_details(
+    delegate: SemanticModel, request: SemanticTurnRequest
+) -> tuple[int, int, object | None]:
+    renderer = getattr(delegate, "render_prompt", None)
+    if not callable(renderer):
+        characters = len(request.model_dump_json())
+        return characters, characters, None
+    prompt = renderer(request)
+    if not isinstance(prompt, str):
+        raise TypeError("model render_prompt must return str")
+    projection_renderer = getattr(delegate, "render_payload", None)
+    if not callable(projection_renderer):
+        projection_characters = len(request.model_dump_json())
+        projection = None
+    else:
+        projection = projection_renderer(request)
+        projection_characters = len(
+            json.dumps(projection, ensure_ascii=False, separators=(",", ":"))
+        )
+    return len(prompt), projection_characters, projection
+
+
+def _semantic_run_id(request: SemanticTurnRequest) -> str | None:
+    context = request.__dict__.get("context")
+    snapshot = None if context is None else context.__dict__.get("snapshot")
+    scope_id = None if snapshot is None else snapshot.__dict__.get("scope_id")
+    return None if scope_id is None else str(scope_id)
+
+
+def _prompt_component_sizes(
+    request: SemanticTurnRequest,
+    *,
+    semantic_request_characters: int,
+    rendered_prompt_characters: int,
+    provider_projection_characters: int,
+    provider_payload: object | None,
+) -> PromptComponentSizes:
+    if isinstance(provider_payload, dict) and "record_catalog" in provider_payload:
+        return _projected_prompt_component_sizes(
+            provider_payload,
+            rendered_prompt_characters=rendered_prompt_characters,
+            provider_projection_characters=provider_projection_characters,
+        )
+    payload = request.model_dump(mode="json")
+    context = payload.get("context")
+    context_payload = context if isinstance(context, dict) else {}
+
+    instructions = _json_characters(payload.get("instructions"))
+    trigger = _json_characters(context_payload.get("trigger"))
+    current_propositions = _json_characters(context_payload.get("current_propositions"))
+    historical_propositions = _json_characters(context_payload.get("historical_predecessors"))
+    directly_affected_propositions = _json_characters(
+        context_payload.get("directly_affected_propositions")
+    )
+    visible_evidence = _json_characters(context_payload.get("visible_evidence"))
+    objects_and_sources = sum(
+        _json_characters(context_payload.get(field))
+        for field in ("resolved_objects", "source_context")
+    )
+    retrieval_metadata = sum(
+        _json_characters(value)
+        for field, value in context_payload.items()
+        if field
+        not in {
+            "trigger",
+            "resolved_objects",
+            "source_context",
+            "current_propositions",
+            "historical_predecessors",
+            "directly_affected_propositions",
+            "visible_evidence",
+        }
+    )
+    search_history = sum(
+        _json_characters(payload.get(field)) for field in ("prior_searches", "search_results")
+    )
+    investigations = _json_characters(payload.get("activated_investigations"))
+    object_dossier_index = _json_characters(payload.get("object_dossiers"))
+    unresolved_evidence = _json_characters(payload.get("unresolved_evidence_handles"))
+    capabilities_and_handles = sum(
+        _json_characters(payload.get(field))
+        for field in (
+            "capabilities",
+            "mutable_proposition_handles",
+            "corroboration_proposition_handles",
+            "remaining_search_rounds",
+        )
+    )
+    attributed = sum(
+        (
+            instructions,
+            trigger,
+            current_propositions,
+            historical_propositions,
+            directly_affected_propositions,
+            visible_evidence,
+            objects_and_sources,
+            retrieval_metadata,
+            search_history,
+            investigations,
+            object_dossier_index,
+            unresolved_evidence,
+            capabilities_and_handles,
+        )
+    )
+    return PromptComponentSizes(
+        instructions=instructions,
+        trigger=trigger,
+        current_propositions=current_propositions,
+        historical_propositions=historical_propositions,
+        directly_affected_propositions=directly_affected_propositions,
+        visible_evidence=visible_evidence,
+        objects_and_sources=objects_and_sources,
+        retrieval_metadata=retrieval_metadata,
+        search_history=search_history,
+        investigations=investigations,
+        object_dossier_index=object_dossier_index,
+        unresolved_evidence=unresolved_evidence,
+        capabilities_and_handles=capabilities_and_handles,
+        other_request_structure=max(0, semantic_request_characters - attributed),
+        provider_wrapper=max(0, rendered_prompt_characters - provider_projection_characters),
+        provider_projection=provider_projection_characters,
+    )
+
+
+def _projected_prompt_component_sizes(
+    payload: dict[str, object],
+    *,
+    rendered_prompt_characters: int,
+    provider_projection_characters: int,
+) -> PromptComponentSizes:
+    context = payload.get("context")
+    context_payload = context if isinstance(context, dict) else {}
+    instructions = _json_characters(payload.get("instructions"))
+    trigger = _json_characters(context_payload.get("trigger"))
+    record_catalog = _json_characters(payload.get("record_catalog"))
+    search_history = _json_characters(payload.get("search_results"))
+    investigations = _json_characters(payload.get("activated_investigations"))
+    object_dossier_index = _json_characters(payload.get("object_dossiers"))
+    unresolved_evidence = _json_characters(payload.get("unresolved_evidence_handles"))
+    capabilities_and_handles = sum(
+        _json_characters(payload.get(field))
+        for field in (
+            "capabilities",
+            "allowed_tools",
+            "mutable_proposition_handles",
+            "corroboration_proposition_handles",
+            "protocol_issues",
+            "repair_scope",
+            "remaining_search_rounds",
+        )
+    )
+    retrieval_metadata = _json_characters(
+        {key: value for key, value in context_payload.items() if key != "trigger"}
+    )
+    attributed = sum(
+        (
+            instructions,
+            trigger,
+            record_catalog,
+            search_history,
+            investigations,
+            object_dossier_index,
+            unresolved_evidence,
+            capabilities_and_handles,
+            retrieval_metadata,
+        )
+    )
+    return PromptComponentSizes(
+        instructions=instructions,
+        trigger=trigger,
+        current_propositions=0,
+        historical_propositions=0,
+        directly_affected_propositions=0,
+        visible_evidence=0,
+        objects_and_sources=0,
+        retrieval_metadata=retrieval_metadata,
+        search_history=search_history,
+        capabilities_and_handles=capabilities_and_handles,
+        other_request_structure=max(0, provider_projection_characters - attributed),
+        provider_wrapper=max(0, rendered_prompt_characters - provider_projection_characters),
+        investigations=investigations,
+        provider_projection=provider_projection_characters,
+        record_catalog=record_catalog,
+        object_dossier_index=object_dossier_index,
+        unresolved_evidence=unresolved_evidence,
+    )
+
+
+def _json_characters(value: object) -> int:
+    if value is None:
+        return 0
+    return len(json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
+
+
+def _failure_category(error: Exception) -> str | None:
+    category = getattr(error, "failure_category", None)
+    return category if isinstance(category, str) and category.strip() else None
+
+
+def _estimated_tokens(characters: int) -> int:
+    return (characters + 3) // 4
+
+
+def _usage(
+    *,
+    input_characters: int,
+    output_characters: int,
+    input_tokens: int,
+    output_tokens: int,
+    elapsed_ns: int,
+    pricing: EvaluationModelPricing,
+) -> UsageAccounting:
+    cost = (
+        input_tokens * pricing.input_microusd_per_million_tokens
+        + output_tokens * pricing.output_microusd_per_million_tokens
+    ) // 1_000_000
+    return UsageAccounting(
+        physical_model_calls=1,
+        input_characters=input_characters,
+        output_characters=output_characters,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        latency_milliseconds=max(0, elapsed_ns // 1_000_000),
+        cost_microusd=cost,
+    )

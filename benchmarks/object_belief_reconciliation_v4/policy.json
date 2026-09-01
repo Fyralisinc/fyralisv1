@@ -1,0 +1,17 @@
+{
+  "accepted_diagnostics": [
+    "E018:unexpected_support:orion.operational_health"
+  ],
+  "base_benchmark": "object-belief-reconciliation-v2",
+  "recall": {
+    "direct_belief_basis_evidence": false,
+    "external_belief_basis_evidence_limit": 8,
+    "external_active_lifecycle": "episodic",
+    "external_grounding": "intersects_direct_object",
+    "external_write_scope": "referenced_close_only",
+    "recursive_hops": 0,
+    "semantic_search": false
+  },
+  "schema_version": 1,
+  "supersedes_recall_policy": "object-belief-reconciliation-v3"
+}

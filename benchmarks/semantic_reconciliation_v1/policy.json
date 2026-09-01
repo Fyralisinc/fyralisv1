@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "policy_version": "semantic-reconciliation-policy-v1",
+  "belief_interface": "desired-current-beliefs",
+  "storage_operations_model_visible": false,
+  "assessment_ownership": "assessed_object_with_speaker_attribution",
+  "measurement_policy": "keep_measurement_inside_condition_when_it_directly_defines_that_condition",
+  "completion_policy": "close_ended_episode_and_create_or_revise_an_independently_useful_enduring_status",
+  "lifecycle_policy": {
+    "continuous": "ongoing governing value normally changed by revision",
+    "episodic": "bounded condition, commitment, dependency or assessment that can end"
+  },
+  "unchanged_policy": {
+    "independent_material_evidence": "support",
+    "same_lineage_or_stale_evidence": "no_change"
+  },
+  "minimal_write_policy": "omit current beliefs that remain unchanged unless new Evidence materially supports them"
+}

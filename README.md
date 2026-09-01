@@ -1,0 +1,84 @@
+# Fyralis v1
+
+This repository implements Fyralis as a modular monolith. Phases 0–7 provide executable contracts,
+immutable Evidence, exact Object identity, a PostgreSQL Semantic Memory core with trusted
+cited-language admission, deterministic authorized Retrieval and a journaled scripted Semantic
+Loop plus restart-safe assimilation and reconciliation workers. The provider-free I8 proof routes
+source and Object-identity corrections into explicit pending scopes, requires newest-head admission
+even when no direct target exists, settles exact mandatory targets through the canonical Semantic
+Loop and preserves Evidence, identity and Proposition history.
+
+The dependency direction is:
+
+```text
+foundation -> evidence -> objects -> memory -> retrieval -> semantic_loop -> workflows -> app
+```
+
+`connectors` plug into Evidence contracts. `providers` plug into Semantic Loop contracts.
+`evaluation` depends only on public contracts and test doubles.
+
+## Commands
+
+```bash
+make setup         # create the uv environment
+make architecture  # reject forbidden imports
+make contracts     # reject public API drift
+make i0            # Phase 0 integration gate
+make i1            # Phase 1 Evidence Ledger integration gate (requires local PostgreSQL)
+make i2            # Phase 2 exact Object identity/binding gate (requires local PostgreSQL)
+make i3            # Phase 3 trusted admission and Semantic Memory gate (requires local PostgreSQL)
+make i4            # Provider-free signal-to-cited-readback walking skeleton (requires PostgreSQL)
+make i5            # Phase 4 deterministic canonical Retrieval gate (requires PostgreSQL)
+make i6            # Phase 5 scripted Semantic Loop gate (requires PostgreSQL)
+make i7            # Phase 6 assimilation workflow/biography gate (requires PostgreSQL)
+make i8            # Phase 7 reconciliation/identity-correction gate (requires PostgreSQL)
+make test          # isolated tests, including a disposable PostgreSQL database when available
+make check         # all static and executable checks
+```
+
+Passing I0 proves only that the Phase 0 contracts and executable specification compose.
+It does not claim that any runtime component is implemented or model quality is proven.
+
+Passing I1 additionally proves the bounded Evidence Ledger path against disposable real
+PostgreSQL: normalization, immutable append, exclusive routing, duplicate suppression and late
+non-head preservation. It makes no Object, Memory, retrieval or model-quality claim.
+
+Passing I2 additionally proves exact Object registration, source identity, aliases and append-only
+Evidence binding. Ambiguous names remain explicit and create no Object. It makes no semantic Memory,
+retrieval, model-quality or production claim.
+
+Passing I3 additionally proves that runtime-buffered cited language becomes one trusted bound batch,
+commits atomically to canonical PostgreSQL Memory and matches the independent reference model.
+
+Passing I4 additionally proves the provider-free composition from synthetic Evidence through exact
+Object binding, scripted lifecycle call, trusted admission, current-memory readback and one
+access-valid citation. It does not prove full Retrieval, live-model quality, an external connector,
+deployment or production operation.
+
+Passing I5 additionally proves frozen-cutoff canonical Retrieval over authorized Evidence, Objects
+and current/history Memory, with full Proposition provenance, candidate counterevidence, strict
+Object scoping, deterministic budgets and explicit coverage. It does not prove live-model quality,
+semantic-loop behavior, external connectors, deployment or production operation.
+
+Passing I6 additionally proves bounded stateless model turns, immediate pinned Search, hostile
+source-text escaping, one repair, deferred Memory batching, journal recovery/replay and fail-closed
+invalid output through the scripted provider.
+
+Passing I7 additionally proves ASSIMILATE-only outbox consumption, exact snapshot rehydration,
+retry generations after stale Memory, immediate canonical visibility before acknowledgement and a
+multi-signal biography that remains one coherent current Proposition with reconstructable history.
+It does not implement reconciliation or grounded QA, prove live-model quality, select the dormant
+Codex CLI adapter, authorize model calls, deploy the system or establish production operation.
+
+Passing I8 additionally proves source-revision basis impact, append-only binding correction and
+Object merge lineage, coalesced pending scopes, mandatory zero-target source admission, target-exact
+fail-closed reconciliation, retry progression, exact execution identity, incomplete-coverage
+visibility and crash replay without duplicate semantic effects. It does not implement grounded QA,
+prove live-model quality, select the dormant Codex CLI adapter, authorize model calls, deploy the
+system or establish production operation.
+
+## Project record
+
+Current progress, accumulated lessons, architectural decisions and explicit deferrals live under
+[`docs/learnings/`](docs/learnings/). Repository instructions require meaningful updates after
+implementation and testing work so the record remains useful across sessions.

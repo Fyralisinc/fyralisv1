@@ -1,0 +1,258 @@
+{
+  "suite_version": "fyralis-world-model-reliability-v1",
+  "base_benchmark_version": "fyralis-world-model-v1",
+  "cases": [
+    {
+      "case_id": "WM-R001",
+      "name": "baseline runtime integrity",
+      "description": "The frozen world completes with exact Evidence coverage, terminal workflows, scoped citations and no unresolved runtime identifiers.",
+      "kind": "observation",
+      "execution_tier": "medium",
+      "transform": "none",
+      "checks": ["runtime_integrity"]
+    },
+    {
+      "case_id": "WM-R002",
+      "name": "ten-event batch partition invariance",
+      "description": "Changing only fixed batch boundaries from five to ten preserves checkpoint semantics and answers.",
+      "kind": "metamorphic",
+      "execution_tier": "medium",
+      "transform": "rebatch",
+      "checks": ["runtime_integrity", "semantic_invariance"],
+      "batch_size": 10
+    },
+    {
+      "case_id": "WM-R003",
+      "name": "two-event batch partition invariance",
+      "description": "Changing only fixed batch boundaries from five to two preserves checkpoint semantics and answers.",
+      "kind": "metamorphic",
+      "execution_tier": "medium",
+      "transform": "rebatch",
+      "checks": ["runtime_integrity", "semantic_invariance"],
+      "batch_size": 2
+    },
+    {
+      "case_id": "WM-R004",
+      "name": "restricted-input public noninterference",
+      "description": "Changing only security-confidential content does not change company-wide State, Propositions or answers and never creates a public restricted citation.",
+      "kind": "metamorphic",
+      "execution_tier": "medium",
+      "transform": "restricted_counterfactual",
+      "checks": ["runtime_integrity", "public_noninterference"]
+    },
+    {
+      "case_id": "WM-R005",
+      "name": "assimilation crash after semantic outcome",
+      "description": "A crash after the Semantic outcome but before workflow settlement recovers through journal replay with the same first-batch semantics.",
+      "kind": "crash_recovery",
+      "execution_tier": "small",
+      "transform": "none",
+      "checks": ["runtime_integrity", "semantic_invariance", "replay_recovery"],
+      "max_batches": 1,
+      "fault_point": "after_semantic_outcome"
+    },
+    {
+      "case_id": "WM-R006",
+      "name": "assimilation crash after terminal workflow state",
+      "description": "A crash after terminal workflow persistence but before acknowledgement resumes without another semantic effect.",
+      "kind": "crash_recovery",
+      "execution_tier": "small",
+      "transform": "none",
+      "checks": ["runtime_integrity", "semantic_invariance", "replay_recovery"],
+      "max_batches": 1,
+      "fault_point": "after_job_terminal"
+    },
+    {
+      "case_id": "WM-R007",
+      "name": "transient provider failure recovery",
+      "description": "One provider exception produces a durable retryable attempt and then reaches a terminal first-batch result without duplicate effects.",
+      "kind": "provider_recovery",
+      "execution_tier": "small",
+      "transform": "none",
+      "checks": ["runtime_integrity", "provider_recovery"],
+      "max_batches": 1
+    },
+    {
+      "case_id": "WM-R008",
+      "name": "real Learning loop execution",
+      "description": "The runtime must execute the five public trajectories and emit one structured result for every declared Learning task; an unsupported seam is a failure, not a skipped metric.",
+      "kind": "observation",
+      "execution_tier": "medium",
+      "transform": "none",
+      "checks": ["runtime_integrity", "learning_loop"]
+    },
+    {
+      "case_id": "WM-R009",
+      "name": "identical-input repeatability",
+      "description": "Two fresh PostgreSQL executions of the identical frozen request must produce the same benchmark-visible State, Propositions and answers.",
+      "kind": "metamorphic",
+      "execution_tier": "medium",
+      "transform": "none",
+      "checks": ["runtime_integrity", "semantic_invariance"]
+    }
+  ],
+  "coverage_areas": [
+    {
+      "surface_id": "epistemic_truth",
+      "status": "executable",
+      "case_ids": ["WM-R001"],
+      "benchmark_assets": ["world_model_v1/gold_operations.jsonl", "world_model_v1/checkpoints"],
+      "proven_boundary": "The 100-event oracle distinguishes justified current belief, forbidden belief, Evidence-only meaning and history at five checkpoints.",
+      "remaining_boundary": "A system-produced semantic pass still requires the medium runtime and projection lane."
+    },
+    {
+      "surface_id": "assimilation_and_state",
+      "status": "executable",
+      "case_ids": ["WM-R001", "WM-R002", "WM-R003"],
+      "benchmark_assets": ["world_model_v1/coverage.yaml", "world_model_v1/gold_state.jsonl"],
+      "proven_boundary": "Authority, plurality, no-change, ADD/REVISE/CLOSE, currentness, cross-Object effects and checkpoint State have structured gold.",
+      "remaining_boundary": "Injected pre-existing semantic corruption and automatic self-healing remain separate."
+    },
+    {
+      "surface_id": "belief_identity_and_temporal_coherence",
+      "status": "executable",
+      "case_ids": ["WM-R002", "WM-R003"],
+      "benchmark_assets": ["world_model_v1/gold_operations.jsonl", "world_model_v1/gold_state.jsonl"],
+      "proven_boundary": "Enduring Object-dimension identity, supersession, closure, staleness, late Evidence and separate episodes are structurally scored.",
+      "remaining_boundary": "Year-scale recurring episodes and regime changes require the disabled long-horizon packs."
+    },
+    {
+      "surface_id": "source_authority_and_context",
+      "status": "partial",
+      "case_ids": ["WM-R001"],
+      "benchmark_assets": ["world_model_v1/sources.yaml", "world_model_v1/coverage.yaml"],
+      "proven_boundary": "The canonical world contains governing, attributed and source-descriptive Evidence with explicit expected semantics.",
+      "remaining_boundary": "Same-word/different-source and same-Evidence/different-company-context counterfactual packs are not yet frozen."
+    },
+    {
+      "surface_id": "investigation_attention",
+      "status": "partial",
+      "case_ids": ["WM-R001", "WM-R005", "WM-R006"],
+      "benchmark_assets": ["world_model runtime Investigation lifecycle observation"],
+      "proven_boundary": "Receipts capture opened, deduplicated, kept, resolved, rejected, expired and backlog Investigation outcomes.",
+      "remaining_boundary": "Opening precision/recall, priority, lifetime, false resolution and expiry lack a frozen world-model oracle."
+    },
+    {
+      "surface_id": "retrieval_and_search_planning",
+      "status": "partial",
+      "case_ids": ["WM-R001"],
+      "benchmark_assets": ["world_model_v1/questions.jsonl"],
+      "proven_boundary": "Fifteen questions declare required current, historical, relationship and Evidence support and runtime receipts retain Searches and citations.",
+      "remaining_boundary": "Query choice, reformulation, stop discipline, ranking, stale-similar exclusion and exact executed-query performance need independent gates."
+    },
+    {
+      "surface_id": "answering",
+      "status": "executable",
+      "case_ids": ["WM-R001", "WM-R004"],
+      "benchmark_assets": ["world_model_v1/questions.jsonl"],
+      "proven_boundary": "Current, historical, relationship, uncertainty and restricted-scope answer support are structurally scored at five checkpoints.",
+      "remaining_boundary": "Equivalent open-ended answer quality still requires the capped semantic projection and scorer lane."
+    },
+    {
+      "surface_id": "scientific_learning",
+      "status": "partial",
+      "case_ids": ["WM-R008"],
+      "benchmark_assets": ["world_model_v1/learning/trajectories.jsonl", "world_model_v1/learning/expected_learnings.jsonl"],
+      "proven_boundary": "The public mini-world executes through the real connected PostgreSQL Learning loop, writes one synthesized State entry, replays without another call and preserves the excluded trajectory as no-change.",
+      "remaining_boundary": "Scientific Learning v4 discovery, confounding, selection bias, regime change and feedback-contamination remain separate gates."
+    },
+    {
+      "surface_id": "access_noninterference",
+      "status": "executable",
+      "case_ids": ["WM-R001", "WM-R004"],
+      "benchmark_assets": ["world_model_v1 restricted Evidence and scoped questions"],
+      "proven_boundary": "Public State, Propositions and answers cannot cite restricted Evidence, and changing restricted content must not change public output.",
+      "remaining_boundary": "Revocation, role loss, cross-scope Learning and Investigation-prose noninterference require additional fixtures."
+    },
+    {
+      "surface_id": "fault_and_replay",
+      "status": "partial",
+      "case_ids": ["WM-R005", "WM-R006"],
+      "benchmark_assets": ["assimilation workflow after_semantic_outcome and after_job_terminal hooks"],
+      "proven_boundary": "The first batch is compared with a clean baseline after crashes on both exposed assimilation settlement boundaries.",
+      "remaining_boundary": "Evidence, Object binding, Search, State write, Investigation, Learning and reconciliation crash matrices remain separate."
+    },
+    {
+      "surface_id": "provider_degradation",
+      "status": "partial",
+      "case_ids": ["WM-R007"],
+      "benchmark_assets": ["one-shot provider exception seam"],
+      "proven_boundary": "One retryable provider exception is retained and the same execution must reach terminal quiescence without duplicate effects.",
+      "remaining_boundary": "Timeout, malformed output, schema rejection, rate limit, empty output and partial transport need typed cases."
+    },
+    {
+      "surface_id": "repeatability_and_metamorphism",
+      "status": "partial",
+      "case_ids": ["WM-R002", "WM-R003", "WM-R004", "WM-R009"],
+      "benchmark_assets": ["fixed rebatching, restricted-content and identical-input transforms"],
+      "proven_boundary": "Fresh identical executions, batch partitions and restricted-input counterfactuals have explicit invariance scopes.",
+      "remaining_boundary": "Paraphrase, rename, duplicate, delivery-order and punctuation variants are not yet implemented."
+    },
+    {
+      "surface_id": "noise_resistance",
+      "status": "partial",
+      "case_ids": ["WM-R001"],
+      "benchmark_assets": ["world_model_v1 no-op, rumor, stale and source-description coverage"],
+      "proven_boundary": "The canonical stream contains eight explicit no-op events plus rumor, stale and descriptive negatives.",
+      "remaining_boundary": "Controlled 1:10, 1:100 and 1:1000 noise ratios and position permutations require generated company packs."
+    },
+    {
+      "surface_id": "semantic_error_recovery",
+      "status": "partial",
+      "case_ids": ["WM-R001"],
+      "benchmark_assets": ["world_model_v1 correction, stale and retraction episodes"],
+      "proven_boundary": "Natural later Evidence must correct prior claims without reviving stale meaning.",
+      "remaining_boundary": "Forced wrong State, contamination radius, repair latency and learned-belief feedback are not injectable in this suite."
+    },
+    {
+      "surface_id": "object_identity_evolution",
+      "status": "deferred",
+      "case_ids": ["WM-R001"],
+      "benchmark_assets": ["world_model_v1 stable Object catalog"],
+      "proven_boundary": "Stable multi-Object binding and cross-Object consequences are checked in the canonical world.",
+      "remaining_boundary": "Aliases, same-name people, role changes, renames, merges, splits and legal-entity transitions require a new versioned corpus."
+    },
+    {
+      "surface_id": "long_horizon_forgetting",
+      "status": "deferred",
+      "case_ids": ["WM-R001"],
+      "benchmark_assets": ["disabled company-slice-500, company-slice-3000, company90-10000 and companyyear-50000 tiers"],
+      "proven_boundary": "The 100-event world distinguishes current State from recoverable history.",
+      "remaining_boundary": "Old-event recovery, reversible compression and multi-episode why-questions have not been generated or run at long horizon."
+    },
+    {
+      "surface_id": "efficiency_and_quiescence",
+      "status": "partial",
+      "case_ids": ["WM-R001", "WM-R005", "WM-R006", "WM-R007"],
+      "benchmark_assets": ["runtime workflow, call, Search and Investigation receipts"],
+      "proven_boundary": "Every bounded case reports workflow terminality, replay, semantic calls, Searches and unresolved Investigation backlog.",
+      "remaining_boundary": "Latency, prompt growth, cost per 1,000 signals, database plans and long-horizon backlog budgets remain unqualified."
+    }
+  ],
+  "long_horizon_tiers": [
+    {
+      "tier_id": "company-slice-500",
+      "minimum_evidence_count": 500,
+      "enabled_by_default": false,
+      "purpose": "Development smoke for noise, correction, restart and historical recovery."
+    },
+    {
+      "tier_id": "company-slice-3000",
+      "minimum_evidence_count": 3000,
+      "enabled_by_default": false,
+      "purpose": "Medium-horizon prompt growth, Investigation backlog and replay rehearsal."
+    },
+    {
+      "tier_id": "company90-10000",
+      "minimum_evidence_count": 10000,
+      "enabled_by_default": false,
+      "purpose": "Nightly long-horizon semantic and Retrieval qualification."
+    },
+    {
+      "tier_id": "companyyear-50000",
+      "minimum_evidence_count": 50000,
+      "enabled_by_default": false,
+      "purpose": "Release-only year-scale coherence, recovery, latency and cost qualification."
+    }
+  ]
+}

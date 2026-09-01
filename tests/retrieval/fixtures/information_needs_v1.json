@@ -1,0 +1,246 @@
+{
+  "fixture_version": "retrieval-needs-v1",
+  "purpose": "Provider-free candidate recall; gold concepts are not final LLM judgments.",
+  "cases": [
+    {
+      "id": "exact-issued-evidence",
+      "questions": ["Explain evidence:issued"],
+      "required_pathways": ["exact", "lexical"],
+      "hard": ["issued Evidence handle"],
+      "soft": [],
+      "gold_concepts": ["the issued Evidence"],
+      "hidden_distractors": ["same token from another scope"],
+      "coverage": ["unissued handles cannot bind"]
+    },
+    {
+      "id": "exact-issued-proposition",
+      "questions": ["Why is proposition:issued current?"],
+      "required_pathways": ["exact", "provenance", "lifecycle", "lexical"],
+      "hard": ["issued Proposition handle"],
+      "soft": [],
+      "gold_concepts": ["target Proposition and visible basis"],
+      "hidden_distractors": ["unissued Proposition"],
+      "coverage": []
+    },
+    {
+      "id": "unique-object",
+      "questions": ["What is Atlas's launch status?"],
+      "required_pathways": ["object", "lexical"],
+      "hard": ["unique Atlas Object"],
+      "soft": ["run context anchors"],
+      "gold_concepts": ["Atlas launch status"],
+      "hidden_distractors": ["Nebula launch"],
+      "coverage": []
+    },
+    {
+      "id": "ambiguous-object",
+      "questions": ["What is Apollo's status?"],
+      "required_pathways": ["lexical"],
+      "hard": [],
+      "soft": [],
+      "gold_concepts": ["all lexical Apollo candidates"],
+      "hidden_distractors": [],
+      "coverage": ["ambiguous Object receipt"]
+    },
+    {
+      "id": "lexical-evidence",
+      "questions": ["Which record mentions zephyr clearance?"],
+      "required_pathways": ["lexical"],
+      "hard": [],
+      "soft": [],
+      "gold_concepts": ["Evidence containing zephyr clearance"],
+      "hidden_distractors": ["unrelated clearance"],
+      "coverage": []
+    },
+    {
+      "id": "lexical-proposition",
+      "questions": ["What is the approval status?"],
+      "required_pathways": ["lexical"],
+      "hard": [],
+      "soft": [],
+      "gold_concepts": ["approval Proposition"],
+      "hidden_distractors": ["schedule Proposition"],
+      "coverage": []
+    },
+    {
+      "id": "semantic-evidence-paraphrase",
+      "questions": ["Who gave the project permission to ship?"],
+      "required_pathways": ["vector", "lexical"],
+      "hard": [],
+      "soft": [],
+      "gold_concepts": ["Evidence saying launch was approved"],
+      "hidden_distractors": ["literal permission unrelated to launch"],
+      "coverage": ["vector unavailable or generation watermark"]
+    },
+    {
+      "id": "semantic-proposition-paraphrase",
+      "questions": ["Is the rollout allowed to proceed?"],
+      "required_pathways": ["vector", "lexical"],
+      "hard": [],
+      "soft": [],
+      "gold_concepts": ["launch approval Proposition"],
+      "hidden_distractors": [],
+      "coverage": ["vector unavailable or generation watermark"]
+    },
+    {
+      "id": "source-instance",
+      "questions": ["What did roadmap say about Atlas?"],
+      "required_pathways": ["source", "lexical"],
+      "hard": ["roadmap Source"],
+      "soft": [],
+      "gold_concepts": ["roadmap Evidence about Atlas"],
+      "hidden_distractors": ["finance Evidence about Atlas"],
+      "coverage": []
+    },
+    {
+      "id": "source-authority",
+      "questions": ["What is the official Atlas status?"],
+      "required_pathways": ["source", "lexical"],
+      "hard": [],
+      "soft": [],
+      "gold_concepts": ["authoritative source status"],
+      "hidden_distractors": ["informal duplicate"],
+      "coverage": ["source descriptor search"]
+    },
+    {
+      "id": "actor",
+      "questions": ["What did alice@example.com say about Atlas?"],
+      "required_pathways": ["actor", "lexical"],
+      "hard": ["exact author locator"],
+      "soft": [],
+      "gold_concepts": ["Alice-authored Evidence"],
+      "hidden_distractors": ["Bob-authored same words"],
+      "coverage": []
+    },
+    {
+      "id": "recorded-after",
+      "questions": ["What was recorded after 2026-08-01?"],
+      "required_pathways": ["time", "lexical"],
+      "hard": ["recorded_at after boundary"],
+      "soft": [],
+      "gold_concepts": ["post-boundary Evidence"],
+      "hidden_distractors": ["pre-boundary Evidence"],
+      "coverage": []
+    },
+    {
+      "id": "source-created-range",
+      "questions": ["What was published between 2026-08-01 and 2026-08-07?"],
+      "required_pathways": ["time", "lexical"],
+      "hard": ["source_created_at range"],
+      "soft": [],
+      "gold_concepts": ["Evidence published inside range"],
+      "hidden_distractors": ["recorded inside but published outside"],
+      "coverage": []
+    },
+    {
+      "id": "relative-time",
+      "questions": ["What arrived in the last 7 days?"],
+      "required_pathways": ["time", "lexical"],
+      "hard": ["frozen snapshot minus seven days"],
+      "soft": [],
+      "gold_concepts": ["recent Evidence"],
+      "hidden_distractors": ["current wall-clock interpretation"],
+      "coverage": []
+    },
+    {
+      "id": "provenance-forward",
+      "questions": ["What Evidence supports Atlas approval?"],
+      "required_pathways": ["provenance", "lexical"],
+      "hard": ["Atlas Object"],
+      "soft": [],
+      "gold_concepts": ["basis and corroborating Evidence"],
+      "hidden_distractors": ["unlinked similar Evidence"],
+      "coverage": []
+    },
+    {
+      "id": "provenance-reverse",
+      "questions": ["Which understanding uses this Evidence?"],
+      "required_pathways": ["exact", "provenance", "lexical"],
+      "hard": ["issued Evidence handle"],
+      "soft": [],
+      "gold_concepts": ["linked Propositions"],
+      "hidden_distractors": [],
+      "coverage": []
+    },
+    {
+      "id": "lifecycle-current",
+      "questions": ["What is Atlas's current launch date?"],
+      "required_pathways": ["lifecycle", "lexical"],
+      "hard": ["Atlas Object"],
+      "soft": [],
+      "gold_concepts": ["current successor"],
+      "hidden_distractors": ["historical predecessor alone"],
+      "coverage": []
+    },
+    {
+      "id": "lifecycle-history",
+      "questions": ["How did Atlas's launch date change?"],
+      "required_pathways": ["lifecycle", "revision", "lexical"],
+      "hard": ["Atlas Object"],
+      "soft": [],
+      "gold_concepts": ["predecessor and successor closure"],
+      "hidden_distractors": [],
+      "coverage": ["inaccessible successor"]
+    },
+    {
+      "id": "source-revision",
+      "questions": ["What changed between roadmap revisions?"],
+      "required_pathways": ["revision", "lexical"],
+      "hard": ["roadmap Source"],
+      "soft": [],
+      "gold_concepts": ["revision lineage"],
+      "hidden_distractors": ["different source item"],
+      "coverage": ["revision gap or conflict"]
+    },
+    {
+      "id": "multi-question-disjoint",
+      "questions": ["What is Atlas status?", "Who owns Nebula?"],
+      "required_pathways": ["object", "lexical"],
+      "hard": ["Atlas per need", "Nebula per need"],
+      "soft": [],
+      "gold_concepts": ["disjoint per-need candidates"],
+      "hidden_distractors": [],
+      "coverage": []
+    },
+    {
+      "id": "multi-question-overlap",
+      "questions": ["Is Atlas approved?", "What supports Atlas approval?"],
+      "required_pathways": ["lexical", "provenance"],
+      "hard": ["Atlas Object"],
+      "soft": [],
+      "gold_concepts": ["one hydrated Proposition serves two needs"],
+      "hidden_distractors": [],
+      "coverage": []
+    },
+    {
+      "id": "soft-anchor-relaxation",
+      "questions": ["What confirms the clearance?"],
+      "required_pathways": ["lexical", "vector"],
+      "hard": [],
+      "soft": ["Objects and Sources already shown"],
+      "gold_concepts": ["anchored match then unanchored recovery"],
+      "hidden_distractors": [],
+      "coverage": []
+    },
+    {
+      "id": "empty-hard-object",
+      "questions": ["What is known about Unused?"],
+      "required_pathways": ["object", "lexical"],
+      "hard": ["Unused Object"],
+      "soft": [],
+      "gold_concepts": [],
+      "hidden_distractors": ["all unscoped records"],
+      "coverage": ["hard empty result"]
+    },
+    {
+      "id": "niche-iterative-recovery",
+      "questions": ["What does the obscure quasar exception imply for Atlas?"],
+      "required_pathways": ["lexical", "vector", "provenance"],
+      "hard": ["Atlas Object"],
+      "soft": [],
+      "gold_concepts": ["niche Evidence and linked Proposition"],
+      "hidden_distractors": [],
+      "coverage": ["first-round omission remains visible for another Search"]
+    }
+  ]
+}

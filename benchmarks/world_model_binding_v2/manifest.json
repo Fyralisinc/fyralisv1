@@ -1,0 +1,12 @@
+{
+  "binding_contract_version": "world-model-binding-v2",
+  "base_benchmark_version": "fyralis-world-model-v1",
+  "correction_count": 1,
+  "files": {
+    "README.md": "d17954e1e4e6e7db8c1a31d8a02356addaf494fa95875f5ce2f21d28fa9de564",
+    "corrections.jsonl": "9550bb512314ee2b22a2e7fb11e8403a880b9df9ab0307488a4c6a7b5f1fb3a1"
+  },
+  "gold_fields_added": false,
+  "preserves_base_benchmark": true,
+  "schema_version": 1
+}

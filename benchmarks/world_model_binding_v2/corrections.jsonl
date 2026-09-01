@@ -1,0 +1,1 @@
+{"evidence_id":"E037","add_bound_object_ids":["sales"],"reason":"E037 explicitly names Sales as the superseded owner; trusted closure grounding requires every explicitly named mutation target to be bound."}

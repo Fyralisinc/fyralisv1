@@ -1,0 +1,31 @@
+{
+  "ordered_core": [
+    "foundation",
+    "evidence",
+    "objects",
+    "memory",
+    "retrieval",
+    "semantic_loop",
+    "workflows",
+    "answering",
+    "app"
+  ],
+  "adapters": {
+    "connectors": ["foundation", "evidence"],
+    "providers": ["foundation", "semantic_loop"],
+    "evaluation": [
+      "foundation",
+      "evidence",
+      "objects",
+      "memory",
+      "retrieval",
+      "semantic_loop",
+      "workflows",
+      "answering",
+      "app",
+      "connectors",
+      "providers"
+    ]
+  },
+  "public_import_rule": "Cross-component imports must target fyralis.<component>, never an internal module."
+}

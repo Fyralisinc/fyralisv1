@@ -1,0 +1,181 @@
+{
+  "benchmark_version": "fyralis-world-model-v1",
+  "dimensions": [
+    {
+      "applicable_object_kinds": [
+        "project"
+      ],
+      "dimension_id": "execution_status",
+      "question": "What is this project's current operational stage or status?"
+    },
+    {
+      "applicable_object_kinds": [
+        "contract"
+      ],
+      "dimension_id": "customer_delivery_commitment",
+      "question": "What delivery outcome is currently committed under this contract?"
+    },
+    {
+      "applicable_object_kinds": [
+        "project"
+      ],
+      "dimension_id": "engineering_feasible_date",
+      "question": "What delivery date does Engineering currently consider feasible?"
+    },
+    {
+      "applicable_object_kinds": [
+        "project"
+      ],
+      "dimension_id": "security_dependency",
+      "question": "What current Security condition constrains this project?"
+    },
+    {
+      "applicable_object_kinds": [
+        "company"
+      ],
+      "dimension_id": "leadership_launch_assessment",
+      "question": "What does leadership currently assess about launch readiness?"
+    },
+    {
+      "applicable_object_kinds": [
+        "contract"
+      ],
+      "dimension_id": "production_dependency",
+      "question": "What production outcome currently constrains this contract?"
+    },
+    {
+      "applicable_object_kinds": [
+        "project"
+      ],
+      "dimension_id": "operational_health",
+      "question": "What is this project's current measured operating condition?"
+    },
+    {
+      "applicable_object_kinds": [
+        "project"
+      ],
+      "dimension_id": "infrastructure_dependency",
+      "question": "What current infrastructure condition constrains this project?"
+    },
+    {
+      "applicable_object_kinds": [
+        "company"
+      ],
+      "dimension_id": "leadership_operational_assessment",
+      "question": "What does leadership currently assess about operational impact?"
+    },
+    {
+      "applicable_object_kinds": [
+        "contract"
+      ],
+      "dimension_id": "expansion_status",
+      "question": "What is the current status of this contracted expansion?"
+    },
+    {
+      "applicable_object_kinds": [
+        "team"
+      ],
+      "dimension_id": "delivery_outlook",
+      "question": "What delivery outcome does this team currently expect?"
+    },
+    {
+      "applicable_object_kinds": [
+        "contract"
+      ],
+      "dimension_id": "contract_value",
+      "question": "What is the current executed or recorded value of this contract?"
+    },
+    {
+      "applicable_object_kinds": [
+        "contract"
+      ],
+      "dimension_id": "current_owner",
+      "question": "Who currently owns this contract or customer work?"
+    },
+    {
+      "applicable_object_kinds": [
+        "requirement"
+      ],
+      "dimension_id": "applicability_status",
+      "question": "Is this requirement currently activated, and by what condition?"
+    },
+    {
+      "applicable_object_kinds": [
+        "contract"
+      ],
+      "dimension_id": "compliance_dependency",
+      "question": "What active compliance requirement currently constrains this contract?"
+    },
+    {
+      "applicable_object_kinds": [
+        "requirement"
+      ],
+      "dimension_id": "fulfillment_status",
+      "question": "What is the current fulfillment status of this activated requirement?"
+    },
+    {
+      "applicable_object_kinds": [
+        "project",
+        "product"
+      ],
+      "dimension_id": "remediation_status",
+      "question": "What current remediation is active for this Object?"
+    },
+    {
+      "applicable_object_kinds": [
+        "project"
+      ],
+      "dimension_id": "security_incident_status",
+      "question": "What sensitive current security incident condition affects this project?"
+    },
+    {
+      "applicable_object_kinds": [
+        "customer"
+      ],
+      "dimension_id": "pilot_delivery_commitment",
+      "question": "What pilot delivery outcome has this customer currently committed to accept?"
+    },
+    {
+      "applicable_object_kinds": [
+        "project"
+      ],
+      "dimension_id": "pilot_engineering_feasible_date",
+      "question": "What date does Engineering currently consider feasible for this project's customer pilot?"
+    },
+    {
+      "applicable_object_kinds": [
+        "company"
+      ],
+      "dimension_id": "leadership_performance_assessment",
+      "question": "What does leadership currently assess about product performance?"
+    },
+    {
+      "applicable_object_kinds": [
+        "product"
+      ],
+      "dimension_id": "performance_condition",
+      "question": "What current measured performance condition affects this product?"
+    },
+    {
+      "applicable_object_kinds": [
+        "workflow"
+      ],
+      "dimension_id": "workflow_status",
+      "question": "What is this workflow's current active stage?"
+    },
+    {
+      "applicable_object_kinds": [
+        "contract"
+      ],
+      "dimension_id": "renewal_status",
+      "question": "What is this contract's current renewal status?"
+    },
+    {
+      "applicable_object_kinds": [
+        "workflow"
+      ],
+      "dimension_id": "observed_delay_behavior",
+      "question": "What delay behavior is justified by comparable trajectories through this workflow?"
+    }
+  ]
+}

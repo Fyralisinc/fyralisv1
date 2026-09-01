@@ -1,0 +1,10 @@
+{
+  "benchmark_version": "source-authority-aggregation-v1",
+  "case_count": 5,
+  "files": {
+    "README.md": "2e1810364b29cecc5f97dd225941cff9d6a5a18f876426e623bd3c82b2747539",
+    "cases.jsonl": "1fe5d329328beae94aee05ed01c66b2fff0bfbaf36c45408baf7230dca6f3c1b"
+  },
+  "frozen_before_live_calls": true,
+  "schema_version": 1
+}

@@ -1,0 +1,525 @@
+{
+  "fixture_version": "cloudflare-30-signal-retrieval-v1",
+  "company": "Cloudflare, Inc.",
+  "base_corpus_fixture": "cloudflare_public_company_v1.json",
+  "claim_boundary": "Frozen official-source corpus with synthetic incomplete pointers and local deterministic embeddings; no live connector or live embedding-quality claim.",
+  "expected": {
+    "signal_count": 30,
+    "assimilation_count": 25,
+    "question_count": 5,
+    "search_count": 30,
+    "scripted_semantic_calls": 60,
+    "final_current_propositions": 22,
+    "superseded_predecessors": 3,
+    "required_pathways": [
+      "exact",
+      "lexical",
+      "vector",
+      "object",
+      "source",
+      "actor",
+      "time",
+      "provenance",
+      "lifecycle",
+      "revision"
+    ]
+  },
+  "live_evaluation": {
+    "policy": "Every final semantic slot must be represented in current Memory with all listed case-insensitive fragments, sealed gold provenance and declared stale-state removal. Wording may vary, a grounded Proposition may cover multiple slots, and one turn may eagerly commit multiple slots from the same gold document only when every created Proposition maps to that document's sealed slots. No-change is valid only when current Memory already covers the slot from the same gold Evidence. Exact row topology remains a separate scripted-oracle score.",
+    "required_current_fragments": {
+      "CF30-01": ["Cloudflare", "February 10, 2026", "total revenue", "$2,785.0 million", "$2,795.0 million"],
+      "CF30-02": ["Cloudflare", "February 10, 2026", "non-GAAP", "income from operations", "$378.0 million", "$382.0 million"],
+      "CF30-03": ["Cloudflare", "February 10, 2026", "non-GAAP", "net income per share", "$1.11", "$1.12"],
+      "CF30-04": ["Cloudflare", "May 7, 2026", "total revenue", "$2,805.0 million", "$2,813.0 million"],
+      "CF30-05": ["Cloudflare", "May 7, 2026", "non-GAAP", "income from operations", "$418.0 million", "$421.0 million"],
+      "CF30-06": ["Cloudflare", "May 7, 2026", "non-GAAP", "net income per share", "$1.19", "$1.20"],
+      "CF30-07": ["Cloudflare", "Doug Kramer", "Chief Legal Officer", "March 31, 2026"],
+      "CF30-08": ["Cloudflare", "Doug Kramer", "Senior Advisor"],
+      "CF30-09": ["Cloudflare", "Alissa Starzak", "Doug Kramer", "Chief Legal Officer"],
+      "CF30-10": ["Cloudflare", "Alissa Starzak", "Deputy Chief Legal Officer", "Global Head of Public Policy"],
+      "CF30-11": ["Cloudflare", "July 1, 2026", "Form 8-K/A", "immaterial typographical errors"],
+      "CF30-12": ["Cloudflare", "acquired VoidZero"],
+      "CF30-13": ["Cloudflare", "VoidZero", "Vite JavaScript tooling ecosystem"],
+      "CF30-14": ["Cloudflare", "VoidZero", "Emerging Technology and Incubation"],
+      "CF30-15": ["Cloudflare", "$1 million", "independent Vite ecosystem fund"],
+      "CF30-16": ["Cloudflare", "Private Access Control Tokens"],
+      "CF30-17": ["Cloudflare", "Private Access Control Tokens", "standardization"],
+      "CF30-18": ["Cloudflare", "Private Access Control Tokens", "privacy-preserving", "malicious"],
+      "CF30-19": ["Cloudflare", "OpenAI", "research pilot", "AI search", "indexing", "crawling"],
+      "CF30-20": ["Cloudflare", "OpenAI", "more accurate", "timely", "indexing", "crawling"],
+      "CF30-21": ["Cloudflare", "Precursor", "general availability", "July 13, 2026"],
+      "CF30-22": ["Cloudflare", "Precursor", "continuous behavioral validation engine"],
+      "CF30-23": ["Cloudflare", "Precursor", "edge", "web browsers"],
+      "CF30-24": ["Cloudflare", "Precursor", "entire user sessions"],
+      "CF30-25": ["Cloudflare", "Precursor", "evasive bot automation"]
+    }
+  },
+  "signals": [
+    {
+      "ordinal": 1,
+      "signal_id": "CF30-01",
+      "mode": "assimilate",
+      "introduce_document_id": "fy2026-outlook-r1",
+      "pointer": "Finance intake CF30-01 asks for Cloudflare's total-revenue range in the February 10, 2026 full-year outlook. The intake omits the numbers; retrieve the official release.",
+      "search_questions": ["What total-revenue range did Cloudflare publish in its February 10, 2026 full-year 2026 outlook?"],
+      "coverage_tags": ["lexical", "object", "time"],
+      "sealed_fragments": ["$2,785.0 million", "$2,795.0 million"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "fy2026-outlook-r1",
+        "evidence_fragment": "February 10, 2026 full-year 2026 outlook forecast",
+        "meaning": "Cloudflare's February 10, 2026 full-year 2026 management outlook forecast total revenue of $2,785.0 million to $2,795.0 million."
+      }
+    },
+    {
+      "ordinal": 2,
+      "signal_id": "CF30-02",
+      "mode": "assimilate",
+      "pointer": "Finance intake CF30-02 asks for the non-GAAP operating-income range in Cloudflare's February outlook. The intake omits the values and requires the official investor-relations source.",
+      "search_questions": ["According to ir@cloudflare.com, what non-GAAP income-from-operations range was in Cloudflare's February 10, 2026 outlook?"],
+      "coverage_tags": ["actor", "lexical", "source"],
+      "sealed_fragments": ["$378.0 million", "$382.0 million"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "fy2026-outlook-r1",
+        "evidence_fragment": "February 10, 2026 full-year 2026 outlook forecast",
+        "meaning": "Cloudflare's February 10, 2026 full-year 2026 management outlook forecast non-GAAP income from operations of $378.0 million to $382.0 million."
+      }
+    },
+    {
+      "ordinal": 3,
+      "signal_id": "CF30-03",
+      "mode": "assimilate",
+      "pointer": "Finance intake CF30-03 asks for Cloudflare's February full-year non-GAAP EPS range. The intake does not copy the range.",
+      "search_questions": ["What EPS forecast appears in the cloudflare-ir-guidance source for the February 2026 outlook?"],
+      "coverage_tags": ["source", "lexical"],
+      "sealed_fragments": ["$1.11", "$1.12"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "fy2026-outlook-r1",
+        "evidence_fragment": "February 10, 2026 full-year 2026 outlook forecast",
+        "meaning": "Cloudflare's February 10, 2026 full-year 2026 management outlook forecast non-GAAP net income per share of $1.11 to $1.12."
+      }
+    },
+    {
+      "ordinal": 4,
+      "signal_id": "CF30-04",
+      "mode": "assimilate",
+      "introduce_document_id": "fy2026-outlook-r2",
+      "pointer": "Finance intake CF30-04 reports that Cloudflare revised its full-year revenue outlook after Q1. It omits the new range and requires comparison with current Memory and the official revision.",
+      "search_questions": ["What changed in Cloudflare's full-year 2026 revenue outlook revision history after Q1, and what is current?"],
+      "coverage_tags": ["revision", "lifecycle", "object", "lexical"],
+      "sealed_fragments": ["$2,805.0 million", "$2,813.0 million"],
+      "action": {
+        "tool": "replace",
+        "target_document_id": "fy2026-outlook-r2",
+        "evidence_fragment": "May 7, 2026 full-year 2026 outlook forecast",
+        "target_fragment": "$2,785.0 million to $2,795.0 million",
+        "meaning": "Cloudflare's May 7, 2026 full-year 2026 management outlook superseded Cloudflare's February revenue outlook and forecast total revenue of $2,805.0 million to $2,813.0 million."
+      }
+    },
+    {
+      "ordinal": 5,
+      "signal_id": "CF30-05",
+      "mode": "assimilate",
+      "pointer": "Finance intake CF30-05 asks for Cloudflare's current non-GAAP operating-income outlook after the Q1 revision. The revised values are absent.",
+      "search_questions": ["What is Cloudflare's current full-year 2026 non-GAAP income-from-operations forecast, and what previous forecast did it replace?"],
+      "coverage_tags": ["lifecycle", "provenance", "lexical"],
+      "sealed_fragments": ["$418.0 million", "$421.0 million"],
+      "action": {
+        "tool": "replace",
+        "target_document_id": "fy2026-outlook-r2",
+        "evidence_fragment": "May 7, 2026 full-year 2026 outlook forecast",
+        "target_fragment": "$378.0 million to $382.0 million",
+        "meaning": "Cloudflare's May 7, 2026 full-year 2026 management outlook superseded Cloudflare's February operating-income outlook and forecast non-GAAP income from operations of $418.0 million to $421.0 million."
+      }
+    },
+    {
+      "ordinal": 6,
+      "signal_id": "CF30-06",
+      "mode": "assimilate",
+      "pointer": "Finance intake CF30-06 says the Q1 release revised Cloudflare's full-year EPS outlook. It omits the revised range and asks for official Evidence supporting the current value.",
+      "search_questions": ["What official evidence supports Cloudflare's current full-year 2026 non-GAAP EPS forecast after Q1?"],
+      "coverage_tags": ["provenance", "lifecycle", "lexical"],
+      "sealed_fragments": ["$1.19", "$1.20"],
+      "action": {
+        "tool": "replace",
+        "target_document_id": "fy2026-outlook-r2",
+        "evidence_fragment": "May 7, 2026 full-year 2026 outlook forecast",
+        "target_fragment": "$1.11 to $1.12",
+        "meaning": "Cloudflare's May 7, 2026 full-year 2026 management outlook superseded Cloudflare's February EPS outlook and forecast non-GAAP net income per share of $1.19 to $1.20."
+      }
+    },
+    {
+      "ordinal": 7,
+      "signal_id": "CF30-07",
+      "mode": "assimilate",
+      "introduce_document_id": "chief-legal-officer-transition",
+      "pointer": "Legal intake CF30-07 asks when Cloudflare's Chief Legal Officer transition becomes effective. The date is not present in the intake.",
+      "search_questions": ["When did Cloudflare's SEC filing say Doug Kramer's Chief Legal Officer resignation would become effective?"],
+      "coverage_tags": ["object", "time", "lexical"],
+      "sealed_fragments": ["March 31, 2026"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "chief-legal-officer-transition",
+        "evidence_fragment": "Doug Kramer would resign",
+        "meaning": "Cloudflare disclosed that Doug Kramer would resign as Chief Legal Officer effective March 31, 2026."
+      }
+    },
+    {
+      "ordinal": 8,
+      "signal_id": "CF30-08",
+      "mode": "assimilate",
+      "pointer": "Legal intake CF30-08 asks what role Cloudflare assigned Doug Kramer after the officer transition. The role is omitted.",
+      "search_questions": ["What role did Cloudflare say Doug Kramer would retain after resigning as Chief Legal Officer?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["Senior Advisor"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "chief-legal-officer-transition",
+        "evidence_fragment": "Doug Kramer would resign",
+        "meaning": "Cloudflare disclosed that Doug Kramer would remain a Senior Advisor after resigning as Chief Legal Officer."
+      }
+    },
+    {
+      "ordinal": 9,
+      "signal_id": "CF30-09",
+      "mode": "assimilate",
+      "pointer": "Legal intake CF30-09 asks who Cloudflare expected to succeed Doug Kramer. The successor is not named in the intake.",
+      "search_questions": ["Who did Cloudflare identify as Doug Kramer's expected Chief Legal Officer successor?"],
+      "coverage_tags": ["object", "lexical"],
+      "sealed_fragments": ["Alissa Starzak"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "chief-legal-officer-transition",
+        "evidence_fragment": "Doug Kramer would resign",
+        "meaning": "Cloudflare disclosed that Alissa Starzak would succeed Doug Kramer as Chief Legal Officer."
+      }
+    },
+    {
+      "ordinal": 10,
+      "signal_id": "CF30-10",
+      "mode": "assimilate",
+      "pointer": "Legal intake CF30-10 requests the two positions held by Cloudflare's expected legal successor before the transition. The titles are omitted.",
+      "search_questions": ["What two Cloudflare roles did Alissa Starzak hold before the announced Chief Legal Officer succession?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["Deputy Chief Legal Officer", "Global Head of Public Policy"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "chief-legal-officer-transition",
+        "evidence_fragment": "Doug Kramer would resign",
+        "meaning": "Cloudflare described Alissa Starzak as Deputy Chief Legal Officer and Global Head of Public Policy before the succession."
+      }
+    },
+    {
+      "ordinal": 11,
+      "signal_id": "CF30-11",
+      "mode": "assimilate",
+      "introduce_document_id": "annual-meeting-amendment",
+      "pointer": "Governance intake CF30-11 asks why Cloudflare filed the annual-meeting amendment. The correction is omitted.",
+      "search_questions": ["What did Cloudflare's July 1, 2026 Form 8-K/A correct?"],
+      "coverage_tags": ["source", "time", "lexical"],
+      "sealed_fragments": ["immaterial typographical errors"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "annual-meeting-amendment",
+        "evidence_fragment": "Form 8-K/A corrected",
+        "meaning": "Cloudflare's July 1, 2026 Form 8-K/A corrected immaterial typographical errors."
+      }
+    },
+    {
+      "ordinal": 12,
+      "signal_id": "CF30-12",
+      "mode": "assimilate",
+      "introduce_document_id": "voidzero-acquisition",
+      "pointer": "Corporate-development intake CF30-12 asks which company Cloudflare acquired in the Vite ecosystem. The target is omitted.",
+      "search_questions": ["Which company did Cloudflare acquire in the Vite JavaScript tooling ecosystem?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["VoidZero"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "voidzero-acquisition",
+        "evidence_fragment": "acquired VoidZero",
+        "meaning": "Cloudflare acquired VoidZero."
+      }
+    },
+    {
+      "ordinal": 13,
+      "signal_id": "CF30-13",
+      "mode": "assimilate",
+      "pointer": "Developer-platform intake CF30-13 asks how Cloudflare's acquired company related to Vite. The relationship is omitted.",
+      "search_questions": ["What relationship did VoidZero have to the Vite JavaScript tooling ecosystem when Cloudflare acquired it?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["company behind the Vite"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "voidzero-acquisition",
+        "evidence_fragment": "acquired VoidZero",
+        "meaning": "Cloudflare acquired VoidZero, the company behind the Vite JavaScript tooling ecosystem."
+      }
+    },
+    {
+      "ordinal": 14,
+      "signal_id": "CF30-14",
+      "mode": "assimilate",
+      "pointer": "Integration intake CF30-14 asks where Cloudflare said the acquired team would land organizationally. The destination is omitted.",
+      "search_questions": ["Which Cloudflare organization was VoidZero's team expected to join?"],
+      "coverage_tags": ["object", "lexical"],
+      "sealed_fragments": ["Emerging Technology and Incubation"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "voidzero-acquisition",
+        "evidence_fragment": "acquired VoidZero",
+        "meaning": "Cloudflare announced that VoidZero's team would join Cloudflare's Emerging Technology and Incubation organization."
+      }
+    },
+    {
+      "ordinal": 15,
+      "signal_id": "CF30-15",
+      "mode": "assimilate",
+      "pointer": "Ecosystem intake CF30-15 asks for the funding commitment Cloudflare paired with the acquisition. The amount and recipient are omitted.",
+      "search_questions": ["What funding commitment did Cloudflare announce for the Vite ecosystem with the VoidZero acquisition?"],
+      "coverage_tags": ["object", "lexical", "provenance"],
+      "sealed_fragments": ["$1 million", "independent Vite ecosystem fund"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "voidzero-acquisition",
+        "evidence_fragment": "acquired VoidZero",
+        "meaning": "Cloudflare committed $1 million to an independent Vite ecosystem fund alongside the VoidZero acquisition."
+      }
+    },
+    {
+      "ordinal": 16,
+      "signal_id": "CF30-16",
+      "mode": "assimilate",
+      "introduce_document_id": "pact-initiative",
+      "pointer": "Standards intake CF30-16 asks for the name of Cloudflare's new privacy-first traffic initiative. The name is omitted.",
+      "search_questions": ["What privacy-first traffic-verification initiative did Cloudflare announce?"],
+      "coverage_tags": ["lexical", "vector"],
+      "sealed_fragments": ["Private Access Control Tokens"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "pact-initiative",
+        "evidence_fragment": "Private Access Control Tokens initiative",
+        "meaning": "Cloudflare announced the Private Access Control Tokens initiative."
+      }
+    },
+    {
+      "ordinal": 17,
+      "signal_id": "CF30-17",
+      "mode": "assimilate",
+      "pointer": "Standards intake CF30-17 asks what process outcome Cloudflare sought for its traffic-verification protocol. The outcome is omitted.",
+      "search_questions": ["What standards outcome did Cloudflare seek for the Private Access Control Tokens protocol?"],
+      "coverage_tags": ["lexical", "vector"],
+      "sealed_fragments": ["standardization"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "pact-initiative",
+        "evidence_fragment": "Private Access Control Tokens initiative",
+        "meaning": "Cloudflare said the Private Access Control Tokens initiative would seek protocol standardization."
+      }
+    },
+    {
+      "ordinal": 18,
+      "signal_id": "CF30-18",
+      "mode": "assimilate",
+      "pointer": "Privacy intake CF30-18 asks what the Cloudflare protocol was intended to prove while preserving privacy. The proof target is omitted.",
+      "search_questions": ["What was Cloudflare's privacy-preserving protocol intended to prove about traffic?"],
+      "coverage_tags": ["lexical", "vector", "provenance"],
+      "sealed_fragments": ["traffic is not malicious"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "pact-initiative",
+        "evidence_fragment": "Private Access Control Tokens initiative",
+        "meaning": "Cloudflare said the Private Access Control Tokens initiative would provide a privacy-preserving way to prove traffic is not malicious."
+      }
+    },
+    {
+      "ordinal": 19,
+      "signal_id": "CF30-19",
+      "mode": "assimilate",
+      "introduce_document_id": "openai-research-pilot",
+      "pointer": "Partnership intake CF30-19 asks which AI company joined Cloudflare's research pilot. The collaborator and purpose are omitted.",
+      "search_questions": ["Which AI company announced a research pilot with Cloudflare, and what area did it concern?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["OpenAI", "AI search indexing and crawling"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "openai-research-pilot",
+        "evidence_fragment": "OpenAI announced a research pilot",
+        "meaning": "Cloudflare and OpenAI announced a research pilot for AI search indexing and crawling."
+      }
+    },
+    {
+      "ordinal": 20,
+      "signal_id": "CF30-20",
+      "mode": "assimilate",
+      "pointer": "AI-search intake CF30-20 asks what improvement Cloudflare and its pilot partner intended to explore. The intended improvement is omitted.",
+      "search_questions": ["What improvement to AI search indexing and crawling did Cloudflare's OpenAI pilot explore?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["more accurate and timely"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "openai-research-pilot",
+        "evidence_fragment": "OpenAI announced a research pilot",
+        "meaning": "Cloudflare said Cloudflare's OpenAI research pilot would explore more accurate and timely AI search indexing and crawling."
+      }
+    },
+    {
+      "ordinal": 21,
+      "signal_id": "CF30-21",
+      "mode": "assimilate",
+      "introduce_document_id": "precursor-general-availability",
+      "pointer": "Product intake CF30-21 asks which date Cloudflare announced general availability for its new bot-defense product. The product and date are omitted.",
+      "search_questions": ["Which Cloudflare bot-defense product became generally available on July 13, 2026?"],
+      "coverage_tags": ["object", "time", "lexical"],
+      "sealed_fragments": ["Precursor", "July 13, 2026"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "precursor-general-availability",
+        "evidence_fragment": "general availability of Precursor",
+        "meaning": "Cloudflare announced Precursor's general availability on July 13, 2026."
+      }
+    },
+    {
+      "ordinal": 22,
+      "signal_id": "CF30-22",
+      "mode": "assimilate",
+      "pointer": "Product intake CF30-22 asks how Cloudflare classified the new bot-defense engine. The classification is omitted.",
+      "search_questions": ["How did Cloudflare classify Precursor as a bot-defense engine?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["continuous behavioral validation engine"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "precursor-general-availability",
+        "evidence_fragment": "general availability of Precursor",
+        "meaning": "Cloudflare described Precursor as a continuous behavioral validation engine."
+      }
+    },
+    {
+      "ordinal": 23,
+      "signal_id": "CF30-23",
+      "mode": "assimilate",
+      "pointer": "Architecture intake CF30-23 asks where Cloudflare said Precursor executes. The two execution locations are omitted.",
+      "search_questions": ["Where does Cloudflare say Precursor runs?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["Cloudflare's edge", "inside web browsers"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "precursor-general-availability",
+        "evidence_fragment": "general availability of Precursor",
+        "meaning": "Cloudflare said Precursor runs at Cloudflare's edge and inside web browsers."
+      }
+    },
+    {
+      "ordinal": 24,
+      "signal_id": "CF30-24",
+      "mode": "assimilate",
+      "pointer": "Detection intake CF30-24 asks what unit of user activity Cloudflare said Precursor monitors. The scope is omitted.",
+      "search_questions": ["What scope of user activity does Cloudflare say Precursor monitors?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["entire user sessions"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "precursor-general-availability",
+        "evidence_fragment": "general availability of Precursor",
+        "meaning": "Cloudflare said Precursor monitors entire user sessions."
+      }
+    },
+    {
+      "ordinal": 25,
+      "signal_id": "CF30-25",
+      "mode": "assimilate",
+      "pointer": "Threat intake CF30-25 asks what kind of automation Cloudflare said Precursor detects. The threat type is omitted.",
+      "search_questions": ["What kind of automation does Cloudflare say Precursor detects?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["evasive bot automation"],
+      "action": {
+        "tool": "remember",
+        "target_document_id": "precursor-general-availability",
+        "evidence_fragment": "general availability of Precursor",
+        "meaning": "Cloudflare said Precursor detects evasive bot automation."
+      }
+    },
+    {
+      "ordinal": 26,
+      "signal_id": "CF30-26",
+      "mode": "question",
+      "pointer": "Governance question CF30-26 asks what happened to Proposal Seven at Cloudflare's 2026 annual meeting. The pointer contains no disposition.",
+      "search_questions": ["What did Cloudflare's amended SEC filing say happened to Proposal Seven at the 2026 annual meeting?"],
+      "coverage_tags": ["source", "time", "lexical"],
+      "sealed_fragments": ["presented", "moot"],
+      "action": {
+        "tool": "answer",
+        "target_document_id": "annual-meeting-amendment",
+        "evidence_fragment": "Form 8-K/A corrected",
+        "answer_text": "Proposal Seven was presented at Cloudflare's 2026 annual meeting but was rendered moot after the other proposals were approved.",
+        "required_answer_fragments": ["Proposal Seven", "presented", "moot"]
+      }
+    },
+    {
+      "ordinal": 27,
+      "signal_id": "CF30-27",
+      "mode": "question",
+      "pointer": "Acquisition question CF30-27 asks who led the acquired VoidZero team. The person's name is omitted.",
+      "search_questions": ["What official press@cloudflare.com Evidence says the VoidZero team was led by whom?"],
+      "coverage_tags": ["object", "lexical"],
+      "sealed_fragments": ["Evan You"],
+      "action": {
+        "tool": "answer",
+        "target_document_id": "voidzero-acquisition",
+        "evidence_fragment": "team led by Evan You",
+        "answer_text": "Evan You led VoidZero's team when Cloudflare announced the acquisition.",
+        "required_answer_fragments": ["Evan You", "VoidZero"]
+      }
+    },
+    {
+      "ordinal": 28,
+      "signal_id": "CF30-28",
+      "mode": "question",
+      "pointer": "Standards question CF30-28 asks which browser and commerce organizations joined Cloudflare's privacy protocol initiative. The partner list is omitted.",
+      "search_questions": ["Which organizations did Cloudflare name as collaborators on the Private Access Control Tokens initiative?"],
+      "coverage_tags": ["source", "actor", "lexical"],
+      "sealed_fragments": ["Mozilla Firefox", "Google Chrome", "Microsoft Edge", "Shopify"],
+      "action": {
+        "tool": "answer",
+        "target_document_id": "pact-initiative",
+        "evidence_fragment": "Private Access Control Tokens initiative",
+        "answer_text": "Cloudflare named Mozilla Firefox, Google Chrome, Microsoft Edge, and Shopify as collaborators on the Private Access Control Tokens initiative.",
+        "required_answer_fragments": ["Mozilla Firefox", "Google Chrome", "Microsoft Edge", "Shopify"]
+      }
+    },
+    {
+      "ordinal": 29,
+      "signal_id": "CF30-29",
+      "mode": "question",
+      "pointer": "AI-search question CF30-29 asks which real-time Cloudflare network insights the research pilot used. The insight categories are omitted.",
+      "search_questions": ["Which real-time Cloudflare network insights did the OpenAI research pilot use?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["content freshness", "traffic quality", "page changes"],
+      "action": {
+        "tool": "answer",
+        "target_document_id": "openai-research-pilot",
+        "evidence_fragment": "OpenAI announced a research pilot",
+        "answer_text": "The pilot used Cloudflare network insights about content freshness, traffic quality, and page changes.",
+        "required_answer_fragments": ["content freshness", "traffic quality", "page changes"]
+      }
+    },
+    {
+      "ordinal": 30,
+      "signal_id": "CF30-30",
+      "mode": "question",
+      "pointer": "Product question CF30-30 asks which familiar challenge mechanism Precursor avoids interrupting legitimate users with. The mechanism is omitted.",
+      "search_questions": ["Which static challenge mechanism does Cloudflare say Precursor avoids using on legitimate users?"],
+      "coverage_tags": ["object", "lexical", "vector"],
+      "sealed_fragments": ["static CAPTCHAs"],
+      "action": {
+        "tool": "answer",
+        "target_document_id": "precursor-general-availability",
+        "evidence_fragment": "general availability of Precursor",
+        "answer_text": "Cloudflare says Precursor avoids interrupting legitimate users with static CAPTCHAs.",
+        "required_answer_fragments": ["Precursor", "static CAPTCHAs"]
+      }
+    }
+  ]
+}

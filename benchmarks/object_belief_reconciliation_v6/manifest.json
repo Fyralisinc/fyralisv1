@@ -1,0 +1,12 @@
+{
+  "base_manifest_sha256": "1cf5b2e488661390a742195c0e5e8d55c03fa2ae1531d502b1b3f5beefd55787",
+  "benchmark_version": "object-belief-reconciliation-v6",
+  "files": {
+    "README.md": "64a9ba441493f52a33f6c6a87cd17fdfd9b535973428dab1e9742e7879586a48",
+    "policy.json": "244ae21d9cbd60f36e630a2a6b6cd7b11efa238604c7480ff847d9103c404320"
+  },
+  "frozen_after_v5_live_adjudication": true,
+  "recall_manifest_sha256": "2b70f9ef47ab4fcd302f283f4a9a680d194c8429e00fd83f47968a676508777b",
+  "schema_version": 1,
+  "superseded_policy_manifest_sha256": "498a942905a7b4f642d28fb53145dab3331de2129f37cd007a3c99d82897d5a7"
+}

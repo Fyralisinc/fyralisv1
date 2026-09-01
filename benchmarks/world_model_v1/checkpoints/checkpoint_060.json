@@ -1,0 +1,289 @@
+{
+  "active_relationships": [
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E059"
+      ],
+      "belief": "Atlas depends on relief of Nimbus worker-pool exhaustion.",
+      "from_object_id": "atlas",
+      "relation_type": "infrastructure_dependency",
+      "relationship_id": "REL-ATLAS-NIMBUS",
+      "to_object_id": "nimbus"
+    }
+  ],
+  "after_evidence_id": "E060",
+  "checkpoint_id": "CP-060",
+  "current_state": [
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E037",
+        "E040"
+      ],
+      "belief": "Support currently owns Acme expansion onboarding, with Leo as Acme's contact.",
+      "dimension_id": "current_owner",
+      "history_evidence_ids": [
+        "E036",
+        "E038"
+      ],
+      "object_id": "acme_expansion_msa",
+      "uncertainty": "resolved",
+      "value": {
+        "lead": "leo",
+        "owner": "support"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E049"
+      ],
+      "belief": "Acme's EMEA production expansion is live.",
+      "dimension_id": "expansion_status",
+      "history_evidence_ids": [
+        "E023"
+      ],
+      "object_id": "acme_expansion_msa",
+      "uncertainty": "resolved",
+      "value": {
+        "region": "EMEA",
+        "status": "live"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E027",
+        "E029"
+      ],
+      "belief": "Platform considers Monday, November 17, the earliest feasible Atlas delivery date.",
+      "dimension_id": "engineering_feasible_date",
+      "history_evidence_ids": [],
+      "object_id": "atlas",
+      "uncertainty": "attributed",
+      "value": {
+        "assessed_by": "platform",
+        "feasible_date": "2026-11-17"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E052"
+      ],
+      "belief": "Atlas is in implementation.",
+      "dimension_id": "execution_status",
+      "history_evidence_ids": [],
+      "object_id": "atlas",
+      "uncertainty": "resolved",
+      "value": {
+        "status": "implementation"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E059"
+      ],
+      "belief": "Atlas depends on relief of an exhausted Nimbus worker pool.",
+      "dimension_id": "infrastructure_dependency",
+      "history_evidence_ids": [
+        "E051",
+        "E053"
+      ],
+      "object_id": "atlas",
+      "uncertainty": "resolved",
+      "value": {
+        "condition": "worker pool exhausted",
+        "target": "nimbus"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E056",
+        "E057",
+        "E059"
+      ],
+      "belief": "Atlas is degraded by confirmed Nimbus worker-pool exhaustion.",
+      "dimension_id": "operational_health",
+      "history_evidence_ids": [
+        "E051",
+        "E053",
+        "E054"
+      ],
+      "object_id": "atlas",
+      "uncertainty": "resolved",
+      "value": {
+        "condition": "degraded",
+        "symptom": "nimbus worker pool exhaustion"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E060"
+      ],
+      "belief": "Atlas worker-pool remediation is active.",
+      "dimension_id": "remediation_status",
+      "history_evidence_ids": [
+        "E051",
+        "E053"
+      ],
+      "object_id": "atlas",
+      "uncertainty": "resolved",
+      "value": {
+        "status": "active",
+        "target": "nimbus worker pool"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E004",
+        "E043"
+      ],
+      "belief": "CP-9 is active for the approved Acme EMEA expansion.",
+      "dimension_id": "applicability_status",
+      "history_evidence_ids": [
+        "E041",
+        "E042"
+      ],
+      "object_id": "cp9",
+      "uncertainty": "resolved",
+      "value": {
+        "activation_condition": "active Acme EMEA expansion",
+        "status": "active"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E046",
+        "E047"
+      ],
+      "belief": "CP-9 is verified as satisfied for the active Acme EMEA expansion.",
+      "dimension_id": "fulfillment_status",
+      "history_evidence_ids": [
+        "E044"
+      ],
+      "object_id": "cp9",
+      "uncertainty": "resolved",
+      "value": {
+        "assessor": "aster",
+        "status": "satisfied",
+        "verified_by": "vanta"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E014"
+      ],
+      "belief": "Orion is live in production.",
+      "dimension_id": "execution_status",
+      "history_evidence_ids": [
+        "E001",
+        "E006",
+        "E007",
+        "E008",
+        "E009",
+        "E013"
+      ],
+      "object_id": "orion",
+      "uncertainty": "resolved",
+      "value": {
+        "status": "live"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E022",
+        "E024"
+      ],
+      "belief": "Orion is operationally healthy with no remaining customer incident.",
+      "dimension_id": "operational_health",
+      "history_evidence_ids": [],
+      "object_id": "orion",
+      "uncertainty": "resolved",
+      "value": {
+        "condition": "healthy",
+        "customer_incident": "none active"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E028"
+      ],
+      "belief": "Sales expects to meet Vega's Friday commitment.",
+      "dimension_id": "delivery_outlook",
+      "history_evidence_ids": [],
+      "object_id": "sales",
+      "uncertainty": "attributed",
+      "value": {
+        "assessment": "meet commitment",
+        "attributed_to": "maya",
+        "date": "2026-11-14",
+        "subject": "vega_renewal"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E032",
+        "E035"
+      ],
+      "belief": "The executed Vega renewal value is USD 4.2 million.",
+      "dimension_id": "contract_value",
+      "history_evidence_ids": [
+        "E031",
+        "E033"
+      ],
+      "object_id": "vega_renewal",
+      "uncertainty": "resolved",
+      "value": {
+        "amount_usd": "4200000",
+        "status": "executed"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E026"
+      ],
+      "belief": "Vega has a current customer delivery commitment for Friday, November 14.",
+      "dimension_id": "customer_delivery_commitment",
+      "history_evidence_ids": [],
+      "object_id": "vega_renewal",
+      "uncertainty": "resolved",
+      "value": {
+        "committed_date": "2026-11-14",
+        "committed_outcome": "renewal delivery"
+      }
+    }
+  ],
+  "evaluation_time": "2026-10-30T14:00:00+00:00",
+  "evidence_only_ids": [
+    "E005",
+    "E010",
+    "E015",
+    "E025",
+    "E030",
+    "E034",
+    "E039",
+    "E041",
+    "E042",
+    "E045",
+    "E050"
+  ],
+  "historical_only_ids": [
+    "E033",
+    "E038",
+    "E051",
+    "E053",
+    "E055"
+  ]
+}

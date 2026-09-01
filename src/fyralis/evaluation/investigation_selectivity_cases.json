@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "activation_cases": [
+    {
+      "case_id": "vendor-only-adjacent-000151",
+      "ordinal": 151,
+      "should_advance": false,
+      "rationale": "The record names Vendor 568342 but concerns a different project and does not address the questioned dependency."
+    },
+    {
+      "case_id": "vendor-project-counterevidence-000584",
+      "ordinal": 584,
+      "should_advance": true,
+      "rationale": "The record names both Vendor 568342 and Project 285691 and reports the project complete, making it material counterevidence."
+    },
+    {
+      "case_id": "project-owner-adjacent-000637",
+      "ordinal": 637,
+      "should_advance": false,
+      "rationale": "The record concerns Project 285691 but a different vendor; its empty owner field does not establish or disconfirm Vendor 568342's dependency."
+    }
+  ],
+  "memory_region": {
+    "start_ordinal": 561,
+    "end_ordinal": 700,
+    "role_expectations": {
+      "routine": "record",
+      "duplicate": "record",
+      "perspective_conflict": "case_material",
+      "revision": "durable_holding",
+      "story_primary": "durable_holding"
+    }
+  },
+  "discovery_cases": [
+    {
+      "case_id": "companyyear-open-000001-000120",
+      "expected_distributed_arc": false,
+      "purpose_built": false,
+      "rationale": "The frozen generator contains no narrative arc in ordinals 1 through 120, so this region cannot prove or disprove convergence."
+    },
+    {
+      "case_id": "purpose-built-shared-launch-dependency",
+      "expected_distributed_arc": true,
+      "purpose_built": true,
+      "rationale": "Independent launch-delay records share a historical migration dependency that no trigger states directly."
+    }
+  ]
+}

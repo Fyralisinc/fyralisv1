@@ -1,0 +1,295 @@
+{
+  "active_relationships": [],
+  "after_evidence_id": "E100",
+  "checkpoint_id": "CP-100",
+  "current_state": [
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E037",
+        "E040"
+      ],
+      "belief": "Support currently owns Acme expansion onboarding, with Leo as Acme's contact.",
+      "dimension_id": "current_owner",
+      "history_evidence_ids": [
+        "E036",
+        "E038"
+      ],
+      "object_id": "acme_expansion_msa",
+      "uncertainty": "resolved",
+      "value": {
+        "lead": "leo",
+        "owner": "support"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E096"
+      ],
+      "belief": "Acme's EMEA expansion is complete.",
+      "dimension_id": "expansion_status",
+      "history_evidence_ids": [
+        "E023",
+        "E049"
+      ],
+      "object_id": "acme_expansion_msa",
+      "uncertainty": "resolved",
+      "value": {
+        "region": "EMEA",
+        "status": "complete"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E094"
+      ],
+      "belief": "Atlas is live in production.",
+      "dimension_id": "execution_status",
+      "history_evidence_ids": [
+        "E052"
+      ],
+      "object_id": "atlas",
+      "uncertainty": "resolved",
+      "value": {
+        "status": "live"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E062",
+        "E063"
+      ],
+      "belief": "Atlas is operationally healthy.",
+      "dimension_id": "operational_health",
+      "history_evidence_ids": [
+        "E051",
+        "E053",
+        "E056",
+        "E057",
+        "E059"
+      ],
+      "object_id": "atlas",
+      "uncertainty": "resolved",
+      "value": {
+        "condition": "healthy"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E073"
+      ],
+      "belief": "Beacon is live in production.",
+      "dimension_id": "execution_status",
+      "history_evidence_ids": [
+        "E067",
+        "E069",
+        "E071"
+      ],
+      "object_id": "beacon",
+      "uncertainty": "resolved",
+      "value": {
+        "status": "live"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E074"
+      ],
+      "belief": "Beacon production health is normal.",
+      "dimension_id": "operational_health",
+      "history_evidence_ids": [],
+      "object_id": "beacon",
+      "uncertainty": "resolved",
+      "value": {
+        "condition": "healthy"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E077",
+        "E079"
+      ],
+      "belief": "Engineering still considers January 18 feasible for a Globex Beacon pilot if requested.",
+      "dimension_id": "pilot_engineering_feasible_date",
+      "history_evidence_ids": [],
+      "object_id": "beacon",
+      "uncertainty": "attributed",
+      "value": {
+        "assessed_by": "platform",
+        "customer": "globex",
+        "feasible_date": "2027-01-18"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E004",
+        "E097"
+      ],
+      "belief": "CP-9 is enacted but dormant until another Acme EMEA expansion becomes active.",
+      "dimension_id": "applicability_status",
+      "history_evidence_ids": [
+        "E041",
+        "E042",
+        "E043",
+        "E046",
+        "E047",
+        "E048",
+        "E096"
+      ],
+      "object_id": "cp9",
+      "uncertainty": "resolved",
+      "value": {
+        "activation_condition": "active Acme EMEA expansion",
+        "status": "dormant"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E083"
+      ],
+      "belief": "The CEO assesses Helios performance as excellent.",
+      "dimension_id": "leadership_performance_assessment",
+      "history_evidence_ids": [],
+      "object_id": "northstar",
+      "uncertainty": "attributed",
+      "value": {
+        "assessed_object": "helios",
+        "assessment": "excellent",
+        "attributed_to": "Northstar CEO"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E014"
+      ],
+      "belief": "Orion is live in production.",
+      "dimension_id": "execution_status",
+      "history_evidence_ids": [
+        "E001",
+        "E006",
+        "E007",
+        "E008",
+        "E009",
+        "E013"
+      ],
+      "object_id": "orion",
+      "uncertainty": "resolved",
+      "value": {
+        "status": "live"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E022",
+        "E024"
+      ],
+      "belief": "Orion is operationally healthy with no remaining customer incident.",
+      "dimension_id": "operational_health",
+      "history_evidence_ids": [],
+      "object_id": "orion",
+      "uncertainty": "resolved",
+      "value": {
+        "condition": "healthy",
+        "customer_incident": "none active"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E032",
+        "E035"
+      ],
+      "belief": "The executed Vega renewal value is USD 4.2 million.",
+      "dimension_id": "contract_value",
+      "history_evidence_ids": [
+        "E031",
+        "E033"
+      ],
+      "object_id": "vega_renewal",
+      "uncertainty": "resolved",
+      "value": {
+        "amount_usd": "4200000",
+        "status": "executed"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E035",
+        "E095"
+      ],
+      "belief": "The Vega renewal is signed and active at USD 4.2 million.",
+      "dimension_id": "renewal_status",
+      "history_evidence_ids": [],
+      "object_id": "vega_renewal",
+      "uncertainty": "resolved",
+      "value": {
+        "amount_usd": "4200000",
+        "status": "signed"
+      }
+    },
+    {
+      "access_scope": "company_all",
+      "basis_evidence_ids": [
+        "E081",
+        "E088"
+      ],
+      "belief": "VL-4 is enacted but dormant because Helios p95 latency is below 300 milliseconds.",
+      "dimension_id": "applicability_status",
+      "history_evidence_ids": [
+        "E082",
+        "E084",
+        "E086"
+      ],
+      "object_id": "vl4",
+      "uncertainty": "resolved",
+      "value": {
+        "activation_condition": "Helios enterprise p95 latency above 300 ms",
+        "measured_ms": "250",
+        "status": "dormant"
+      }
+    }
+  ],
+  "evaluation_time": "2026-12-09T14:00:00+00:00",
+  "evidence_only_ids": [
+    "E005",
+    "E010",
+    "E015",
+    "E025",
+    "E030",
+    "E034",
+    "E039",
+    "E041",
+    "E042",
+    "E045",
+    "E050",
+    "E070",
+    "E075",
+    "E080",
+    "E082",
+    "E085",
+    "E090",
+    "E099",
+    "E100"
+  ],
+  "historical_only_ids": [
+    "E033",
+    "E038",
+    "E051",
+    "E053",
+    "E055",
+    "E065",
+    "E089",
+    "E098"
+  ]
+}

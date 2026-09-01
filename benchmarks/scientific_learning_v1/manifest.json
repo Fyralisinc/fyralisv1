@@ -1,0 +1,10 @@
+{
+  "benchmark_version": "scientific-learning-v1",
+  "case_count": 15,
+  "files": {
+    "README.md": "867db3678c530263ada061bd747de548a3590f17665e98c3dfaa60ab0ff21a12",
+    "cases.jsonl": "e19935c1f3d9b6a758e05d0cfd090e91b1118573f8c4ab20aa9aa4de47685036"
+  },
+  "frozen_before_live_calls": true,
+  "schema_version": 1
+}

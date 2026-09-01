@@ -1,0 +1,65 @@
+{
+  "benchmark_version": "fyralis-world-model-v1",
+  "sources": [
+    {
+      "authority_notes": "Preserve attribution. A statement can define the speaker's current perspective but does not automatically establish an objective condition.",
+      "name": "Slack",
+      "semantics": "Human communication containing claims, plans, opinions, informal updates and rumors.",
+      "source_id": "slack"
+    },
+    {
+      "authority_notes": "Strong for planned workflow stage; can lag measured deployment or a newer authoritative update.",
+      "name": "Jira",
+      "semantics": "Work tracking with declared stage, assignee and workflow updates.",
+      "source_id": "jira"
+    },
+    {
+      "authority_notes": "Strong for measured operational conditions, not customer commitments or policy meaning.",
+      "name": "Datadog",
+      "semantics": "Operational monitoring with telemetry, alerts and measured system conditions.",
+      "source_id": "datadog"
+    },
+    {
+      "authority_notes": "Strong for identified current commercial fields; replica or stale revisions do not outrank a newer canonical record.",
+      "name": "Salesforce",
+      "semantics": "CRM containing customer, pipeline, commercial and ownership records.",
+      "source_id": "salesforce"
+    },
+    {
+      "authority_notes": "Strong for recorded compliance state; explanatory documentation about Vanta itself is source description, not company State.",
+      "name": "Vanta",
+      "semantics": "Compliance and control system reporting approval and control status.",
+      "source_id": "vanta"
+    },
+    {
+      "authority_notes": "Strong for an enacted policy or decision; drafts and system-schema explanations require their stated scope.",
+      "name": "Notion",
+      "semantics": "Authored documentation, decisions, requirements and planning context.",
+      "source_id": "notion"
+    },
+    {
+      "authority_notes": "Strong for what that customer commits or withdraws, not engineering feasibility.",
+      "name": "Customer Email",
+      "semantics": "Direct customer communication about commitments, withdrawals and dependencies.",
+      "source_id": "customer_email"
+    },
+    {
+      "authority_notes": "Authoritative for executed contract terms. Descriptions of ledger fields are source semantics only.",
+      "name": "Contract Ledger",
+      "semantics": "Signed commercial instruments and finalized contract values.",
+      "source_id": "contract_ledger"
+    },
+    {
+      "authority_notes": "Strong for Nimbus-controlled infrastructure conditions when the notice identifies the affected tenant or pool.",
+      "name": "Nimbus Status",
+      "semantics": "Vendor notices about Nimbus capacity and restoration.",
+      "source_id": "nimbus_status"
+    },
+    {
+      "authority_notes": "Strong for Aster assessment progress, subject to Vanta confirmation for Northstar's control record.",
+      "name": "Aster Portal",
+      "semantics": "External assessment workflow and completion records.",
+      "source_id": "aster_portal"
+    }
+  ]
+}
