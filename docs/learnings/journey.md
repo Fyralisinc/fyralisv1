@@ -5,7 +5,13 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-08-31
+- Last updated: 2026-09-02
+- Current newcomer documentation position: three code-grounded guides under `docs/onboarding/`
+  now provide approximately 25-minute technical reading paths for whole-repository navigation,
+  ordinary/large-document ingestion, and the current State-first model/memory layer. They follow
+  `compose_runtime`, current migrations and executable tests; distinguish default Object State from
+  explicit legacy Proposition Memory; and mark optional, evaluation-only, live-unqualified and
+  deferred surfaces rather than presenting every historical plan as active runtime.
 - Authoritative plan: `docs/plans/fyralis-v1-reviewer-implementation-plan.md`, accepted revision 3;
   the user-requested deterministic Retrieval-algebra extension is specified in
   `docs/plans/fyralis-v1-deterministic-retrieval-algebra-plan.md`, and the implemented Phase 8
@@ -10840,3 +10846,27 @@ signals. No redundant recovery branch was added; indeterminate-call and multi-co
 remain deferred. Focused tests, Ruff, strict mypy, migration replay, contract snapshot and diff
 checks pass. No broad suite, live call, resume or preflight ran, and all failed-run evidence remains
 immutable.
+
+## 2026-09-02 — Newcomer navigation, ingestion and model/memory guides added
+
+Three code-grounded onboarding documents now describe the repository at a technical reading depth
+of approximately 25 minutes each. The navigation guide maps the modular-monolith dependency spine,
+composition root, packages, schemas, tests, activation levels and practical tracing workflow. The
+ingestion guide follows ordinary records and aggregate documents through normalization, immutable
+Evidence, revision classification, Object binding, outbox leases, fixed-count assimilation,
+reconciliation, entitlements and recovery. The model/memory guide follows frozen Retrieval through
+the Semantic Loop, current Object State, mandatory review, trusted admission, Search, journal
+replay, answering, Investigations, Scientific Learning and the explicit legacy Proposition lane.
+
+The guides use current code constants and composition as authority, including the default
+`{SEARCH, OBJECT_STATE}` write path and State-only prompt/protocol versions. Historical plans and
+the Proposition ledger remain linked and explicitly labeled rather than superseded. The large-
+document guide boundary records the implemented aggregate release to assimilation and the still-
+unimplemented document-affine removal/change-set reconciliation. `docs/README.md` now indexes all
+three documents.
+
+This was documentation-only lifecycle work. It added no runtime path, contract, schema, migration,
+configuration, test, provider call or proof artifact; retired nothing; and preserved all current
+and historical behavior. Markdown links, repository paths, formatting and reading-length estimates
+were checked locally. No material architectural decision, reusable engineering lesson or TODO
+status changed, so `decisions.md`, `learnings.md` and `todo.md` required no edit.
