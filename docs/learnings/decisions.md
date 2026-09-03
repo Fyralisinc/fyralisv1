@@ -7430,3 +7430,35 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   retains identical semantics. Modify no dependency, deployment, migration, database, Evidence,
   Object, access, readiness, route, workflow, or Think path. Retire nothing; preserve raw custody,
   PR 0C adaptation, donor exclusion, disabled roles, downstream Think batching, and all live gates.
+
+## DEC-20260904-258 — Keep normalized custody durable and route readiness fail-closed
+
+- Status: accepted for PR 2D-local under the requesting owner's standing local/provider-free split;
+  normalized-consumer runtime composition and every external gate remain pending.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized subsequent safe
+  local/provider-free boundaries on 2026-09-03. This decision grants no Kafka/S3/Jira live access,
+  production data/credentials, deployment, Object resolution, authorization release, or Think.
+- Decision: after strict decode, version pin, trusted Jira adaptation, local command derivation, and
+  canonical Evidence append, persist exact command basis, candidate digest, Evidence/route identity,
+  normalized broker coordinates and raw lineage. A routed append is acknowledgement-eligible only
+  after one immutable delivery receipt and one uniquely keyed recoverable
+  `PENDING_GROUNDING` work item agree. Historical/revision-conflict appends are durable
+  `NO_ROUTE_COMPLETE`; malformed, stale, conflicting, or alternate-command deliveries are durable
+  quarantine outcomes.
+- Claim fence: the coordinator alone attaches `source_ingestion_v1`. The Evidence package owns a
+  missing-row-deny route-decision projection, so Evidence has no reverse import/dependency on
+  ingestion. Singular and exact-ID claim paths require an explicit `READY_FOR_THINK` decision;
+  PR 2D-local creates no such decision or writer. Existing NULL-policy routes retain their behavior.
+- Resume and isolation: exact redelivery reconstructs and compares all immutable authority,
+  command, candidate, route, claim and lineage fields, while reading mutable grounding/readiness
+  separately. A different tenant cannot reuse one normalized broker position. Coordinator database
+  rights are explicit per table and exclude readiness promotion; production RLS remains Phase 5.
+- Local/runtime split: PR 2D-local uses only sanitized bytes and disposable PostgreSQL and returns
+  an acknowledgement-eligible result. PR 2D-runtime must select and qualify Kafka-compatible
+  consumption, durable offset commit, pools/RLS, deployed composition, and cross-process recovery.
+  No broker offset is advanced by this local library.
+- Lifecycle: add two forward-only migrations, coordinator/outcome contracts, the Evidence route
+  fence and focused PostgreSQL tests; update migration/release inventory and coordinator grants.
+  Preserve all prior migrations, existing Evidence digest/revision semantics, NULL-policy routes,
+  fixed-count downstream batching, donor exclusion, disabled roles and historical proof artifacts.
+  Delete or retire nothing.

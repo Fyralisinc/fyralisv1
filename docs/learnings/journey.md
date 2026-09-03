@@ -101,7 +101,11 @@ dated journey entries are append-only and preserve what happened, including mist
   maps sanitized Jira ADF descriptions to the existing normalized-envelope contract, emits typed
   controls for empty descriptions, and proves confirmed normalized/control/DLQ publication before a
   memory offset commit. Actual Kafka topics/offsets/redrive, deployed workers, and every canonical or
-  semantic stage remain unimplemented.
+  semantic stage remain unimplemented. PR 2D-local now uses disposable PostgreSQL to persist the
+  trusted command, canonical Evidence, exact normalized/raw-lineage outcome, and one recoverable
+  pending-grounding work item. Its Evidence-owned `source_ingestion_v1` decision projection blocks
+  singular and exact claims unless a later phase records `READY_FOR_THINK`; this boundary has no
+  READY writer, broker offset commit, Object resolution, authorization release, or Think path.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11361,3 +11365,42 @@ remain missing historical evaluation artifacts or local PostgreSQL/environment p
 eleven new passes are PR 2C-local coverage. Repository-wide formatting remains non-green on the
 same 36 untouched baseline files. No real Jira, Kafka, S3, durable offset, deployed worker, Evidence
 write, grounding, authorization release, or Think behavior is claimed.
+
+## 2026-09-04 — PR 2D-local makes the Evidence custody handoff durable and unclaimable
+
+Tests were written first against disposable PostgreSQL for the missing coordinator. The smallest
+implementation now strictly decodes and pins the accepted normalizer version, reruns the approved
+trusted Jira adapter and command derivation, appends through the existing Evidence ledger, and
+persists exact command, delivery/raw-lineage, and pending-grounding records. Initial and head-advance
+Evidence receive a coordinator-owned `source_ingestion_v1` route policy and an Evidence-owned
+decision row with no READY decision. Both singular and exact-ID claims deny missing or non-READY
+rows, while legacy NULL-policy routes behave exactly as before.
+
+The durable outcome is `EVIDENCE_STORED_PENDING_GROUNDING`; it is safe for a later normalized
+consumer to acknowledge without waiting for Object grounding, mutable authorization, or Think.
+Matching duplicate deliveries restore a missing handoff after any tested crash and retain the same
+work across mutable grounding states. Historical and equal-order conflicting revisions produce
+`NO_ROUTE_COMPLETE`; malformed envelopes, stale generations, unpinned normalizer versions,
+same-revision content changes, alternate commands, and exact command/handoff mismatches are
+persisted as quarantine outcomes without a second canonical Evidence. Normalized broker positions
+are globally unique and cannot be reused under another tenant.
+
+Lifecycle accounting: add two forward-only migrations, coordinator/outcome modules and one focused
+PostgreSQL test module; modify the Evidence append/claim boundary, public snapshot, migration
+inventory/hash lock, database access policy/digest, release migration-count assertions, governing
+plan split, and learning records. Supersede the unsplit PR 2D plan row with explicit 2D-local and
+2D-runtime rows. Retire or delete nothing. Preserve canonical Evidence bytes/digests and revision
+classification, historical migrations and artifacts, existing NULL-policy routes, downstream
+fixed-count Think batching, donor exclusion, disabled workloads, and every external/production gate.
+
+Focused validation passes 247 selected tests and skips ten Helm-dependent cases, covering
+initial/reconcile/historical/conflict outcomes, duplicate and mutable-state resume, every coordinator
+crash point, concurrency, command/content/position/tenant collisions, normalizer/generation fences,
+route claim denial, existing Evidence regressions, migration replay, least-privilege policy, and
+release contracts. Architecture, public snapshots, release inputs, I0, strict mypy over 157 source
+files, Ruff rules, changed-file formatting, and diff hygiene pass. The repository-wide no-PostgreSQL
+run remains explicitly non-green at the unchanged 109 baseline failures, 836 passes, and 484 skips;
+the failures remain missing historical evaluation artifacts/preflights. Repository-wide formatting
+remains non-green on the same 36 untouched baseline files. No real Jira, Kafka, S3, broker offset,
+deployed worker, production pool/RLS, Object resolution, access overlay, route promotion, model call,
+or Think activation is claimed.

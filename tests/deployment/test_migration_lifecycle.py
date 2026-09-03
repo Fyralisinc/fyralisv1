@@ -27,7 +27,11 @@ from scripts.check_deployment import (
 ROOT = Path(__file__).resolve().parents[2]
 CHART = ROOT / "deploy" / "helm" / "fyralis"
 FIXTURE = ROOT / "tests" / "deployment" / "fixtures" / "helm" / "migration-attempt.values.json"
-EXPECTED_SET_DIGEST = "fe0847da19706c37e7cf00401fcfe0690e4c0fd38ceefaf1a6e7275a78a8a7b5"
+HISTORICAL_FIXTURE = (
+    ROOT / "tests" / "deployment" / "fixtures" / "helm" / "migration-attempt-v1.values.json"
+)
+EXPECTED_SET_DIGEST = "550a51919efde788885aa9f6db9f5a2089914aca80e089ddfaa7f0662adf1138"
+HISTORICAL_SET_DIGEST = "fe0847da19706c37e7cf00401fcfe0690e4c0fd38ceefaf1a6e7275a78a8a7b5"
 
 
 def _json(path: Path) -> dict[str, object]:
@@ -57,6 +61,8 @@ def test_migration_attempt_fixture_is_immutable_and_matches_the_bundle() -> None
         },
     }
     assert load_migration_bundle().migration_set_digest == EXPECTED_SET_DIGEST
+    historical = _json(HISTORICAL_FIXTURE)
+    assert historical["migration"]["migrationSetDigest"] == HISTORICAL_SET_DIGEST
 
 
 def test_installed_migration_digest_assertion_fails_before_database_work() -> None:

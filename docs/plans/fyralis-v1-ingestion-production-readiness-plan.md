@@ -492,9 +492,16 @@ topics, persistent consumer offsets, topic policy, bounded audited redrive, cred
 recovery. The local proof supplies no durable transport, deployed worker, or provider-compatibility
 claim and does not weaken the external deployment gate.
 
-**Objective:** make one V1 commit own the complete pilot path from source
-acquisition through the Evidence ledger, while preserving Kafka custody
-boundaries.
+PR 2D is also split at the transport boundary. **PR 2D-local** may use disposable PostgreSQL to
+prove the trusted normalized-envelope-to-Evidence coordinator, immutable command/delivery receipts,
+recoverable pending-grounding work, and the Evidence-owned fail-closed route decision projection.
+It returns an acknowledgement-eligible durable outcome but does not commit an actual broker offset.
+**PR 2D-runtime** later owns normalized Kafka consumption, persistent offset commit, deployed worker
+composition, production connection pools/RLS, and end-to-end crash recovery against the selected
+transport. Neither subphase may resolve Objects, release routes, or invoke Think.
+
+**Objective:** make explicit V1 boundaries own the complete pilot path from source acquisition
+through the Evidence ledger while preserving each custody gate.
 
 **Build/output**
 

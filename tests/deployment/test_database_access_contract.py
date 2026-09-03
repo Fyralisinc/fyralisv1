@@ -23,6 +23,19 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     assert policy["schema_version"] == "fyralis-database-access-policy-v1"
     assert set(policy["principals"]) == set(DATABASE_ROLE_NAMES)
     assert policy["principals"]["evidence-coordinator"]["tables"] == {}
+    assert policy["principals"]["evidence-coordinator"]["table_overrides"] == {
+        "evidence.append_receipts": ["SELECT", "INSERT"],
+        "evidence.items": ["SELECT", "INSERT"],
+        "evidence.revision_anomalies": ["INSERT"],
+        "evidence.route_outbox": ["SELECT", "INSERT"],
+        "evidence.route_readiness": ["SELECT", "INSERT"],
+        "evidence.source_descriptors": ["SELECT"],
+        "evidence.source_items": ["SELECT", "INSERT", "UPDATE"],
+        "evidence.tenant_sequences": ["SELECT", "INSERT", "UPDATE"],
+        "ingestion.command_receipts": ["SELECT", "INSERT"],
+        "ingestion.grounding_readiness_work": ["SELECT", "INSERT"],
+        "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
+    }
     assert policy["principals"]["identity-repair-redrive"]["tables"] == {}
     assert policy["principals"]["backup"]["tables"] == {"*": ["SELECT"]}
     assert policy["principals"]["backup"]["sequences"] == {"*": ["SELECT"]}

@@ -39,6 +39,7 @@ from fyralis.evidence.types import (
     EvidenceRouteEvent,
     OutboxStatus,
     RevisionCapability,
+    RouteReadinessPolicy,
     SemanticRoute,
     SourceDescriptor,
     SourceHead,
@@ -177,7 +178,13 @@ class EvidenceLedger:
                 )
             return _row_to_descriptor(row)
 
-    def append(self, candidate: EvidenceCandidate, command_id: str) -> AppendResult:
+    def append(
+        self,
+        candidate: EvidenceCandidate,
+        command_id: str,
+        *,
+        route_readiness_policy: RouteReadinessPolicy | None = None,
+    ) -> AppendResult:
         if not command_id.strip():
             raise ValueError("command_id cannot be blank")
         digest = stable_payload_digest(candidate)
@@ -414,7 +421,7 @@ class EvidenceLedger:
             if decision.route != SemanticRoute.NONE:
                 if new_head_id is None:
                     raise RuntimeError("a semantic route requires a new head")
-                _insert_outbox(cursor, result, now)
+                _insert_outbox(cursor, result, now, route_readiness_policy)
                 self._hit("after_outbox_insert")
             _insert_receipt(cursor, candidate.tenant_id, command_id, digest, result, now)
             self._hit("after_receipt_insert")
@@ -683,6 +690,21 @@ class EvidenceLedger:
                         WHERE tenant_id = %s
                           AND (%s::text IS NULL OR semantic_route = %s)
                           AND (
+                              route_readiness_policy IS NULL
+                              OR (
+                                  route_readiness_policy = 'source_ingestion_v1'
+                                  AND EXISTS (
+                                      SELECT 1
+                                      FROM evidence.route_readiness AS readiness
+                                      WHERE readiness.tenant_id = route_outbox.tenant_id
+                                        AND readiness.route_event_id = route_outbox.event_id
+                                        AND readiness.readiness_policy =
+                                            route_outbox.route_readiness_policy
+                                        AND readiness.current_decision = 'READY_FOR_THINK'
+                                  )
+                              )
+                          )
+                          AND (
                               status = 'pending'
                               OR (status = 'processing' AND lease_until <= %s)
                           )
@@ -747,6 +769,21 @@ class EvidenceLedger:
                         FROM evidence.route_outbox
                         WHERE tenant_id = %s
                           AND event_id = ANY(%s::text[])
+                          AND (
+                              route_readiness_policy IS NULL
+                              OR (
+                                  route_readiness_policy = 'source_ingestion_v1'
+                                  AND EXISTS (
+                                      SELECT 1
+                                      FROM evidence.route_readiness AS readiness
+                                      WHERE readiness.tenant_id = route_outbox.tenant_id
+                                        AND readiness.route_event_id = route_outbox.event_id
+                                        AND readiness.readiness_policy =
+                                            route_outbox.route_readiness_policy
+                                        AND readiness.current_decision = 'READY_FOR_THINK'
+                                  )
+                              )
+                          )
                           AND (
                               status = 'pending'
                               OR (status = 'processing' AND lease_until <= %s)
@@ -939,7 +976,12 @@ def _next_sequence(cursor: Any, tenant_id: TenantId) -> int:
     return int(row["last_evidence_sequence"])
 
 
-def _insert_outbox(cursor: Any, result: AppendResult, now: datetime) -> None:
+def _insert_outbox(
+    cursor: Any,
+    result: AppendResult,
+    now: datetime,
+    readiness_policy: RouteReadinessPolicy | None,
+) -> None:
     if result.semantic_route == SemanticRoute.NONE or result.new_head_evidence_id is None:
         raise ValueError("outbox only accepts routed Evidence")
     event_id = route_event_id(
@@ -957,8 +999,9 @@ def _insert_outbox(cursor: Any, result: AppendResult, now: datetime) -> None:
             old_head_evidence_id,
             new_head_evidence_id,
             status,
+            route_readiness_policy,
             created_at
-        ) VALUES (%s, %s, %s, %s, %s, %s, 'pending', %s)
+        ) VALUES (%s, %s, %s, %s, %s, %s, 'pending', %s, %s)
         """,
         (
             str(result.evidence.candidate.tenant_id),
@@ -967,6 +1010,7 @@ def _insert_outbox(cursor: Any, result: AppendResult, now: datetime) -> None:
             result.semantic_route.value,
             None if result.old_head_evidence_id is None else str(result.old_head_evidence_id),
             str(result.new_head_evidence_id),
+            None if readiness_policy is None else readiness_policy.value,
             now,
         ),
     )
@@ -1081,6 +1125,11 @@ def _row_to_route_event(row: dict[str, Any]) -> EvidenceRouteEvent:
         created_at=row["created_at"],
         lease_until=row["lease_until"],
         claimed_by=row["claimed_by"],
+        route_readiness_policy=(
+            None
+            if row["route_readiness_policy"] is None
+            else RouteReadinessPolicy(row["route_readiness_policy"])
+        ),
     )
 
 

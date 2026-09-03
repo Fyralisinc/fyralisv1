@@ -56,11 +56,12 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
             "workflow_assimilation",
             "workflow_reconciliation",
             "connector_runtime",
+            "ingestion",
         } <= schemas
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 46
+        assert count is not None and count[0] == 48
         learning_mode = connection.execute(
             """
             SELECT pg_get_constraintdef(oid)

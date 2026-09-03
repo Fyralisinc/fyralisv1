@@ -601,8 +601,9 @@ def _prove_migrations(image_tag: str, *, policy: dict[str, Any]) -> None:
                     "SELECT count(*) FROM fyralis_migrations.applied_migrations",
                 ]
             ).stdout.strip()
-            if count != "46":
-                raise RuntimeError(f"expected 46 applied migrations, found {count}")
+            expected_count = str(load_migration_bundle().migration_count)
+            if count != expected_count:
+                raise RuntimeError(f"expected {expected_count} applied migrations, found {count}")
         finally:
             _run(["docker", "rm", "--force", "--volumes", database], check=False)
             _run(["docker", "network", "rm", network], check=False)

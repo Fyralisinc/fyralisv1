@@ -4716,3 +4716,16 @@ Future guardrail: make every output identity stable, validate each returned brok
 the complete ordered outcome with the source position, and reject a different outcome at an already
 completed position. Publish a recoverable DLQ before committing malformed input, and never place raw
 payload bytes or credentials in that DLQ.
+
+## LRN-20260904-320 — Put a cross-layer claim fence in the claiming core's ownership
+
+A first implementation made Evidence claim SQL read the ingestion work table directly. Although no
+Python import violated the architecture checker, the database edge reversed the specified
+`ingestion -> evidence` dependency and would have made every Evidence claimant depend on an adapter
+schema. It also confused immutable custody with mutable semantic progress.
+
+Future guardrail: keep the fail-closed eligibility projection beside the route and claim API that
+enforces it. Let the higher ingestion layer create a missing/denied decision while atomically
+completing its own handoff, and let later authorized phases promote or revoke that projection. A
+duplicate must compare immutable work identity while reading mutable readiness separately; it must
+not reset later progress to the initial pending state.

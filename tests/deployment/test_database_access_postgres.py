@@ -15,6 +15,9 @@ from fyralis.app.database_access import (
     inspect_database_access_policy,
 )
 from fyralis.app.migrations import apply_migrations
+from fyralis.evidence import EvidenceLedger, RouteReadinessPolicy
+from fyralis.foundation import TenantId
+from tests.evidence.conftest import candidate, source_descriptor
 
 
 @contextmanager
@@ -52,6 +55,9 @@ def _disposable_database() -> Iterator[tuple[str, dict[str, str], dict[str, str]
                     sql.Identifier(roles["evidence-coordinator"])
                 )
             )
+            EvidenceLedger(lambda: psycopg.connect(database_url)).register_source(
+                source_descriptor(TenantId("tenant-policy"), "policy-source")
+            )
             apply_database_access_policy(admin, roles)
             apply_database_access_policy(admin, roles)
         yield database_url, roles, passwords
@@ -82,8 +88,8 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                     JOIN pg_namespace n ON n.oid = c.relnamespace
                     WHERE n.nspname IN (
                         'connector_runtime', 'evidence', 'fyralis_migrations', 'memory',
-                        'objects', 'retrieval', 'semantic_runs', 'workflow_assimilation',
-                        'workflow_reconciliation'
+                        'ingestion', 'objects', 'retrieval', 'semantic_runs',
+                        'workflow_assimilation', 'workflow_reconciliation'
                     ) AND c.relkind IN ('r', 'S')
                     """
                 ).fetchall()
@@ -128,7 +134,39 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                 == 0
             )
 
-            for principal in ("evidence-coordinator", "identity-repair-redrive"):
+            with psycopg.connect(
+                database_url,
+                user=roles["evidence-coordinator"],
+                password=passwords["evidence-coordinator"],
+                autocommit=True,
+            ) as coordinator:
+                coordinator_ledger = EvidenceLedger(
+                    lambda: psycopg.connect(
+                        database_url,
+                        user=roles["evidence-coordinator"],
+                        password=passwords["evidence-coordinator"],
+                    )
+                )
+                coordinator_ledger.append(
+                    candidate(
+                        TenantId("tenant-policy"),
+                        "policy-source",
+                        "item-1",
+                        "revision-1",
+                        order=1,
+                    ),
+                    "policy-command",
+                    route_readiness_policy=RouteReadinessPolicy.SOURCE_INGESTION_V1,
+                )
+                coordinator.execute("SELECT count(*) FROM evidence.items").fetchone()
+                coordinator.execute("SELECT count(*) FROM evidence.route_readiness").fetchone()
+                coordinator.execute(
+                    "SELECT count(*) FROM ingestion.normalized_delivery_receipts"
+                ).fetchone()
+                _fails(coordinator, "UPDATE evidence.route_readiness SET current_decision = NULL")
+                _fails(coordinator, "SELECT * FROM memory.propositions")
+
+            for principal in ("identity-repair-redrive",):
                 with psycopg.connect(
                     database_url,
                     user=roles[principal],

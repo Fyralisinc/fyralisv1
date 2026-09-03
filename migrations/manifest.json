@@ -9,7 +9,8 @@
         "evidence/004_document_revisions.sql",
         "evidence/005_document_entitlements.sql",
         "evidence/006_document_indexes.sql",
-        "evidence/007_document_integrity.sql"
+        "evidence/007_document_integrity.sql",
+        "evidence/008_ingestion_route_readiness.sql"
       ]
     },
     {
@@ -21,6 +22,12 @@
         "objects/004_merges.sql",
         "objects/005_historical_cutoff_integrity.sql",
         "objects/006_evidence_object_postings.sql"
+      ]
+    },
+    {
+      "name": "ingestion",
+      "migrations": [
+        "ingestion/001_custody_readiness.sql"
       ]
     },
     {

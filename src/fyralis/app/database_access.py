@@ -19,7 +19,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "16276677109446c3b038e3c91a0725094a85d1313a93c37378ed3cc25ad6cca6"
+_EXPECTED_POLICY_DIGEST = "63d28a82a2f36f6d3989abe70c51d28c5a729af93f60fbefb9d915b7c993efd2"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -234,7 +234,19 @@ def _specified_principal_policy() -> dict[str, object]:
         "evidence-coordinator": {
             "database": ["CONNECT"],
             "tables": {},
-            "table_overrides": {},
+            "table_overrides": {
+                "evidence.append_receipts": ["SELECT", "INSERT"],
+                "evidence.items": ["SELECT", "INSERT"],
+                "evidence.revision_anomalies": ["INSERT"],
+                "evidence.route_outbox": ["SELECT", "INSERT"],
+                "evidence.route_readiness": ["SELECT", "INSERT"],
+                "evidence.source_descriptors": ["SELECT"],
+                "evidence.source_items": ["SELECT", "INSERT", "UPDATE"],
+                "evidence.tenant_sequences": ["SELECT", "INSERT", "UPDATE"],
+                "ingestion.command_receipts": ["SELECT", "INSERT"],
+                "ingestion.grounding_readiness_work": ["SELECT", "INSERT"],
+                "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
+            },
             "sequences": {},
             "functions": {},
             "search_path": ["pg_catalog"],

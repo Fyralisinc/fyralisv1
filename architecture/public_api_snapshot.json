@@ -12790,6 +12790,13 @@
         "title": "OutboxStatus",
         "type": "string"
       },
+      "RouteReadinessPolicy": {
+        "enum": [
+          "source_ingestion_v1"
+        ],
+        "title": "RouteReadinessPolicy",
+        "type": "string"
+      },
       "SemanticRoute": {
         "enum": [
           "assimilate",
@@ -12861,6 +12868,17 @@
         ],
         "default": null,
         "title": "Old Head Evidence Id"
+      },
+      "route_readiness_policy": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RouteReadinessPolicy"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "semantic_route": {
         "$ref": "#/$defs/SemanticRoute"
@@ -13341,6 +13359,232 @@
       "command_basis",
       "command_basis_digest",
       "candidate_digest"
+    ]
+  },
+  "fyralis.ingestion.outcomes.EvidenceStoredPendingGroundingV1": {
+    "additionalProperties": false,
+    "properties": {
+      "append_disposition": {
+        "enum": [
+          "inserted_initial",
+          "inserted_head_advance"
+        ],
+        "title": "Append Disposition",
+        "type": "string"
+      },
+      "candidate_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Candidate Digest",
+        "type": "string"
+      },
+      "command_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id",
+        "type": "string"
+      },
+      "committed_at": {
+        "format": "date-time",
+        "title": "Committed At",
+        "type": "string"
+      },
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "grounding_work_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Grounding Work Id",
+        "type": "string"
+      },
+      "normalized_wire_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Normalized Wire Digest",
+        "type": "string"
+      },
+      "outcome": {
+        "const": "EVIDENCE_STORED_PENDING_GROUNDING",
+        "title": "Outcome",
+        "type": "string"
+      },
+      "readiness_state": {
+        "const": "PENDING_GROUNDING",
+        "title": "Readiness State",
+        "type": "string"
+      },
+      "route_event_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Route Event Id",
+        "type": "string"
+      },
+      "route_readiness_policy": {
+        "const": "source_ingestion_v1",
+        "title": "Route Readiness Policy",
+        "type": "string"
+      },
+      "semantic_route": {
+        "enum": [
+          "assimilate",
+          "reconcile"
+        ],
+        "title": "Semantic Route",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "outcome",
+      "tenant_id",
+      "command_id",
+      "evidence_id",
+      "candidate_digest",
+      "append_disposition",
+      "semantic_route",
+      "route_event_id",
+      "route_readiness_policy",
+      "grounding_work_id",
+      "readiness_state",
+      "normalized_wire_digest",
+      "committed_at"
+    ]
+  },
+  "fyralis.ingestion.outcomes.NoRouteCompleteV1": {
+    "additionalProperties": false,
+    "properties": {
+      "append_disposition": {
+        "enum": [
+          "inserted_historical",
+          "inserted_revision_gap",
+          "inserted_revision_conflict"
+        ],
+        "title": "Append Disposition",
+        "type": "string"
+      },
+      "candidate_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Candidate Digest",
+        "type": "string"
+      },
+      "command_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id",
+        "type": "string"
+      },
+      "committed_at": {
+        "format": "date-time",
+        "title": "Committed At",
+        "type": "string"
+      },
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "normalized_wire_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Normalized Wire Digest",
+        "type": "string"
+      },
+      "outcome": {
+        "const": "NO_ROUTE_COMPLETE",
+        "title": "Outcome",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "outcome",
+      "tenant_id",
+      "command_id",
+      "evidence_id",
+      "candidate_digest",
+      "append_disposition",
+      "normalized_wire_digest",
+      "committed_at"
+    ]
+  },
+  "fyralis.ingestion.outcomes.NormalizedDeliveryV1": {
+    "additionalProperties": false,
+    "properties": {
+      "cluster_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Cluster Id",
+        "type": "string"
+      },
+      "envelope_bytes": {
+        "format": "binary",
+        "title": "Envelope Bytes",
+        "type": "string"
+      },
+      "offset": {
+        "minimum": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "partition": {
+        "minimum": 0,
+        "title": "Partition",
+        "type": "integer"
+      },
+      "stream_name": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Stream Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "cluster_id",
+      "stream_name",
+      "partition",
+      "offset",
+      "envelope_bytes"
+    ]
+  },
+  "fyralis.ingestion.outcomes.QuarantinedIngestionDeliveryV1": {
+    "additionalProperties": false,
+    "properties": {
+      "committed_at": {
+        "format": "date-time",
+        "title": "Committed At",
+        "type": "string"
+      },
+      "normalized_wire_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Normalized Wire Digest",
+        "type": "string"
+      },
+      "outcome": {
+        "const": "QUARANTINED",
+        "title": "Outcome",
+        "type": "string"
+      },
+      "reason": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Reason",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "outcome",
+      "tenant_id",
+      "normalized_wire_digest",
+      "reason",
+      "committed_at"
     ]
   },
   "fyralis.ingestion.types.AccessAssertionV1": {
