@@ -29,6 +29,9 @@ test doubles.
 make setup         # create the uv environment
 make architecture  # reject forbidden imports
 make contracts     # reject public API drift
+make release-contracts # test the PR 1A release contracts without building an image
+make release-check # validate pinned release inputs and donor-artifact guards
+make release-candidate # build and locally qualify a candidate; never pushes it
 make i0            # Phase 0 integration gate
 make i1            # Phase 1 Evidence Ledger integration gate (requires local PostgreSQL)
 make i2            # Phase 2 exact Object identity/binding gate (requires local PostgreSQL)
@@ -41,6 +44,21 @@ make i8            # Phase 7 reconciliation/identity-correction gate (requires P
 make test          # isolated tests, including a disposable PostgreSQL database when available
 make check         # all static and executable checks
 ```
+
+The installed PR 1A command surface is deliberately limited to `fyralis version`,
+`fyralis release inspect`, `fyralis migrations inspect`, and `fyralis migrations apply`.
+Migration execution requires `FYRALIS_DATABASE_URL`; the other commands are read-only. The release
+candidate target requires Docker with Buildx and public network access for immutable image pulls and
+a fresh vulnerability database. It rejects a dirty Git tree, builds only for `linux/amd64`, uses
+disposable PostgreSQL for migration proof, and writes local artifacts under `dist/release`; it does
+not authenticate, push, publish, deploy, or sign. A locally valid manifest still records
+`pending_external_oidc`; a later authorized GitHub OIDC run must produce and verify the keyless
+signature before anyone can claim a signed release.
+
+The current pinned Python 3.12.14 slim Debian candidate is not security-qualified: the approved
+fixed-and-unfixed High/Critical Grype gate blocks it. The tooling therefore fails closed and emits no
+valid release manifest. This is an explicit non-green release gate, not permission to bypass the
+scanner.
 
 Passing I0 proves only that the Phase 0 contracts and executable specification compose.
 It does not claim that any runtime component is implemented or model quality is proven.

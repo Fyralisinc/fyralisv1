@@ -29,3 +29,14 @@ The authoritative machine-readable rule is `dependencies.json`, enforced by
 `scripts/check_architecture.py`. Public wire-contract shape is separately locked by
 `public_api_snapshot.json`. Runtime source imports rooted at `fyraliscore`, `services`,
 `lib.shared`, or `lib.observability` are rejected; documentation is outside that source scan.
+
+PR 1A adds no core dependency edge. The `app` package owns the installed inspection/migration CLI
+and reads the packaged release policy and byte-identical migration bundle. Repository build scripts
+may depend on those public application contracts to construct and inspect artifacts; runtime core
+packages do not depend on build tooling.
+
+Release checks supplement the Python graph by rejecting donor distributions or local dependency
+sources, forbidden wheel/image paths, deployment references, and SBOM components. The image build
+context is generated locally with only the checked Dockerfile, the exact prebuilt wheel, and its
+frozen hashed requirements. No donor repository path, package, image, mount, service, or dependency
+is part of the PR 1A artifact.

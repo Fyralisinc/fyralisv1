@@ -1,0 +1,178 @@
+import json
+import re
+import tomllib
+from copy import deepcopy
+from io import StringIO
+from pathlib import Path
+
+import pytest
+
+from fyralis import __version__
+from fyralis.app.cli import main
+from fyralis.app.release import (
+    APPROVED_COMMANDS,
+    build_release_manifest,
+    load_release_policy,
+    validate_release_manifest,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+POLICY = ROOT / "deploy" / "release" / "policy.json"
+
+
+def _locked_project() -> dict[str, object]:
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())
+    return next(package for package in lock["package"] if package["name"] == "fyralis")
+
+
+def test_one_authoritative_release_version() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+
+    assert __version__ == "0.1.0"
+    assert "version" not in project["project"]
+    assert project["project"]["dynamic"] == ["version"]
+    assert project["tool"]["hatch"]["version"]["path"] == "src/fyralis/__init__.py"
+    assert project["project"]["requires-python"] == ">=3.12,<3.13"
+    assert "version" not in _locked_project()
+
+
+def test_release_policy_pins_every_external_artifact() -> None:
+    policy = load_release_policy(POLICY)
+    image = policy["image"]
+    tools = policy["tools"]
+
+    assert image["repository"] == "ghcr.io/fyralisinc/fyralis"
+    assert image["platform"] == "linux/amd64"
+    assert re.fullmatch(r"3\.12\.\d+", image["python_version"])
+    assert image["base"] == (
+        "python:3.12.14-slim-trixie@"
+        "sha256:2fe5997d249a808b8eeea52c58a1dbffbba28754dc11699ef5c029f2d818ce79"
+    )
+    assert image["runtime_uid"] == 65532
+    assert image["runtime_gid"] == 65532
+
+    assert tools.keys() == {"uv", "syft", "grype", "cosign", "migration_database"}
+    for tool in tools.values():
+        assert re.fullmatch(r"[^@\s]+@sha256:[a-f0-9]{64}", tool["image"])
+        assert tool["version"]
+    assert tools["migration_database"]["major_version"] == 16
+    assert tools["migration_database"]["provides_extension"] == "vector"
+
+    assert tuple(policy["commands"]) == APPROVED_COMMANDS
+    assert policy["sbom"] == {"format": "cyclonedx-json"}
+    assert policy["signing"]["mode"] == "cosign-keyless-github-actions-oidc"
+    assert policy["signing"]["issuer"] == "https://token.actions.githubusercontent.com"
+    assert policy["signing"]["identity_regexp"] == (
+        r"^https://github.com/Fyralisinc/fyralisv1/\.github/workflows/"
+        r"release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$"
+    )
+    assert policy["signing"]["require_digest_reference"] is True
+    assert policy["vulnerability"]["maximum_database_age_hours"] == 24
+    assert policy["vulnerability"]["fail_severities"] == ["High", "Critical"]
+    assert policy["vulnerability"]["include_fixed"] is True
+    assert policy["vulnerability"]["include_unfixed"] is True
+    assert policy["vulnerability"]["exceptions"] == []
+
+
+@pytest.mark.parametrize(
+    ("section", "field", "unsafe_value"),
+    [
+        ("image", "repository", "example.invalid/untrusted"),
+        ("image", "platform", "linux/arm64"),
+        ("image", "runtime_uid", 0),
+        ("signing", "issuer", "https://issuer.invalid"),
+        ("signing", "identity_regexp", ".*"),
+        ("signing", "require_digest_reference", False),
+        ("vulnerability", "maximum_database_age_hours", 48),
+        ("vulnerability", "fail_severities", ["Critical"]),
+        ("vulnerability", "include_fixed", False),
+        ("vulnerability", "include_unfixed", False),
+    ],
+)
+def test_release_policy_rejects_security_weakening(
+    tmp_path: Path,
+    section: str,
+    field: str,
+    unsafe_value: object,
+) -> None:
+    policy = json.loads(POLICY.read_text())
+    weakened = deepcopy(policy)
+    weakened[section][field] = unsafe_value
+    path = tmp_path / "policy.json"
+    path.write_text(json.dumps(weakened))
+
+    with pytest.raises(ValueError, match="policy"):
+        load_release_policy(path)
+
+
+def test_cli_exposes_only_the_pr_1a_commands(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["version"]) == 0
+    assert capsys.readouterr().out.strip() == "0.1.0"
+
+    assert main(["release", "inspect"]) == 0
+    release = json.loads(capsys.readouterr().out)
+    assert release["version"] == "0.1.0"
+    assert release["commands"] == list(APPROVED_COMMANDS)
+
+    assert main(["migrations", "inspect"]) == 0
+    migrations = json.loads(capsys.readouterr().out)
+    assert migrations["migration_count"] == 46
+    assert len(migrations["migration_set_digest"]) == 64
+
+    for forbidden in (["jira"], ["kafka"], ["worker"], ["think"]):
+        with pytest.raises(SystemExit, match="2"):
+            main(forbidden)
+
+
+def test_migration_execution_fails_closed_without_database_url(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("FYRALIS_DATABASE_URL", raising=False)
+    stderr = StringIO()
+
+    with pytest.raises(SystemExit, match="2"):
+        main(["migrations", "apply"], stderr=stderr)
+
+    assert "FYRALIS_DATABASE_URL" in stderr.getvalue()
+
+
+def test_release_manifest_is_strict_and_binds_one_digest() -> None:
+    policy = load_release_policy(POLICY)
+    digest = "a" * 64
+    manifest = build_release_manifest(
+        source_revision="529c223" + "0" * 33,
+        source_tree_digest="b" * 64,
+        uv_lock_digest="c" * 64,
+        wheel_filename="fyralis-0.1.0-py3-none-any.whl",
+        wheel_digest="d" * 64,
+        image_digest=f"sha256:{digest}",
+        sbom_digest="e" * 64,
+        scan_report_digest="f" * 64,
+        scan_database_built_at="2026-09-03T00:00:00Z",
+    )
+
+    validate_release_manifest(manifest, policy=policy)
+    assert manifest["image"] == {
+        "repository": "ghcr.io/fyralisinc/fyralis",
+        "digest": f"sha256:{digest}",
+        "platform": "linux/amd64",
+    }
+    assert manifest["commands"] == list(APPROVED_COMMANDS)
+
+    unknown = dict(manifest, unexpected=True)
+    with pytest.raises(ValueError, match="unknown release manifest fields"):
+        validate_release_manifest(unknown, policy=policy)
+
+    tag_only = json.loads(json.dumps(manifest))
+    tag_only["image"]["digest"] = "0.1.0"
+    with pytest.raises(ValueError, match="image digest"):
+        validate_release_manifest(tag_only, policy=policy)
+
+    unverified_claim = json.loads(json.dumps(manifest))
+    unverified_claim["signature"] = {
+        "mode": policy["signing"]["mode"],
+        "status": "verified_keyless",
+        "bundle_digest": "0" * 64,
+    }
+    with pytest.raises(ValueError, match="external cryptographic verification"):
+        validate_release_manifest(unverified_claim, policy=policy)

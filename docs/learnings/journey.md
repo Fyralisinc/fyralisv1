@@ -68,11 +68,14 @@ dated journey entries are append-only and preserve what happened, including mist
   `NormalizedEnvelopeV1` wire/candidate boundary and architecture rules. PR 0C implements trusted
   five-field append-command derivation/verification and a sanitized, pure Jira-shaped snapshot
   adapter with typed rejection, trusted project/access inputs, immutable fixtures, and a protected
-  `source_primary_*` namespace. It selects no Jira pilot and performs no provider access, I/O,
-  custody, persistence, migration, Object resolution, readiness/access overlay, route, worker, or
-  Think behavior. The native-signal key/ceiling or explicit omission still requires Jira/source and
-  model-behavior owner approval before Phase 0 exit or remote PR 0C merge; all later work remains
-  subject to its named gate.
+  `source_primary_*` namespace. Sarthak Sharma, requesting project/change owner, approved all nine
+  section 12.1 directions and closed Phase 0 engineering design on 2026-09-03, selecting explicit
+  `native_signal_type` omission, an empty Phase 1 donor port set, and a pre-PR-2A gate for company
+  targets. PR 1A adds only a versioned wheel/image, packaged migrations, narrow CLI, strict release
+  manifest and pinned SBOM/scan/signing-policy checks. Its wheel/image/migration/SBOM proof reaches
+  the approved Grype gate, which blocks the exact Trixie image on 30 High/Critical matches (24
+  unique CVEs); no valid manifest, signature, deployable artifact, PR 1B progression, Jira pilot,
+  provider access, production data, runtime intake, or Think behavior is claimed.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -10937,3 +10940,61 @@ preflight bytes are unavailable/stale. Repository-wide formatting is also non-gr
 pre-existing files; no PR 0C source or test file is among them. Neither aggregate is called green.
 The proposed native-signal key/ceiling or explicit omission still requires Jira/source and
 model-behavior owner approval before Phase 0 exit or remote PR 0C merge.
+
+## 2026-09-03 — PR 1A adds a fail-closed release-artifact foundation
+
+Sarthak Sharma, acting as the requesting project/change owner, approved all nine Phase 0 section
+12.1 recommendations and gave a PR 1A-specific authorization for implementation, tests,
+self-review, documentation, validation, and one local commit. The approved choices use one `0.1.0`
+version authority, exact
+Python 3.12.14 on the pinned official Debian Trixie slim image for `linux/amd64`, Hatchling with the
+frozen uv lock, CycloneDX from pinned Syft, a fresh pinned Grype database that blocks fixed and
+unfixed High/Critical findings, pending-only Cosign keyless configuration, and PostgreSQL 16 with a
+dedicated migrator. Phase 1 ports no donor file or dependency. That PR 1A-specific grant includes no
+registry write, signature, deployment, credentials, company data, Jira activation, runtime intake,
+worker-role implementation, or Think activation. Separate standing local autonomy is conditional
+on each later gate; the non-green security result currently blocks PR 1B/1C progression.
+
+Contract tests were written and observed failing before implementation because the installed CLI,
+packaged migration bundle, release policy, artifact guards, and candidate builder did not exist.
+The smallest implementation adds the four-command CLI, makes `src/fyralis/__init__.py` the sole
+version source, packages the exact existing migration and policy bytes, preserves
+`scripts/migrate.py` as a compatibility wrapper, builds one deterministic wheel and non-root image
+from a generated wheel-only context, and binds source, lock, wheel, image, migration, SBOM, scan,
+and pending-signature identity in a strict manifest. No SQL byte or runtime ingestion path changed.
+
+Self-review found and repaired fail-open or ambiguous edges before closeout: ambiguous source-tree
+digest framing, policy weakening, a mutable Dockerfile frontend, source leakage into the image
+context, migration hash-lock and execution-time change gaps, a second independent wheel build,
+anonymous database storage, a structurally forgeable verified-signature state, an overbroad OIDC
+identity expression, incomplete dependency/archive/SBOM donor checks, missing cross-artifact digest
+validation, source-snapshot races, unchecked host build-tool versions, wheel copy races, a
+temporary-context precondition error, a dirty-source manifest escape hatch, an ignored standalone
+scan-report argument, and artifact mutation after semantic validation. Focused regressions now
+cover those boundaries. The image executes only version/release/migration inspection plus migration
+apply; the release builder never authenticates, signs, pushes, publishes, deploys, or contacts a
+provider.
+
+Lifecycle accounting: this PR adds release/build/migration contracts, scripts, policy and hash-lock
+artifacts, deployment tests, and documentation. It modifies build metadata, one version declaration,
+lazy application exports, the migration wrapper, repository commands, and the lock. It supersedes
+the duplicate project-version declaration, checkout-only migration loading, and the open-ended
+`>=3.12` interpreter metadata/lock resolution with the approved Python 3.12-only release target. It
+retires and deletes nothing. All 46 historical SQL files, existing migration callers, Evidence and
+ingestion contracts, Object/route/runtime semantics, downstream Think batching, failed-run
+artifacts, and donor evidence remain unchanged. PR 1B/1C roles/chart/operations and every provider,
+Kafka, S3, custody, persistence, readiness, access-overlay, Object-resolution, and Think change
+remain gated.
+
+Validation is deliberately split. All 38 deployment contract cases pass; the relevant combined
+ingestion/Evidence/architecture/app/migration lane passes 149 and skips 65 local-PostgreSQL cases.
+Strict mypy passes 139 source files, full Ruff rule checking and scoped formatting pass, and the
+architecture, public-contract, I0, lock, release-input, and diff checks pass. A real disposable
+PostgreSQL 16 + vector database applies all 46 migrations twice under the dedicated migrator, and
+the candidate reaches deterministic wheel, non-root image, migration replay, and CycloneDX proof.
+It then correctly fails closed at Grype: 30 High/Critical matches represent 24 unique CVEs, so no
+valid release manifest or signed/deployable artifact exists. The full repository suite is also
+explicitly non-green at 109 failed, 714 passed, and 429 skipped; it preserves PR 0C's exact
+failure/skip baseline, with failures caused by absent historical evaluation artifacts and local
+PostgreSQL prerequisites rather than a changed PR 1A path. Repository-wide formatting remains the
+unchanged 36-file baseline failure. Neither non-green aggregate is called a pass.

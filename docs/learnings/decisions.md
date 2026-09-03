@@ -6862,8 +6862,12 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260902-245 — Separate normalized wire, Evidence payload and trusted command identities
 
-- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
-  implemented/authorized within their recorded scopes.
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
+  qualification remains non-green.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
 - Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
   2026-09-02.
 - PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
@@ -6912,8 +6916,12 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260902-246 — Represent the required primary Project as a typed source-grounded claim
 
-- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
-  implemented/authorized within their recorded scopes.
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
+  qualification remains non-green.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
 - Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
   2026-09-02.
 - PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
@@ -6949,8 +6957,12 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260902-247 — Preserve immutable Evidence and deny current use through an authorization overlay
 
-- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
-  implemented/authorized within their recorded scopes.
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
+  qualification remains non-green.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
 - Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
   2026-09-02.
 - PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
@@ -6990,8 +7002,12 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260902-248 — Add an ingestion adapter boundary and require Phase 1 before runtime intake
 
-- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
-  implemented/authorized within their recorded scopes.
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
+  qualification remains non-green.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
 - Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
   2026-09-02.
 - PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
@@ -7007,6 +7023,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   `lib.shared` and `lib.observability`; a Jira-specific check rejects direct Evidence imports.
   Release checks reject donor dependencies, wheel/image packages, chart references and SBOM
   components. Historical documentation may continue to cite donor evidence.
+- Phase 0 closure choices: Phase 1's donor file/dependency port set is empty. Any later copy needs a
+  named per-file provenance, license, ownership, and port decision before copying. Company-specific
+  operational targets move to the pre-PR-2A gate after a real company/source is selected; Phase 1
+  supplies configurable mechanisms and test defaults without claiming company SLOs.
 - Sequence: after the authorized pure-contract PR 0B and a separately authorized adapter PR 0C,
   Phase 1 builds and proves one locked artifact, packaged migrations, role commands, chart
   isolation, credentials, kill switches, mixed-version rollout, backup/restore and rollback. No
@@ -7022,8 +7042,12 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260902-249 — Keep Jira proposed and scope the batching exclusion to donor ingestion
 
-- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
-  implemented/authorized within their recorded scopes.
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
+  qualification remains non-green.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
 - Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
   2026-09-02.
 - PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
@@ -7035,14 +7059,17 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   site, project, history, authentication mode, tenant-visible access, revision, move/delete signal,
   inventory completeness or freshness assumption is approved implicitly. The row remains disabled
   until the named owners sign it.
-- PR 0C proof boundary: the adapter accepts a trusted policy whose native-signal choice is either
-  the existing `issue_tracker.issue.fields.description` key or explicit omission. The sanitized
-  fixture exercises the proposed existing key, but neither the fixture nor this implementation is
-  Jira/source or model-behavior owner acceptance. Source data cannot choose that attribute.
+- Native-signal policy: the approved initial runtime choice is explicit omission. The adapter can
+  represent either omission or the existing `issue_tracker.issue.fields.description` key, and its
+  sanitized keyed fixture remains contract-capability proof only. No later adapter may emit a key
+  until Jira/source and model-behavior review establishes the catalog key and semantic ceiling;
+  source data can never choose the attribute.
 - Donor boundary: exclude donor Observation/source-evidence code, ingestion episode/batch flow,
   legacy Think triggers and semantic/domain dependencies. The pinned donor's generic REST Jira path
   is not qualified production code; historical Jira source is differential reference only after
   provenance approval.
+- Phase 1 ports no donor files or dependencies. Any future donor code needs a specific per-file
+  provenance and port decision first; the reference concepts in the plan are not an allowlist.
 - V1 preservation: existing downstream fixed-count assimilation/Think batching, schemas, recovery
   and tests remain unchanged. A shared Evidence claim-eligibility predicate filters unready or
   revoked `source_ingestion_v1` routes before singular or batch formation; existing route policies
@@ -7052,8 +7079,12 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260902-250 — Separate normalized-delivery custody from semantic readiness
 
-- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
-  implemented/authorized within their recorded scopes.
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
+  qualification remains non-green.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
 - Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
   2026-09-02.
 - PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
@@ -7103,3 +7134,48 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   append receipts, literal bindings, downstream V1 Think batching, historical migrations, and
   donor evidence. No runtime custody implementation, migration, configuration, worker, or route
   wiring is implemented or authorized by the PR 0C boundary.
+
+## DEC-20260903-251 — Build PR 1A as one pinned, inspectable, fail-closed release candidate
+
+- Status: PR 1A release-artifact foundation implemented and locally component-proven; artifact
+  security qualification is non-green and no release/deployment claim is made.
+- Authorization: Sarthak Sharma, requesting project/change owner, 2026-09-03. The authorization is
+  limited to PR 1A implementation, tests, self-review, documentation, validation, and one local
+  commit. It grants no registry authentication/push, real signature, deployment, production data,
+  credentials, Jira activation, runtime ingestion, worker-role implementation, or Think activation.
+  This describes the PR 1A-specific grant; separate standing local autonomy remains conditional on
+  each later boundary's documented prerequisites, and the non-green scan currently blocks PR 1B.
+- Version/runtime decision: `src/fyralis/__init__.py` is the sole `0.1.0` authority. Build metadata
+  reads it through Hatchling; `uv.lock` is frozen to Python 3.12. The one target is `linux/amd64`,
+  non-root UID/GID 65532, repository name `ghcr.io/fyralisinc/fyralis`, and official
+  `python:3.12.14-slim-trixie` platform image pinned to
+  `sha256:2fe5997d249a808b8eeea52c58a1dbffbba28754dc11699ef5c029f2d818ce79`.
+- Build/artifact decision: verify exact uv 0.12.9 and Hatchling 1.32.0, build one deterministic
+  wheel from the frozen lock, and install those exact bytes plus hashed locked requirements through
+  a generated wheel-only Docker context. Length-framed source-tree bytes, wheel digest, image
+  digest, lock digest, migration digest, SBOM, scan receipt, and pending signature state form one
+  strict release manifest. Concurrent source/input changes fail the build.
+- Command/migration decision: the image exposes only `fyralis version`, `fyralis release inspect`,
+  `fyralis migrations inspect`, and `fyralis migrations apply`. It packages all 46 historical SQL
+  migrations byte for byte and preserves `scripts/migrate.py` as a compatibility wrapper. The
+  release proof creates `vector` as a disposable administrator and applies twice as a separate
+  migrator. This deliberately uses the pinned PostgreSQL 16 + pgvector image because
+  `retrieval/001_embeddings.sql` requires `vector`; vanilla PostgreSQL 16 is not capability-complete.
+- Supply-chain decision: pinned Syft emits CycloneDX 1.6 JSON; pinned Grype requires a valid database
+  no older than 24 hours and blocks fixed or unfixed High/Critical findings with no approved
+  exception; pinned Cosign configuration permits only a digest reference and the repository's tag
+  workflow under GitHub OIDC. PR 1A manifests can record only `pending_external_oidc`; setting a
+  structural `verified` status is rejected until a later authorized cryptographic verifier exists.
+- Qualification truth: under the same valid 2026-09-03 Grype database, both maintained official
+  Python 3.12.14 Debian slim variants fail. Trixie reports 30 High/Critical matches (23 High, 7
+  Critical; 24 unique CVEs), versus Bookworm's 39 (29 High, 10 Critical). Trixie is the lower-count
+  immutable baseline, not a qualified artifact. The build passes wheel/image, non-root, exact
+  migration replay, database-capability, and SBOM stages, then fails closed and emits no valid
+  manifest. A clean release/security gate requires a different compliant constraint or explicit
+  owner-labelled, expiring, evidence-backed exceptions.
+- Lifecycle: add only release/build/migration contracts, tools, tests, and documentation; supersede
+  duplicate static version declarations, checkout-only migration loading, and the open-ended
+  `>=3.12` interpreter metadata/lock resolution with the approved Python 3.12-only target. Preserve
+  every SQL byte, existing migration caller, ingestion contract, Evidence semantic, runtime
+  composition path, downstream Think batch, and historical artifact. Retire/delete nothing and add
+  no donor file or dependency.

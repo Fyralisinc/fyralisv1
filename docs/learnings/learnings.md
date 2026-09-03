@@ -4589,3 +4589,26 @@ Future guardrail: retain and compare the exact typed command basis before compar
 and validate every stored fingerprint's command ID against that basis. Use the candidate digest only
 after exact command identity is established; durable storage of those values belongs to the owning
 receipt PR.
+
+## LRN-20260903-310 — A maintained immutable base-image pin is not a security qualification
+
+An exact current official image can still fail the release's declared vulnerability policy. Under
+one valid, fresh, pinned Grype database, both maintained Python 3.12.14 Debian slim variants carried
+fixed or unfixed High/Critical matches; Trixie reduced the count relative to Bookworm but did not
+make the gate green.
+
+Future guardrail: pin provenance and scan the actual final SBOM with the exact release policy. A
+lower-count base is a risk reduction, not a qualification. Fail closed until a compliant constraint
+exists or a named owner approves evidence-backed, labelled, expiring exceptions; never silently
+weaken the scanner or call a blocked candidate releasable.
+
+## LRN-20260903-311 — Migration qualification must prove capabilities, not only a server major
+
+The existing migration chain targets PostgreSQL 16 but also executes `CREATE EXTENSION vector`.
+A vanilla PostgreSQL 16 image therefore cannot prove the complete chain under a dedicated
+non-superuser migrator merely because its major version matches.
+
+Future guardrail: inventory required extensions and privilege transitions from the actual immutable
+migration bytes, provision privileged prerequisites separately, query the running server and
+extension versions, then replay the complete chain under the intended migration identity. Image
+tags and declared major versions are inputs, not proof of database capability.

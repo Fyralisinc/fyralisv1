@@ -2,13 +2,14 @@
 
 - **Date:** 2026-09-02
 - **Updated:** 2026-09-03
-- **Status:** V1-local governing plan; DEC-245 through DEC-250 were approved by Sarthak Sharma,
-  Fyralis project/change owner, on 2026-09-02, PR 0B was implemented in local commit `4db5b5c`, and
-  the same owner separately authorized the bounded pure-contract PR 0C on 2026-09-03
-- **Authorization boundary:** PR 0C may implement only trusted append-command
-  derivation/verification and a sanitized, pure Jira-shaped adapter. This boundary does not
-  authorize Jira selection, provider or runtime ingestion, production data, Think activation, or
-  any later phase; each remains subject to its named gate and PR boundary.
+- **Status:** V1-local governing plan; Sarthak Sharma, requesting project/change owner, approved all
+  nine section 12.1 recommendations and closed the Phase 0 engineering-design gate on 2026-09-03.
+  Earlier PR 0B/0C approvals and local commits `4db5b5c`/`529c223` remain separately recorded.
+- **Authorization boundary:** the PR 1A-specific authorization covers its local release-artifact
+  foundation, validation, documentation, review, and one local commit; by itself it grants no
+  production deployment, company data, credentials, Jira activation, Think activation, or remote
+  mutation. A separate standing authorization permits later local PR boundaries only after their
+  documented prerequisites pass. PR 1B is currently blocked by PR 1A's non-green security gate.
 - **V1 baseline reviewed:** `85b2c13b10c6a8e4a63c489f0f679232e8d24c80`
 - **Donor current-core baseline reviewed:** `04e1d466f9e378bf7c882840fcdc8d8b53651384`
 - **Provenance:** copied from the local donor-side planning report written against the two documented
@@ -97,12 +98,12 @@ ONE Fyralis V1 repository, release, image, and deployment chart
         -> trusted proposal admission -> Object State
 ```
 
-`Fyralisinc/fyralisv1` is the single destination repository. Port the selected
-current-core connector, raw-custody, normalization, delivery, and operator code
-into clear V1 packages, starting with only the pilot source. The current repo is
-a donor/reference during migration, never a runtime dependency, package,
-submodule, or separately deployed component of the new product. Once a
-capability is accepted in V1, maintain it only there.
+`Fyralisinc/fyralisv1` is the single destination repository. Build any later selected connector,
+raw-custody, normalization, delivery, and operator capability in clear V1 packages, starting with
+only the approved pilot source. Phase 1 ports no donor file or dependency. The current-core repo is
+a read-only reference, never a runtime dependency, package, submodule, or separately deployed
+component. Any future copy requires an explicit per-file provenance and port decision first; once a
+capability is accepted in V1, maintain it only here.
 
 Do not port the donor Observation/source-evidence writer, Think trigger,
 ingestion episode/batching flow, reasoning/model code, ingest-time embeddings,
@@ -113,7 +114,7 @@ unready or revoked `source_ingestion_v1` routes before singular or batch formati
 
 Implementation ownership should stay clear:
 
-- **V1 intake packages:** ported installations, source connections, OAuth,
+- **V1 intake packages:** V1-owned installations, source connections, OAuth,
   webhooks, polling/backfill, raw custody, and provider-specific normalization.
 - **V1 ingestion packages:** the internal `NormalizedEnvelope` wire contract,
   normalized-topic consumer, adapter, descriptor provisioning, Evidence append,
@@ -196,9 +197,9 @@ Every phase must preserve these rules:
 
 | Phase | Primary output | What it unlocks |
 | --- | --- | --- |
-| 0. Contract/port map | Proposed source matrix, contract, and exact donor allowlist | Owner-reviewable implementation target; no pilot selected |
+| 0. Contract/port map | Approved engineering contracts, proposed source matrix, and empty Phase 1 donor port set | Phase 1 foundation work; no pilot selected |
 | 1. Single release | One V1 image/chart with isolated worker roles | Integration testing |
-| 2. Port and Evidence path | Ported source-to-NormalizedEnvelope plus V1 adapter | Canonical writes and durable pending-grounding custody with workers off |
+| 2. Source and Evidence path | V1 source-to-NormalizedEnvelope plus V1 adapter | Canonical writes and durable pending-grounding custody with workers off |
 | 3. Readiness | Grounding transitions and proof over the Phase 2 fail-closed route gate | No premature Think; zero claimable Jira routes |
 | 4. Minimum identity | Curated Object catalog and exact-only grounding | Useful narrow pilot data |
 | 5. Security | Fail-closed tenant/access enforcement and sole READY promotion gate | Claimable authorized routes and real-data shadowing |
@@ -224,26 +225,22 @@ Every phase must preserve these rules:
   pilot resource, specify
   `source_instance`, item key, revision key, ordering/predecessor, V1 revision
   capability, source timestamps, normalized content, author/source locator,
-  raw-object lineage, access policy, normalizer version, non-authoritative command-ID assertion, and
-  V1 `native_signal_type` mapping. Select an existing catalog-valid key, or add
-  a new key through a governed versioned catalog/code change and redeploy; then
-  pin the key and agree its semantic/epistemic ceiling with the model-behavior
-  owner. V1 does not expose a runtime signal-type registration API. The contract
-  may also explicitly decide to omit the attribute.
+  raw-object lineage, access policy, normalizer version, and non-authoritative command-ID
+  assertion. The approved initial policy explicitly omits `native_signal_type`. A future key may be
+  added only through a governed catalog/code change after Jira/source and model-behavior review
+  establishes the exact catalog key and semantic/epistemic ceiling; V1 exposes no runtime
+  signal-type registration API. The keyed PR 0C fixture proves representational capability only.
 - Specify three separate canonical domains: deterministic envelope wire bytes/digest for custody,
   existing stable `EvidenceCandidate` canonical bytes/digest for Evidence, and a command basis
   derived only after trusted tenant/source authority is reloaded. Wire or event authority can assert
   a command for differential checking but cannot select it.
-- Create a port manifest pinned to the donor commit. Its allowlist covers only
-  the selected connector/provider logic, installation and opaque secret
-  references, OAuth/signature verification, webhook/poll/push/backfill, raw S3
-  custody, raw/normalized Kafka contracts, cursor/checkpoint, retry/DLQ/redrive,
-  operator tooling, fixtures, and failure tests required by the pilot.
-- The manifest denylist excludes the legacy `source_evidence`/Observation
-  schema and writer, old actor/entity domain coupling as V1 truth, old Think
-  triggers, episodes/batching, current reasoning/domain imports, ingest-time
-  embeddings, document-summary LLM gating, and compatibility code that would
-  call back into the donor application.
+- Keep the Phase 1 donor port manifest empty: no donor file, dependency, copied provider logic, or
+  runtime artifact is allowed. A later need must first identify each file, prove provenance and
+  license compatibility, name its V1 owner, and receive a specific port decision.
+- The permanent denylist excludes the legacy `source_evidence`/Observation schema and writer, old
+  actor/entity domain coupling as V1 truth, old Think triggers, episodes/batching, current
+  reasoning/domain imports, ingest-time embeddings, document-summary LLM gating, and compatibility
+  code that would call back into the donor application.
 - Record target V1 package boundaries, dependency/license decisions, migration
   and configuration needs, worker entry points, and a maintenance rule: once a donor
   capability is accepted in V1, feature development moves to V1 and any
@@ -267,9 +264,9 @@ Every phase must preserve these rules:
   relationship across readiness, context exposure, target selection, admission,
   reconciliation, and correction. This is separate from V1's literal-span
   binding.
-- Define measurable latency, backlog, recovery, retention, RPO/RTO, and
-  expected-peak capacity targets for this company. Do not invent universal
-  thresholds.
+- Before PR 2A, after an actual company/source is selected, approve that company's latency,
+  capacity, backlog, revocation, RPO/RTO, retention, purge, and on-call targets. Phase 1 supplies
+  configurable mechanisms and conservative test defaults without claiming company-specific SLOs.
 - Record the boundary and invariants in an ADR plus a source-compatibility
   matrix.
 
@@ -288,22 +285,21 @@ Every phase must preserve these rules:
 - Audit donor fixtures and any planned import dataset for cases where the
   current identity is the same but the payload differs; V1 will treat these
   differently from ordinary duplicates.
-- Add architecture/import tests proving the ported V1 intake packages do not
+- Add architecture/import tests proving V1 intake packages do not
   import legacy `services.*`, Observation, current reasoning/domain code, or a
   `fyraliscore` package/submodule.
 - Run producer/consumer contract tests across N/N, N producer/N-1 consumer, and
   N-1 producer/N consumer envelope fixtures.
 
-**Exit gate**
+**Exit gate — engineering design complete on 2026-09-03**
 
-Every proposed operation has one deterministic mapping. Stable item/revision
-identity, delete/retract behavior, raw lineage, the pending-grounding handoff,
-and fail-closed access mapping are mandatory before Phase 2 implementation.
-The port allowlist/denylist, package boundaries, compatibility matrix, and named
-owner approvals are recorded. This documentation gate does not select a pilot or permit real source
-records. The separate 2026-09-03 authorization permits only PR 0C's trusted command and sanitized
-pure-adapter proof; it does not approve the Jira matrix row, a provider integration, Phase 1, or any
-later runtime.
+Sarthak Sharma, requesting project/change owner, approved all nine section 12.1 recommendations.
+Every proposed operation has one deterministic mapping; stable item/revision identity,
+delete/retract behavior, raw lineage, the pending-grounding handoff, fail-closed access mapping,
+package boundaries, compatibility policy, explicit native-signal omission, and the empty Phase 1
+donor port set are recorded. This closes engineering design only. It does not select a pilot,
+permit real source records, approve Jira/provider assumptions, authorize credentials or production,
+or enable Think. Company-specific targets now belong to the pre-PR-2A gate.
 
 ## Phase 1 — Build one deployable V1 release with separate worker roles
 
@@ -312,9 +308,10 @@ process, credential set, scaling unit, or failure domain.
 
 **Build/output**
 
-- One supported Python/runtime target, dependency lock, V1 release version,
-  signed/scanned container image, SBOM, release manifest, migration chain, and
-  deployment chart with a validated values schema.
+- One supported Python/runtime target, dependency lock, V1 release version, scanned container
+  image, SBOM, release manifest, migration chain, and deployment chart with a validated values
+  schema. PR 1A may record `pending_external_oidc`; only later cryptographic verification of a real
+  keyless signature satisfies the signed-release gate.
 - Separate commands and chart workloads for webhook/API, poll/backfill,
   raw-normalizer, Evidence-writer/coordinator, identity repair/redrive,
   assimilation, reconciliation, migration, Think, and any enabled serving API.
@@ -357,7 +354,12 @@ restored without manual table repair. Every command starts from the one V1
 artifact but can fail, scale, and be authorized independently. Semantic workers
 can remain disabled while ingestion continues.
 
-## Phase 2 — Port the pilot intake path and write V1 Evidence
+PR 1A implements only the local artifact foundation. Its current Trixie-pinned image passes the
+wheel, non-root image, packaged migration, dedicated PostgreSQL 16 + vector replay, and CycloneDX
+stages, then is correctly blocked by the approved fixed-and-unfixed High/Critical Grype policy.
+No valid release manifest or signed/deployable claim exists while that security gate is non-green.
+
+## Phase 2 — Build the pilot intake path and write V1 Evidence
 
 **Objective:** make one V1 commit own the complete pilot path from source
 acquisition through the Evidence ledger, while preserving Kafka custody
@@ -365,10 +367,10 @@ boundaries.
 
 **Build/output**
 
-- Port or cleanly rebuild the Phase 0 allowlisted pilot connector,
-  installation/OAuth/webhook/poll/backfill, raw S3/Kafka, normalizer,
-  checkpoint, retry/DLQ, and operator modules behind V1-local contracts. Extract
-  needed behavior instead of copying old upward `services.domain` dependencies.
+- Implement the subsequently approved pilot connector, installation/OAuth/webhook/poll/backfill,
+  raw S3/Kafka, normalizer, checkpoint, retry/DLQ, and operator modules behind V1-local contracts.
+  Phase 1 contributes no donor code; any later copied file still requires its own provenance and
+  port approval and may not introduce old upward `services.domain` dependencies.
 - A versioned, source-specific, model-free adapter from `NormalizedEnvelope` to
   `EvidenceCandidate`.
 - Out-of-band provisioning/versioning for the correct V1 `SourceDescriptor`.
@@ -402,10 +404,12 @@ boundaries.
   queue.
 - Normalizer-version pinning so a replay cannot silently change an immutable
   V1 payload.
-- A catalog-valid, pinned `native_signal_type` when the adapter emits one.
+- Explicit omission of `native_signal_type` in the initial adapter policy. Emitting a catalog-valid,
+  pinned key requires the later Jira/source and model-behavior decision recorded in the Phase 0
+  gate.
 - A broker-confirmed normalized/DLQ publish path before the raw-normalizer offset
-  commits, correcting the local-queue acknowledgement behavior inherited from
-  the donor implementation.
+  commits, correcting the reference implementation's local-queue acknowledgement behavior without
+  copying it.
 - Think kept off through chart scaling and per-scope route-release configuration
   while this phase is qualified.
 - Duplicate handling that revalidates trusted authority; rebuilds the candidate, primary claim,
@@ -424,7 +428,7 @@ boundaries.
 
 - Golden and property tests for every adapter field, access/revision rule,
   descriptor version, and native-signal catalog/ceiling mapping.
-- Differential tests run the donor fixture and the ported V1 source/normalizer
+- Differential tests run sanitized reference fixtures and the V1 source/normalizer
   behavior and require explained, approved differences. An end-to-end test from
   the same V1 commit/image runs source fixture -> raw S3/Kafka -> normalized
   Kafka -> Evidence plus `EVIDENCE_STORED_PENDING_GROUNDING` receipt and recoverable readiness work.
@@ -632,7 +636,7 @@ must pass before any Jira route can be claimed or real-data shadowing begins.
 
 - Trusted installation-to-tenant/source authority; envelope fields alone can
   never select another tenant or source.
-- A lossless mapping from the ported provider/`NormalizedEnvelope` access policy
+- A lossless mapping from the V1 provider/`NormalizedEnvelope` access policy
   to V1 compartments and principals/groups. No runtime lookup crosses to the
   donor application. Unknown or unsupported policies are denied/quarantined.
 - A schema inventory followed by fail-closed PostgreSQL RLS and write-side
@@ -708,14 +712,14 @@ pilot remains tenant-visible only.
 
 ## Phase 6 — Complete delivery, recovery, backfill, and operator controls
 
-**Objective:** requalify every ported custody handoff, prove the Phase 2
+**Objective:** qualify every V1 custody handoff, prove the Phase 2
 broker-acknowledgement correction, and make every V1 failure recoverable.
 
 **Build/output**
 
-- Ported and requalified installation/OAuth/webhook/poll/backfill/raw-S3/Kafka/
-  retry/DLQ capabilities; donor behavior is evidence, not a production claim.
-- The Phase 2 broker-confirmed raw-to-normalized handoff. The ported producer's
+- V1-implemented and qualified installation/OAuth/webhook/poll/backfill/raw-S3/Kafka/retry/DLQ
+  capabilities; donor behavior is evidence, not a production claim.
+- The Phase 2 broker-confirmed raw-to-normalized handoff. The V1 producer's
   ordinary local-queue behavior must be replaced by an awaited per-message/batch
   delivery result (or a Kafka transaction/durable normalization outbox), with
   the same rule for DLQ publication.
@@ -814,8 +818,8 @@ customer content.
 
 - Trace 100% of a production-shaped fixture/replay set without inspecting
   sensitive message content.
-- Load and soak at the forecast peak plus agreed headroom, then stop and restart
-  dependencies and measure backlog recovery against Phase 0 SLOs.
+- Load and soak at the forecast peak plus agreed headroom, then stop and restart dependencies and
+  measure backlog recovery against the company-specific targets approved before PR 2A.
 - Restore a backup/PITR copy, rotate credentials, rehearse a schema migration,
   disconnect a source, and perform a scoped purge/offboarding exercise.
 - Have an operator who did not write the integration diagnose and redrive each
@@ -839,7 +843,7 @@ State authoritative.
   Think stays fully paused. Scripted-provider tests run only against separate
   fixture routes that will never be promoted; a scripted `NO_CHANGE` would
   otherwise terminally consume a real route.
-- Qualification of the ported acquisition perimeter, not only the downstream
+- Qualification of the V1 acquisition perimeter, not only the downstream
   adapter: offline raw replay plus provider sandbox/read-only tests with an
   isolated cursor. Compare raw hashes, normalized envelopes, cursor/head
   outcomes, access policy, and failure classification against the provider and
@@ -1091,12 +1095,16 @@ Do not put real company traffic into an enabled scope if any of these remain:
 
 ## Ordered execution checklist
 
-- [ ] Phase 0: specify the proposed source matrix and obtain the named approvals for its port
-  allowlist/denylist, package boundaries, internal contract, failure model, native-signal decision,
-  and company SLOs; do not imply that a pilot has been selected.
+- [x] Phase 0 engineering design: approve the package/contract/failure/access matrix, explicitly
+  omit `native_signal_type`, and set the Phase 1 donor port set to empty. Closed by Sarthak Sharma,
+  requesting project/change owner, on 2026-09-03; this selects no pilot and grants no production,
+  data, credential, Jira, or Think authority.
 - [ ] Phase 1: build one V1 image/chart, prove isolated worker roles, deploy,
   migrate, back up, restore, and rehearse mixed-version rollout.
-- [ ] Phase 2: port the selected intake path and ship the adapter, descriptor provisioning,
+- [ ] Pre-PR-2A owner gate: select the consenting company/source and approve its immutable scope,
+  provider/auth/access assumptions, latency, capacity, backlog, revocation, RPO/RTO, retention,
+  purge, and on-call targets.
+- [ ] Phase 2: implement the selected intake path and ship the adapter, descriptor provisioning,
   Evidence writer, minimum shared `source_ingestion_v1` missing/non-READY claim fence, lineage,
   uniquely linked recoverable readiness work, and `EVIDENCE_STORED_PENDING_GROUNDING`
   acknowledgement tests in one release.

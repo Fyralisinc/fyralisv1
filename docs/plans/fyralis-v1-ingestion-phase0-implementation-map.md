@@ -2,28 +2,30 @@
 
 - **Date:** 2026-09-02
 - **Updated:** 2026-09-03
-- **Status:** DEC-245 through DEC-250 were approved by Sarthak Sharma, Fyralis project/change owner,
-  on 2026-09-02; PR 0B is local commit `4db5b5c`, and the same owner separately authorized the
-  bounded pure-contract PR 0C on 2026-09-03
-- **Authorization boundary:** PR 0C may implement only trusted append-command
-  derivation/verification and a sanitized, pure Jira-shaped adapter. This boundary does not
-  authorize Jira selection, provider or runtime ingestion, production data, Think activation, or
-  any later phase; each remains subject to its named gate and PR boundary.
+- **Status:** PR 0B/0C are local commits `4db5b5c`/`529c223`. Sarthak Sharma, requesting
+  project/change owner, approved all nine section 12.1 recommendations and closed the Phase 0
+  engineering-design gate on 2026-09-03.
+- **Authorization boundary:** the PR 1A-specific authorization covers its local release-artifact
+  foundation, validation, documentation, review, and one local commit; by itself it grants no
+  production deployment, company data, credentials, Jira activation, Think activation, or remote
+  mutation. Separate standing autonomy permits later local PR boundaries only after their named
+  gates pass. PR 1B is currently blocked by PR 1A's non-green security gate.
 - **Target baseline:** `85b2c13b10c6a8e4a63c489f0f679232e8d24c80`
 - **Donor baseline:** `04e1d466f9e378bf7c882840fcdc8d8b53651384`, read-only
 - **Governing plan:**
   [`fyralis-v1-ingestion-production-readiness-plan.md`](fyralis-v1-ingestion-production-readiness-plan.md)
 
 This map is for the ingestion-readiness Phase 0. It does not reopen the original V1 semantic-core
-Phase 0. It specifies the proposed contract, ownership, failure behavior, port boundary, and ordered
-gates before any donor code or production runtime is moved into V1.
+Phase 0. It records the approved contract, ownership, failure behavior, empty Phase 1 donor port
+set, and ordered gates before any production runtime is added to V1.
 
 PR 0B added the versioned wire/candidate contracts and architecture enforcement. PR 0C adds only
 trusted command and pure adapter source, tests, sanitized fixtures, and the resulting public
-contract snapshot. Neither PR adds a migration, dependency, configuration, deployment artifact,
-worker, provider access, or runtime path. Every later PR requires its own boundary and gate.
+contract snapshot. PR 1A then adds only the release-artifact foundation described below. None adds
+a connector, provider access, production data, runtime intake, or Think behavior. Every later PR
+retains its own boundary and gate.
 
-## 1. Proposed design boundary
+## 1. Approved design boundary
 
 The proposed path is:
 
@@ -38,9 +40,10 @@ trusted connector installation
   -> existing V1 assimilation/reconciliation and Think path
 ```
 
-The following architectural directions were approved for PR 0B by the Fyralis project/change owner
-on 2026-09-02. That approval is scoped only to PR 0B contract implementation and does not close any
-later domain, pilot, security, deployment or runtime gate:
+The following architectural directions were first approved for PR 0B on 2026-09-02. Sarthak
+Sharma, requesting project/change owner, approved all nine recommendations as the completed Phase 0
+engineering design on 2026-09-03. That closure does not select a pilot or close any production,
+security, deployment, data, Jira, or Think gate:
 
 1. Wire-envelope serialization, stable `EvidenceCandidate` canonicalization, and command-ID
    derivation are three different canonical domains with different owners and inputs.
@@ -78,6 +81,15 @@ later domain, pilot, security, deployment or runtime gate:
   sanitized immutable adapter fixtures, and tests for authority, generation, descriptor, access,
   namespace, Unicode/timezone, collision, volatility, and content conflict behavior.
 
+### Added by PR 1A
+
+- One narrow installed CLI for version/release/migration inspection and migration execution.
+- Packaged byte-identical migrations and release policy, an immutable migration hash lock, a
+  deterministic wheel build, one non-root `linux/amd64` image build, strict release manifest, and
+  pinned SBOM/scan/Cosign-policy tooling.
+- Controlled wheel-only image context, donor/dependency/artifact guards, dedicated PostgreSQL 16 +
+  vector migration proof, and deployment contract tests.
+
 ### Modified through PR 0C
 
 - PR 0B exposes the bytes already used for stable candidate digesting without changing the digest
@@ -86,19 +98,30 @@ later domain, pilot, security, deployment or runtime gate:
   plan, map, ADR, journey, architecture, and repository summaries. It changes no Evidence field,
   digest, ledger, route, or downstream consumer.
 
+### Modified by PR 1A
+
+- Release version/build metadata, `uv.lock`, lazy application exports, the existing migration
+  script as a compatibility wrapper, repository commands, and governing/stable documentation.
+- No SQL migration byte, ingestion contract, Evidence digest, route, runtime composition, or Think
+  behavior changes.
+
 ### Reserved for later gates
 
 - Typed source-claim decisions and resolution, durable delivery/readiness outcomes including
   `EVIDENCE_STORED_PENDING_GROUNDING`, current authorization/lifecycle overlays, and route fences.
-- Phase 1 release artifacts, role entry points, deployment chart, SBOM, packaged migrations, and
-  recovery proof; and every Phase 2 provider, transport, custody, coordinator, or persistence path.
+- Phase 1B/1C role entry points, settings/factories, deployment chart, workload identities, health,
+  kill switches, backup/restore, mixed-version rollout, and recovery proof; and every Phase 2
+  provider, transport, custody, coordinator, or persistence path.
 - Canonical claim exposure, trusted admission, and Object/readiness/access/Think integration.
 
-### Superseded through PR 0C
+### Superseded through PR 1A
 
-Nothing executable. The eventual production path will supersede the conceptual
-`connector -> EvidenceCandidate` shortcut, but the existing synthetic/document paths and route
-semantics are not changed by these contract PRs.
+PR 1A supersedes the duplicate static version declaration, checkout-only migration loading, and the
+open-ended `>=3.12` interpreter metadata/lock resolution with one
+`src/fyralis/__init__.py` version source, the same migration bytes readable from the installed wheel,
+and the approved Python 3.12-only release target. The eventual production path will supersede the
+conceptual `connector -> EvidenceCandidate` shortcut, but existing synthetic/document paths and
+route semantics are unchanged.
 
 ### Deliberately preserved
 
@@ -112,19 +135,21 @@ semantics are not changed by these contract PRs.
 - Existing literal `EvidenceObjectBinding` history remains span-based.
 - Existing V1 fixed-count assimilation/Think batching, recovery, and migrations remain unchanged.
 - Existing migrations, receipts, proof artifacts, and failed-run evidence remain append-only.
-- The donor repository remains read-only and is never imported, packaged, mounted, or called.
+- The donor repository remains read-only and is never imported, packaged, mounted, called, or used
+  as a Phase 1 file/dependency source.
 
-### Retired or deleted through PR 0C
+### Retired or deleted through PR 1A
 
-Nothing. No temporary compatibility path, feature flag, runtime, schema, migration, dependency,
-configuration, or cleanup obligation is introduced.
+Nothing. All 46 SQL migrations and the current `scripts/migrate.py` interface are preserved. No
+temporary feature flag, runtime, schema, migration, production dependency, or cleanup obligation is
+introduced.
 
 ## 3. Proposed package map
 
 PR 0A contains the three governing documentation files. PR 0B contains the wire/candidate contract
-paths, and PR 0C contains only the command/pure-adapter paths shown below. Every migration,
-deployment, configuration, I/O, provider, or runtime path remains reserved for a later authorized
-boundary.
+paths, PR 0C contains only the command/pure-adapter paths, and PR 1A contains only the local
+release-artifact foundation shown below. Every new migration, deployment chart, role configuration,
+I/O, provider, or runtime path remains reserved for a later boundary.
 
 ```text
 docs/
@@ -166,20 +191,22 @@ architecture/
 scripts/
   check_architecture.py
 
-# Phase 1 release/runtime foundation, before production intake
+# PR 1A release-artifact foundation, before production intake
 src/fyralis/app/
-  commands.py
-  settings.py
-  worker.py
-  migrations.py
-  compose.py                    # role-specific factories remain app-owned
+  cli.py                        # four approved inspection/migration commands only
+  migrations.py                 # installed byte-identical bundle loader/runner
+  release.py                    # strict policy, inspection, and pending-signature manifest
 pyproject.toml                  # console commands and one locked artifact
 src/fyralis/__init__.py         # one release-version source
 Dockerfile
 .dockerignore
-deploy/helm/fyralis/
-deploy/release/
+deploy/release/{policy.json,migrations.sha256}
+scripts/{build_release.py,check_release.py,migrate.py}
 tests/deployment/
+
+# PR 1B/1C remain reserved
+src/fyralis/app/{commands.py,settings.py,worker.py,compose.py}
+deploy/helm/fyralis/
 docs/runbooks/deployment-backup-restore-rollback-v1.md
 
 # Phase 2 runtime intake, only after the Phase 1 gate
@@ -230,7 +257,7 @@ only with the executable persistence core that proves their need.
 
 **Owner:** `fyralis.ingestion`
 
-**Proposed target:** `src/fyralis/ingestion/wire.py`
+**Implemented target:** `src/fyralis/ingestion/wire.py`
 
 ```python
 serialize_normalized_envelope_v1(envelope: NormalizedEnvelopeV1) -> bytes
@@ -313,7 +340,7 @@ The adapter constructs the existing strict `EvidenceCandidate`; trusted authorit
 tenant and source instance. The Evidence component remains the only owner of stable candidate
 canonicalization and the ledger independently recomputes the digest at append.
 
-The implementation PR should expose, without changing its fields or behavior:
+PR 0B exposes, without changing its fields or behavior:
 
 ```python
 canonical_evidence_candidate_bytes(candidate: EvidenceCandidate) -> bytes
@@ -343,7 +370,8 @@ digest and becomes a conflict rather than an unnoticed metadata rewrite. PR 0C r
 `source_primary_*` namespace: after NFC normalization, any source-provided key with that prefix is
 rejected before all five adapter-owned attributes are appended. Source attributes also cannot set
 `native_signal_type`; only the separately trusted adapter policy can supply the existing governed
-key or explicit omission.
+key or explicit omission. The approved initial runtime policy is omission; the keyed fixture is
+only a contract-capability proof and cannot authorize emission.
 
 ### 4.3 Trusted command-ID derivation and verification
 
@@ -710,7 +738,8 @@ portable production code. The earlier Jira implementation at
 `85b39af3e5e2ed0d897edb418ce8ecc0e92636bb` may be differential reference only after explicit
 provenance approval; current provider behavior must be independently verified before implementation.
 
-Selectively portable behavior from the pinned donor, subject to authorization and requalification:
+Reference-only concepts that a V1-local implementation may independently reproduce after its own
+authorization and qualification:
 
 - strict installation/cursor/access/source-object concepts;
 - trusted installation authority and generation fencing;
@@ -719,6 +748,9 @@ Selectively portable behavior from the pinned donor, subject to authorization an
 - idempotent producer configuration, redesigned around awaited broker receipts;
 - audited DLQ/redrive ordering; and
 - the associated failure fixtures and tests.
+
+Phase 1 ports zero donor files or dependencies. Any future copied file requires its own provenance,
+license, ownership, and port decision before copying; the conceptual list above is not an allowlist.
 
 Do not port the donor `NormalizedEnvelope`, generic REST fleet, Observation/source-evidence writer
 or schemas, old actor/entity truth, Think triggers, ingestion episodes/batches, domain/reasoning
@@ -791,7 +823,7 @@ singular/batched route claims, scripts, migrations, fixtures, and documentation.
 
 ### Wire and canonical-domain tests
 
-- Proposed strict v1 parsing, unknown-field/version rejection, canonical UTF-8 JSON, Unicode NFC,
+- Strict v1 parsing, unknown-field/version rejection, canonical UTF-8 JSON, Unicode NFC,
   timezone equivalence, and sorted map-like fields.
 - Prove the wire digest changes for raw/telemetry changes while candidate bytes/digest and command
   remain stable when normalized source semantics are equal.
@@ -875,19 +907,20 @@ singular/batched route claims, scripts, migrations, fixtures, and documentation.
 
 ## 11. Updated PR and gate order
 
-PR 0B and the bounded pure-contract PR 0C are authorized. Every later row remains subject to its
-listed gate and separate PR boundary.
+PR 0B/0C are committed, the Phase 0 engineering-design gate is complete, and PR 1A is locally
+authorized. Every later row remains subject to its listed gate and separate PR boundary.
 
 | Order | PR boundary | Scope | Required gate before merge/next stage |
 | --- | --- | --- | --- |
 | 0A | V1-local governing plan, Phase 0 map, and ADRs | Self-contained plans, source matrix, port allow/deny manifest, canonical domains, pending-grounding handoff, primary claim, operation/access matrix, graph, and owner gates | Sarthak Sharma's dated PR 0B-only approval of DEC-245 through DEC-250 is recorded; documentation only |
 | 0B | Wire/candidate contract tests first | Failing wire/canonicalization/compatibility/architecture tests, then minimum `ingestion` types/codecs and Evidence canonical-bytes exposure | The section 12.1 approval is recorded; deterministic N/N contract; domains cannot be substituted; no I/O, migrations, config, runtime wiring, or new dependency |
-| 0C | Command and pure adapter tests first | Trusted command basis/assertion checks, adapted-command type, one pure Jira-shaped snapshot adapter, protected `source_primary_*` namespace, and sanitized fixtures; no provider/runtime behavior | Every snapshot/control variant maps or rejects deterministically; exact bases expose command-ID collisions; volatility/conflict, authority, generation, descriptor, project/access, Unicode/timezone, and namespace tests pass. Trusted native-signal policy accepts the catalog key or explicit omission; the fixture approves neither choice |
-| **Phase 0 gate** | Contract/port approval | Approve and then version-lock v1 fixtures/schema; Jira row remains disabled until company/source approvals | No Phase 1 implementation without separate authorization |
-| 1A | Release artifact foundation | One version source, locked wheel/image, packaged unchanged migration bytes, console commands, release manifest, SBOM/signing/scanning | Fresh wheel/image start; empty-DB migration and repeat; every command resolves from one image digest |
+| 0C | Command and pure adapter tests first | Trusted command basis/assertion checks, adapted-command type, one pure Jira-shaped snapshot adapter, protected `source_primary_*` namespace, and sanitized fixtures; no provider/runtime behavior | Local commit `529c223`; every variant maps/rejects deterministically and authority/collision/volatility/conflict tests pass. The approved runtime policy is now explicit native-signal omission; the keyed fixture remains capability proof only |
+| **Phase 0 gate** | Engineering-contract approval | All nine section 12.1 directions, explicit native-signal omission, and empty Phase 1 donor port set | Complete on 2026-09-03 by Sarthak Sharma, requesting project/change owner; no pilot or production authority implied |
+| 1A | Release artifact foundation | One version source, deterministic wheel and wheel-bound non-root image, packaged unchanged migration bytes, four console commands, strict manifest, SBOM/signing-policy/scanning guards | Implementation and local component proof are present. Artifact qualification is non-green: the fresh Grype gate blocks the pinned image, no manifest is issued, and external OIDC signing remains pending. Do not call it deployable or advance past a gate requiring a clean scan |
 | 1B | Role isolation and deployment | Role-specific settings/factories, chart/schema, workload identities, secrets, DB pools, resources, health, kill switches; intake/route/Think default off | One digest, distinct commands/identities/permissions; no donor artifact; credential isolation proven |
 | 1C | Upgrade/recovery | Expand-compatible order, mixed N/N-1 rehearsal, independent restart/scale, backup/restore, rollback and runbook | Full governing Phase 1 exit; an honestly deployable runtime exists |
 | **Phase 1 gate** | Single-release runtime approval | Runtime owner resolves the actual Think-process boundary; release/security/DB/operations owners sign off | No Jira acquisition, Kafka, S3, custody, normalized consumer, or coordinator composition before this gate |
+| **Pre-2A owner gate** | Pilot/source and company targets | Consenting company, Jira site/scope/auth/access/provider facts plus latency, capacity, backlog, revocation, RPO/RTO, retention/purge, and on-call targets | Required before PR 2A; Phase 1 test defaults make no company SLO claim |
 | 2A | Proposed Jira acquisition | Confirmed installation/auth, allowlisted poll/backfill, ownership lease and cursor; no canonical write | Provider contract/fixture and generation fencing; Jira matrix row explicitly enabled for test only |
 | 2B | Raw custody | Raw S3, raw Kafka, provider cursor, broker receipt and failure injection | Cursor never advances before conditional S3 plus broker acknowledgement |
 | 2C | Normalization delivery | Jira normalizer, normalized/control topic, recoverable DLQ/redrive | Raw offset advances only after broker-confirmed normalized/control/DLQ custody |
@@ -903,7 +936,7 @@ semantic runner directly. The runtime owner must either add a durable semantic-d
 Think is genuinely separate, or amend the role model so assimilation/reconciliation are explicitly
 the Think-bearing roles. A nominal chart-only Think deployment does not pass Phase 1.
 
-## 12. PR 0B/0C authorization record and later owner decisions
+## 12. Phase 0 closure, PR 1A authorization, and later owner decisions
 
 Sarthak Sharma, acting as Fyralis project/change owner, approved DEC-245 through DEC-250 on
 2026-09-02 as the architectural direction for PR 0B and expressly authorized only PR 0B contract
@@ -917,13 +950,22 @@ That implementation authorization does not select Jira, approve a native-signal 
 provider assumption, or authorize I/O, persistence, runtime intake, production data, Think, or a
 later phase.
 
-### 12.1 Decisions approved for PR 0B
+Later on 2026-09-03, Sarthak Sharma, acting as the requesting project/change owner, approved all
+nine section 12.1 recommendations and closed the Phase 0 engineering-design gate. The owner selected
+explicit `native_signal_type` omission, an empty Phase 1 donor file/dependency port set, and moved
+company-specific operational targets to the pre-PR-2A gate. The record's PR 1A-specific grant covers
+the local release-artifact implementation, tests, review, documentation, and one local commit; it
+grants no production, company-data, credential, Jira, remote-mutation, or Think authority. Its
+separate standing local autonomy applies to later boundaries only when their documented
+prerequisites pass; the current non-green scan therefore blocks PR 1B progression.
 
-The dated project/change-owner approval of DEC-245 through DEC-250 covers the nine
-contract-shaping summaries below for PR 0B. The rows decompose those six ADRs and create no
-additional approval or authority:
+### 12.1 Approved Phase 0 engineering decisions
 
-| Contract-shaping decision | Accountable domain owners | Approved PR 0B direction |
+The requesting project/change owner's dated approval of DEC-245 through DEC-250 covers the nine
+contract-shaping summaries below as the Phase 0 engineering direction. The rows decompose those six
+ADRs and create no production or activation authority:
+
+| Contract-shaping decision | Owning implementation reviewers | Approved Phase 0 direction |
 | --- | --- | --- |
 | Package and dependency ownership | Architecture + ingestion | Accept `ingestion -> foundation,evidence`, `connectors -> foundation,evidence,ingestion`, the narrower Jira rule, app-only composition, no reverse core edge, and scoped donor-import/artifact rejection at the proposed paths |
 | Wire schema, bytes, and compatibility | Ingestion/contract + release compatibility | Accept the exact `NormalizedEnvelopeV1` discriminator/fields, strict canonical UTF-8 JSON rules, record/control union, unknown-version behavior, immutable v1 fixtures, and the honest first-release no-N-1 plus future dual-read policy |
@@ -935,11 +977,12 @@ additional approval or authority:
 | Operation/control semantics represented by v1 | Jira/source + Evidence + security/privacy | Accept deterministic create/edit/duplicate/historical/conflict, access transition, delete/retract, move, project removal, installation-generation, and full-resync meanings; ambiguous absence never asserts deletion |
 | Jira's provisional status | Product/pilot + Jira/source + security/privacy | Accept that Jira-shaped sanitized fixtures do not select or enable a pilot, grant provider assumptions, or make a route claimable; the matrix row remains disabled pending the later company decision |
 
-The 2026-09-02 record authorized PR 0B. The separate 2026-09-03 record authorizes only the bounded
-PR 0C described above. Any change outside those no-I/O, no-migration, no-configuration, and
-no-runtime scopes remains subject to its named gate and PR boundary.
+The 2026-09-02 record authorized PR 0B, and the first 2026-09-03 record authorized bounded PR 0C.
+The later 2026-09-03 requesting-owner record closes Phase 0 engineering design and authorizes only
+PR 1A. Every runtime, external, data, deployment, provider, Jira, and Think action remains subject
+to its own gate.
 
-### 12.2 Decisions that remain open after local PR 0C
+### 12.2 Decisions that remain open after local PR 1A
 
 These do not alter the source-neutral contract if the fields and fail-closed states above are
 preserved, but they block their named later PR/gate:
@@ -947,28 +990,30 @@ preserved, but they block their named later PR/gate:
 | Later owner decision | Required owners | Blocking gate |
 | --- | --- | --- |
 | Actual consenting tenant, Jira site, immutable project allowlist, history/content bounds, authentication/API mode, provider access proof, revision/move/delete signals, inventory completeness, and freshness | Pilot company/product + Jira/source + security/privacy | Before PR 2A or any Jira provider/runtime enablement; PR 0C proves only a sanitized Jira-shaped contract |
-| Exact donor per-file allowlist/provenance and external dependency licenses | Legal/license + owning implementer | Phase 0 exit and before the first port/dependency PR; may remain open through PR 0C because neither contract PR contains donor code or a new dependency |
-| Python patch/base image, registry, lock/build, chart, signing/scanning, SBOM, packaged migrations, roles, workload identities, backup/restore, and actual Think-process boundary | Release/platform + database/security + runtime | Phase 1 PRs and exit |
+| Any future donor file/dependency copy, if one is ever proposed | Legal/license + owning implementer + requesting project/change owner | Before that specific file is copied; Phase 1's approved donor port set is empty |
+| Resolution of the current Python 3.12.14 slim-image High/Critical scan failure: broaden the base/runtime constraint, or approve owner-labelled expiring exceptions with evidence | Requesting project/change owner + security | Before PR 1A artifact qualification can be green or a later boundary relies on that release candidate |
+| Role commands/settings/factories, chart, workload identities, backup/restore, rollout, and the actual Think-process boundary | Release/platform + database/security + runtime | PR 1B/1C and Phase 1 exit; PR 1A resolves only version/build/image/SBOM/scan/signing-policy/migration defaults |
 | Kafka/S3 products, topics, partitions, groups, prefixes, libraries, leases, table layout, retry counts, and repair commands | Ingestion/operations + security/database | Owning Phase 2–3 runtime PR |
-| Company latency, capacity, backlog, revocation, RPO/RTO, retention/purge, and on-call targets | Operations + security/privacy + company/product | Phase 0 exit and production-shaped runtime qualification; contract revision is required if a value changes a wire limit or retained recovery field |
-| Native-signal key and semantic/epistemic ceiling, or explicit omission | Jira/source + model-behavior | Before Phase 0 exit and any remote PR 0C merge; the local pure contract represents either governed choice, but no Phase 2 adapter may emit an undecided key |
+| Company latency, capacity, backlog, revocation, RPO/RTO, retention/purge, and on-call targets | Operations + security/privacy + company/product | Before PR 2A after company/source selection; contract revision is required if a value changes a wire limit or retained recovery field |
+| Any future native-signal key and semantic/epistemic ceiling | Jira/source + model-behavior | Before a later adapter emits it; the approved initial policy is omission |
 | Object catalog contents, claim-correction behavior, grounding watermark integration, and exact model presentation of the typed claim | Object/runtime + model-behavior + Jira/source | Phase 3–4 implementation/exit |
 | Restricted access model, historical visibility after moves, and deterministic derived-State behavior after deletion/revocation | Product + security/privacy + workflow/runtime | Phase 5 exit |
 | Activation epoch, canary scope, observation window, and live Think authorization | Product/company + security/privacy + operations + runtime/model-behavior | Phase 9 |
 
 Jira therefore remains only the proposed first connector. No company, credentials, OAuth/API-token
 choice, provider-wide visibility, complete enumeration, deletion semantics, or permission freshness
-is assumed by PR 0B, PR 0C, or this map.
+is assumed by PR 0B, PR 0C, PR 1A, or this map.
 
 ## 13. Phase 0 exit and no-go conditions
 
-The PR 0B and bounded PR 0C implementation authorizations are satisfied by the dated
-project/change-owner records. Full Phase 0 passes only when the named owners approve the v1 wire
-and command bases, exact package
-graph, primary claim, Jira source matrix, every operation/access outcome, compatibility strategy,
-three acknowledgement boundaries including the pending-grounding custody handoff, donor manifest,
-and company-specific operational targets. Later pilot/runtime choices remain required at their
-listed gates.
+The Phase 0 engineering-design gate passed on 2026-09-03 when Sarthak Sharma, requesting
+project/change owner, approved all nine section 12.1 recommendations. The accepted design includes
+the v1 wire and command bases, exact package graph, typed primary claim, proposed-but-disabled Jira
+matrix, every operation/access outcome, compatibility strategy, three acknowledgement boundaries,
+pending-grounding custody handoff, explicit native-signal omission, and empty Phase 1 donor port
+set. This is not a production-readiness, pilot, provider, data, credential, Jira, or Think approval.
+Company-specific operational targets and pilot facts remain required before PR 2A, and later runtime
+choices remain required at their listed gates.
 
 Do not authorize Phase 2 runtime work if any of these remain true:
 

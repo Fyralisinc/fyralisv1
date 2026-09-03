@@ -1,4 +1,4 @@
-.PHONY: setup format lint typecheck architecture contracts test migrate long-horizon-corpus long-horizon-corpus-validate companyyear-execute companyyear-query i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 check
+.PHONY: setup format lint typecheck architecture contracts test migrate release-contracts release-check release-candidate long-horizon-corpus long-horizon-corpus-validate companyyear-execute companyyear-query i0 i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 check
 
 setup:
 	uv sync --all-groups
@@ -25,6 +25,15 @@ test:
 
 migrate:
 	PYTHONPATH=src:. uv run python scripts/migrate.py
+
+release-contracts:
+	PYTHONPATH=src:. uv run pytest tests/deployment
+
+release-check:
+	PYTHONPATH=src:. uv run python scripts/check_release.py
+
+release-candidate:
+	PYTHONPATH=src:. uv run python scripts/build_release.py
 
 long-horizon-corpus:
 	PYTHONPATH=src:. uv run python scripts/materialize_long_horizon_corpus.py

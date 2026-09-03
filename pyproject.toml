@@ -1,19 +1,25 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling==1.32.0"]
 build-backend = "hatchling.build"
 
 [project]
 name = "fyralis"
-version = "0.0.1"
+dynamic = ["version"]
 description = "Evidence-grounded semantic memory with trusted cited-language admission"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.13"
 dependencies = [
   "pydantic>=2.11,<3",
   "psycopg[binary]>=3.2,<4",
 ]
 
+[project.scripts]
+fyralis = "fyralis.app.cli:main"
+
 [dependency-groups]
+build = [
+  "hatchling==1.32.0",
+]
 dev = [
   "hypothesis>=6.130,<7",
   "mypy>=1.15,<2",
@@ -22,8 +28,15 @@ dev = [
   "ruff>=0.11,<1",
 ]
 
+[tool.hatch.version]
+path = "src/fyralis/__init__.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/fyralis"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"migrations" = "fyralis/migrations"
+"deploy/release" = "fyralis/release"
 
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers --strict-config --import-mode=importlib"
