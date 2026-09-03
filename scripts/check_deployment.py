@@ -1,0 +1,987 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any, cast
+
+import yaml  # type: ignore[import-untyped]
+
+from fyralis import __version__
+from fyralis.app.commands import ROLE_SPECS, CredentialClass, RuntimeRole
+from fyralis.app.release import validate_release_manifest
+from scripts.build_release import source_tree_digest
+from scripts.check_release import check_manifest_artifacts
+
+ROOT = Path(__file__).resolve().parents[1]
+CHART = ROOT / "deploy" / "helm" / "fyralis"
+VALIDATION = CHART / "validation.json"
+EXPECTED_HELM_VERSION = "v3.21.4"
+_IMAGE = re.compile(r"ghcr\.io/fyralisinc/fyralis@sha256:[a-f0-9]{64}")
+_FORBIDDEN = ("fyraliscore", "services/", "lib.shared", "lib.observability")
+_API_VERSIONS = {
+    "Deployment": "apps/v1",
+    "HorizontalPodAutoscaler": "autoscaling/v2",
+    "Job": "batch/v1",
+    "NetworkPolicy": "networking.k8s.io/v1",
+    "PodDisruptionBudget": "policy/v1",
+    "ServiceAccount": "v1",
+}
+_SECRET_ENV = {
+    CredentialClass.DATABASE: "FYRALIS_DATABASE_URL",
+    CredentialClass.SOURCE: "FYRALIS_SOURCE_CREDENTIAL",
+    CredentialClass.RAW_CUSTODY: "FYRALIS_RAW_CUSTODY_CREDENTIAL",
+    CredentialClass.RAW_TRANSPORT: "FYRALIS_RAW_TRANSPORT_CREDENTIAL",
+    CredentialClass.NORMALIZED_TRANSPORT: "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL",
+    CredentialClass.MODEL: "FYRALIS_MODEL_CREDENTIAL",
+}
+_SECRET_SUFFIX_KEY = {
+    CredentialClass.DATABASE: ("database", "database-url"),
+    CredentialClass.SOURCE: ("source", "credential"),
+    CredentialClass.RAW_CUSTODY: ("raw-custody", "credential"),
+    CredentialClass.RAW_TRANSPORT: ("raw-transport", "credential"),
+    CredentialClass.NORMALIZED_TRANSPORT: ("normalized-transport", "credential"),
+    CredentialClass.MODEL: ("model", "credential"),
+}
+_PLAIN_ENV = {
+    "FYRALIS_ROLE",
+    "FYRALIS_RELEASE_VERSION",
+    "FYRALIS_ROLE_ENABLED",
+    "FYRALIS_SOURCE_INTAKE_ENABLED",
+    "FYRALIS_ROUTE_RELEASE_ENABLED",
+    "FYRALIS_THINK_ENABLED",
+    "FYRALIS_DATABASE_CONNECTIONS_PER_POD",
+}
+
+
+def _run(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(command, check=False, capture_output=True, text=True)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        raise RuntimeError(f"command failed ({' '.join(command[:3])}): {detail[-4000:]}")
+    return result
+
+
+def _git(root: Path, *arguments: str) -> str:
+    result = subprocess.run(
+        ["git", *arguments],
+        cwd=root,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"Git source check failed: {(result.stderr or result.stdout).strip()}")
+    return result.stdout
+
+
+def current_source_identity(root: Path) -> tuple[str, str]:
+    status = _git(root, "status", "--porcelain", "--untracked-files=all")
+    if status:
+        raise RuntimeError("deployment proof requires a clean Git source tree")
+    revision = _git(root, "rev-parse", "HEAD").strip()
+    inventory = _git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    paths = [root / item for item in inventory.split("\x00") if item]
+    return revision, source_tree_digest(root, paths)
+
+
+def _validation_policy(chart: Path) -> dict[str, object]:
+    value = json.loads((chart / "validation.json").read_text(encoding="utf-8"))
+    if value != {
+        "schemaVersion": "fyralis-helm-validation-v1",
+        "helmVersion": EXPECTED_HELM_VERSION,
+        "archiveUrl": f"https://get.helm.sh/helm-{EXPECTED_HELM_VERSION}-linux-amd64.tar.gz",
+        "archiveSha256": "61f88ab166748cb19604d7884cb100ae9ccb13804ddeb98e08af167eacbb6a14",
+        "binarySha256": "cd27ec335b9c961a0a098cce870fded88429210edc898fd213da0b16e67333bd",
+    }:
+        raise ValueError("Helm validation policy does not match the approved pin")
+    return cast(dict[str, object], value)
+
+
+def render_chart(
+    helm: Path,
+    chart: Path,
+    values: Path,
+    *,
+    release_name: str = "fyralis-contract",
+    image_digest: str | None = None,
+) -> str:
+    policy = _validation_policy(chart)
+    if hashlib.sha256(helm.read_bytes()).hexdigest() != policy["binarySha256"]:
+        raise RuntimeError("Helm executable digest does not match validation policy")
+    version = _run([str(helm), "version", "--template", "{{.Version}}"]).stdout.strip()
+    if version != policy["helmVersion"]:
+        raise RuntimeError("Helm runtime version does not match validation policy")
+    overrides = [] if image_digest is None else ["--set-string", f"image.digest={image_digest}"]
+    _run([str(helm), "lint", str(chart), "--values", str(values), "--strict", *overrides])
+    rendered = _run(
+        [
+            str(helm),
+            "template",
+            release_name,
+            str(chart),
+            "--namespace",
+            "fyralis-contract",
+            "--values",
+            str(values),
+            "--include-crds",
+            *overrides,
+        ]
+    ).stdout
+    if hashlib.sha256(helm.read_bytes()).hexdigest() != policy["binarySha256"]:
+        raise RuntimeError("Helm executable changed during deployment validation")
+    return rendered
+
+
+def parse_rendered_documents(rendered: str) -> list[dict[str, Any]]:
+    documents: list[dict[str, Any]] = []
+    for raw in yaml.safe_load_all(rendered):
+        if raw is None:
+            continue
+        if not isinstance(raw, dict):
+            raise ValueError("rendered Helm document must be an object")
+        documents.append(cast(dict[str, Any], raw))
+    return documents
+
+
+def _labels(document: dict[str, Any]) -> dict[str, str]:
+    metadata = document.get("metadata")
+    if not isinstance(metadata, dict) or not isinstance(metadata.get("labels"), dict):
+        return {}
+    return cast(dict[str, str], metadata["labels"])
+
+
+def _resource_name(release_name: str, suffix: str) -> str:
+    base = f"{release_name}-fyralis"
+    full = f"{base}-{suffix}"
+    if len(full) <= 63:
+        return full.removesuffix("-")
+    maximum_base_length = 45 - len(suffix)
+    if maximum_base_length < 1:
+        raise ValueError("resource suffix is too long for a collision-resistant name")
+    short_base = base[:maximum_base_length].removesuffix("-")
+    identity_hash = hashlib.sha256(full.encode("utf-8")).hexdigest()[:16]
+    return f"{short_base}-{identity_hash}-{suffix}"[:63].removesuffix("-")
+
+
+def _selector_labels(release_name: str, role: str) -> dict[str, str]:
+    return {
+        "app.kubernetes.io/name": "fyralis",
+        "app.kubernetes.io/instance": release_name,
+        "fyralis.io/role": role,
+    }
+
+
+def _base_labels(release_name: str, role: str) -> dict[str, str]:
+    return {
+        "app.kubernetes.io/name": "fyralis",
+        "app.kubernetes.io/instance": release_name,
+        "app.kubernetes.io/version": __version__,
+        "app.kubernetes.io/managed-by": "Helm",
+        "fyralis.io/role": role,
+    }
+
+
+def _pod_spec(document: dict[str, Any]) -> dict[str, Any] | None:
+    try:
+        if document["kind"] == "Deployment":
+            return cast(dict[str, Any], document["spec"]["template"]["spec"])
+        if document["kind"] == "Job":
+            return cast(dict[str, Any], document["spec"]["template"]["spec"])
+    except (KeyError, TypeError):
+        return None
+    return None
+
+
+def _credential_classes(environment: list[dict[str, Any]]) -> set[CredentialClass]:
+    by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
+    return {credential for credential, variable in _SECRET_ENV.items() if variable in by_name}
+
+
+def _cpu_millis(value: object) -> int | None:
+    if not isinstance(value, str) or re.fullmatch(r"([1-9][0-9]*)(m)?", value) is None:
+        return None
+    return int(value.removesuffix("m")) if value.endswith("m") else int(value) * 1000
+
+
+def _memory_mib(value: object) -> int | None:
+    if not isinstance(value, str) or re.fullmatch(r"([1-9][0-9]*)(Mi|Gi)", value) is None:
+        return None
+    amount = int(value.removesuffix("Mi").removesuffix("Gi"))
+    return amount * 1024 if value.endswith("Gi") else amount
+
+
+def _bounded_integer(value: object, *, minimum: int, maximum: int) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and minimum <= value <= maximum
+
+
+def _validate_resources(value: object, *, role: str) -> list[str]:
+    if not isinstance(value, dict):
+        return [f"{role} resources are not an object"]
+    if set(value) != {"requests", "limits"}:
+        return [f"{role} resources do not contain exact requests and limits"]
+    requests = value.get("requests")
+    limits = value.get("limits")
+    if not isinstance(requests, dict) or not isinstance(limits, dict):
+        return [f"{role} resources are incomplete"]
+    if set(requests) != {"cpu", "memory"} or set(limits) != {"cpu", "memory"}:
+        return [f"{role} resources are incomplete"]
+    request_cpu = _cpu_millis(requests.get("cpu"))
+    limit_cpu = _cpu_millis(limits.get("cpu"))
+    request_memory = _memory_mib(requests.get("memory"))
+    limit_memory = _memory_mib(limits.get("memory"))
+    if None in {request_cpu, limit_cpu, request_memory, limit_memory}:
+        return [f"{role} resources use an unsupported quantity"]
+    if cast(int, request_cpu) > cast(int, limit_cpu) or cast(int, request_memory) > cast(
+        int, limit_memory
+    ):
+        return [f"{role} resource requests exceed limits"]
+    return []
+
+
+def validate_rendered_documents(
+    documents: list[dict[str, Any]],
+    *,
+    expected_image: str | None = None,
+) -> list[str]:
+    violations: list[str] = []
+    allowed_kinds = {
+        "Deployment",
+        "HorizontalPodAutoscaler",
+        "Job",
+        "NetworkPolicy",
+        "PodDisruptionBudget",
+        "ServiceAccount",
+    }
+    unexpected = sorted(
+        str(document.get("kind"))
+        for document in documents
+        if document.get("kind") not in allowed_kinds
+    )
+    if unexpected:
+        violations.append(f"render contains unapproved Kubernetes kinds: {unexpected}")
+
+    identities: list[tuple[object, object, object]] = []
+    release_instances = {
+        _labels(document).get("app.kubernetes.io/instance") for document in documents
+    }
+    release_name: str | None = None
+    if len(release_instances) != 1 or not isinstance(next(iter(release_instances), None), str):
+        violations.append("rendered resources do not share one release identity")
+    else:
+        release_name = cast(str, next(iter(release_instances)))
+
+    for document in documents:
+        kind = document.get("kind")
+        expected_document_keys = (
+            {"apiVersion", "kind", "metadata", "automountServiceAccountToken"}
+            if kind == "ServiceAccount"
+            else {"apiVersion", "kind", "metadata", "spec"}
+        )
+        if set(document) != expected_document_keys:
+            violations.append(f"{kind} contains unapproved top-level fields")
+        if kind in _API_VERSIONS and document.get("apiVersion") != _API_VERSIONS[kind]:
+            violations.append(f"{kind} uses an unapproved apiVersion")
+        metadata = document.get("metadata", {})
+        name = metadata.get("name") if isinstance(metadata, dict) else None
+        identities.append((document.get("apiVersion"), kind, name))
+        if (
+            not isinstance(name, str)
+            or len(name) > 63
+            or re.fullmatch(r"[a-z0-9]([-a-z0-9]*[a-z0-9])?", name) is None
+        ):
+            violations.append(f"render contains an invalid Kubernetes resource name: {name!r}")
+        labels = _labels(document)
+        if not isinstance(metadata, dict) or set(metadata) != {"name", "labels"}:
+            violations.append(f"{kind} {name} metadata contains unapproved fields")
+        role = labels.get("fyralis.io/role")
+        if release_name is not None and isinstance(role, str):
+            expected_labels = _base_labels(release_name, role)
+            if kind == "Deployment":
+                expected_labels["fyralis.io/think-bearing"] = labels.get(
+                    "fyralis.io/think-bearing", ""
+                )
+            if labels != expected_labels:
+                violations.append(f"{kind} {name} does not use the exact release labels")
+            suffix = f"{role}-deny-all" if kind == "NetworkPolicy" else role
+            if kind in _API_VERSIONS and name != _resource_name(release_name, suffix):
+                violations.append(f"{kind} {name} is not bound to the release identity")
+
+    if len(identities) != len(set(identities)):
+        violations.append("render contains duplicate Kubernetes resource identities")
+
+    serialized = json.dumps(documents, sort_keys=True).casefold()
+    for forbidden in _FORBIDDEN:
+        if forbidden in serialized:
+            violations.append(f"render contains forbidden donor reference: {forbidden}")
+    if "0.0.0.0/0" in serialized or "::/0" in serialized:
+        violations.append("render contains an unrestricted network range")
+
+    deployment_documents = [
+        document for document in documents if document.get("kind") == "Deployment"
+    ]
+    deployments = {
+        _labels(document).get("fyralis.io/role"): document for document in deployment_documents
+    }
+    expected_roles = {role.value for role in RuntimeRole}
+    if len(deployment_documents) != len(expected_roles) or set(deployments) != expected_roles:
+        violations.append("rendered Deployment role inventory does not match the role catalog")
+    if "think" in deployments:
+        violations.append("render contains a forbidden standalone Think Deployment")
+
+    service_account_documents = [
+        document for document in documents if document.get("kind") == "ServiceAccount"
+    ]
+    service_accounts = {
+        _labels(document).get("fyralis.io/role"): document for document in service_account_documents
+    }
+    network_policy_documents = [
+        document for document in documents if document.get("kind") == "NetworkPolicy"
+    ]
+    network_policies = {
+        _labels(document).get("fyralis.io/role"): document for document in network_policy_documents
+    }
+    images: set[str] = set()
+    account_names: set[str] = set()
+    gate_values: set[tuple[object, object, object]] = set()
+
+    for role in RuntimeRole:
+        role_document = deployments.get(role.value)
+        if role_document is None:
+            continue
+        labels = _labels(role_document)
+        if labels.get("app.kubernetes.io/version") != __version__:
+            violations.append(f"{role.value} does not bind the release version label")
+        expected_think = "true" if ROLE_SPECS[role].think_bearing else "false"
+        if labels.get("fyralis.io/think-bearing") != expected_think:
+            violations.append(f"{role.value} has an incorrect Think-bearing label")
+        role_specification = role_document.get("spec", {})
+        if not isinstance(role_specification, dict) or set(role_specification) != {
+            "replicas",
+            "selector",
+            "template",
+        }:
+            violations.append(f"{role.value} Deployment spec contains unapproved controls")
+        replicas = role_specification.get("replicas")
+        if not _bounded_integer(replicas, minimum=0, maximum=100):
+            violations.append(f"{role.value} has an invalid replica count")
+        template = role_specification.get("template")
+        if not isinstance(template, dict) or set(template) != {"metadata", "spec"}:
+            violations.append(f"{role.value} Pod template contains unapproved fields")
+        pod = _pod_spec(role_document)
+        if pod is None:
+            violations.append(f"{role.value} has no valid PodSpec")
+            continue
+        if set(pod) != {
+            "serviceAccountName",
+            "automountServiceAccountToken",
+            "terminationGracePeriodSeconds",
+            "securityContext",
+            "containers",
+        }:
+            violations.append(f"{role.value} PodSpec contains an unapproved field")
+        if pod.get("terminationGracePeriodSeconds") != 30:
+            violations.append(f"{role.value} termination grace period is not exact")
+        template_metadata = role_document.get("spec", {}).get("template", {}).get("metadata")
+        if not isinstance(template_metadata, dict) or set(template_metadata) != {"labels"}:
+            violations.append(f"{role.value} Pod template metadata is not exact")
+            pod_labels: object = None
+        else:
+            pod_labels = template_metadata.get("labels")
+        if release_name is not None:
+            expected_pod_labels = {
+                **_selector_labels(release_name, role.value),
+                "app.kubernetes.io/version": __version__,
+                "fyralis.io/think-bearing": expected_think,
+            }
+            if pod_labels != expected_pod_labels:
+                violations.append(f"{role.value} Pod labels do not match its release identity")
+        containers = pod.get("containers")
+        if not isinstance(containers, list) or len(containers) != 1:
+            violations.append(f"{role.value} must have exactly one container")
+            continue
+        container = cast(dict[str, Any], containers[0])
+        if set(container) != {
+            "name",
+            "image",
+            "imagePullPolicy",
+            "command",
+            "env",
+            "securityContext",
+            "resources",
+            "startupProbe",
+            "livenessProbe",
+            "readinessProbe",
+        }:
+            violations.append(f"{role.value} container contains an unapproved field")
+        selector_block = role_document.get("spec", {}).get("selector")
+        selector = selector_block.get("matchLabels") if isinstance(selector_block, dict) else None
+        expected_selector = (
+            None
+            if release_name is None
+            else {"matchLabels": _selector_labels(release_name, role.value)}
+        )
+        if not isinstance(selector, dict) or not isinstance(pod_labels, dict):
+            violations.append(f"{role.value} is missing its Deployment selectors")
+        elif selector_block != expected_selector:
+            violations.append(f"{role.value} Deployment selector is not bound to its role")
+        elif any(pod_labels.get(key) != value for key, value in selector.items()):
+            violations.append(f"{role.value} Deployment selector does not match its Pod labels")
+        image = container.get("image")
+        if not isinstance(image, str) or _IMAGE.fullmatch(image) is None:
+            violations.append(f"{role.value} image is not the approved digest reference")
+        else:
+            images.add(image)
+        if container.get("command") != ["fyralis", "role", "run", role.value]:
+            violations.append(f"{role.value} command does not match the role catalog")
+        if (
+            container.get("name") != role.value
+            or container.get("imagePullPolicy") != "IfNotPresent"
+        ):
+            violations.append(f"{role.value} container identity is not exact")
+
+        environment = container.get("env")
+        if not isinstance(environment, list):
+            violations.append(f"{role.value} environment is not explicit")
+            environment = []
+        if any(not isinstance(item, dict) for item in environment):
+            violations.append(f"{role.value} environment contains a non-object entry")
+        if "envFrom" in container:
+            violations.append(f"{role.value} uses forbidden envFrom")
+        names = [item.get("name") for item in environment if isinstance(item, dict)]
+        if len(names) != len(set(names)):
+            violations.append(f"{role.value} repeats an environment variable")
+        by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
+        unknown_names = set(names) - _PLAIN_ENV - set(_SECRET_ENV.values())
+        if unknown_names:
+            violations.append(f"{role.value} has unapproved environment variables: {unknown_names}")
+        required_plain = {
+            "FYRALIS_ROLE": role.value,
+            "FYRALIS_RELEASE_VERSION": __version__,
+            "FYRALIS_DATABASE_CONNECTIONS_PER_POD": str(
+                ROLE_SPECS[role].database_connections_per_pod
+            ),
+        }
+        for name, expected_value in required_plain.items():
+            if by_name.get(name, {}).get("value") != expected_value:
+                violations.append(f"{role.value} has an invalid {name} value")
+        for name in (
+            "FYRALIS_ROLE_ENABLED",
+            "FYRALIS_SOURCE_INTAKE_ENABLED",
+            "FYRALIS_ROUTE_RELEASE_ENABLED",
+            "FYRALIS_THINK_ENABLED",
+        ):
+            if by_name.get(name, {}).get("value") not in {"true", "false"}:
+                violations.append(f"{role.value} has a noncanonical {name} value")
+        for name in _PLAIN_ENV:
+            if "valueFrom" in by_name.get(name, {}):
+                violations.append(f"{role.value} loads non-secret setting {name} from a secret")
+            if set(by_name.get(name, {})) != {"name", "value"}:
+                violations.append(f"{role.value} has a malformed plain setting {name}")
+
+        active = _bounded_integer(replicas, minimum=1, maximum=100)
+        credentials = _credential_classes(cast(list[dict[str, Any]], environment))
+        expected_credentials = ROLE_SPECS[role].credentials if active else frozenset()
+        expected_environment = _PLAIN_ENV | {
+            _SECRET_ENV[credential] for credential in expected_credentials
+        }
+        if set(names) != expected_environment:
+            violations.append(f"{role.value} environment does not match its exact role policy")
+        if credentials != expected_credentials:
+            violations.append(f"{role.value} credential exposure does not match its role policy")
+        for credential in credentials:
+            item = by_name[_SECRET_ENV[credential]]
+            reference = item.get("valueFrom", {}).get("secretKeyRef")
+            if (
+                set(item) != {"name", "valueFrom"}
+                or set(item.get("valueFrom", {})) != {"secretKeyRef"}
+                or not isinstance(reference, dict)
+                or set(reference) != {"name", "key"}
+            ):
+                violations.append(f"{role.value} {credential.value} credential is not an exact ref")
+                continue
+            suffix, key = _SECRET_SUFFIX_KEY[credential]
+            expected_secret = (
+                None
+                if release_name is None
+                else _resource_name(release_name, f"{role.value}-{suffix}")
+            )
+            if reference.get("name") != expected_secret:
+                violations.append(
+                    f"{role.value} {credential.value} credential crosses role identity"
+                )
+            if reference.get("key") != key:
+                violations.append(f"{role.value} {credential.value} credential uses an invalid key")
+        for item in environment:
+            if not isinstance(item, dict) or "valueFrom" not in item:
+                continue
+            if item.get("name") not in {_SECRET_ENV[item] for item in expected_credentials}:
+                violations.append(f"{role.value} has an unapproved credential reference")
+
+        enabled_value = by_name.get("FYRALIS_ROLE_ENABLED", {}).get("value")
+        source_value = by_name.get("FYRALIS_SOURCE_INTAKE_ENABLED", {}).get("value")
+        think_value = by_name.get("FYRALIS_THINK_ENABLED", {}).get("value")
+        gate_values.add(
+            (
+                source_value,
+                by_name.get("FYRALIS_ROUTE_RELEASE_ENABLED", {}).get("value"),
+                think_value,
+            )
+        )
+        if active and enabled_value != "true":
+            violations.append(f"{role.value} is active while its role switch is off")
+        if (
+            active
+            and role in {RuntimeRole.WEBHOOK_API, RuntimeRole.POLL_BACKFILL}
+            and source_value != "true"
+        ):
+            violations.append(f"{role.value} is active while source intake is off")
+        if active and ROLE_SPECS[role].think_bearing and think_value != "true":
+            violations.append(f"{role.value} is active while Think is off")
+
+        security = container.get("securityContext", {})
+        if security != {
+            "allowPrivilegeEscalation": False,
+            "readOnlyRootFilesystem": True,
+            "capabilities": {"drop": ["ALL"]},
+        }:
+            violations.append(f"{role.value} container security context is not hardened")
+        violations.extend(_validate_resources(container.get("resources"), role=role.value))
+        for probe_name, kind in (
+            ("startupProbe", "live"),
+            ("livenessProbe", "live"),
+            ("readinessProbe", "ready"),
+        ):
+            expected_command = ["fyralis", "role", "probe", role.value, kind]
+            probe = container.get(probe_name)
+            expected_probe_keys = {
+                "exec",
+                "initialDelaySeconds",
+                "periodSeconds",
+                "timeoutSeconds",
+                "failureThreshold",
+            }
+            if (
+                not isinstance(probe, dict)
+                or set(probe) != expected_probe_keys
+                or set(probe.get("exec", {})) != {"command"}
+                or probe.get("exec", {}).get("command") != expected_command
+            ):
+                violations.append(f"{role.value} {probe_name} is not the approved exec probe")
+            elif any(
+                not _bounded_integer(probe.get(name), minimum=minimum, maximum=maximum)
+                for name, minimum, maximum in (
+                    ("initialDelaySeconds", 0, 300),
+                    ("periodSeconds", 1, 300),
+                    ("timeoutSeconds", 1, 60),
+                    ("failureThreshold", 1, 30),
+                )
+            ):
+                violations.append(f"{role.value} {probe_name} has invalid timing")
+
+        pod_security = pod.get("securityContext", {})
+        expected_pod_security = {
+            "runAsNonRoot": True,
+            "runAsUser": 65532,
+            "runAsGroup": 65532,
+            "fsGroup": 65532,
+            "seccompProfile": {"type": "RuntimeDefault"},
+        }
+        if pod_security != expected_pod_security:
+            violations.append(f"{role.value} Pod security context is not hardened")
+        if pod.get("automountServiceAccountToken") is not False:
+            violations.append(f"{role.value} mounts a Kubernetes service-account token")
+        account = pod.get("serviceAccountName")
+        expected_account = (
+            None if release_name is None else _resource_name(release_name, role.value)
+        )
+        if (
+            not isinstance(account, str)
+            or account != expected_account
+            or account == "default"
+            or account in account_names
+        ):
+            violations.append(f"{role.value} does not have a unique service account")
+        else:
+            account_names.add(account)
+        service_account = service_accounts.get(role.value)
+        if (
+            service_account is None
+            or service_account.get("automountServiceAccountToken") is not False
+        ):
+            violations.append(f"{role.value} ServiceAccount is absent or mounts a token")
+        elif set(service_account) != {
+            "apiVersion",
+            "kind",
+            "metadata",
+            "automountServiceAccountToken",
+        } or set(service_account.get("metadata", {})) != {"name", "labels"}:
+            violations.append(f"{role.value} ServiceAccount contains unapproved authority")
+        elif service_account.get("metadata", {}).get("name") != account:
+            violations.append(f"{role.value} Pod does not use its role ServiceAccount")
+        policy = network_policies.get(role.value)
+        policy_spec = {} if policy is None else policy.get("spec", {})
+        expected_network_selector = (
+            None
+            if release_name is None
+            else {"matchLabels": _selector_labels(release_name, role.value)}
+        )
+        if (
+            policy is None
+            or set(policy_spec) != {"podSelector", "policyTypes", "ingress", "egress"}
+            or policy_spec.get("policyTypes") != ["Ingress", "Egress"]
+            or policy_spec.get("ingress") != []
+            or policy_spec.get("egress") != []
+        ):
+            violations.append(f"{role.value} lacks a default-deny NetworkPolicy")
+        elif policy_spec.get("podSelector") != expected_network_selector:
+            violations.append(f"{role.value} NetworkPolicy does not select its Deployment Pods")
+
+    if len(gate_values) != 1:
+        violations.append("role Deployments do not share one global gate configuration")
+
+    jobs = [document for document in documents if document.get("kind") == "Job"]
+    if len(jobs) > 1:
+        violations.append("render contains more than one migration Job")
+    if jobs:
+        job = jobs[0]
+        job_spec = job.get("spec", {})
+        if not isinstance(job_spec, dict) or set(job_spec) != {"backoffLimit", "template"}:
+            violations.append("migration Job spec contains unapproved execution controls")
+        elif job_spec.get("backoffLimit") != 0:
+            violations.append("migration Job retries are not fail-closed")
+        if _labels(job).get("fyralis.io/role") != "migration":
+            violations.append("the only Job is not the migration role")
+        pod = _pod_spec(job)
+        containers = [] if pod is None else pod.get("containers", [])
+        if not isinstance(containers, list) or len(containers) != 1:
+            violations.append("migration Job must have exactly one container")
+        else:
+            container = cast(dict[str, Any], containers[0])
+            if set(container) != {
+                "name",
+                "image",
+                "imagePullPolicy",
+                "command",
+                "env",
+                "securityContext",
+                "resources",
+            }:
+                violations.append("migration container contains an unapproved field")
+            if container.get("command") != ["fyralis", "migrations", "apply"]:
+                violations.append("migration Job does not use the approved command")
+            if (
+                container.get("name") != "migration"
+                or container.get("imagePullPolicy") != "IfNotPresent"
+            ):
+                violations.append("migration container identity is not exact")
+            environment = container.get("env", [])
+            if not isinstance(environment, list):
+                environment = []
+                violations.append("migration environment is not explicit")
+            if any(not isinstance(item, dict) for item in environment):
+                violations.append("migration environment contains a non-object entry")
+            names = [item.get("name") for item in environment if isinstance(item, dict)]
+            if (
+                len(names) != 2
+                or len(names) != len(set(names))
+                or set(names) != {"FYRALIS_DATABASE_CONNECTIONS_PER_POD", "FYRALIS_DATABASE_URL"}
+            ):
+                violations.append("migration environment does not match its exact role policy")
+            by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
+            connection_setting = by_name.get("FYRALIS_DATABASE_CONNECTIONS_PER_POD", {})
+            if (
+                set(connection_setting) != {"name", "value"}
+                or connection_setting.get("value") != "1"
+            ):
+                violations.append("migration database connection ceiling is invalid")
+            database_setting = by_name.get("FYRALIS_DATABASE_URL", {})
+            database_reference = database_setting.get("valueFrom", {}).get("secretKeyRef")
+            expected_migration_secret = (
+                None if release_name is None else _resource_name(release_name, "migration-database")
+            )
+            if (
+                set(database_setting) != {"name", "valueFrom"}
+                or set(database_setting.get("valueFrom", {})) != {"secretKeyRef"}
+                or not isinstance(database_reference, dict)
+                or set(database_reference) != {"name", "key"}
+                or database_reference.get("name") != expected_migration_secret
+                or database_reference.get("key") != "database-url"
+            ):
+                violations.append("migration database credential is not the exact migration ref")
+            credentials = _credential_classes(cast(list[dict[str, Any]], environment))
+            if credentials != {CredentialClass.DATABASE}:
+                violations.append("migration Job has credentials beyond its database owner")
+            image = container.get("image")
+            if not isinstance(image, str) or _IMAGE.fullmatch(image) is None:
+                violations.append("migration Job image is not the approved digest reference")
+            else:
+                images.add(image)
+            security = container.get("securityContext", {})
+            if security != {
+                "allowPrivilegeEscalation": False,
+                "readOnlyRootFilesystem": True,
+                "capabilities": {"drop": ["ALL"]},
+            }:
+                violations.append("migration container security context is not hardened")
+            violations.extend(_validate_resources(container.get("resources"), role="migration"))
+        if pod is None or pod.get("restartPolicy") != "Never":
+            violations.append("migration Job restart policy is not fail-closed")
+        if pod is not None:
+            if set(pod) != {
+                "restartPolicy",
+                "serviceAccountName",
+                "automountServiceAccountToken",
+                "securityContext",
+                "containers",
+            }:
+                violations.append("migration PodSpec contains an unapproved field")
+            expected_security = {
+                "runAsNonRoot": True,
+                "runAsUser": 65532,
+                "runAsGroup": 65532,
+                "fsGroup": 65532,
+                "seccompProfile": {"type": "RuntimeDefault"},
+            }
+            if pod.get("securityContext") != expected_security:
+                violations.append("migration Pod security context is not hardened")
+            if pod.get("automountServiceAccountToken") is not False:
+                violations.append("migration Pod mounts a Kubernetes service-account token")
+            migration_metadata = job.get("spec", {}).get("template", {}).get("metadata")
+            expected_migration_labels = (
+                None
+                if release_name is None
+                else {
+                    **_selector_labels(release_name, "migration"),
+                    "app.kubernetes.io/version": __version__,
+                }
+            )
+            if (
+                not isinstance(migration_metadata, dict)
+                or set(migration_metadata) != {"labels"}
+                or migration_metadata.get("labels") != expected_migration_labels
+            ):
+                violations.append("migration Pod labels do not match its release identity")
+        migration_policy = network_policies.get("migration")
+        migration_policy_spec = {} if migration_policy is None else migration_policy.get("spec", {})
+        if (
+            migration_policy is None
+            or set(migration_policy_spec) != {"podSelector", "policyTypes", "ingress", "egress"}
+            or migration_policy_spec.get("policyTypes") != ["Ingress", "Egress"]
+            or migration_policy_spec.get("ingress") != []
+            or migration_policy_spec.get("egress") != []
+        ):
+            violations.append("migration Job lacks a default-deny NetworkPolicy")
+        migration_account = service_accounts.get("migration")
+        if (
+            migration_account is None
+            or migration_account.get("automountServiceAccountToken") is not False
+        ):
+            violations.append("migration ServiceAccount is absent or mounts a token")
+        elif pod is not None and migration_account.get("metadata", {}).get("name") != pod.get(
+            "serviceAccountName"
+        ):
+            violations.append("migration Pod does not use its migration ServiceAccount")
+        if migration_account is not None and (
+            set(migration_account)
+            != {"apiVersion", "kind", "metadata", "automountServiceAccountToken"}
+            or set(migration_account.get("metadata", {})) != {"name", "labels"}
+        ):
+            violations.append("migration ServiceAccount contains unapproved authority")
+        expected_migration_account = (
+            None if release_name is None else _resource_name(release_name, "migration")
+        )
+        if pod is not None and pod.get("serviceAccountName") != expected_migration_account:
+            violations.append("migration Pod uses an invalid ServiceAccount")
+        if pod is not None and migration_policy is not None:
+            pod_labels = job.get("spec", {}).get("template", {}).get("metadata", {}).get("labels")
+            expected_selector = {
+                key: value
+                for key, value in cast(dict[str, Any], pod_labels or {}).items()
+                if key
+                in {"app.kubernetes.io/name", "app.kubernetes.io/instance", "fyralis.io/role"}
+            }
+            if migration_policy.get("spec", {}).get("podSelector") != {
+                "matchLabels": expected_selector
+            }:
+                violations.append("migration NetworkPolicy does not select the migration Pod")
+
+    expected_auxiliary_roles = expected_roles | ({"migration"} if jobs else set())
+    if (
+        len(service_account_documents) != len(expected_auxiliary_roles)
+        or set(service_accounts) != expected_auxiliary_roles
+    ):
+        violations.append("rendered ServiceAccount inventory does not match workloads")
+    if (
+        len(network_policy_documents) != len(expected_auxiliary_roles)
+        or set(network_policies) != expected_auxiliary_roles
+    ):
+        violations.append("rendered NetworkPolicy inventory does not match workloads")
+
+    autoscalers = [
+        document for document in documents if document.get("kind") == "HorizontalPodAutoscaler"
+    ]
+    disruption_budgets = [
+        document for document in documents if document.get("kind") == "PodDisruptionBudget"
+    ]
+    if len({_labels(item).get("fyralis.io/role") for item in autoscalers}) != len(autoscalers):
+        violations.append("render contains duplicate autoscalers for one role")
+    if len({_labels(item).get("fyralis.io/role") for item in disruption_budgets}) != len(
+        disruption_budgets
+    ):
+        violations.append("render contains duplicate disruption budgets for one role")
+    for document in documents:
+        if document.get("kind") == "HorizontalPodAutoscaler":
+            role = _labels(document).get("fyralis.io/role")
+            deployment = deployments.get(role)
+            if deployment is None or deployment.get("spec", {}).get("replicas", 0) == 0:
+                violations.append(f"HPA can revive disabled role {role}")
+            specification = document.get("spec", {})
+            if not isinstance(specification, dict) or set(specification) != {
+                "scaleTargetRef",
+                "minReplicas",
+                "maxReplicas",
+                "metrics",
+            }:
+                violations.append(f"HPA has unapproved scaling controls for {role}")
+            minimum_replicas = specification.get("minReplicas")
+            maximum_replicas = specification.get("maxReplicas")
+            if (
+                not _bounded_integer(minimum_replicas, minimum=1, maximum=100)
+                or not _bounded_integer(maximum_replicas, minimum=1, maximum=100)
+                or cast(int, minimum_replicas) > cast(int, maximum_replicas)
+            ):
+                violations.append(f"HPA has an invalid replica range for {role}")
+            metrics = specification.get("metrics")
+            target_cpu = None
+            if isinstance(metrics, list) and len(metrics) == 1 and isinstance(metrics[0], dict):
+                target_cpu = (
+                    metrics[0].get("resource", {}).get("target", {}).get("averageUtilization")
+                )
+            expected_metrics = [
+                {
+                    "type": "Resource",
+                    "resource": {
+                        "name": "cpu",
+                        "target": {
+                            "type": "Utilization",
+                            "averageUtilization": target_cpu,
+                        },
+                    },
+                }
+            ]
+            if (
+                not _bounded_integer(target_cpu, minimum=1, maximum=100)
+                or metrics != expected_metrics
+            ):
+                violations.append(f"HPA metrics are not the approved CPU target for {role}")
+            target = specification.get("scaleTargetRef", {})
+            if deployment is not None and target != {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": deployment.get("metadata", {}).get("name"),
+            }:
+                violations.append(f"HPA does not target its role Deployment for {role}")
+        if document.get("kind") == "PodDisruptionBudget":
+            role = _labels(document).get("fyralis.io/role")
+            deployment = deployments.get(role)
+            if deployment is None or deployment.get("spec", {}).get("replicas", 0) == 0:
+                violations.append(f"PDB targets disabled role {role}")
+            specification = document.get("spec", {})
+            if not isinstance(specification, dict) or set(specification) != {
+                "maxUnavailable",
+                "selector",
+            }:
+                violations.append(f"PDB has unapproved disruption controls for {role}")
+            if not _bounded_integer(specification.get("maxUnavailable"), minimum=0, maximum=1):
+                violations.append(f"PDB has an invalid maxUnavailable for {role}")
+            selector = specification.get("selector")
+            deployment_selector = (
+                None if deployment is None else deployment.get("spec", {}).get("selector")
+            )
+            if selector != deployment_selector:
+                violations.append(f"PDB does not select its role Deployment for {role}")
+
+    if len(images) != 1:
+        violations.append("workloads do not share exactly one image digest")
+    elif expected_image is not None and images != {expected_image}:
+        violations.append("rendered image digest does not match the validated release manifest")
+
+    return violations
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Render and validate the Fyralis Helm contract")
+    parser.add_argument("--helm", type=Path, required=True)
+    parser.add_argument("--values", type=Path, required=True)
+    parser.add_argument("--chart", type=Path, default=CHART)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--wheel", type=Path, required=True)
+    parser.add_argument("--sbom", type=Path, required=True)
+    parser.add_argument("--scan-report", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.chart.resolve() != CHART.resolve():
+            raise ValueError("deployment proof accepts only the repository's governing chart")
+        manifest_bytes = args.manifest.read_bytes()
+        manifest = json.loads(manifest_bytes)
+        validate_release_manifest(manifest)
+        artifact_violations = check_manifest_artifacts(
+            manifest,
+            wheel=args.wheel,
+            sbom=args.sbom,
+            scan_report=args.scan_report,
+        )
+        if artifact_violations:
+            raise RuntimeError(f"release artifact validation failed: {artifact_violations}")
+        source = cast(dict[str, str], manifest["source"])
+        expected_source = (source["revision"], source["tree_digest"])
+        if current_source_identity(ROOT) != expected_source:
+            raise RuntimeError("deployment source/chart does not match the release manifest")
+        locks = cast(dict[str, str], manifest["locks"])
+        if hashlib.sha256((ROOT / "uv.lock").read_bytes()).hexdigest() != locks["uv"]:
+            raise RuntimeError("deployment lock does not match the release manifest")
+        image = cast(dict[str, Any], manifest["image"])
+        expected_image = f"{image['repository']}@{image['digest']}"
+        rendered = render_chart(
+            args.helm,
+            args.chart,
+            args.values,
+            image_digest=cast(str, image["digest"]),
+        )
+        violations = validate_rendered_documents(
+            parse_rendered_documents(rendered), expected_image=expected_image
+        )
+        if current_source_identity(ROOT) != expected_source:
+            raise RuntimeError("deployment source/chart changed during deployment validation")
+        final_artifact_violations = check_manifest_artifacts(
+            manifest,
+            wheel=args.wheel,
+            sbom=args.sbom,
+            scan_report=args.scan_report,
+        )
+        if final_artifact_violations:
+            raise RuntimeError(
+                f"release artifacts changed during deployment validation: "
+                f"{final_artifact_violations}"
+            )
+        if args.manifest.read_bytes() != manifest_bytes:
+            raise RuntimeError("release manifest changed during deployment validation")
+    except (OSError, RuntimeError, ValueError, yaml.YAMLError) as error:
+        print(f"deployment-check: FAIL: {error}")
+        return 1
+    if violations:
+        for violation in violations:
+            print(f"deployment-check: FAIL: {violation}")
+        return 1
+    print("deployment-check: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

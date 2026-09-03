@@ -1,0 +1,48 @@
+{{- if .Values.migration.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "fyralis.resourceName" (dict "root" . "suffix" "migration") }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "migration"
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "fyralis.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+        fyralis.io/role: "migration"
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "fyralis.resourceName" (dict "root" . "suffix" "migration") }}
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migration
+          image: {{ printf "%s@%s" .Values.image.repository .Values.image.digest | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["fyralis", "migrations", "apply"]
+          env:
+            - name: FYRALIS_DATABASE_CONNECTIONS_PER_POD
+              value: {{ .Values.migration.databaseConnectionsPerPod | quote }}
+            - name: FYRALIS_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "fyralis.resourceName" (dict "root" . "suffix" "migration-database") }}
+                  key: database-url
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.migration.resources | nindent 12 }}
+{{- end }}

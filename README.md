@@ -29,9 +29,12 @@ test doubles.
 make setup         # create the uv environment
 make architecture  # reject forbidden imports
 make contracts     # reject public API drift
-make release-contracts # test the PR 1A release contracts without building an image
+make release-contracts # test the PR 1A/1B release and deployment contracts
 make release-check # validate pinned release inputs and donor-artifact guards
 make release-candidate # build and locally qualify a candidate; never pushes it
+make deployment-check HELM=/path/to/helm DEPLOY_VALUES=/path/to/values.json \
+  RELEASE_DIR=/path/to/release WHEEL=/path/to/fyralis.whl
+                   # bind the PR 1B chart to an exact local release manifest
 make i0            # Phase 0 integration gate
 make i1            # Phase 1 Evidence Ledger integration gate (requires local PostgreSQL)
 make i2            # Phase 2 exact Object identity/binding gate (requires local PostgreSQL)
@@ -45,9 +48,13 @@ make test          # isolated tests, including a disposable PostgreSQL database 
 make check         # all static and executable checks
 ```
 
-The installed PR 1A command surface is deliberately limited to `fyralis version`,
-`fyralis release inspect`, `fyralis migrations inspect`, and `fyralis migrations apply`.
-Migration execution requires `FYRALIS_DATABASE_URL`; the other commands are read-only. The release
+The installed release command surface contains `fyralis version`, `fyralis release inspect`,
+`fyralis migrations inspect`, `fyralis migrations apply`, `fyralis roles inspect`, and exact
+`run`/`live`/`ready` commands for the seven PR 1B roles. Migration execution requires
+`FYRALIS_DATABASE_URL`; inspection commands are read-only. Every PR 1B role command is intentionally
+fail-closed: liveness proves only that configuration parsed, readiness reports disabled or
+runtime-unavailable, and `run` never starts provider, transport, storage, Object, access, or Think
+work. The release
 candidate target requires Docker with Buildx and public network access for immutable image pulls and
 a fresh vulnerability database. It rejects a dirty Git tree, builds only for `linux/amd64`, uses
 disposable PostgreSQL for migration proof, and writes local artifacts under `dist/release`; it does
@@ -58,12 +65,28 @@ cannot be retried away. A locally valid manifest still records `pending_external
 authorized GitHub OIDC run must produce and verify the keyless signature before anyone can claim a
 signed release.
 
-The final image built from immutable Python 3.12.14 Azure Linux `linux/amd64` builder and distroless
-runtime bases is locally artifact-qualified: its CycloneDX 1.6 SBOM passes the approved
+The PR 1A-R image built from immutable Python 3.12.14 Azure Linux `linux/amd64` builder and
+distroless runtime bases was locally artifact-qualified for that exact source revision: its
+CycloneDX 1.6 SBOM passes the approved
 fresh-database, fixed-and-unfixed High/Critical Grype gate with no exception. The final runtime has
 no shell or package manager and no installed pip, setuptools, or wheel package or executable; build
 tools remain in the discarded builder stage. The proof-run manifest records
 `pending_external_oidc`; this is not a signed image, deployment, production, Jira, or Think claim.
+That historical proof does not qualify changed PR 1B source or policy; an exact clean PR 1B
+candidate must issue and validate its own manifest and proof artifacts.
+
+PR 1B adds a strict Helm structure for `webhook-api`, `poll-backfill`, `raw-normalizer`,
+`evidence-coordinator`, `identity-repair-redrive`, `assimilation`, and `reconciliation` plus the
+existing migration command. Assimilation and reconciliation are the existing Think-bearing roles;
+there is no nominal standalone Think Deployment. All replicas, autoscaling, migration, source
+intake, route release, and Think switches default off. The chart declares exact per-role commands,
+resource ceilings, connection ceilings, external Secret references, service accounts, hardened
+Pod contexts, exec probes, and default-deny NetworkPolicies, and binds them to one validated release
+manifest/image digest. Chart release names must be one DNS label without dots; long names are
+truncated only with a hash of the complete identity. These are deployment contracts, not proof of
+cluster admission, CNI policy,
+cloud IAM, database grants/pooling, backup/restore, a runnable ingestion role, or Think activation;
+those remain later gates.
 
 Passing I0 proves only that the Phase 0 contracts and executable specification compose.
 It does not claim that any runtime component is implemented or model quality is proven.

@@ -4,11 +4,13 @@ import argparse
 import json
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import TextIO
 
 
 def _parser() -> argparse.ArgumentParser:
+    from fyralis.app.commands import RuntimeRole
+
     parser = argparse.ArgumentParser(prog="fyralis")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("version")
@@ -21,6 +23,19 @@ def _parser() -> argparse.ArgumentParser:
     migration_commands = migrations.add_subparsers(dest="migration_command", required=True)
     migration_commands.add_parser("inspect")
     migration_commands.add_parser("apply")
+
+    roles = commands.add_parser("roles")
+    role_catalog_commands = roles.add_subparsers(dest="roles_command", required=True)
+    role_catalog_commands.add_parser("inspect")
+
+    role = commands.add_parser("role")
+    role_commands = role.add_subparsers(dest="role_command", required=True)
+    role_names = tuple(item.value for item in RuntimeRole)
+    run = role_commands.add_parser("run")
+    run.add_argument("role", choices=role_names)
+    probe = role_commands.add_parser("probe")
+    probe.add_argument("role", choices=role_names)
+    probe.add_argument("kind", choices=("live", "ready"))
     return parser
 
 
@@ -33,9 +48,11 @@ def main(
     *,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
+    environ: Mapping[str, str] | None = None,
 ) -> int:
     output = stdout or sys.stdout
     error_output = stderr or sys.stderr
+    environment = os.environ if environ is None else environ
     args = _parser().parse_args(argv)
 
     if args.command == "version":
@@ -48,13 +65,38 @@ def main(
 
         _print_json(runtime_release_inspection(), output)
         return 0
+    if args.command == "roles":
+        from fyralis.app.commands import role_inspection
+
+        _print_json(role_inspection(), output)
+        return 0
+    if args.command == "role":
+        from fyralis.app.commands import RuntimeRole
+        from fyralis.app.worker import (
+            ProbeKind,
+            RoleDisabledError,
+            RoleRuntimeUnavailableError,
+            compose_role_process,
+        )
+
+        try:
+            process = compose_role_process(RuntimeRole(args.role), environment)
+            if args.role_command == "probe":
+                result = process.probe(ProbeKind(args.kind))
+                _print_json(result.as_dict(), output)
+                return 0 if result.ok else 1
+            process.run()
+        except (ValueError, RoleDisabledError, RoleRuntimeUnavailableError) as error:
+            error_output.write(f"{error}\n")
+            return 78
+        raise AssertionError("role process returned unexpectedly")
     if args.command == "migrations" and args.migration_command == "inspect":
         from fyralis.app.migrations import migration_inspection
 
         _print_json(migration_inspection(), output)
         return 0
     if args.command == "migrations" and args.migration_command == "apply":
-        database_url = os.getenv("FYRALIS_DATABASE_URL")
+        database_url = environment.get("FYRALIS_DATABASE_URL")
         if not database_url:
             error_output.write("set FYRALIS_DATABASE_URL before applying migrations\n")
             raise SystemExit(2)

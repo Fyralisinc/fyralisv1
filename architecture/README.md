@@ -1,7 +1,8 @@
 # Architecture boundary
 
-Fyralis v1 starts as a modular monolith: one deployable process and one PostgreSQL
-database, but components communicate through small public Python contracts.
+Fyralis v1 is a modular monolith: one codebase, release artifact, and PostgreSQL database, with
+components communicating through small public Python contracts. PR 1B defines separate
+fail-closed process boundaries for eventual role isolation; it does not make those roles runnable.
 
 The core dependency order is:
 
@@ -30,13 +31,21 @@ The authoritative machine-readable rule is `dependencies.json`, enforced by
 `public_api_snapshot.json`. Runtime source imports rooted at `fyraliscore`, `services`,
 `lib.shared`, or `lib.observability` are rejected; documentation is outside that source scan.
 
-PR 1A adds no core dependency edge. The `app` package owns the installed inspection/migration CLI
-and reads the packaged release policy and byte-identical migration bundle. Repository build scripts
-may depend on those public application contracts to construct and inspect artifacts; runtime core
-packages do not depend on build tooling.
+PR 1A/1B add no core dependency edge. The `app` package owns the installed
+inspection/migration/role CLI, the closed role catalog, strict environment settings, and the
+fail-closed role-process boundary. Repository build and deployment checks may depend on those public
+application contracts to construct, inspect, render, and validate artifacts; runtime core packages
+do not depend on build tooling. Assimilation and reconciliation are the catalog's only
+Think-bearing roles, matching the existing workflow composition; PR 1B adds no separate Think
+process and does not change workflow or model behavior.
 
 Release checks supplement the Python graph by rejecting donor distributions or local dependency
-sources, forbidden wheel/image paths, deployment references, and SBOM components. The image build
+sources, forbidden wheel/image paths, deployment references, Helm CRDs/override escape hatches, and
+SBOM components. The image build
 context is generated locally with only the checked Dockerfile, the exact prebuilt wheel, and its
 frozen hashed requirements. No donor repository path, package, image, mount, service, or dependency
-is part of the PR 1A artifact.
+is part of the PR 1A artifact. The PR 1B Helm schema and rendered-manifest validator additionally
+lock one digest, release/role identity, deterministic Secret references, exact commands/probes,
+credential classes, resource and connection ceilings, hardened Pod shape, and default-deny network
+shape. This remains structural proof only; cluster admission, CNI/IAM enforcement, database grants,
+and runnable role composition are later gates.

@@ -9,6 +9,7 @@ import pytest
 
 from fyralis import __version__
 from fyralis.app.cli import main
+from fyralis.app.commands import approved_role_commands
 from fyralis.app.release import (
     APPROVED_COMMANDS,
     build_release_manifest,
@@ -41,7 +42,7 @@ def test_release_policy_pins_every_external_artifact() -> None:
     image = policy["image"]
     tools = policy["tools"]
 
-    assert policy["schema_version"] == "fyralis-release-policy-v2"
+    assert policy["schema_version"] == "fyralis-release-policy-v3"
     assert image["repository"] == "ghcr.io/fyralisinc/fyralis"
     assert image["platform"] == "linux/amd64"
     assert re.fullmatch(r"3\.12\.\d+", image["python_version"])
@@ -80,10 +81,10 @@ def test_release_policy_pins_every_external_artifact() -> None:
     assert policy["vulnerability"]["exceptions"] == []
 
 
-def test_superseded_single_base_release_policy_is_rejected(tmp_path: Path) -> None:
+def test_superseded_pr_1a_release_policy_is_rejected(tmp_path: Path) -> None:
     policy = json.loads(POLICY.read_text())
-    policy["schema_version"] = "fyralis-release-policy-v1"
-    policy["image"].pop("build_base")
+    policy["schema_version"] = "fyralis-release-policy-v2"
+    policy["commands"] = policy["commands"][:4]
     path = tmp_path / "policy.json"
     path.write_text(json.dumps(policy), encoding="utf-8")
 
@@ -140,7 +141,7 @@ def test_release_policy_rejects_security_weakening(
         load_release_policy(path)
 
 
-def test_cli_exposes_only_the_pr_1a_commands(capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_exposes_the_exact_pr_1b_command_surface(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["version"]) == 0
     assert capsys.readouterr().out.strip() == "0.1.0"
 
@@ -153,6 +154,14 @@ def test_cli_exposes_only_the_pr_1a_commands(capsys: pytest.CaptureFixture[str])
     migrations = json.loads(capsys.readouterr().out)
     assert migrations["migration_count"] == 46
     assert len(migrations["migration_set_digest"]) == 64
+
+    assert (
+        "fyralis version",
+        "fyralis release inspect",
+        "fyralis migrations inspect",
+        "fyralis migrations apply",
+        *approved_role_commands(),
+    ) == APPROVED_COMMANDS
 
     for forbidden in (["jira"], ["kafka"], ["worker"], ["think"]):
         with pytest.raises(SystemExit, match="2"):

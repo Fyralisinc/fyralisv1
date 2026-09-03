@@ -9,6 +9,7 @@ from fyralis.app.release import build_release_manifest
 from scripts.check_release import (
     check_archive_members,
     check_dependency_sources,
+    check_deployment_sources,
     check_manifest_artifacts,
     check_migration_hash_lock,
     check_release_configuration,
@@ -53,6 +54,33 @@ def test_release_inputs_have_no_donor_or_unlocked_dependency() -> None:
         )
         == []
     )
+    assert check_deployment_sources(ROOT / "deploy" / "helm" / "fyralis") == []
+
+
+def test_deployment_source_guard_rejects_donor_and_override_escape_hatches(
+    tmp_path: Path,
+) -> None:
+    chart = tmp_path / "chart"
+    chart.mkdir()
+    crds = chart / "crds"
+    crds.mkdir()
+    donor_path = chart / "files" / "fyraliscore"
+    donor_path.mkdir(parents=True)
+    (chart / "unsafe.yaml").write_text(
+        "image: donor/fyraliscore:latest\nenvFrom: []\nextraEnv: []\ninitContainers: []\n",
+        encoding="utf-8",
+    )
+    (crds / "unexpected.yaml").write_text("kind: CustomResourceDefinition\n", encoding="utf-8")
+    (donor_path / "payload.txt").write_text("opaque\n", encoding="utf-8")
+
+    violations = check_deployment_sources(chart)
+
+    assert any("donor" in violation for violation in violations)
+    assert any("envFrom" in violation for violation in violations)
+    assert any("extraEnv" in violation for violation in violations)
+    assert any("initContainers" in violation for violation in violations)
+    assert any("CRD" in violation for violation in violations)
+    assert any("path" in violation and "fyraliscore" in violation for violation in violations)
 
 
 def test_migration_hash_lock_rejects_changed_inventory(tmp_path: Path) -> None:

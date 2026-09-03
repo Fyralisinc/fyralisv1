@@ -4652,3 +4652,18 @@ Future guardrail: permit only a small bounded retry when the scanner emits no re
 first emitted output—whether valid, invalid, stale, vulnerable, or accompanied by a nonzero tool
 status—must be parsed and judged once under the unchanged policy. Exhausted no-report attempts still
 fail the build and cannot produce a manifest.
+
+## LRN-20260903-315 — Helm lint is not a deployment-isolation proof
+
+Pinned Helm lint and a successful template render did not reject overlong/colliding names,
+cross-role selector substitution, cross-release Secret references, hidden CRDs, added Pod mutation
+annotations, duplicate environment entries, unsafe scaling controls, or a NetworkPolicy selector
+that no longer selected its workload. Several were valid YAML and some were accepted by Helm while
+silently changing identity or authority.
+
+Future guardrail: validate the complete rendered resource graph after schema/lint. Bind every
+resource, selector, workload identity, external Secret reference, command, probe, label and image to
+one release/role catalog; exercise adversarial long release names; reject unapproved resource kinds
+and shape extensions; and compare the clean source plus release artifacts again after rendering.
+Keep cluster admission, CNI, IAM and database enforcement as separate environment proofs rather than
+claiming them from a chart render.

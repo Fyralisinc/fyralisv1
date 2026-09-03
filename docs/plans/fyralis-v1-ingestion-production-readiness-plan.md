@@ -10,7 +10,8 @@
   commits; neither grants production deployment, company data, credentials, Jira activation, Think
   activation, or remote mutation. A separate standing authorization permits later local PR
   boundaries only after their documented prerequisites pass. PR 1A's local artifact-security gate
-  now passes; PR 1B and the rest of Phase 1 remain separate, unimplemented gates.
+  passes and PR 1B's fail-closed structural role/chart contract is implemented; PR 1C, the Phase 1
+  exit, and every production runtime gate remain separate and unimplemented.
 - **V1 baseline reviewed:** `85b2c13b10c6a8e4a63c489f0f679232e8d24c80`
 - **Donor current-core baseline reviewed:** `04e1d466f9e378bf7c882840fcdc8d8b53651384`
 - **Provenance:** copied from the local donor-side planning report written against the two documented
@@ -74,30 +75,39 @@ Short terms used below:
 ```text
 ONE Fyralis V1 repository, release, image, and deployment chart
   |
-  |-- connector API / poller / backfill roles
+  |-- webhook-api / poll-backfill roles
   |     -> raw S3 + raw Kafka
   |
-  |-- normalizer role
+  |-- raw-normalizer role
   |     -> versioned NormalizedEnvelope on normalized Kafka
   |
-  |-- Evidence-writer role
+  |-- evidence-coordinator role
   |     -> adapter -> EvidenceCandidate
   |     -> V1 Evidence ledger transaction
   |          Evidence + revision outcome
   |          + pending semantic route when applicable
   |          + EVIDENCE_STORED_PENDING_GROUNDING delivery receipt
   |
-  |-- grounding role
+  |-- identity-repair-redrive role
   |     -> Object relationship/binding decisions
   |     -> GROUNDING_COMPLETE_PENDING_AUTHORIZATION
   |
-  |-- Phase 5 authorization/security role
+  |-- evidence-coordinator + identity-repair-redrive trusted checks (Phase 5)
   |     -> current-authority gate may promote to READY_FOR_THINK
   |     -> only then is the existing route claimable
   |
-  `-- Think role
-        -> trusted proposal admission -> Object State
+  `-- assimilation + reconciliation roles (the existing Think-bearing roles)
+        -> existing trusted proposal admission -> Object State
 ```
+
+There is no nominal standalone Think Deployment or dispatch layer. DEC-20260903-253 records the
+requesting owner's decision that the existing assimilation and reconciliation processes are the
+Think-bearing roles. PR 1B keeps both disabled by default and always unrunnable and does not select
+a provider, authorize model calls, or enable Think.
+The diagram names processing stages, not extra Deployments: `evidence-coordinator` owns append,
+custody/readiness receipts, route-policy orchestration, and later authorization coordination;
+`identity-repair-redrive` owns grounding, repair, and redrive work. Route release is a trusted claim
+predicate enforced when assimilation/reconciliation consume work, not a standalone route worker.
 
 `Fyralisinc/fyralisv1` is the single destination repository. Build any later selected connector,
 raw-custody, normalization, delivery, and operator capability in clear V1 packages, starting with
@@ -129,11 +139,15 @@ Implementation ownership should stay clear:
 - **Model-behavior team:** define how authorized grounded context is presented,
   govern native-signal semantic ceilings, and qualify proposal quality after
   the trusted runtime accepts the handoff.
-- **One release, separate processes:** build one dependency lock, release
-  version, container image, SBOM, and deployment chart. Run connector,
-  normalizer, Evidence, grounding, route, and Think roles as separate
-  Deployments/Jobs with independent replica counts, service accounts, topic
-  permissions, network rules, resources, and kill switches.
+- **One release, separate processes:** build one dependency lock, release version, container image,
+  SBOM, and deployment chart. Use the closed role mapping above: acquisition runs as `webhook-api`
+  or `poll-backfill`; normalization as `raw-normalizer`; append/readiness coordination as
+  `evidence-coordinator`; grounding/repair/redrive as `identity-repair-redrive`; and the existing
+  Think-bearing work as `assimilation` and `reconciliation`. Route release remains a trusted claim
+  predicate, not an eighth worker. Give each role independent replica counts, service accounts,
+  credential-reference classes, network rules, resources, and kill switches. Actual transport
+  permissions arrive only with their owning runtime. Do not create standalone route, grounding, or
+  Think workloads outside this catalog without a later explicit role-model decision.
 - **Internal boundaries:** keep raw Kafka, normalized Kafka, and durable V1
   receipts even though everything lives in one repo. Enforce module boundaries
   and one producer/consumer fixture corpus in CI; forbid imports or runtime calls
@@ -302,10 +316,12 @@ donor port set are recorded. This closes engineering design only. It does not se
 permit real source records, approve Jira/provider assumptions, authorize credentials or production,
 or enable Think. Company-specific targets now belong to the pre-PR-2A gate.
 
-## Phase 1 — Build one deployable V1 release with separate worker roles
+## Phase 1 — Build one deployable V1 release foundation with separate worker boundaries
 
-**Objective:** gain single-repository deployment simplicity without creating one
-process, credential set, scaling unit, or failure domain.
+**Objective:** prove the single-repository artifact, installation, isolation, migration, and
+recovery foundation before adding source/runtime behavior, without creating one process,
+credential set, scaling unit, or failure domain. Phase 1 does not make the reserved role commands
+runnable.
 
 **Build/output**
 
@@ -313,40 +329,48 @@ process, credential set, scaling unit, or failure domain.
   image, SBOM, release manifest, migration chain, and deployment chart with a validated values
   schema. PR 1A may record `pending_external_oidc`; only later cryptographic verification of a real
   keyless signature satisfies the signed-release gate.
-- Separate commands and chart workloads for webhook/API, poll/backfill,
-  raw-normalizer, Evidence-writer/coordinator, identity repair/redrive,
-  assimilation, reconciliation, migration, Think, and any enabled serving API.
-- Independent replica counts, autoscaling, disruption budgets, health checks,
-  resource limits, DB pools/quotas, service accounts, network rules, Kafka/S3
-  permissions, secret mounts, and kill switches for each role. Connector secrets
-  never reach Think; model credentials never reach intake; migration-owner
-  credentials exist only in the migration Job.
+- Separate commands and chart workloads for `webhook-api`, `poll-backfill`, `raw-normalizer`,
+  `evidence-coordinator`, `identity-repair-redrive`, `assimilation`, and `reconciliation`, plus the
+  migration Job. Assimilation and reconciliation are the existing Think-bearing roles; there is no
+  standalone Think workload.
+- Independent replica counts, autoscaling, disruption budgets, health checks, resource and declared
+  database-connection ceilings, service accounts, network rules, deterministic external Secret
+  references, and kill switches for each role. Connector credential references never reach Think;
+  model credential references never reach intake; the migration-owner reference exists only in the
+  migration Job. Actual Kafka/S3 grants, consumer groups, database pools, and production Secret
+  contents are deferred to the runtime/product owners that can prove them.
 - Exec-form Fyralis/Python health probes and external or ephemeral operator diagnostics. The
   distroless runtime intentionally provides no in-container shell or OS package manager.
-- Production-shaped Postgres roles and Evidence/Object/workflow stores with
-  encrypted configuration.
+- PR 1C defines and proves least-privilege Postgres roles/grants for the existing
+  Evidence/Object/workflow schema in a disposable environment, with encrypted external Secret
+  references. It adds no ingestion schema and grants no production credential or infrastructure
+  authority.
 - Independent switches for source intake, route release, and Think workers.
 - Backup, restore, schema-upgrade, and rollback procedures.
 - A scripted/fake semantic provider for interface tests; no live model is
   required for this phase.
-- A rolling-release order: expand-compatible migrations, backward-compatible
-  consumers, producers, then later contract cleanup after old pods and queued
-  envelopes are gone.
+- A rolling-release order contract: expand-compatible migrations precede future backward-compatible
+  consumers and producers, with contract cleanup only after old pods and queued envelopes are gone.
+  Phase 1 can prove the artifact/schema portions; each later runtime proves its applicable
+  consumer/producer steps.
 
 **How to test it**
 
 - From an empty database, apply migrations, register a test source, append a
   fixture, inspect its durable route, and repeat the deployment.
 - Render the chart and prove every workload defaults to the same V1 image digest
-  and release label, while retaining unique commands, identities, consumer
-  groups, pools, resources, and kill switches. No donor image/service may appear.
+  and release label, while retaining unique commands, identities, credential-reference classes,
+  declared connection/resource ceilings, and kill switches. No donor
+  image/service may appear. Actual transport consumer groups and pools are tested only once their
+  owning runtime exists.
 - Prove health checks invoke exec-form Fyralis/Python commands and no runbook or chart hook assumes
   an in-container shell or package manager.
-- Start, stop, restart, and scale each role independently. With Think scaled to
-  zero or its provider unavailable, intake and canonical Evidence storage must
-  continue within declared backpressure limits.
-- Rehearse mixed N/N-1 pods, queued N-1 envelopes, expand-compatible migration,
-  rolling upgrade, and whole-release rollback.
+- Prove every disabled role has an independent identity, replica/autoscaling control, credential
+  reference set, and fail-closed run/readiness behavior. Rehearse chart changes with workload
+  replicas held at zero; starting real role loops is outside Phase 1.
+- Rehearse N/N-1 artifact and schema compatibility, expand-compatible migration, disabled-workload
+  rolling chart upgrade, and whole-release rollback. Queued normalized envelopes do not exist yet
+  and are tested by their later transport/runtime owner.
 - Restore the database from backup and demonstrate identical Evidence/head
   state.
 - Run V1's Evidence, Object, route, and workflow integration suites using the
@@ -354,10 +378,12 @@ process, credential set, scaling unit, or failure domain.
 
 **Exit gate**
 
-A clean environment can be installed, upgraded, rolled back, backed up, and
-restored without manual table repair. Every command starts from the one V1
-artifact but can fail, scale, and be authorized independently. Semantic workers
-can remain disabled while ingestion continues.
+A clean environment can install, upgrade, roll back, back up, and restore the one V1 artifact and
+existing schema without manual table repair. Every declared role has an independently scoped
+command, identity, configuration, and fail-closed disabled state. Phase 1 makes no claim that source
+intake or canonical ingestion is runnable or continues through semantic-worker failure. Each later
+runtime PR must prove its own start/restart/scale, least-privilege, crash recovery, and continuity
+behavior; full intake-to-Think continuity remains gated by the authorization and end-to-end phases.
 
 PR 1A implements only the local artifact foundation. Its initial Trixie-pinned candidate passed the
 wheel, non-root image, packaged migration, dedicated PostgreSQL 16 + vector replay, and CycloneDX
@@ -374,8 +400,20 @@ later source revision. The final retry-bearing revision must issue and validate 
 manifest with `pending_external_oidc`. The local builder may retry twice only when Grype emits no
 report; the first emitted output is validated once, and exhausted no-report attempts, invalid/stale
 output, tool failure, or a policy finding still stop the build without a manifest. This clears
-only PR 1A's local artifact-security gate; no signature, deployment chart, role isolation,
-backup/restore, rollout, production, Jira, or Think claim exists.
+only PR 1A's local artifact-security gate.
+
+PR 1B adds the closed seven-role catalog, strict settings/factories, fail-closed run and exec-probe
+commands, release-policy v3 inventory, and one strict Helm chart/schema. The rendered validator
+binds the chart to the clean source, release manifest, wheel, SBOM, scan report, and one image
+digest; proves exact role/release identities and collision-resistant long names; rejects donor
+artifacts, CRDs, override paths, cross-role/cross-release credentials, selector drift, unsafe Pod or
+scaling controls, and non-default-deny policy shapes; and keeps all roles, autoscaling, migration,
+source intake, route release, and Think off by default. It declares resource and database-connection
+ceilings but does not create real pools or grants. Every role remains deliberately unavailable, so
+this is not cluster admission/CNI/IAM proof, a deployable runtime, backup/restore/rollout proof, a
+Phase 1 exit, production, Jira, or Think activation. The chart specifies only the migration Job
+shape; PR 1C must define its invocation, naming, and cleanup lifecycle because a completed
+stable-name Job is not an upgrade or rerun mechanism. PR 1C remains before runtime intake.
 
 ## Phase 2 — Build the pilot intake path and write V1 Evidence
 

@@ -1,5 +1,5 @@
 {
-  "schema_version": "fyralis-release-policy-v2",
+  "schema_version": "fyralis-release-policy-v3",
   "image": {
     "repository": "ghcr.io/fyralisinc/fyralis",
     "platform": "linux/amd64",
@@ -37,7 +37,29 @@
     "fyralis version",
     "fyralis release inspect",
     "fyralis migrations inspect",
-    "fyralis migrations apply"
+    "fyralis migrations apply",
+    "fyralis roles inspect",
+    "fyralis role run webhook-api",
+    "fyralis role probe webhook-api live",
+    "fyralis role probe webhook-api ready",
+    "fyralis role run poll-backfill",
+    "fyralis role probe poll-backfill live",
+    "fyralis role probe poll-backfill ready",
+    "fyralis role run raw-normalizer",
+    "fyralis role probe raw-normalizer live",
+    "fyralis role probe raw-normalizer ready",
+    "fyralis role run evidence-coordinator",
+    "fyralis role probe evidence-coordinator live",
+    "fyralis role probe evidence-coordinator ready",
+    "fyralis role run identity-repair-redrive",
+    "fyralis role probe identity-repair-redrive live",
+    "fyralis role probe identity-repair-redrive ready",
+    "fyralis role run assimilation",
+    "fyralis role probe assimilation live",
+    "fyralis role probe assimilation ready",
+    "fyralis role run reconciliation",
+    "fyralis role probe reconciliation live",
+    "fyralis role probe reconciliation ready"
   ],
   "sbom": {
     "format": "cyclonedx-json"

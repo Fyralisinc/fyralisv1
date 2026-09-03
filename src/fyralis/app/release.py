@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from fyralis import __version__
+from fyralis.app.commands import approved_role_commands
 from fyralis.app.migrations import load_migration_bundle
 
 APPROVED_COMMANDS = (
@@ -17,6 +18,7 @@ APPROVED_COMMANDS = (
     "fyralis release inspect",
     "fyralis migrations inspect",
     "fyralis migrations apply",
+    *approved_role_commands(),
 )
 _POLICY_KEYS = {
     "schema_version",
@@ -190,7 +192,7 @@ def load_release_policy(path: Path | None = None) -> dict[str, Any]:
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError("release policy must be UTF-8 JSON") from error
     _exact_fields(policy, _POLICY_KEYS, context="release policy")
-    if policy["schema_version"] != "fyralis-release-policy-v2":
+    if policy["schema_version"] != "fyralis-release-policy-v3":
         raise ValueError("unsupported release policy version")
 
     image = _object(policy["image"], context="image policy")
@@ -208,7 +210,7 @@ def load_release_policy(path: Path | None = None) -> dict[str, Any]:
         context="image policy",
     )
     if image != _APPROVED_IMAGE:
-        raise ValueError("image policy does not match the approved PR 1A target")
+        raise ValueError("image policy does not match the approved release target")
     tools = _object(policy["tools"], context="tool policy")
     _exact_fields(
         tools,
@@ -229,7 +231,7 @@ def load_release_policy(path: Path | None = None) -> dict[str, Any]:
             raise ValueError(f"{name} tool image must be digest-pinned")
         approved_version, approved_image = _APPROVED_TOOL_PINS[name]
         if tool["version"] != approved_version or tool["image"] != approved_image:
-            raise ValueError(f"{name} tool policy does not match the approved PR 1A pin")
+            raise ValueError(f"{name} tool policy does not match the approved release pin")
         if name == "migration_database" and (
             tool["major_version"] != 16 or tool["provides_extension"] != "vector"
         ):
@@ -237,7 +239,7 @@ def load_release_policy(path: Path | None = None) -> dict[str, Any]:
 
     commands = policy["commands"]
     if not isinstance(commands, list) or tuple(commands) != APPROVED_COMMANDS:
-        raise ValueError("release policy command surface does not match PR 1A")
+        raise ValueError("release policy command surface does not match PR 1B")
     sbom = _object(policy["sbom"], context="SBOM policy")
     _exact_fields(sbom, {"format"}, context="SBOM policy")
     if sbom["format"] != "cyclonedx-json":
@@ -415,7 +417,9 @@ def validate_release_manifest(
     if signature["mode"] != selected_policy["signing"]["mode"]:
         raise ValueError("signature mode mismatch")
     if signature["status"] != "pending_external_oidc" or signature["bundle_digest"] is not None:
-        raise ValueError("PR 1A manifests require pending external cryptographic verification")
+        raise ValueError(
+            "local release manifests require pending external cryptographic verification"
+        )
 
     canonical = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     if any(term in canonical.casefold() for term in _FORBIDDEN_DONOR_TERMS):

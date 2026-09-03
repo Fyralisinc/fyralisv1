@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import scripts.build_release as release_builder
+from fyralis.app.commands import RuntimeRole, role_inspection
 from fyralis.app.release import (
     APPROVED_COMMANDS,
     blocking_vulnerabilities,
@@ -16,6 +17,7 @@ from fyralis.app.release import (
 )
 from scripts.build_release import (
     _prepare_image_context,
+    _prove_role_commands,
     cosign_verify_command,
     source_tree_digest,
     validate_build_tool_versions,
@@ -181,6 +183,57 @@ def test_built_runtime_inspection_must_match_the_release_policy() -> None:
         changed[field] = mismatch
         with pytest.raises(RuntimeError, match="runtime inspection"):
             validate_runtime_inspection(changed, policy=policy)
+
+
+def test_built_image_exercises_every_role_command_fail_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observed: list[list[str]] = []
+
+    def run(command: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        observed.append(command)
+        if command[-2:] == ["roles", "inspect"]:
+            return subprocess.CompletedProcess(
+                command,
+                0,
+                stdout=json.dumps(role_inspection()),
+                stderr="",
+            )
+        role = command[-2]
+        if command[-1] == "live":
+            value = {
+                "schema_version": "fyralis-role-probe-v1",
+                "role": role,
+                "kind": "live",
+                "ok": True,
+                "status": "configured",
+            }
+            return subprocess.CompletedProcess(command, 0, stdout=json.dumps(value), stderr="")
+        if command[-1] == "ready":
+            value = {
+                "schema_version": "fyralis-role-probe-v1",
+                "role": role,
+                "kind": "ready",
+                "ok": False,
+                "status": "disabled",
+            }
+            return subprocess.CompletedProcess(command, 1, stdout=json.dumps(value), stderr="")
+        return subprocess.CompletedProcess(
+            command,
+            78,
+            stdout="",
+            stderr=f"role '{command[-1]}' is disabled\n",
+        )
+
+    monkeypatch.setattr(release_builder, "_run", run)
+
+    _prove_role_commands("fyralis:test")
+
+    assert len(observed) == 1 + 3 * len(RuntimeRole)
+    for role in RuntimeRole:
+        assert any(command[-4:] == ["role", "probe", role.value, "live"] for command in observed)
+        assert any(command[-4:] == ["role", "probe", role.value, "ready"] for command in observed)
+        assert any(command[-3:] == ["role", "run", role.value] for command in observed)
 
 
 def test_migration_readiness_probes_the_named_database(

@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from fyralis import __version__
+from fyralis.app.commands import ROLE_SPECS, RuntimeRole, role_inspection
 from fyralis.app.release import (
     blocking_vulnerabilities,
     build_release_manifest,
@@ -30,6 +31,7 @@ from fyralis.app.release import (
 from scripts.check_release import (
     check_archive_members,
     check_dependency_sources,
+    check_deployment_sources,
     check_manifest_artifacts,
     check_migration_hash_lock,
     check_release_configuration,
@@ -356,6 +358,7 @@ def _build_image(
 
     for arguments in (["version"], ["migrations", "inspect"]):
         _run(["docker", "run", "--rm", "--entrypoint", "fyralis", tag, *arguments])
+    _prove_role_commands(tag)
     runtime_inspection = json.loads(
         _run(["docker", "run", "--rm", "--entrypoint", "fyralis", tag, "release", "inspect"]).stdout
     )
@@ -365,6 +368,83 @@ def _build_image(
     _run(["docker", "save", "--output", str(archive), tag])
     archive.chmod(0o444)
     return tag, image_digest, archive
+
+
+def _role_container_command(image_tag: str, role: RuntimeRole, *arguments: str) -> list[str]:
+    environment = {
+        "FYRALIS_ROLE": role.value,
+        "FYRALIS_RELEASE_VERSION": __version__,
+        "FYRALIS_ROLE_ENABLED": "false",
+        "FYRALIS_SOURCE_INTAKE_ENABLED": "false",
+        "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
+        "FYRALIS_THINK_ENABLED": "false",
+        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": str(ROLE_SPECS[role].database_connections_per_pod),
+    }
+    command = ["docker", "run", "--rm"]
+    for name, value in environment.items():
+        command.extend(("--env", f"{name}={value}"))
+    command.extend(("--entrypoint", "fyralis", image_tag, *arguments))
+    return command
+
+
+def _prove_role_commands(image_tag: str) -> None:
+    installed_roles = json.loads(
+        _run(
+            [
+                "docker",
+                "run",
+                "--rm",
+                "--entrypoint",
+                "fyralis",
+                image_tag,
+                "roles",
+                "inspect",
+            ]
+        ).stdout
+    )
+    if installed_roles != role_inspection():
+        raise RuntimeError("built image role catalog does not match the release source")
+
+    for role in RuntimeRole:
+        live = _run(
+            _role_container_command(image_tag, role, "role", "probe", role.value, "live"),
+            check=False,
+        )
+        ready = _run(
+            _role_container_command(image_tag, role, "role", "probe", role.value, "ready"),
+            check=False,
+        )
+        run = _run(
+            _role_container_command(image_tag, role, "role", "run", role.value),
+            check=False,
+        )
+        expected_live = {
+            "schema_version": "fyralis-role-probe-v1",
+            "role": role.value,
+            "kind": "live",
+            "ok": True,
+            "status": "configured",
+        }
+        expected_ready = {
+            "schema_version": "fyralis-role-probe-v1",
+            "role": role.value,
+            "kind": "ready",
+            "ok": False,
+            "status": "disabled",
+        }
+        try:
+            live_value = json.loads(live.stdout)
+            ready_value = json.loads(ready.stdout)
+        except json.JSONDecodeError as error:
+            raise RuntimeError(
+                f"built image returned an invalid {role.value} role probe"
+            ) from error
+        if live.returncode != 0 or live_value != expected_live:
+            raise RuntimeError(f"built image {role.value} liveness command is invalid")
+        if ready.returncode != 1 or ready_value != expected_ready:
+            raise RuntimeError(f"built image {role.value} readiness command is not fail-closed")
+        if run.returncode != 78 or run.stderr.strip() != f"role '{role.value}' is disabled":
+            raise RuntimeError(f"built image {role.value} run command is not fail-closed")
 
 
 def _migration_database_is_ready(database: str, database_name: str) -> bool:
@@ -637,6 +717,7 @@ def build_release_candidate(output: Path) -> dict[str, object]:
         )
     )
     violations.extend(check_release_configuration(ROOT / "Dockerfile", policy_path))
+    violations.extend(check_deployment_sources(ROOT / "deploy" / "helm" / "fyralis"))
     if violations:
         raise RuntimeError(f"release input checks failed: {violations}")
 
@@ -680,6 +761,7 @@ def build_release_candidate(output: Path) -> dict[str, object]:
         )
     )
     final_violations.extend(check_release_configuration(ROOT / "Dockerfile", policy_path))
+    final_violations.extend(check_deployment_sources(ROOT / "deploy" / "helm" / "fyralis"))
     if final_violations:
         raise RuntimeError(f"release inputs changed during the build: {final_violations}")
     if _sha256(wheel) != wheel_digest or _sha256(requirements) != requirements_digest:

@@ -7036,9 +7036,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Jira-shaped adapter/protocol with typed rejections and sanitized fixtures. The approved dependency
   graph is unchanged; no connector package, provider call, transport, persistence, migration,
   worker, configuration, new dependency, or composition root was added.
-- Open Phase 1 decision: current assimilation/reconciliation workers call the semantic runner
-  directly. The runtime owner must add a real durable semantic-dispatch boundary or explicitly
-  define those workers as Think-bearing roles; a nominal chart-only Think process is insufficient.
+- Resolved after Phase 0: DEC-20260903-253 records the requesting owner's explicit choice to define
+  the current assimilation/reconciliation workers as the Think-bearing roles. A nominal chart-only
+  Think process remains prohibited, and the later authorization/activation gates remain unchanged.
 
 ## DEC-20260902-249 — Keep Jira proposed and scope the batching exclusion to donor ingestion
 
@@ -7253,3 +7253,34 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   image.
   PR 1B health probes must use exec-form Fyralis/Python commands, and operator diagnostics must use
   external or ephemeral tooling rather than assuming an in-container shell or OS package manager.
+
+## DEC-20260903-253 — Treat assimilation and reconciliation as the existing Think-bearing roles
+
+- Status: accepted for the PR 1B structural deployment contract; no Think activation or runnable
+  production composition is authorized.
+- Approval: Sarthak Sharma, requesting project/change owner, 2026-09-03. The owner explicitly chose
+  to document assimilation and reconciliation as the existing Think-bearing roles. This approval
+  resolves the Phase 1 role-model question only; it grants no model/provider selection, credential,
+  external service, company data, production deployment, Jira, route claim, or Think activation.
+- Evidence: the current application composition injects the same `SemanticLoop` into
+  `AssimilationWorker` and `ReconciliationWorker`; those workers call the model-bearing semantic
+  path directly. Creating a nominal standalone Think Deployment without a real dispatch boundary
+  would misdescribe the executable architecture and add an unused identity and scaling surface.
+- Decision: the closed deployment catalog contains `assimilation` and `reconciliation` as its only
+  Think-bearing roles. They alone may declare the model credential class and are fenced by the
+  global Think switch. There is no `think` command, Deployment, ServiceAccount, Secret reference,
+  or consumer group. PR 1B leaves reconciliation's current route and Object-reconciliation
+  responsibilities unchanged; any future topology split requires its own authorized decision and
+  proof.
+- PR 1B behavior: all role replica counts default to zero, and autoscaling, source intake, route
+  release, migration, and Think default off. Every role's readiness and run commands fail closed
+  because PR 1B defines only the
+  process contract, not runnable ingestion or semantic composition. The chart and settings read no
+  production credential and make no provider, transport, database, Object, access, or model call.
+- Lifecycle: the decision supersedes only the proposed nominal standalone Think role in the Phase 0
+  map. It preserves the existing assimilation/reconciliation workers, `compose_runtime`, semantic
+  loop, provider interface, fixed-count downstream Think batching, migrations, persistence, and
+  model behavior unchanged. Phase 2 owners replace the relevant non-semantic role placeholders only
+  with their own runtime gates; assimilation/reconciliation production composition remains blocked
+  until Phase 5 authorization/security proof and explicit Think authority. TODO-20260903-071 owns
+  that cleanup. PR 1C and the Phase 1 deployment/recovery exit remain independently required.

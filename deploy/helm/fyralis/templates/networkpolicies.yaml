@@ -1,0 +1,37 @@
+{{- $roles := list "webhook-api" "poll-backfill" "raw-normalizer" "evidence-coordinator" "identity-repair-redrive" "assimilation" "reconciliation" -}}
+{{- range $role := $roles }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "fyralis.resourceName" (dict "root" $ "suffix" (printf "%s-deny-all" $role)) }}
+  labels:
+    {{- include "fyralis.labels" $ | nindent 4 }}
+    fyralis.io/role: {{ $role | quote }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "fyralis.selectorLabels" $ | nindent 6 }}
+      fyralis.io/role: {{ $role | quote }}
+  policyTypes: ["Ingress", "Egress"]
+  ingress: []
+  egress: []
+{{- end }}
+{{- if .Values.migration.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "fyralis.resourceName" (dict "root" . "suffix" "migration-deny-all") }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "migration"
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "fyralis.selectorLabels" . | nindent 6 }}
+      fyralis.io/role: "migration"
+  policyTypes: ["Ingress", "Egress"]
+  ingress: []
+  egress: []
+{{- end }}

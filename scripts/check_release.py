@@ -336,6 +336,56 @@ def check_release_configuration(dockerfile_path: Path, policy_path: Path) -> lis
     return violations
 
 
+def check_deployment_sources(chart_path: Path) -> list[str]:
+    violations: list[str] = []
+    forbidden_escape_hatches = (
+        "envFrom",
+        "extraEnv",
+        "extraSecret",
+        "extraVolume",
+        "extraContainer",
+        "initContainers",
+        "volumeMounts",
+        "volumes",
+        "privileged",
+        "hostNetwork",
+        "hostPID",
+        "hostIPC",
+        "hostPath",
+    )
+    for path in sorted(chart_path.rglob("*")):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(chart_path).as_posix()
+        if relative.startswith("crds/"):
+            violations.append(f"deployment source {relative} adds an unapproved CRD")
+        for forbidden in _FORBIDDEN_NAMES:
+            if forbidden.casefold() in relative.casefold():
+                violations.append(
+                    f"deployment source path {relative} contains forbidden donor reference: "
+                    f"{forbidden}"
+                )
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as error:
+            violations.append(f"deployment source {relative} is unreadable: {error}")
+            continue
+        lowered = source.casefold()
+        for forbidden in _FORBIDDEN_NAMES:
+            if forbidden.casefold() in lowered:
+                violations.append(
+                    f"deployment source {relative} contains forbidden donor reference: {forbidden}"
+                )
+        for escape_hatch in forbidden_escape_hatches:
+            if escape_hatch.casefold() in lowered:
+                violations.append(
+                    f"deployment source {relative} contains forbidden {escape_hatch} escape hatch"
+                )
+        if re.search(r"(?m)^\s*kind:\s*Secret\s*$", source):
+            violations.append(f"deployment source {relative} creates inline Secret data")
+    return violations
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--wheel", type=Path)
@@ -353,6 +403,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     violations.extend(
         check_release_configuration(ROOT / "Dockerfile", ROOT / "deploy/release/policy.json")
     )
+    violations.extend(check_deployment_sources(ROOT / "deploy" / "helm" / "fyralis"))
     if args.scan_report and not args.manifest:
         violations.append("--scan-report requires --manifest")
     if args.wheel:

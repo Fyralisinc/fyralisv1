@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["image", "gates", "roles", "migration"],
+  "properties": {
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "digest"],
+      "properties": {
+        "repository": {"const": "ghcr.io/fyralisinc/fyralis"},
+        "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceIntake", "routeRelease", "think"],
+      "properties": {
+        "sourceIntake": {"type": "boolean"},
+        "routeRelease": {"type": "boolean"},
+        "think": {"type": "boolean"}
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["webhookApi", "pollBackfill", "rawNormalizer", "evidenceCoordinator", "identityRepairRedrive", "assimilation", "reconciliation"],
+      "properties": {
+        "webhookApi": {"$ref": "#/$defs/noDatabaseRole"},
+        "pollBackfill": {"$ref": "#/$defs/noDatabaseRole"},
+        "rawNormalizer": {"$ref": "#/$defs/noDatabaseRole"},
+        "evidenceCoordinator": {"$ref": "#/$defs/databaseRole"},
+        "identityRepairRedrive": {"$ref": "#/$defs/databaseRole"},
+        "assimilation": {"$ref": "#/$defs/databaseRole"},
+        "reconciliation": {"$ref": "#/$defs/databaseRole"}
+      }
+    },
+    "migration": {"$ref": "#/$defs/migration"}
+  },
+  "$defs": {
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requests", "limits"],
+      "properties": {
+        "requests": {"$ref": "#/$defs/resourcePair"},
+        "limits": {"$ref": "#/$defs/resourcePair"}
+      }
+    },
+    "resourcePair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpu", "memory"],
+      "properties": {
+        "cpu": {"type": "string", "pattern": "^([1-9][0-9]*|[1-9][0-9]*m)$"},
+        "memory": {"type": "string", "pattern": "^[1-9][0-9]*(Mi|Gi)$"}
+      }
+    },
+    "probes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initialDelaySeconds", "periodSeconds", "timeoutSeconds", "failureThreshold"],
+      "properties": {
+        "initialDelaySeconds": {"type": "integer", "minimum": 0, "maximum": 300},
+        "periodSeconds": {"type": "integer", "minimum": 1, "maximum": 300},
+        "timeoutSeconds": {"type": "integer", "minimum": 1, "maximum": 60},
+        "failureThreshold": {"type": "integer", "minimum": 1, "maximum": 30}
+      }
+    },
+    "autoscaling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "minReplicas", "maxReplicas", "targetCPUUtilizationPercentage"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "minReplicas": {"type": "integer", "minimum": 1, "maximum": 100},
+        "maxReplicas": {"type": "integer", "minimum": 1, "maximum": 100},
+        "targetCPUUtilizationPercentage": {"type": "integer", "minimum": 1, "maximum": 100}
+      }
+    },
+    "podDisruptionBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "maxUnavailable"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "maxUnavailable": {"type": "integer", "minimum": 0, "maximum": 1}
+      }
+    },
+    "roleBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "replicas", "databaseConnectionsPerPod", "resources", "probes", "autoscaling", "podDisruptionBudget"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicas": {"type": "integer", "minimum": 0, "maximum": 100},
+        "databaseConnectionsPerPod": {"type": "integer"},
+        "resources": {"$ref": "#/$defs/resources"},
+        "probes": {"$ref": "#/$defs/probes"},
+        "autoscaling": {"$ref": "#/$defs/autoscaling"},
+        "podDisruptionBudget": {"$ref": "#/$defs/podDisruptionBudget"}
+      }
+    },
+    "noDatabaseRole": {
+      "allOf": [
+        {"$ref": "#/$defs/roleBase"},
+        {"properties": {"databaseConnectionsPerPod": {"const": 0}}}
+      ]
+    },
+    "databaseRole": {
+      "allOf": [
+        {"$ref": "#/$defs/roleBase"},
+        {"properties": {"databaseConnectionsPerPod": {"const": 1}}}
+      ]
+    },
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "databaseConnectionsPerPod", "resources"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "databaseConnectionsPerPod": {"const": 1},
+        "resources": {"$ref": "#/$defs/resources"}
+      }
+    }
+  }
+}

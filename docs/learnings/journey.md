@@ -75,11 +75,16 @@ dated journey entries are append-only and preserve what happened, including mist
   manifest and pinned SBOM/scan/signing-policy checks. The initial exact Trixie image remains a
   recorded failed candidate at 30 High/Critical matches (24 unique CVEs). A separately authorized
   remediation keeps exact Python 3.12.14 and uses pinned Azure Linux builder and distroless runtime
-  bases, validates actual runtime identity, and passes the complete
-  wheel/image/migration/CycloneDX/fresh-Grype path with an exact zero-match report. The proof run
-  issues and validates a strict local manifest with `pending_external_oidc`; no signature,
-  deployable Phase 1 runtime, Jira pilot,
-  provider access, production data, runtime intake, or Think behavior is claimed.
+  bases, validates actual runtime identity, and passed the complete
+  wheel/image/migration/CycloneDX/fresh-Grype path with an exact zero-match report for that exact
+  PR 1A-R source revision. Its proof run issued and validated a strict local manifest with
+  `pending_external_oidc`; it does not qualify changed PR 1B bytes. PR 1B now adds the seven-role
+  fail-closed command/settings contract and strict manifest-bound Helm structure.
+  Assimilation and reconciliation are the existing Think-bearing roles; there is no standalone
+  Think workload. Every role is disabled by default and remains unready and unrunnable. No
+  signature, PR 1C
+  deploy/upgrade/recovery proof, Phase 1 exit, Jira pilot, provider access, production data, runtime
+  intake, or Think behavior is claimed.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11085,3 +11090,67 @@ counts exactly match the prior baseline and still reflect unavailable historical
 artifacts and local PostgreSQL prerequisites, while no deployment test fails. Repository-wide Ruff
 format checking likewise remains non-green on the same 36 untouched baseline files. Neither broad
 aggregate is called green.
+
+## 2026-09-03 — PR 1B specifies fail-closed role isolation and deployment
+
+The authorized PR 1B boundary adds only the deployment contract needed before runtime intake. Tests
+were written first and observed failing for the absent role commands and policy-v3 inventory, then
+for adversarial image, gate, workload-version, release-name, cross-release Secret/ServiceAccount,
+CRD, manifest-mutation, selector, environment, scaling, resource, and probe cases. No PR 1C,
+provider, Jira, Kafka, S3, raw custody, database schema, ingestion persistence, Object resolution,
+access overlay, runnable worker, production data, route claim, or Think behavior was added.
+
+The implementation defines the exact seven-role catalog: `webhook-api`, `poll-backfill`,
+`raw-normalizer`, `evidence-coordinator`, `identity-repair-redrive`, `assimilation`, and
+`reconciliation`. DEC-20260903-253 records assimilation and reconciliation as the only existing
+Think-bearing roles; no nominal Think process exists. Strict settings bind a command to its role,
+installed version, canonical booleans, global switches, and declared database-connection ceiling
+without reading credentials. All replica counts and gates default off. Liveness proves only parsed
+configuration; readiness and run always fail closed because every PR 1B runtime remains unavailable.
+
+Release policy v3 and the image proof surface contain the exact inspection, migration, and role
+commands. The strict Helm schema renders one digest-pinned image into seven independently named
+Deployments and ServiceAccounts, default-deny NetworkPolicies, optional bounded HPAs/PDBs, and an
+optional no-retry migration Job. Credentials are only deterministic external Secret references and
+are absent from zero-replica workloads. Pod/container security, resource and connection ceilings,
+exec probes, release/version labels, global gates, and collision-resistant long names are validated
+from the rendered graph. Dotted release names fail closed. PyYAML is development-only validation
+tooling; runtime dependencies are unchanged. Source and artifact guards reject donor references,
+CRDs, mutable execution/override surfaces, and manifest mutation during validation.
+
+Final review corrected two plan ambiguities. The seven catalog roles now own the conceptual stages:
+route release is a trusted claim predicate rather than another Deployment, and a future topology
+split requires its own authorization. Phase 1/PR 1C is an install/upgrade/recovery foundation with
+role runtimes unavailable, not an impossible claim of live ingestion before Phase 2. PR 1C must
+define the migration Job invocation/name/cleanup lifecycle and prove disabled-workload rollout,
+schema compatibility, grants, backup/restore, and rollback. Runnable start/restart/scale, crash
+recovery, least privilege, and cross-role continuity remain with each later runtime owner.
+
+Lifecycle accounting: this PR adds the role catalog/settings/fail-closed process modules, strict
+chart/schema/templates/validation policy, rendered-deployment checker, immutable all-role fixture,
+role/chart tests, and DEC-253. It modifies the CLI, release policy/inspection/build/source guards,
+development lock, repository commands, release tests, architecture summary, governing plan/map, and
+learning records. It supersedes release-policy v2's four-command inventory and the proposed nominal
+standalone Think role before either had a supported deployment consumer. It retires or deletes no
+runtime, migration, receipt, artifact, or history. It deliberately preserves all SQL bytes,
+Evidence/ingestion contracts and digests, current workflow composition, fixed-count downstream
+Think batching, donor exclusion, and historical PR 1A/1A-R proof. TODO-20260903-071 owns removal of
+each temporary unavailable-role expectation at its named later gate.
+
+Validation on the final uncommitted source passes all 116 application/deployment tests with pinned
+Helm v3.21.4. The pinned binary SHA-256 is
+`cd27ec335b9c961a0a098cce870fded88429210edc898fd213da0b16e67333bd`; strict lint and two renders
+produce identical bytes, 38 resources, and zero validator violations. The relevant
+architecture/ingestion/Evidence/assimilation/reconciliation/composition lane passes 112 and skips 91
+local-PostgreSQL cases. The lock, release inputs, architecture graph, public contract snapshot, I0,
+full configured mypy over 142 source files, strict deployment-checker mypy, Ruff rule checking,
+13-file changed-code format check, and diff hygiene pass.
+
+The repository-wide suite remains explicitly non-green at 109 failed, 775 passed, and 429 skipped.
+The 109 failures and 429 skips match the prior baseline and arise from unavailable historical
+evaluation artifacts and local PostgreSQL prerequisites; the pass increase from 729 to 775 is the
+new coverage, not a repaired baseline. Repository-wide Ruff formatting also remains non-green on
+the same 36 untouched baseline files. Neither aggregate is called green. The historical PR 1A-R
+zero-match image/SBOM/scan/manifest qualifies only its recorded source revision. The release builder
+correctly requires a clean committed tree, so no exact PR 1B image or manifest is claimed in this
+entry; the exact post-commit candidate and deployment check must be reported separately.
