@@ -5,11 +5,12 @@
 - **Status:** PR 0B/0C are local commits `4db5b5c`/`529c223`. Sarthak Sharma, requesting
   project/change owner, approved all nine section 12.1 recommendations and closed the Phase 0
   engineering-design gate on 2026-09-03.
-- **Authorization boundary:** the PR 1A-specific authorization covers its local release-artifact
-  foundation, validation, documentation, review, and one local commit; by itself it grants no
-  production deployment, company data, credentials, Jira activation, Think activation, or remote
-  mutation. Separate standing autonomy permits later local PR boundaries only after their named
-  gates pass. PR 1B is currently blocked by PR 1A's non-green security gate.
+- **Authorization boundary:** the PR 1A-specific and subsequent security-remediation authorizations
+  cover the local release-artifact foundation, validation, documentation, review, and separate local
+  commits; neither grants production deployment, company data, credentials, Jira activation, Think
+  activation, or remote mutation. Separate standing autonomy permits later local PR boundaries only
+  after their named gates pass. PR 1A's local artifact-security gate now passes; PR 1B and every
+  later runtime gate remain separate and unimplemented.
 - **Target baseline:** `85b2c13b10c6a8e4a63c489f0f679232e8d24c80`
 - **Donor baseline:** `04e1d466f9e378bf7c882840fcdc8d8b53651384`, read-only
 - **Governing plan:**
@@ -102,6 +103,10 @@ security, deployment, data, Jira, or Think gate:
 
 - Release version/build metadata, `uv.lock`, lazy application exports, the existing migration
   script as a compatibility wrapper, repository commands, and governing/stable documentation.
+- The separately authorized security remediation changes only release policy v2's pinned Python
+  builder/runtime bases, build interpreter path, exact runtime inspection validation, and the
+  disposable migration-database readiness probe, plus a bounded retry only when Grype emits no
+  report. A produced report is never retried. The manifest v1 schema and field set remain unchanged.
 - No SQL migration byte, ingestion contract, Evidence digest, route, runtime composition, or Think
   behavior changes.
 
@@ -112,6 +117,8 @@ security, deployment, data, Jira, or Think gate:
 - Phase 1B/1C role entry points, settings/factories, deployment chart, workload identities, health,
   kill switches, backup/restore, mixed-version rollout, and recovery proof; and every Phase 2
   provider, transport, custody, coordinator, or persistence path.
+- PR 1B exec-form Fyralis/Python health probes and external or ephemeral operator diagnostics; no
+  later workload may assume an in-container shell or OS package manager.
 - Canonical claim exposure, trusted admission, and Object/readiness/access/Think integration.
 
 ### Superseded through PR 1A
@@ -119,9 +126,17 @@ security, deployment, data, Jira, or Think gate:
 PR 1A supersedes the duplicate static version declaration, checkout-only migration loading, and the
 open-ended `>=3.12` interpreter metadata/lock resolution with one
 `src/fyralis/__init__.py` version source, the same migration bytes readable from the installed wheel,
-and the approved Python 3.12-only release target. The eventual production path will supersede the
-conceptual `connector -> EvidenceCandidate` shortcut, but existing synthetic/document paths and
-route semantics are unchanged.
+and the approved Python 3.12-only release target. Its remediation supersedes only the blocked
+Trixie base pin and unqualified single-base local release-policy v1 with release-policy v2 and exact
+Azure Linux Python 3.12.14 builder/distroless-runtime bases. No signed/published artifact or
+supported N-1 policy consumer uses v1. The failed Trixie, Alpine, and interim general-purpose-base
+evidence remains recorded. The eventual production path will supersede the conceptual
+`connector -> EvidenceCandidate` shortcut, but existing synthetic/document paths and route
+semantics are unchanged. The remediation also supersedes server/socket-only `pg_isready` migration
+probing with a loopback-TCP query against the named database, and replaces the shell-based
+final-stage smoke block with post-build container command and runtime-inspection checks. It also
+supersedes a single-attempt scanner database fetch with at most two no-report-only retries; report
+validation and vulnerability policy are unchanged.
 
 ### Deliberately preserved
 
@@ -140,9 +155,14 @@ route semantics are unchanged.
 
 ### Retired or deleted through PR 1A
 
-Nothing. All 46 SQL migrations and the current `scripts/migrate.py` interface are preserved. No
-temporary feature flag, runtime, schema, migration, production dependency, or cleanup obligation is
-introduced.
+PR 1A-R retires final-image shell, OS-package-manager, and installed packaging-tool/executable
+availability by replacing the general-purpose base with the vendor's distroless package set; it does
+not delete packages from that selected final base. The final runtime copies in only the locked
+application environment from the discarded builder stage. No repository source, SQL migration,
+Python/application dependency, Fyralis command or application behavior, compatibility path, or
+historical artifact is deleted.
+All 46 SQL migrations and the current `scripts/migrate.py` interface are preserved, and no temporary
+feature flag or cleanup obligation is introduced.
 
 ## 3. Proposed package map
 
@@ -907,8 +927,9 @@ singular/batched route claims, scripts, migrations, fixtures, and documentation.
 
 ## 11. Updated PR and gate order
 
-PR 0B/0C are committed, the Phase 0 engineering-design gate is complete, and PR 1A is locally
-authorized. Every later row remains subject to its listed gate and separate PR boundary.
+PR 0B/0C are committed, the Phase 0 engineering-design gate is complete, and the original PR 1A
+foundation plus its separately authorized 1A-R remediation are locally complete at their stated
+artifact gates. Every later row remains subject to its listed gate and separate PR boundary.
 
 | Order | PR boundary | Scope | Required gate before merge/next stage |
 | --- | --- | --- | --- |
@@ -916,7 +937,8 @@ authorized. Every later row remains subject to its listed gate and separate PR b
 | 0B | Wire/candidate contract tests first | Failing wire/canonicalization/compatibility/architecture tests, then minimum `ingestion` types/codecs and Evidence canonical-bytes exposure | The section 12.1 approval is recorded; deterministic N/N contract; domains cannot be substituted; no I/O, migrations, config, runtime wiring, or new dependency |
 | 0C | Command and pure adapter tests first | Trusted command basis/assertion checks, adapted-command type, one pure Jira-shaped snapshot adapter, protected `source_primary_*` namespace, and sanitized fixtures; no provider/runtime behavior | Local commit `529c223`; every variant maps/rejects deterministically and authority/collision/volatility/conflict tests pass. The approved runtime policy is now explicit native-signal omission; the keyed fixture remains capability proof only |
 | **Phase 0 gate** | Engineering-contract approval | All nine section 12.1 directions, explicit native-signal omission, and empty Phase 1 donor port set | Complete on 2026-09-03 by Sarthak Sharma, requesting project/change owner; no pilot or production authority implied |
-| 1A | Release artifact foundation | One version source, deterministic wheel and wheel-bound non-root image, packaged unchanged migration bytes, four console commands, strict manifest, SBOM/signing-policy/scanning guards | Implementation and local component proof are present. Artifact qualification is non-green: the fresh Grype gate blocks the pinned image, no manifest is issued, and external OIDC signing remains pending. Do not call it deployable or advance past a gate requiring a clean scan |
+| 1A | Release artifact foundation | One version source, deterministic wheel and wheel-bound non-root image, packaged unchanged migration bytes, four console commands, strict manifest, SBOM/signing-policy/scanning guards | Local commit `b13cc9b`; component proof passed, but its Trixie candidate failed the fresh Grype gate and issued no valid manifest. This failed result remains evidence |
+| 1A-R | Release artifact security remediation | Replace only the blocked base constraint with release-policy v2's exact builder/distroless-runtime pins, validate actual runtime identity, harden disposable-database readiness, and bound no-report-only scanner retry | Complete for the separate local remediation boundary: policy and clean-tree identity bind both bases while the manifest v1 schema/field set remain unchanged; exact Python 3.12.14/`linux/amd64`, no final-stage shell/package manager/build command, approved commands, PostgreSQL 16 + vector migration replay, CycloneDX 1.6, and the fresh no-exception Grype gate pass; any emitted scanner report is judged once and cannot be retried away; external OIDC signing remains pending. This is not a deployable/Phase 1 exit claim |
 | 1B | Role isolation and deployment | Role-specific settings/factories, chart/schema, workload identities, secrets, DB pools, resources, health, kill switches; intake/route/Think default off | One digest, distinct commands/identities/permissions; no donor artifact; credential isolation proven |
 | 1C | Upgrade/recovery | Expand-compatible order, mixed N/N-1 rehearsal, independent restart/scale, backup/restore, rollback and runbook | Full governing Phase 1 exit; an honestly deployable runtime exists |
 | **Phase 1 gate** | Single-release runtime approval | Runtime owner resolves the actual Think-process boundary; release/security/DB/operations owners sign off | No Jira acquisition, Kafka, S3, custody, normalized consumer, or coordinator composition before this gate |
@@ -957,7 +979,10 @@ company-specific operational targets to the pre-PR-2A gate. The record's PR 1A-s
 the local release-artifact implementation, tests, review, documentation, and one local commit; it
 grants no production, company-data, credential, Jira, remote-mutation, or Think authority. Its
 separate standing local autonomy applies to later boundaries only when their documented
-prerequisites pass; the current non-green scan therefore blocks PR 1B progression.
+prerequisites pass. The same owner authorized a separate PR 1A security-remediation boundary on
+2026-09-03 to broaden the blocked Debian-slim constraint without vulnerability exceptions. DEC-252
+records the resulting public, credential-free runtime choice and local proof; it grants no new
+runtime, deployment, data, provider, Jira, or Think authority.
 
 ### 12.1 Approved Phase 0 engineering decisions
 
@@ -978,21 +1003,25 @@ ADRs and create no production or activation authority:
 | Jira's provisional status | Product/pilot + Jira/source + security/privacy | Accept that Jira-shaped sanitized fixtures do not select or enable a pilot, grant provider assumptions, or make a route claimable; the matrix row remains disabled pending the later company decision |
 
 The 2026-09-02 record authorized PR 0B, and the first 2026-09-03 record authorized bounded PR 0C.
-The later 2026-09-03 requesting-owner record closes Phase 0 engineering design and authorizes only
-PR 1A. Every runtime, external, data, deployment, provider, Jira, and Think action remains subject
-to its own gate.
+The later 2026-09-03 requesting-owner records close Phase 0 engineering design and separately
+authorize only the local PR 1A foundation and its 1A-R security remediation. Every runtime,
+external, data, deployment, provider, Jira, and Think action remains subject to its own gate.
 
-### 12.2 Decisions that remain open after local PR 1A
+### 12.2 Decisions that remain open after local PR 1A/1A-R
 
 These do not alter the source-neutral contract if the fields and fail-closed states above are
 preserved, but they block their named later PR/gate:
+
+The earlier Python 3.12 base/runtime decision is no longer open: DEC-252 resolves it with a pinned
+Azure Linux candidate whose exact proof report passes the unchanged no-exception local
+artifact-security gate. External OIDC signing remains separately deferred under
+TODO-20260903-070.
 
 | Later owner decision | Required owners | Blocking gate |
 | --- | --- | --- |
 | Actual consenting tenant, Jira site, immutable project allowlist, history/content bounds, authentication/API mode, provider access proof, revision/move/delete signals, inventory completeness, and freshness | Pilot company/product + Jira/source + security/privacy | Before PR 2A or any Jira provider/runtime enablement; PR 0C proves only a sanitized Jira-shaped contract |
 | Any future donor file/dependency copy, if one is ever proposed | Legal/license + owning implementer + requesting project/change owner | Before that specific file is copied; Phase 1's approved donor port set is empty |
-| Resolution of the current Python 3.12.14 slim-image High/Critical scan failure: broaden the base/runtime constraint, or approve owner-labelled expiring exceptions with evidence | Requesting project/change owner + security | Before PR 1A artifact qualification can be green or a later boundary relies on that release candidate |
-| Role commands/settings/factories, chart, workload identities, backup/restore, rollout, and the actual Think-process boundary | Release/platform + database/security + runtime | PR 1B/1C and Phase 1 exit; PR 1A resolves only version/build/image/SBOM/scan/signing-policy/migration defaults |
+| Role commands/settings/factories, chart, workload identities, backup/restore, rollout, and the actual Think-process boundary | Release/platform + database/security + runtime | PR 1B/1C and Phase 1 exit; PR 1A/1A-R resolve only version/build/image/SBOM/scan/signing-policy/migration defaults |
 | Kafka/S3 products, topics, partitions, groups, prefixes, libraries, leases, table layout, retry counts, and repair commands | Ingestion/operations + security/database | Owning Phase 2–3 runtime PR |
 | Company latency, capacity, backlog, revocation, RPO/RTO, retention/purge, and on-call targets | Operations + security/privacy + company/product | Before PR 2A after company/source selection; contract revision is required if a value changes a wire limit or retained recovery field |
 | Any future native-signal key and semantic/epistemic ceiling | Jira/source + model-behavior | Before a later adapter emits it; the approved initial policy is omission |
@@ -1002,7 +1031,7 @@ preserved, but they block their named later PR/gate:
 
 Jira therefore remains only the proposed first connector. No company, credentials, OAuth/API-token
 choice, provider-wide visibility, complete enumeration, deletion semantics, or permission freshness
-is assumed by PR 0B, PR 0C, PR 1A, or this map.
+is assumed by PR 0B, PR 0C, PR 1A, PR 1A-R, or this map.
 
 ## 13. Phase 0 exit and no-go conditions
 

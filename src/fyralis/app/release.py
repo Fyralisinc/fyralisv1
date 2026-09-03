@@ -48,9 +48,14 @@ _APPROVED_IMAGE = {
     "repository": "ghcr.io/fyralisinc/fyralis",
     "platform": "linux/amd64",
     "python_version": "3.12.14",
+    "build_base": (
+        "mcr.microsoft.com/azurelinux/base/python:3.12.14-1-azl3.0.20260825-amd64@"
+        "sha256:e78d836b08c26a523812686ca426c019a190d1d5c764aadf9e9fafffde5c72e9"
+    ),
     "base": (
-        "python:3.12.14-slim-trixie@"
-        "sha256:2fe5997d249a808b8eeea52c58a1dbffbba28754dc11699ef5c029f2d818ce79"
+        "mcr.microsoft.com/azurelinux/distroless/python:"
+        "3.12.14-1-nonroot-azl3.0.20260825-amd64@"
+        "sha256:62e947ec7edfe308b97cebfab4e89e413c66a63ffcb3c021cb25ff3b70332639"
     ),
     "runtime_uid": 65532,
     "runtime_gid": 65532,
@@ -185,13 +190,21 @@ def load_release_policy(path: Path | None = None) -> dict[str, Any]:
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError("release policy must be UTF-8 JSON") from error
     _exact_fields(policy, _POLICY_KEYS, context="release policy")
-    if policy["schema_version"] != "fyralis-release-policy-v1":
+    if policy["schema_version"] != "fyralis-release-policy-v2":
         raise ValueError("unsupported release policy version")
 
     image = _object(policy["image"], context="image policy")
     _exact_fields(
         image,
-        {"repository", "platform", "python_version", "base", "runtime_uid", "runtime_gid"},
+        {
+            "repository",
+            "platform",
+            "python_version",
+            "build_base",
+            "base",
+            "runtime_uid",
+            "runtime_gid",
+        },
         context="image policy",
     )
     if image != _APPROVED_IMAGE:

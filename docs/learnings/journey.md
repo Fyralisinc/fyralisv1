@@ -72,9 +72,13 @@ dated journey entries are append-only and preserve what happened, including mist
   section 12.1 directions and closed Phase 0 engineering design on 2026-09-03, selecting explicit
   `native_signal_type` omission, an empty Phase 1 donor port set, and a pre-PR-2A gate for company
   targets. PR 1A adds only a versioned wheel/image, packaged migrations, narrow CLI, strict release
-  manifest and pinned SBOM/scan/signing-policy checks. Its wheel/image/migration/SBOM proof reaches
-  the approved Grype gate, which blocks the exact Trixie image on 30 High/Critical matches (24
-  unique CVEs); no valid manifest, signature, deployable artifact, PR 1B progression, Jira pilot,
+  manifest and pinned SBOM/scan/signing-policy checks. The initial exact Trixie image remains a
+  recorded failed candidate at 30 High/Critical matches (24 unique CVEs). A separately authorized
+  remediation keeps exact Python 3.12.14 and uses pinned Azure Linux builder and distroless runtime
+  bases, validates actual runtime identity, and passes the complete
+  wheel/image/migration/CycloneDX/fresh-Grype path with an exact zero-match report. The proof run
+  issues and validates a strict local manifest with `pending_external_oidc`; no signature,
+  deployable Phase 1 runtime, Jira pilot,
   provider access, production data, runtime intake, or Think behavior is claimed.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
@@ -10998,3 +11002,86 @@ explicitly non-green at 109 failed, 714 passed, and 429 skipped; it preserves PR
 failure/skip baseline, with failures caused by absent historical evaluation artifacts and local
 PostgreSQL prerequisites rather than a changed PR 1A path. Repository-wide formatting remains the
 unchanged 36-file baseline failure. Neither non-green aggregate is called a pass.
+
+## 2026-09-03 — PR 1A runtime remediation clears the local artifact-security gate
+
+After the initial PR 1A candidate failed closed, Sarthak Sharma, requesting project/change owner,
+authorized one separate security-remediation boundary to broaden the Debian-slim constraint and
+evaluate a security-focused public Python 3.12 runtime without vulnerability exceptions. The
+boundary grants no production, deployment, registry-write, signature, credential, company-data,
+Jira, ingestion runtime, worker-role, or Think authority.
+
+Tests were changed first and observed failing on the Trixie and interim Alpine pins, absence of an
+actual-runtime inspection validator, and absence of an enforceable minimal-runtime contract.
+Research then tested exact public alternatives against the same pinned scanner. Alpine 3.23 and
+3.24 both supported the locked musllinux dependencies but retained three High CPython findings.
+At evaluation on 2026-09-03, versioned Chainguard 3.12 required account access, while the initially
+evaluated Google Distroless variants did not provide Python 3.12. A general-purpose Azure Linux
+runtime passed after three unused packaging RPMs were removed offline, but final review found the
+matching public Azure Linux distroless Python 3.12.14 image. Split builder/runtime contract tests
+were observed failing before that final image design was implemented.
+
+The smallest implementation uses the general Azure Linux Python image only to build the locked
+environment, then copies that environment into the matching digest-pinned distroless Python image.
+The final stage has no shell or package manager, no installed pip, setuptools, or wheel package or
+executable, and no `RUN` command. Release checks require the exact builder/runtime split, reject
+every final-stage `RUN` and the enumerated `apk add`, `apt-get`, and `tdnf install` forms, and parse
+the existing release-inspection command so actual Python, target Python, platform, repository, and
+command surface must match policy. Release policy v2 pins both bases; manifest v1 continues to
+record the final runtime base and binds the clean source tree containing the policy and Dockerfile.
+The vulnerability policy remains unchanged and has no exception.
+
+The first clean end-to-end attempt also exposed that `pg_isready` can accept a connection before
+the requested disposable database exists. That attempt stopped before migration or manifest
+creation. A failing focused regression preceded the repair: readiness now executes `SELECT 1`
+over loopback TCP against the exact database before bootstrap, without changing any migration or
+database runtime contract.
+
+The first zero-match distroless proof ran before later documentation and validation-count
+corrections changed the source revision. Two fresh attempts to bind the proof to amended revision
+`0e9a4af77e70b254270cbb5659888cfd2a05cf2c` rebuilt and inspected the image, replayed migrations,
+and emitted the final SBOM, but Grype emitted no JSON: the pinned tool timed out resolving or
+reaching Anchore's public database endpoints—first through a DNS timeout and then through
+unreachable resolved IPv6 endpoints. Both attempts failed closed and produced no scan
+report or manifest; the earlier report was not substituted as commit-bound proof. A no-report
+retry regression was then observed failing before implementation. The release builder now makes
+at most two additional attempts only while no report exists. A paired regression proves that once
+JSON exists, a High finding is judged immediately and is never retried. Database freshness,
+fixed/unfixed High/Critical blocking, the empty exception set, and manifest issuance rules are
+unchanged.
+
+Lifecycle accounting: this boundary supersedes only the blocked Trixie base pin and unqualified
+candidate, the interim general-purpose Azure Linux final-stage candidate, and server/socket-only
+migration readiness. Post-build command and runtime-inspection checks supersede the removed
+shell-based final-stage smoke block. The base replacement retires final-image shell,
+OS-package-manager, and installed packaging-tool/executable availability while deleting no source or
+package from the selected distroless final design. The discarded builder and distroless final stage
+keep build and runtime contents separate. The pinned Azure Linux builder and distroless runtime are
+explicit external base supply dependencies replacing Trixie. The single-base local release-policy
+v1 is superseded by v2 before any qualified publication or supported N-1 policy consumer exists;
+the manifest v1 schema and field set are unchanged. The boundary adds no Python/application
+dependency, database or persistence schema, migration, connector, provider, transport, persistence
+path, worker, role command, configuration surface, compatibility path, or feature flag. It preserves
+all 46 SQL bytes, the 0.1.0/Python-3.12/lock/wheel/manifest/CLI contracts, Evidence and ingestion
+semantics, Object and workflow behavior, existing Think batching, historical failed proof, and the
+empty donor port set.
+PR 1B must use exec-form Fyralis/Python health probes and external or ephemeral diagnostics because
+the final image intentionally offers no shell or OS package manager.
+
+The clean release-candidate path builds the deterministic wheel and non-root `linux/amd64` image,
+validates every approved command, applies all 46 migrations twice under the dedicated migrator,
+emits CycloneDX 1.6 containing Fyralis 0.1.0, and scans the final SBOM with pinned Grype 0.118.0 and
+a valid database built `2026-09-03T06:30:55Z`. That exact report contains zero matches, and the
+proof run issues and validates a strict manifest with `pending_external_oidc`. This clears the local
+PR 1A artifact gate only. External signature, PR 1B/1C deployment roles and operations, the Phase 1
+exit, Jira/source selection, runtime ingestion, production data, and Think remain unimplemented or
+separately gated.
+
+All 53 deployment contract tests pass. The relevant ingestion/Evidence/architecture/app/deployment
+lane passes 171 and skips 58 local-PostgreSQL cases. The frozen lock, release-input, architecture,
+public-contract, I0, Ruff-rule, scoped-format, strict-mypy, and diff checks pass. The full repository
+suite remains explicitly non-green at 109 failed, 729 passed, and 429 skipped: the failure and skip
+counts exactly match the prior baseline and still reflect unavailable historical evaluation
+artifacts and local PostgreSQL prerequisites, while no deployment test fails. Repository-wide Ruff
+format checking likewise remains non-green on the same 36 untouched baseline files. Neither broad
+aggregate is called green.

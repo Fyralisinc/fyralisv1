@@ -39,6 +39,8 @@ from scripts.check_release import (
 ROOT = Path(__file__).resolve().parents[1]
 _TREE_DIGEST_DOMAIN = b"fyralis-release-source-tree-v1\x00"
 _HATCHLING_VERSION = "1.32.0"
+_GRYPE_NO_REPORT_RETRIES = 2
+_GRYPE_NO_REPORT_RETRY_DELAY_SECONDS = 1
 
 
 def _run(
@@ -116,6 +118,22 @@ def validate_build_tool_versions(
         raise RuntimeError("uv runtime version does not match release policy")
     if hatchling_version.strip() != expected_hatchling:
         raise RuntimeError("Hatchling runtime version does not match build metadata")
+
+
+def validate_runtime_inspection(value: object, *, policy: dict[str, Any]) -> None:
+    if not isinstance(value, dict):
+        raise RuntimeError("runtime inspection must be a JSON object")
+    expected = {
+        "schema_version": "fyralis-release-inspection-v1",
+        "version": __version__,
+        "python_runtime": policy["image"]["python_version"],
+        "target_python": policy["image"]["python_version"],
+        "target_platform": policy["image"]["platform"],
+        "image_repository": policy["image"]["repository"],
+        "commands": policy["commands"],
+    }
+    if any(value.get(name) != expected_value for name, expected_value in expected.items()):
+        raise RuntimeError("runtime inspection does not match the release policy")
 
 
 def cosign_verify_command(*, image: str, policy_path: Path) -> list[str]:
@@ -336,13 +354,39 @@ def _build_image(
     if not descriptor_matches or not config_matches:
         raise RuntimeError("loaded image does not match BuildKit metadata")
 
-    for arguments in (["version"], ["release", "inspect"], ["migrations", "inspect"]):
+    for arguments in (["version"], ["migrations", "inspect"]):
         _run(["docker", "run", "--rm", "--entrypoint", "fyralis", tag, *arguments])
+    runtime_inspection = json.loads(
+        _run(["docker", "run", "--rm", "--entrypoint", "fyralis", tag, "release", "inspect"]).stdout
+    )
+    validate_runtime_inspection(runtime_inspection, policy=policy)
 
     archive = output / "fyralis-image.tar"
     _run(["docker", "save", "--output", str(archive), tag])
     archive.chmod(0o444)
     return tag, image_digest, archive
+
+
+def _migration_database_is_ready(database: str, database_name: str) -> bool:
+    result = _run(
+        [
+            "docker",
+            "exec",
+            database,
+            "psql",
+            "-h",
+            "127.0.0.1",
+            "-At",
+            "-U",
+            "postgres",
+            "-d",
+            database_name,
+            "-c",
+            "SELECT 1",
+        ],
+        check=False,
+    )
+    return result.returncode == 0 and result.stdout.strip() == "1"
 
 
 def _prove_migrations(image_tag: str, *, policy: dict[str, Any]) -> None:
@@ -384,20 +428,7 @@ def _prove_migrations(image_tag: str, *, policy: dict[str, Any]) -> None:
                 ]
             )
             for _ in range(60):
-                ready = _run(
-                    [
-                        "docker",
-                        "exec",
-                        database,
-                        "pg_isready",
-                        "-U",
-                        "postgres",
-                        "-d",
-                        database_name,
-                    ],
-                    check=False,
-                )
-                if ready.returncode == 0:
+                if _migration_database_is_ready(database, database_name):
                     break
                 time.sleep(1)
             else:
@@ -526,28 +557,31 @@ def _normal_component_name(value: object) -> str:
 
 def _scan_sbom(output: Path, sbom: Path, *, policy: dict[str, Any]) -> tuple[Path, object, str]:
     vulnerability = policy["vulnerability"]
-    result = _run(
-        [
-            "docker",
-            "run",
-            "--rm",
-            "--volume",
-            f"{sbom}:/sbom.json:ro",
-            "--env",
-            "GRYPE_DB_VALIDATE_AGE=true",
-            "--env",
-            f"GRYPE_DB_MAX_ALLOWED_BUILT_AGE={vulnerability['maximum_database_age_hours']}h",
-            "--env",
-            "GRYPE_DB_REQUIRE_UPDATE_CHECK=true",
-            policy["tools"]["grype"]["image"],
-            "sbom:/sbom.json",
-            "--output",
-            "json",
-            "--fail-on",
-            "high",
-        ],
-        check=False,
-    )
+    command = [
+        "docker",
+        "run",
+        "--rm",
+        "--volume",
+        f"{sbom}:/sbom.json:ro",
+        "--env",
+        "GRYPE_DB_VALIDATE_AGE=true",
+        "--env",
+        f"GRYPE_DB_MAX_ALLOWED_BUILT_AGE={vulnerability['maximum_database_age_hours']}h",
+        "--env",
+        "GRYPE_DB_REQUIRE_UPDATE_CHECK=true",
+        policy["tools"]["grype"]["image"],
+        "sbom:/sbom.json",
+        "--output",
+        "json",
+        "--fail-on",
+        "high",
+    ]
+    result = _run(command, check=False)
+    for _attempt in range(_GRYPE_NO_REPORT_RETRIES):
+        if result.stdout:
+            break
+        time.sleep(_GRYPE_NO_REPORT_RETRY_DELAY_SECONDS)
+        result = _run(command, check=False)
     if not result.stdout:
         raise RuntimeError(f"Grype produced no JSON report: {result.stderr.strip()}")
     path = output / "grype-report.json"

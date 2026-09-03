@@ -51,14 +51,19 @@ Migration execution requires `FYRALIS_DATABASE_URL`; the other commands are read
 candidate target requires Docker with Buildx and public network access for immutable image pulls and
 a fresh vulnerability database. It rejects a dirty Git tree, builds only for `linux/amd64`, uses
 disposable PostgreSQL for migration proof, and writes local artifacts under `dist/release`; it does
-not authenticate, push, publish, deploy, or sign. A locally valid manifest still records
-`pending_external_oidc`; a later authorized GitHub OIDC run must produce and verify the keyless
-signature before anyone can claim a signed release.
+not authenticate, push, publish, deploy, or sign. After an initial empty-output Grype invocation,
+the builder makes at most two additional attempts (three total) before failing closed; once Grype
+emits output, that report is validated without retry, so stale or invalid data and policy findings
+cannot be retried away. A locally valid manifest still records `pending_external_oidc`; a later
+authorized GitHub OIDC run must produce and verify the keyless signature before anyone can claim a
+signed release.
 
-The current pinned Python 3.12.14 slim Debian candidate is not security-qualified: the approved
-fixed-and-unfixed High/Critical Grype gate blocks it. The tooling therefore fails closed and emits no
-valid release manifest. This is an explicit non-green release gate, not permission to bypass the
-scanner.
+The final image built from immutable Python 3.12.14 Azure Linux `linux/amd64` builder and distroless
+runtime bases is locally artifact-qualified: its CycloneDX 1.6 SBOM passes the approved
+fresh-database, fixed-and-unfixed High/Critical Grype gate with no exception. The final runtime has
+no shell or package manager and no installed pip, setuptools, or wheel package or executable; build
+tools remain in the discarded builder stage. The proof-run manifest records
+`pending_external_oidc`; this is not a signed image, deployment, production, Jira, or Think claim.
 
 Passing I0 proves only that the Phase 0 contracts and executable specification compose.
 It does not claim that any runtime component is implemented or model quality is proven.

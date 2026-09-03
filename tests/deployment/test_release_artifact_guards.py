@@ -238,7 +238,7 @@ def test_release_configuration_is_pinned_and_donor_free() -> None:
     ]
     assert from_lines == [
         policy["tools"]["uv"]["image"],
-        policy["image"]["base"],
+        policy["image"]["build_base"],
         policy["image"]["base"],
     ]
     assert "USER 65532:65532" in dockerfile
@@ -247,6 +247,11 @@ def test_release_configuration_is_pinned_and_donor_free() -> None:
     assert "COPY src" not in dockerfile
     assert "COPY migrations" not in dockerfile
     assert "uv build" not in dockerfile
+    assert "apk add" not in dockerfile
+    assert "apt-get" not in dockerfile
+    assert "tdnf install" not in dockerfile
+    runtime_stage = dockerfile.split(f"FROM {policy['image']['base']} AS runtime\n", 1)[1]
+    assert not any(line.startswith("RUN ") for line in runtime_stage.splitlines())
     assert "COPY wheel/requirements.txt" in dockerfile
     assert "COPY wheel/fyralis-*.whl" in dockerfile
     assert "org.fyralis.wheel.digest" in dockerfile
@@ -258,3 +263,83 @@ def test_release_configuration_is_pinned_and_donor_free() -> None:
         "!wheel/",
         "!wheel/**",
     ]
+
+
+@pytest.mark.parametrize(
+    "instruction",
+    [
+        'RUN ["/usr/bin/python3", "--version"]',
+        'run ["/usr/bin/python3", "--version"]',
+        '  RuN ["/usr/bin/python3", "--version"]',
+    ],
+)
+def test_release_configuration_rejects_a_runtime_build_command(
+    tmp_path: Path, instruction: str
+) -> None:
+    dockerfile = tmp_path / "Dockerfile"
+    dockerfile.write_text(
+        (ROOT / "Dockerfile")
+        .read_text()
+        .replace(
+            "ARG FYRALIS_VERSION\n",
+            f"{instruction}\nARG FYRALIS_VERSION\n",
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / ".dockerignore").write_text(
+        (ROOT / ".dockerignore").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+
+    violations = check_release_configuration(
+        dockerfile, ROOT / "deploy" / "release" / "policy.json"
+    )
+
+    assert "Dockerfile distroless runtime stage executes a build command" in violations
+
+
+def test_release_configuration_rejects_runtime_package_installation(tmp_path: Path) -> None:
+    dockerfile = tmp_path / "Dockerfile"
+    dockerfile.write_text(
+        (ROOT / "Dockerfile")
+        .read_text()
+        .replace(
+            "ARG FYRALIS_VERSION\n",
+            "run TDNF INSTALL -y curl\nARG FYRALIS_VERSION\n",
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / ".dockerignore").write_text(
+        (ROOT / ".dockerignore").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+
+    violations = check_release_configuration(
+        dockerfile, ROOT / "deploy" / "release" / "policy.json"
+    )
+
+    assert "Dockerfile installs unapproved operating-system packages" in violations
+
+
+def test_release_configuration_rejects_renamed_runtime_stage_with_run(tmp_path: Path) -> None:
+    policy = json.loads((ROOT / "deploy" / "release" / "policy.json").read_text())
+    runtime_marker = f"FROM {policy['image']['base']} AS runtime\n"
+    dockerfile = tmp_path / "Dockerfile"
+    dockerfile.write_text(
+        (ROOT / "Dockerfile")
+        .read_text()
+        .replace(runtime_marker, runtime_marker.replace(" AS runtime", " AS final"))
+        .replace(
+            "ARG FYRALIS_VERSION\n",
+            'RUN ["/usr/bin/python3", "--version"]\nARG FYRALIS_VERSION\n',
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / ".dockerignore").write_text(
+        (ROOT / ".dockerignore").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+
+    violations = check_release_configuration(
+        dockerfile, ROOT / "deploy" / "release" / "policy.json"
+    )
+
+    assert "Dockerfile stage declarations do not exactly match the release policy" in violations
+    assert "Dockerfile distroless runtime stage is missing" in violations

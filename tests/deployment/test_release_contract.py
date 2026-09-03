@@ -41,12 +41,18 @@ def test_release_policy_pins_every_external_artifact() -> None:
     image = policy["image"]
     tools = policy["tools"]
 
+    assert policy["schema_version"] == "fyralis-release-policy-v2"
     assert image["repository"] == "ghcr.io/fyralisinc/fyralis"
     assert image["platform"] == "linux/amd64"
     assert re.fullmatch(r"3\.12\.\d+", image["python_version"])
+    assert image["build_base"] == (
+        "mcr.microsoft.com/azurelinux/base/python:3.12.14-1-azl3.0.20260825-amd64@"
+        "sha256:e78d836b08c26a523812686ca426c019a190d1d5c764aadf9e9fafffde5c72e9"
+    )
     assert image["base"] == (
-        "python:3.12.14-slim-trixie@"
-        "sha256:2fe5997d249a808b8eeea52c58a1dbffbba28754dc11699ef5c029f2d818ce79"
+        "mcr.microsoft.com/azurelinux/distroless/python:"
+        "3.12.14-1-nonroot-azl3.0.20260825-amd64@"
+        "sha256:62e947ec7edfe308b97cebfab4e89e413c66a63ffcb3c021cb25ff3b70332639"
     )
     assert image["runtime_uid"] == 65532
     assert image["runtime_gid"] == 65532
@@ -74,11 +80,40 @@ def test_release_policy_pins_every_external_artifact() -> None:
     assert policy["vulnerability"]["exceptions"] == []
 
 
+def test_superseded_single_base_release_policy_is_rejected(tmp_path: Path) -> None:
+    policy = json.loads(POLICY.read_text())
+    policy["schema_version"] = "fyralis-release-policy-v1"
+    policy["image"].pop("build_base")
+    path = tmp_path / "policy.json"
+    path.write_text(json.dumps(policy), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="unsupported release policy version"):
+        load_release_policy(path)
+
+
 @pytest.mark.parametrize(
     ("section", "field", "unsafe_value"),
     [
         ("image", "repository", "example.invalid/untrusted"),
         ("image", "platform", "linux/arm64"),
+        (
+            "image",
+            "build_base",
+            "python:3.12.14-slim-trixie@"
+            "sha256:2fe5997d249a808b8eeea52c58a1dbffbba28754dc11699ef5c029f2d818ce79",
+        ),
+        (
+            "image",
+            "base",
+            "python:3.12.14-slim-trixie@"
+            "sha256:2fe5997d249a808b8eeea52c58a1dbffbba28754dc11699ef5c029f2d818ce79",
+        ),
+        (
+            "image",
+            "base",
+            "python:3.12.14-alpine3.24@"
+            "sha256:78e98729f8fc4099e53cffb3fe59fd15b18dfa4ace8c914dee0cefa5320068eb",
+        ),
         ("image", "runtime_uid", 0),
         ("signing", "issuer", "https://issuer.invalid"),
         ("signing", "identity_regexp", ".*"),
@@ -156,6 +191,10 @@ def test_release_manifest_is_strict_and_binds_one_digest() -> None:
         "repository": "ghcr.io/fyralisinc/fyralis",
         "digest": f"sha256:{digest}",
         "platform": "linux/amd64",
+    }
+    assert manifest["runtime"] == {
+        "python_version": "3.12.14",
+        "base_image": policy["image"]["base"],
     }
     assert manifest["commands"] == list(APPROVED_COMMANDS)
 

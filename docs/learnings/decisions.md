@@ -6863,8 +6863,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 ## DEC-20260902-245 — Separate normalized wire, Evidence payload and trusted command identities
 
 - Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
-  qualification remains non-green.
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
 - Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
   2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
   and grants no production deployment, company-data, credential, Jira, or Think authority.
@@ -6917,8 +6917,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 ## DEC-20260902-246 — Represent the required primary Project as a typed source-grounded claim
 
 - Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
-  qualification remains non-green.
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
 - Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
   2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
   and grants no production deployment, company-data, credential, Jira, or Think authority.
@@ -6958,8 +6958,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 ## DEC-20260902-247 — Preserve immutable Evidence and deny current use through an authorization overlay
 
 - Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
-  qualification remains non-green.
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
 - Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
   2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
   and grants no production deployment, company-data, credential, Jira, or Think authority.
@@ -7003,8 +7003,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 ## DEC-20260902-248 — Add an ingestion adapter boundary and require Phase 1 before runtime intake
 
 - Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
-  qualification remains non-green.
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
 - Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
   2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
   and grants no production deployment, company-data, credential, Jira, or Think authority.
@@ -7043,8 +7043,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 ## DEC-20260902-249 — Keep Jira proposed and scope the batching exclusion to donor ingestion
 
 - Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
-  qualification remains non-green.
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
 - Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
   2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
   and grants no production deployment, company-data, credential, Jira, or Think authority.
@@ -7080,8 +7080,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 ## DEC-20260902-250 — Separate normalized-delivery custody from semantic readiness
 
 - Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
-  implemented. PR 1A is locally implemented under its recorded authorization; its release-security
-  qualification remains non-green.
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
 - Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
   2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
   and grants no production deployment, company-data, credential, Jira, or Think authority.
@@ -7137,14 +7137,16 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260903-251 — Build PR 1A as one pinned, inspectable, fail-closed release candidate
 
-- Status: PR 1A release-artifact foundation implemented and locally component-proven; artifact
-  security qualification is non-green and no release/deployment claim is made.
+- Status: PR 1A release-artifact foundation implemented; its original Trixie candidate failed local
+  artifact-security qualification and its base pin is superseded by DEC-20260903-252. No external
+  signing, deployment, or production claim is made.
 - Authorization: Sarthak Sharma, requesting project/change owner, 2026-09-03. The authorization is
   limited to PR 1A implementation, tests, self-review, documentation, validation, and one local
   commit. It grants no registry authentication/push, real signature, deployment, production data,
   credentials, Jira activation, runtime ingestion, worker-role implementation, or Think activation.
   This describes the PR 1A-specific grant; separate standing local autonomy remains conditional on
-  each later boundary's documented prerequisites, and the non-green scan currently blocks PR 1B.
+  each later boundary's documented prerequisites. The original non-green scan blocked PR 1B until
+  the separately authorized DEC-20260903-252 remediation passed its local artifact-security gate.
 - Version/runtime decision: `src/fyralis/__init__.py` is the sole `0.1.0` authority. Build metadata
   reads it through Hatchling; `uv.lock` is frozen to Python 3.12. The one target is `linux/amd64`,
   non-root UID/GID 65532, repository name `ghcr.io/fyralisinc/fyralis`, and official
@@ -7179,3 +7181,75 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   every SQL byte, existing migration caller, ingestion contract, Evidence semantic, runtime
   composition path, downstream Think batch, and historical artifact. Retire/delete nothing and add
   no donor file or dependency.
+
+## DEC-20260903-252 — Remediate the PR 1A runtime without vulnerability exceptions
+
+- Status: implemented and locally artifact-qualified; external signature, deployment, production,
+  Jira, runtime ingestion, and Think gates remain pending.
+- Authorization: Sarthak Sharma, requesting project/change owner, 2026-09-03. In response to the
+  reported Trixie failure, the owner authorized a separate PR 1A security-remediation boundary to
+  broaden the official Debian-slim constraint and evaluate/pin a security-focused public Python
+  3.12 runtime rather than create CVE exceptions. This grants no security sign-off for a deployment
+  and no credentials, registry write, signature, production data, Jira, ingestion runtime, or Think
+  authority.
+- Context: the original exact Trixie candidate failed the unchanged fresh-Grype policy on 30
+  High/Critical matches. Exact official Alpine 3.23 and 3.24 alternatives installed the locked
+  application successfully and reduced that result to three High CPython findings, but remained
+  non-green. At evaluation on 2026-09-03, versioned Chainguard Python 3.12 required account access
+  and the initially evaluated Google Distroless images did not provide Python 3.12. An interim
+  Azure Linux `base/python` runtime passed after offline removal of three unused packaging RPMs, but
+  retained a shell and package manager. Final review then found the matching public Azure Linux
+  distroless Python 3.12.14 image, providing the smaller policy-compliant credential-free runtime
+  without a policy exception or scanner bypass.
+- Runtime decision: retain Python 3.12.14, `linux/amd64`, UID/GID 65532, the frozen lock, wheel
+  semantics, command surface, migrations, every existing non-base tool pin, and the vulnerability
+  and signing policies. Use Azure Linux
+  `base/python:3.12.14-1-azl3.0.20260825-amd64` at immutable digest
+  `sha256:e78d836b08c26a523812686ca426c019a190d1d5c764aadf9e9fafffde5c72e9` only as the builder. Copy
+  the isolated `/opt/fyralis` environment installed exclusively from the hashed lock and wheel into
+  `distroless/python:3.12.14-1-nonroot-azl3.0.20260825-amd64` at immutable digest
+  `sha256:62e947ec7edfe308b97cebfab4e89e413c66a63ffcb3c021cb25ff3b70332639` for the final runtime.
+  The final stage has no shell or package manager, no installed pip, setuptools, or wheel package or
+  executable, and no build command.
+- Proof decision: the builder now parses its existing `fyralis release inspect` invocation and
+  rejects an actual Python, target Python, platform, repository, or command-surface mismatch. The
+  release policy v2 pins both base inputs; the manifest records the final base and the clean
+  source-tree digest covering that policy and Dockerfile. The Docker contract requires the exact
+  builder/runtime split, rejects every final-stage `RUN`, and rejects the enumerated `apk add`,
+  `apt-get`, and `tdnf install` package-manager forms. The migration readiness probe executes
+  `SELECT 1` over loopback TCP against the named disposable database rather than trusting
+  server/socket-only readiness. Because the pinned scanner must download current public database
+  metadata, the builder makes at most two additional attempts only while Grype emits no report.
+  Any emitted output is parsed and judged exactly once; invalid/stale reports, tool failures after a
+  report, and vulnerability findings remain immediate fail-closed results.
+- Qualification: from one clean source revision, the deterministic wheel installs, the non-root
+  image runs every approved command, and all 46 migrations apply twice under the dedicated migrator
+  against pinned PostgreSQL 16 + pgvector. Pinned Syft emits CycloneDX 1.6 containing Fyralis 0.1.0.
+  Pinned Grype 0.118.0, using a valid database built `2026-09-03T06:30:55Z`, reports zero matches and
+  therefore zero High/Critical findings. The strict local manifest remains
+  `pending_external_oidc`; this is component/release-artifact proof, not a signed or deployable
+  release. That zero-match proof first completed on a clean pre-final revision. Two attempts to
+  rebind it to amended revision `0e9a4af77e70b254270cbb5659888cfd2a05cf2c` reached the final SBOM
+  but emitted no Grype JSON because one timed out on Anchore DNS and the next could not reach its
+  resolved IPv6 endpoints; neither produced a report or manifest. Those failures remain evidence
+  and are not substituted for the final retry-bearing revision's own clean report and manifest.
+- Lifecycle: supersede only the blocked Trixie base pin, its unqualified candidate, the interim
+  general-purpose Azure Linux final-stage candidate, server/socket-only migration readiness probing,
+  and the shell-based final-stage smoke block. Post-build container command and runtime-inspection
+  checks replace that smoke block. The bounded no-report-only scanner retry replaces the
+  single-attempt external database fetch without changing report or vulnerability policy. Retire
+  final-image shell, OS-package-manager, and installed
+  packaging-tool/executable availability by replacing the general-purpose base; delete no source or
+  package from the selected distroless final design. The builder stage is discarded and the final
+  image begins with the vendor's distroless package set. Replace the unqualified single-base local
+  release-policy v1 with v2 before first qualified publication; no signed/published artifact or
+  supported N-1 policy consumer exists. Preserve manifest v1, the recorded
+  Trixie/Alpine/general-purpose-base evidence, Python/version/lock/wheel semantics, every SQL byte
+  and historical migration, CLI, signing and vulnerability policy, all
+  Evidence/ingestion/Object/workflow/Think behavior, donor exclusion, and later phase gates. Add no
+  Python/application dependency, compatibility path, feature flag, provider, connector, transport,
+  persistence or database schema, worker, or runtime composition. The pinned Azure Linux builder
+  and distroless runtime are the explicit external base supply dependencies replacing the Trixie
+  image.
+  PR 1B health probes must use exec-form Fyralis/Python commands, and operator diagnostics must use
+  external or ephemeral tooling rather than assuming an in-container shell or OS package manager.

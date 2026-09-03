@@ -4612,3 +4612,43 @@ Future guardrail: inventory required extensions and privilege transitions from t
 migration bytes, provision privileged prerequisites separately, query the running server and
 extension versions, then replay the complete chain under the intended migration identity. Image
 tags and declared major versions are inputs, not proof of database capability.
+
+## LRN-20260903-312 — Probe the named database, not only the accepting server
+
+`pg_isready` can return success while PostgreSQL is accepting connections but an initialization
+script has not yet created the requested database. The first clean Azure Linux candidate therefore
+crossed the readiness loop and failed its next `psql` command with a missing database even though
+the database container itself was healthy.
+
+Future guardrail: readiness for database-scoped proof must execute a harmless query over the
+intended transport against the exact database and identity that the next step needs. Server/socket
+readiness alone cannot establish database, schema, extension, or privilege readiness.
+
+## LRN-20260903-313 — Prefer a purpose-built minimal runtime over pruning a general base
+
+Switching from Debian slim to Alpine removed most findings but left three High findings on CPython
+itself. A vendor-maintained general Azure Linux Python base represented the same 3.12.14 runtime
+with its backport metadata; its only final-like findings came from unused packaging tools. Removing
+those RPMs offline produced a zero-match SBOM, but retained a shell and package manager. Final
+review found a matching Azure Linux distroless Python image with the same runtime, no shell or
+package manager, and none of the three packaging tools.
+
+Future guardrail: compare exact final images, respect vendor package/advisory identity, and prefer a
+vendor-supported minimal runtime when it meets the exact interpreter and ABI contract. If package
+removal is still necessary, remove only demonstrably unused packages through the pinned base's
+package database. Scan the shipped SBOM; deleting metadata or files merely to blind a scanner is
+not remediation.
+
+## LRN-20260903-314 — Retry scanner transport absence without retrying security evidence
+
+A clean, otherwise complete release candidate can reach its pinned vulnerability scanner while a
+public database endpoint is temporarily unreachable. Two attempts for the same source revision
+failed before Grype emitted JSON: one timed out on Anchore DNS lookups and the next could not reach
+the resolved IPv6 endpoints. Treating
+that as a vulnerability result would be inaccurate, while accepting an older report or skipping
+the scan would make the release gate fail open.
+
+Future guardrail: permit only a small bounded retry when the scanner emits no report at all. The
+first emitted output—whether valid, invalid, stale, vulnerable, or accompanied by a nonzero tool
+status—must be parsed and judged once under the unchanged policy. Exhausted no-report attempts still
+fail the build and cannot produce a manifest.

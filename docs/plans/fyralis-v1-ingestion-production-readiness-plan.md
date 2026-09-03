@@ -5,11 +5,12 @@
 - **Status:** V1-local governing plan; Sarthak Sharma, requesting project/change owner, approved all
   nine section 12.1 recommendations and closed the Phase 0 engineering-design gate on 2026-09-03.
   Earlier PR 0B/0C approvals and local commits `4db5b5c`/`529c223` remain separately recorded.
-- **Authorization boundary:** the PR 1A-specific authorization covers its local release-artifact
-  foundation, validation, documentation, review, and one local commit; by itself it grants no
-  production deployment, company data, credentials, Jira activation, Think activation, or remote
-  mutation. A separate standing authorization permits later local PR boundaries only after their
-  documented prerequisites pass. PR 1B is currently blocked by PR 1A's non-green security gate.
+- **Authorization boundary:** the PR 1A-specific and subsequent security-remediation authorizations
+  cover the local release-artifact foundation, validation, documentation, review, and separate local
+  commits; neither grants production deployment, company data, credentials, Jira activation, Think
+  activation, or remote mutation. A separate standing authorization permits later local PR
+  boundaries only after their documented prerequisites pass. PR 1A's local artifact-security gate
+  now passes; PR 1B and the rest of Phase 1 remain separate, unimplemented gates.
 - **V1 baseline reviewed:** `85b2c13b10c6a8e4a63c489f0f679232e8d24c80`
 - **Donor current-core baseline reviewed:** `04e1d466f9e378bf7c882840fcdc8d8b53651384`
 - **Provenance:** copied from the local donor-side planning report written against the two documented
@@ -320,6 +321,8 @@ process, credential set, scaling unit, or failure domain.
   permissions, secret mounts, and kill switches for each role. Connector secrets
   never reach Think; model credentials never reach intake; migration-owner
   credentials exist only in the migration Job.
+- Exec-form Fyralis/Python health probes and external or ephemeral operator diagnostics. The
+  distroless runtime intentionally provides no in-container shell or OS package manager.
 - Production-shaped Postgres roles and Evidence/Object/workflow stores with
   encrypted configuration.
 - Independent switches for source intake, route release, and Think workers.
@@ -337,6 +340,8 @@ process, credential set, scaling unit, or failure domain.
 - Render the chart and prove every workload defaults to the same V1 image digest
   and release label, while retaining unique commands, identities, consumer
   groups, pools, resources, and kill switches. No donor image/service may appear.
+- Prove health checks invoke exec-form Fyralis/Python commands and no runbook or chart hook assumes
+  an in-container shell or package manager.
 - Start, stop, restart, and scale each role independently. With Think scaled to
   zero or its provider unavailable, intake and canonical Evidence storage must
   continue within declared backpressure limits.
@@ -354,10 +359,23 @@ restored without manual table repair. Every command starts from the one V1
 artifact but can fail, scale, and be authorized independently. Semantic workers
 can remain disabled while ingestion continues.
 
-PR 1A implements only the local artifact foundation. Its current Trixie-pinned image passes the
+PR 1A implements only the local artifact foundation. Its initial Trixie-pinned candidate passed the
 wheel, non-root image, packaged migration, dedicated PostgreSQL 16 + vector replay, and CycloneDX
-stages, then is correctly blocked by the approved fixed-and-unfixed High/Critical Grype policy.
-No valid release manifest or signed/deployable claim exists while that security gate is non-green.
+stages, then correctly failed the approved fixed-and-unfixed High/Critical Grype policy. The
+separately authorized remediation keeps exact Python 3.12.14 but uses digest-pinned Azure Linux
+builder and distroless runtime images and validates the actual runtime inspection. The final stage
+has no shell, package manager, or build command. Release policy v2 pins both bases; manifest v1
+records the final runtime base and binds the clean source tree containing the policy and Dockerfile.
+The complete final image produces a CycloneDX 1.6 SBOM. A clean pre-final-revision proof produced an
+exact zero-match Grype report under a valid database built on 2026-09-03; two later attempts for
+amended revision `0e9a4af77e70b254270cbb5659888cfd2a05cf2c` failed closed before Grype emitted JSON
+and therefore produced no report or manifest. Those attempts are not qualification evidence for a
+later source revision. The final retry-bearing revision must issue and validate its own strict local
+manifest with `pending_external_oidc`. The local builder may retry twice only when Grype emits no
+report; the first emitted output is validated once, and exhausted no-report attempts, invalid/stale
+output, tool failure, or a policy finding still stop the build without a manifest. This clears
+only PR 1A's local artifact-security gate; no signature, deployment chart, role isolation,
+backup/restore, rollout, production, Jira, or Think claim exists.
 
 ## Phase 2 — Build the pilot intake path and write V1 Evidence
 

@@ -280,14 +280,14 @@ def check_release_configuration(dockerfile_path: Path, policy_path: Path) -> lis
     except (OSError, ValueError) as error:
         return [f"invalid release policy: {error}"]
     dockerfile = dockerfile_path.read_text()
-    from_lines = [
-        line.removeprefix("FROM ").split(" AS ", 1)[0]
-        for line in dockerfile.splitlines()
-        if line.startswith("FROM ")
+    from_instructions = [line for line in dockerfile.splitlines() if line.startswith("FROM ")]
+    expected_instructions = [
+        f"FROM {policy['tools']['uv']['image']} AS uv",
+        f"FROM {policy['image']['build_base']} AS build",
+        f"FROM {policy['image']['base']} AS runtime",
     ]
-    expected = [policy["tools"]["uv"]["image"], policy["image"]["base"], policy["image"]["base"]]
-    if from_lines != expected:
-        violations.append("Dockerfile base stages do not exactly match the pinned release policy")
+    if from_instructions != expected_instructions:
+        violations.append("Dockerfile stage declarations do not exactly match the release policy")
     if "USER 65532:65532" not in dockerfile:
         violations.append("Dockerfile runtime user is not the approved non-root UID/GID")
     if dockerfile.startswith("# syntax="):
@@ -306,7 +306,19 @@ def check_release_configuration(dockerfile_path: Path, policy_path: Path) -> lis
     for value in required_build_contracts:
         if value not in dockerfile:
             violations.append(f"Dockerfile is missing controlled wheel input: {value}")
-    for reference in from_lines:
+    runtime_marker = f"FROM {policy['image']['base']} AS runtime\n"
+    if runtime_marker not in dockerfile:
+        violations.append("Dockerfile distroless runtime stage is missing")
+    elif any(
+        re.match(r"^\s*RUN(?:\s|\[)", line, re.IGNORECASE)
+        for line in dockerfile.split(runtime_marker, 1)[1].splitlines()
+    ):
+        violations.append("Dockerfile distroless runtime stage executes a build command")
+    casefolded = dockerfile.casefold()
+    if any(command in casefolded for command in ("apk add", "apt-get", "tdnf install")):
+        violations.append("Dockerfile installs unapproved operating-system packages")
+    for instruction in from_instructions:
+        reference = instruction.removeprefix("FROM ").split(" AS ", 1)[0]
         if re.fullmatch(r"[^@\s]+@sha256:[a-f0-9]{64}", reference) is None:
             violations.append(f"Dockerfile uses an unpinned image reference: {reference}")
     lowered = dockerfile.casefold()

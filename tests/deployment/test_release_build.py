@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -7,8 +8,10 @@ import pytest
 
 import scripts.build_release as release_builder
 from fyralis.app.release import (
+    APPROVED_COMMANDS,
     blocking_vulnerabilities,
     build_release_manifest,
+    load_release_policy,
     validate_grype_database_age,
 )
 from scripts.build_release import (
@@ -17,6 +20,7 @@ from scripts.build_release import (
     source_tree_digest,
     validate_build_tool_versions,
     validate_candidate_artifacts,
+    validate_runtime_inspection,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -150,6 +154,216 @@ def test_build_tool_versions_must_match_release_policy() -> None:
             expected_uv="0.12.9",
             expected_hatchling="1.32.0",
         )
+
+
+def test_built_runtime_inspection_must_match_the_release_policy() -> None:
+    policy = load_release_policy(ROOT / "deploy" / "release" / "policy.json")
+    inspection = {
+        "schema_version": "fyralis-release-inspection-v1",
+        "version": "0.1.0",
+        "python_runtime": "3.12.14",
+        "target_python": "3.12.14",
+        "target_platform": "linux/amd64",
+        "image_repository": "ghcr.io/fyralisinc/fyralis",
+        "commands": list(APPROVED_COMMANDS),
+    }
+
+    validate_runtime_inspection(inspection, policy=policy)
+
+    for field, mismatch in (
+        ("python_runtime", "3.12.13"),
+        ("target_python", "3.13.0"),
+        ("target_platform", "linux/arm64"),
+        ("image_repository", "example.invalid/fyralis"),
+        ("commands", ["fyralis worker"]),
+    ):
+        changed = dict(inspection)
+        changed[field] = mismatch
+        with pytest.raises(RuntimeError, match="runtime inspection"):
+            validate_runtime_inspection(changed, policy=policy)
+
+
+def test_migration_readiness_probes_the_named_database(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observed: list[tuple[list[str], bool]] = []
+
+    def run(command: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        observed.append((command, check))
+        return subprocess.CompletedProcess(command, 0, stdout="1\n", stderr="")
+
+    monkeypatch.setattr(release_builder, "_run", run)
+
+    assert release_builder._migration_database_is_ready("database-container", "fyralis_release")
+    assert observed == [
+        (
+            [
+                "docker",
+                "exec",
+                "database-container",
+                "psql",
+                "-h",
+                "127.0.0.1",
+                "-At",
+                "-U",
+                "postgres",
+                "-d",
+                "fyralis_release",
+                "-c",
+                "SELECT 1",
+            ],
+            False,
+        )
+    ]
+
+
+def test_scan_retries_only_when_grype_produces_no_report(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    built = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    report = json.dumps(
+        {
+            "descriptor": {"db": {"status": {"built": built, "valid": True}}},
+            "matches": [],
+        }
+    )
+    results = iter(
+        (
+            subprocess.CompletedProcess(["docker"], 1, stdout="", stderr="network failure 1"),
+            subprocess.CompletedProcess(["docker"], 1, stdout="", stderr="network failure 2"),
+            subprocess.CompletedProcess(["docker"], 0, stdout=report, stderr=""),
+        )
+    )
+    calls = 0
+
+    def run(command: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        nonlocal calls
+        assert check is False
+        calls += 1
+        return next(results)
+
+    monkeypatch.setattr(release_builder, "_run", run)
+    monkeypatch.setattr(release_builder.time, "sleep", lambda _seconds: None)
+    sbom = tmp_path / "sbom.cdx.json"
+    sbom.write_text("{}", encoding="utf-8")
+
+    path, value, database_built_at = release_builder._scan_sbom(
+        tmp_path,
+        sbom,
+        policy=load_release_policy(ROOT / "deploy" / "release" / "policy.json"),
+    )
+
+    assert calls == 3
+    assert json.loads(path.read_text(encoding="utf-8")) == value
+    assert database_built_at == built
+
+
+def test_scan_does_not_retry_a_reported_policy_failure(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    built = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    report = json.dumps(
+        {
+            "descriptor": {"db": {"status": {"built": built, "valid": True}}},
+            "matches": [{"vulnerability": {"id": "CVE-BLOCKED", "severity": "High"}}],
+        }
+    )
+    calls = 0
+
+    def run(command: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        nonlocal calls
+        assert check is False
+        calls += 1
+        return subprocess.CompletedProcess(command, 1, stdout=report, stderr="policy failure")
+
+    monkeypatch.setattr(release_builder, "_run", run)
+    monkeypatch.setattr(
+        release_builder.time,
+        "sleep",
+        lambda _seconds: pytest.fail("reported scan failures must not be retried"),
+    )
+    sbom = tmp_path / "sbom.cdx.json"
+    sbom.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="vulnerability policy blocked"):
+        release_builder._scan_sbom(
+            tmp_path,
+            sbom,
+            policy=load_release_policy(ROOT / "deploy" / "release" / "policy.json"),
+        )
+
+    assert calls == 1
+
+
+def test_scan_does_not_retry_a_reported_tool_failure(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    built = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    report = json.dumps(
+        {
+            "descriptor": {"db": {"status": {"built": built, "valid": True}}},
+            "matches": [],
+        }
+    )
+    calls = 0
+
+    def run(command: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        nonlocal calls
+        assert check is False
+        calls += 1
+        return subprocess.CompletedProcess(command, 1, stdout=report, stderr="tool failure")
+
+    monkeypatch.setattr(release_builder, "_run", run)
+    monkeypatch.setattr(
+        release_builder.time,
+        "sleep",
+        lambda _seconds: pytest.fail("reported scan failures must not be retried"),
+    )
+    sbom = tmp_path / "sbom.cdx.json"
+    sbom.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="Grype failed without a policy finding: tool failure"):
+        release_builder._scan_sbom(
+            tmp_path,
+            sbom,
+            policy=load_release_policy(ROOT / "deploy" / "release" / "policy.json"),
+        )
+
+    assert calls == 1
+
+
+def test_scan_fails_closed_after_bounded_no_report_retries(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls = 0
+    delays: list[int] = []
+
+    def run(command: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        nonlocal calls
+        assert check is False
+        calls += 1
+        return subprocess.CompletedProcess(
+            command,
+            1,
+            stdout="",
+            stderr=f"network failure {calls}",
+        )
+
+    monkeypatch.setattr(release_builder, "_run", run)
+    monkeypatch.setattr(release_builder.time, "sleep", delays.append)
+    sbom = tmp_path / "sbom.cdx.json"
+    sbom.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="Grype produced no JSON report: network failure 3"):
+        release_builder._scan_sbom(
+            tmp_path,
+            sbom,
+            policy=load_release_policy(ROOT / "deploy" / "release" / "policy.json"),
+        )
+
+    assert calls == 3
+    assert delays == [1, 1]
+    assert not (tmp_path / "grype-report.json").exists()
 
 
 def test_image_context_accepts_an_existing_empty_temporary_directory(tmp_path: Path) -> None:
