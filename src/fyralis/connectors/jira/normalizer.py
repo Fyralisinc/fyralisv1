@@ -1,0 +1,270 @@
+import hashlib
+import json
+from datetime import UTC, datetime
+from typing import cast
+
+from fyralis.connectors.runtime.types import (
+    NormalizationOutputKindV1,
+    NormalizationOutputV1,
+    RawCaptureMessageV1,
+    RawDeliveryV1,
+)
+from fyralis.ingestion import (
+    APPEND_COMMAND_DOMAIN_V1,
+    FULL_SNAPSHOT_TOTAL_ORDER_V1,
+    TICKET_EVIDENCE_KIND_V1,
+    AccessAssertionV1,
+    AuthorityAssertionV1,
+    EvidenceSnapshotEnvelopeV1,
+    EvidenceSnapshotPayloadV1,
+    NormalizedEnvelopeV1,
+    NormalizedRecordKindV1,
+    ProducerVersionsV1,
+    RawLineageV1,
+    SourceGroundedPrimaryObjectClaimV1,
+    TrustedJiraAuthorityV1,
+    derive_evidence_append_command_assertion_v1,
+    serialize_normalized_envelope_v1,
+)
+
+
+def normalize_jira_raw_page_v1(
+    message: RawCaptureMessageV1,
+    *,
+    raw_page: bytes,
+    delivery: RawDeliveryV1,
+    authority: TrustedJiraAuthorityV1,
+    producer_versions: ProducerVersionsV1,
+    normalized_at: datetime,
+) -> tuple[NormalizationOutputV1, ...]:
+    """Normalize one already-custodied Jira page without provider or canonical writes."""
+
+    _validate_inputs(message, raw_page, delivery, authority, normalized_at)
+    page = _decode_page(raw_page)
+    outputs: list[NormalizationOutputV1] = []
+    for raw_issue in cast(list[object], page["issues"]):
+        issue = _exact_object(raw_issue, {"id", "key", "fields"}, "issue")
+        fields = _exact_object(
+            issue["fields"], {"project", "created", "updated", "description"}, "fields"
+        )
+        project = _exact_object(fields["project"], {"id"}, "project")
+        issue_id = _nonblank(issue["id"], "issue ID")
+        issue_key = _nonblank(issue["key"], "issue key")
+        project_id = _nonblank(project["id"], "project ID")
+        if project_id not in authority.allowed_project_ids:
+            raise ValueError("Jira project is outside trusted scope")
+        access = next(
+            (
+                item.access
+                for item in authority.accepted_project_access
+                if item.project_id == project_id
+            ),
+            None,
+        )
+        if access is None:
+            raise ValueError("Jira project has no trusted access assertion")
+        created_at = _timestamp(fields["created"], "created timestamp")
+        updated_at = _timestamp(fields["updated"], "updated timestamp")
+        revision_key = updated_at.astimezone(UTC).isoformat(timespec="microseconds")
+        if fields["description"] is None:
+            outputs.append(_empty_description_control(message, issue_id, revision_key))
+            continue
+        content = _adf_text(fields["description"])
+        if not content.strip():
+            outputs.append(_empty_description_control(message, issue_id, revision_key))
+            continue
+        command = derive_evidence_append_command_assertion_v1(
+            authority.installation,
+            source_item_key=issue_id,
+            revision_key=revision_key,
+        )
+        envelope = NormalizedEnvelopeV1(
+            EvidenceSnapshotEnvelopeV1(
+                schema_version=1,
+                record_kind=NormalizedRecordKindV1.EVIDENCE_SNAPSHOT,
+                authority_assertion=AuthorityAssertionV1(
+                    tenant_id=authority.installation.tenant_id,
+                    source_instance_id=authority.installation.source_instance_id,
+                    connector_installation_id=authority.installation.connector_installation_id,
+                    installation_generation=authority.installation.installation_generation,
+                    source_type=authority.installation.source_type,
+                ),
+                raw_lineage=RawLineageV1(
+                    raw_object_key=message.object_key,
+                    raw_content_digest_algorithm="sha256",
+                    raw_content_digest=message.object_content_digest,
+                    raw_topic=delivery.stream_name,
+                    partition=delivery.partition,
+                    offset=delivery.offset,
+                    ingress_kind=message.ingress_kind,
+                    delivery_id=f"{delivery.stream_name}:{delivery.partition}:{delivery.offset}",
+                ),
+                producer_versions=producer_versions,
+                command_domain=APPEND_COMMAND_DOMAIN_V1,
+                command_id_assertion=str(command.command_id),
+                normalized_at=normalized_at,
+                payload=EvidenceSnapshotPayloadV1(
+                    operation="upsert_snapshot",
+                    source_item_key=issue_id,
+                    revision_key=revision_key,
+                    predecessor_revision_key=None,
+                    revision_order=_unix_microseconds(updated_at),
+                    revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
+                    kind=TICKET_EVIDENCE_KIND_V1,
+                    content=content,
+                    source_created_at=created_at,
+                    source_updated_at=updated_at,
+                    author_locator=None,
+                    source_locator=f"jira:issue:{issue_id}",
+                    access_assertion=AccessAssertionV1(
+                        tenant_id=access.tenant_id,
+                        required_compartments=access.required_compartments,
+                    ),
+                    attributes=(("jira_issue_key", issue_key),),
+                    primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
+                        claim_kind="source_grounded_primary_object",
+                        relationship="issue_belongs_to_project",
+                        object_kind="project",
+                        reference_namespace="jira.project.id",
+                        reference_value=project_id,
+                    ),
+                ),
+            )
+        )
+        payload = serialize_normalized_envelope_v1(envelope)
+        outputs.append(
+            NormalizationOutputV1(
+                stream_name="normalized.jira.synthetic.v1",
+                kind=NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
+                message_key=command.command_basis_digest,
+                payload=payload,
+            )
+        )
+    return tuple(outputs)
+
+
+def _validate_inputs(
+    message: RawCaptureMessageV1,
+    raw_page: bytes,
+    delivery: RawDeliveryV1,
+    authority: TrustedJiraAuthorityV1,
+    normalized_at: datetime,
+) -> None:
+    installation = authority.installation
+    if not installation.active:
+        raise ValueError("Jira installation is inactive")
+    if message.installation_generation != installation.installation_generation:
+        raise ValueError("raw capture installation generation is stale")
+    if (
+        message.tenant_id != installation.tenant_id
+        or message.source_instance_id != installation.source_instance_id
+        or message.connector_installation_id != installation.connector_installation_id
+        or installation.source_type != "jira"
+    ):
+        raise ValueError("raw capture authority does not match trusted Jira authority")
+    if message.stream_name != delivery.stream_name:
+        raise ValueError("raw capture stream does not match delivery")
+    if hashlib.sha256(raw_page).hexdigest() != message.object_content_digest:
+        raise ValueError("raw page digest does not match custody message")
+    if len(raw_page) != message.object_content_length:
+        raise ValueError("raw page length does not match custody message")
+    if normalized_at.tzinfo is None:
+        raise ValueError("normalized_at must be timezone-aware")
+
+
+def _decode_page(raw: bytes) -> dict[str, object]:
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate Jira response field")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(raw, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("malformed Jira response JSON") from error
+    if type(value) is not dict or not {"issues", "isLast"}.issubset(value):
+        raise ValueError("malformed Jira page")
+    if set(value) - {"issues", "isLast", "nextPageToken"}:
+        raise ValueError("malformed Jira page")
+    page = value
+    if type(page["issues"]) is not list or type(page["isLast"]) is not bool:
+        raise ValueError("malformed Jira page")
+    token = page.get("nextPageToken")
+    if page["isLast"] and token is not None:
+        raise ValueError("final Jira page cannot have a next-page token")
+    if not page["isLast"] and not isinstance(token, str):
+        raise ValueError("non-final Jira page requires a next-page token")
+    return page
+
+
+def _exact_object(value: object, fields: set[str], label: str) -> dict[str, object]:
+    if type(value) is not dict or set(value) != fields:
+        raise ValueError(f"malformed Jira {label}")
+    return value
+
+
+def _nonblank(value: object, label: str) -> str:
+    if type(value) is not str or not value.strip():
+        raise ValueError(f"malformed Jira {label}")
+    return value
+
+
+def _timestamp(value: object, label: str) -> datetime:
+    rendered = _nonblank(value, label)
+    try:
+        parsed = datetime.fromisoformat(rendered)
+    except ValueError as error:
+        raise ValueError(f"malformed Jira {label}") from error
+    if parsed.tzinfo is None:
+        raise ValueError(f"timezone-naive Jira {label}")
+    return parsed
+
+
+def _unix_microseconds(value: datetime) -> int:
+    delta = value.astimezone(UTC) - datetime(1970, 1, 1, tzinfo=UTC)
+    return (delta.days * 86_400 + delta.seconds) * 1_000_000 + delta.microseconds
+
+
+def _adf_text(value: object) -> str:
+    document = _exact_object(value, {"type", "version", "content"}, "ADF document")
+    if document["type"] != "doc" or document["version"] != 1:
+        raise ValueError("unsupported Jira ADF document")
+    if type(document["content"]) is not list:
+        raise ValueError("malformed Jira ADF content")
+    paragraphs: list[str] = []
+    for raw_paragraph in document["content"]:
+        paragraph = _exact_object(raw_paragraph, {"type", "content"}, "ADF paragraph")
+        if paragraph["type"] != "paragraph" or type(paragraph["content"]) is not list:
+            raise ValueError("unsupported Jira ADF block")
+        text: list[str] = []
+        for raw_node in paragraph["content"]:
+            node = _exact_object(raw_node, {"type", "text"}, "ADF text")
+            if node["type"] != "text":
+                raise ValueError("unsupported Jira ADF inline node")
+            text.append(_nonblank(node["text"], "ADF text"))
+        paragraphs.append("".join(text))
+    return "\n".join(paragraphs)
+
+
+def _empty_description_control(
+    message: RawCaptureMessageV1, issue_id: str, revision_key: str
+) -> NormalizationOutputV1:
+    body = {
+        "capture_id": message.capture_id,
+        "reason": "empty_description",
+        "revision_key": revision_key,
+        "schema_version": "jira-normalization-control-v1",
+        "source_item_key": issue_id,
+    }
+    payload = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return NormalizationOutputV1(
+        stream_name="control.jira.synthetic.v1",
+        kind=NormalizationOutputKindV1.CONTROL,
+        message_key=hashlib.sha256(
+            f"{message.capture_id}:{issue_id}:{revision_key}:empty_description".encode()
+        ).hexdigest(),
+        payload=payload,
+    )

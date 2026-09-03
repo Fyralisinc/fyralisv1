@@ -7400,3 +7400,33 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   provider-free Jira state with a raw-receipt commit. Preserve its synthetic acknowledgment as
   PR 2A test support, but prohibit it from runtime composition under TODO-20260903-073. Change no
   dependency, deployment, migration, Evidence, normalization, Object, access, route, or Think path.
+
+## DEC-20260904-257 — Prove raw normalization delivery before selecting broker products
+
+- Status: accepted for PR 2C-local under the requesting owner's standing local/provider-free split;
+  durable runtime delivery remains pending.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized subsequent safe
+  local/provider-free boundaries on 2026-09-03; this decision was recorded on 2026-09-04. It grants
+  no Kafka/S3 product selection, external access/write, production credential/data, deployment,
+  Evidence write, route release, or Think authority.
+- Decision: decode only the strict canonical raw-capture message, re-read and digest-check the
+  referenced object, then produce deterministic normalized-envelope or typed control bytes. Commit
+  a raw offset only after every output has a matching broker confirmation; malformed/corrupt input
+  commits only after a metadata-only DLQ confirmation. Replay uses stable output identities and a
+  broker position cannot acquire a different completed outcome.
+- Jira mapping: one nonblank sanitized ADF description becomes one ticket snapshot. Native issue ID
+  is the item key; the UTC-normalized Jira `updated` instant is the full-snapshot revision key and
+  exact integer-microsecond order; native project ID becomes the typed primary Project claim; access
+  comes only from trusted installation policy. Empty description emits `empty_description` control,
+  never blank Evidence or deletion. Equal revision identity with changed content retains one command
+  identity so the later coordinator can fail closed on candidate conflict.
+- Local limit: memory object, normalized/control/DLQ broker, and offset implementations prove only
+  deterministic mapping, receipt ordering, retry, and crash points. PR 2C-runtime owns actual broker
+  products, persistent offsets, topic policy, redrive operation, credentials, and recovery proof.
+  Jira ADF/provider shapes beyond the sanitized strict subset remain PR 2A-live qualification facts.
+- Lifecycle: add the Jira normalizer, provider-neutral delivery contracts/core/fakes, immutable
+  expected fixture, focused tests, and records. Extend trusted command derivation only with the same
+  five-field producer-assertion entry point; the EvidenceCandidate derivation delegates to it and
+  retains identical semantics. Modify no dependency, deployment, migration, database, Evidence,
+  Object, access, readiness, route, workflow, or Think path. Retire nothing; preserve raw custody,
+  PR 0C adaptation, donor exclusion, disabled roles, downstream Think batching, and all live gates.

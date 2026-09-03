@@ -1,6 +1,6 @@
 import unicodedata
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Annotated, Final, Literal
 
 from pydantic import (
     AwareDatetime,
@@ -31,6 +31,8 @@ RevisionCapabilityV1 = Literal[
     RevisionCapability.IMMUTABLE_EVENT,
 ]
 JiraNativeSignalTypeV1 = Literal["issue_tracker.issue.fields.description"]
+TICKET_EVIDENCE_KIND_V1: Final = EvidenceKind.TICKET
+FULL_SNAPSHOT_TOTAL_ORDER_V1: Final = RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER
 
 
 class NormalizedRecordKindV1(StrEnum):

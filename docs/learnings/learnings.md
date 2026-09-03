@@ -4704,3 +4704,15 @@ Future guardrail: derive request identity locally, compare every authority and c
 by each port, bind those receipts into a strict self-validating composite receipt, and revalidate that
 composite at the checkpoint boundary. Never use partially constructed contracts merely to obtain
 canonical bytes; serialize directly from a complete typed basis.
+
+## LRN-20260904-319 — Bind offset completion to the full confirmed outcome
+
+An offset integer alone cannot prove what was published before it advanced. Multi-output
+normalization can fail after its first broker confirmation, and a later retry must reuse that output
+while completing the rest. Likewise, accepting a different completed receipt for the same raw broker
+position would hide non-determinism or a collision.
+
+Future guardrail: make every output identity stable, validate each returned broker receipt, persist
+the complete ordered outcome with the source position, and reject a different outcome at an already
+completed position. Publish a recoverable DLQ before committing malformed input, and never place raw
+payload bytes or credentials in that DLQ.

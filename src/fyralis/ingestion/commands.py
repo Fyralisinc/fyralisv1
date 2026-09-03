@@ -115,12 +115,34 @@ def derive_evidence_append_command_v1(
     ):
         raise ValueError("candidate tenant and source must match trusted authority")
 
+    return derive_evidence_append_command_assertion_v1(
+        trusted,
+        source_item_key=validated_candidate.source_item_key,
+        revision_key=validated_candidate.revision_key,
+    )
+
+
+def derive_evidence_append_command_assertion_v1(
+    authority: TrustedSourceAuthorityV1,
+    *,
+    source_item_key: str,
+    revision_key: str,
+) -> DerivedEvidenceAppendCommandV1:
+    """Build the producer assertion from trusted authority and native revision identity."""
+
+    if type(authority) is not TrustedSourceAuthorityV1:
+        raise TypeError("command assertion derivation requires TrustedSourceAuthorityV1")
+    trusted = TrustedSourceAuthorityV1.model_validate(
+        authority.model_dump(mode="python"), strict=True
+    )
+    if not trusted.active:
+        raise ValueError("command assertion derivation requires active trusted source authority")
     basis = EvidenceAppendCommandBasisV1(
         domain=APPEND_COMMAND_DOMAIN_V1,
         tenant_id=TenantId(str(trusted.tenant_id)),
         source_instance_id=SourceInstanceId(str(trusted.source_instance_id)),
-        source_item_key=_text(validated_candidate.source_item_key),
-        revision_key=_text(validated_candidate.revision_key),
+        source_item_key=_text(source_item_key),
+        revision_key=_text(revision_key),
     )
     basis_bytes = canonical_evidence_append_command_basis_bytes_v1(basis)
     basis_digest = hashlib.sha256(basis_bytes).hexdigest()

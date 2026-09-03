@@ -483,6 +483,15 @@ broker message. **PR 2B-runtime** must later select and qualify actual S3/Kafka-
 libraries, topology, persistent cursor/lease storage, credentials, and crash recovery. Memory
 receipts are not durable custody and cannot advance a real provider cursor.
 
+PR 2C follows the same standing split. **PR 2C-local** may strictly decode the versioned raw message,
+verify its referenced memory object, normalize sanitized Jira fixtures into deterministic
+normalized/control bytes, and prove confirmed memory publication before a memory raw-offset commit.
+Malformed or corrupt input may advance that local offset only after a metadata-only DLQ confirmation;
+replay must be idempotent. **PR 2C-runtime** later owns actual Kafka-compatible normalized/control/DLQ
+topics, persistent consumer offsets, topic policy, bounded audited redrive, credentials, and crash
+recovery. The local proof supplies no durable transport, deployed worker, or provider-compatibility
+claim and does not weaken the external deployment gate.
+
 **Objective:** make one V1 commit own the complete pilot path from source
 acquisition through the Evidence ledger, while preserving Kafka custody
 boundaries.

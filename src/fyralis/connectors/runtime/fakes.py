@@ -1,7 +1,14 @@
 import hashlib
 
 from fyralis.connectors.runtime.custody import RawCustodyConflict, RawCustodyError
-from fyralis.connectors.runtime.types import RawBrokerReceiptV1, RawObjectReceiptV1
+from fyralis.connectors.runtime.normalization import NormalizationDeliveryError
+from fyralis.connectors.runtime.types import (
+    NormalizationDeliveryReceiptV1,
+    NormalizationOutputV1,
+    NormalizationPublishReceiptV1,
+    RawBrokerReceiptV1,
+    RawObjectReceiptV1,
+)
 
 
 class InMemoryRawObjectStore:
@@ -62,3 +69,59 @@ class InMemoryRawBroker:
         self._receipts[message_key] = receipt
         self.publish_count += 1
         return receipt
+
+
+class InMemoryNormalizationBroker:
+    def __init__(self, *, fail_publishes: bool = False, fail_after: int | None = None) -> None:
+        self._receipts: dict[tuple[str, str], NormalizationPublishReceiptV1] = {}
+        self._messages: list[NormalizationOutputV1] = []
+        self.fail_publishes = fail_publishes
+        self.fail_after = fail_after
+        self.publish_count = 0
+
+    @property
+    def messages(self) -> tuple[NormalizationOutputV1, ...]:
+        return tuple(self._messages)
+
+    def publish_confirmed(self, output: NormalizationOutputV1) -> NormalizationPublishReceiptV1:
+        if self.fail_publishes or (
+            self.fail_after is not None and self.publish_count >= self.fail_after
+        ):
+            raise NormalizationDeliveryError("synthetic normalization publish failed")
+        identity = (output.kind, output.message_key)
+        digest = hashlib.sha256(output.payload).hexdigest()
+        existing = self._receipts.get(identity)
+        if existing is not None:
+            if existing.message_digest != digest:
+                raise NormalizationDeliveryError("normalization identity contains different bytes")
+            return existing
+        receipt = NormalizationPublishReceiptV1(
+            stream_name=output.stream_name,
+            partition=0,
+            offset=len(self._messages),
+            kind=output.kind,
+            message_key=output.message_key,
+            message_digest=digest,
+        )
+        self._messages.append(output)
+        self._receipts[identity] = receipt
+        self.publish_count += 1
+        return receipt
+
+
+class InMemoryRawOffsetStore:
+    def __init__(self) -> None:
+        self._receipts: dict[tuple[str, int], NormalizationDeliveryReceiptV1] = {}
+
+    def commit(self, receipt: NormalizationDeliveryReceiptV1) -> None:
+        key = (receipt.raw_stream_name, receipt.raw_partition)
+        current = self._receipts.get(key)
+        if current is not None and receipt.raw_offset < current.raw_offset:
+            raise NormalizationDeliveryError("raw offset cannot move backwards")
+        if current is not None and receipt.raw_offset == current.raw_offset and receipt != current:
+            raise NormalizationDeliveryError("raw offset already has a different outcome")
+        self._receipts[key] = receipt
+
+    def committed(self, stream_name: str, partition: int) -> int | None:
+        receipt = self._receipts.get((stream_name, partition))
+        return receipt.raw_offset if receipt is not None else None

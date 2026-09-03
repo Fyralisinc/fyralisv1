@@ -6,6 +6,7 @@ from fyralis.connectors.jira.errors import (
     JiraCheckpointConflict,
     JiraMalformedResponse,
 )
+from fyralis.connectors.jira.normalizer import normalize_jira_raw_page_v1
 from fyralis.connectors.jira.poller import poll_jira_pages_v1
 from fyralis.connectors.jira.state import InMemoryJiraAcquisitionState
 from fyralis.connectors.jira.types import (
@@ -41,5 +42,6 @@ __all__ = [
     "JiraSearchPageV1",
     "JiraSecretReferenceV1",
     "JiraSyntheticCaptureAcknowledgementV1",
+    "normalize_jira_raw_page_v1",
     "poll_jira_pages_v1",
 ]

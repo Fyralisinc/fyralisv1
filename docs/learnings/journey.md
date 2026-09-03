@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-03
+- Last updated: 2026-09-04
 - Authoritative plan: `docs/plans/fyralis-v1-reviewer-implementation-plan.md`, accepted revision 3;
   the user-requested deterministic Retrieval-algebra extension is specified in
   `docs/plans/fyralis-v1-deterministic-retrieval-algebra-plan.md`, and the implemented Phase 8
@@ -97,6 +97,11 @@ dated journey entries are append-only and preserve what happened, including mist
   Evidence write, route release, or Think behavior is claimed. PR 2B-local now adds only a
   provider-neutral memory-backed raw-custody core proving object-before-broker-before-cursor ordering;
   actual S3/Kafka products, persistence, deployed roles, and durable custody remain unimplemented.
+  PR 2C-local now strictly decodes that raw handoff, verifies referenced bytes, deterministically
+  maps sanitized Jira ADF descriptions to the existing normalized-envelope contract, emits typed
+  controls for empty descriptions, and proves confirmed normalized/control/DLQ publication before a
+  memory offset commit. Actual Kafka topics/offsets/redrive, deployed workers, and every canonical or
+  semantic stage remain unimplemented.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11319,3 +11324,40 @@ pass. The full suite remains explicitly non-green at 109 failed, 825 passed, and
 environment prerequisites; seven new passes are PR 2B-local coverage. Repository-wide formatting
 remains non-green on the same 36 untouched baseline files. No durable-custody, live-provider, or
 production-readiness claim is made.
+
+## 2026-09-04 — PR 2C-local proves provider-free normalization delivery
+
+Under the requesting owner's standing local/provider-free split, tests were added first and failed
+for the absent Jira normalizer and delivery contracts. The implementation now strictly decodes the
+canonical raw-capture message, re-reads and validates its referenced object, and maps the sanitized
+Jira ADF subset into the existing `NormalizedEnvelopeV1`. Trusted installation policy supplies
+tenant, source, generation, allowlisted Project access, and the typed primary Project claim. Jira
+native issue ID and UTC-normalized `updated` instant supply item/revision identity; exact integer
+microseconds supply total order. Empty descriptions produce a typed control record and malformed or
+corrupt inputs produce a metadata-only DLQ—not blank Evidence, deletion, or raw-payload disclosure.
+
+The provider-neutral delivery core accepts a raw broker delivery, publishes every normalized/control
+output with stable identities, validates each broker receipt, and commits the memory raw offset only
+after all confirmations. Partial multi-output publication replays idempotently; failed normal or DLQ
+publication does not commit; one raw broker position cannot later acquire a different outcome.
+Delivery coordinates and normalization time change wire bytes but not command identity, while equal
+Jira revision identity with changed stable content retains one command assertion for the PR 2D
+candidate-conflict fence.
+
+Lifecycle accounting: add one Jira normalizer, one provider-neutral normalization delivery core,
+strict message/output/receipt contracts, memory broker/offset fakes, one immutable expected fixture,
+focused tests, DEC-257, TODO-074, and plan/current-position records. Extend the existing five-field
+trusted command derivation with a producer-assertion entry point and make candidate derivation share
+it without changing the command basis. Modify no dependency, chart/role command, migration,
+database, Evidence write, Object/access/readiness/route/workflow/model code, or runtime composition.
+Retire/delete nothing. Preserve raw custody, PR 0C adaptation, donor exclusion, existing downstream
+Think batching, disabled roles, and every live/external/production gate.
+
+The connector/ingestion/Evidence/architecture/deployment non-Postgres lane passes 242, skips 83,
+and deselects seven database cases. Architecture, contracts, I0, strict mypy over 155 source files,
+full Ruff rule checking, changed-code formatting, fixture digests, and diff hygiene pass. The full
+suite remains explicitly non-green at 109 failed, 836 passed, and 460 skipped. The same 109 failures
+remain missing historical evaluation artifacts or local PostgreSQL/environment prerequisites;
+eleven new passes are PR 2C-local coverage. Repository-wide formatting remains non-green on the
+same 36 untouched baseline files. No real Jira, Kafka, S3, durable offset, deployed worker, Evidence
+write, grounding, authorization release, or Think behavior is claimed.
