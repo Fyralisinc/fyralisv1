@@ -1,0 +1,158 @@
+import ipaddress
+import unicodedata
+from datetime import datetime, timedelta
+from enum import StrEnum
+from typing import Annotated
+from urllib.parse import urlsplit
+
+from pydantic import AwareDatetime, Field, SecretStr, field_validator, model_validator
+
+from fyralis.foundation import Contract, SourceInstanceId, TenantId
+
+NonBlank = Annotated[str, Field(min_length=1, pattern=r"\S")]
+PositiveInteger = Annotated[int, Field(ge=1)]
+Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+JiraProjectId = Annotated[str, Field(pattern=r"^[1-9][0-9]{0,19}$")]
+
+
+class JiraAuthModeV1(StrEnum):
+    BASIC_API_TOKEN = "basic_api_token"
+
+
+class JiraSecretReferenceV1(Contract):
+    """External secret location; never the secret value."""
+
+    secret_name: Annotated[str, Field(pattern=r"^[a-z0-9](?:[-a-z0-9.]{0,61}[a-z0-9])?$")]
+    secret_key: Annotated[str, Field(pattern=r"^[A-Za-z0-9._-]{1,128}$")]
+
+
+class JiraRuntimeCredentialV1(Contract):
+    """Resolved only at runtime; Pydantic redacts it from repr and JSON."""
+
+    secret: SecretStr
+
+
+class JiraAcquisitionLimitsV1(Contract):
+    page_size: Annotated[int, Field(ge=1, le=100)] = 50
+    max_pages: Annotated[int, Field(ge=1, le=100)] = 20
+    max_issues: Annotated[int, Field(ge=1, le=5000)] = 500
+    request_timeout_seconds: Annotated[int, Field(ge=1, le=30)] = 10
+    max_attempts: Annotated[int, Field(ge=1, le=5)] = 3
+    max_retry_after_seconds: Annotated[int, Field(ge=0, le=60)] = 30
+    max_response_bytes: Annotated[int, Field(ge=1024, le=16_777_216)] = 4_194_304
+    max_backfill_age: Annotated[timedelta, Field(gt=timedelta(0), le=timedelta(days=365))] = (
+        timedelta(days=90)
+    )
+
+
+class JiraInstallationConfigV1(Contract):
+    """Provider-free Jira acquisition configuration, restricted to literal loopback IPs."""
+
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    enabled: bool = False
+    base_url: NonBlank
+    account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")]
+    auth_mode: JiraAuthModeV1
+    credential_reference: JiraSecretReferenceV1
+    allowed_project_ids: Annotated[frozenset[JiraProjectId], Field(min_length=1, max_length=100)]
+    limits: JiraAcquisitionLimitsV1
+
+    @field_validator("tenant_id", "source_instance_id", "connector_installation_id")
+    @classmethod
+    def normalize_identity(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("identity cannot be blank")
+        return normalized
+
+    @field_validator("base_url")
+    @classmethod
+    def local_base_url_only(cls, value: str) -> str:
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.query
+            or parsed.fragment
+            or parsed.path not in {"", "/"}
+            or parsed.port is None
+        ):
+            raise ValueError("local Jira base URL must be an unambiguous HTTP(S) origin")
+        try:
+            address = ipaddress.ip_address(parsed.hostname)
+        except ValueError as error:
+            raise ValueError("local Jira base URL must use a literal loopback IP") from error
+        if not address.is_loopback:
+            raise ValueError("local Jira base URL must use a loopback address")
+        return value.rstrip("/")
+
+    def validate_backfill_start(self, value: datetime, *, now: datetime) -> datetime:
+        if value.tzinfo is None or now.tzinfo is None:
+            raise ValueError("backfill timestamps must be timezone-aware")
+        if value > now:
+            raise ValueError("backfill start cannot be in the future")
+        if now - value > self.limits.max_backfill_age:
+            raise ValueError("backfill bound exceeded")
+        return value
+
+
+class JiraIssueV1(Contract):
+    issue_id: NonBlank
+    issue_key: NonBlank
+    project_id: JiraProjectId
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+    raw_issue_json: bytes
+
+
+class JiraSearchPageV1(Contract):
+    installation_generation: PositiveInteger
+    request_cursor: NonBlank | None
+    next_page_token: NonBlank | None
+    is_last: bool
+    issues: tuple[JiraIssueV1, ...]
+    raw_response: bytes
+    raw_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def pagination_is_consistent(self) -> "JiraSearchPageV1":
+        if self.is_last and self.next_page_token is not None:
+            raise ValueError("last Jira page cannot contain a next-page token")
+        if not self.is_last and self.next_page_token is None:
+            raise ValueError("non-final Jira page requires a next-page token")
+        return self
+
+
+class JiraDiagnosticV1(Contract):
+    enabled: bool
+    installation_generation: PositiveInteger
+    request_count: Annotated[int, Field(ge=0)]
+    retry_count: Annotated[int, Field(ge=0)]
+    last_status_code: int | None
+    last_error_kind: str | None
+
+
+class JiraLeaseV1(Contract):
+    owner_id: NonBlank
+    token: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
+    installation_generation: PositiveInteger
+    expires_at: AwareDatetime
+
+
+class JiraCheckpointV1(Contract):
+    installation_generation: PositiveInteger
+    next_page_token: NonBlank | None
+    page_ordinal: Annotated[int, Field(ge=0)]
+    cycle_complete: bool
+    last_page_digest: Sha256Hex | None
+
+
+class JiraSyntheticCaptureAcknowledgementV1(Contract):
+    """Process-local test acknowledgment. It is not durable S3 or Kafka custody."""
+
+    page_digest: Sha256Hex

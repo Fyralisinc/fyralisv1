@@ -280,7 +280,7 @@ Every phase must preserve these rules:
   relationship across readiness, context exposure, target selection, admission,
   reconciliation, and correction. This is separate from V1's literal-span
   binding.
-- Before PR 2A, after an actual company/source is selected, approve that company's latency,
+- Before PR 2A-live, after an actual company/source is selected, approve that company's latency,
   capacity, backlog, revocation, RPO/RTO, retention, purge, and on-call targets. Phase 1 supplies
   configurable mechanisms and conservative test defaults without claiming company-specific SLOs.
 - Record the boundary and invariants in an ADR plus a source-compatibility
@@ -315,7 +315,7 @@ delete/retract behavior, raw lineage, the pending-grounding handoff, fail-closed
 package boundaries, compatibility policy, explicit native-signal omission, and the empty Phase 1
 donor port set are recorded. This closes engineering design only. It does not select a pilot,
 permit real source records, approve Jira/provider assumptions, authorize credentials or production,
-or enable Think. Company-specific targets now belong to the pre-PR-2A gate.
+or enable Think. Company-specific targets now belong to the pre-PR-2A-live gate.
 
 ## Phase 1 — Build one deployable V1 release foundation with separate worker boundaries
 
@@ -425,7 +425,7 @@ rejects unknown identities, changed checksums, duplicates, or per-component non-
 readability, while runtime inspection v2 validates and reports the packaged migration, release, and
 proposed database-access policies.
 
-The proposed access policy transactionally revokes PUBLIC and mapped-role
+The locally accepted access-policy default transactionally revokes PUBLIC and mapped-role
 database/schema/relation/function/column ACLs before granting its exact matrix. It rejects unsafe or
 missing roles, memberships, custom default ACLs, unlisted grantees (including remaining column
 ACLs), wrong ownership, unapproved schemas, and unexpected relation/function inventory for six
@@ -441,14 +441,39 @@ into a fresh PostgreSQL 16 + pgvector 0.8.6 database, then compared for exact mi
 logical state, Evidence, and routes. The recovery library has no arbitrary production target mode,
 and its canonical local receipt is not production custody evidence.
 
-Consequently the Phase 1 exit remains non-green. No exact PR 1C candidate/signature, cluster apply,
+The requesting project/change owner accepted commit
+`fc2e675fcaa79aa3b3b303d3c64700126dfc899e` as passing the local/provider-free Phase 1
+engineering gate on 2026-09-03. That acceptance covers the recorded release/platform, database,
+runtime/operations, and platform-security defaults only for disposable local development. It
+authorizes public image pulls and a disposable local cluster using synthetic credentials and
+synthetic/sanitized data. It does not name or substitute for external owners.
+
+Consequently the external production Phase 1 exit remains non-green. No exact PR 1C candidate/signature, cluster apply,
 whole-release N/N-1 upgrade/rollback, target admission/CNI/IAM/DNS/topology proof, production
 access-policy operator path, tenant/RLS proof, production backup/PITR/RPO/RTO, or named external
-owner approval exists. All seven roles remain zero-replica, unready, and unavailable. PR 2A and all
-Jira/provider, Kafka, S3, custody, coordinator, production-data, route-release, and Think work remain
-prohibited until the gate closes.
+owner approval exists. All seven deployed roles remain zero-replica, unready, and unavailable.
+PR 2A-local may qualify a loopback-only Jira acquisition library without deployment wiring; PR
+2A-live and all real Jira/provider access, Kafka, S3, custody, coordinator, production-data,
+route-release, and Think work remain prohibited until their original gates close.
 
 ## Phase 2 — Build the pilot intake path and write V1 Evidence
+
+Phase 2 starts with a deliberately split Jira acquisition boundary:
+
+- **PR 2A-local/provider-free** may implement a disabled-by-default, read-only acquisition library
+  against sanitized fixtures and a controlled loopback mock Jira server. It may specify external
+  secret references, enforce an immutable synthetic project allowlist, bound polling/backfill and
+  pagination, classify retry/timeout/rate-limit/malformed responses, fence installation generations,
+  and prove process-local lease/checkpoint semantics. Any process-local synthetic capture
+  acknowledgement is test evidence only: it is not durable custody and cannot be used for a live
+  provider cursor.
+- **PR 2A-live** later qualifies the same shape against one consenting company's real Jira site,
+  approved projects, authentication and permissions, revision/move/delete behavior, rate limits,
+  history scope, inventory completeness, and freshness. It requires the unchanged external Phase 1
+  and company/source gates. A `403` or `404` is access-or-existence-unknown, never deletion proof.
+
+The connector stays absent from deployed role composition and disabled by default through PR
+2A-local. No local result claims live-provider compatibility or production readiness.
 
 **Objective:** make one V1 commit own the complete pilot path from source
 acquisition through the Evidence ledger, while preserving Kafka custody
@@ -908,7 +933,7 @@ customer content.
 - Trace 100% of a production-shaped fixture/replay set without inspecting
   sensitive message content.
 - Load and soak at the forecast peak plus agreed headroom, then stop and restart dependencies and
-  measure backlog recovery against the company-specific targets approved before PR 2A.
+  measure backlog recovery against the company-specific targets approved before PR 2A-live.
 - Restore a backup/PITR copy, rotate credentials, rehearse a schema migration,
   disconnect a source, and perform a scoped purge/offboarding exercise.
 - Have an operator who did not write the integration diagnose and redrive each
@@ -1188,9 +1213,14 @@ Do not put real company traffic into an enabled scope if any of these remain:
   omit `native_signal_type`, and set the Phase 1 donor port set to empty. Closed by Sarthak Sharma,
   requesting project/change owner, on 2026-09-03; this selects no pilot and grants no production,
   data, credential, Jira, or Think authority.
-- [ ] Phase 1: build one V1 image/chart, prove isolated worker roles, deploy,
-  migrate, back up, restore, and rehearse mixed-version rollout.
-- [ ] Pre-PR-2A owner gate: select the consenting company/source and approve its immutable scope,
+- [x] Phase 1 local/provider-free engineering gate: accepted by Sarthak Sharma, requesting
+  project/change owner, for commit `fc2e675fcaa79aa3b3b303d3c64700126dfc899e` and its recorded
+  limits on 2026-09-03. External production qualification remains open.
+- [ ] Phase 1 external gate: publish/sign the exact candidate and prove the target cluster,
+  production access operation, rollout/rollback, isolation, and recovery.
+- [x] PR 2A-local: qualify disabled loopback-only Jira acquisition with sanitized fixtures,
+  synthetic credentials, bounded requests, generation/lease/checkpoint behavior, and no custody.
+- [ ] Pre-PR-2A-live owner gate: select the consenting company/source and approve its immutable scope,
   provider/auth/access assumptions, latency, capacity, backlog, revocation, RPO/RTO, retention,
   purge, and on-call targets.
 - [ ] Phase 2: implement the selected intake path and ship the adapter, descriptor provisioning,

@@ -7287,13 +7287,15 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260903-254 — Fence migration attempts and specify local recovery/access evidence
 
-- Status: proposed pending named-owner approval; locally implemented and tested as the PR 1C
-  contract/component sub-gate only. Phase 1 remains non-green.
-- Implementation authority: Sarthak Sharma, requesting project/change owner, 2026-09-03. The
-  standing one-PR-at-a-time authorization permits tests, source, documentation, self-review, and one
-  local PR 1C commit. It is not release/platform, database/security, runtime/operations,
-  platform/security, publication/OIDC, deployment, credential, company-data, production, Jira,
-  runtime-ingestion, route-release, or Think approval.
+- Status: accepted for local/provider-free engineering only; external production qualification
+  remains non-green.
+- Approval: Sarthak Sharma, requesting project/change owner, 2026-09-03, accepted commit
+  `fc2e675fcaa79aa3b3b303d3c64700126dfc899e` and its recorded tests and limitations as the local
+  Phase 1 engineering gate. Acting in that role, he approved the release/platform, database,
+  runtime/operations, and platform-security defaults for disposable local/provider-free
+  development. This is not approval by any unnamed external owner and grants no publication/OIDC,
+  cloud deployment, production security/recovery, real credential/data, registry push, Jira-live,
+  route-release, or Think authority.
 - Migration decision: require the exact installed migration-set digest plus a fresh 32-lowercase-hex
   attempt ID before deployed database I/O. Take the transaction advisory lock before ledger DDL and
   reject unknown identities, changed checksums, duplicates, and per-component non-prefix history.
@@ -7327,7 +7329,7 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Rollback decision: roll back the whole application/chart artifact while retaining forward schema
   history. Never edit/delete ledger rows or use down migrations; a future schema delta must prove
   explicit N-1 compatibility before this rule can admit it.
-- Pending approvals: a named release/platform owner must approve and execute exact-candidate
+- External approvals still pending: an authorized external release/platform owner must approve and execute exact-candidate
   N/N-1 rollout/rollback and migration lifecycle; a named database/security owner must approve role
   names, grants, administrator invocation/receipt, and later RLS; a named runtime/operations owner
   must approve recovery custody/PITR/RPO/RTO and execute the runbook; a named platform/security owner
@@ -7342,3 +7344,37 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   repository-only `scripts/migrate.py`, core dependency direction, Evidence/Object/workflow/Think
   semantics, fixed-count downstream Think batching, disabled roles, donor exclusion, and every
   later gate.
+
+## DEC-20260903-255 — Split Jira acquisition into provider-free and live qualification
+
+- Status: accepted for PR 2A-local implementation; PR 2A-live and every production gate remain
+  pending.
+- Approval: Sarthak Sharma, requesting project/change owner, 2026-09-03. The owner authorized public
+  image pulls, a disposable local cluster, synthetic credentials, sanitized/synthetic data, and one
+  local PR 2A-local commit. Every cluster, database, credential, volume, namespace, and test resource
+  must be disposable. No real Jira contact, cloud deployment, registry push, real signing identity,
+  production credential/data, or external write is authorized.
+- Decision: PR 2A-local implements only a disabled-by-default, read-only Jira acquisition library.
+  Its installation contract carries an external secret reference but no secret value; executable
+  qualification accepts only a literal loopback endpoint. The client builds only allowlisted,
+  bounded GET search requests, uses bounded pagination/backfill/retry/timeout/response-size limits,
+  respects a bounded numeric `Retry-After`, rejects redirects and environment proxies, treats
+  malformed responses fail-closed, and classifies `403`/`404` as access-or-existence-unknown rather
+  than deletion.
+- Cursor decision: generation-fenced ownership and checkpoint behavior is proved with process-local
+  state and an exact page-digest synthetic capture acknowledgement. This demonstrates ordering,
+  stale-generation denial, lease exclusion, crash-before-commit resume, and idempotent local commit.
+  It is explicitly not durable S3/Kafka custody and cannot authorize a live provider cursor advance.
+  PR 2B must replace this local acknowledgment with the approved durable raw-custody receipt before
+  provider runtime or real cursor advancement.
+- Live split: PR 2A-live later requires one consenting company's site, immutable project scope,
+  approved authentication/permissions, revision/move/delete behavior, rate-limit behavior, history
+  scope, inventory completeness, and freshness, plus the unchanged external deployment gate. Facts
+  proved only by the mock remain named live-qualification requirements, not compatibility claims.
+- Lifecycle: add `fyralis.connectors.jira` acquisition types/errors/client/poller/process-local state,
+  sanitized immutable fixtures, deterministic loopback mock tests, and governing records. Modify no
+  deployed role, chart, command, dependency, database schema, Evidence/Object/access/workflow/model
+  runtime, or existing connector. Supersede only the plan's unsplit PR 2A ordering and its claim that
+  no safe provider-free acquisition work could precede external gates. Preserve PR 0C's pure adapter,
+  all canonicalization/command semantics, donor exclusion, disabled roles, downstream Think batching,
+  and every production gate.

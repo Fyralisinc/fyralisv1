@@ -19,8 +19,11 @@ must use the target package's `__init__.py`; internal modules remain replaceable
   adapters, and may import only public `foundation` and `evidence` contracts. Pure adapters perform
   no provider, transport, custody, persistence, Object, readiness, access-overlay, or Think work.
 - `connectors` may import public `foundation`, `evidence`, and `ingestion` contracts. The preserved
-  synthetic/document paths may remain Evidence-facing; any future `connectors.jira` package must
-  emit through `ingestion` and may not import `evidence` directly.
+  synthetic/document paths may remain Evidence-facing. The PR 2A-local `connectors.jira` package is
+  an acquisition-only, literal-loopback library: it may import public `foundation`, does not import
+  `evidence`, and emits acquired provider pages rather than normalized envelopes or candidates.
+  The later normalizer must emit through public `ingestion`; only the app composition root may join
+  acquisition to later transport/runtime layers.
 - `providers` implement the Semantic Model port.
 - `evaluation` sees public contracts, explicitly exported fakes and the composition root needed to
   run isolated qualification corpora; it never supplies canonical runtime authority.
@@ -64,7 +67,8 @@ non-prefix history, and applies unchanged historical SQL. Release manifest v1 re
 shape; exact wheel and source-tree digests bind the packaged access policy, while runtime release
 inspection v2 validates and reports it directly.
 
-The proposed access matrix is closed-world process-role ACL enforcement, not tenant authorization.
+The locally accepted access-matrix default is closed-world process-role ACL enforcement, not tenant
+authorization.
 Application revokes PUBLIC and mapped-role database/schema/relation/function/column ACLs, then grants
 the exact matrix. Unsafe or missing roles, memberships, custom default ACLs, unlisted grantees
 (including remaining column ACLs), wrong ownership, unapproved schemas, and unexpected
@@ -75,3 +79,12 @@ database/security gates. The recovery module likewise exposes safe local primiti
 receipt used by disposable PostgreSQL tests; it deliberately has no arbitrary production target
 entry point. Target-cluster admission, DNS/CNI/IAM/topology, production backup custody/PITR, named
 operational approvals, and runnable workloads remain outside this architecture claim.
+
+PR 2A-local adds no graph edge, runtime composition, command, dependency, deployment value, Secret,
+or credential flow. Its process-memory lease/checkpoint store and synthetic page-digest capture
+acknowledgement exist only to prove local ordering and resumability. They are not durable custody;
+PR 2B must replace them before a real provider cursor can advance. Literal loopback-only base URLs,
+disabled environment-proxy handling, rejected redirects, numeric project allowlists, response/body
+bounds, and redacted diagnostics keep the provider-free HTTP harness from becoming an implicit live
+connector. The existing `connectors/jira -> evidence` and donor-import guards apply to every new
+file in that subtree.

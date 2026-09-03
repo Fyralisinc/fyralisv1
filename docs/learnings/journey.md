@@ -84,11 +84,17 @@ dated journey entries are append-only and preserve what happened, including mist
   Think workload. PR 1C now locally adds attempt-fenced migration rendering/invocation and strict
   ledger checks, a proposed closed existing-schema process-role policy, and actual disposable
   PostgreSQL 16 + pgvector snapshot backup/fresh-restore state comparison with an unsigned local
-  observation receipt. Manifest v1 remains current; runtime inspection is v2. Every role is
-  disabled by default and remains unready and unrunnable. No exact PR 1C candidate/signature,
-  cluster rollout/rollback, tenant/RLS proof, production access-policy operation or recovery,
-  Phase 1 exit, Jira pilot, provider access, production data, runtime intake, route release, or Think
-  behavior is claimed.
+  observation receipt. Manifest v1 remains current; runtime inspection is v2. Sarthak Sharma,
+  requesting project/change owner, accepted commit
+  `fc2e675fcaa79aa3b3b303d3c64700126dfc899e` as the local/provider-free Phase 1 engineering gate
+  for its recorded defaults and limitations; external production qualification remains open.
+  PR 2A-local now adds only a disabled, literal-loopback Jira acquisition library with external
+  secret references, bounded allowlisted GET polling/backfill, strict sanitized response parsing,
+  safe diagnostics, retries, pagination, installation-generation fencing, and process-local
+  lease/checkpoint proof. Every deployed role remains disabled, unready, and unrunnable. No real
+  Jira/provider access, durable custody/cursor, exact signed candidate, cloud/cluster rollout,
+  tenant/RLS proof, production access-policy operation/recovery/data, normalized delivery,
+  Evidence write, route release, or Think behavior is claimed.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11228,3 +11234,51 @@ and rollback, controlled production access-policy operation, tenant/RLS proof, t
 admission/CNI/IAM/DNS/topology evidence, or production-grade recovery custody exists. All roles stay
 disabled and unavailable, and PR 2A remains prohibited until those external gates are closed; source
 selection and production authorization are separate later decisions.
+
+## 2026-09-03 — PR 2A-local qualifies provider-free Jira acquisition
+
+Sarthak Sharma, requesting project/change owner, accepted PR 1C commit
+`fc2e675fcaa79aa3b3b303d3c64700126dfc899e` as passing its recorded local Phase 1 engineering gate
+and approved those release/platform, database, runtime/operations, and platform-security defaults
+for disposable local/provider-free development. No unnamed external owner approval is recorded.
+The same owner split PR 2A into local/provider-free and later live qualification and authorized only
+the local boundary with public image pulls, synthetic credentials/data, and disposable resources.
+
+Tests were written first and failed because `fyralis.connectors.jira` did not exist. The new package
+defines strict immutable installation, secret-reference, runtime-secret, bounds, acquired-page,
+diagnostic, lease, checkpoint, and synthetic-capture contracts. An installation defaults disabled
+and executable local configuration accepts only literal loopback IP origins with an explicit port;
+userinfo, path, query, fragment, redirects, environment proxies, DNS names, and non-loopback targets
+are rejected. The read-only standard-library client emits only bounded GET searches whose JQL is
+constructed from numeric allowlisted project IDs and an optional timezone-normalized backfill bound.
+It applies response-size, page, issue, attempt, timeout, and `Retry-After` ceilings; redacts runtime
+credentials and response bodies from diagnostics/errors; rejects duplicate JSON keys, unexpected or
+malformed response shapes, out-of-scope issues, repeated cursors, and ambiguous pagination; and
+classifies `403`/`404` as access-or-existence-unknown rather than deletion.
+
+The process-local acquisition state proves one-owner leasing, stale installation-generation denial,
+exact cursor compare-and-set, crash-before-commit behavior, page-digest capture verification, and
+idempotent duplicate commit. This state and `JiraSyntheticCaptureAcknowledgementV1` are explicitly
+not durable custody. TODO-20260903-073 requires PR 2B to replace them with conditional raw storage
+plus broker receipt before any live provider cursor can advance. The acquired raw response digest
+changes when wire formatting changes while canonical issue JSON remains stable; no normalization,
+PR 0C adapter, `EvidenceCandidate`, command derivation, or Evidence write is invoked.
+
+Lifecycle accounting: add six Jira acquisition package files, two immutable sanitized fixtures plus
+their digest manifest, two focused test modules, DEC-255, and plan/current-position records. Modify
+no dependency, CLI/role command, Helm/deployed configuration, release policy, migration, database,
+Evidence/Object/access/workflow/semantic code, or existing connector. Supersede only the original
+unsplit PR 2A plan boundary. Retire/delete nothing. Preserve all canonical ingestion/Evidence
+semantics, donor exclusion, existing downstream Think batching, all disabled role behavior, and
+every external/live/production gate.
+
+The focused connector/architecture/public-contract lane passes 43 tests. The broader
+connector/ingestion/Evidence/architecture/deployment non-Postgres lane passes 224 and skips 83, with
+seven real-Postgres cases explicitly deselected because this boundary changes no database behavior.
+Release inputs, public contracts, architecture, I0, strict mypy over 149 source files, full Ruff rule
+checking, eight-file changed-code formatting, and diff hygiene pass. The repository-wide suite
+remains explicitly non-green at 109 failed, 818 passed, and 460 skipped: the 109 failures equal the
+PR 1C baseline and remain missing historical evaluation artifacts/environment prerequisites; the
+30 added passes and one added skip are this boundary's coverage. Repository-wide formatting remains
+non-green on the same 36 untouched baseline files. Neither aggregate is called green, and no live
+Jira compatibility or production-readiness claim follows from this provider-free proof.

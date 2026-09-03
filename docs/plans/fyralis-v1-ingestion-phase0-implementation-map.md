@@ -335,7 +335,12 @@ tests/deployment/{test_upgrade_recovery_contract.py,test_upgrade_recovery_postgr
 tests/deployment/fixtures/helm/migration-attempt.values.json
 docs/runbooks/deployment-backup-restore-rollback-v1.md
 
-# Phase 2 runtime intake, only after the Phase 1 gate
+# PR 2A-local/provider-free acquisition; no deployed runtime or durable custody
+src/fyralis/connectors/jira/{types.py,errors.py,client.py,poller.py,state.py}
+tests/connectors/{test_jira_acquisition_contract.py,test_jira_acquisition_runtime.py}
+tests/connectors/fixtures/jira/acquisition_v1/
+
+# Later Phase 2 runtime intake, only after its external/live gates
 src/fyralis/
   connectors/
     runtime/
@@ -346,9 +351,6 @@ src/fyralis/
       kafka.py
       s3.py
     jira/
-      installation.py
-      client.py
-      poller.py
       normalizer.py
   ingestion/
     outcomes.py
@@ -841,7 +843,11 @@ Think, or asynchronous semantic cleanup.
 
 This matrix remains a specification for later owning PRs. PR 0C implements only pure snapshot
 adaptation and deterministic typed rejection of access, item-lifecycle, and project-lifecycle
-envelope variants; it persists or executes none of the control outcomes above.
+envelope variants; it persists or executes none of the control outcomes above. PR 2A-local adds
+only acquisition-time fail-closed rejection for malformed/out-of-allowlist pages and the explicit
+`ACCESS_OR_EXISTENCE_UNKNOWN` error class for `403`/`404`. It creates no control envelope, tombstone,
+access transition, Evidence, readiness state, or durable outcome. PR 2A-live must establish the
+provider facts needed by these rows before any row is enabled against a real Jira site.
 
 The three custody acknowledgements remain independent:
 
@@ -1049,9 +1055,11 @@ remain subject to their listed approval and separate PR boundary.
 | 1A-R | Release artifact security remediation | Replace only the blocked base constraint with release-policy v2's exact builder/distroless-runtime pins, validate actual runtime identity, harden disposable-database readiness, and bound no-report-only scanner retry | Complete for the separate local remediation boundary: policy and clean-tree identity bind both bases while the manifest v1 schema/field set remain unchanged; exact Python 3.12.14/`linux/amd64`, no final-stage shell/package manager/build command, approved commands, PostgreSQL 16 + vector migration replay, CycloneDX 1.6, and the fresh no-exception Grype gate pass; any emitted scanner report is judged once and cannot be retried away; external OIDC signing remains pending. This is not a deployable/Phase 1 exit claim |
 | 1B | Role isolation and deployment | Closed role settings/factories and fail-closed commands; strict chart/schema, workload identities, deterministic external Secret refs, declared DB connection/resource ceilings, exec health, and kill switches; intake/route/Think default off | Implemented structurally in this boundary: one manifest-bound digest, distinct commands/identities/credential classes, collision-resistant release names, no donor/CRD/override artifact, and pinned-Helm mutation proof. All role runtimes remain unavailable; no cluster/CNI/IAM/DB-grant or Phase 1 exit claim |
 | 1C | Upgrade/recovery foundation | Attempt-fenced migration invocation/lifecycle; exact current/N-1 no-schema-delta contract; closed existing-schema process-role policy; disposable snapshot backup/fresh restore; rollback runbook | Local contract and disposable PostgreSQL proof implemented. Manifest v1/current PR 1B migration bytes are compatible, but the exact PR 1B artifact is unpublished/local and the recovery receipt API is not a production orchestrator. No cluster apply, whole-release N/N-1 upgrade/rollback, production access-policy invocation, tenant/RLS proof, or production recovery claim |
-| **Phase 1 gate** | Single-release deployment-foundation approval | The Think-bearing role mapping is resolved by DEC-253. Named release/platform, database/security, runtime/operations, platform/security, and publication/OIDC owners must still approve and execute exact-candidate signing, access-policy operation, target-cluster admission/CNI/IAM/DNS/topology, whole-release N/N-1 rollout/rollback, and production-grade recovery evidence | **NON-GREEN/PENDING.** No Jira acquisition, Kafka, S3, custody, normalized consumer, coordinator composition, production data, route release, or Think before this gate; all seven roles remain unavailable and PR 2A is prohibited |
-| **Pre-2A owner gate** | Pilot/source and company targets | Consenting company, Jira site/scope/auth/access/provider facts plus latency, capacity, backlog, revocation, RPO/RTO, retention/purge, and on-call targets | Required before PR 2A; Phase 1 test defaults make no company SLO claim |
-| 2A | Proposed Jira acquisition | Confirmed installation/auth, allowlisted poll/backfill, ownership lease and cursor; no canonical write | Provider contract/fixture and generation fencing; Jira matrix row explicitly enabled for test only |
+| **Phase 1 local gate** | Local/provider-free deployment-foundation acceptance | Sarthak Sharma, requesting project/change owner, accepts commit `fc2e675fcaa79aa3b3b303d3c64700126dfc899e` and its recorded limits for disposable local work across release/platform, database, runtime/operations, and platform-security defaults | **PASSED LOCALLY on 2026-09-03.** Public pulls and a disposable local cluster with synthetic credentials/data are allowed; no external owner, signed candidate, cloud deployment, production recovery, or production readiness is claimed |
+| **Phase 1 external gate** | Production deployment-foundation approval | External publication/OIDC plus environment-owned signing, access-policy operation, target-cluster admission/CNI/IAM/DNS/topology, whole-release N/N-1 rollout/rollback, and production recovery evidence | **NON-GREEN/PENDING.** Required before PR 2A-live and every deployed/runtime boundary; all seven deployed roles remain unavailable |
+| **Pre-2A-live owner gate** | Pilot/source and company targets | Consenting company, Jira site/scope/auth/access/provider facts plus latency, capacity, backlog, revocation, RPO/RTO, retention/purge, and on-call targets | Required before PR 2A-live, not provider-free PR 2A-local; local defaults make no company SLO claim |
+| 2A-local | Provider-free Jira acquisition | Disabled loopback-only installation/basic-token-reference contract, read-only allowlisted bounded poll/backfill and pagination, retry/timeout/rate-limit/malformed handling, generation fence, process-local ownership/checkpoint proof, sanitized fixtures and mock server; no canonical write | Synthetic tests and architecture/release regressions pass. Process-local capture acknowledgement is explicitly not durable custody; no deployed configuration, real provider, customer data, or live compatibility claim |
+| 2A-live | Live Jira acquisition qualification | Qualify the same path against one consenting company's approved Jira site, scope, auth, permissions, revision/move/delete behavior, rate limits, history, inventory and freshness | Requires Phase 1 external gate and pre-2A-live company/source facts; still no canonical write |
 | 2B | Raw custody | Raw S3, raw Kafka, provider cursor, broker receipt and failure injection | Cursor never advances before conditional S3 plus broker acknowledgement |
 | 2C | Normalization delivery | Jira normalizer, normalized/control topic, recoverable DLQ/redrive | Raw offset advances only after broker-confirmed normalized/control/DLQ custody |
 | 2D | Evidence coordinator, custody handoff, and initial claim fence | Descriptor, trusted command, append, permanent coordinator-owned `source_ingestion_v1` route policy, delivery lineage/outcomes, unique recoverable readiness work, duplicate resume, normalized-offset acknowledgement, and its missing/non-READY deny predicate across singular/recovery/batch claims; Think remains off | The scoped fence lands before the first Jira route. Every routed append has one structurally unclaimable route/work and `EVIDENCE_STORED_PENDING_GROUNDING`; existing synthetic/document route behavior is unchanged; matching duplicates ACK at that state; failure before the complete handoff stays uncommitted; replay/conflict/real-Postgres gate passes |
@@ -1085,7 +1093,7 @@ later phase.
 Later on 2026-09-03, Sarthak Sharma, acting as the requesting project/change owner, approved all
 nine section 12.1 recommendations and closed the Phase 0 engineering-design gate. The owner selected
 explicit `native_signal_type` omission, an empty Phase 1 donor file/dependency port set, and moved
-company-specific operational targets to the pre-PR-2A gate. The record's PR 1A-specific grant covers
+company-specific operational targets to the pre-PR-2A-live gate. The record's PR 1A-specific grant covers
 the local release-artifact implementation, tests, review, documentation, and one local commit; it
 grants no production, company-data, credential, Jira, remote-mutation, or Think authority. Its
 separate standing local autonomy applies to later boundaries only when their documented
@@ -1135,7 +1143,7 @@ TODO-20260903-070.
 
 | Later owner decision | Required owners | Blocking gate |
 | --- | --- | --- |
-| Actual consenting tenant, Jira site, immutable project allowlist, history/content bounds, authentication/API mode, provider access proof, revision/move/delete signals, inventory completeness, and freshness | Pilot company/product + Jira/source + security/privacy | Before PR 2A or any Jira provider/runtime enablement; PR 0C proves only a sanitized Jira-shaped contract |
+| Actual consenting tenant, Jira site, immutable project allowlist, history/content bounds, authentication/API mode, provider access proof, revision/move/delete signals, inventory completeness, and freshness | Pilot company/product + Jira/source + security/privacy | Before PR 2A-live or any real Jira provider/runtime enablement; PR 2A-local proves only a loopback sanitized acquisition shape |
 | Any future donor file/dependency copy, if one is ever proposed | Legal/license + owning implementer + requesting project/change owner | Before that specific file is copied; Phase 1's approved donor port set is empty |
 | Approve the attempt-fenced migration lifecycle and execute an exact-candidate whole-release N/N-1 disabled-workload rollout/rollback | Named release/platform owner | Phase 1 exit; PR 1C proves the local render and exact no-schema-delta contract only |
 | Approve exact role names/matrix and a controlled administrator application/receipt path; later prove RLS and real runtime pools | Named database/security owner | Phase 1 exit for the process-role policy; tenant isolation and runnable-role proof remain later gates |
@@ -1145,7 +1153,7 @@ TODO-20260903-070.
 | Replacement of each fail-closed role placeholder by its owning runnable process | Ingestion/runtime for Phase 2 roles; workflow/security/model owners for assimilation/reconciliation | Phase 2 role-specific PRs, and Phase 5 plus explicit Think authority for Think-bearing production composition; tracked by TODO-20260903-071 |
 | Real workload start/restart/scale, crash recovery, and cross-role continuity | Each role's runtime/operations/security owner | The owning Phase 2–5 runtime PR and the later end-to-end gate; Phase 1 proves only disabled structural controls |
 | Kafka/S3 products, topics, partitions, groups, prefixes, libraries, leases, table layout, retry counts, and repair commands | Ingestion/operations + security/database | Owning Phase 2–3 runtime PR |
-| Company latency, capacity, backlog, revocation, RPO/RTO, retention/purge, and on-call targets | Operations + security/privacy + company/product | Before PR 2A after company/source selection; contract revision is required if a value changes a wire limit or retained recovery field |
+| Company latency, capacity, backlog, revocation, RPO/RTO, retention/purge, and on-call targets | Operations + security/privacy + company/product | Before PR 2A-live after company/source selection; contract revision is required if a value changes a wire limit or retained recovery field |
 | Any future native-signal key and semantic/epistemic ceiling | Jira/source + model-behavior | Before a later adapter emits it; the approved initial policy is omission |
 | Object catalog contents, claim-correction behavior, grounding watermark integration, and exact model presentation of the typed claim | Object/runtime + model-behavior + Jira/source | Phase 3–4 implementation/exit |
 | Restricted access model, historical visibility after moves, and deterministic derived-State behavior after deletion/revocation | Product + security/privacy + workflow/runtime | Phase 5 exit |
@@ -1163,7 +1171,7 @@ the v1 wire and command bases, exact package graph, typed primary claim, propose
 matrix, every operation/access outcome, compatibility strategy, three acknowledgement boundaries,
 pending-grounding custody handoff, explicit native-signal omission, and empty Phase 1 donor port
 set. This is not a production-readiness, pilot, provider, data, credential, Jira, or Think approval.
-Company-specific operational targets and pilot facts remain required before PR 2A, and later runtime
+Company-specific operational targets and pilot facts remain required before PR 2A-live, and later runtime
 choices remain required at their listed gates.
 
 Do not authorize Phase 2 runtime work if any of these remain true:
@@ -1181,7 +1189,8 @@ Do not authorize Phase 2 runtime work if any of these remain true:
 - revocation relies on asynchronous semantic cleanup for security;
 - deletion or move is inferred from ambiguous absence or permission failure;
 - Jira authentication, access, revision, move, or delete behavior is assumed rather than certified;
-- runtime source/Kafka/custody/coordinator work begins before the Phase 1 deployment gate;
+- real-provider or deployed source/Kafka/custody/coordinator work begins before the external Phase 1
+  deployment gate; loopback-only PR 2A-local is not deployed runtime;
 - donor ingestion batching is confused with, or used to replace, existing V1 Think batching;
 - donor imports or artifacts can enter source, dependencies, wheels, images, charts, or SBOMs; or
 - a nominal standalone Think role contradicts DEC-20260903-253, or assimilation/reconciliation can

@@ -4680,3 +4680,15 @@ outside normal release history and make cleanup/retry explicit. Recovery receipt
 archive TOC and tool identities from captured bytes, record exact observations, and omit success
 assertions they cannot independently derive. Cluster enforcement and production attestation remain
 separate gates.
+
+## LRN-20260903-317 — A generation fence must bind the authority-bearing configuration
+
+Checking only an installation-generation integer allowed a caller to reuse the same generation with
+a different project allowlist, endpoint, identity, authentication mode, or secret reference. The
+old lease/cursor would then appear current even though its acquisition authority had changed.
+
+Future guardrail: persist and compare a canonical digest of every authority-bearing configuration
+field with the generation. Permit purely operational enable/disable changes without rotating the
+generation, but require a higher generation for any endpoint, identity, scope, authentication,
+credential-reference, or acquisition-bound change. Invalidate old leases on rotation and recheck
+the digest at both acquisition and checkpoint commit boundaries.
