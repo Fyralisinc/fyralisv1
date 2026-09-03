@@ -21,6 +21,8 @@ from typing import Any, cast
 
 from fyralis import __version__
 from fyralis.app.commands import ROLE_SPECS, RuntimeRole, role_inspection
+from fyralis.app.database_access import database_access_policy_digest
+from fyralis.app.migrations import load_migration_bundle
 from fyralis.app.release import (
     blocking_vulnerabilities,
     build_release_manifest,
@@ -126,15 +128,23 @@ def validate_runtime_inspection(value: object, *, policy: dict[str, Any]) -> Non
     if not isinstance(value, dict):
         raise RuntimeError("runtime inspection must be a JSON object")
     expected = {
-        "schema_version": "fyralis-release-inspection-v1",
+        "schema_version": "fyralis-release-inspection-v2",
         "version": __version__,
         "python_runtime": policy["image"]["python_version"],
         "target_python": policy["image"]["python_version"],
         "target_platform": policy["image"]["platform"],
         "image_repository": policy["image"]["repository"],
         "commands": policy["commands"],
+        "migration_count": load_migration_bundle().migration_count,
+        "migration_set_digest": load_migration_bundle().migration_set_digest,
+        "release_policy_digest": hashlib.sha256(
+            (ROOT / "deploy" / "release" / "policy.json").read_bytes()
+        ).hexdigest(),
+        "database_access_policy_digest": database_access_policy_digest(),
     }
-    if any(value.get(name) != expected_value for name, expected_value in expected.items()):
+    if set(value) != set(expected) or any(
+        value.get(name) != expected_value for name, expected_value in expected.items()
+    ):
         raise RuntimeError("runtime inspection does not match the release policy")
 
 
@@ -486,7 +496,9 @@ def _prove_migrations(image_tag: str, *, policy: dict[str, Any]) -> None:
         migration_env = environment_dir / "migration.env"
         migration_env.write_text(
             "FYRALIS_DATABASE_URL="
-            f"postgresql://fyralis_migrator:{migration_password}@{database}:5432/{database_name}\n",
+            f"postgresql://fyralis_migrator:{migration_password}@{database}:5432/{database_name}\n"
+            f"FYRALIS_EXPECTED_MIGRATION_SET_DIGEST={load_migration_bundle().migration_set_digest}\n"
+            f"FYRALIS_MIGRATION_ATTEMPT_ID={uuid.uuid4().hex}\n",
             encoding="utf-8",
         )
         migration_env.chmod(0o600)

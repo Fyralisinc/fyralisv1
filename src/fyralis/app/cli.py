@@ -100,12 +100,28 @@ def main(
         if not database_url:
             error_output.write("set FYRALIS_DATABASE_URL before applying migrations\n")
             raise SystemExit(2)
+        expected_migration_set_digest = environment.get("FYRALIS_EXPECTED_MIGRATION_SET_DIGEST")
+        migration_attempt_id = environment.get("FYRALIS_MIGRATION_ATTEMPT_ID")
+        if not expected_migration_set_digest or not migration_attempt_id:
+            error_output.write(
+                "set FYRALIS_EXPECTED_MIGRATION_SET_DIGEST and FYRALIS_MIGRATION_ATTEMPT_ID "
+                "before applying migrations\n"
+            )
+            raise SystemExit(2)
+        from fyralis.app.migrations import (
+            apply_migrations,
+            assert_expected_migration_set_digest,
+            assert_migration_attempt_id,
+            load_migration_bundle,
+        )
+
+        bundle = load_migration_bundle()
+        assert_expected_migration_set_digest(expected_migration_set_digest, bundle=bundle)
+        assert_migration_attempt_id(migration_attempt_id)
         import psycopg
 
-        from fyralis.app.migrations import apply_migrations
-
         with psycopg.connect(database_url) as connection:
-            apply_migrations(connection)
+            apply_migrations(connection, bundle)
         print("migrations: PASS", file=output)
         return 0
     raise AssertionError("argparse accepted an unknown command")

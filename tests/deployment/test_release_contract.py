@@ -10,10 +10,12 @@ import pytest
 from fyralis import __version__
 from fyralis.app.cli import main
 from fyralis.app.commands import approved_role_commands
+from fyralis.app.database_access import database_access_policy_digest
 from fyralis.app.release import (
     APPROVED_COMMANDS,
     build_release_manifest,
     load_release_policy,
+    runtime_release_inspection,
     validate_release_manifest,
 )
 
@@ -196,6 +198,7 @@ def test_release_manifest_is_strict_and_binds_one_digest() -> None:
     )
 
     validate_release_manifest(manifest, policy=policy)
+    assert manifest["schema_version"] == "fyralis-release-manifest-v1"
     assert manifest["image"] == {
         "repository": "ghcr.io/fyralisinc/fyralis",
         "digest": f"sha256:{digest}",
@@ -224,3 +227,24 @@ def test_release_manifest_is_strict_and_binds_one_digest() -> None:
     }
     with pytest.raises(ValueError, match="external cryptographic verification"):
         validate_release_manifest(unverified_claim, policy=policy)
+
+    superseded = json.loads(json.dumps(manifest))
+    superseded["schema_version"] = "fyralis-release-manifest-v2"
+    superseded["database_access"] = {
+        "schema_version": "fyralis-database-access-policy-v1",
+        "digest": database_access_policy_digest(),
+    }
+    with pytest.raises(ValueError, match="unsupported release manifest"):
+        validate_release_manifest(superseded, policy=policy)
+
+
+def test_release_inspection_validates_database_policy_before_reporting_digest(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def reject_policy() -> None:
+        raise ValueError("database policy drift")
+
+    monkeypatch.setattr("fyralis.app.release.load_database_access_policy", reject_policy)
+
+    with pytest.raises(ValueError, match="database policy drift"):
+        runtime_release_inspection()

@@ -118,12 +118,40 @@
     "migration": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["enabled", "databaseConnectionsPerPod", "resources"],
+      "required": ["enabled", "attemptId", "migrationSetDigest", "databaseNetwork", "databaseConnectionsPerPod", "resources"],
       "properties": {
         "enabled": {"type": "boolean"},
+        "attemptId": {"type": "string", "pattern": "^$|^[a-f0-9]{32}$"},
+        "migrationSetDigest": {"type": "string", "pattern": "^$|^[a-f0-9]{64}$"},
+        "databaseNetwork": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["namespace", "podLabel"],
+          "properties": {
+            "namespace": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", "maxLength": 63},
+            "podLabel": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 63}
+          }
+        },
         "databaseConnectionsPerPod": {"const": 1},
         "resources": {"$ref": "#/$defs/resources"}
-      }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"enabled": {"const": true}}},
+          "then": {
+            "properties": {
+              "attemptId": {"pattern": "^[a-f0-9]{32}$"},
+              "migrationSetDigest": {"pattern": "^[a-f0-9]{64}$"},
+              "databaseNetwork": {
+                "properties": {
+                  "namespace": {"pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
+                  "podLabel": {"pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"}
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

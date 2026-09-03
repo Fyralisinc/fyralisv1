@@ -81,10 +81,14 @@ dated journey entries are append-only and preserve what happened, including mist
   `pending_external_oidc`; it does not qualify changed PR 1B bytes. PR 1B now adds the seven-role
   fail-closed command/settings contract and strict manifest-bound Helm structure.
   Assimilation and reconciliation are the existing Think-bearing roles; there is no standalone
-  Think workload. Every role is disabled by default and remains unready and unrunnable. No
-  signature, PR 1C
-  deploy/upgrade/recovery proof, Phase 1 exit, Jira pilot, provider access, production data, runtime
-  intake, or Think behavior is claimed.
+  Think workload. PR 1C now locally adds attempt-fenced migration rendering/invocation and strict
+  ledger checks, a proposed closed existing-schema process-role policy, and actual disposable
+  PostgreSQL 16 + pgvector snapshot backup/fresh-restore state comparison with an unsigned local
+  observation receipt. Manifest v1 remains current; runtime inspection is v2. Every role is
+  disabled by default and remains unready and unrunnable. No exact PR 1C candidate/signature,
+  cluster rollout/rollback, tenant/RLS proof, production access-policy operation or recovery,
+  Phase 1 exit, Jira pilot, provider access, production data, runtime intake, route release, or Think
+  behavior is claimed.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11154,3 +11158,73 @@ the same 36 untouched baseline files. Neither aggregate is called green. The his
 zero-match image/SBOM/scan/manifest qualifies only its recorded source revision. The release builder
 correctly requires a clean committed tree, so no exact PR 1B image or manifest is claimed in this
 entry; the exact post-commit candidate and deployment check must be reported separately.
+
+## 2026-09-03 — PR 1C implements the local upgrade/recovery contract
+
+This boundary implements only the local Phase 1 migration, database-access, backup/restore, and
+rollback contract. Tests were written first and observed failing for the absent attempt identity and
+migration-set assertion, migration resources leaking into the ordinary release, unsafe reuse and
+partial-output behavior, permissive ledger history, missing access inventory and deny cases, and an
+absent recovery receipt and fresh-restore comparison. No connector, provider API, Kafka, S3, raw
+custody, ingestion worker, database migration, Object resolution, readiness or access-overlay
+persistence, route release, production data, or Think behavior was added.
+
+Migration application now takes its transaction-scoped advisory lock before ledger DDL, verifies
+the exact installed migration-set digest, rejects duplicate/unknown/changed identities and
+per-component history holes, and binds every deployed execution to a fresh 32-lowercase-hex attempt
+ID. The normal render contains no migration resource. A separate all-workloads-off render produces
+one stable ServiceAccount and attempt-specific Job/Pod/NetworkPolicy identity, a ten-minute deadline,
+no retry or TTL, and one in-cluster namespace/pod-label TCP/5432 path with no DNS. This is a render
+contract only; managed/external database routing and target CNI/admission behavior are unproved.
+A final review regression showed that the CLI verified one load of the bundle but did not hand that
+same object to execution. The CLI now loads once, verifies that exact digest, passes the same bundle
+to the applier, and the applier rehashes every SQL file immediately before execution.
+
+The proposed database-access policy inventories the nine existing application schemas, 72 existing
+relations, and two approved Evidence functions. It requires six pre-created LOGIN/NOINHERIT roles,
+keeps the future coordinator and repair/redrive roles at CONNECT only, and grants the backup and
+existing assimilation/reconciliation roles only the recorded process-level access. PUBLIC and
+mapped-role database/schema/relation/function/column ACLs are revoked. Unlisted grantees (including
+remaining column ACLs), memberships, unsafe or missing roles, wrong owners, custom default ACLs, and
+unexpected schema/relation/function inventory fail closed.
+Review added explicit default-privilege, unreviewed-object, sequence-definition, both-direction
+membership, TEMP/DDL/write, and placeholder-login denials. These are coarse process ACLs, not RLS,
+tenant isolation, access-overlay correctness, real pool behavior, or application execution under the
+roles.
+
+The recovery module uses verified PostgreSQL 16 client tools, an exported repeatable-read/read-only
+snapshot, a schema-scoped custom archive written exclusively at mode 0600, a closed-world TOC, a
+verified-fresh restore target, and exact migration, schema, logical-table, sequence-state, Evidence,
+and route comparisons. Review removed misleading success booleans and an unrelated migration-attempt
+field from the canonical receipt, made all receipt types strict, bound tool identities and the TOC
+to captured archive bytes, and added sequence-definition and unexpected-view coverage. The local
+receipt records observations; it is not a production operator, custody record, PITR proof, or
+RPO/RTO claim. Current versus PR 1B is accepted only as `exact_no_schema_delta`; the manifest remains
+v1 for N-1 compatibility while runtime release inspection v2 reports the additional policy digest.
+
+Lifecycle accounting: this boundary adds the closed database policy, database-access and recovery
+modules, migration-attempt fixture, focused contract/live-PostgreSQL tests, and rollback runbook. It
+modifies migration invocation and ledger verification, CLI/release inspection, release construction,
+the Helm migration shape, deployment validation, and governing records. It supersedes stable-name
+completed-Job reuse, unchecked migration-ledger replay, and runtime inspection v1 before a supported
+consumer. It deletes no source, migration, artifact, receipt, or historical record. All 46 SQL files,
+the release-manifest-v1 wire shape, the seven disabled role compositions, Evidence and ingestion
+semantics, Object/workflow behavior, downstream Think batching, donor exclusion, and prior proof
+artifacts are deliberately preserved. There is no temporary dual runtime and no new dependency.
+
+With pinned Helm v3.21.4 and disposable PostgreSQL 16 + pgvector, all 115 deployment tests pass,
+including seven real access/recovery cases and an actual dump/fresh restore. The relevant existing
+Evidence/Object/assimilation/reconciliation lane passes 156. Architecture, public contracts,
+release-inputs, I0, full Ruff rule checking, the 16-file changed-code format check, strict mypy over
+143 source files, and diff hygiene pass. The repository-wide test run remains explicitly non-green
+at 109 failed, 788 passed, and 459 skipped. The failure count matches the prior baseline and remains
+caused by absent historical evaluation artifacts and unconfigured external/local services; the new
+passes and skips are PR 1C coverage. Repository-wide Ruff formatting remains non-green on the same
+36 untouched baseline files. Neither aggregate is called green.
+
+DEC-20260903-254 and this implementation remain proposed pending named-owner approval. Phase 1 is
+non-green: no exact committed PR 1C candidate/signature, cluster apply, whole-release N/N-1 rollout
+and rollback, controlled production access-policy operation, tenant/RLS proof, target
+admission/CNI/IAM/DNS/topology evidence, or production-grade recovery custody exists. All roles stay
+disabled and unavailable, and PR 2A remains prohibited until those external gates are closed; source
+selection and production authorization are separate later decisions.

@@ -75,6 +75,12 @@
   },
   "migration": {
     "enabled": false,
+    "attemptId": "",
+    "migrationSetDigest": "",
+    "databaseNetwork": {
+      "namespace": "",
+      "podLabel": ""
+    },
     "databaseConnectionsPerPod": 1,
     "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}}
   }

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from importlib.resources import files
 from importlib.resources.abc import Traversable
@@ -13,6 +14,8 @@ if TYPE_CHECKING:
 
 _MANIFEST_NAME = "manifest.json"
 _MIGRATION_DIGEST_DOMAIN = b"fyralis-migration-set-v1\x00"
+_HEX_32 = re.compile(r"[a-f0-9]{32}")
+_HEX_64 = re.compile(r"[a-f0-9]{64}")
 
 
 @dataclass(frozen=True)
@@ -166,11 +169,37 @@ def migration_inspection(bundle: MigrationBundle | None = None) -> dict[str, obj
     }
 
 
+def assert_expected_migration_set_digest(
+    expected: str,
+    *,
+    bundle: MigrationBundle | None = None,
+) -> str:
+    """Fail before database I/O when an invocation targets other migration bytes."""
+
+    if _HEX_64.fullmatch(expected) is None:
+        raise ValueError(
+            "expected migration-set digest must be 64 lowercase hexadecimal characters"
+        )
+    actual = (bundle or load_migration_bundle()).migration_set_digest
+    if expected != actual:
+        raise RuntimeError("expected migration-set digest does not match the installed bundle")
+    return actual
+
+
+def assert_migration_attempt_id(attempt_id: str) -> str:
+    """Validate the audit identity required by the deployment migration command."""
+
+    if _HEX_32.fullmatch(attempt_id) is None:
+        raise ValueError("migration attempt ID must be 32 lowercase hexadecimal characters")
+    return attempt_id
+
+
 def apply_migrations(
     connection: Connection[tuple[object, ...]], bundle: MigrationBundle | None = None
 ) -> None:
     selected = bundle or load_migration_bundle()
     with connection.transaction(), connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(hashtext('fyralis-migrations-v1'))")
         cursor.execute("CREATE SCHEMA IF NOT EXISTS fyralis_migrations")
         cursor.execute(
             """
@@ -183,7 +212,49 @@ def apply_migrations(
             )
             """
         )
-        cursor.execute("SELECT pg_advisory_xact_lock(hashtext('fyralis-migrations-v1'))")
+        cursor.execute(
+            """
+            SELECT component, migration_id, checksum
+            FROM fyralis_migrations.applied_migrations
+            ORDER BY component, migration_id
+            """
+        )
+        applied_rows = cursor.fetchall()
+        expected_order = [
+            (component.name, relative)
+            for component in selected.components
+            for relative in component.migrations
+        ]
+        expected_checksums = {
+            (component, migration): selected.file_digests[migration]
+            for component, migration in expected_order
+        }
+        applied_checksums = {
+            (str(component), str(migration)): str(checksum)
+            for component, migration, checksum in applied_rows
+        }
+        if len(applied_checksums) != len(applied_rows):
+            raise RuntimeError("database migration history contains duplicate identities")
+        unknown = sorted(set(applied_checksums) - set(expected_checksums))
+        if unknown:
+            raise RuntimeError(f"database contains unknown applied migrations: {unknown}")
+        changed = sorted(
+            identity
+            for identity, checksum in applied_checksums.items()
+            if expected_checksums[identity] != checksum
+        )
+        if changed:
+            raise RuntimeError(f"database contains changed applied migrations: {changed}")
+        for component in selected.components:
+            expected_component = [(component.name, migration) for migration in component.migrations]
+            applied_component = {
+                identity for identity in applied_checksums if identity[0] == component.name
+            }
+            if applied_component != set(expected_component[: len(applied_component)]):
+                raise RuntimeError(
+                    f"database applied migrations are not an artifact-order prefix: "
+                    f"{component.name}"
+                )
         for component in selected.components:
             for relative in component.migrations:
                 raw_sql = _read_bytes(selected.root, relative)

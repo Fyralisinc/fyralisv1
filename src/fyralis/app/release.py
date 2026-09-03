@@ -11,6 +11,10 @@ from typing import Any, cast
 
 from fyralis import __version__
 from fyralis.app.commands import approved_role_commands
+from fyralis.app.database_access import (
+    database_access_policy_digest,
+    load_database_access_policy,
+)
 from fyralis.app.migrations import load_migration_bundle
 
 APPROVED_COMMANDS = (
@@ -272,9 +276,10 @@ def load_release_policy(path: Path | None = None) -> dict[str, Any]:
 def runtime_release_inspection() -> dict[str, object]:
     policy_raw = _policy_bytes(None)
     policy = load_release_policy()
+    load_database_access_policy()
     bundle = load_migration_bundle()
     return {
-        "schema_version": "fyralis-release-inspection-v1",
+        "schema_version": "fyralis-release-inspection-v2",
         "version": __version__,
         "python_runtime": platform.python_version(),
         "target_python": policy["image"]["python_version"],
@@ -284,6 +289,7 @@ def runtime_release_inspection() -> dict[str, object]:
         "migration_count": bundle.migration_count,
         "migration_set_digest": bundle.migration_set_digest,
         "release_policy_digest": hashlib.sha256(policy_raw).hexdigest(),
+        "database_access_policy_digest": database_access_policy_digest(),
     }
 
 
@@ -348,9 +354,9 @@ def validate_release_manifest(
 ) -> None:
     selected_policy = policy or load_release_policy()
     manifest = _object(value, context="release manifest")
-    _exact_fields(manifest, _MANIFEST_KEYS, context="release manifest")
-    if manifest["schema_version"] != "fyralis-release-manifest-v1":
+    if manifest.get("schema_version") != "fyralis-release-manifest-v1":
         raise ValueError("unsupported release manifest version")
+    _exact_fields(manifest, _MANIFEST_KEYS, context="release manifest")
     if manifest["version"] != __version__:
         raise ValueError("release manifest version mismatch")
 

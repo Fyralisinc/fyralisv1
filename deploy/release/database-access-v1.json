@@ -1,0 +1,174 @@
+{
+  "schema_version": "fyralis-database-access-policy-v1",
+  "schemas": [
+    "connector_runtime",
+    "evidence",
+    "fyralis_migrations",
+    "memory",
+    "objects",
+    "retrieval",
+    "semantic_runs",
+    "workflow_assimilation",
+    "workflow_reconciliation"
+  ],
+  "objects": [
+    {"schema": "connector_runtime", "name": "document_checkpoints", "kind": "table"},
+    {"schema": "connector_runtime", "name": "document_sync_attempts", "kind": "table"},
+    {"schema": "evidence", "name": "append_receipts", "kind": "table"},
+    {"schema": "evidence", "name": "document_catalog_versions", "kind": "table"},
+    {"schema": "evidence", "name": "document_entitlement_acl_entries", "kind": "table"},
+    {"schema": "evidence", "name": "document_entitlement_heads", "kind": "table"},
+    {"schema": "evidence", "name": "document_entitlement_receipts", "kind": "table"},
+    {"schema": "evidence", "name": "document_entitlement_transitions", "kind": "table"},
+    {"schema": "evidence", "name": "document_entitlement_versions", "kind": "table"},
+    {"schema": "evidence", "name": "document_head_transitions", "kind": "table"},
+    {"schema": "evidence", "name": "document_heads", "kind": "table"},
+    {"schema": "evidence", "name": "document_ingest_receipts", "kind": "table"},
+    {"schema": "evidence", "name": "document_revision_sections", "kind": "table"},
+    {"schema": "evidence", "name": "document_revisions", "kind": "table"},
+    {"schema": "evidence", "name": "document_route_members", "kind": "table"},
+    {"schema": "evidence", "name": "document_route_outbox", "kind": "table"},
+    {"schema": "evidence", "name": "items", "kind": "table"},
+    {"schema": "evidence", "name": "revision_anomalies", "kind": "table"},
+    {"schema": "evidence", "name": "route_outbox", "kind": "table"},
+    {"schema": "evidence", "name": "source_descriptors", "kind": "table"},
+    {"schema": "evidence", "name": "source_items", "kind": "table"},
+    {"schema": "evidence", "name": "tenant_sequences", "kind": "table"},
+    {"schema": "fyralis_migrations", "name": "applied_migrations", "kind": "table"},
+    {"schema": "memory", "name": "memory_commit_actions", "kind": "table"},
+    {"schema": "memory", "name": "memory_commits", "kind": "table"},
+    {"schema": "memory", "name": "memory_outbox", "kind": "table"},
+    {"schema": "memory", "name": "proposition_evidence", "kind": "table"},
+    {"schema": "memory", "name": "proposition_links", "kind": "table"},
+    {"schema": "memory", "name": "proposition_objects", "kind": "table"},
+    {"schema": "memory", "name": "proposition_retirement_evidence", "kind": "table"},
+    {"schema": "memory", "name": "proposition_retirements", "kind": "table"},
+    {"schema": "memory", "name": "propositions", "kind": "table"},
+    {"schema": "memory", "name": "tenant_versions", "kind": "table"},
+    {"schema": "objects", "name": "binding_sequences", "kind": "table"},
+    {"schema": "objects", "name": "current_evidence_bindings", "kind": "table"},
+    {"schema": "objects", "name": "evidence_binding_decisions", "kind": "table"},
+    {"schema": "objects", "name": "evidence_binding_objects", "kind": "table"},
+    {"schema": "objects", "name": "evidence_object_postings", "kind": "table"},
+    {"schema": "objects", "name": "object_aliases", "kind": "table"},
+    {"schema": "objects", "name": "object_command_receipts", "kind": "table"},
+    {"schema": "objects", "name": "object_merges", "kind": "table"},
+    {"schema": "objects", "name": "object_outbox", "kind": "table"},
+    {"schema": "objects", "name": "object_source_refs", "kind": "table"},
+    {"schema": "objects", "name": "objects", "kind": "table"},
+    {"schema": "objects", "name": "registry_versions", "kind": "table"},
+    {"schema": "retrieval", "name": "embedding_generations", "kind": "table"},
+    {"schema": "retrieval", "name": "evidence_embeddings", "kind": "table"},
+    {"schema": "retrieval", "name": "proposition_embeddings", "kind": "table"},
+    {"schema": "semantic_runs", "name": "attempts", "kind": "table"},
+    {"schema": "semantic_runs", "name": "investigation_seed_evidence", "kind": "table"},
+    {"schema": "semantic_runs", "name": "investigations", "kind": "table"},
+    {"schema": "semantic_runs", "name": "learning_batches", "kind": "table"},
+    {"schema": "semantic_runs", "name": "learning_checkpoints", "kind": "table"},
+    {"schema": "semantic_runs", "name": "learning_seeds", "kind": "table"},
+    {"schema": "semantic_runs", "name": "object_local_state_effects", "kind": "table"},
+    {"schema": "semantic_runs", "name": "object_local_state_entry_support_edges", "kind": "table"},
+    {"schema": "semantic_runs", "name": "object_local_state_entry_versions", "kind": "table"},
+    {"schema": "semantic_runs", "name": "object_local_state_entry_versions_learning_sequence_seq", "kind": "sequence"},
+    {"schema": "semantic_runs", "name": "runs", "kind": "table"},
+    {"schema": "semantic_runs", "name": "searches", "kind": "table"},
+    {"schema": "workflow_assimilation", "name": "attempts", "kind": "table"},
+    {"schema": "workflow_assimilation", "name": "batch_attempts", "kind": "table"},
+    {"schema": "workflow_assimilation", "name": "batch_members", "kind": "table"},
+    {"schema": "workflow_assimilation", "name": "batches", "kind": "table"},
+    {"schema": "workflow_assimilation", "name": "jobs", "kind": "table"},
+    {"schema": "workflow_assimilation", "name": "tenant_leases", "kind": "table"},
+    {"schema": "workflow_reconciliation", "name": "admission_attempts", "kind": "table"},
+    {"schema": "workflow_reconciliation", "name": "admissions", "kind": "table"},
+    {"schema": "workflow_reconciliation", "name": "attempts", "kind": "table"},
+    {"schema": "workflow_reconciliation", "name": "scopes", "kind": "table"},
+    {"schema": "workflow_reconciliation", "name": "targets", "kind": "table"},
+    {"schema": "workflow_reconciliation", "name": "triggers", "kind": "table"}
+  ],
+  "functions": [
+    {
+      "schema": "evidence",
+      "name": "current_document_evidence_visible",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_evidence_visible_at",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+    }
+  ],
+  "principals": {
+    "migrator": {
+      "database": ["CONNECT", "CREATE"],
+      "tables": {},
+      "table_overrides": {},
+      "sequences": {},
+      "functions": {},
+      "search_path": ["pg_catalog", "public"]
+    },
+    "backup": {
+      "database": ["CONNECT"],
+      "tables": {"*": ["SELECT"]},
+      "table_overrides": {},
+      "sequences": {"*": ["SELECT"]},
+      "functions": {},
+      "search_path": ["pg_catalog"]
+    },
+    "evidence-coordinator": {
+      "database": ["CONNECT"],
+      "tables": {},
+      "table_overrides": {},
+      "sequences": {},
+      "functions": {},
+      "search_path": ["pg_catalog"]
+    },
+    "identity-repair-redrive": {
+      "database": ["CONNECT"],
+      "tables": {},
+      "table_overrides": {},
+      "sequences": {},
+      "functions": {},
+      "search_path": ["pg_catalog"]
+    },
+    "assimilation": {
+      "database": ["CONNECT"],
+      "tables": {
+        "evidence": ["SELECT"],
+        "objects": ["SELECT"],
+        "memory": ["SELECT", "INSERT", "UPDATE"],
+        "retrieval": ["SELECT"],
+        "semantic_runs": ["SELECT", "INSERT", "UPDATE"],
+        "workflow_assimilation": ["SELECT", "INSERT", "UPDATE"],
+        "workflow_reconciliation": ["SELECT", "INSERT", "UPDATE"]
+      },
+      "table_overrides": {
+        "evidence.route_outbox": ["SELECT", "UPDATE"]
+      },
+      "sequences": {
+        "semantic_runs": ["SELECT", "USAGE"]
+      },
+      "functions": {"evidence": ["EXECUTE"]},
+      "search_path": ["pg_catalog"]
+    },
+    "reconciliation": {
+      "database": ["CONNECT"],
+      "tables": {
+        "evidence": ["SELECT"],
+        "objects": ["SELECT"],
+        "memory": ["SELECT", "INSERT", "UPDATE"],
+        "retrieval": ["SELECT"],
+        "semantic_runs": ["SELECT", "INSERT", "UPDATE"],
+        "workflow_assimilation": ["SELECT", "INSERT", "UPDATE"],
+        "workflow_reconciliation": ["SELECT", "INSERT", "UPDATE"]
+      },
+      "table_overrides": {
+        "evidence.route_outbox": ["SELECT", "UPDATE"]
+      },
+      "sequences": {
+        "semantic_runs": ["SELECT", "USAGE"]
+      },
+      "functions": {"evidence": ["EXECUTE"]},
+      "search_path": ["pg_catalog"]
+    }
+  }
+}

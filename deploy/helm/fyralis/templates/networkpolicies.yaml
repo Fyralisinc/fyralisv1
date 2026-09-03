@@ -22,7 +22,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: {{ include "fyralis.resourceName" (dict "root" . "suffix" "migration-deny-all") }}
+  name: {{ include "fyralis.resourceName" (dict "root" . "suffix" (printf "migration-%s" .Values.migration.attemptId)) }}
   labels:
     {{- include "fyralis.labels" . | nindent 4 }}
     fyralis.io/role: "migration"
@@ -31,7 +31,18 @@ spec:
     matchLabels:
       {{- include "fyralis.selectorLabels" . | nindent 6 }}
       fyralis.io/role: "migration"
+      fyralis.io/migration-attempt: {{ .Values.migration.attemptId | quote }}
   policyTypes: ["Ingress", "Egress"]
   ingress: []
-  egress: []
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.migration.databaseNetwork.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .Values.migration.databaseNetwork.podLabel | quote }}
+      ports:
+        - protocol: TCP
+          port: 5432
 {{- end }}

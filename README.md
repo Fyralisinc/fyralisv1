@@ -51,10 +51,14 @@ make check         # all static and executable checks
 The installed release command surface contains `fyralis version`, `fyralis release inspect`,
 `fyralis migrations inspect`, `fyralis migrations apply`, `fyralis roles inspect`, and exact
 `run`/`live`/`ready` commands for the seven PR 1B roles. Migration execution requires
-`FYRALIS_DATABASE_URL`; inspection commands are read-only. Every PR 1B role command is intentionally
-fail-closed: liveness proves only that configuration parsed, readiness reports disabled or
-runtime-unavailable, and `run` never starts provider, transport, storage, Object, access, or Think
-work. The release
+`FYRALIS_DATABASE_URL`, the installed bundle's exact
+`FYRALIS_EXPECTED_MIGRATION_SET_DIGEST`, and a fresh 32-lowercase-hex
+`FYRALIS_MIGRATION_ATTEMPT_ID`; inspection commands are read-only. Release inspection v2 validates
+and reports the exact packaged migration and database-access policies. The release manifest remains
+v1 for N-1 compatibility and binds those packaged bytes transitively through its exact wheel and
+source-tree digests. Every PR 1B role command is intentionally fail-closed: liveness proves only
+that configuration parsed, readiness reports disabled or runtime-unavailable, and `run` never
+starts provider, transport, storage, Object, access, or Think work. The release
 candidate target requires Docker with Buildx and public network access for immutable image pulls and
 a fresh vulnerability database. It rejects a dirty Git tree, builds only for `linux/amd64`, uses
 disposable PostgreSQL for migration proof, and writes local artifacts under `dist/release`; it does
@@ -87,6 +91,27 @@ truncated only with a hash of the complete identity. These are deployment contra
 cluster admission, CNI policy,
 cloud IAM, database grants/pooling, backup/restore, a runnable ingestion role, or Think activation;
 those remain later gates.
+
+PR 1C adds a local upgrade/recovery contract without making any role runnable. Migration attempts
+use one stable ServiceAccount plus attempt-specific Job/Pod/NetworkPolicy identity, exact installed
+migration bytes, a ten-minute deadline, no automatic retry or TTL, and an all-workloads-off render.
+The proposed database-access policy inventories every existing application schema/relation/function,
+revokes PUBLIC and mapped-role grants, rejects default or unlisted grants, requires pre-created
+non-inheriting login roles, keeps
+the two future ingestion roles at CONNECT-only, and locally verifies selected ACLs and escalation
+denials for backup and the existing Think-bearing roles against disposable PostgreSQL 16 + pgvector.
+A schema-scoped custom backup is taken under an
+exported repeatable-read/read-only snapshot and restored into a verified-fresh database; tests compare
+the exact migration inventory, schema digest, logical state, Evidence, and route state. See
+[`docs/runbooks/deployment-backup-restore-rollback-v1.md`](docs/runbooks/deployment-backup-restore-rollback-v1.md).
+
+That is local contract and disposable-database evidence only. The broad assimilation/reconciliation
+grants are process-role ACLs, not tenant isolation or RLS proof. There is no production access-policy
+operator command, production backup custody/PITR or RPO/RTO claim, actual N/N-1 cluster rollout,
+target-cluster admission/CNI/IAM proof, DNS-qualified migration path, external OIDC signature, or
+named release/database/security/operations approval. Phase 1 therefore remains non-green, all seven
+roles remain zero-replica/unready/unavailable, and PR 2A plus Jira, Kafka, S3, runtime ingestion,
+production data, route release, and Think remain prohibited.
 
 Passing I0 proves only that the Phase 0 contracts and executable specification compose.
 It does not claim that any runtime component is implemented or model quality is proven.

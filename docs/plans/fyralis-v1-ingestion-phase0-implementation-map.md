@@ -5,14 +5,17 @@
 - **Status:** PR 0B/0C are local commits `4db5b5c`/`529c223`. Sarthak Sharma, requesting
   project/change owner, approved all nine section 12.1 recommendations and closed the Phase 0
   engineering-design gate on 2026-09-03. PR 1B now specifies the fail-closed role/deployment
-  contract locally; it does not complete Phase 1 or make any role runnable.
+  contract locally. PR 1C now specifies and locally tests migration-attempt fencing, an exact
+  existing-schema process-role policy, and disposable backup/fresh-restore evidence. It does not
+  complete Phase 1 or make any role runnable.
 - **Authorization boundary:** the PR 1A-specific and subsequent security-remediation authorizations
   cover the local release-artifact foundation, validation, documentation, review, and separate local
   commits; neither grants production deployment, company data, credentials, Jira activation, Think
   activation, or remote mutation. Separate standing autonomy permits later local PR boundaries only
   after their named gates pass. PR 1A's local artifact-security gate passes and PR 1B's structural
-  role/chart gate is implemented; PR 1C and every production runtime gate remain separate and
-  unimplemented.
+  role/chart gate is implemented. PR 1C's local contract is implemented, but named external
+  release/platform, database/security, runtime/operations, platform/security, and publication/OIDC
+  gates remain pending. Every production runtime gate remains separate and unimplemented.
 - **Target baseline:** `85b2c13b10c6a8e4a63c489f0f679232e8d24c80`
 - **Donor baseline:** `04e1d466f9e378bf7c882840fcdc8d8b53651384`, read-only
 - **Governing plan:**
@@ -25,9 +28,9 @@ set, and ordered gates before any production runtime is added to V1.
 PR 0B added the versioned wire/candidate contracts and architecture enforcement. PR 0C adds only
 trusted command and pure adapter source, tests, sanitized fixtures, and the resulting public
 contract snapshot. PR 1A adds only the release-artifact foundation, and PR 1B adds only the
-fail-closed role and chart contracts described below. None adds a connector, provider access,
-production data, runtime intake, or Think behavior. Every later PR retains its own boundary and
-gate.
+fail-closed role and chart contracts described below. PR 1C adds only the local deployment/recovery
+contracts described below. None adds a connector, provider access, production data, runtime intake,
+or Think behavior. Every later PR retains its own boundary and gate.
 
 ## 1. Approved design boundary
 
@@ -108,6 +111,24 @@ security, deployment, data, Jira, or Think gate:
   all-role fixtures. Dotted release names fail closed; truncated names retain a hash of the complete
   release/resource identity so co-located releases cannot converge on one external Secret name.
 
+### Added by PR 1C
+
+- A strict `fyralis-database-access-policy-v1` for the existing nine schemas, 72 relations/sequences,
+  two Evidence functions, and six pre-created login-role classes; a validator, transactional
+  administrator apply/inspect API, and disposable PostgreSQL privilege/escalation tests. The two
+  future ingestion roles remain CONNECT-only. This is a proposed process-role matrix, not RLS or
+  tenant-isolation proof.
+- Attempt-specific migration Job/Pod/NetworkPolicy identity, exact installed migration digest and
+  attempt assertions, a stable migration ServiceAccount, a 600-second deadline, no retry/TTL/hook,
+  one in-cluster namespace/pod-label TCP/5432 egress shape, and exclusive private extraction of the
+  three one-shot resources from an all-workloads-off render. DNS, external/managed databases, and
+  actual CNI enforcement remain unproved.
+- Local recovery primitives and tests for PostgreSQL 16 + pgvector 0.8.6 exported-snapshot custom
+  backup, strict archive TOC, verified-fresh restore, exact migration/schema/logical-state
+  comparison, canonical mode-0600 receipts, and unchanged PR 1B/current migration inventory.
+- The proposed deployment/backup/restore/rollback runbook. The recovery module deliberately has no
+  arbitrary production target entry point.
+
 ### Modified through PR 0C
 
 - PR 0B exposes the bytes already used for stable candidate digesting without changing the digest
@@ -136,20 +157,32 @@ security, deployment, data, Jira, or Think gate:
 - No existing worker, semantic runner, fixed-count batching path, provider, persistence contract,
   migration, or production configuration is composed or changed.
 
+### Modified by PR 1C
+
+- Migration application now takes its advisory lock before ledger DDL and rejects unknown, changed,
+  duplicate, or per-component non-prefix applied history before executing SQL. Invocation requires
+  the exact installed migration-set digest and a 32-lowercase-hex attempt ID.
+- The ordinary release render now excludes every migration resource; the one-shot attempt render is
+  validated and written separately. Release manifest v1 remains unchanged for N-1 compatibility.
+  Runtime inspection v2 validates and reports migration, release-policy, and database-access-policy
+  digests; the exact wheel/source-tree digests transitively bind the new policy bytes.
+- Release build proof supplies the new migration assertions. No runtime dependency, SQL migration,
+  core package edge, ingestion/Evidence/Object/workflow contract, or Think behavior changes.
+
 ### Reserved for later gates
 
 - Typed source-claim decisions and resolution, durable delivery/readiness outcomes including
   `EVIDENCE_STORED_PENDING_GROUNDING`, current authorization/lifecycle overlays, and route fences.
-- PR 1C backup/restore, migration-Job lifecycle, mixed-version artifact/schema and disabled-chart
-  rollout, independent zero-replica workload controls, cluster admission/CNI/IAM/database-grant
-  proof, and recovery runbook; and every Phase 2 provider, transport, custody, coordinator, or
-  persistence path.
+- A clean exact PR 1C candidate and external signature; controlled database-policy invocation;
+  actual target-cluster admission/CNI/IAM/DNS/topology; whole-release N/N-1 disabled-workload
+  upgrade/rollback; production backup custody/PITR/RPO/RTO; named operational approvals; and every
+  Phase 2 provider, transport, custody, coordinator, or persistence path.
 - Runnable acquisition/normalization/coordinator roles belong to their Phase 2 owners. Runnable
   assimilation/reconciliation production composition remains gated by Phase 5 authorization and
   explicit Think enablement. Until then, PR 1B readiness and run commands fail closed.
 - Canonical claim exposure, trusted admission, and Object/readiness/access/Think integration.
 
-### Superseded through PR 1B
+### Superseded through PR 1C
 
 PR 1A supersedes the duplicate static version declaration, checkout-only migration loading, and the
 open-ended `>=3.12` interpreter metadata/lock resolution with one
@@ -171,6 +204,12 @@ existing assimilation and reconciliation workers as the only Think-bearing roles
 supersedes release-policy v2's four-command inventory with v3's exact inspection/migration/role
 surface. No supported published N-1 deployment consumes v2; manifest v1 remains unchanged.
 
+PR 1C supersedes the stable-name completed migration Job as a rerun mechanism: each execution now
+has a new attempt-specific Job/Pod/NetworkPolicy while retaining one stable ServiceAccount. It also
+supersedes unchecked migration-ledger replay and runtime inspection v1 with strict ledger validation
+and inspection v2. Manifest v1, release-policy v3, every historical migration byte, and exact PR 1B
+artifact readability remain preserved.
+
 ### Deliberately preserved
 
 - `EvidenceCandidate`, Evidence identity, the Evidence ledger, revision classification, and
@@ -181,12 +220,16 @@ surface. No supported published N-1 deployment consumes v2; manifest v1 remains 
   not a temporary compatibility path; a Jira envelope/adapter cannot choose or omit its trusted
   `source_ingestion_v1` policy.
 - Existing literal `EvidenceObjectBinding` history remains span-based.
-- Existing V1 fixed-count assimilation/Think batching, recovery, and migrations remain unchanged.
+- Existing V1 fixed-count assimilation/Think batching and semantic/workflow recovery paths remain
+  unchanged.
+- All 46 SQL migration files remain byte-identical. PR 1C changes their invocation/ledger
+  verification, adds a separate local deployment-recovery contract, and proves the current PR
+  1B-to-PR 1C relation as `exact_no_schema_delta`.
 - Existing migrations, receipts, proof artifacts, and failed-run evidence remain append-only.
 - The donor repository remains read-only and is never imported, packaged, mounted, called, or used
   as a Phase 1 file/dependency source.
 
-### Retired or deleted through PR 1B
+### Retired or deleted through PR 1C
 
 PR 1A-R retires final-image shell, OS-package-manager, and installed packaging-tool/executable
 availability by replacing the general-purpose base with the vendor's distroless package set; it does
@@ -199,14 +242,19 @@ feature flag or cleanup obligation is introduced.
 PR 1B deletes no source, migration, artifact, or historical record and retires no current runtime
 path. Its deliberately temporary fail-closed role skeleton has named cleanup gates in
 `TODO-20260903-071`.
+PR 1C deletes no source, migration, artifact, receipt, or historical record and retires no runtime
+path. It adds one deliberate permanent historical/N-1 evidence-readability path: manifest v1 remains
+current, and the local recovery contract accepts a PR 1B wheel without the newly packaged access
+policy as the exact N-1 case. This is not a dual runtime path and has no cleanup gate because
+preserved release evidence must remain readable.
 
 ## 3. Package map
 
 PR 0A contains the three governing documentation files. PR 0B contains the wire/candidate contract
 paths, PR 0C contains only the command/pure-adapter paths, PR 1A contains only the local
-release-artifact foundation, and PR 1B contains only the structural role/deployment paths and
-supporting release-policy/check/documentation paths shown below. Every new migration, I/O, provider,
-or runnable ingestion path remains reserved for a later boundary.
+release-artifact foundation, PR 1B contains only the structural role/deployment paths, and PR 1C
+contains only the local upgrade/recovery paths and supporting checks/documentation shown below.
+Every new migration, provider, or runnable ingestion path remains reserved for a later boundary.
 
 ```text
 docs/
@@ -214,7 +262,7 @@ docs/
     fyralis-v1-ingestion-production-readiness-plan.md     # V1-local governing plan
     fyralis-v1-ingestion-phase0-implementation-map.md    # this map
   learnings/
-    decisions.md                                         # DEC-245 through DEC-250 and DEC-253
+    decisions.md                                         # DEC-245 through DEC-250, DEC-253/254
 
 # Phase 0 contract and pure-adapter proof
 src/fyralis/
@@ -277,11 +325,15 @@ architecture/README.md
 docs/learnings/{decisions.md,journey.md,learnings.md,todo.md}
 docs/plans/{fyralis-v1-ingestion-phase0-implementation-map.md,fyralis-v1-ingestion-production-readiness-plan.md}
 
-# PR 1C remains reserved
+# PR 1C local upgrade/recovery contract
+src/fyralis/app/{migrations.py,database_access.py,release.py,cli.py}
+deploy/release/database-access-v1.json
+deploy/helm/fyralis/{values.yaml,values.schema.json,templates/migration-job.yaml,templates/networkpolicies.yaml}
+scripts/{check_deployment.py,build_release.py,rehearse_deployment_recovery.py}
+tests/deployment/{test_migration_lifecycle.py,test_database_access_contract.py,test_database_access_postgres.py}
+tests/deployment/{test_upgrade_recovery_contract.py,test_upgrade_recovery_postgres.py}
+tests/deployment/fixtures/helm/migration-attempt.values.json
 docs/runbooks/deployment-backup-restore-rollback-v1.md
-
-# PR 1C must also define the migration Job invocation/name/cleanup lifecycle
-# A completed stable-name Job is not itself an upgrade or rerun mechanism.
 
 # Phase 2 runtime intake, only after the Phase 1 gate
 src/fyralis/
@@ -983,8 +1035,9 @@ singular/batched route claims, scripts, migrations, fixtures, and documentation.
 
 PR 0B/0C are committed, the Phase 0 engineering-design gate is complete, the original PR 1A
 foundation plus its separately authorized 1A-R remediation are locally complete at their stated
-artifact gates, and PR 1B implements the structural fail-closed role/chart contract. PR 1C and every
-runtime row remain subject to their listed gate and separate PR boundary.
+artifact gates, PR 1B implements the structural fail-closed role/chart contract, and PR 1C locally
+implements the migration/access/recovery contract. The Phase 1 external gate and every runtime row
+remain subject to their listed approval and separate PR boundary.
 
 | Order | PR boundary | Scope | Required gate before merge/next stage |
 | --- | --- | --- | --- |
@@ -995,8 +1048,8 @@ runtime row remain subject to their listed gate and separate PR boundary.
 | 1A | Release artifact foundation | One version source, deterministic wheel and wheel-bound non-root image, packaged unchanged migration bytes, base inspection/migration console commands, strict manifest, SBOM/signing-policy/scanning guards | Local commit `b13cc9b`; component proof passed, but its Trixie candidate failed the fresh Grype gate and issued no valid manifest. This failed result remains evidence |
 | 1A-R | Release artifact security remediation | Replace only the blocked base constraint with release-policy v2's exact builder/distroless-runtime pins, validate actual runtime identity, harden disposable-database readiness, and bound no-report-only scanner retry | Complete for the separate local remediation boundary: policy and clean-tree identity bind both bases while the manifest v1 schema/field set remain unchanged; exact Python 3.12.14/`linux/amd64`, no final-stage shell/package manager/build command, approved commands, PostgreSQL 16 + vector migration replay, CycloneDX 1.6, and the fresh no-exception Grype gate pass; any emitted scanner report is judged once and cannot be retried away; external OIDC signing remains pending. This is not a deployable/Phase 1 exit claim |
 | 1B | Role isolation and deployment | Closed role settings/factories and fail-closed commands; strict chart/schema, workload identities, deterministic external Secret refs, declared DB connection/resource ceilings, exec health, and kill switches; intake/route/Think default off | Implemented structurally in this boundary: one manifest-bound digest, distinct commands/identities/credential classes, collision-resistant release names, no donor/CRD/override artifact, and pinned-Helm mutation proof. All role runtimes remain unavailable; no cluster/CNI/IAM/DB-grant or Phase 1 exit claim |
-| 1C | Upgrade/recovery foundation | Define migration Job invocation/name/cleanup lifecycle; prove expand-compatible order, mixed N/N-1 artifact/schema compatibility, disabled-workload chart rollout, independently scoped zero-replica controls, backup/restore, rollback and runbook | Full governing Phase 1 foundation exit; the release is safely installable and recoverable with role runtimes fail-closed/unavailable, and a completed stable-name Job is not treated as an upgrade or rerun mechanism. Runnable-role proof remains with each later owner |
-| **Phase 1 gate** | Single-release deployment-foundation approval | The Think-bearing role mapping is resolved by DEC-253; release/security/DB/operations owners still sign off PR 1C's install/upgrade/recovery evidence | No Jira acquisition, Kafka, S3, custody, normalized consumer, or coordinator composition before this gate; the gate itself makes no runnable-ingestion claim |
+| 1C | Upgrade/recovery foundation | Attempt-fenced migration invocation/lifecycle; exact current/N-1 no-schema-delta contract; closed existing-schema process-role policy; disposable snapshot backup/fresh restore; rollback runbook | Local contract and disposable PostgreSQL proof implemented. Manifest v1/current PR 1B migration bytes are compatible, but the exact PR 1B artifact is unpublished/local and the recovery receipt API is not a production orchestrator. No cluster apply, whole-release N/N-1 upgrade/rollback, production access-policy invocation, tenant/RLS proof, or production recovery claim |
+| **Phase 1 gate** | Single-release deployment-foundation approval | The Think-bearing role mapping is resolved by DEC-253. Named release/platform, database/security, runtime/operations, platform/security, and publication/OIDC owners must still approve and execute exact-candidate signing, access-policy operation, target-cluster admission/CNI/IAM/DNS/topology, whole-release N/N-1 rollout/rollback, and production-grade recovery evidence | **NON-GREEN/PENDING.** No Jira acquisition, Kafka, S3, custody, normalized consumer, coordinator composition, production data, route release, or Think before this gate; all seven roles remain unavailable and PR 2A is prohibited |
 | **Pre-2A owner gate** | Pilot/source and company targets | Consenting company, Jira site/scope/auth/access/provider facts plus latency, capacity, backlog, revocation, RPO/RTO, retention/purge, and on-call targets | Required before PR 2A; Phase 1 test defaults make no company SLO claim |
 | 2A | Proposed Jira acquisition | Confirmed installation/auth, allowlisted poll/backfill, ownership lease and cursor; no canonical write | Provider contract/fixture and generation fencing; Jira matrix row explicitly enabled for test only |
 | 2B | Raw custody | Raw S3, raw Kafka, provider cursor, broker receipt and failure injection | Cursor never advances before conditional S3 plus broker acknowledgement |
@@ -1041,6 +1094,12 @@ prerequisites pass. The same owner authorized a separate PR 1A security-remediat
 records the resulting public, credential-free runtime choice and local proof; it grants no new
 runtime, deployment, data, provider, Jira, or Think authority.
 
+The same requesting project/change owner then authorized local progression one PR boundary at a
+time and confirmed assimilation/reconciliation as the existing Think-bearing roles. That authority
+permits this PR 1C contract, tests, self-review, documentation, and local commit. It is not approval
+by the still-unnamed release/platform, database/security, runtime/operations, platform/security, or
+publication/OIDC owners; it grants no cluster or production action and does not close Phase 1.
+
 ### 12.1 Approved Phase 0 engineering decisions
 
 The requesting project/change owner's dated approval of DEC-245 through DEC-250 covers the nine
@@ -1064,7 +1123,7 @@ The later 2026-09-03 requesting-owner records close Phase 0 engineering design a
 authorize only the local PR 1A foundation and its 1A-R security remediation. Every runtime,
 external, data, deployment, provider, Jira, and Think action remains subject to its own gate.
 
-### 12.2 Decisions that remain open after local PR 1B
+### 12.2 Decisions that remain open after local PR 1C
 
 These do not alter the source-neutral contract if the fields and fail-closed states above are
 preserved, but they block their named later PR/gate:
@@ -1078,7 +1137,11 @@ TODO-20260903-070.
 | --- | --- | --- |
 | Actual consenting tenant, Jira site, immutable project allowlist, history/content bounds, authentication/API mode, provider access proof, revision/move/delete signals, inventory completeness, and freshness | Pilot company/product + Jira/source + security/privacy | Before PR 2A or any Jira provider/runtime enablement; PR 0C proves only a sanitized Jira-shaped contract |
 | Any future donor file/dependency copy, if one is ever proposed | Legal/license + owning implementer + requesting project/change owner | Before that specific file is copied; Phase 1's approved donor port set is empty |
-| Backup/restore, disabled-workload rollout, migration Job lifecycle, cluster admission/CNI/IAM, database grants/pool enforcement, and foundation operational sign-off | Release/platform + database/security + runtime/operations | PR 1C and Phase 1 exit; PR 1B proves only a fail-closed rendered contract |
+| Approve the attempt-fenced migration lifecycle and execute an exact-candidate whole-release N/N-1 disabled-workload rollout/rollback | Named release/platform owner | Phase 1 exit; PR 1C proves the local render and exact no-schema-delta contract only |
+| Approve exact role names/matrix and a controlled administrator application/receipt path; later prove RLS and real runtime pools | Named database/security owner | Phase 1 exit for the process-role policy; tenant isolation and runnable-role proof remain later gates |
+| Approve and execute the recovery runbook with environment-owned custody/PITR/RPO/RTO and operational evidence | Named runtime/operations owner | Phase 1 exit; PR 1C executes only a disposable local backup/fresh restore |
+| Qualify target-cluster admission, the namespace/pod-label PostgreSQL NetworkPolicy including DNS assumptions, CNI, IAM, Secret delivery, and database topology | Named platform/security owner | Phase 1 exit; Helm/render validation is not enforcement evidence |
+| Produce and verify the exact candidate's external keyless signature | Authorized publication/OIDC owner | Phase 1 exit and any deployable/signed-release claim; TODO-20260903-070 |
 | Replacement of each fail-closed role placeholder by its owning runnable process | Ingestion/runtime for Phase 2 roles; workflow/security/model owners for assimilation/reconciliation | Phase 2 role-specific PRs, and Phase 5 plus explicit Think authority for Think-bearing production composition; tracked by TODO-20260903-071 |
 | Real workload start/restart/scale, crash recovery, and cross-role continuity | Each role's runtime/operations/security owner | The owning Phase 2–5 runtime PR and the later end-to-end gate; Phase 1 proves only disabled structural controls |
 | Kafka/S3 products, topics, partitions, groups, prefixes, libraries, leases, table layout, retry counts, and repair commands | Ingestion/operations + security/database | Owning Phase 2–3 runtime PR |
@@ -1090,7 +1153,7 @@ TODO-20260903-070.
 
 Jira therefore remains only the proposed first connector. No company, credentials, OAuth/API-token
 choice, provider-wide visibility, complete enumeration, deletion semantics, or permission freshness
-is assumed by PR 0B, PR 0C, PR 1A, PR 1A-R, PR 1B, or this map.
+is assumed by PR 0B, PR 0C, PR 1A, PR 1A-R, PR 1B, PR 1C, or this map.
 
 ## 13. Phase 0 exit and no-go conditions
 

@@ -10,8 +10,9 @@
   commits; neither grants production deployment, company data, credentials, Jira activation, Think
   activation, or remote mutation. A separate standing authorization permits later local PR
   boundaries only after their documented prerequisites pass. PR 1A's local artifact-security gate
-  passes and PR 1B's fail-closed structural role/chart contract is implemented; PR 1C, the Phase 1
-  exit, and every production runtime gate remain separate and unimplemented.
+  passes and PR 1B's fail-closed structural role/chart contract is implemented. PR 1C's local
+  migration/access/recovery contract and disposable PostgreSQL proof are implemented, but the
+  Phase 1 external gate and every production runtime gate remain separate and unapproved.
 - **V1 baseline reviewed:** `85b2c13b10c6a8e4a63c489f0f679232e8d24c80`
 - **Donor current-core baseline reviewed:** `04e1d466f9e378bf7c882840fcdc8d8b53651384`
 - **Provenance:** copied from the local donor-side planning report written against the two documented
@@ -412,8 +413,40 @@ source intake, route release, and Think off by default. It declares resource and
 ceilings but does not create real pools or grants. Every role remains deliberately unavailable, so
 this is not cluster admission/CNI/IAM proof, a deployable runtime, backup/restore/rollout proof, a
 Phase 1 exit, production, Jira, or Think activation. The chart specifies only the migration Job
-shape; PR 1C must define its invocation, naming, and cleanup lifecycle because a completed
+shape. PR 1B left its invocation, naming, and cleanup lifecycle to PR 1C because a completed
 stable-name Job is not an upgrade or rerun mechanism. PR 1C remains before runtime intake.
+
+PR 1C now locally implements the attempt-fenced migration and recovery contract. The normal release
+render rejects migration resources; a separate all-workloads-off render binds a new 32-hex attempt
+and exact installed migration-set digest to one no-retry/deadline Job and its in-cluster
+namespace/pod-label TCP/5432 NetworkPolicy. Migration application locks before ledger DDL and
+rejects unknown identities, changed checksums, duplicates, or per-component non-prefix history. All
+46 SQL migration bytes remain unchanged. Release manifest v1 is retained for exact PR 1B
+readability, while runtime inspection v2 validates and reports the packaged migration, release, and
+proposed database-access policies.
+
+The proposed access policy transactionally revokes PUBLIC and mapped-role
+database/schema/relation/function/column ACLs before granting its exact matrix. It rejects unsafe or
+missing roles, memberships, custom default ACLs, unlisted grantees (including remaining column
+ACLs), wrong ownership, unapproved schemas, and unexpected relation/function inventory for six
+pre-created non-inheriting login roles across the existing schema. Disposable PostgreSQL tests prove
+the two future ingestion roles have no object access, backup is read-only, and the existing
+Think-bearing roles deny the tested escalation attempts. Their broad
+cross-tenant existing-schema grants are process-role ACLs only, not RLS or tenant-isolation proof.
+The local tests inspect exact grants, run representative SELECT/function calls, and deny writes/DDL/
+role escalation; they do not execute the Evidence/Object/workflow application suites through real
+deployment pools.
+An exported repeatable-read/read-only custom backup is TOC-validated, restored as the real migrator
+into a fresh PostgreSQL 16 + pgvector 0.8.6 database, then compared for exact migrations, schema,
+logical state, Evidence, and routes. The recovery library has no arbitrary production target mode,
+and its canonical local receipt is not production custody evidence.
+
+Consequently the Phase 1 exit remains non-green. No exact PR 1C candidate/signature, cluster apply,
+whole-release N/N-1 upgrade/rollback, target admission/CNI/IAM/DNS/topology proof, production
+access-policy operator path, tenant/RLS proof, production backup/PITR/RPO/RTO, or named external
+owner approval exists. All seven roles remain zero-replica, unready, and unavailable. PR 2A and all
+Jira/provider, Kafka, S3, custody, coordinator, production-data, route-release, and Think work remain
+prohibited until the gate closes.
 
 ## Phase 2 — Build the pilot intake path and write V1 Evidence
 

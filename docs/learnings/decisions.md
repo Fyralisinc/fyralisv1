@@ -7284,3 +7284,61 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   with their own runtime gates; assimilation/reconciliation production composition remains blocked
   until Phase 5 authorization/security proof and explicit Think authority. TODO-20260903-071 owns
   that cleanup. PR 1C and the Phase 1 deployment/recovery exit remain independently required.
+
+## DEC-20260903-254 — Fence migration attempts and specify local recovery/access evidence
+
+- Status: proposed pending named-owner approval; locally implemented and tested as the PR 1C
+  contract/component sub-gate only. Phase 1 remains non-green.
+- Implementation authority: Sarthak Sharma, requesting project/change owner, 2026-09-03. The
+  standing one-PR-at-a-time authorization permits tests, source, documentation, self-review, and one
+  local PR 1C commit. It is not release/platform, database/security, runtime/operations,
+  platform/security, publication/OIDC, deployment, credential, company-data, production, Jira,
+  runtime-ingestion, route-release, or Think approval.
+- Migration decision: require the exact installed migration-set digest plus a fresh 32-lowercase-hex
+  attempt ID before deployed database I/O. Take the transaction advisory lock before ledger DDL and
+  reject unknown identities, changed checksums, duplicates, and per-component non-prefix history.
+  Keep the normal release free of migration resources; extract a stable ServiceAccount plus
+  attempt-specific Job/Pod/NetworkPolicy only from an all-workloads-off render. The Job has a
+  600-second deadline, no retry, TTL, or Helm hook, and only one in-cluster namespace/pod-label
+  TCP/5432 egress shape. Cleanup/retry is explicit and a retry always receives a new attempt ID.
+- Access decision: specify one strict policy for nine existing schemas, 72 objects, two Evidence
+  functions, and six pre-created `LOGIN NOINHERIT` roles. The policy creates no role, credential,
+  schema, or object. It revokes PUBLIC and mapped-role
+  database/schema/relation/function/column ACLs, and rejects unexpected inventory/ownership, unsafe
+  role attributes, memberships, unlisted grantees (including remaining column ACLs), custom default
+  privileges in governed scope, and unapproved application schemas. Future ingestion roles remain
+  CONNECT-only; backup is read-only;
+  assimilation/reconciliation receive bounded existing-schema process privileges. Those broad
+  grants are database-wide and do not establish RLS, tenant isolation, access-overlay correctness,
+  or runnable-process compatibility.
+- Artifact/compatibility decision: preserve release manifest v1 as the exact PR 1B/current manifest
+  shape. Advance only runtime inspection to v2, directly validating/reporting migration,
+  release-policy, and access-policy digests; wheel/source-tree digests transitively bind the policy
+  bytes. PR 1B wheels without the policy remain readable. With no reviewed schema delta, accept only
+  byte-identical migration inventories and report `exact_no_schema_delta`; any future expansion
+  requires a separate reviewed compatibility record.
+- Recovery decision: provide library-only local primitives for PostgreSQL 16 + pgvector 0.8.6
+  exported-snapshot custom backup, strict exact-inventory/archive-TOC validation, fresh-target
+  single-transaction restore, exact database-state comparison, and an unsigned canonical
+  exclusively created mode-0600 observation receipt. The receipt derives TOC/tool identity from the
+  captured archive and deliberately contains no synthetic `passed` assertions or unrelated
+  migration-attempt identity. The module exposes no arbitrary production-target entry point or CLI;
+  its library primitives accept caller-supplied connection settings for the disposable proof.
+- Rollback decision: roll back the whole application/chart artifact while retaining forward schema
+  history. Never edit/delete ledger rows or use down migrations; a future schema delta must prove
+  explicit N-1 compatibility before this rule can admit it.
+- Pending approvals: a named release/platform owner must approve and execute exact-candidate
+  N/N-1 rollout/rollback and migration lifecycle; a named database/security owner must approve role
+  names, grants, administrator invocation/receipt, and later RLS; a named runtime/operations owner
+  must approve recovery custody/PITR/RPO/RTO and execute the runbook; a named platform/security owner
+  must prove cluster admission, DNS/CNI/IAM/Secret/topology behavior; and an authorized
+  publication/OIDC owner must produce and verify the exact signature. Until all applicable Phase 1
+  evidence exists, all roles remain unavailable and PR 2A is prohibited.
+- Lifecycle: add the access-policy/recovery modules, attempt fixture, runbook, and focused tests;
+  modify migration CLI/ledger verification, Helm attempt resources, release inspection/build checks,
+  deployment validation, and records. Supersede DB-URL-only deployed invocation, stable completed
+  Job reuse, permissive ledger replay, and runtime release inspection v1 before any supported
+  consumer. Retire or delete no production path or historical evidence. Preserve manifest v1, all 46 SQL bytes,
+  repository-only `scripts/migrate.py`, core dependency direction, Evidence/Object/workflow/Think
+  semantics, fixed-count downstream Think batching, disabled roles, donor exclusion, and every
+  later gate.

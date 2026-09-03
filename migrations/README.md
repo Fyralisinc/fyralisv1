@@ -14,8 +14,14 @@ The Phase 0 test creates a disposable real PostgreSQL database for that proof.
 PR 1A packages the manifest and all 46 existing SQL files byte for byte inside the wheel and locks
 them in `deploy/release/migrations.sha256`. `fyralis migrations inspect` reports the installed
 inventory and aggregate digest; `fyralis migrations apply` executes that installed bundle using
-`FYRALIS_DATABASE_URL`. The historical `scripts/migrate.py` entry point remains a compatibility
-wrapper over the same implementation for current repository consumers.
+`FYRALIS_DATABASE_URL`, the exact installed `FYRALIS_EXPECTED_MIGRATION_SET_DIGEST`, and a fresh
+32-lowercase-hex `FYRALIS_MIGRATION_ATTEMPT_ID`. It takes the advisory lock before ledger DDL and
+rejects unknown identities, changed checksums, duplicates, and per-component history holes before
+executing a migration. The historical `scripts/migrate.py` entry point remains an explicit
+repository-only compatibility wrapper over the same implementation for current tests/tools; it is
+not the deployment invocation contract. Release inspection v1 is superseded by v2 with direct
+migration and database-policy digests, while release manifest v1 is deliberately preserved for the
+exact N-1 artifact shape.
 
 The migration identity is separate from future runtime identities. It needs database-level schema
 creation rights, while an administrator must provision the `vector` extension before the dedicated

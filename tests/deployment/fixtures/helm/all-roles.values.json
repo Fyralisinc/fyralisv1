@@ -52,5 +52,5 @@
       "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1}
     }
   },
-  "migration": {"enabled": true}
+  "migration": {"enabled": false}
 }

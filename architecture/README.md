@@ -31,11 +31,15 @@ The authoritative machine-readable rule is `dependencies.json`, enforced by
 `public_api_snapshot.json`. Runtime source imports rooted at `fyraliscore`, `services`,
 `lib.shared`, or `lib.observability` are rejected; documentation is outside that source scan.
 
-PR 1A/1B add no core dependency edge. The `app` package owns the installed
+PR 1A through PR 1C add no core dependency edge. The `app` package owns the installed
 inspection/migration/role CLI, the closed role catalog, strict environment settings, and the
-fail-closed role-process boundary. Repository build and deployment checks may depend on those public
-application contracts to construct, inspect, render, and validate artifacts; runtime core packages
-do not depend on build tooling. Assimilation and reconciliation are the catalog's only
+fail-closed role-process boundary. PR 1C keeps migration-ledger verification and the proposed
+database-access policy in `fyralis.app`: neither is an ingestion or semantic-core dependency. The
+access policy operates only on the existing nine-schema inventory, creates no schema, role, or
+credential, and requires its six login roles to be pre-created and secret-managed. Repository build,
+deployment, and local recovery checks may depend on those public application contracts to construct,
+inspect, render, and validate artifacts; runtime core packages do not depend on build tooling.
+Assimilation and reconciliation are the catalog's only
 Think-bearing roles, matching the existing workflow composition; PR 1B adds no separate Think
 process and does not change workflow or model behavior.
 
@@ -49,3 +53,25 @@ lock one digest, release/role identity, deterministic Secret references, exact c
 credential classes, resource and connection ceilings, hardened Pod shape, and default-deny network
 shape. This remains structural proof only; cluster admission, CNI/IAM enforcement, database grants,
 and runnable role composition are later gates.
+
+PR 1C separates the ordinary release render from a one-shot migration-attempt render. The latter
+binds an attempt ID and installed migration-set digest to its Job/Pod and a narrowly selected
+NetworkPolicy while requiring every workload and global gate off. That policy is specifically one
+in-cluster namespace/pod-label TCP/5432 shape; DNS, managed/external database paths, and CNI
+enforcement remain unproved. Migration application takes the same transaction-scoped advisory lock
+before ledger DDL, rejects unknown identities, changed checksums, duplicates, and per-component
+non-prefix history, and applies unchanged historical SQL. Release manifest v1 remains the N/N-1 wire
+shape; exact wheel and source-tree digests bind the packaged access policy, while runtime release
+inspection v2 validates and reports it directly.
+
+The proposed access matrix is closed-world process-role ACL enforcement, not tenant authorization.
+Application revokes PUBLIC and mapped-role database/schema/relation/function/column ACLs, then grants
+the exact matrix. Unsafe or missing roles, memberships, custom default ACLs, unlisted grantees
+(including remaining column ACLs), wrong ownership, unapproved schemas, and unexpected
+relation/function inventory fail closed. Because the current schema has no governing RLS contract
+for these roles, assimilation/reconciliation retain database-wide visibility in the local
+proof. Tenant isolation, real pools, production grants, and runtime-role execution remain later
+database/security gates. The recovery module likewise exposes safe local primitives and a canonical
+receipt used by disposable PostgreSQL tests; it deliberately has no arbitrary production target
+entry point. Target-cluster admission, DNS/CNI/IAM/topology, production backup custody/PITR, named
+operational approvals, and runnable workloads remain outside this architecture claim.

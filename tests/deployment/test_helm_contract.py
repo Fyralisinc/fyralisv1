@@ -243,13 +243,7 @@ def test_pinned_helm_render_proves_role_and_secret_isolation() -> None:
             credential.value for credential in ROLE_SPECS[RuntimeRole(role)].credentials
         }
 
-    migration = next(doc for doc in documents if doc["kind"] == "Job")
-    assert (
-        migration["spec"]["template"]["metadata"]["labels"]["app.kubernetes.io/version"]
-        == __version__
-    )
-    migration_command = migration["spec"]["template"]["spec"]["containers"][0]["command"]
-    assert " ".join(migration_command) in APPROVED_COMMANDS
+    assert not any(doc["kind"] == "Job" for doc in documents)
     assert (
         validate_rendered_documents(
             documents,
@@ -522,18 +516,6 @@ def test_deployment_validator_rejects_identity_and_selector_substitution() -> No
     webhook_pdb["spec"]["selector"]["matchLabels"] = {}
     cases.append(("disruption selector", wrong_pdb_selector))
 
-    wrong_migration_identity = deepcopy(original)
-    migration = next(item for item in wrong_migration_identity if item["kind"] == "Job")
-    migration["spec"]["template"]["spec"]["serviceAccountName"] = "default"
-    migration_policy = next(
-        item
-        for item in wrong_migration_identity
-        if item["kind"] == "NetworkPolicy"
-        and item["metadata"]["labels"]["fyralis.io/role"] == "migration"
-    )
-    migration_policy["spec"]["podSelector"]["matchLabels"] = {}
-    cases.append(("migration identity", wrong_migration_identity))
-
     obsolete_api = deepcopy(original)
     obsolete_deployment = next(item for item in obsolete_api if item["kind"] == "Deployment")
     obsolete_deployment["apiVersion"] = "apps/v1beta1"
@@ -557,19 +539,6 @@ def test_deployment_validator_rejects_identity_and_selector_substitution() -> No
         {"name": "secret", "secret": {"secretName": "unexpected"}}
     ]
     cases.append(("extra execution path", extra_execution_path))
-
-    migration_secret_substitution = deepcopy(original)
-    migration = next(item for item in migration_secret_substitution if item["kind"] == "Job")
-    migration_env = migration["spec"]["template"]["spec"]["containers"][0]["env"]
-    database = next(item for item in migration_env if item["name"] == "FYRALIS_DATABASE_URL")
-    database["valueFrom"]["secretKeyRef"]["name"] = "unrelated-database"
-    migration_env.append(
-        {
-            "name": "MODEL_TOKEN",
-            "valueFrom": {"secretKeyRef": {"name": "unexpected", "key": "credential"}},
-        }
-    )
-    cases.append(("migration secret substitution", migration_secret_substitution))
 
     invalid_resources = deepcopy(original)
     resource_deployment = next(item for item in invalid_resources if item["kind"] == "Deployment")
@@ -599,12 +568,6 @@ def test_deployment_validator_rejects_identity_and_selector_substitution() -> No
         "port": 8080,
     }
     cases.append(("extra probe handler", extra_probe_handler))
-
-    duplicate_migration_environment = deepcopy(original)
-    migration = next(item for item in duplicate_migration_environment if item["kind"] == "Job")
-    migration_env = migration["spec"]["template"]["spec"]["containers"][0]["env"]
-    migration_env.append(deepcopy(migration_env[-1]))
-    cases.append(("duplicate migration environment", duplicate_migration_environment))
 
     duplicate_resource_identity = deepcopy(original)
     policies = [item for item in duplicate_resource_identity if item["kind"] == "NetworkPolicy"]
@@ -685,23 +648,6 @@ def test_deployment_validator_rejects_identity_and_selector_substitution() -> No
     account["metadata"]["name"] = "another-release-webhook-api"
     cases.append(("coordinated cross-release account", coordinated_account_substitution))
 
-    expanded_migration_execution = deepcopy(original)
-    migration = next(item for item in expanded_migration_execution if item["kind"] == "Job")
-    migration["spec"]["parallelism"] = 100
-    migration["spec"]["backoffLimit"] = 100
-    migration["metadata"]["annotations"] = {"helm.sh/hook": "pre-install,pre-upgrade"}
-    cases.append(("expanded migration execution", expanded_migration_execution))
-
-    migration_network_egress = deepcopy(original)
-    migration_policy = next(
-        item
-        for item in migration_network_egress
-        if item["kind"] == "NetworkPolicy"
-        and item["metadata"]["labels"]["fyralis.io/role"] == "migration"
-    )
-    migration_policy["spec"]["egress"] = [{"to": [{"namespaceSelector": {}}]}]
-    cases.append(("migration network egress", migration_network_egress))
-
     selector_expression = deepcopy(original)
     webhook_policy = next(
         item
@@ -760,11 +706,7 @@ def test_deployment_validator_rejects_identity_and_selector_substitution() -> No
     webhook["spec"]["template"]["spec"]["containers"][0]["readinessProbe"]["timeoutSeconds"] = (
         1_000_000
     )
-    migration = next(item for item in invalid_health_controls if item["kind"] == "Job")
-    migration_container = migration["spec"]["template"]["spec"]["containers"][0]
-    migration_container["name"] = "substituted"
-    migration_container["imagePullPolicy"] = "Always"
-    cases.append(("invalid health and migration controls", invalid_health_controls))
+    cases.append(("invalid health controls", invalid_health_controls))
 
     duplicate_policy_type = deepcopy(original)
     policy = next(item for item in duplicate_policy_type if item["kind"] == "NetworkPolicy")

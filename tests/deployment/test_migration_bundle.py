@@ -66,19 +66,37 @@ class _Context:
 
 
 class _Cursor(_Context):
-    def execute(self, *_args: object) -> None:
-        return None
+    def __init__(self) -> None:
+        self.statements: list[str] = []
+
+    def execute(self, statement: object, *_args: object) -> None:
+        self.statements.append(str(statement))
 
     def fetchone(self) -> None:
         return None
 
+    def fetchall(self) -> list[object]:
+        return []
+
 
 class _Connection:
+    def __init__(self) -> None:
+        self.recording_cursor = _Cursor()
+
     def transaction(self) -> _Context:
         return _Context()
 
     def cursor(self) -> _Cursor:
-        return _Cursor()
+        return self.recording_cursor
+
+
+def test_migration_advisory_lock_precedes_ledger_ddl() -> None:
+    connection = _Connection()
+
+    apply_migrations(connection)  # type: ignore[arg-type]
+
+    assert "pg_advisory_xact_lock" in connection.recording_cursor.statements[0]
+    assert "CREATE SCHEMA" in connection.recording_cursor.statements[1]
 
 
 def test_migration_execution_rejects_bytes_changed_after_bundle_load(tmp_path: Path) -> None:
@@ -112,6 +130,10 @@ def test_wheel_build_is_reproducible_and_carries_exact_migration_bytes(tmp_path:
         assert (
             wheel.read("fyralis/release/migrations.sha256")
             == (ROOT / "deploy" / "release" / "migrations.sha256").read_bytes()
+        )
+        assert (
+            wheel.read("fyralis/release/database-access-v1.json")
+            == (ROOT / "deploy" / "release" / "database-access-v1.json").read_bytes()
         )
         manifest = tomllib.loads((ROOT / "uv.lock").read_text())
         project = next(package for package in manifest["package"] if package["name"] == "fyralis")

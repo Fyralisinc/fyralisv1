@@ -8,6 +8,8 @@ import pytest
 
 import scripts.build_release as release_builder
 from fyralis.app.commands import RuntimeRole, role_inspection
+from fyralis.app.database_access import database_access_policy_digest
+from fyralis.app.migrations import load_migration_bundle
 from fyralis.app.release import (
     APPROVED_COMMANDS,
     blocking_vulnerabilities,
@@ -161,13 +163,19 @@ def test_build_tool_versions_must_match_release_policy() -> None:
 def test_built_runtime_inspection_must_match_the_release_policy() -> None:
     policy = load_release_policy(ROOT / "deploy" / "release" / "policy.json")
     inspection = {
-        "schema_version": "fyralis-release-inspection-v1",
+        "schema_version": "fyralis-release-inspection-v2",
         "version": "0.1.0",
         "python_runtime": "3.12.14",
         "target_python": "3.12.14",
         "target_platform": "linux/amd64",
         "image_repository": "ghcr.io/fyralisinc/fyralis",
         "commands": list(APPROVED_COMMANDS),
+        "migration_count": 46,
+        "migration_set_digest": load_migration_bundle().migration_set_digest,
+        "release_policy_digest": hashlib.sha256(
+            (ROOT / "deploy" / "release" / "policy.json").read_bytes()
+        ).hexdigest(),
+        "database_access_policy_digest": database_access_policy_digest(),
     }
 
     validate_runtime_inspection(inspection, policy=policy)

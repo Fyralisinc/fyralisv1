@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 from collections.abc import Sequence
@@ -14,6 +15,7 @@ import yaml  # type: ignore[import-untyped]
 
 from fyralis import __version__
 from fyralis.app.commands import ROLE_SPECS, CredentialClass, RuntimeRole
+from fyralis.app.migrations import load_migration_bundle
 from fyralis.app.release import validate_release_manifest
 from scripts.build_release import source_tree_digest
 from scripts.check_release import check_manifest_artifacts
@@ -147,6 +149,100 @@ def parse_rendered_documents(rendered: str) -> list[dict[str, Any]]:
             raise ValueError("rendered Helm document must be an object")
         documents.append(cast(dict[str, Any], raw))
     return documents
+
+
+def migration_attempt_documents(
+    documents: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Return only one explicit migration attempt after proving all workloads are stopped."""
+
+    deployments = [item for item in documents if item.get("kind") == "Deployment"]
+    if len(deployments) != len(RuntimeRole) or any(
+        item.get("spec", {}).get("replicas") != 0 for item in deployments
+    ):
+        raise ValueError("migration attempts require every Fyralis workload at zero replicas")
+    if any(
+        item.get("kind") in {"HorizontalPodAutoscaler", "PodDisruptionBudget"} for item in documents
+    ):
+        raise ValueError("migration attempts cannot include workload scaling resources")
+    for deployment in deployments:
+        pod = _pod_spec(deployment)
+        containers = [] if pod is None else pod.get("containers", [])
+        if not isinstance(containers, list) or len(containers) != 1:
+            raise ValueError("migration attempts require exact disabled workloads")
+        environment = containers[0].get("env", []) if isinstance(containers[0], dict) else []
+        by_name = {
+            item.get("name"): item.get("value") for item in environment if isinstance(item, dict)
+        }
+        if any(
+            by_name.get(name) != "false"
+            for name in (
+                "FYRALIS_ROLE_ENABLED",
+                "FYRALIS_SOURCE_INTAKE_ENABLED",
+                "FYRALIS_ROUTE_RELEASE_ENABLED",
+                "FYRALIS_THINK_ENABLED",
+            )
+        ):
+            raise ValueError("migration attempts require every workload and global gate disabled")
+    by_kind = {
+        kind: [
+            item
+            for item in documents
+            if item.get("kind") == kind and _labels(item).get("fyralis.io/role") == "migration"
+        ]
+        for kind in ("ServiceAccount", "NetworkPolicy", "Job")
+    }
+    if any(len(items) != 1 for items in by_kind.values()):
+        raise ValueError("render must contain exactly one migration identity, policy, and Job")
+    return [by_kind["ServiceAccount"][0], by_kind["NetworkPolicy"][0], by_kind["Job"][0]]
+
+
+def write_migration_attempt_documents(
+    documents: list[dict[str, Any]], destination: Path
+) -> tuple[Path, ...]:
+    violations = validate_rendered_documents(documents)
+    if violations:
+        raise ValueError(f"migration attempt render is invalid: {violations}")
+    selected = migration_attempt_documents(documents)
+    if destination.parent.is_symlink():
+        raise ValueError("migration output parent cannot be a symlink")
+    destination.mkdir(mode=0o700)
+    names = (
+        "00-service-account.yaml",
+        "10-network-policy.yaml",
+        "20-job.yaml",
+    )
+    paths: list[Path] = []
+    try:
+        for name, document in zip(names, selected, strict=True):
+            path = destination / name
+            content = yaml.safe_dump(document, sort_keys=True).encode("utf-8")
+            descriptor = os.open(
+                path,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+                0o600,
+            )
+            paths.append(path)
+            with os.fdopen(descriptor, "wb") as output:
+                output.write(content)
+                output.flush()
+                os.fsync(output.fileno())
+    except BaseException:
+        for path in paths:
+            path.unlink(missing_ok=True)
+        destination.rmdir()
+        raise
+    return tuple(paths)
+
+
+def validate_release_rollout_documents(
+    documents: list[dict[str, Any]],
+) -> list[str]:
+    """Keep one-shot migration resources outside normal Helm release history."""
+
+    if any(_labels(item).get("fyralis.io/role") == "migration" for item in documents):
+        return ["main release render contains migration-attempt resources"]
+    return []
 
 
 def _labels(document: dict[str, Any]) -> dict[str, str]:
@@ -297,7 +393,10 @@ def validate_rendered_documents(
         ):
             violations.append(f"render contains an invalid Kubernetes resource name: {name!r}")
         labels = _labels(document)
-        if not isinstance(metadata, dict) or set(metadata) != {"name", "labels"}:
+        expected_metadata_keys = (
+            {"name", "labels", "annotations"} if kind == "Job" else {"name", "labels"}
+        )
+        if not isinstance(metadata, dict) or set(metadata) != expected_metadata_keys:
             violations.append(f"{kind} {name} metadata contains unapproved fields")
         role = labels.get("fyralis.io/role")
         if release_name is not None and isinstance(role, str):
@@ -308,7 +407,26 @@ def validate_rendered_documents(
                 )
             if labels != expected_labels:
                 violations.append(f"{kind} {name} does not use the exact release labels")
-            suffix = f"{role}-deny-all" if kind == "NetworkPolicy" else role
+            if kind == "NetworkPolicy" and role == "migration":
+                selector = document.get("spec", {}).get("podSelector", {}).get("matchLabels", {})
+                attempt = (
+                    selector.get("fyralis.io/migration-attempt")
+                    if isinstance(selector, dict)
+                    else None
+                )
+                suffix = f"migration-{attempt}"
+            elif kind == "NetworkPolicy":
+                suffix = f"{role}-deny-all"
+            elif kind == "Job" and role == "migration":
+                annotations = metadata.get("annotations", {})
+                attempt = (
+                    annotations.get("fyralis.io/migration-attempt")
+                    if isinstance(annotations, dict)
+                    else None
+                )
+                suffix = f"migration-{attempt}"
+            else:
+                suffix = role
             if kind in _API_VERSIONS and name != _resource_name(release_name, suffix):
                 violations.append(f"{kind} {name} is not bound to the release identity")
 
@@ -651,12 +769,40 @@ def validate_rendered_documents(
     if jobs:
         job = jobs[0]
         job_spec = job.get("spec", {})
-        if not isinstance(job_spec, dict) or set(job_spec) != {"backoffLimit", "template"}:
+        if not isinstance(job_spec, dict) or set(job_spec) != {
+            "activeDeadlineSeconds",
+            "backoffLimit",
+            "template",
+        }:
             violations.append("migration Job spec contains unapproved execution controls")
+        elif job_spec.get("activeDeadlineSeconds") != 600:
+            violations.append("migration Job deadline is not the approved bound")
         elif job_spec.get("backoffLimit") != 0:
             violations.append("migration Job retries are not fail-closed")
         if _labels(job).get("fyralis.io/role") != "migration":
             violations.append("the only Job is not the migration role")
+        metadata = job.get("metadata", {})
+        annotations = metadata.get("annotations", {}) if isinstance(metadata, dict) else {}
+        expected_migration_digest = load_migration_bundle().migration_set_digest
+        attempt = (
+            annotations.get("fyralis.io/migration-attempt")
+            if isinstance(annotations, dict)
+            else None
+        )
+        migration_digest = (
+            annotations.get("fyralis.io/migration-set-digest")
+            if isinstance(annotations, dict)
+            else None
+        )
+        if (
+            not isinstance(annotations, dict)
+            or set(annotations)
+            != {"fyralis.io/migration-attempt", "fyralis.io/migration-set-digest"}
+            or not isinstance(attempt, str)
+            or re.fullmatch(r"[a-f0-9]{32}", attempt) is None
+            or migration_digest != expected_migration_digest
+        ):
+            violations.append("migration Job annotations do not bind one installed attempt")
         pod = _pod_spec(job)
         containers = [] if pod is None else pod.get("containers", [])
         if not isinstance(containers, list) or len(containers) != 1:
@@ -688,9 +834,15 @@ def validate_rendered_documents(
                 violations.append("migration environment contains a non-object entry")
             names = [item.get("name") for item in environment if isinstance(item, dict)]
             if (
-                len(names) != 2
+                len(names) != 4
                 or len(names) != len(set(names))
-                or set(names) != {"FYRALIS_DATABASE_CONNECTIONS_PER_POD", "FYRALIS_DATABASE_URL"}
+                or set(names)
+                != {
+                    "FYRALIS_DATABASE_CONNECTIONS_PER_POD",
+                    "FYRALIS_DATABASE_URL",
+                    "FYRALIS_EXPECTED_MIGRATION_SET_DIGEST",
+                    "FYRALIS_MIGRATION_ATTEMPT_ID",
+                }
             ):
                 violations.append("migration environment does not match its exact role policy")
             by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
@@ -700,6 +852,15 @@ def validate_rendered_documents(
                 or connection_setting.get("value") != "1"
             ):
                 violations.append("migration database connection ceiling is invalid")
+            expected_digest_setting = by_name.get("FYRALIS_EXPECTED_MIGRATION_SET_DIGEST", {})
+            if (
+                set(expected_digest_setting) != {"name", "value"}
+                or expected_digest_setting.get("value") != expected_migration_digest
+            ):
+                violations.append("migration expected-set digest is not installed-bundle exact")
+            attempt_setting = by_name.get("FYRALIS_MIGRATION_ATTEMPT_ID", {})
+            if set(attempt_setting) != {"name", "value"} or attempt_setting.get("value") != attempt:
+                violations.append("migration attempt environment does not match its Job identity")
             database_setting = by_name.get("FYRALIS_DATABASE_URL", {})
             database_reference = database_setting.get("valueFrom", {}).get("secretKeyRef")
             expected_migration_secret = (
@@ -759,24 +920,62 @@ def validate_rendered_documents(
                 else {
                     **_selector_labels(release_name, "migration"),
                     "app.kubernetes.io/version": __version__,
+                    "fyralis.io/migration-attempt": attempt,
                 }
             )
             if (
                 not isinstance(migration_metadata, dict)
-                or set(migration_metadata) != {"labels"}
+                or set(migration_metadata) != {"labels", "annotations"}
                 or migration_metadata.get("labels") != expected_migration_labels
+                or migration_metadata.get("annotations")
+                != {"fyralis.io/migration-set-digest": expected_migration_digest}
             ):
                 violations.append("migration Pod labels do not match its release identity")
         migration_policy = network_policies.get("migration")
         migration_policy_spec = {} if migration_policy is None else migration_policy.get("spec", {})
+        egress = migration_policy_spec.get("egress")
+        network_is_exact = False
+        if isinstance(egress, list) and len(egress) == 1 and isinstance(egress[0], dict):
+            rule = egress[0]
+            destinations = rule.get("to")
+            ports = rule.get("ports")
+            if (
+                set(rule) == {"to", "ports"}
+                and isinstance(destinations, list)
+                and len(destinations) == 1
+                and isinstance(destinations[0], dict)
+            ):
+                destination = destinations[0]
+                namespace_selector = destination.get("namespaceSelector")
+                pod_selector = destination.get("podSelector")
+                if isinstance(namespace_selector, dict) and isinstance(pod_selector, dict):
+                    namespace_labels = namespace_selector.get("matchLabels")
+                    pod_labels = pod_selector.get("matchLabels")
+                    if isinstance(namespace_labels, dict) and isinstance(pod_labels, dict):
+                        namespace = namespace_labels.get("kubernetes.io/metadata.name")
+                        pod_label = pod_labels.get("app.kubernetes.io/name")
+                        network_is_exact = (
+                            set(destination) == {"namespaceSelector", "podSelector"}
+                            and set(namespace_selector) == {"matchLabels"}
+                            and set(pod_selector) == {"matchLabels"}
+                            and set(namespace_labels) == {"kubernetes.io/metadata.name"}
+                            and set(pod_labels) == {"app.kubernetes.io/name"}
+                            and isinstance(namespace, str)
+                            and re.fullmatch(r"[a-z0-9]([-a-z0-9]*[a-z0-9])?", namespace)
+                            is not None
+                            and isinstance(pod_label, str)
+                            and re.fullmatch(r"[a-z0-9]([-a-z0-9.]*[a-z0-9])?", pod_label)
+                            is not None
+                            and ports == [{"protocol": "TCP", "port": 5432}]
+                        )
         if (
             migration_policy is None
             or set(migration_policy_spec) != {"podSelector", "policyTypes", "ingress", "egress"}
             or migration_policy_spec.get("policyTypes") != ["Ingress", "Egress"]
             or migration_policy_spec.get("ingress") != []
-            or migration_policy_spec.get("egress") != []
+            or not network_is_exact
         ):
-            violations.append("migration Job lacks a default-deny NetworkPolicy")
+            violations.append("migration Job lacks one exact database-only NetworkPolicy")
         migration_account = service_accounts.get("migration")
         if (
             migration_account is None
@@ -804,7 +1003,12 @@ def validate_rendered_documents(
                 key: value
                 for key, value in cast(dict[str, Any], pod_labels or {}).items()
                 if key
-                in {"app.kubernetes.io/name", "app.kubernetes.io/instance", "fyralis.io/role"}
+                in {
+                    "app.kubernetes.io/name",
+                    "app.kubernetes.io/instance",
+                    "fyralis.io/role",
+                    "fyralis.io/migration-attempt",
+                }
             }
             if migration_policy.get("spec", {}).get("podSelector") != {
                 "matchLabels": expected_selector
@@ -912,6 +1116,12 @@ def validate_rendered_documents(
     elif expected_image is not None and images != {expected_image}:
         violations.append("rendered image digest does not match the validated release manifest")
 
+    if jobs:
+        try:
+            migration_attempt_documents(documents)
+        except ValueError as error:
+            violations.append(str(error))
+
     return violations
 
 
@@ -924,6 +1134,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--wheel", type=Path, required=True)
     parser.add_argument("--sbom", type=Path, required=True)
     parser.add_argument("--scan-report", type=Path, required=True)
+    parser.add_argument("--migration-output-dir", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.chart.resolve() != CHART.resolve():
@@ -954,9 +1165,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.values,
             image_digest=cast(str, image["digest"]),
         )
-        violations = validate_rendered_documents(
-            parse_rendered_documents(rendered), expected_image=expected_image
-        )
+        documents = parse_rendered_documents(rendered)
+        violations = validate_rendered_documents(documents, expected_image=expected_image)
+        if args.migration_output_dir is None:
+            violations.extend(validate_release_rollout_documents(documents))
+        else:
+            migration_attempt_documents(documents)
         if current_source_identity(ROOT) != expected_source:
             raise RuntimeError("deployment source/chart changed during deployment validation")
         final_artifact_violations = check_manifest_artifacts(
@@ -972,13 +1186,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         if args.manifest.read_bytes() != manifest_bytes:
             raise RuntimeError("release manifest changed during deployment validation")
+        if violations:
+            for violation in violations:
+                print(f"deployment-check: FAIL: {violation}")
+            return 1
+        paths = (
+            write_migration_attempt_documents(documents, args.migration_output_dir)
+            if args.migration_output_dir is not None
+            else ()
+        )
     except (OSError, RuntimeError, ValueError, yaml.YAMLError) as error:
         print(f"deployment-check: FAIL: {error}")
         return 1
-    if violations:
-        for violation in violations:
-            print(f"deployment-check: FAIL: {violation}")
-        return 1
+    for path in paths:
+        print(f"deployment-check: wrote {path}")
     print("deployment-check: PASS")
     return 0
 

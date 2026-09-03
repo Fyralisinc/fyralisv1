@@ -2,11 +2,15 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ include "fyralis.resourceName" (dict "root" . "suffix" "migration") }}
+  name: {{ include "fyralis.resourceName" (dict "root" . "suffix" (printf "migration-%s" .Values.migration.attemptId)) }}
   labels:
     {{- include "fyralis.labels" . | nindent 4 }}
     fyralis.io/role: "migration"
+  annotations:
+    fyralis.io/migration-attempt: {{ .Values.migration.attemptId | quote }}
+    fyralis.io/migration-set-digest: {{ .Values.migration.migrationSetDigest | quote }}
 spec:
+  activeDeadlineSeconds: 600
   backoffLimit: 0
   template:
     metadata:
@@ -14,6 +18,9 @@ spec:
         {{- include "fyralis.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
         fyralis.io/role: "migration"
+        fyralis.io/migration-attempt: {{ .Values.migration.attemptId | quote }}
+      annotations:
+        fyralis.io/migration-set-digest: {{ .Values.migration.migrationSetDigest | quote }}
     spec:
       restartPolicy: Never
       serviceAccountName: {{ include "fyralis.resourceName" (dict "root" . "suffix" "migration") }}
@@ -33,6 +40,10 @@ spec:
           env:
             - name: FYRALIS_DATABASE_CONNECTIONS_PER_POD
               value: {{ .Values.migration.databaseConnectionsPerPod | quote }}
+            - name: FYRALIS_EXPECTED_MIGRATION_SET_DIGEST
+              value: {{ .Values.migration.migrationSetDigest | quote }}
+            - name: FYRALIS_MIGRATION_ATTEMPT_ID
+              value: {{ .Values.migration.attemptId | quote }}
             - name: FYRALIS_DATABASE_URL
               valueFrom:
                 secretKeyRef:

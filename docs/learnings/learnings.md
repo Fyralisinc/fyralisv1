@@ -4667,3 +4667,16 @@ one release/role catalog; exercise adversarial long release names; reject unappr
 and shape extensions; and compare the clean source plus release artifacts again after rendering.
 Keep cluster admission, CNI, IAM and database enforcement as separate environment proofs rather than
 claiming them from a chart render.
+
+## LRN-20260903-316 — Migration attempts need one identity across execution and network scope
+
+A unique Job name alone does not fence a stale migration Pod, prove which migration bytes ran, or
+keep a normal release from accidentally adopting a completed one-shot Job. Likewise, an unsigned
+receipt with caller-supplied `passed` fields adds confidence language without adding evidence.
+
+Future guardrail: bind one fresh attempt ID and installed migration-set digest to the Job, Pod,
+NetworkPolicy, command assertions, deadline, and all-workloads-off predicate; keep one-shot resources
+outside normal release history and make cleanup/retry explicit. Recovery receipts should derive
+archive TOC and tool identities from captured bytes, record exact observations, and omit success
+assertions they cannot independently derive. Cluster enforcement and production attestation remain
+separate gates.
