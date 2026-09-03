@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-02
+- Last updated: 2026-09-03
 - Authoritative plan: `docs/plans/fyralis-v1-reviewer-implementation-plan.md`, accepted revision 3;
   the user-requested deterministic Retrieval-algebra extension is specified in
   `docs/plans/fyralis-v1-deterministic-retrieval-algebra-plan.md`, and the implemented Phase 8
@@ -60,16 +60,19 @@ dated journey entries are append-only and preserve what happened, including mist
   lifecycle-neutral reconciliation boundary plus its deferred live/activation gates are specified
   in `docs/plans/fyralis-v1-lifecycle-neutral-object-state-plan.md`; and the current restoration of
   the direct State architecture, lifecycle-neutral model contract and bitemporal runner is specified
-  in `docs/plans/fyralis-v1-direct-state-lifecycle-neutral-recovery-plan.md`; and the approved PR 0B
-  normalized-ingestion contract boundary and separately gated production-readiness sequence are
-  specified in `docs/plans/fyralis-v1-ingestion-phase0-implementation-map.md` and
+  in `docs/plans/fyralis-v1-direct-state-lifecycle-neutral-recovery-plan.md`; and the implemented
+  PR 0B/PR 0C normalized-ingestion contract boundaries and separately gated production-readiness
+  sequence are specified in `docs/plans/fyralis-v1-ingestion-phase0-implementation-map.md` and
   `docs/plans/fyralis-v1-ingestion-production-readiness-plan.md`
-- Current ingestion-readiness position: PR 0B implements only the approved no-I/O contract slice:
-  strict `NormalizedEnvelopeV1` record types and deterministic v1 wire codec/fixtures, public access
-  to the unchanged `EvidenceCandidate` digest preimage, and enforced ingestion/connectors/donor-
-  import architecture rules. Command derivation, any adapter or Jira selection, runtime
-  intake/custody, persistence/migrations, grounding/readiness/access overlays, and Think changes
-  remain unimplemented and unauthorized.
+- Current ingestion-readiness position: local PR 0B commit `4db5b5c` implements the strict
+  `NormalizedEnvelopeV1` wire/candidate boundary and architecture rules. PR 0C implements trusted
+  five-field append-command derivation/verification and a sanitized, pure Jira-shaped snapshot
+  adapter with typed rejection, trusted project/access inputs, immutable fixtures, and a protected
+  `source_primary_*` namespace. It selects no Jira pilot and performs no provider access, I/O,
+  custody, persistence, migration, Object resolution, readiness/access overlay, route, worker, or
+  Think behavior. The native-signal key/ceiling or explicit omission still requires Jira/source and
+  model-behavior owner approval before Phase 0 exit or remote PR 0C merge; all later work remains
+  subject to its named gate.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -10888,3 +10891,49 @@ are absent from the checked-out baseline or whose PostgreSQL/environment prerequ
 unavailable. That run is not claimed as green and did not demonstrate a PR 0B regression. No
 provider call, production input, runtime composition, PR 0C work, or later-phase activation
 occurred.
+
+## 2026-09-03 — PR 0C adds trusted command identity and a pure Jira-shaped adapter
+
+Command and adapter tests were written and observed failing before implementation: the new public
+symbols did not exist. The smallest implementation adds a five-field trusted append-command basis
+and deterministic bytes/digest/ID, local assertion verification, exact-basis replay classification,
+trusted installation/project/access inputs, typed adapter rejection, and one pure Jira-shaped
+snapshot-to-`EvidenceCandidate` adapter. Sanitized digest-locked fixtures cover the exact candidate,
+command, claim, and proposed catalog-key policy while a separate test proves trusted policy may
+explicitly omit that key. The source cannot choose `native_signal_type` or any NFC-normalized
+`source_primary_*` key; the adapter appends exactly five trusted primary-project commitments.
+
+Security/self-review found and fixed four defects with failing regressions: non-ASCII producer
+command assertions raised instead of returning typed mismatches; Unicode-equivalent but byte-
+distinct tenant/source identities could cross the trusted-command check; and a fingerprint could
+pair an arbitrary command ID with an exact basis. Finally, the exported assertion verifier could
+accept a self-consistent command invented for untrusted authority even though the adapter did not
+misuse it. Command authority now requires exact opaque tenant/source equality, source item/revision
+retain their existing NFC identity behavior, assertion verification requires and re-derives from
+trusted authority plus the candidate, and fingerprints validate the local ID before exact-basis and
+candidate-digest classification. The composed adapter test proves same-revision/different-content
+becomes a command payload conflict. Permission revocation and all other control variants remain
+typed non-candidate inputs; issue moves, generation changes, forced command-ID collisions, and
+raw/processing volatility have focused proof.
+
+Lifecycle accounting: PR 0C adds only ingestion command/API/Jira modules, trusted/adapted contract
+types, two focused test modules, sanitized adapter fixtures, and eight public schemas. It modifies
+ingestion exports and the current documentation. It supersedes, retires, or deletes no executable
+path and introduces no compatibility mode or cleanup obligation. Wire fixtures and bytes, Evidence
+canonical fields/digests and ledger behavior, synthetic/document routes, literal bindings,
+downstream V1 Think batching, migrations, artifacts, and donor evidence are preserved. No connector
+package, donor import, new dependency, provider/API call, Kafka/S3/filesystem custody, database,
+migration, worker, Object resolution, readiness/access overlay, route, runtime composition, or Think
+behavior was added.
+
+The focused ingestion/Evidence-canonicalization/architecture/public-contract lane passes 90 tests;
+the complete Evidence directory passes 21 and skips 58 PostgreSQL cases because no local server is
+available. Full Ruff rule checking, scoped formatting, strict mypy over 136 source files,
+architecture, public-contract, I0, and diff checks pass. The public snapshot adds exactly eight
+ingestion models and changes no existing schema. The broad repository run remains explicitly
+non-green: 676 tests pass, 429 skip, and the same 109 baseline evaluation/script tests fail because
+required `artifacts/evaluation/**`, PostgreSQL/environment prerequisites, or unrelated immutable
+preflight bytes are unavailable/stale. Repository-wide formatting is also non-green on 36 unrelated
+pre-existing files; no PR 0C source or test file is among them. Neither aggregate is called green.
+The proposed native-signal key/ceiling or explicit omission still requires Jira/source and
+model-behavior owner approval before Phase 0 exit or remote PR 0C merge.

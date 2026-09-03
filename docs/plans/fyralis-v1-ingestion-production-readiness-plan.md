@@ -1,11 +1,14 @@
 # Fyralis V1 ingestion production-readiness implementation plan
 
 - **Date:** 2026-09-02
+- **Updated:** 2026-09-03
 - **Status:** V1-local governing plan; DEC-245 through DEC-250 were approved by Sarthak Sharma,
-  Fyralis project/change owner, on 2026-09-02 as the architectural direction for PR 0B; only PR 0B
-  contract implementation is authorized
-- **Authorization boundary:** no PR 0C, Jira selection, runtime ingestion, production data, Think
-  activation or later phase is authorized
+  Fyralis project/change owner, on 2026-09-02, PR 0B was implemented in local commit `4db5b5c`, and
+  the same owner separately authorized the bounded pure-contract PR 0C on 2026-09-03
+- **Authorization boundary:** PR 0C may implement only trusted append-command
+  derivation/verification and a sanitized, pure Jira-shaped adapter. This boundary does not
+  authorize Jira selection, provider or runtime ingestion, production data, Think activation, or
+  any later phase; each remains subject to its named gate and PR boundary.
 - **V1 baseline reviewed:** `85b2c13b10c6a8e4a63c489f0f679232e8d24c80`
 - **Donor current-core baseline reviewed:** `04e1d466f9e378bf7c882840fcdc8d8b53651384`
 - **Provenance:** copied from the local donor-side planning report written against the two documented
@@ -298,8 +301,9 @@ identity, delete/retract behavior, raw lineage, the pending-grounding handoff,
 and fail-closed access mapping are mandatory before Phase 2 implementation.
 The port allowlist/denylist, package boundaries, compatibility matrix, and named
 owner approvals are recorded. This documentation gate does not select a pilot or permit real source
-records. The separate approval recorded in DEC-245 through DEC-250 authorizes only PR 0B contract
-implementation; PR 0C and every later phase remain unauthorized.
+records. The separate 2026-09-03 authorization permits only PR 0C's trusted command and sanitized
+pure-adapter proof; it does not approve the Jira matrix row, a provider integration, Phase 1, or any
+later runtime.
 
 ## Phase 1 — Build one deployable V1 release with separate worker roles
 

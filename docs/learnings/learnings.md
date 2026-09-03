@@ -4578,3 +4578,14 @@ A scanner over only literal AST module names misses relative imports, root re-ex
 
 Future guardrail: resolve imports to effective modules, apply global donor checks before owner
 early exits, and keep negative fixtures for every supported import form.
+
+## LRN-20260903-309 — A digest cannot prove the absence of its own collision
+
+Comparing a command ID with a command-basis digest is not independent collision evidence when both
+are produced by the same hash. Equal hashes can still hide different structured inputs, while an
+unverified command ID can make one logical basis appear to be a distinct command.
+
+Future guardrail: retain and compare the exact typed command basis before comparing payload digests,
+and validate every stored fingerprint's command ID against that basis. Use the candidate digest only
+after exact command identity is established; durable storage of those values belongs to the owning
+receipt PR.

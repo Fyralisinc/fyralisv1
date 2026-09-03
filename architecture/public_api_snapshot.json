@@ -13135,6 +13135,214 @@
       "token"
     ]
   },
+  "fyralis.ingestion.api.RejectedNormalizedEnvelopeV1": {
+    "$defs": {
+      "AdapterRejectionReasonV1": {
+        "enum": [
+          "unsupported_record_kind",
+          "inactive_installation",
+          "authority_assertion_mismatch",
+          "stale_installation_generation",
+          "source_descriptor_mismatch",
+          "unsupported_evidence_kind",
+          "primary_project_not_allowlisted",
+          "primary_project_access_not_accepted",
+          "access_assertion_mismatch",
+          "reserved_attribute_namespace_collision",
+          "command_domain_mismatch",
+          "command_assertion_mismatch"
+        ],
+        "title": "AdapterRejectionReasonV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "outcome": {
+        "const": "rejected",
+        "default": "rejected",
+        "title": "Outcome",
+        "type": "string"
+      },
+      "reason": {
+        "$ref": "#/$defs/AdapterRejectionReasonV1"
+      }
+    },
+    "required": [
+      "reason"
+    ]
+  },
+  "fyralis.ingestion.commands.DerivedEvidenceAppendCommandV1": {
+    "$defs": {
+      "EvidenceAppendCommandBasisV1": {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "const": "fyralis.evidence.append.v1",
+            "title": "Domain",
+            "type": "string"
+          },
+          "revision_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Revision Key",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_item_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Item Key",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "tenant_id",
+          "source_instance_id",
+          "source_item_key",
+          "revision_key"
+        ],
+        "title": "EvidenceAppendCommandBasisV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "basis": {
+        "$ref": "#/$defs/EvidenceAppendCommandBasisV1"
+      },
+      "command_basis_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Command Basis Digest",
+        "type": "string"
+      },
+      "command_id": {
+        "pattern": "^evappend_v1_[a-f0-9]{64}$",
+        "title": "Command Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "basis",
+      "command_id",
+      "command_basis_digest"
+    ]
+  },
+  "fyralis.ingestion.commands.EvidenceAppendCommandBasisV1": {
+    "additionalProperties": false,
+    "properties": {
+      "domain": {
+        "const": "fyralis.evidence.append.v1",
+        "title": "Domain",
+        "type": "string"
+      },
+      "revision_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Revision Key",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "source_item_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Item Key",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "domain",
+      "tenant_id",
+      "source_instance_id",
+      "source_item_key",
+      "revision_key"
+    ]
+  },
+  "fyralis.ingestion.commands.EvidenceCommandFingerprintV1": {
+    "$defs": {
+      "EvidenceAppendCommandBasisV1": {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "const": "fyralis.evidence.append.v1",
+            "title": "Domain",
+            "type": "string"
+          },
+          "revision_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Revision Key",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_item_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Item Key",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "tenant_id",
+          "source_instance_id",
+          "source_item_key",
+          "revision_key"
+        ],
+        "title": "EvidenceAppendCommandBasisV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "candidate_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Candidate Digest",
+        "type": "string"
+      },
+      "command_basis": {
+        "$ref": "#/$defs/EvidenceAppendCommandBasisV1"
+      },
+      "command_basis_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Command Basis Digest",
+        "type": "string"
+      },
+      "command_id": {
+        "pattern": "^evappend_v1_[a-f0-9]{64}$",
+        "title": "Command Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "command_id",
+      "command_basis",
+      "command_basis_digest",
+      "candidate_digest"
+    ]
+  },
   "fyralis.ingestion.types.AccessAssertionV1": {
     "additionalProperties": false,
     "properties": {
@@ -13477,6 +13685,247 @@
       "authority_version",
       "access_state",
       "access_digest"
+    ]
+  },
+  "fyralis.ingestion.types.AdaptedEvidenceCommandV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "EvidenceCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "attributes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "author_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Author Locator"
+          },
+          "content": {
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/$defs/EvidenceKind"
+          },
+          "predecessor_revision_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Predecessor Revision Key"
+          },
+          "revision_key": {
+            "minLength": 1,
+            "title": "Revision Key",
+            "type": "string"
+          },
+          "revision_order": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Order"
+          },
+          "source_created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Created At"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_item_key": {
+            "minLength": 1,
+            "title": "Source Item Key",
+            "type": "string"
+          },
+          "source_locator": {
+            "minLength": 1,
+            "title": "Source Locator",
+            "type": "string"
+          },
+          "source_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Updated At"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "source_item_key",
+          "revision_key",
+          "kind",
+          "content",
+          "source_locator",
+          "access"
+        ],
+        "title": "EvidenceCandidate",
+        "type": "object"
+      },
+      "EvidenceKind": {
+        "enum": [
+          "message",
+          "document",
+          "ticket",
+          "event"
+        ],
+        "title": "EvidenceKind",
+        "type": "string"
+      },
+      "SourceGroundedPrimaryObjectClaimV1": {
+        "additionalProperties": false,
+        "description": "Source-native Project relationship, distinct from a literal text mention.",
+        "properties": {
+          "claim_kind": {
+            "const": "source_grounded_primary_object",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "object_kind": {
+            "const": "project",
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "const": "jira.project.id",
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          },
+          "relationship": {
+            "const": "issue_belongs_to_project",
+            "title": "Relationship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_kind",
+          "relationship",
+          "object_kind",
+          "reference_namespace",
+          "reference_value"
+        ],
+        "title": "SourceGroundedPrimaryObjectClaimV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "candidate": {
+        "$ref": "#/$defs/EvidenceCandidate"
+      },
+      "candidate_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Candidate Digest",
+        "type": "string"
+      },
+      "command_basis_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Command Basis Digest",
+        "type": "string"
+      },
+      "command_id": {
+        "pattern": "^evappend_v1_[a-f0-9]{64}$",
+        "title": "Command Id",
+        "type": "string"
+      },
+      "primary_object_claim": {
+        "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
+      }
+    },
+    "required": [
+      "candidate",
+      "candidate_digest",
+      "primary_object_claim",
+      "command_id",
+      "command_basis_digest"
     ]
   },
   "fyralis.ingestion.types.AuthorityAssertionV1": {
@@ -15699,6 +16148,225 @@
       "object_kind",
       "reference_namespace",
       "reference_value"
+    ]
+  },
+  "fyralis.ingestion.types.TrustedJiraAuthorityV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "TrustedJiraProjectAccessV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "project_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "access"
+        ],
+        "title": "TrustedJiraProjectAccessV1",
+        "type": "object"
+      },
+      "TrustedSourceAuthorityV1": {
+        "additionalProperties": false,
+        "description": "Installation identity reloaded by a trusted caller, never built from an envelope.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "TrustedSourceAuthorityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "accepted_project_access": {
+        "items": {
+          "$ref": "#/$defs/TrustedJiraProjectAccessV1"
+        },
+        "title": "Accepted Project Access",
+        "type": "array"
+      },
+      "allowed_project_ids": {
+        "items": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Allowed Project Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "installation": {
+        "$ref": "#/$defs/TrustedSourceAuthorityV1"
+      },
+      "native_signal_type": {
+        "anyOf": [
+          {
+            "const": "issue_tracker.issue.fields.description",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Native Signal Type"
+      }
+    },
+    "required": [
+      "installation",
+      "allowed_project_ids",
+      "accepted_project_access",
+      "native_signal_type"
+    ]
+  },
+  "fyralis.ingestion.types.TrustedJiraProjectAccessV1": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "project_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Project Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "project_id",
+      "access"
+    ]
+  },
+  "fyralis.ingestion.types.TrustedSourceAuthorityV1": {
+    "additionalProperties": false,
+    "properties": {
+      "active": {
+        "title": "Active",
+        "type": "boolean"
+      },
+      "connector_installation_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "source_type": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Type",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "active",
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "source_type"
     ]
   },
   "fyralis.memory.edits.MemoryEditBatch": {

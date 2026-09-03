@@ -6862,11 +6862,14 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260902-245 — Separate normalized wire, Evidence payload and trusted command identities
 
-- Status: approved as the architectural direction for PR 0B; only PR 0B contract implementation is
-  authorized.
-- Approval: Sarthak Sharma, Fyralis project/change owner, 2026-09-02.
-- Authorization boundary: this approval does not authorize PR 0C, Jira selection, runtime
-  ingestion, production data, Think activation or any later phase.
+- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
+  implemented/authorized within their recorded scopes.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
+  production data, Think activation, or a later phase.
 - Context: the ingestion-readiness plan requires a versioned `NormalizedEnvelope`, deterministic
   Evidence and a stable command. Treating one serialization or digest as all three would make raw
   delivery volatility change canonical Evidence or let event-supplied tenant/source fields select
@@ -6878,11 +6881,13 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   non-authoritative command assertion. Raw lineage, processing telemetry, content, access and
   installation generation do not enter the append command basis. Stale generation is rejected
   before derivation; a true reinstall or capability change receives a new source instance.
-- Collision rule: coordinator receipts retain command-basis and candidate digests. Equal command ID
-  with another basis is `COMMAND_ID_COLLISION`; same command/basis with changed candidate is a
-  command/payload conflict. Neither can append another Evidence or route. A separate append-only
-  delivery-lineage receipt lets different raw/wire deliveries converge on that one canonical
-  command outcome without making wire volatility a conflict.
+- Collision rule: future coordinator receipts retain the exact typed command basis, its digest, and
+  the candidate digest. The digest cannot detect a collision in its own hash function, so equal
+  command IDs are compared by exact basis fields first. Another basis is `COMMAND_ID_COLLISION`;
+  the same basis with changed candidate is a command/payload conflict. Neither can append another
+  Evidence or route. A separate append-only delivery-lineage receipt lets different raw/wire
+  deliveries converge on that one canonical command outcome without making wire volatility a
+  conflict.
 - Compatibility: v1 has no prior V1 envelope. The decision specifies strict v1 codecs/fixtures;
   before v2 emission, dual-read v2/v1 and retain v1 writer mode for rolling deployment. Never
   mutate v1 in place.
@@ -6893,16 +6898,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   ordering that reserializes to the one canonical form; the custody digest always covers the exact
   delivered bytes. `command_domain` and `command_id_assertion` remain nonblank producer assertions
   in this codec—the trusted derivation, domain check and assertion verification belong to PR 0C.
-- Lifecycle: PR 0B may expose existing Evidence canonical bytes without changing
-  their definition. Add no migration, transport, worker or compatibility writer in that PR.
+- PR 0C implementation: the five-field `EvidenceAppendCommandBasisV1` has its own deterministic
+  bytes and `evappend_v1_` SHA-256 namespace. Tenant/source identifiers must match trusted authority
+  exactly and remain opaque; source item/revision text receives the existing NFC identity
+  treatment. Inactive or mismatched authority cannot derive a command. Unicode producer assertions
+  produce typed mismatches rather than exceptions. Assertion verification requires trusted
+  authority and the candidate and re-derives the command before comparison; forged derived
+  commands/fingerprints are rejected. The pure fingerprint comparator retains exact bases solely as
+  Phase 2 design proof and claims no durable receipt.
+- Lifecycle: PR 0B exposes existing Evidence canonical bytes without changing their definition.
+  PR 0C adds only pure command/adapter contracts and tests. Neither adds a migration, transport,
+  worker, compatibility writer, runtime consumer, or persistence path.
 
 ## DEC-20260902-246 — Represent the required primary Project as a typed source-grounded claim
 
-- Status: approved as the architectural direction for PR 0B; only PR 0B contract implementation is
-  authorized.
-- Approval: Sarthak Sharma, Fyralis project/change owner, 2026-09-02.
-- Authorization boundary: this approval does not authorize PR 0C, Jira selection, runtime
-  ingestion, production data, Think activation or any later phase.
+- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
+  implemented/authorized within their recorded scopes.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
+  production data, Think activation, or a later phase.
 - Context: the owning Jira Project is trusted installation-scoped metadata even when its name is
   absent from `fields.description`. Existing `EvidenceObjectBinding` requires a real text mention
   and span, so using it would fabricate provenance.
@@ -6925,14 +6942,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Integrity: the adapter mirrors the verified native claim fields into reserved stable candidate
   attributes so a same-revision project change conflicts. Resolution consumes the typed claim, not
   those attributes.
+- PR 0C implementation: every NFC-normalized source attribute key beginning `source_primary_` is
+  rejected, then the adapter appends exactly the five trusted claim commitments. Source attributes
+  also cannot set `native_signal_type`; only trusted policy may supply the existing catalog key or
+  explicit omission. The adapter persists or resolves neither representation.
 
 ## DEC-20260902-247 — Preserve immutable Evidence and deny current use through an authorization overlay
 
-- Status: approved as the architectural direction for PR 0B; only PR 0B contract implementation is
-  authorized.
-- Approval: Sarthak Sharma, Fyralis project/change owner, 2026-09-02.
-- Authorization boundary: this approval does not authorize PR 0C, Jira selection, runtime
-  ingestion, production data, Think activation or any later phase.
+- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
+  implemented/authorized within their recorded scopes.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not implement this decision's future overlay or select Jira, and it
+  authorizes no provider access, runtime ingestion, production data, Think activation, or later
+  phase.
 - Context: ordinary Evidence has immutable arrival `AccessLabel` but lacks the document path's
   mutable entitlement overlay. Rewriting Evidence on permission revocation, deletion, project
   removal or issue movement would destroy audit history; leaving its original label effective would
@@ -6965,11 +6990,14 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260902-248 — Add an ingestion adapter boundary and require Phase 1 before runtime intake
 
-- Status: approved as the architectural direction for PR 0B; only PR 0B contract implementation is
-  authorized.
-- Approval: Sarthak Sharma, Fyralis project/change owner, 2026-09-02.
-- Authorization boundary: this approval does not authorize PR 0C, Jira selection, runtime
-  ingestion, production data, Think activation or any later phase.
+- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
+  implemented/authorized within their recorded scopes.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
+  production data, Think activation, or a later phase.
 - Architecture: `ingestion` initially imports public `foundation` and `evidence`; its Phase 3 claim
   resolver may add public `objects` only in that owning PR. `connectors` may import public
   `foundation`, `evidence` and `ingestion`; production `connectors.jira` is more narrowly limited to
@@ -6984,22 +7012,33 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   isolation, credentials, kill switches, mixed-version rollout, backup/restore and rollback. No
   runtime Jira, Kafka, S3, custody, normalized consumer or coordinator composition begins before
   the Phase 1 exit gate.
+- PR 0C implementation: `ingestion` now contains only the trusted command contract and a pure
+  Jira-shaped adapter/protocol with typed rejections and sanitized fixtures. The approved dependency
+  graph is unchanged; no connector package, provider call, transport, persistence, migration,
+  worker, configuration, new dependency, or composition root was added.
 - Open Phase 1 decision: current assimilation/reconciliation workers call the semantic runner
   directly. The runtime owner must add a real durable semantic-dispatch boundary or explicitly
   define those workers as Think-bearing roles; a nominal chart-only Think process is insufficient.
 
 ## DEC-20260902-249 — Keep Jira proposed and scope the batching exclusion to donor ingestion
 
-- Status: approved as the architectural direction for PR 0B; only PR 0B contract implementation is
-  authorized.
-- Approval: Sarthak Sharma, Fyralis project/change owner, 2026-09-02.
-- Authorization boundary: this approval does not authorize PR 0C, Jira selection, runtime
-  ingestion, production data, Think activation or any later phase.
+- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
+  implemented/authorized within their recorded scopes.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
+  production data, Think activation, or a later phase.
 - Jira: issue-description snapshots over a read-only allowlisted poll/backfill are the proposed first
   matrix row because V1 already governs `issue_tracker.issue.fields.description`. No pilot company,
   site, project, history, authentication mode, tenant-visible access, revision, move/delete signal,
   inventory completeness or freshness assumption is approved implicitly. The row remains disabled
   until the named owners sign it.
+- PR 0C proof boundary: the adapter accepts a trusted policy whose native-signal choice is either
+  the existing `issue_tracker.issue.fields.description` key or explicit omission. The sanitized
+  fixture exercises the proposed existing key, but neither the fixture nor this implementation is
+  Jira/source or model-behavior owner acceptance. Source data cannot choose that attribute.
 - Donor boundary: exclude donor Observation/source-evidence code, ingestion episode/batch flow,
   legacy Think triggers and semantic/domain dependencies. The pinned donor's generic REST Jira path
   is not qualified production code; historical Jira source is differential reference only after
@@ -7013,11 +7052,15 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260902-250 — Separate normalized-delivery custody from semantic readiness
 
-- Status: approved as the architectural direction for PR 0B; only PR 0B contract implementation is
-  authorized.
-- Approval: Sarthak Sharma, Fyralis project/change owner, 2026-09-02.
-- Authorization boundary: this approval does not authorize PR 0C, Jira selection, runtime
-  ingestion, production data, Think activation or any later phase.
+- Status: architectural direction approved; PR 0B and the bounded pure-contract PR 0C are
+  implemented/authorized within their recorded scopes.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not implement this decision's future custody/readiness persistence or
+  select Jira, and it authorizes no provider access, runtime ingestion, production data, Think
+  activation, or later phase.
 - Context: requiring normalized Kafka custody to remain open until Object grounding, mutable access
   readiness, or Think would couple canonical ingestion to later semantic availability and could
   block a partition. A ledger `DUPLICATE` alone is also insufficient because an earlier process may
@@ -7055,8 +7098,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   content ACK never invalidates that custody receipt. Its own control receipt immediately updates
   the fail-closed overlay, supersedes readiness, suppresses route/batch eligibility, and records
   recoverable cleanup. Cleanup and Think remain asynchronous.
-- Lifecycle: PR 0B may implement only the contract types and tests within its listed no-I/O
-  boundary. The delivery receipt/readiness work and claim gate remain reserved for separately
-  authorized later PRs. Preserve Evidence, append receipts, literal bindings, downstream V1 Think
-  batching, historical migrations, and donor evidence. No runtime custody implementation,
-  migration, configuration, worker, or route wiring is authorized by this approval.
+- Lifecycle: PR 0B and PR 0C implement only their listed contract/test boundaries. The delivery
+  receipt/readiness work and claim gate remain reserved for later owning PRs. Preserve Evidence,
+  append receipts, literal bindings, downstream V1 Think batching, historical migrations, and
+  donor evidence. No runtime custody implementation, migration, configuration, worker, or route
+  wiring is implemented or authorized by the PR 0C boundary.

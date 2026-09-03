@@ -15,10 +15,13 @@ foundation -> evidence -> objects -> memory -> retrieval -> semantic_loop
   -> workflows -> answering -> app
 ```
 
-`ingestion` owns the versioned normalized-source wire contract and depends only on public Foundation
-and Evidence contracts. Future production connectors must plug into that boundary; the existing
-synthetic and document proof paths remain directly Evidence-facing. `providers` plug into Semantic
-Loop contracts. `evaluation` depends only on public contracts and test doubles.
+`ingestion` owns the versioned normalized-source wire contract, trusted append-command derivation,
+and pure source adapters, and depends only on public Foundation and Evidence contracts. Its
+Jira-shaped adapter is sanitized, provider-free contract proof only: it makes no provider call,
+selects no pilot, and creates no runtime intake path. Future production connectors must plug into
+that boundary; the existing synthetic and document proof paths remain directly Evidence-facing.
+`providers` plug into Semantic Loop contracts. `evaluation` depends only on public contracts and
+test doubles.
 
 ## Commands
 

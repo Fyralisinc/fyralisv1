@@ -14,8 +14,9 @@ An arrow means “may be imported by the component to its right.” A core compo
 depend on itself and anything earlier, never anything later. Cross-component imports
 must use the target package's `__init__.py`; internal modules remain replaceable.
 
-- `ingestion` owns normalized source contracts and may import only public `foundation` and
-  `evidence` contracts.
+- `ingestion` owns normalized source contracts, trusted append-command derivation, and pure source
+  adapters, and may import only public `foundation` and `evidence` contracts. Pure adapters perform
+  no provider, transport, custody, persistence, Object, readiness, access-overlay, or Think work.
 - `connectors` may import public `foundation`, `evidence`, and `ingestion` contracts. The preserved
   synthetic/document paths may remain Evidence-facing; any future `connectors.jira` package must
   emit through `ingestion` and may not import `evidence` directly.

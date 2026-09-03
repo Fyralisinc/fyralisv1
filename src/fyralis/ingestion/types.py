@@ -12,8 +12,8 @@ from pydantic import (
     model_validator,
 )
 
-from fyralis.evidence import EvidenceKind, RevisionCapability
-from fyralis.foundation import Contract, SourceInstanceId, TenantId
+from fyralis.evidence import EvidenceCandidate, EvidenceKind, RevisionCapability
+from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, pattern=r"\S")]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -30,6 +30,7 @@ RevisionCapabilityV1 = Literal[
     RevisionCapability.PATCH_PREDECESSOR_CHAIN,
     RevisionCapability.IMMUTABLE_EVENT,
 ]
+JiraNativeSignalTypeV1 = Literal["issue_tracker.issue.fields.description"]
 
 
 class NormalizedRecordKindV1(StrEnum):
@@ -128,6 +129,82 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
     reference_value: NonBlank
 
 
+class TrustedSourceAuthorityV1(Contract):
+    """Installation identity reloaded by a trusted caller, never built from an envelope."""
+
+    active: bool
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    source_type: NonBlank
+
+    @field_validator("tenant_id", "source_instance_id")
+    @classmethod
+    def trusted_identity_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("trusted identity cannot be blank")
+        return value
+
+
+class TrustedJiraProjectAccessV1(Contract):
+    project_id: NonBlank
+    access: AccessLabel
+
+    @field_validator("project_id")
+    @classmethod
+    def normalize_project_id(cls, value: str) -> str:
+        return unicodedata.normalize("NFC", value)
+
+
+class TrustedJiraAuthorityV1(Contract):
+    """Reloaded Jira installation scope and accepted project access for pure adaptation."""
+
+    installation: TrustedSourceAuthorityV1
+    allowed_project_ids: Annotated[frozenset[NonBlank], Field(min_length=1)]
+    accepted_project_access: tuple[TrustedJiraProjectAccessV1, ...]
+    native_signal_type: JiraNativeSignalTypeV1 | None
+
+    @field_validator("allowed_project_ids", mode="before")
+    @classmethod
+    def reject_normalized_project_id_collisions(cls, value: object, info: ValidationInfo) -> object:
+        if isinstance(value, (list, tuple, set, frozenset)) and all(
+            isinstance(item, str) for item in value
+        ):
+            normalized = [unicodedata.normalize("NFC", item) for item in value]
+            if len(normalized) != len(set(normalized)):
+                raise ValueError("project IDs collide after NFC normalization")
+            if info.mode == "json" and isinstance(value, list):
+                return frozenset(normalized)
+        return value
+
+    @field_validator("allowed_project_ids")
+    @classmethod
+    def normalize_project_ids(cls, values: frozenset[str]) -> frozenset[str]:
+        return frozenset(unicodedata.normalize("NFC", value) for value in values)
+
+    @field_validator("accepted_project_access")
+    @classmethod
+    def accepted_projects_are_unique_and_sorted(
+        cls, values: tuple[TrustedJiraProjectAccessV1, ...]
+    ) -> tuple[TrustedJiraProjectAccessV1, ...]:
+        project_ids = [value.project_id for value in values]
+        if len(project_ids) != len(set(project_ids)):
+            raise ValueError("accepted Jira project access must be unique")
+        return tuple(sorted(values, key=lambda value: value.project_id))
+
+    @model_validator(mode="after")
+    def accepted_access_is_bound_to_the_installation(self) -> "TrustedJiraAuthorityV1":
+        if self.installation.source_type != "jira":
+            raise ValueError("trusted Jira authority requires Jira source type")
+        for item in self.accepted_project_access:
+            if item.project_id not in self.allowed_project_ids:
+                raise ValueError("accepted Jira project access must be allowlisted")
+            if item.access.tenant_id != self.installation.tenant_id:
+                raise ValueError("trusted Jira project access must match the installation tenant")
+        return self
+
+
 class EvidenceSnapshotPayloadV1(Contract):
     operation: Literal["upsert_snapshot"]
     source_item_key: NonBlank
@@ -214,6 +291,16 @@ class ProjectLifecycleTransitionPayloadV1(Contract):
     project_reference_value: NonBlank
     transition_kind: ProjectLifecycleTransitionKindV1
     authority_version: PositiveInteger
+
+
+class AdaptedEvidenceCommandV1(Contract):
+    """Pure verified handoff; the Evidence ledger still recomputes the candidate digest."""
+
+    candidate: EvidenceCandidate
+    candidate_digest: Sha256Hex
+    primary_object_claim: SourceGroundedPrimaryObjectClaimV1
+    command_id: Annotated[str, Field(pattern=r"^evappend_v1_[a-f0-9]{64}$")]
+    command_basis_digest: Sha256Hex
 
 
 NormalizedPayloadV1 = (
