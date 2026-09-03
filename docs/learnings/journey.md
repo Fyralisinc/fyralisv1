@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-08-31
+- Last updated: 2026-09-02
 - Authoritative plan: `docs/plans/fyralis-v1-reviewer-implementation-plan.md`, accepted revision 3;
   the user-requested deterministic Retrieval-algebra extension is specified in
   `docs/plans/fyralis-v1-deterministic-retrieval-algebra-plan.md`, and the implemented Phase 8
@@ -60,7 +60,16 @@ dated journey entries are append-only and preserve what happened, including mist
   lifecycle-neutral reconciliation boundary plus its deferred live/activation gates are specified
   in `docs/plans/fyralis-v1-lifecycle-neutral-object-state-plan.md`; and the current restoration of
   the direct State architecture, lifecycle-neutral model contract and bitemporal runner is specified
-  in `docs/plans/fyralis-v1-direct-state-lifecycle-neutral-recovery-plan.md`
+  in `docs/plans/fyralis-v1-direct-state-lifecycle-neutral-recovery-plan.md`; and the approved PR 0B
+  normalized-ingestion contract boundary and separately gated production-readiness sequence are
+  specified in `docs/plans/fyralis-v1-ingestion-phase0-implementation-map.md` and
+  `docs/plans/fyralis-v1-ingestion-production-readiness-plan.md`
+- Current ingestion-readiness position: PR 0B implements only the approved no-I/O contract slice:
+  strict `NormalizedEnvelopeV1` record types and deterministic v1 wire codec/fixtures, public access
+  to the unchanged `EvidenceCandidate` digest preimage, and enforced ingestion/connectors/donor-
+  import architecture rules. Command derivation, any adapter or Jira selection, runtime
+  intake/custody, persistence/migrations, grounding/readiness/access overlays, and Think changes
+  remain unimplemented and unauthorized.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -10840,3 +10849,42 @@ signals. No redundant recovery branch was added; indeterminate-call and multi-co
 remain deferred. Focused tests, Ruff, strict mypy, migration replay, contract snapshot and diff
 checks pass. No broad suite, live call, resume or preflight ran, and all failed-run evidence remains
 immutable.
+
+## 2026-09-02 — PR 0B adds the normalized-ingestion contract without runtime intake
+
+Contract tests were written and observed failing before the implementation. The smallest contract
+slice then added four closed `NormalizedEnvelopeV1` record variants under one top-level
+`record_kind` discriminator, deterministic v1 serialization/version dispatch, four sanitized
+positive fixtures, three rejection fixtures, and exact hashes for both canonical wire records and
+the checked-in fixture files. The writer normalizes Unicode, timestamps, object keys, sets, and
+map-like fields; the reader is strict about schema, types, duplicates, versions, and unknown fields
+while allowing equivalent JSON presentation to converge on the canonical writer form. Exact input
+bytes remain the custody-digest domain.
+
+Evidence now publicly exposes the exact byte preimage already used by
+`stable_payload_digest`; the definition and regression digest are unchanged. The dependency graph
+adds only `ingestion -> foundation,evidence` and
+`connectors -> foundation,evidence,ingestion`, with the narrower future Jira boundary. Architecture
+checks reject donor prefixes and direct Jira-to-Evidence imports through absolute, relative, split,
+root-module, and constant dynamic import forms. Review caught and closed two initial holes:
+NFC-equivalent set members could collapse across a round trip, and unchecked copied/constructed
+models could bypass validation at serialization.
+
+Lifecycle accounting: this PR adds the ingestion contract package, wire fixtures/tests,
+architecture fixtures/rules, and public schemas. It modifies only the Evidence API factoring,
+contract/architecture checks, and current-position documentation. It supersedes, retires, and
+deletes no runtime or persisted artifact. Jira/adapter/command behavior, I/O, Kafka/S3, custody,
+workers, databases, migrations, configuration, Object resolution, readiness/access overlays, and
+Think remain absent. Existing synthetic/document paths, immutable Evidence behavior, historical
+migrations/artifacts, and downstream V1 Think batching are deliberately preserved. No runtime
+dependency changed.
+
+The focused ingestion/Evidence-canonicalization/architecture lane passes 52 tests; the complete
+Evidence regression directory passes 21 tests and skips 58 PostgreSQL cases because no local
+server is available. Full Ruff, focused format, strict mypy over 133 source files, architecture,
+public-contract snapshot, I0, and diff checks pass. A broader repository run was also attempted: it
+passed 615 tests, skipped 429, and failed 109 tests whose required `artifacts/evaluation/**` inputs
+are absent from the checked-out baseline or whose PostgreSQL/environment prerequisites are
+unavailable. That run is not claimed as green and did not demonstrate a PR 0B regression. No
+provider call, production input, runtime composition, PR 0C work, or later-phase activation
+occurred.

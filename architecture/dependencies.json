@@ -11,7 +11,8 @@
     "app"
   ],
   "adapters": {
-    "connectors": ["foundation", "evidence"],
+    "ingestion": ["foundation", "evidence"],
+    "connectors": ["foundation", "evidence", "ingestion"],
     "providers": ["foundation", "semantic_loop"],
     "evaluation": [
       "foundation",
@@ -26,6 +27,15 @@
       "connectors",
       "providers"
     ]
+  },
+  "forbidden_runtime_import_prefixes": [
+    "fyraliscore",
+    "services",
+    "lib.shared",
+    "lib.observability"
+  ],
+  "scoped_forbidden_imports": {
+    "connectors/jira": ["fyralis.evidence"]
   },
   "public_import_rule": "Cross-component imports must target fyralis.<component>, never an internal module."
 }

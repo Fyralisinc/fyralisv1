@@ -42,7 +42,11 @@ from fyralis.evidence.errors import (
     SourceDescriptorConflict,
     SourceDescriptorNotFound,
 )
-from fyralis.evidence.payload import evidence_id_for, stable_payload_digest
+from fyralis.evidence.payload import (
+    canonical_evidence_candidate_bytes,
+    evidence_id_for,
+    stable_payload_digest,
+)
 from fyralis.evidence.postgres import EvidenceLedger, FaultInjector
 from fyralis.evidence.revision import RevisionDecision, classify_revision
 from fyralis.evidence.signal_types import (
@@ -127,6 +131,7 @@ __all__ = [
     "SourceDescriptorConflict",
     "SourceDescriptorNotFound",
     "SourceHead",
+    "canonical_evidence_candidate_bytes",
     "classify_revision",
     "evidence_id_for",
     "native_signal_type_key",

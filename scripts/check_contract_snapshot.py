@@ -58,6 +58,18 @@ from fyralis.evidence import (
     SourceHead,
 )
 from fyralis.foundation import AccessLabel, PrincipalContext, RunHandle
+from fyralis.ingestion import (
+    AccessAssertionV1,
+    AccessTransitionPayloadV1,
+    AuthorityAssertionV1,
+    EvidenceSnapshotPayloadV1,
+    ItemLifecycleTransitionPayloadV1,
+    NormalizedEnvelopeV1,
+    ProducerVersionsV1,
+    ProjectLifecycleTransitionPayloadV1,
+    RawLineageV1,
+    SourceGroundedPrimaryObjectClaimV1,
+)
 from fyralis.memory import (
     MemoryCommit,
     MemoryEditBatch,
@@ -155,6 +167,16 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     AccessLabel,
     PrincipalContext,
     RunHandle,
+    AuthorityAssertionV1,
+    RawLineageV1,
+    ProducerVersionsV1,
+    AccessAssertionV1,
+    SourceGroundedPrimaryObjectClaimV1,
+    EvidenceSnapshotPayloadV1,
+    AccessTransitionPayloadV1,
+    ItemLifecycleTransitionPayloadV1,
+    ProjectLifecycleTransitionPayloadV1,
+    NormalizedEnvelopeV1,
     EvidenceCandidate,
     Evidence,
     AppendResult,
@@ -279,6 +301,7 @@ PUBLIC_PACKAGES = (
     "evaluation",
     "evidence",
     "foundation",
+    "ingestion",
     "memory",
     "objects",
     "retrieval",
@@ -315,6 +338,9 @@ def surface(model: type[BaseModel]) -> dict[str, Any]:
         "properties": schema.get("properties", {}),
         "required": schema.get("required", []),
     }
+    for keyword in ("oneOf", "anyOf", "discriminator"):
+        if keyword in schema:
+            result[keyword] = schema[keyword]
     if "$defs" in schema:
         result["$defs"] = schema["$defs"]
     return result

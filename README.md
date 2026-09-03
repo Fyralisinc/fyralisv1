@@ -11,11 +11,14 @@ Loop and preserves Evidence, identity and Proposition history.
 The dependency direction is:
 
 ```text
-foundation -> evidence -> objects -> memory -> retrieval -> semantic_loop -> workflows -> app
+foundation -> evidence -> objects -> memory -> retrieval -> semantic_loop
+  -> workflows -> answering -> app
 ```
 
-`connectors` plug into Evidence contracts. `providers` plug into Semantic Loop contracts.
-`evaluation` depends only on public contracts and test doubles.
+`ingestion` owns the versioned normalized-source wire contract and depends only on public Foundation
+and Evidence contracts. Future production connectors must plug into that boundary; the existing
+synthetic and document proof paths remain directly Evidence-facing. `providers` plug into Semantic
+Loop contracts. `evaluation` depends only on public contracts and test doubles.
 
 ## Commands
 

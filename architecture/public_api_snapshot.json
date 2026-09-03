@@ -13135,6 +13135,2572 @@
       "token"
     ]
   },
+  "fyralis.ingestion.types.AccessAssertionV1": {
+    "additionalProperties": false,
+    "properties": {
+      "required_compartments": {
+        "items": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "required_compartments"
+    ]
+  },
+  "fyralis.ingestion.types.AccessTransitionEnvelopeV1": {
+    "$defs": {
+      "AccessScopeKindV1": {
+        "enum": [
+          "installation",
+          "project",
+          "item"
+        ],
+        "title": "AccessScopeKindV1",
+        "type": "string"
+      },
+      "AccessStateV1": {
+        "enum": [
+          "tenant_visible",
+          "restricted",
+          "private",
+          "revoked",
+          "unknown"
+        ],
+        "title": "AccessStateV1",
+        "type": "string"
+      },
+      "AccessTransitionPayloadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Access Digest",
+            "type": "string"
+          },
+          "access_state": {
+            "$ref": "#/$defs/AccessStateV1"
+          },
+          "authority_version": {
+            "minimum": 1,
+            "title": "Authority Version",
+            "type": "integer"
+          },
+          "scope_kind": {
+            "$ref": "#/$defs/AccessScopeKindV1"
+          },
+          "scope_reference_namespace": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Scope Reference Namespace",
+            "type": "string"
+          },
+          "scope_reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Scope Reference Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope_kind",
+          "scope_reference_namespace",
+          "scope_reference_value",
+          "authority_version",
+          "access_state",
+          "access_digest"
+        ],
+        "title": "AccessTransitionPayloadV1",
+        "type": "object"
+      },
+      "AuthorityAssertionV1": {
+        "additionalProperties": false,
+        "description": "Producer assertions retained for audit; never trusted consumer authority.",
+        "properties": {
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "AuthorityAssertionV1",
+        "type": "object"
+      },
+      "ProducerVersionsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Version",
+            "type": "string"
+          },
+          "normalizer_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Normalizer Version",
+            "type": "string"
+          },
+          "parser_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Parser Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connector_version",
+          "parser_version",
+          "normalizer_version"
+        ],
+        "title": "ProducerVersionsV1",
+        "type": "object"
+      },
+      "RawLineageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Id"
+          },
+          "ingress_kind": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "raw_content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Content Digest",
+            "type": "string"
+          },
+          "raw_content_digest_algorithm": {
+            "const": "sha256",
+            "title": "Raw Content Digest Algorithm",
+            "type": "string"
+          },
+          "raw_object_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Object Key",
+            "type": "string"
+          },
+          "raw_topic": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw_object_key",
+          "raw_content_digest_algorithm",
+          "raw_content_digest",
+          "raw_topic",
+          "partition",
+          "offset",
+          "ingress_kind",
+          "delivery_id"
+        ],
+        "title": "RawLineageV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_assertion": {
+        "$ref": "#/$defs/AuthorityAssertionV1"
+      },
+      "command_domain": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Domain",
+        "type": "string"
+      },
+      "command_id_assertion": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id Assertion",
+        "type": "string"
+      },
+      "normalized_at": {
+        "format": "date-time",
+        "title": "Normalized At",
+        "type": "string"
+      },
+      "payload": {
+        "$ref": "#/$defs/AccessTransitionPayloadV1"
+      },
+      "producer_versions": {
+        "$ref": "#/$defs/ProducerVersionsV1"
+      },
+      "raw_lineage": {
+        "$ref": "#/$defs/RawLineageV1"
+      },
+      "record_kind": {
+        "const": "access_transition",
+        "title": "Record Kind",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "schema_version",
+      "authority_assertion",
+      "raw_lineage",
+      "producer_versions",
+      "command_domain",
+      "command_id_assertion",
+      "normalized_at",
+      "record_kind",
+      "payload"
+    ]
+  },
+  "fyralis.ingestion.types.AccessTransitionPayloadV1": {
+    "$defs": {
+      "AccessScopeKindV1": {
+        "enum": [
+          "installation",
+          "project",
+          "item"
+        ],
+        "title": "AccessScopeKindV1",
+        "type": "string"
+      },
+      "AccessStateV1": {
+        "enum": [
+          "tenant_visible",
+          "restricted",
+          "private",
+          "revoked",
+          "unknown"
+        ],
+        "title": "AccessStateV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Access Digest",
+        "type": "string"
+      },
+      "access_state": {
+        "$ref": "#/$defs/AccessStateV1"
+      },
+      "authority_version": {
+        "minimum": 1,
+        "title": "Authority Version",
+        "type": "integer"
+      },
+      "scope_kind": {
+        "$ref": "#/$defs/AccessScopeKindV1"
+      },
+      "scope_reference_namespace": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Scope Reference Namespace",
+        "type": "string"
+      },
+      "scope_reference_value": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Scope Reference Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "scope_kind",
+      "scope_reference_namespace",
+      "scope_reference_value",
+      "authority_version",
+      "access_state",
+      "access_digest"
+    ]
+  },
+  "fyralis.ingestion.types.AuthorityAssertionV1": {
+    "additionalProperties": false,
+    "properties": {
+      "connector_installation_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "source_type": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Type",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "source_type"
+    ]
+  },
+  "fyralis.ingestion.types.EvidenceSnapshotEnvelopeV1": {
+    "$defs": {
+      "AccessAssertionV1": {
+        "additionalProperties": false,
+        "description": "Concrete producer arrival-access assertion, pending trusted verification.",
+        "properties": {
+          "required_compartments": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "required_compartments"
+        ],
+        "title": "AccessAssertionV1",
+        "type": "object"
+      },
+      "AuthorityAssertionV1": {
+        "additionalProperties": false,
+        "description": "Producer assertions retained for audit; never trusted consumer authority.",
+        "properties": {
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "AuthorityAssertionV1",
+        "type": "object"
+      },
+      "EvidenceSnapshotPayloadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access_assertion": {
+            "$ref": "#/$defs/AccessAssertionV1"
+          },
+          "attributes": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "author_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Locator"
+          },
+          "content": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Content",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "message",
+              "document",
+              "ticket",
+              "event"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "operation": {
+            "const": "upsert_snapshot",
+            "title": "Operation",
+            "type": "string"
+          },
+          "predecessor_revision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predecessor Revision Key"
+          },
+          "primary_object_claim": {
+            "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
+          },
+          "revision_capability": {
+            "enum": [
+              "full_snapshot_total_order",
+              "patch_predecessor_chain",
+              "immutable_event"
+            ],
+            "title": "Revision Capability",
+            "type": "string"
+          },
+          "revision_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Revision Key",
+            "type": "string"
+          },
+          "revision_order": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Order"
+          },
+          "source_created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Created At"
+          },
+          "source_item_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Item Key",
+            "type": "string"
+          },
+          "source_locator": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Locator",
+            "type": "string"
+          },
+          "source_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Updated At"
+          }
+        },
+        "required": [
+          "operation",
+          "source_item_key",
+          "revision_key",
+          "predecessor_revision_key",
+          "revision_order",
+          "revision_capability",
+          "kind",
+          "content",
+          "source_created_at",
+          "source_updated_at",
+          "author_locator",
+          "source_locator",
+          "access_assertion",
+          "attributes",
+          "primary_object_claim"
+        ],
+        "title": "EvidenceSnapshotPayloadV1",
+        "type": "object"
+      },
+      "ProducerVersionsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Version",
+            "type": "string"
+          },
+          "normalizer_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Normalizer Version",
+            "type": "string"
+          },
+          "parser_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Parser Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connector_version",
+          "parser_version",
+          "normalizer_version"
+        ],
+        "title": "ProducerVersionsV1",
+        "type": "object"
+      },
+      "RawLineageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Id"
+          },
+          "ingress_kind": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "raw_content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Content Digest",
+            "type": "string"
+          },
+          "raw_content_digest_algorithm": {
+            "const": "sha256",
+            "title": "Raw Content Digest Algorithm",
+            "type": "string"
+          },
+          "raw_object_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Object Key",
+            "type": "string"
+          },
+          "raw_topic": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw_object_key",
+          "raw_content_digest_algorithm",
+          "raw_content_digest",
+          "raw_topic",
+          "partition",
+          "offset",
+          "ingress_kind",
+          "delivery_id"
+        ],
+        "title": "RawLineageV1",
+        "type": "object"
+      },
+      "SourceGroundedPrimaryObjectClaimV1": {
+        "additionalProperties": false,
+        "description": "Source-native Project relationship, distinct from a literal text mention.",
+        "properties": {
+          "claim_kind": {
+            "const": "source_grounded_primary_object",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "object_kind": {
+            "const": "project",
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "const": "jira.project.id",
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          },
+          "relationship": {
+            "const": "issue_belongs_to_project",
+            "title": "Relationship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_kind",
+          "relationship",
+          "object_kind",
+          "reference_namespace",
+          "reference_value"
+        ],
+        "title": "SourceGroundedPrimaryObjectClaimV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_assertion": {
+        "$ref": "#/$defs/AuthorityAssertionV1"
+      },
+      "command_domain": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Domain",
+        "type": "string"
+      },
+      "command_id_assertion": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id Assertion",
+        "type": "string"
+      },
+      "normalized_at": {
+        "format": "date-time",
+        "title": "Normalized At",
+        "type": "string"
+      },
+      "payload": {
+        "$ref": "#/$defs/EvidenceSnapshotPayloadV1"
+      },
+      "producer_versions": {
+        "$ref": "#/$defs/ProducerVersionsV1"
+      },
+      "raw_lineage": {
+        "$ref": "#/$defs/RawLineageV1"
+      },
+      "record_kind": {
+        "const": "evidence_snapshot",
+        "title": "Record Kind",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "schema_version",
+      "authority_assertion",
+      "raw_lineage",
+      "producer_versions",
+      "command_domain",
+      "command_id_assertion",
+      "normalized_at",
+      "record_kind",
+      "payload"
+    ]
+  },
+  "fyralis.ingestion.types.EvidenceSnapshotPayloadV1": {
+    "$defs": {
+      "AccessAssertionV1": {
+        "additionalProperties": false,
+        "description": "Concrete producer arrival-access assertion, pending trusted verification.",
+        "properties": {
+          "required_compartments": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "required_compartments"
+        ],
+        "title": "AccessAssertionV1",
+        "type": "object"
+      },
+      "SourceGroundedPrimaryObjectClaimV1": {
+        "additionalProperties": false,
+        "description": "Source-native Project relationship, distinct from a literal text mention.",
+        "properties": {
+          "claim_kind": {
+            "const": "source_grounded_primary_object",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "object_kind": {
+            "const": "project",
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "const": "jira.project.id",
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          },
+          "relationship": {
+            "const": "issue_belongs_to_project",
+            "title": "Relationship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_kind",
+          "relationship",
+          "object_kind",
+          "reference_namespace",
+          "reference_value"
+        ],
+        "title": "SourceGroundedPrimaryObjectClaimV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access_assertion": {
+        "$ref": "#/$defs/AccessAssertionV1"
+      },
+      "attributes": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Attributes",
+        "type": "array"
+      },
+      "author_locator": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Author Locator"
+      },
+      "content": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Content",
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "message",
+          "document",
+          "ticket",
+          "event"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "operation": {
+        "const": "upsert_snapshot",
+        "title": "Operation",
+        "type": "string"
+      },
+      "predecessor_revision_key": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Predecessor Revision Key"
+      },
+      "primary_object_claim": {
+        "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
+      },
+      "revision_capability": {
+        "enum": [
+          "full_snapshot_total_order",
+          "patch_predecessor_chain",
+          "immutable_event"
+        ],
+        "title": "Revision Capability",
+        "type": "string"
+      },
+      "revision_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Revision Key",
+        "type": "string"
+      },
+      "revision_order": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Revision Order"
+      },
+      "source_created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Source Created At"
+      },
+      "source_item_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Item Key",
+        "type": "string"
+      },
+      "source_locator": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Locator",
+        "type": "string"
+      },
+      "source_updated_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Source Updated At"
+      }
+    },
+    "required": [
+      "operation",
+      "source_item_key",
+      "revision_key",
+      "predecessor_revision_key",
+      "revision_order",
+      "revision_capability",
+      "kind",
+      "content",
+      "source_created_at",
+      "source_updated_at",
+      "author_locator",
+      "source_locator",
+      "access_assertion",
+      "attributes",
+      "primary_object_claim"
+    ]
+  },
+  "fyralis.ingestion.types.ItemLifecycleTransitionEnvelopeV1": {
+    "$defs": {
+      "AuthorityAssertionV1": {
+        "additionalProperties": false,
+        "description": "Producer assertions retained for audit; never trusted consumer authority.",
+        "properties": {
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "AuthorityAssertionV1",
+        "type": "object"
+      },
+      "ItemLifecycleTransitionKindV1": {
+        "enum": [
+          "deleted",
+          "retracted",
+          "moved"
+        ],
+        "title": "ItemLifecycleTransitionKindV1",
+        "type": "string"
+      },
+      "ItemLifecycleTransitionPayloadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_version": {
+            "minimum": 1,
+            "title": "Authority Version",
+            "type": "integer"
+          },
+          "destination_primary_object_claim": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_item_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Item Key",
+            "type": "string"
+          },
+          "transition_kind": {
+            "$ref": "#/$defs/ItemLifecycleTransitionKindV1"
+          }
+        },
+        "required": [
+          "source_item_key",
+          "transition_kind",
+          "authority_version",
+          "destination_primary_object_claim"
+        ],
+        "title": "ItemLifecycleTransitionPayloadV1",
+        "type": "object"
+      },
+      "ProducerVersionsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Version",
+            "type": "string"
+          },
+          "normalizer_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Normalizer Version",
+            "type": "string"
+          },
+          "parser_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Parser Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connector_version",
+          "parser_version",
+          "normalizer_version"
+        ],
+        "title": "ProducerVersionsV1",
+        "type": "object"
+      },
+      "RawLineageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Id"
+          },
+          "ingress_kind": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "raw_content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Content Digest",
+            "type": "string"
+          },
+          "raw_content_digest_algorithm": {
+            "const": "sha256",
+            "title": "Raw Content Digest Algorithm",
+            "type": "string"
+          },
+          "raw_object_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Object Key",
+            "type": "string"
+          },
+          "raw_topic": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw_object_key",
+          "raw_content_digest_algorithm",
+          "raw_content_digest",
+          "raw_topic",
+          "partition",
+          "offset",
+          "ingress_kind",
+          "delivery_id"
+        ],
+        "title": "RawLineageV1",
+        "type": "object"
+      },
+      "SourceGroundedPrimaryObjectClaimV1": {
+        "additionalProperties": false,
+        "description": "Source-native Project relationship, distinct from a literal text mention.",
+        "properties": {
+          "claim_kind": {
+            "const": "source_grounded_primary_object",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "object_kind": {
+            "const": "project",
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "const": "jira.project.id",
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          },
+          "relationship": {
+            "const": "issue_belongs_to_project",
+            "title": "Relationship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_kind",
+          "relationship",
+          "object_kind",
+          "reference_namespace",
+          "reference_value"
+        ],
+        "title": "SourceGroundedPrimaryObjectClaimV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_assertion": {
+        "$ref": "#/$defs/AuthorityAssertionV1"
+      },
+      "command_domain": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Domain",
+        "type": "string"
+      },
+      "command_id_assertion": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id Assertion",
+        "type": "string"
+      },
+      "normalized_at": {
+        "format": "date-time",
+        "title": "Normalized At",
+        "type": "string"
+      },
+      "payload": {
+        "$ref": "#/$defs/ItemLifecycleTransitionPayloadV1"
+      },
+      "producer_versions": {
+        "$ref": "#/$defs/ProducerVersionsV1"
+      },
+      "raw_lineage": {
+        "$ref": "#/$defs/RawLineageV1"
+      },
+      "record_kind": {
+        "const": "item_lifecycle_transition",
+        "title": "Record Kind",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "schema_version",
+      "authority_assertion",
+      "raw_lineage",
+      "producer_versions",
+      "command_domain",
+      "command_id_assertion",
+      "normalized_at",
+      "record_kind",
+      "payload"
+    ]
+  },
+  "fyralis.ingestion.types.ItemLifecycleTransitionPayloadV1": {
+    "$defs": {
+      "ItemLifecycleTransitionKindV1": {
+        "enum": [
+          "deleted",
+          "retracted",
+          "moved"
+        ],
+        "title": "ItemLifecycleTransitionKindV1",
+        "type": "string"
+      },
+      "SourceGroundedPrimaryObjectClaimV1": {
+        "additionalProperties": false,
+        "description": "Source-native Project relationship, distinct from a literal text mention.",
+        "properties": {
+          "claim_kind": {
+            "const": "source_grounded_primary_object",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "object_kind": {
+            "const": "project",
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "const": "jira.project.id",
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          },
+          "relationship": {
+            "const": "issue_belongs_to_project",
+            "title": "Relationship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_kind",
+          "relationship",
+          "object_kind",
+          "reference_namespace",
+          "reference_value"
+        ],
+        "title": "SourceGroundedPrimaryObjectClaimV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_version": {
+        "minimum": 1,
+        "title": "Authority Version",
+        "type": "integer"
+      },
+      "destination_primary_object_claim": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "source_item_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Item Key",
+        "type": "string"
+      },
+      "transition_kind": {
+        "$ref": "#/$defs/ItemLifecycleTransitionKindV1"
+      }
+    },
+    "required": [
+      "source_item_key",
+      "transition_kind",
+      "authority_version",
+      "destination_primary_object_claim"
+    ]
+  },
+  "fyralis.ingestion.types.NormalizedEnvelopeV1": {
+    "$defs": {
+      "AccessAssertionV1": {
+        "additionalProperties": false,
+        "description": "Concrete producer arrival-access assertion, pending trusted verification.",
+        "properties": {
+          "required_compartments": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "required_compartments"
+        ],
+        "title": "AccessAssertionV1",
+        "type": "object"
+      },
+      "AccessScopeKindV1": {
+        "enum": [
+          "installation",
+          "project",
+          "item"
+        ],
+        "title": "AccessScopeKindV1",
+        "type": "string"
+      },
+      "AccessStateV1": {
+        "enum": [
+          "tenant_visible",
+          "restricted",
+          "private",
+          "revoked",
+          "unknown"
+        ],
+        "title": "AccessStateV1",
+        "type": "string"
+      },
+      "AccessTransitionEnvelopeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_assertion": {
+            "$ref": "#/$defs/AuthorityAssertionV1"
+          },
+          "command_domain": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Command Domain",
+            "type": "string"
+          },
+          "command_id_assertion": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Command Id Assertion",
+            "type": "string"
+          },
+          "normalized_at": {
+            "format": "date-time",
+            "title": "Normalized At",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/$defs/AccessTransitionPayloadV1"
+          },
+          "producer_versions": {
+            "$ref": "#/$defs/ProducerVersionsV1"
+          },
+          "raw_lineage": {
+            "$ref": "#/$defs/RawLineageV1"
+          },
+          "record_kind": {
+            "const": "access_transition",
+            "title": "Record Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "authority_assertion",
+          "raw_lineage",
+          "producer_versions",
+          "command_domain",
+          "command_id_assertion",
+          "normalized_at",
+          "record_kind",
+          "payload"
+        ],
+        "title": "AccessTransitionEnvelopeV1",
+        "type": "object"
+      },
+      "AccessTransitionPayloadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Access Digest",
+            "type": "string"
+          },
+          "access_state": {
+            "$ref": "#/$defs/AccessStateV1"
+          },
+          "authority_version": {
+            "minimum": 1,
+            "title": "Authority Version",
+            "type": "integer"
+          },
+          "scope_kind": {
+            "$ref": "#/$defs/AccessScopeKindV1"
+          },
+          "scope_reference_namespace": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Scope Reference Namespace",
+            "type": "string"
+          },
+          "scope_reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Scope Reference Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope_kind",
+          "scope_reference_namespace",
+          "scope_reference_value",
+          "authority_version",
+          "access_state",
+          "access_digest"
+        ],
+        "title": "AccessTransitionPayloadV1",
+        "type": "object"
+      },
+      "AuthorityAssertionV1": {
+        "additionalProperties": false,
+        "description": "Producer assertions retained for audit; never trusted consumer authority.",
+        "properties": {
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "AuthorityAssertionV1",
+        "type": "object"
+      },
+      "EvidenceSnapshotEnvelopeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_assertion": {
+            "$ref": "#/$defs/AuthorityAssertionV1"
+          },
+          "command_domain": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Command Domain",
+            "type": "string"
+          },
+          "command_id_assertion": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Command Id Assertion",
+            "type": "string"
+          },
+          "normalized_at": {
+            "format": "date-time",
+            "title": "Normalized At",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/$defs/EvidenceSnapshotPayloadV1"
+          },
+          "producer_versions": {
+            "$ref": "#/$defs/ProducerVersionsV1"
+          },
+          "raw_lineage": {
+            "$ref": "#/$defs/RawLineageV1"
+          },
+          "record_kind": {
+            "const": "evidence_snapshot",
+            "title": "Record Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "authority_assertion",
+          "raw_lineage",
+          "producer_versions",
+          "command_domain",
+          "command_id_assertion",
+          "normalized_at",
+          "record_kind",
+          "payload"
+        ],
+        "title": "EvidenceSnapshotEnvelopeV1",
+        "type": "object"
+      },
+      "EvidenceSnapshotPayloadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access_assertion": {
+            "$ref": "#/$defs/AccessAssertionV1"
+          },
+          "attributes": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "author_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Locator"
+          },
+          "content": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Content",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "message",
+              "document",
+              "ticket",
+              "event"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "operation": {
+            "const": "upsert_snapshot",
+            "title": "Operation",
+            "type": "string"
+          },
+          "predecessor_revision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predecessor Revision Key"
+          },
+          "primary_object_claim": {
+            "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
+          },
+          "revision_capability": {
+            "enum": [
+              "full_snapshot_total_order",
+              "patch_predecessor_chain",
+              "immutable_event"
+            ],
+            "title": "Revision Capability",
+            "type": "string"
+          },
+          "revision_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Revision Key",
+            "type": "string"
+          },
+          "revision_order": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Order"
+          },
+          "source_created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Created At"
+          },
+          "source_item_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Item Key",
+            "type": "string"
+          },
+          "source_locator": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Locator",
+            "type": "string"
+          },
+          "source_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Updated At"
+          }
+        },
+        "required": [
+          "operation",
+          "source_item_key",
+          "revision_key",
+          "predecessor_revision_key",
+          "revision_order",
+          "revision_capability",
+          "kind",
+          "content",
+          "source_created_at",
+          "source_updated_at",
+          "author_locator",
+          "source_locator",
+          "access_assertion",
+          "attributes",
+          "primary_object_claim"
+        ],
+        "title": "EvidenceSnapshotPayloadV1",
+        "type": "object"
+      },
+      "ItemLifecycleTransitionEnvelopeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_assertion": {
+            "$ref": "#/$defs/AuthorityAssertionV1"
+          },
+          "command_domain": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Command Domain",
+            "type": "string"
+          },
+          "command_id_assertion": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Command Id Assertion",
+            "type": "string"
+          },
+          "normalized_at": {
+            "format": "date-time",
+            "title": "Normalized At",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/$defs/ItemLifecycleTransitionPayloadV1"
+          },
+          "producer_versions": {
+            "$ref": "#/$defs/ProducerVersionsV1"
+          },
+          "raw_lineage": {
+            "$ref": "#/$defs/RawLineageV1"
+          },
+          "record_kind": {
+            "const": "item_lifecycle_transition",
+            "title": "Record Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "authority_assertion",
+          "raw_lineage",
+          "producer_versions",
+          "command_domain",
+          "command_id_assertion",
+          "normalized_at",
+          "record_kind",
+          "payload"
+        ],
+        "title": "ItemLifecycleTransitionEnvelopeV1",
+        "type": "object"
+      },
+      "ItemLifecycleTransitionKindV1": {
+        "enum": [
+          "deleted",
+          "retracted",
+          "moved"
+        ],
+        "title": "ItemLifecycleTransitionKindV1",
+        "type": "string"
+      },
+      "ItemLifecycleTransitionPayloadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_version": {
+            "minimum": 1,
+            "title": "Authority Version",
+            "type": "integer"
+          },
+          "destination_primary_object_claim": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceGroundedPrimaryObjectClaimV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_item_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Item Key",
+            "type": "string"
+          },
+          "transition_kind": {
+            "$ref": "#/$defs/ItemLifecycleTransitionKindV1"
+          }
+        },
+        "required": [
+          "source_item_key",
+          "transition_kind",
+          "authority_version",
+          "destination_primary_object_claim"
+        ],
+        "title": "ItemLifecycleTransitionPayloadV1",
+        "type": "object"
+      },
+      "ProducerVersionsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Version",
+            "type": "string"
+          },
+          "normalizer_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Normalizer Version",
+            "type": "string"
+          },
+          "parser_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Parser Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connector_version",
+          "parser_version",
+          "normalizer_version"
+        ],
+        "title": "ProducerVersionsV1",
+        "type": "object"
+      },
+      "ProjectLifecycleTransitionEnvelopeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_assertion": {
+            "$ref": "#/$defs/AuthorityAssertionV1"
+          },
+          "command_domain": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Command Domain",
+            "type": "string"
+          },
+          "command_id_assertion": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Command Id Assertion",
+            "type": "string"
+          },
+          "normalized_at": {
+            "format": "date-time",
+            "title": "Normalized At",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/$defs/ProjectLifecycleTransitionPayloadV1"
+          },
+          "producer_versions": {
+            "$ref": "#/$defs/ProducerVersionsV1"
+          },
+          "raw_lineage": {
+            "$ref": "#/$defs/RawLineageV1"
+          },
+          "record_kind": {
+            "const": "project_lifecycle_transition",
+            "title": "Record Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "authority_assertion",
+          "raw_lineage",
+          "producer_versions",
+          "command_domain",
+          "command_id_assertion",
+          "normalized_at",
+          "record_kind",
+          "payload"
+        ],
+        "title": "ProjectLifecycleTransitionEnvelopeV1",
+        "type": "object"
+      },
+      "ProjectLifecycleTransitionKindV1": {
+        "enum": [
+          "removed",
+          "restored"
+        ],
+        "title": "ProjectLifecycleTransitionKindV1",
+        "type": "string"
+      },
+      "ProjectLifecycleTransitionPayloadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_version": {
+            "minimum": 1,
+            "title": "Authority Version",
+            "type": "integer"
+          },
+          "project_reference_namespace": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Project Reference Namespace",
+            "type": "string"
+          },
+          "project_reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Project Reference Value",
+            "type": "string"
+          },
+          "transition_kind": {
+            "$ref": "#/$defs/ProjectLifecycleTransitionKindV1"
+          }
+        },
+        "required": [
+          "project_reference_namespace",
+          "project_reference_value",
+          "transition_kind",
+          "authority_version"
+        ],
+        "title": "ProjectLifecycleTransitionPayloadV1",
+        "type": "object"
+      },
+      "RawLineageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Id"
+          },
+          "ingress_kind": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "raw_content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Content Digest",
+            "type": "string"
+          },
+          "raw_content_digest_algorithm": {
+            "const": "sha256",
+            "title": "Raw Content Digest Algorithm",
+            "type": "string"
+          },
+          "raw_object_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Object Key",
+            "type": "string"
+          },
+          "raw_topic": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw_object_key",
+          "raw_content_digest_algorithm",
+          "raw_content_digest",
+          "raw_topic",
+          "partition",
+          "offset",
+          "ingress_kind",
+          "delivery_id"
+        ],
+        "title": "RawLineageV1",
+        "type": "object"
+      },
+      "SourceGroundedPrimaryObjectClaimV1": {
+        "additionalProperties": false,
+        "description": "Source-native Project relationship, distinct from a literal text mention.",
+        "properties": {
+          "claim_kind": {
+            "const": "source_grounded_primary_object",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "object_kind": {
+            "const": "project",
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "const": "jira.project.id",
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          },
+          "relationship": {
+            "const": "issue_belongs_to_project",
+            "title": "Relationship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_kind",
+          "relationship",
+          "object_kind",
+          "reference_namespace",
+          "reference_value"
+        ],
+        "title": "SourceGroundedPrimaryObjectClaimV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": null,
+    "discriminator": {
+      "mapping": {
+        "access_transition": "#/$defs/AccessTransitionEnvelopeV1",
+        "evidence_snapshot": "#/$defs/EvidenceSnapshotEnvelopeV1",
+        "item_lifecycle_transition": "#/$defs/ItemLifecycleTransitionEnvelopeV1",
+        "project_lifecycle_transition": "#/$defs/ProjectLifecycleTransitionEnvelopeV1"
+      },
+      "propertyName": "record_kind"
+    },
+    "oneOf": [
+      {
+        "$ref": "#/$defs/EvidenceSnapshotEnvelopeV1"
+      },
+      {
+        "$ref": "#/$defs/AccessTransitionEnvelopeV1"
+      },
+      {
+        "$ref": "#/$defs/ItemLifecycleTransitionEnvelopeV1"
+      },
+      {
+        "$ref": "#/$defs/ProjectLifecycleTransitionEnvelopeV1"
+      }
+    ],
+    "properties": {},
+    "required": []
+  },
+  "fyralis.ingestion.types.ProducerVersionsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "connector_version": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Version",
+        "type": "string"
+      },
+      "normalizer_version": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Normalizer Version",
+        "type": "string"
+      },
+      "parser_version": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Parser Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "connector_version",
+      "parser_version",
+      "normalizer_version"
+    ]
+  },
+  "fyralis.ingestion.types.ProjectLifecycleTransitionEnvelopeV1": {
+    "$defs": {
+      "AuthorityAssertionV1": {
+        "additionalProperties": false,
+        "description": "Producer assertions retained for audit; never trusted consumer authority.",
+        "properties": {
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "AuthorityAssertionV1",
+        "type": "object"
+      },
+      "ProducerVersionsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Version",
+            "type": "string"
+          },
+          "normalizer_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Normalizer Version",
+            "type": "string"
+          },
+          "parser_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Parser Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connector_version",
+          "parser_version",
+          "normalizer_version"
+        ],
+        "title": "ProducerVersionsV1",
+        "type": "object"
+      },
+      "ProjectLifecycleTransitionKindV1": {
+        "enum": [
+          "removed",
+          "restored"
+        ],
+        "title": "ProjectLifecycleTransitionKindV1",
+        "type": "string"
+      },
+      "ProjectLifecycleTransitionPayloadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_version": {
+            "minimum": 1,
+            "title": "Authority Version",
+            "type": "integer"
+          },
+          "project_reference_namespace": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Project Reference Namespace",
+            "type": "string"
+          },
+          "project_reference_value": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Project Reference Value",
+            "type": "string"
+          },
+          "transition_kind": {
+            "$ref": "#/$defs/ProjectLifecycleTransitionKindV1"
+          }
+        },
+        "required": [
+          "project_reference_namespace",
+          "project_reference_value",
+          "transition_kind",
+          "authority_version"
+        ],
+        "title": "ProjectLifecycleTransitionPayloadV1",
+        "type": "object"
+      },
+      "RawLineageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Id"
+          },
+          "ingress_kind": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "raw_content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Content Digest",
+            "type": "string"
+          },
+          "raw_content_digest_algorithm": {
+            "const": "sha256",
+            "title": "Raw Content Digest Algorithm",
+            "type": "string"
+          },
+          "raw_object_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Object Key",
+            "type": "string"
+          },
+          "raw_topic": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw_object_key",
+          "raw_content_digest_algorithm",
+          "raw_content_digest",
+          "raw_topic",
+          "partition",
+          "offset",
+          "ingress_kind",
+          "delivery_id"
+        ],
+        "title": "RawLineageV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_assertion": {
+        "$ref": "#/$defs/AuthorityAssertionV1"
+      },
+      "command_domain": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Domain",
+        "type": "string"
+      },
+      "command_id_assertion": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Command Id Assertion",
+        "type": "string"
+      },
+      "normalized_at": {
+        "format": "date-time",
+        "title": "Normalized At",
+        "type": "string"
+      },
+      "payload": {
+        "$ref": "#/$defs/ProjectLifecycleTransitionPayloadV1"
+      },
+      "producer_versions": {
+        "$ref": "#/$defs/ProducerVersionsV1"
+      },
+      "raw_lineage": {
+        "$ref": "#/$defs/RawLineageV1"
+      },
+      "record_kind": {
+        "const": "project_lifecycle_transition",
+        "title": "Record Kind",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "schema_version",
+      "authority_assertion",
+      "raw_lineage",
+      "producer_versions",
+      "command_domain",
+      "command_id_assertion",
+      "normalized_at",
+      "record_kind",
+      "payload"
+    ]
+  },
+  "fyralis.ingestion.types.ProjectLifecycleTransitionPayloadV1": {
+    "$defs": {
+      "ProjectLifecycleTransitionKindV1": {
+        "enum": [
+          "removed",
+          "restored"
+        ],
+        "title": "ProjectLifecycleTransitionKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_version": {
+        "minimum": 1,
+        "title": "Authority Version",
+        "type": "integer"
+      },
+      "project_reference_namespace": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Project Reference Namespace",
+        "type": "string"
+      },
+      "project_reference_value": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Project Reference Value",
+        "type": "string"
+      },
+      "transition_kind": {
+        "$ref": "#/$defs/ProjectLifecycleTransitionKindV1"
+      }
+    },
+    "required": [
+      "project_reference_namespace",
+      "project_reference_value",
+      "transition_kind",
+      "authority_version"
+    ]
+  },
+  "fyralis.ingestion.types.RawLineageV1": {
+    "additionalProperties": false,
+    "properties": {
+      "delivery_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Delivery Id"
+      },
+      "ingress_kind": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Ingress Kind",
+        "type": "string"
+      },
+      "offset": {
+        "minimum": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "partition": {
+        "minimum": 0,
+        "title": "Partition",
+        "type": "integer"
+      },
+      "raw_content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Content Digest",
+        "type": "string"
+      },
+      "raw_content_digest_algorithm": {
+        "const": "sha256",
+        "title": "Raw Content Digest Algorithm",
+        "type": "string"
+      },
+      "raw_object_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Raw Object Key",
+        "type": "string"
+      },
+      "raw_topic": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Raw Topic",
+        "type": "string"
+      }
+    },
+    "required": [
+      "raw_object_key",
+      "raw_content_digest_algorithm",
+      "raw_content_digest",
+      "raw_topic",
+      "partition",
+      "offset",
+      "ingress_kind",
+      "delivery_id"
+    ]
+  },
+  "fyralis.ingestion.types.SourceGroundedPrimaryObjectClaimV1": {
+    "additionalProperties": false,
+    "properties": {
+      "claim_kind": {
+        "const": "source_grounded_primary_object",
+        "title": "Claim Kind",
+        "type": "string"
+      },
+      "object_kind": {
+        "const": "project",
+        "title": "Object Kind",
+        "type": "string"
+      },
+      "reference_namespace": {
+        "const": "jira.project.id",
+        "title": "Reference Namespace",
+        "type": "string"
+      },
+      "reference_value": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Reference Value",
+        "type": "string"
+      },
+      "relationship": {
+        "const": "issue_belongs_to_project",
+        "title": "Relationship",
+        "type": "string"
+      }
+    },
+    "required": [
+      "claim_kind",
+      "relationship",
+      "object_kind",
+      "reference_namespace",
+      "reference_value"
+    ]
+  },
   "fyralis.memory.edits.MemoryEditBatch": {
     "$defs": {
       "Remember": {

@@ -6886,6 +6886,13 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Compatibility: v1 has no prior V1 envelope. The decision specifies strict v1 codecs/fixtures;
   before v2 emission, dual-read v2/v1 and retain v1 writer mode for rolling deployment. Never
   mutate v1 in place.
+- PR 0B wire specification: the public model is a closed union of four complete envelope variants
+  discriminated by the top-level `record_kind`. Writers emit sorted, compact, NFC UTF-8 JSON with
+  UTC-microsecond timestamps and explicit nullable keys. Readers reject unknown versions, fields,
+  duplicate keys and invalid types, while accepting structurally valid equivalent JSON spelling and
+  ordering that reserializes to the one canonical form; the custody digest always covers the exact
+  delivered bytes. `command_domain` and `command_id_assertion` remain nonblank producer assertions
+  in this codec—the trusted derivation, domain check and assertion verification belong to PR 0C.
 - Lifecycle: PR 0B may expose existing Evidence canonical bytes without changing
   their definition. Add no migration, transport, worker or compatibility writer in that PR.
 
@@ -6949,6 +6956,12 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   tombstone candidate; ambiguous absence/403/404 cannot assert deletion. An authorized move is a
   newer revision with a new primary claim. Move outside scope and project removal deny immediately,
   fence work and require explicit reauthorization/resync.
+- PR 0B wire specification: a snapshot access assertion carries one concrete asserted tenant and
+  asserted compartment set; it is structurally consistent with the envelope assertion but grants
+  no authority. Unknown/restricted/private/revoked source state is represented by a control record
+  or quarantine rather than silently becoming an empty tenant-visible set. A `moved` lifecycle
+  record is a no-candidate fence with an asserted destination; authorized in-scope moved content is
+  represented only by a newer snapshot and remains subject to later trusted verification.
 
 ## DEC-20260902-248 — Add an ingestion adapter boundary and require Phase 1 before runtime intake
 

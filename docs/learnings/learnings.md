@@ -4560,3 +4560,21 @@ that inflation while keeping every State question visible to the model.
 Future guardrail: separate trajectory identity from episode identity. Accept the resulting
 undercount explicitly, and lift it only with a trusted episode key—never by interpreting prose,
 timestamps or dimension labels.
+
+## LRN-20260902-307 — Canonicalization must precede uniqueness and trusted serialization
+
+Container coercion can preserve canonically equivalent Unicode values until wire normalization,
+then collapse them and break serialize/decode/serialize identity. Copied or constructed Pydantic
+models can also bypass their initial validation.
+
+Future guardrail: normalize before uniqueness checks, reject post-normalization collisions,
+revalidate the exact public model at serialization, and test round-trip identity from immutable
+bytes.
+
+## LRN-20260902-308 — Import policy must resolve Python import semantics before enforcement
+
+A scanner over only literal AST module names misses relative imports, root re-exports, split
+`from` imports, constant dynamic imports, and forbidden imports in root modules.
+
+Future guardrail: resolve imports to effective modules, apply global donor checks before owner
+early exits, and keep negative fixtures for every supported import form.
