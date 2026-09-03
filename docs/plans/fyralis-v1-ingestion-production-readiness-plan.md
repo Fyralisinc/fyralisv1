@@ -475,6 +475,14 @@ Phase 2 starts with a deliberately split Jira acquisition boundary:
 The connector stays absent from deployed role composition and disabled by default through PR
 2A-local. No local result claims live-provider compatibility or production readiness.
 
+PR 2B is likewise split without weakening custody. **PR 2B-local** may prove the provider-neutral
+ordering with deterministic memory implementations: immutable conditional raw-object capture,
+confirmed raw-message publication, then a generation/lease-fenced local cursor commit. Its receipts
+and message bytes are versioned, tenant/source/installation-bound, and raw content stays out of the
+broker message. **PR 2B-runtime** must later select and qualify actual S3/Kafka-compatible products,
+libraries, topology, persistent cursor/lease storage, credentials, and crash recovery. Memory
+receipts are not durable custody and cannot advance a real provider cursor.
+
 **Objective:** make one V1 commit own the complete pilot path from source
 acquisition through the Evidence ledger, while preserving Kafka custody
 boundaries.
@@ -1220,6 +1228,8 @@ Do not put real company traffic into an enabled scope if any of these remain:
   production access operation, rollout/rollback, isolation, and recovery.
 - [x] PR 2A-local: qualify disabled loopback-only Jira acquisition with sanitized fixtures,
   synthetic credentials, bounded requests, generation/lease/checkpoint behavior, and no custody.
+- [x] PR 2B-local: prove provider-neutral conditional raw-object capture, confirmed broker publish,
+  and cursor-last ordering with deterministic memory fakes; durable runtime custody remains open.
 - [ ] Pre-PR-2A-live owner gate: select the consenting company/source and approve its immutable scope,
   provider/auth/access assumptions, latency, capacity, backlog, revocation, RPO/RTO, retention,
   purge, and on-call targets.

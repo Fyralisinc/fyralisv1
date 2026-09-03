@@ -88,13 +88,15 @@ dated journey entries are append-only and preserve what happened, including mist
   requesting project/change owner, accepted commit
   `fc2e675fcaa79aa3b3b303d3c64700126dfc899e` as the local/provider-free Phase 1 engineering gate
   for its recorded defaults and limitations; external production qualification remains open.
-  PR 2A-local now adds only a disabled, literal-loopback Jira acquisition library with external
+  PR 2A-local adds only a disabled, literal-loopback Jira acquisition library with external
   secret references, bounded allowlisted GET polling/backfill, strict sanitized response parsing,
   safe diagnostics, retries, pagination, installation-generation fencing, and process-local
   lease/checkpoint proof. Every deployed role remains disabled, unready, and unrunnable. No real
   Jira/provider access, durable custody/cursor, exact signed candidate, cloud/cluster rollout,
   tenant/RLS proof, production access-policy operation/recovery/data, normalized delivery,
-  Evidence write, route release, or Think behavior is claimed.
+  Evidence write, route release, or Think behavior is claimed. PR 2B-local now adds only a
+  provider-neutral memory-backed raw-custody core proving object-before-broker-before-cursor ordering;
+  actual S3/Kafka products, persistence, deployed roles, and durable custody remain unimplemented.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11282,3 +11284,38 @@ PR 1C baseline and remain missing historical evaluation artifacts/environment pr
 30 added passes and one added skip are this boundary's coverage. Repository-wide formatting remains
 non-green on the same 36 untouched baseline files. Neither aggregate is called green, and no live
 Jira compatibility or production-readiness claim follows from this provider-free proof.
+
+## 2026-09-04 — PR 2B-local proves provider-free raw-custody ordering
+
+Under the requesting owner's standing local/provider-free split, this boundary adds the smallest
+executable custody core without selecting infrastructure. Tests were written first and failed for
+the absent `connectors.runtime` package. Strict contracts now bind one capture ID to tenant, source,
+installation, generation, raw-object identity, stream, and broker message. The canonical raw message
+contains an immutable object reference, digest, length, and trusted capture metadata—not raw content,
+normalized content, Evidence, or semantic work.
+
+The custody core writes raw bytes conditionally before requesting broker publication and validates
+every returned object and broker receipt. The Jira process-local checkpoint accepts only a fully
+revalidated matching custody receipt under the current configuration digest, generation, and lease.
+Same capture identity/bytes replays one object and one broker position; changed bytes conflict.
+Object failure, broker failure, forged/cross-tenant receipts, stream tampering, changed raw bytes,
+expired leases, and stale generations cannot advance the cursor. Review removed a partial
+`model_construct` serialization shortcut and replaced it with direct canonical serialization from
+the complete typed basis.
+
+Lifecycle accounting: add four `connectors.runtime` files and one focused custody test; modify only
+the provider-free Jira state plus architecture/plan/decision/TODO/current-position records. No new
+dependency, deployment/role wiring, migration, database, real S3/Kafka endpoint, credential,
+normalizer, Evidence/Object/access/readiness/route, or Think path is added. The PR 2A synthetic
+acknowledgment remains test-only compatibility; TODO-20260903-073 requires actual products and
+persistent lease/cursor/custody before live use. Existing ingestion/Evidence semantics, donor
+exclusion, downstream Think batching, disabled workloads, and all external gates are preserved.
+
+The connector/ingestion/Evidence/architecture/deployment non-Postgres lane passes 231 and skips 83,
+with seven database cases deliberately deselected. Architecture, contracts, release inputs, I0,
+strict mypy over 153 source files, Ruff rules, six-file changed-code formatting, and diff hygiene
+pass. The full suite remains explicitly non-green at 109 failed, 825 passed, and 460 skipped. The
+109 failures match the pre-boundary baseline and remain missing historical evaluation artifacts or
+environment prerequisites; seven new passes are PR 2B-local coverage. Repository-wide formatting
+remains non-green on the same 36 untouched baseline files. No durable-custody, live-provider, or
+production-readiness claim is made.

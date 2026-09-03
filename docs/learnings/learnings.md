@@ -4692,3 +4692,15 @@ field with the generation. Permit purely operational enable/disable changes with
 generation, but require a higher generation for any endpoint, identity, scope, authentication,
 credential-reference, or acquisition-bound change. Invalidate old leases on rotation and recheck
 the digest at both acquisition and checkpoint commit boundaries.
+
+## LRN-20260904-318 — Revalidate receipts returned by infrastructure ports
+
+A successful call is not proof that its receipt describes the requested write. An object adapter
+can return the wrong key, digest, or length; a broker adapter can return the wrong stream, key,
+digest, partition, or offset. Passing either receipt onward without comparison could advance a
+cursor while custody points somewhere else.
+
+Future guardrail: derive request identity locally, compare every authority and content field returned
+by each port, bind those receipts into a strict self-validating composite receipt, and revalidate that
+composite at the checkpoint boundary. Never use partially constructed contracts merely to obtain
+canonical bytes; serialize directly from a complete typed basis.

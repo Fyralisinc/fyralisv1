@@ -5,6 +5,8 @@ import threading
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from pydantic import ValidationError
+
 from fyralis.connectors.jira.errors import JiraCheckpointConflict
 from fyralis.connectors.jira.types import (
     JiraCheckpointV1,
@@ -13,6 +15,7 @@ from fyralis.connectors.jira.types import (
     JiraSearchPageV1,
     JiraSyntheticCaptureAcknowledgementV1,
 )
+from fyralis.connectors.runtime import RawCustodyReceiptV1
 
 
 @dataclass
@@ -142,28 +145,88 @@ class InMemoryJiraAcquisitionState:
     ) -> JiraCheckpointV1:
         with self._lock:
             current = self._current(configuration)
-            self._assert_current_lease(current, lease=lease, now=now)
-            checkpoint = current.checkpoint
-            if page.installation_generation != current.generation:
-                raise JiraCheckpointConflict("page installation generation is stale")
-            if (
-                checkpoint.last_page_digest == page.raw_digest
-                and acknowledgement.page_digest == page.raw_digest
-            ):
-                return checkpoint
             if acknowledgement.page_digest != page.raw_digest:
                 raise JiraCheckpointConflict("synthetic capture digest does not match page")
-            if page.request_cursor != checkpoint.next_page_token:
-                raise JiraCheckpointConflict("page request cursor does not match checkpoint")
-            updated = JiraCheckpointV1(
-                installation_generation=current.generation,
-                next_page_token=page.next_page_token,
-                page_ordinal=checkpoint.page_ordinal + 1,
-                cycle_complete=page.is_last,
-                last_page_digest=page.raw_digest,
+            return self._commit_captured_page(
+                current,
+                lease=lease,
+                page=page,
+                acknowledged_digest=acknowledgement.page_digest,
+                now=now,
             )
-            current.checkpoint = updated
-            return updated
+
+    def commit_raw_custody(
+        self,
+        configuration: JiraInstallationConfigV1,
+        *,
+        lease: JiraLeaseV1,
+        page: JiraSearchPageV1,
+        receipt: RawCustodyReceiptV1,
+        now: datetime,
+    ) -> JiraCheckpointV1:
+        if hashlib.sha256(page.raw_response).hexdigest() != page.raw_digest:
+            raise JiraCheckpointConflict("acquired page digest does not match bytes")
+        try:
+            verified = RawCustodyReceiptV1.model_validate(
+                receipt.model_dump(mode="python"), strict=True
+            )
+        except ValidationError as error:
+            raise JiraCheckpointConflict("raw custody receipt is invalid") from error
+        expected = (
+            configuration.tenant_id,
+            configuration.source_instance_id,
+            configuration.connector_installation_id,
+            configuration.installation_generation,
+            page.raw_digest,
+        )
+        actual = (
+            verified.tenant_id,
+            verified.source_instance_id,
+            verified.connector_installation_id,
+            verified.installation_generation,
+            verified.page_digest,
+        )
+        if actual != expected:
+            raise JiraCheckpointConflict("raw custody receipt does not match acquisition authority")
+        with self._lock:
+            current = self._current(configuration)
+            return self._commit_captured_page(
+                current,
+                lease=lease,
+                page=page,
+                acknowledged_digest=verified.page_digest,
+                now=now,
+            )
+
+    def _commit_captured_page(
+        self,
+        current: _InstallationState,
+        *,
+        lease: JiraLeaseV1,
+        page: JiraSearchPageV1,
+        acknowledged_digest: str,
+        now: datetime,
+    ) -> JiraCheckpointV1:
+        self._assert_current_lease(current, lease=lease, now=now)
+        checkpoint = current.checkpoint
+        if page.installation_generation != current.generation:
+            raise JiraCheckpointConflict("page installation generation is stale")
+        if (
+            checkpoint.last_page_digest == page.raw_digest
+            and acknowledged_digest == page.raw_digest
+        ):
+            return checkpoint
+        if page.request_cursor != checkpoint.next_page_token:
+            raise JiraCheckpointConflict("page request cursor does not match checkpoint")
+        updated = JiraCheckpointV1(
+            installation_generation=current.generation,
+            next_page_token=page.next_page_token,
+            page_ordinal=checkpoint.page_ordinal + 1,
+            cycle_complete=page.is_last,
+            last_page_digest=page.raw_digest,
+        )
+        current.checkpoint = updated
+        return updated
 
     @staticmethod
     def _assert_current_lease(

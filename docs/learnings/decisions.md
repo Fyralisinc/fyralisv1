@@ -7335,7 +7335,7 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   must approve recovery custody/PITR/RPO/RTO and execute the runbook; a named platform/security owner
   must prove cluster admission, DNS/CNI/IAM/Secret/topology behavior; and an authorized
   publication/OIDC owner must produce and verify the exact signature. Until all applicable Phase 1
-  evidence exists, all roles remain unavailable and PR 2A is prohibited.
+  evidence exists, all roles remain unavailable and PR 2A-live or deployed ingestion is prohibited.
 - Lifecycle: add the access-policy/recovery modules, attempt fixture, runbook, and focused tests;
   modify migration CLI/ledger verification, Helm attempt resources, release inspection/build checks,
   deployment validation, and records. Supersede DB-URL-only deployed invocation, stable completed
@@ -7378,3 +7378,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   no safe provider-free acquisition work could precede external gates. Preserve PR 0C's pure adapter,
   all canonicalization/command semantics, donor exclusion, disabled roles, downstream Think batching,
   and every production gate.
+
+## DEC-20260904-256 — Prove raw-custody ordering before selecting infrastructure products
+
+- Status: accepted for PR 2B-local under the requesting owner's standing local/provider-free split;
+  durable runtime custody remains pending.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized subsequent safe
+  local/provider-free boundaries on 2026-09-03; this decision was recorded on 2026-09-04. It grants
+  no infrastructure product selection, external access/write, production credential/data,
+  deployment, durable-custody, route-release, or Think authority.
+- Decision: bind one trusted capture ID to tenant, source instance, installation, and generation;
+  derive one opaque immutable object key and broker message key from that basis. Store exact raw
+  bytes conditionally, publish only their object reference/digest through a versioned message, and
+  accept a cursor commit only after both independently returned receipts validate. Same identity and
+  bytes replay idempotently; changed bytes under the same identity conflict.
+- Local limit: memory object/broker implementations and broker positions prove only component
+  ordering, crash points, receipt integrity, and idempotency. They are not S3, Kafka, persistence,
+  production custody, or provider compatibility. PR 2B-runtime owns product/library/topology,
+  credentials, persistent leases/cursors, and recovery qualification.
+- Lifecycle: add `connectors.runtime` contracts/core/fakes and custody tests; extend only the
+  provider-free Jira state with a raw-receipt commit. Preserve its synthetic acknowledgment as
+  PR 2A test support, but prohibit it from runtime composition under TODO-20260903-073. Change no
+  dependency, deployment, migration, Evidence, normalization, Object, access, route, or Think path.

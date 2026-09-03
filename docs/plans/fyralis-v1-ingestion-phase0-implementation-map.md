@@ -340,13 +340,16 @@ src/fyralis/connectors/jira/{types.py,errors.py,client.py,poller.py,state.py}
 tests/connectors/{test_jira_acquisition_contract.py,test_jira_acquisition_runtime.py}
 tests/connectors/fixtures/jira/acquisition_v1/
 
+# PR 2B-local/provider-free custody ordering; memory-backed proof only
+src/fyralis/connectors/runtime/{types.py,custody.py,fakes.py}
+tests/connectors/test_raw_custody.py
+
 # Later Phase 2 runtime intake, only after its external/live gates
 src/fyralis/
   connectors/
     runtime/
       authority.py
       checkpoints.py
-      raw_custody.py
     transports/
       kafka.py
       s3.py
@@ -1060,7 +1063,8 @@ remain subject to their listed approval and separate PR boundary.
 | **Pre-2A-live owner gate** | Pilot/source and company targets | Consenting company, Jira site/scope/auth/access/provider facts plus latency, capacity, backlog, revocation, RPO/RTO, retention/purge, and on-call targets | Required before PR 2A-live, not provider-free PR 2A-local; local defaults make no company SLO claim |
 | 2A-local | Provider-free Jira acquisition | Disabled loopback-only installation/basic-token-reference contract, read-only allowlisted bounded poll/backfill and pagination, retry/timeout/rate-limit/malformed handling, generation fence, process-local ownership/checkpoint proof, sanitized fixtures and mock server; no canonical write | Synthetic tests and architecture/release regressions pass. Process-local capture acknowledgement is explicitly not durable custody; no deployed configuration, real provider, customer data, or live compatibility claim |
 | 2A-live | Live Jira acquisition qualification | Qualify the same path against one consenting company's approved Jira site, scope, auth, permissions, revision/move/delete behavior, rate limits, history, inventory and freshness | Requires Phase 1 external gate and pre-2A-live company/source facts; still no canonical write |
-| 2B | Raw custody | Raw S3, raw Kafka, provider cursor, broker receipt and failure injection | Cursor never advances before conditional S3 plus broker acknowledgement |
+| 2B-local | Provider-free raw-custody core | Provider-neutral immutable-object and confirmed-broker ports, deterministic memory fakes, versioned receipts/message bytes, failure injection, and Jira cursor integration | Local cursor advances only after matching object and broker receipts; no product, persistence, deployment, or durability claim |
+| 2B-runtime | Durable raw custody | Approved S3-compatible store, Kafka-compatible broker, persistent provider cursor, real broker receipt and failure injection | Requires concrete products/libraries/topology plus external deployment gates; cursor never advances before conditional object storage plus broker acknowledgement |
 | 2C | Normalization delivery | Jira normalizer, normalized/control topic, recoverable DLQ/redrive | Raw offset advances only after broker-confirmed normalized/control/DLQ custody |
 | 2D | Evidence coordinator, custody handoff, and initial claim fence | Descriptor, trusted command, append, permanent coordinator-owned `source_ingestion_v1` route policy, delivery lineage/outcomes, unique recoverable readiness work, duplicate resume, normalized-offset acknowledgement, and its missing/non-READY deny predicate across singular/recovery/batch claims; Think remains off | The scoped fence lands before the first Jira route. Every routed append has one structurally unclaimable route/work and `EVIDENCE_STORED_PENDING_GROUNDING`; existing synthetic/document route behavior is unchanged; matching duplicates ACK at that state; failure before the complete handoff stays uncommitted; replay/conflict/real-Postgres gate passes |
 | 3A | Claim persistence/resolution mechanism | Object claim migrations/API, exact source-reference resolution, grounding receipt and repair starting from the Phase 2 work item | Required claim miss parks; zero fabricated spans or automatic Objects; delivery ACK never waits for this work |

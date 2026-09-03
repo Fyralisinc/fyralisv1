@@ -88,3 +88,10 @@ disabled environment-proxy handling, rejected redirects, numeric project allowli
 bounds, and redacted diagnostics keep the provider-free HTTP harness from becoming an implicit live
 connector. The existing `connectors/jira -> evidence` and donor-import guards apply to every new
 file in that subtree.
+
+PR 2B-local adds provider-neutral raw-custody contracts under `connectors.runtime`; it still adds no
+graph edge or deployed composition. The raw broker message contains only a digest-bound immutable
+object reference and trusted capture authority, never raw content, normalized content, Evidence, or
+Think work. Memory object/broker implementations are deterministic test support, not runtime
+storage. A matching object receipt and confirmed broker receipt are both revalidated before the
+Jira process-local cursor can commit.
