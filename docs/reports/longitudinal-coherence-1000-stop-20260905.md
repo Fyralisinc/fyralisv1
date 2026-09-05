@@ -67,3 +67,34 @@ issue and is the real stopping condition.
 This run proves coherent State lifecycle mechanics through 1,000 signals and exposes a real
 longitudinal basis-retrieval failure. It does not qualify 18,000-signal completion, live-model
 quality, deployment or production operation.
+
+## Post-investigation correction and repair
+
+A frozen-snapshot investigation subsequently disproved the original Retrieval diagnosis without
+altering this historical run. Retrieval had returned both records and ranked the correct current
+State basis above the older lookalike: `ev_305527202140e813b7fcd5bfe8ffbd20` scored
+`29,999,999,999`, while `ev_42dfc501db85791a7c49ed31f74eb735` scored `29,999,999,995`.
+Both were visible to the provider-free answer control.
+
+The actual defect was the control's fallback word-overlap scorer. It treated the `14` in the older
+record's date, `2022-01-14`, as satisfying the requested phrase `Operational metric 14`. The two
+records therefore tied on ten distinct query tokens, and the scorer's shorter-text tie-break chose
+the 180-character older record over the 210-character correct record. The checkpoint-100 control
+had passed because its correct record scored eight matching tokens against six for its runner-up;
+the numeric collision appeared only after more lookalikes accumulated.
+
+The provider-free control now treats the narrowly defined `Which visible Evidence contains ...`
+question as exact: every quoted clause must appear contiguously after normalization. Among matches,
+active State support is preferred; if no record contains every clause, the control abstains. General
+question behavior, Retrieval, State, schemas, migrations, prompts and production composition are
+unchanged.
+
+A regression reproduces the exact date-versus-metric collision. The repaired path was also executed
+against a disposable clone of the retained database using the original Evidence/object/binding
+watermarks and original access-scoped question ID. It cited the exact current State basis with metric
+14, remained read-only, used one semantic call and zero Searches or repairs, and replayed with the
+same citation. The retained database and original failed receipt remain unchanged.
+
+This corrects the earlier proof boundary: the preserved run exposed a provider-free qualification
+control defect, not demonstrated longitudinal incoherence in State or Retrieval. The complete
+18,000-signal composite qualification still requires a fresh current-byte run.

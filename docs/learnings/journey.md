@@ -6,18 +6,22 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-05
-- A fresh current-`main` provider-free longitudinal run exposed its first real end-to-end coherence
-  failure at the 1,000-signal checkpoint and stopped immediately. State remained compact and
+- A fresh current-`main` provider-free longitudinal run stopped at a failed 1,000-signal checkpoint.
+  State remained compact and
   temporally coherent through 1,030 ingested records: 376 immutable entry versions, 17 active
   scopes/entries, maximum one active entry per scope and zero duplicate revisions, temporal
   regressions, stale-only writes, ambiguous-only additions, assimilation failures or reconciliation
   failures. The companion Learning write/replay and both periodic no-candidate checkpoints passed.
-  The checkpoint question's current State correctly retained Evidence with Operational metric 14,
-  but Retrieval cited an older same-Project/same-status record with metric 471; exact replay repeated
-  the wrong citation. This is a longitudinal State-to-Evidence basis-fidelity failure, not State
-  forgetting. A stale evaluator also rejects the currently required `Attributed report:` prefix and
-  must not be conflated with the citation failure. Database, dump, corpus and partial closeout are
-  retained; report: `docs/reports/longitudinal-coherence-1000-stop-20260905.md`.
+  Frozen diagnosis later proved Retrieval had returned and ranked the exact current basis above the
+  older lookalike. The provider-free answer control confused metric `14` with the `14` in the older
+  record's date, tied the records on token overlap and chose the shorter wrong text. The control now
+  requires every quoted clause in this exact-Evidence question, prefers active State support and
+  abstains when no exact match exists. The original frozen checkpoint passes on a disposable
+  database clone with one call, zero Searches/repairs, exact basis citation and exact replay. State,
+  Retrieval, schemas, migrations, prompts and production wiring are unchanged. A stale evaluator
+  still rejects the required `Attributed report:` prefix and remains separate. The original failed
+  receipt/database are preserved; a fresh current-byte 18,000-signal composite run remains required.
+  Report: `docs/reports/longitudinal-coherence-1000-stop-20260905.md`.
 - Scientific Learning now has direct World Model qualification across three distinct pattern
   families. The balanced association corpus and the threshold corpus each passed the complete live
   lifecycle: learn an initial CompanyYear belief, challenge it first after three later
@@ -12715,3 +12719,37 @@ Lifecycle accounting:
 - Preserved: historical migration 004, all failed and successful run receipts/databases, raw model
   responses, source corpus, prompts, scientific gates, access controls and frozen evaluations.
 - Deferred: learned-belief write qualification on this demo corpus, deployment and production.
+
+## 2026-09-05 — Longitudinal checkpoint selector collision repaired
+
+Deep frozen-snapshot diagnosis corrected the initial 1,000-signal failure classification. The
+current State retained the exact metric-14 basis, and Retrieval returned that Evidence above the
+older metric-471 lookalike. The provider-free answer control independently re-ranked visible text
+using unordered word overlap. It counted the `14` in the older record's `2022-01-14` date as a match
+for `Operational metric 14`; equal overlap then preferred the shorter wrong record.
+
+The smallest repair is confined to that mechanical control. `Which visible Evidence contains ...`
+questions now require every quoted clause to occur contiguously after normalization, prefer active
+State support among exact matches and abstain if none exists. The exact collision regression and the
+18k invariant tests pass, as do the State-only integration test, Ruff and strict mypy. A disposable
+clone of the retained 1,000-signal database passed the original frozen question and replay with the
+correct State-basis citation, one semantic call and zero Searches or repairs. The clone was used only
+for qualification; the original database and failed receipt remain immutable.
+
+The broader corpus-executor file has three unrelated current-environment failures after excluding
+one missing demo-corpus case: two more frozen generated artifacts are absent, and one legacy repair
+receipt is intentionally rejected by the current runtime. Runnable tests outside those frozen
+dependencies passed. No complete repository suite was warranted for this isolated evaluation-model
+change.
+
+Lifecycle accounting:
+
+- Added: one exact date-versus-metric collision regression and one reusable diagnostic lesson.
+- Modified: the existing provider-free question selector and current longitudinal records.
+- Superseded: unordered token overlap for the narrow exact-Evidence checkpoint question and the
+  report's original attribution of the failure to Retrieval.
+- Retired or deleted: the disposable database clone after validation; no source or historical proof.
+- Preserved: State, Retrieval, prompts, schemas, migrations, production composition, the original
+  failed run, retained database, dump, source corpus and receipts.
+- Deferred: a fresh current-byte 18,000-signal composite qualification; live-model quality,
+  deployment and production operation remain separately unproved.

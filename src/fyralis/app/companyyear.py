@@ -93,6 +93,7 @@ from fyralis.semantic_loop import (
     PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
+    AbstainCall,
     AnswerCall,
     AnswerSegment,
     LearningModel,
@@ -130,6 +131,7 @@ ConnectionFactory = Callable[[], Connection[Any]]
 NonEmpty = Annotated[str, Field(min_length=1)]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 _WORD = re.compile(r"[a-z0-9]+")
+_QUOTED_QUESTION_CLAUSE = re.compile(r'"([^"\n]+)"')
 _ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _LONG_DATE = re.compile(
     r"\b(january|february|march|april|may|june|july|august|september|october|"
@@ -879,9 +881,38 @@ class ProviderFreeCorpusModel:
                 )
             )
         if evidence:
+            required_clauses = _exact_evidence_question_clauses(question)
+            if required_clauses:
+                evidence = tuple(
+                    item
+                    for item in evidence
+                    if all(
+                        clause in _normalized_meaning(item.content)
+                        for clause in required_clauses
+                    )
+                )
+                if not evidence:
+                    return SemanticTurnResponse(
+                        calls=(
+                            AbstainCall(
+                                reason=(
+                                    "No retrieved visible Evidence contains every quoted clause."
+                                )
+                            ),
+                        )
+                    )
+                state_support = {
+                    handle
+                    for state in request.object_local_states
+                    for entry in state.entries
+                    for handle in entry.supporting_evidence_handles
+                }
+            else:
+                state_support = set()
             best_evidence = max(
                 evidence,
                 key=lambda item: (
+                    item.handle in state_support,
                     *_stable_text_score(question, item.content),
                     item.source_updated_at or item.source_created_at or item.recorded_at,
                     item.source_locator,
@@ -3295,6 +3326,19 @@ def _assimilation_outcome(
 
 def _normalized_meaning(value: str) -> str:
     return " ".join(_WORD.findall(value.casefold()))
+
+
+def _exact_evidence_question_clauses(question: str) -> tuple[str, ...]:
+    normalized_question = " ".join(question.casefold().split())
+    if "which visible evidence contains" not in normalized_question:
+        return ()
+    return tuple(
+        dict.fromkeys(
+            normalized
+            for clause in _QUOTED_QUESTION_CLAUSE.findall(question)
+            if (normalized := _normalized_meaning(clause))
+        )
+    )
 
 
 def _lexical_score(question: str, text: str) -> tuple[int, int]:

@@ -5103,3 +5103,17 @@ cardinality and temporal lifecycle. When a question is formed from current State
 must remain protected against older semantic lookalikes. Also keep evaluator drift separate: a
 regex that omits the required `Attributed report:` prefix is stale evaluation, whereas citing the
 wrong basis record is a real product failure.
+
+## LRN-20260905-LONGITUDINAL-02 — Diagnose the selector before blaming Retrieval
+
+The 1,000-signal checkpoint initially looked like a State-to-Evidence retrieval failure. Frozen
+reconstruction showed that Retrieval returned both competing records and ranked the exact current
+State basis higher. The provider-free answer control then discarded that ranking, reduced the
+question and records to unordered token sets and treated the `14` in `2022-01-14` as a match for
+`Operational metric 14`. Equal token overlap fell through to a shorter-text tie-break and selected
+the older wrong record.
+
+For exact-Evidence provider-free controls, match every quoted clause contiguously, prefer issued
+active-State support among exact matches and abstain rather than approximate. Preserve retrieval
+rank, model selection and trusted citation validation as separate diagnostic stages. A deterministic
+replay of a deterministic selector bug proves recovery stability, not longitudinal forgetting.
