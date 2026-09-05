@@ -19,6 +19,14 @@ from fyralis.connectors.runtime.normalization import (
     RawOffsetStore,
     deliver_raw_message_v1,
 )
+from fyralis.connectors.runtime.trial_files import (
+    TrialCaptureAuthorityV1,
+    TrialCheckpointV1,
+    TrialCustodyConflict,
+    TrialCustodyError,
+    TrialFileCustody,
+    TrialRawReceiptV1,
+)
 from fyralis.connectors.runtime.types import (
     NormalizationDeliveryReceiptV1,
     NormalizationOutputKindV1,
@@ -60,6 +68,12 @@ __all__ = [
     "RawObjectReceiptV1",
     "RawObjectStore",
     "RawOffsetStore",
+    "TrialCaptureAuthorityV1",
+    "TrialCheckpointV1",
+    "TrialCustodyConflict",
+    "TrialCustodyError",
+    "TrialFileCustody",
+    "TrialRawReceiptV1",
     "capture_raw_page_v1",
     "deliver_raw_message_v1",
     "deserialize_raw_capture_message_v1",

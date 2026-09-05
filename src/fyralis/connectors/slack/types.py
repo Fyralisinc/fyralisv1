@@ -1,0 +1,80 @@
+import unicodedata
+from typing import Annotated
+
+from pydantic import Field, field_validator
+
+from fyralis.connectors.http import (
+    EnvironmentSecretReferenceV1,
+    SourceHttpLimitsV1,
+    validate_trial_base_url,
+)
+from fyralis.foundation import Contract, SourceInstanceId, TenantId
+
+NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
+PositiveInteger = Annotated[int, Field(ge=1)]
+
+
+class SlackTrialLimitsV1(Contract):
+    page_size: Annotated[int, Field(ge=1, le=200)] = 100
+    max_inventory_pages: Annotated[int, Field(ge=1, le=10_000)] = 100
+    max_pages_per_resource: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_messages: Annotated[int, Field(ge=1, le=10_000_000)] = 1_000_000
+    max_requests: Annotated[int, Field(ge=1, le=10_000_000)] = 1_000_000
+    max_export_file_bytes: Annotated[int, Field(ge=1024, le=268_435_456)] = 67_108_864
+
+
+class SlackInstallationConfigV1(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    enabled: bool = False
+    base_url: NonBlank
+    expected_workspace_id: NonBlank
+    credential_reference: EnvironmentSecretReferenceV1
+    allowed_channel_ids: Annotated[frozenset[NonBlank], Field(min_length=1, max_length=10_000)]
+    oldest_timestamp: Annotated[str, Field(pattern=r"^[0-9]{1,20}\.[0-9]{1,10}$")]
+    http_limits: SourceHttpLimitsV1
+    limits: SlackTrialLimitsV1
+
+    @field_validator(
+        "tenant_id",
+        "source_instance_id",
+        "connector_installation_id",
+        "expected_workspace_id",
+    )
+    @classmethod
+    def normalize_identity(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("Slack identity cannot be blank")
+        return normalized
+
+    @field_validator("base_url")
+    @classmethod
+    def base_url_is_safe(cls, value: str) -> str:
+        return validate_trial_base_url(value)
+
+
+class SlackCaptureSummaryV1(Contract):
+    workspace_id: NonBlank
+    channels: Annotated[int, Field(ge=0)]
+    inventory_pages: Annotated[int, Field(ge=0)]
+    history_pages: Annotated[int, Field(ge=0)]
+    thread_pages: Annotated[int, Field(ge=0)]
+    messages_seen: Annotated[int, Field(ge=0)]
+
+
+class SlackExportSelectionV1(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    allowed_channel_ids: Annotated[frozenset[NonBlank], Field(min_length=1, max_length=10_000)]
+    limits: SlackTrialLimitsV1
+
+
+class SlackExportSummaryV1(Contract):
+    channels: Annotated[int, Field(ge=0)]
+    files: Annotated[int, Field(ge=0)]
+    messages_seen: Annotated[int, Field(ge=0)]

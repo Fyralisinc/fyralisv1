@@ -1,7 +1,8 @@
 # Slack and Notion expedited end-to-end trial plan
 
-- Status: execution plan requested by Sarthak Sharma, requesting project/change owner, on
-  2026-09-05; no source implementation is part of this planning change.
+- Status: execution authorized by Sarthak Sharma, requesting project/change owner. TRIAL-1 durable
+  acquisition is implemented locally as of 2026-09-06; TRIAL-2 and every later boundary remain
+  unimplemented and separately gated.
 - Timebox: approximately 20 hours to a controlled company-data trial.
 - Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
   complete V1 Evidence/Object/Think path on a staged cohort, and make the expensive model drain
@@ -257,6 +258,14 @@ Each boundary is tests-first, self-reviewed, documented and committed separately
 | OPTIONAL-TRANSPORT-SHADOW | <=2 h, buffer only | Local MinIO/Kafka containers and byte/count round-trip of the frozen raw/normalized manifests | Shadow output exactly matches frozen manifest; failures do not block Think | Production adapters, offsets, deployed workers or canonical writes |
 | OWNER-SANDBOX | 1–2 h | Owner's real tokens and a moderate allowlisted sample | Auth/inventory, capture, normalize, import and one live-model batch pass without leakage | Company data or full backfill |
 | COMPANY-TRIAL | separately elapsed | Consenting company's credentials/export and sealed scope | Full selected capture/normalization completes; canonical preflight accepted; staged Think canary then capped/full drain | Production activation, serving or Phase 5 claim |
+
+TRIAL-1 implementation evidence is limited to sanitized/provider-free tests. It provides strict
+disabled-by-default configuration and environment-secret references, bounded read-only HTTP,
+allowlisted Slack history/thread acquisition, an already-extracted Slack export reader, allowlisted
+Notion page/recursive-block acquisition, and local content-addressed raw custody with exact
+configuration/generation fencing. Raw bytes are durable before a content-free receipt, and the
+receipt is durable before its cursor. It does not yet provide an operator command, a sealed capture
+manifest, normalized observations, canonical import, database writes, or Think.
 
 The engineering critical path is approximately 16 hours before owner credentials, leaving about
 four hours for integration surprises and the owner sandbox. Company acquisition time is additional

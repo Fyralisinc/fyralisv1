@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-04
+- Last updated: 2026-09-06
 - Authoritative plan: `docs/plans/fyralis-v1-reviewer-implementation-plan.md`, accepted revision 3;
   the user-requested deterministic Retrieval-algebra extension is specified in
   `docs/plans/fyralis-v1-deterministic-retrieval-algebra-plan.md`, and the implemented Phase 8
@@ -106,6 +106,11 @@ dated journey entries are append-only and preserve what happened, including mist
   pending-grounding work item. Its Evidence-owned `source_ingestion_v1` decision projection blocks
   singular and exact claims unless a later phase records `READY_FOR_THINK`; this boundary has no
   READY writer, broker offset commit, Object resolution, authorization release, or Think path.
+  The separately authorized expedited Slack/Notion trial has completed only TRIAL-1: strict
+  disabled-by-default source configuration, bounded read-only HTTP, allowlisted Slack API/export
+  and Notion page/block acquisition, and configuration-fenced content-addressed local raw custody.
+  No normalized observation, canonical Evidence/Object write, operator composition, provider
+  credential, company data, model call, or Think activation exists in that trial lane yet.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11404,3 +11409,47 @@ the failures remain missing historical evaluation artifacts/preflights. Reposito
 remains non-green on the same 36 untouched baseline files. No real Jira, Kafka, S3, broker offset,
 deployed worker, production pool/RLS, Object resolution, access overlay, route promotion, model call,
 or Think activation is claimed.
+
+## 2026-09-06 — TRIAL-1 adds durable Slack/Notion acquisition without composition
+
+The requesting owner temporarily reordered local work toward a controlled Slack/Notion company-data
+trial. Tests were written first and initially failed because the trial custody, shared HTTP client,
+and both provider packages did not exist. The smallest acquisition boundary now provides strict
+disabled-by-default configurations with environment-variable secret references, a no-proxy/no-
+redirect standard-library bearer client, bounded response/retry/`Retry-After` behavior, and safe
+errors that exclude credentials and response bodies.
+
+Slack acquisition verifies the expected workspace, discovers but never authorizes beyond an exact
+channel-ID allowlist, captures cursor-paginated history, reconstructs thread-parent work from durable
+pages one at a time on restart, and captures paginated replies without retaining the corpus in
+memory. A separate bounded reader accepts only an already-
+extracted, nonsymlinked Slack export and captures only allowlisted channel day files. Notion verifies
+the configured workspace identity, retrieves only explicit page IDs, recursively captures paginated
+block children, bounds depth/pages/blocks/requests, rejects graph cycles, and leaves `403`/`404` as
+access-or-existence unknown.
+
+Local custody pins one root to the exact tenant, source, installation, generation and canonical
+authority-bearing configuration digest. It writes restrictive-permission content-addressed raw
+bytes, then an atomic content-free receipt, then its checkpoint; restart reconciles an orphaned
+receipt without skipping a page. Duplicate identical delivery is idempotent, while changed bytes,
+cursor divergence, authority rotation, receipt-chain mismatch, digest collision and raw tampering
+fail closed. Retry attempts count against the provider request ceiling. Sanitized Slack/Notion
+fixtures are digest-locked, and scoped architecture checks reject canonical Evidence, Object,
+workflow, app and donor imports from both provider packages.
+
+Lifecycle accounting: add shared source HTTP and local-custody modules, Slack API/export and Notion
+read-only packages, sanitized fixtures and focused tests; modify only runtime exports, architecture
+rules and the expedited plan/current-position/lesson/TODO records. Supersede or retire no code.
+Preserve every Jira PR 0B–2D contract, production route fence, migration, Evidence/Object/Think
+semantic, downstream batching rule, deployed-role default and external gate. Leave TRIAL-2
+normalization/spooling, capture sealing, an operator command, databases, canonical import, Object
+binding, model calls, Think and all real provider access unimplemented. TODO-20260906-076 owns the
+temporary lane's later deletion after the governed production path replaces it.
+
+The complete connector plus architecture/public-contract lane passes 91 tests and skips one
+PostgreSQL-dependent case. Strict mypy passes all 166 source files; repository architecture, full
+Ruff rules, changed-file formatting, immutable fixture digests and diff hygiene pass. The complete
+repository suite remains explicitly non-green at the unchanged 109 baseline failures, 858 passes
+and 484 skips; the failures remain absent historical evaluation artifacts/environment inputs and
+are unrelated to this boundary. Repository-wide formatting also remains non-green on 39 untouched
+baseline files. No live-provider or end-to-end ingestion claim follows from the focused green lane.

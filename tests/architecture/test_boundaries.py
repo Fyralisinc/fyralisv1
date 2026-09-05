@@ -40,6 +40,22 @@ def test_jira_connector_must_use_ingestion_instead_of_evidence() -> None:
     }
 
 
+def test_trial_provider_connectors_cannot_import_canonical_or_runtime_layers() -> None:
+    expected = {
+        "connectors cannot import later/unapproved component app",
+        "connectors cannot import later/unapproved component objects",
+        "connectors cannot import later/unapproved component workflows",
+        "connectors/{provider} cannot import forbidden component fyralis.app",
+        "connectors/{provider} cannot import forbidden component fyralis.evidence",
+        "connectors/{provider} cannot import forbidden component fyralis.objects",
+        "connectors/{provider} cannot import forbidden component fyralis.workflows",
+    }
+    for provider in ("slack", "notion"):
+        forbidden = FIXTURE_SOURCE / "connectors" / provider / "forbidden.py"
+        messages = {item.message for item in check_file(forbidden, FIXTURE_SOURCE)}
+        assert messages == {message.format(provider=provider) for message in expected}
+
+
 def test_runtime_donor_import_prefixes_are_rejected_exactly() -> None:
     forbidden = FIXTURE_SOURCE / "ingestion" / "forbidden_donor.py"
     assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {

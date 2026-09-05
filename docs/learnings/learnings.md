@@ -4729,3 +4729,15 @@ enforces it. Let the higher ingestion layer create a missing/denied decision whi
 completing its own handoff, and let later authorized phases promote or revoke that projection. A
 duplicate must compare immutable work identity while reading mutable readiness separately; it must
 not reset later progress to the initial pending state.
+
+## LRN-20260906-321 — Resume source traversal from durable raw pages, not process memory
+
+A source client can durably finish a history or block page and then stop before discovering or
+fetching its child threads/blocks. Resuming only from the provider cursor avoids re-fetching the
+page, but it also loses the in-memory child queue and silently skips descendants.
+
+Future guardrail: verify and stream completed raw pages one at a time to reconstruct child work on
+every restart; never materialize a corpus-sized page tuple merely to rebuild traversal state. Fence
+the capture root to the exact tenant, source, installation generation and authority-bearing
+configuration digest. Count HTTP retry attempts—not just logical reads—against the hard request
+budget, and advance a cursor only after both raw bytes and its content-free receipt are durable.
