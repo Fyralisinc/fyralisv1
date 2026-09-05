@@ -163,3 +163,60 @@ def test_learning_challenge_reaches_read_only_question_and_replays(
         max_results=3,
     )
     assert not settled.question_uncertainties
+
+
+@pytest.mark.parametrize("original_records", (True, False))
+def test_original_record_request_requires_search_but_current_question_does_not(
+    connection_factory,
+    instant,
+    tenant,
+    evidence_ledger,
+    object_registry,
+    original_records,
+):
+    from fyralis.semantic_loop import SearchCall
+    from tests.retrieval.conftest import bind_objects, commit_evidence, register_object
+
+    viewer = principal(tenant)
+    atlas = register_object(object_registry, tenant, "Atlas", "original-records-atlas")
+    evidence = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="original-records",
+        item="approval",
+        content="Atlas approval duration was three days.",
+    )
+    bind_objects(object_registry, evidence, (atlas,), viewer)
+
+    class ReadQuestionModel(CaptureQuestionModel):
+        def deliberate(self, request):
+            if request.allowed_tools == (SemanticToolName.SEARCH_MEMORY,):
+                self.requests.append(request)
+                return SemanticTurnResponse(
+                    calls=(
+                        SearchCall(
+                            questions=("Atlas original recorded approval duration",),
+                        ),
+                    )
+                )
+            return super().deliberate(request)
+
+    model = ReadQuestionModel()
+    app = compose_runtime(connection_factory, model, clock=FrozenClock(instant))
+    request = QuestionRequest(
+        tenant_id=tenant,
+        principal=viewer,
+        question_run_id=RunId("source-routing-question"),
+        question=(
+            "According to the original issue tracker records, what was Atlas approval duration?"
+            if original_records
+            else "What is currently known about Atlas approval duration?"
+        ),
+    )
+    with pytest.raises(QuestionNotAnswered):
+        app.answering.ask(request)
+    assert len(model.requests) == (2 if original_records else 1)
+    assert (
+        model.requests[0].allowed_tools == (SemanticToolName.SEARCH_MEMORY,)
+    ) == original_records
+    assert SemanticToolName.ABSTAIN in model.requests[-1].allowed_tools

@@ -70,3 +70,15 @@ drained in its own existing executor invocation immediately before the sixth nor
 A 1,024-character rehearsal still exposed both required records in two questions. The final
 256-character cold-history probes use the supported minimum; this is explicit retrieval pressure,
 not a claim about default question-context sizing. No live call preceded this fixture calibration.
+
+## Post-baseline narrow question repair
+
+The single live baseline completed at 6507457a with 72 successful physical calls. Q2 omitted two
+persisted durations after a conjunctive two-Object Search returned zero; two separate needs return
+both at the same frozen snapshot and budget without a provider call. Q3 answered correctly from
+State but bypassed its original-record Search gate. Before editing: modify only question Search
+instructions/default version (v49), the existing original-record routing predicate, active prompt
+assertions and public snapshot; add a paired real-runtime routing regression. Preserve the frozen
+v48 live receipt and all source/store/learning/registry contracts. No DDL, normal Assimilation prompt,
+retrieval algorithm, budget, feature flag or second live attempt is added. This guardrail is
+provider-free qualified only; the learned-belief/context completeness problem remains separate.

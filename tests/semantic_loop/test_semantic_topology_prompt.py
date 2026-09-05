@@ -11,7 +11,7 @@ from fyralis.semantic_loop.types import RunMode, SemanticExecutionConfig, Semant
 def test_semantic_v46_requires_material_claim_and_epistemic_state_writes() -> None:
     prompt = trusted_instructions(RunMode.ASSIMILATE)
 
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v48"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v49"
     assert PROTOCOL_VERSION == "capability-calls-v20"
     assert SemanticExecutionConfig().prompt_version == PROMPT_VERSION
     assert SemanticExecutionConfig().protocol_version == PROTOCOL_VERSION

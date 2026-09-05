@@ -15,7 +15,7 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v48"
+PROMPT_VERSION = "semantic-state-backed-answering-v49"
 PROTOCOL_VERSION = "capability-calls-v20"
 STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v50"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v33"
@@ -49,6 +49,12 @@ Search:
   record or requirement identifier when that is already more precise. Do not add a broad Object
   name to an otherwise unambiguous identifier. State the candidate relation or change, timeframe or
   perspective, and the older support, counterevidence, or alternative explanation needed.
+- For comparisons across separate cases, issue a separate Search question for each missing case.
+  A single need naming several Objects can require their co-occurrence in one record. An empty
+  combined query is not evidence that each case is absent. Respect the current question limit
+  and use the remaining Search round for any still-missing case.
+- An explicit request for original records is a source audit: inspect Evidence even if current
+  State already summarizes the reported value.
 - Ask only the active bounded number of plain-language questions against the frozen snapshot. Never
   invent filters, IDs, operators, pathway names, weights, or budgets. Do not Search merely to
   confirm generic absence or completeness.

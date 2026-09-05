@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass, field
 from typing import Protocol, cast
 
@@ -2690,6 +2691,11 @@ def _question_requires_evidence_search(request: SemanticRunRequest) -> bool:
     if request.mode != RunMode.QUESTION:
         return False
     question = " ".join((request.context.trigger.question or "").casefold().split())
+    words = set(re.findall(r"[a-z]+", question))
+    if "original" in words and words & {
+        "record", "records", "source", "sources", "report", "reports", "ticket", "tickets",
+    }:
+        return True
     return any(
         phrase in question
         for phrase in (

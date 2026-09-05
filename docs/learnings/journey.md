@@ -6,13 +6,15 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-05
-- In isolated `codex/changing-company-story`, the learned-belief/Investigation/question gap is
-  reproduced against base 0cf25683 and repaired with bounded read-only uncertainty context. The
-  question provider receives it; answering receives no Investigation mutation handles and exact
-  replay does not call a model. The story fixture contains 161 native records: eight normal
-  width-20 batches plus one separately drained source correction. Provider-free infrastructure,
-  actual Search dependency, access probes and freeze validation are being qualified before the
-  single authorized live baseline. Object registry and production selectors remain unchanged.
+- In isolated `codex/changing-company-story`, read-only question uncertainty context is implemented.
+  The one authorized native company-story baseline completed 161 records in eight width-20 batches
+  plus a correction, twelve questions and call-free replay, using 72 successful physical calls.
+  The semantic gate failed: 79 observed State versions, zero synthesized beliefs, seventeen open
+  Investigations. Q2 missed persisted comparison facts; Q3 answered correctly but skipped required
+  discovery. Question prompt v49 and original-record Search routing pass 128 focused provider-free
+  tests; no post-baseline live run occurred. Later source commentary limits independent-learning
+  claims. Object registry and production selectors remain unchanged. See
+  `docs/reports/changing-company-story-v1-20260905.md` for immutable evidence and the next core gate.
 - A fresh current-`main` provider-free longitudinal run stopped at a failed 1,000-signal checkpoint.
   State remained compact and
   temporally coherent through 1,030 ingested records: 376 immutable entry versions, 17 active
@@ -12776,3 +12778,14 @@ an evaluator spelling mismatch (`complete`, not `completed`), and ritual Search 
 basis. The final fixture adds one normal receipt and separately drains the revision. Three historical
 questions use an explicit small bootstrap budget. All previous runs and diagnoses remain preserved.
 The live baseline is still gated on final committed-byte provider-free and mechanical checks.
+
+## 2026-09-05 — One-shot changing-company-story outcome
+
+Baseline 6507457a completed infrastructure but failed the integrated semantic/Learning gate.
+Seventy-two physical calls produced 79 observed versions, no synthesized belief and seventeen open
+Investigations. Frozen receipts and separate adjudications retain both correct operational behavior
+and comparison/discovery failures. A read-only replay diagnosis recovers Q2 missing durations with
+separate Search needs. Question v49 adds that instruction and original-record routing; 128 focused
+tests and strict mypy pass without another live call. Source analytical commentary is disclosed as a
+fixture limitation. Journey, DEC-20260905-276, learning, TODO, plan and report record the result;
+Object creation, transfer and larger live experiments remain deferred. No migration or registry change.

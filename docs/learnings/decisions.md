@@ -7605,3 +7605,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Preserve existing activation and settlement behavior and all old receipts. This is bounded
   current-frontier orientation, not complete historical Investigation reconstruction, semantic
   relevance proof, or an automatic revision of the challenged learned belief.
+
+## DEC-20260905-276 — Clarify independent question lookups and original-record routing
+
+- The frozen live Q2 second Search names two Projects in one information need and returns zero
+  records. A read-only reconstruction at the same snapshot, principal and result budget finds both
+  missing durations when requested as two separate needs. Do not infer missing company data from
+  that combined-query result.
+- Question prompt/default v49 now directs separate needs for independent comparisons. The existing
+  source-audit predicate also recognizes explicit original record/source/report/ticket requests;
+  Q3's factually correct State answer did not satisfy its frozen original-record Search gate.
+- Lifecycle: change the question prompt, existing routing predicate, active assertions/snapshot and
+  paired real-runtime tests. Add a reproducible read-only Q2 diagnosis script. No Retrieval algorithm,
+  normal State-only Assimilation prompt, budget, schema/migration, Learning or registry change.
+- Preserve the entire 6507457a/v48 live run. This is a provider-free guardrail after the one authorized
+  baseline, not evidence that a live model now follows the comparison instruction. No second live
+  call is authorized or made by this repair.

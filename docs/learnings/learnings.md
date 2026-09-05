@@ -5133,3 +5133,17 @@ membership. Inspect durable batch members rather than assuming twenty source arr
 normal members. Likewise, a Search call that returns already visible Evidence is not discovery
 proof. Require a cited handle outside the initial context in explicitly budgeted historical probes,
 while keeping that pressure condition distinct from default-context semantic quality.
+
+## LRN-20260905-STORY-03 — Complete stored facts can still produce incomplete comparisons
+
+The live story stored all six January approval durations correctly. Q2 nevertheless omitted two:
+its eight-entry State read favored two complete Projects, and a later Search named both missing
+Projects in one need and returned zero. Separate needs retrieved both original durations at the
+same frozen snapshot and four-result budget. Diagnose query formulation and context coverage
+before attributing this to memory loss or increasing every budget.
+
+The normal twenty-record packet also selected 24 of 26 State entries, omitting two ownership facts
+needed by an activated cohort Investigation. That inquiry retained a request for facts the company
+already had. Direct-State Learning assays provide more complete cases than the real decomposed
+Assimilation output. Qualify assembly of complete comparable cases through the existing read paths,
+and their actual use in inquiry settlement, before adding more Learning families or persistence.

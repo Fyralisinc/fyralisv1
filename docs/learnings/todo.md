@@ -413,3 +413,9 @@ unfinished plumbing: the observed frontier lacked the outcome histories needed t
 creation) as deferred. The authorized next qualification is the integrated known-entity company
 story in `docs/plans/fyralis-v1-changing-company-story-plan.md`. Scale expansion and a live transfer
 run remain deferred until this bounded development-story gate passes.
+
+2026-09-05 bounded-story result: the authorized live attempt completed 161 records in 72 physical
+calls but wrote zero synthesized beliefs and left 17 Investigations open. The conditional transfer
+story and larger live runs therefore remain deferred. The next core gate is complete comparable-case
+context and settlement of an inquiry whose requested facts already exist. Object creation remains
+explicitly deferred; no second live attempt followed the v49 question guardrail.
