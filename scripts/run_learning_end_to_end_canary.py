@@ -762,6 +762,10 @@ def _commit_evidence(
     item: str,
     content: str,
 ) -> Evidence:
+    signal_type = {
+        "learning-e2e-workflow": "architecture_decisions.adr.decision",
+        "learning-e2e-project": "monitoring.event.text",
+    }[source]
     return ledger.append(
         EvidenceCandidate(
             tenant_id=tenant,
@@ -772,6 +776,7 @@ def _commit_evidence(
             content=content,
             source_locator=f"synthetic://{source}/{item}/r1",
             access=AccessLabel(tenant_id=tenant),
+            attributes=(("native_signal_type", signal_type),),
         ),
         f"learning-e2e-evidence-{item}",
     ).evidence
