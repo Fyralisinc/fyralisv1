@@ -295,9 +295,10 @@ class SemanticLoop:
             self._journal.mark_terminal(request, lease, outcome)
             return outcome
         activation = journal.investigation_context
-        if activation is None:
+        if activation is None and request.mode != RunMode.QUESTION:
             activation = self._activate_investigations(request, exposure)
             self._journal.record_investigation_context(request, lease, activation)
+        activation = activation or InvestigationActivation()
         object_state_snapshot = journal.object_state_context
         if object_state_snapshot is None and self._object_state_store is not None:
             try:
@@ -382,6 +383,25 @@ class SemanticLoop:
                 lease,
                 object_state_snapshot,
             )
+        if request.mode == RunMode.QUESTION and journal.investigation_context is None:
+            if self._investigation_store is not None:
+                uncertainty_objects = set(_question_state_seed_ids(request, exposure))
+                if object_state_snapshot is not None:
+                    uncertainty_objects.update(
+                        item.object_id for item in object_state_snapshot.targets
+                    )
+                    uncertainty_objects.update(
+                        item.object_id for item in object_state_snapshot.context_objects
+                    )
+                activation = self._investigation_store.read_for_question(
+                    request.tenant_id,
+                    request.principal,
+                    request.context.trigger.question or "",
+                    tuple(sorted(uncertainty_objects, key=str)),
+                    evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
+                    max_results=request.config.max_activated_investigations_per_run,
+                )
+            self._journal.record_investigation_context(request, lease, activation)
         if object_state_snapshot is not None and self._object_state_store is None:
             outcome = self._failed(
                 request,
@@ -878,6 +898,7 @@ class SemanticLoop:
             mutable_proposition_handles=mutable_handles,
             corroboration_proposition_handles=corroboration_handles,
             activated_investigations=activated,
+            question_uncertainties=state.investigation_activation.question_uncertainties,
             allowed_tools=allowed_tools,
             protocol_issues=state.protocol_issues,
             repair_scope=None if state.pending_repair is None else state.pending_repair.scope,

@@ -27,6 +27,7 @@ from fyralis.semantic_loop.types import (
     InvestigationEffectReceipt,
     InvestigationHandle,
     InvestigationSettlementReceipt,
+    QuestionUncertainty,
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
@@ -119,6 +120,7 @@ class InvestigationActivationRecord(Contract):
 
 class InvestigationActivation(Contract):
     records: tuple[InvestigationActivationRecord, ...] = ()
+    question_uncertainties: tuple[QuestionUncertainty, ...] = ()
     expired_investigation_ids: tuple[NonEmpty, ...] = ()
     open_investigation_backlog: Annotated[int, Field(ge=0)] = 0
 
@@ -205,6 +207,17 @@ class InvestigationStore(Protocol):
         max_results: int,
         inactivity_window: int,
         focus_suppression_after_no_progress: int = 3,
+    ) -> InvestigationActivation: ...
+
+    def read_for_question(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        question: str,
+        object_ids: tuple[ObjectId, ...],
+        *,
+        evidence_cutoff_sequence: int,
+        max_results: int,
     ) -> InvestigationActivation: ...
 
     def apply_effects(
@@ -510,6 +523,55 @@ class PostgresInvestigationStore:
                 expired_investigation_ids=expired,
                 open_investigation_backlog=int(count_row["count"]),
             )
+
+    def read_for_question(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        question: str,
+        object_ids: tuple[ObjectId, ...],
+        *,
+        evidence_cutoff_sequence: int,
+        max_results: int,
+    ) -> InvestigationActivation:
+        """Select visible uncertainty without activation, expiration or lifecycle writes.
+
+        The question journal freezes this bounded read alongside its State context. Inquiry text
+        is orientation about an unresolved question, not factual support or permission to settle it.
+        """
+        if principal.tenant_id != tenant_id:
+            raise InvestigationStoreConflict("investigation Principal and tenant must match")
+        if max_results == 0:
+            return InvestigationActivation()
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT question, materiality, resolution_need, working_state, next_needed,
+                       focus_object_ids, investigation_id, last_evaluated_evidence_sequence
+                FROM semantic_runs.investigations
+                WHERE tenant_id = %s AND status = 'open' AND frontier_contract_version = 2
+                  AND access_compartments <@ %s::text[]
+                  AND created_evidence_sequence <= %s
+                  AND last_evaluated_evidence_sequence <= %s
+                ORDER BY last_evaluated_evidence_sequence DESC, investigation_id
+                """,
+                (str(tenant_id), sorted(principal.compartments),
+                 evidence_cutoff_sequence, evidence_cutoff_sequence),
+            )
+            rows = cursor.fetchall()
+        terms = _terms(question)
+        focus = set(map(str, object_ids))
+        ranked = []
+        for row in rows:
+            overlap = len(focus & set(row["focus_object_ids"]))
+            text_overlap = len(terms & _terms(row["question"] + " " + row["resolution_need"]))
+            if overlap or text_overlap >= 2:
+                ranked.append((overlap, text_overlap, row))
+        ranked.sort(key=lambda item: (-item[0], -item[1], str(item[2]["investigation_id"])))
+        return InvestigationActivation(question_uncertainties=tuple(
+            QuestionUncertainty(**{key: row[key] for key in QuestionUncertainty.model_fields})
+            for _, _, row in ranked[:max_results]
+        ))
 
     def apply_effects(
         self,

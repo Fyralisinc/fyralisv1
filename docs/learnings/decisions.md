@@ -7584,3 +7584,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   calls with zero retries. All three hypotheses searched once and opened three durable
   Investigations; the visual checkpoint was published. This qualifies the doubled contract and
   complete demo Investigation path, not learned-belief persistence, deployment or production.
+
+## DEC-20260905-275 — Expose unresolved inquiry to questions without activating it
+
+- Authority: the user authorized the integrated changing-company-story plan while explicitly
+  deferring Object registry work. The prerequisite diagnosis produced one learned State belief and
+  a later Scientific Learning Investigation on base 0cf25683; the question turn omitted uncertainty.
+- Add a bounded `question_uncertainties` read context. Select only current open v2 Investigations
+  visible to the question principal, bounded by the frozen Evidence cutoff, using relevant Object
+  overlap or at least two lexical question/resolution terms. Carry question, materiality, missing
+  resolution and working notes; issue no Investigation mutation handle or evidence authority.
+- Reuse the existing journal's Investigation-context JSON column to freeze the read after question
+  State selection. Replay uses that frozen context. Do not call activation from answering: the
+  activation method expires records and belongs to Assimilation. Inquiry is not counterfact;
+  qualify a materially challenged inference, Search for factual support, and otherwise abstain.
+- Public read contracts, provider prompt projection, question prompt/default v48, contract snapshot
+  and focused consumers change together. The optional empty field is omitted from legacy request
+  digests and State-only provider payloads. No DDL/migration, State writer, Learning policy,
+  registry, automatic scheduler, production selector promotion or compatibility flag is added.
+- Preserve existing activation and settlement behavior and all old receipts. This is bounded
+  current-frontier orientation, not complete historical Investigation reconstruction, semantic
+  relevance proof, or an automatic revision of the challenged learned belief.

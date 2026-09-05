@@ -112,6 +112,16 @@ class InvestigationActivationRoute(StrEnum):
     DIRECT_LINEAGE = "direct_lineage"
 
 
+class QuestionUncertainty(Contract):
+    """Read-only unresolved inquiry; never Evidence or a mutation handle."""
+
+    question: Annotated[str, Field(min_length=1, max_length=1_000)]
+    materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
+    resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
+    working_state: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    next_needed: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+
+
 class ActivatedInvestigation(Contract):
     handle: InvestigationHandle
     focus_object_handles: Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=8)]
@@ -722,6 +732,7 @@ class SemanticTurnRequest(Contract):
     mutable_proposition_handles: tuple[RunHandle, ...] = ()
     corroboration_proposition_handles: tuple[RunHandle, ...] = ()
     activated_investigations: tuple[ActivatedInvestigation, ...] = ()
+    question_uncertainties: tuple[QuestionUncertainty, ...] = ()
     allowed_tools: Annotated[tuple[SemanticToolName, ...], Field(min_length=1)]
     protocol_issues: tuple[ProtocolIssue, ...] = ()
     repair_scope: SemanticRepairScope | None = None
@@ -769,6 +780,8 @@ class SemanticTurnRequest(Contract):
             self.mutable_proposition_handles or self.corroboration_proposition_handles
         ):
             raise ValueError("question turns cannot receive Proposition action handles")
+        if self.mode != RunMode.QUESTION and self.question_uncertainties:
+            raise ValueError("read-only uncertainty context is question-only")
         if self.mode != RunMode.ASSIMILATE and self.activated_investigations:
             raise ValueError("only assimilation turns may receive activated investigations")
         if self.mode == RunMode.QUESTION and (
@@ -1287,7 +1300,7 @@ def _semantic_call_from_json(value: object) -> SemanticCall:
 class SemanticExecutionConfig(Contract):
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v47"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v48"
     protocol_version: NonEmpty = "capability-calls-v20"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"

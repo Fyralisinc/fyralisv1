@@ -408,3 +408,8 @@ shared cap: one 20-signal batch, eight successful calls, zero retries, no questi
 epistemically valid persisted Investigations and a complete visual checkpoint. This TODO is closed.
 Learned-belief persistence on this particular demo corpus remains a separate quality question, not
 unfinished plumbing: the observed frontier lacked the outcome histories needed to support a write.
+
+2026-09-05 changing-company-story scope: the user reaffirmed TODO-20260809-005 (automatic Object
+creation) as deferred. The authorized next qualification is the integrated known-entity company
+story in `docs/plans/fyralis-v1-changing-company-story-plan.md`. Scale expansion and a live transfer
+run remain deferred until this bounded development-story gate passes.

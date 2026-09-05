@@ -1160,6 +1160,8 @@ def _provider_payload(request: SemanticTurnRequest) -> dict[str, object]:
             "version": payload["signal_type_catalog_version"],
             "definitions": signal_types,
         }
+    if payload.get("question_uncertainties"):
+        result["question_uncertainties"] = payload["question_uncertainties"]
     return result
 
 

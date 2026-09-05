@@ -6,6 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-05
+- In isolated `codex/changing-company-story`, the learned-belief/Investigation/question gap is
+  reproduced against base 0cf25683 and repaired with bounded read-only uncertainty context. The
+  question provider receives it; answering receives no Investigation mutation handles and exact
+  replay does not call a model. The story fixture contains 161 native records: eight normal
+  width-20 batches plus one separately drained source correction. Provider-free infrastructure,
+  actual Search dependency, access probes and freeze validation are being qualified before the
+  single authorized live baseline. Object registry and production selectors remain unchanged.
 - A fresh current-`main` provider-free longitudinal run stopped at a failed 1,000-signal checkpoint.
   State remained compact and
   temporally coherent through 1,030 ingested records: 376 immutable entry versions, 17 active
@@ -12753,3 +12760,19 @@ Lifecycle accounting:
   failed run, retained database, dump, source corpus and receipts.
 - Deferred: a fresh current-byte 18,000-signal composite qualification; live-model quality,
   deployment and production operation remain separately unproved.
+
+## 2026-09-05 — Changing-company-story prerequisite and fixture
+
+Implemented DEC-275 in an isolated worktree from 0cf25683. The direct-State prerequisite produces
+one retained learned belief and one later unresolved comparison; base-code answering omits it.
+The replacement exposes bounded visible uncertainty read-only through the existing frozen journal
+and actual provider payload. A 124-test focused gate, including answering, Investigation lifecycle
+and crash-after-semantic-outcome recovery, passed before final fixture calibration. Strict mypy
+passed for the four changed core/provider modules. This does not imply a complete-suite pass.
+
+The first fixture failed on undeclared worker access; the corrected authorization preserved the
+public question boundary. Further receipts exposed one revision routed outside normal membership,
+an evaluator spelling mismatch (`complete`, not `completed`), and ritual Search with already visible
+basis. The final fixture adds one normal receipt and separately drains the revision. Three historical
+questions use an explicit small bootstrap budget. All previous runs and diagnoses remain preserved.
+The live baseline is still gated on final committed-byte provider-free and mechanical checks.

@@ -39,6 +39,8 @@ def turn_request_digest(request: SemanticTurnRequest) -> str:
         payload.pop("signal_types", None)
     if payload.get("required_state_review_entry_handles") in (None, [], ()):
         payload.pop("required_state_review_entry_handles", None)
+    if not payload.get("question_uncertainties"):
+        payload.pop("question_uncertainties", None)
     context = payload.get("context")
     if isinstance(context, dict):
         visible_evidence = context.get("visible_evidence")

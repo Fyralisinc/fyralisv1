@@ -5117,3 +5117,19 @@ For exact-Evidence provider-free controls, match every quoted clause contiguousl
 active-State support among exact matches and abstain rather than approximate. Preserve retrieval
 rank, model selection and trusted citation validation as separate diagnostic stages. A deterministic
 replay of a deterministic selector bug proves recovery stability, not longitudinal forgetting.
+
+## LRN-20260905-STORY-01 — An open inquiry must survive the read boundary
+
+Scientific Learning can correctly retain a learned belief while opening an Investigation for a
+missing comparison. That epistemic behavior is undermined if answering reads the active belief but
+silently drops its unresolved challenge. Prove the full read boundary with a real learned write,
+real Investigation and captured question/provider context. Do not reuse an activation method that
+expires records merely to expose uncertainty; keep the read frozen and free of lifecycle writes.
+
+## LRN-20260905-STORY-02 — Count actual work and newly discovered evidence
+
+A native revision is a Reconciliation input, so source-record count is not normal Assimilation
+membership. Inspect durable batch members rather than assuming twenty source arrivals mean twenty
+normal members. Likewise, a Search call that returns already visible Evidence is not discovery
+proof. Require a cited handle outside the initial context in explicitly budgeted historical probes,
+while keeping that pressure condition distinct from default-context semantic quality.
