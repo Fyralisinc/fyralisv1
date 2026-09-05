@@ -52,7 +52,7 @@ def test_extracted_slack_export_captures_only_allowlisted_channels(tmp_path) -> 
     assert b"safe synthetic" in raw
     assert b"must not be captured" not in raw
 
-    spool = TrialObservationSpool(tmp_path / "spool", TrialFileCustody(capture).authority())
+    spool = TrialObservationSpool(tmp_path / "spool", TrialFileCustody(capture).verify_sealed())
     normalized = normalize_slack_capture_v1(
         TrialFileCustody(capture), selection(), spool, export_workspace_id="T-SYNTHETIC"
     )

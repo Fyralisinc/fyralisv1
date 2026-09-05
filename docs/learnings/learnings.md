@@ -4753,3 +4753,17 @@ raw-object digests before normalization. Make normalized semantic conflict detec
 raw-lineage volatility, while the final replay manifest separately pins the exact wire bytes and raw
 provenance. Preserve provider document order explicitly; a complete set of blocks in breadth-first
 order is not the same document structure as depth-first source order.
+
+## LRN-20260906-323 — Measure canonical import connection cost before a large trial
+
+The correct first importer reused the sole Evidence and Object writers but invoked them sequentially.
+Its 200-message PostgreSQL assay took 26.87 seconds: safe and replayable, but too slow to call a
+multi-year company import smooth. The cost was exposed only because the gate measured a bounded
+corpus rather than extrapolating from unit tests.
+
+Future guardrail: retain authoritative per-record writers and deterministic commands, but use a
+small, explicit worker bound when records are independent. Keep task submission bounded in memory,
+consume results in deterministic input order, register shared source/container identities before
+parallel work, and prove interruption/replay plus exact post-import binding/route coverage. Report
+trigger-only token estimates as trigger-only; Retrieval/context overhead needs its own pre-model
+receipt before any paid call.

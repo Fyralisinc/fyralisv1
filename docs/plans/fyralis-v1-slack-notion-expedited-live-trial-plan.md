@@ -1,8 +1,9 @@
 # Slack and Notion expedited end-to-end trial plan
 
 - Status: execution authorized by Sarthak Sharma, requesting project/change owner. TRIAL-1 durable
-  acquisition and TRIAL-2 normalization/sealed-spool boundaries are implemented locally as of
-  2026-09-06; TRIAL-3 and every later boundary remain unimplemented and separately gated.
+  acquisition, TRIAL-2 normalization/sealed-spool and TRIAL-3 canonical-import boundaries are
+  implemented locally as of 2026-09-06; TRIAL-4 and every later boundary remain unimplemented and
+  separately gated.
 - Timebox: approximately 20 hours to a controlled company-data trial.
 - Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
   complete V1 Evidence/Object/Think path on a staged cohort, and make the expensive model drain
@@ -76,9 +77,8 @@ Already implemented and reused unchanged:
 
 Missing for this trial:
 
-- a deterministic observation-to-`EvidenceCandidate` adapter;
-- an operator-only composition that imports a sealed spool, registers source descriptors/Objects,
-  binds Evidence, produces a model-cost plan and drains existing Think work in capped stages;
+- an operator command that composes capture, normalization and the implemented canonical importer;
+- capped staged Think control and its exact full-prompt/model-call spend receipt;
 - one reproducible `/home/sarthak/spammer` end-to-end test and live-source dry-run procedure.
 
 The donor Slack/Notion connectors are reference material only. Their useful source identity,
@@ -271,6 +271,19 @@ wire digests, skip/truncation accounting and the complete spool digest. Immutabl
 provider-free replay/tamper tests qualify only this local boundary. There is still no operator
 command, observation-to-Evidence adapter, canonical import, database write, Object binding, model
 call, Think activation or live-provider qualification.
+
+TRIAL-3 additionally binds the normalized spool to the exact capture digest and provides a pure
+Slack-Evidence/Notion-document adapter plus a local-only canonical importer. The importer performs a
+complete no-write count/size bound first, registers existing V1 source descriptors and exact
+source-container Objects, appends only through the existing Evidence/document ledgers, binds every
+routed Evidence to the exact source reference, and releases a Notion aggregate route only after all
+of its sections are bound. Bounded parallel workers reduce connection-bound import time without
+bypassing canonical writers; interruption replays the same deterministic commands. Its immutable,
+content-free receipt pins input capture/spool digests, corpus digest, source/time/count distribution,
+skip/truncation facts, exact binding/route coverage, a source-balanced cohort, fixed-count batch plan,
+Evidence characters/bytes and a trigger-Evidence-only token upper bound. Complete Retrieval/context
+prompt size and paid-model cost remain a TRIAL-4 preflight responsibility. There is still no operator
+CLI, model call, Think activation, live provider access, migration or production-readiness claim.
 
 The engineering critical path is approximately 16 hours before owner credentials, leaving about
 four hours for integration surprises and the owner sandbox. Company acquisition time is additional

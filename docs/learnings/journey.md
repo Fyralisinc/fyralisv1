@@ -106,12 +106,13 @@ dated journey entries are append-only and preserve what happened, including mist
   pending-grounding work item. Its Evidence-owned `source_ingestion_v1` decision projection blocks
   singular and exact claims unless a later phase records `READY_FOR_THINK`; this boundary has no
   READY writer, broker offset commit, Object resolution, authorization release, or Think path.
-  The separately authorized expedited Slack/Notion trial has completed TRIAL-1 and TRIAL-2: strict
-  disabled-by-default source configuration, bounded read-only HTTP, allowlisted Slack API/export
+  The separately authorized expedited Slack/Notion trial has completed TRIAL-1 through TRIAL-3:
+  strict disabled-by-default source configuration, bounded read-only HTTP, allowlisted Slack API/export
   and Notion page/block acquisition, configuration-fenced content-addressed local raw custody,
-  completed-capture sealing, strict Slack/Notion normalized observations, and a deterministic sealed
-  replay spool. No canonical Evidence/Object write, operator composition, provider credential,
-  company data, model call, or Think activation exists in that trial lane yet.
+  completed-capture sealing, strict Slack/Notion normalized observations, a deterministic sealed
+  replay spool, pure canonical adapters, and a bounded local PostgreSQL importer with exact
+  source-reference Objects/bindings and post-binding document-route release. No operator CLI,
+  provider credential, company data, model call, or Think activation exists in that trial lane yet.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11492,3 +11493,48 @@ the focused changed lane and relevant Evidence/wire/command regressions are gree
 formatting remains non-green on 36 untouched baseline files. No provider request beyond sanitized
 mock fixtures, canonical Evidence write, database migration, Object resolution/binding, model call
 or Think activation occurred.
+
+## 2026-09-06 — TRIAL-3 imports sealed trial observations through canonical writers
+
+Tests were written first for pure Slack-Evidence and Notion-document adaptation, exact source-
+reference binding, post-binding document-route release, immutable replay receipts, no-write
+preflight failure, interruption recovery and a bounded 200-message PostgreSQL assay. The first run
+failed at the intentionally absent adapter and importer. Review also found that the TRIAL-2 spool
+committed only to source authority; it now stores and verifies the complete sealed capture manifest
+and its digest before normalization or replay.
+
+The smallest local importer verifies every sealed frame before writes, enforces one tenant and
+bounded observation/Evidence counts, registers existing source descriptors and exact source-
+container Objects, and invokes only the existing canonical Evidence, document and Object APIs.
+Slack produces immutable-event Evidence. Notion preserves document structure and sections through
+the existing normalizer. Every resulting Evidence receives one exact resolved source-reference
+binding; Notion aggregate routes are released only after all section bindings exist, while all
+generic routes remain pending for later controlled Think work. Deterministic commands make an
+interrupted or duplicate import converge, and a content-free receipt pins the inputs, corpus,
+coverage, source-balanced cohort, batch count and trigger-Evidence-only token upper bound.
+
+The initial sequential 200-message assay took 26.87 seconds. A bounded worker pool now retains the
+authoritative record writers and deterministic result order while limiting queued work to twice the
+configured workers; the eight-worker disposable-PostgreSQL assay completes below its 12-second
+gate. The default remains one worker so concurrency is explicit. No migration, durable run schema,
+operator CLI, source HTTP call, credential, Kafka/S3 path, authorization overlay, Object grounding,
+model call or Think activation was added.
+
+Lifecycle accounting: add the pure trial adapters, local importer and PostgreSQL proof; modify the
+spool provenance contract, normalizer handoff, public connector exports/snapshot and trial records.
+Supersede the authority-only spool input with exact capture-manifest commitment. Retire or delete no
+code. Preserve all production Jira/PR 0B–2D paths, historical migrations, canonical Evidence digest
+semantics, fail-closed production routes, downstream Think batching, disabled deployed roles and
+external gates. TODO-20260906-076 continues to own deletion of this temporary lane after the
+governed production path replaces it. TRIAL-4 owns operator composition, complete Retrieval/context
+spend preflight and any explicitly authorized capped Think drain.
+
+The disposable-PostgreSQL connector/importer, architecture, public-contract, Evidence/document and
+Object regression lane passes all 168 tests. Strict mypy passes all 172 source files; full Ruff
+rules, architecture boundaries, public snapshots, affected-file formatting and diff hygiene pass.
+The repository-wide no-PostgreSQL suite remains explicitly non-green at 108 failures, 869 passes,
+441 skips and 49 deselections. Those failures are the existing absent evaluation/preflight
+artifacts, unavailable local wheel build backend and default-socket PostgreSQL assumptions; no
+changed trial test fails. Repository-wide formatting remains non-green on the same 36 untouched
+baseline files. The test database and synthetic credentials were disposable, and no external write
+or provider/model call occurred.

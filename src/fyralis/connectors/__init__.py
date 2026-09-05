@@ -16,6 +16,7 @@ from fyralis.connectors.documents import (
 )
 from fyralis.connectors.fake import SyntheticConnector
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
+from fyralis.connectors.runtime import TrialObservationSpool, TrialObservationSpoolManifestV1
 
 __all__ = [
     "DocumentCheckpoint",
@@ -31,6 +32,8 @@ __all__ = [
     "SyntheticConnector",
     "SyntheticDocumentConnector",
     "SyntheticRawEvent",
+    "TrialObservationSpool",
+    "TrialObservationSpoolManifestV1",
     "normalize_document",
     "normalize_synthetic",
 ]

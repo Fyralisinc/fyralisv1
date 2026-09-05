@@ -30,7 +30,7 @@ def test_notion_capture_normalizes_recursive_blocks_into_one_document_observatio
             sleep=lambda _: None,
         ).capture(capture)
 
-    spool = TrialObservationSpool(tmp_path / "spool", capture.authority())
+    spool = TrialObservationSpool(tmp_path / "spool", capture.verify_sealed())
     summary = normalize_notion_capture_v1(capture, configuration, spool)
     spool.seal(skips=summary.skip_reasons, truncations=summary.truncation_reasons)
     observations = spool.read_verified()

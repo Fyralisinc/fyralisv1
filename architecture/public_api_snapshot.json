@@ -1959,6 +1959,136 @@
       "locator"
     ]
   },
+  "fyralis.connectors.runtime.trial_spool.TrialObservationSpoolManifestV1": {
+    "$defs": {
+      "TrialCaptureAuthorityV1": {
+        "additionalProperties": false,
+        "properties": {
+          "configuration_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Configuration Digest",
+            "type": "string"
+          },
+          "connector_installation_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "schema_version": {
+            "const": "trial-capture-authority-v1",
+            "default": "trial-capture-authority-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "configuration_digest"
+        ],
+        "title": "TrialCaptureAuthorityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority": {
+        "$ref": "#/$defs/TrialCaptureAuthorityV1"
+      },
+      "capture_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Capture Digest",
+        "type": "string"
+      },
+      "record_count": {
+        "minimum": 0,
+        "title": "Record Count",
+        "type": "integer"
+      },
+      "record_identity_digests": {
+        "items": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "title": "Record Identity Digests",
+        "type": "array"
+      },
+      "record_wire_digests": {
+        "items": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "title": "Record Wire Digests",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": "trial-observation-spool-manifest-v1",
+        "default": "trial-observation-spool-manifest-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "skips": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Skips",
+        "type": "array"
+      },
+      "source_type": {
+        "enum": [
+          "slack",
+          "notion"
+        ],
+        "title": "Source Type",
+        "type": "string"
+      },
+      "spool_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Spool Digest",
+        "type": "string"
+      },
+      "spool_filename": {
+        "const": "observations-v1.spool",
+        "default": "observations-v1.spool",
+        "title": "Spool Filename",
+        "type": "string"
+      },
+      "truncations": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Truncations",
+        "type": "array"
+      }
+    },
+    "required": [
+      "authority",
+      "source_type",
+      "capture_digest",
+      "record_count",
+      "record_identity_digests",
+      "record_wire_digests",
+      "spool_digest",
+      "skips",
+      "truncations"
+    ]
+  },
   "fyralis.evaluation.answerability.AnswerabilityBudget": {
     "additionalProperties": false,
     "properties": {

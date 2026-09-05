@@ -5,7 +5,7 @@ import struct
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, cast
 
 from pydantic import Field, model_validator
 
@@ -18,9 +18,10 @@ from fyralis.ingestion import (
     serialize_normalized_observation_v1,
 )
 
-from .trial_files import TrialCaptureAuthorityV1
+from .trial_files import TrialCaptureAuthorityV1, TrialCaptureManifestV1
 
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+TrialSpoolSourceTypeV1 = Literal["slack", "notion"]
 
 
 class TrialSpoolError(Exception):
@@ -36,6 +37,8 @@ class TrialObservationSpoolManifestV1(Contract):
         "trial-observation-spool-manifest-v1"
     )
     authority: TrialCaptureAuthorityV1
+    source_type: TrialSpoolSourceTypeV1
+    capture_digest: Sha256Hex
     record_count: Annotated[int, Field(ge=0)]
     record_identity_digests: tuple[Sha256Hex, ...]
     record_wire_digests: tuple[Sha256Hex, ...]
@@ -94,19 +97,26 @@ def _file_digest(path: Path) -> str:
 
 
 class TrialObservationSpool:
-    def __init__(self, root: Path, authority: TrialCaptureAuthorityV1) -> None:
+    def __init__(self, root: Path, capture_manifest: TrialCaptureManifestV1) -> None:
+        if capture_manifest.source_type not in {"slack", "notion"}:
+            raise TrialSpoolError("trial observation spool supports only Slack and Notion")
         if root.is_symlink():
             raise TrialSpoolError("trial spool root cannot be a symlink")
         self._root = root.resolve()
         self._root.mkdir(parents=True, exist_ok=True)
         self._root.chmod(0o700)
-        self._authority = authority
-        authority_path = self._root / "authority.json"
-        rendered = _canonical(authority)
-        if authority_path.exists() and authority_path.read_bytes() != rendered:
-            raise TrialSpoolConflict("trial spool authority does not match")
-        if not authority_path.exists():
-            _atomic_write(authority_path, rendered)
+        self._capture_manifest = capture_manifest
+        self._authority = capture_manifest.authority
+        input_path = self._root / "capture-manifest.json"
+        rendered = _canonical(capture_manifest)
+        if input_path.exists() and input_path.read_bytes() != rendered:
+            raise TrialSpoolConflict("trial spool capture manifest or authority does not match")
+        if not input_path.exists():
+            _atomic_write(input_path, rendered)
+
+    def assert_capture(self, capture_manifest: TrialCaptureManifestV1) -> None:
+        if capture_manifest != self._capture_manifest:
+            raise TrialSpoolConflict("normalization capture does not match trial spool input")
 
     def _assert_observation_authority(self, value: NormalizedObservationV1) -> None:
         assertion = value.authority_assertion
@@ -117,6 +127,8 @@ class TrialObservationSpool:
             or assertion.installation_generation != self._authority.installation_generation
         ):
             raise TrialSpoolConflict("observation authority does not match spool")
+        if value.source_type != self._capture_manifest.source_type:
+            raise TrialSpoolConflict("observation source type does not match capture")
 
     def stage(self, value: NormalizedObservationV1) -> bool:
         if (self._root / "manifest.json").exists():
@@ -187,6 +199,8 @@ class TrialObservationSpool:
                 os.unlink(temporary)
         manifest = TrialObservationSpoolManifestV1(
             authority=self._authority,
+            source_type=cast(TrialSpoolSourceTypeV1, self._capture_manifest.source_type),
+            capture_digest=self._capture_manifest.capture_digest,
             record_count=len(identities),
             record_identity_digests=tuple(identities),
             record_wire_digests=tuple(wire_digests),
@@ -208,9 +222,19 @@ class TrialObservationSpool:
         except Exception as error:
             raise TrialSpoolConflict("trial spool manifest is malformed") from error
 
+    def verified_manifest(self) -> TrialObservationSpoolManifestV1:
+        manifest = self._manifest()
+        self._verify(manifest)
+        return manifest
+
     def _verify(self, manifest: TrialObservationSpoolManifestV1) -> Path:
         if manifest.authority != self._authority:
             raise TrialSpoolConflict("trial spool manifest authority does not match")
+        if (
+            manifest.source_type != self._capture_manifest.source_type
+            or manifest.capture_digest != self._capture_manifest.capture_digest
+        ):
+            raise TrialSpoolConflict("trial spool manifest capture does not match")
         path = self._root / manifest.spool_filename
         if _file_digest(path) != manifest.spool_digest:
             raise TrialSpoolConflict("trial observation spool digest does not match")

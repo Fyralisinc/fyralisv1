@@ -228,6 +228,7 @@ def normalize_notion_capture_v1(
     manifest = custody.verify_sealed()
     if manifest.source_type != "notion":
         raise NotionAcquisitionError("sealed capture is not Notion")
+    spool.assert_capture(manifest)
     sealed_resources = set(manifest.resource_ids)
     authority = custody.authority()
     if (

@@ -4,6 +4,7 @@ import pytest
 
 from fyralis.connectors.runtime import (
     TrialCaptureAuthorityV1,
+    TrialCaptureManifestV1,
     TrialObservationSpool,
     TrialSpoolConflict,
 )
@@ -18,6 +19,17 @@ def authority() -> TrialCaptureAuthorityV1:
         connector_installation_id="installation-synthetic",
         installation_generation=1,
         configuration_digest="c" * 64,
+    )
+
+
+def capture_manifest() -> TrialCaptureManifestV1:
+    return TrialCaptureManifestV1(
+        authority=authority(),
+        source_type="slack",
+        resource_ids=("history:C1",),
+        receipt_digests=("a" * 64,),
+        raw_object_digests=("b" * 64,),
+        capture_digest="c" * 64,
     )
 
 
@@ -49,13 +61,13 @@ def test_spool_is_order_independent_replayable_and_raw_volatility_is_idempotent(
             )
         }
     )
-    spool = TrialObservationSpool(tmp_path / "one", authority())
+    spool = TrialObservationSpool(tmp_path / "one", capture_manifest())
     assert spool.stage(first) is True
     assert spool.stage(volatile) is False
     assert spool.stage(second) is True
     manifest = spool.seal(skips=("empty_message",), truncations=())
 
-    other = TrialObservationSpool(tmp_path / "two", authority())
+    other = TrialObservationSpool(tmp_path / "two", capture_manifest())
     other.stage(second)
     other.stage(first)
     other_manifest = other.seal(skips=("empty_message",), truncations=())
@@ -75,7 +87,7 @@ def test_spool_is_order_independent_replayable_and_raw_volatility_is_idempotent(
 def test_same_revision_different_normalized_content_conflicts_and_tamper_is_rejected(
     tmp_path,
 ) -> None:
-    spool = TrialObservationSpool(tmp_path, authority())
+    spool = TrialObservationSpool(tmp_path, capture_manifest())
     first = observation()
     spool.stage(first)
     with pytest.raises(TrialSpoolConflict, match="different normalized content"):
@@ -92,13 +104,23 @@ def test_same_revision_different_normalized_content_conflicts_and_tamper_is_reje
 
 
 def test_spool_authority_and_seal_are_immutable(tmp_path) -> None:
-    TrialObservationSpool(tmp_path, authority()).stage(observation())
+    TrialObservationSpool(tmp_path, capture_manifest()).stage(observation())
     with pytest.raises(TrialSpoolConflict, match="authority"):
         TrialObservationSpool(
-            tmp_path, authority().model_copy(update={"installation_generation": 2})
+            tmp_path,
+            capture_manifest().model_copy(
+                update={"authority": authority().model_copy(update={"installation_generation": 2})}
+            ),
         )
-    spool = TrialObservationSpool(tmp_path, authority())
+    with pytest.raises(TrialSpoolConflict, match="capture"):
+        TrialObservationSpool(
+            tmp_path,
+            capture_manifest().model_copy(update={"capture_digest": "e" * 64}),
+        )
+    spool = TrialObservationSpool(tmp_path, capture_manifest())
     manifest = spool.seal(skips=(), truncations=())
+    assert manifest.capture_digest == capture_manifest().capture_digest
+    assert manifest.source_type == "slack"
     assert hashlib.sha256((tmp_path / manifest.spool_filename).read_bytes()).hexdigest() == (
         manifest.spool_digest
     )

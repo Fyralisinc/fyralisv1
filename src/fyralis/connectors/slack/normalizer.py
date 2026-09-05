@@ -75,6 +75,7 @@ def normalize_slack_capture_v1(
     manifest = custody.verify_sealed()
     if manifest.source_type != "slack":
         raise SlackAcquisitionError("sealed capture is not Slack")
+    spool.assert_capture(manifest)
     sealed_resources = set(manifest.resource_ids)
     authority = custody.authority()
     if isinstance(configuration, SlackInstallationConfigV1):

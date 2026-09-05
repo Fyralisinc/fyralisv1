@@ -25,7 +25,7 @@ def test_slack_capture_normalizes_messages_and_deduplicates_thread_parent(tmp_pa
             sleep=lambda _: None,
         ).capture(capture)
 
-    spool = TrialObservationSpool(tmp_path / "spool", capture.authority())
+    spool = TrialObservationSpool(tmp_path / "spool", capture.verify_sealed())
     summary = normalize_slack_capture_v1(capture, configuration, spool)
     manifest = spool.seal(skips=summary.skip_reasons, truncations=summary.truncation_reasons)
     observations = spool.read_verified()
