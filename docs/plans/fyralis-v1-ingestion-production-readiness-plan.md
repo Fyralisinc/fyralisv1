@@ -1,7 +1,7 @@
 # Fyralis V1 ingestion production-readiness implementation plan
 
 - **Date:** 2026-09-02
-- **Updated:** 2026-09-03
+- **Updated:** 2026-09-05
 - **Status:** V1-local governing plan; Sarthak Sharma, requesting project/change owner, approved all
   nine section 12.1 recommendations and closed the Phase 0 engineering-design gate on 2026-09-03.
   Earlier PR 0B/0C approvals and local commits `4db5b5c`/`529c223` remain separately recorded.
@@ -18,6 +18,15 @@
 - **Provenance:** copied from the local donor-side planning report written against the two documented
   baselines above. That report was a local planning artifact and was not present in donor baseline
   commit `04e1d466f9e378bf7c882840fcdc8d8b53651384`. This V1 file is now the governing copy.
+
+On 2026-09-05 the requesting project/change owner directed a temporary, approximately 20-hour
+Slack/Notion trial workstream ahead of the next production boundary. The bounded, disposable trial
+lane is specified in
+[the expedited Slack/Notion plan](fyralis-v1-slack-notion-expedited-live-trial-plan.md). It may
+exercise the established direct V1 Evidence-to-Think path only under that plan's explicit trial
+guards. It does not complete or weaken this plan's transport, custody, grounding, access, RLS,
+readiness, activation, or live-provider production gates; normal production work resumes from the
+current PR 2D-local position after the trial.
 
 This is the self-contained ordered implementation plan for taking company data from a real source
 through V1's pre-Think boundary safely. Its concrete Phase 0 contracts, package graph, operation
