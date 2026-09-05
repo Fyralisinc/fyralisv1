@@ -14,11 +14,13 @@ from typing import Annotated, Any, Literal
 from psycopg import Connection
 from pydantic import AwareDatetime, Field, model_validator
 
+from fyralis.app.compose import compose_runtime
 from fyralis.connectors import (
     TrialObservationSpool,
     TrialObservationSpoolManifestV1,
     normalize_document,
 )
+from fyralis.evaluation import EvaluationOnlyModelAdapter
 from fyralis.evidence import Evidence, EvidenceLedger
 from fyralis.foundation import (
     AccessLabel,
@@ -49,7 +51,16 @@ from fyralis.objects import (
     ResolutionKind,
     SourceReferenceInput,
 )
-from fyralis.workflows import DocumentRouteCoordinator
+from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.semantic_loop import (
+    STATE_ONLY_PROMPT_VERSION,
+    STATE_ONLY_PROTOCOL_VERSION,
+    NoChangeCall,
+    SemanticExecutionConfig,
+    SemanticTurnRequest,
+    SemanticTurnResponse,
+)
+from fyralis.workflows import AssimilationBatchWorkResult, DocumentRouteCoordinator
 
 ConnectionFactory = Callable[[], Connection[Any]]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -169,7 +180,7 @@ def _command(kind: str, value: object) -> str:
     return f"source-trial-v1-{kind}-{_digest(value)[:32]}"
 
 
-def _atomic_receipt(path: Path, receipt: TrialCanonicalImportReceiptV1) -> None:
+def _atomic_receipt(path: Path, receipt: Contract) -> None:
     raw = (
         json.dumps(
             receipt.model_dump(mode="json"),
@@ -201,6 +212,17 @@ def _atomic_receipt(path: Path, receipt: TrialCanonicalImportReceiptV1) -> None:
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
+
+
+def _exact_receipt_bytes(path: Path, expected_digest: str, label: str) -> bytes:
+    if len(expected_digest) != 64 or any(
+        item not in "0123456789abcdef" for item in expected_digest
+    ):
+        raise TrialSourceImportError(f"{label} digest is not SHA-256")
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_digest:
+        raise TrialSourceImportError(f"{label} digest does not match")
+    return raw
 
 
 def _source_instant(value: NormalizedObservationV1) -> datetime:
@@ -607,3 +629,387 @@ class TrialSourceImporterV1:
             earliest_source_at=value.earliest_source_at,
             latest_source_at=value.latest_source_at,
         )
+
+
+class TrialThinkControlsV1(Contract):
+    schema_version: Literal["trial-think-controls-v1"] = "trial-think-controls-v1"
+    assimilation_batch_size: Annotated[int, Field(ge=1, le=100)] = 10
+    rendered_prompt_character_limit: Annotated[int, Field(ge=1, le=100_000)] = 60_000
+    maximum_stage_batches: Literal[1, 5, 25] = 1
+    semantic_config: SemanticExecutionConfig = SemanticExecutionConfig(
+        prompt_version=STATE_ONLY_PROMPT_VERSION,
+        protocol_version=STATE_ONLY_PROTOCOL_VERSION,
+    )
+
+    @model_validator(mode="after")
+    def uses_existing_state_only_contract(self) -> "TrialThinkControlsV1":
+        if (
+            self.semantic_config.prompt_version != STATE_ONLY_PROMPT_VERSION
+            or self.semantic_config.protocol_version != STATE_ONLY_PROTOCOL_VERSION
+        ):
+            raise ValueError("trial Think must use the existing State-only prompt and protocol")
+        return self
+
+
+class TrialThinkBatchPlanV1(Contract):
+    ordinal: Annotated[int, Field(ge=1)]
+    route_event_ids: tuple[str, ...]
+    evidence_ids: tuple[EvidenceId, ...]
+    trigger_characters: Annotated[int, Field(ge=1)]
+    trigger_utf8_bytes: Annotated[int, Field(ge=1)]
+
+    @model_validator(mode="after")
+    def exact_nonempty_membership(self) -> "TrialThinkBatchPlanV1":
+        if not self.route_event_ids or len(self.route_event_ids) != len(self.evidence_ids):
+            raise ValueError("trial Think batch requires matching route and Evidence IDs")
+        if len(set(self.route_event_ids)) != len(self.route_event_ids) or len(
+            set(self.evidence_ids)
+        ) != len(self.evidence_ids):
+            raise ValueError("trial Think batch members must be unique")
+        return self
+
+
+class TrialThinkPreflightV1(Contract):
+    schema_version: Literal["trial-think-preflight-v1"] = "trial-think-preflight-v1"
+    tenant_id: TenantId
+    corpus_digest: Sha256Hex
+    import_receipt_digest: Sha256Hex
+    evidence_count: Annotated[int, Field(ge=1)]
+    binding_count: Annotated[int, Field(ge=1)]
+    pending_route_count: Annotated[int, Field(ge=1)]
+    controls: TrialThinkControlsV1
+    batches: tuple[TrialThinkBatchPlanV1, ...]
+    maximum_physical_calls_per_batch: Annotated[int, Field(ge=1)]
+    physical_call_ceiling: Annotated[int, Field(ge=1)]
+    maximum_rendered_prompt_characters: Annotated[int, Field(ge=1)]
+    estimated_input_token_ceiling: Annotated[int, Field(ge=1)]
+    membership_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def complete_plan(self) -> "TrialThinkPreflightV1":
+        members = tuple(item for batch in self.batches for item in batch.evidence_ids)
+        routes = tuple(item for batch in self.batches for item in batch.route_event_ids)
+        if not self.batches or len(members) != self.evidence_count:
+            raise ValueError("trial Think plan must cover every Evidence exactly once")
+        if len(set(members)) != len(members) or len(set(routes)) != len(routes):
+            raise ValueError("trial Think plan contains duplicate members")
+        if (
+            self.pending_route_count != self.evidence_count
+            or self.binding_count != self.evidence_count
+        ):
+            raise ValueError("trial Think requires exact pending-route and binding coverage")
+        if tuple(item.ordinal for item in self.batches) != tuple(range(1, len(self.batches) + 1)):
+            raise ValueError("trial Think batch ordinals must be contiguous")
+        if self.physical_call_ceiling != len(self.batches) * self.maximum_physical_calls_per_batch:
+            raise ValueError("trial Think physical-call ceiling does not match the batch plan")
+        return self
+
+
+class TrialThinkCallReceiptV1(Contract):
+    ordinal: Annotated[int, Field(ge=1)]
+    semantic_run_id: str
+    semantic_phase: str
+    semantic_request_characters: Annotated[int, Field(ge=1)]
+    rendered_prompt_characters: Annotated[int, Field(ge=1)]
+    estimated_input_tokens: Annotated[int, Field(ge=1)]
+    estimated_output_tokens: Annotated[int, Field(ge=0)]
+    succeeded: bool
+    response_kind: str | None = None
+    error_type: str | None = None
+    failure_category: str | None = None
+
+
+class TrialScriptedThinkReceiptV1(Contract):
+    schema_version: Literal["trial-scripted-think-receipt-v1"] = "trial-scripted-think-receipt-v1"
+    tenant_id: TenantId
+    corpus_digest: Sha256Hex
+    preflight_digest: Sha256Hex
+    requested_batch_limit: Annotated[int, Field(ge=1, le=25)]
+    attempted_batches: Annotated[int, Field(ge=0)]
+    completed_batches: Annotated[int, Field(ge=0)]
+    retryable_batches: Annotated[int, Field(ge=0)]
+    failed_batches: Annotated[int, Field(ge=0)]
+    physical_calls: Annotated[int, Field(ge=0)]
+    processed_batch_ids: tuple[str, ...]
+    remaining_planned_batches: Annotated[int, Field(ge=0)]
+    calls: tuple[TrialThinkCallReceiptV1, ...]
+    provider_kind: Literal["provider-free-no-change-v1"] = "provider-free-no-change-v1"
+    model_calls_external: Literal[0] = 0
+    state_effect_count: Literal[0] = 0
+
+    @model_validator(mode="after")
+    def exact_accounting(self) -> "TrialScriptedThinkReceiptV1":
+        if self.attempted_batches != (
+            self.completed_batches + self.retryable_batches + self.failed_batches
+        ):
+            raise ValueError("trial scripted batch accounting does not balance")
+        if self.physical_calls != len(self.calls):
+            raise ValueError("trial scripted call accounting does not balance")
+        if len(self.processed_batch_ids) != self.attempted_batches:
+            raise ValueError("trial scripted batch IDs do not match attempts")
+        return self
+
+
+class TrialThinkPlannerV1:
+    """Freeze the currently pending, exactly grounded trial corpus without claiming work."""
+
+    def __init__(self, connect: ConnectionFactory) -> None:
+        self._connect = connect
+
+    def freeze(
+        self,
+        import_receipt_path: Path,
+        import_receipt_digest: str,
+        controls: TrialThinkControlsV1,
+        receipt_path: Path,
+    ) -> TrialThinkPreflightV1:
+        imported = TrialCanonicalImportReceiptV1.model_validate_json(
+            _exact_receipt_bytes(
+                import_receipt_path,
+                import_receipt_digest,
+                "import receipt",
+            )
+        )
+        if controls.assimilation_batch_size != imported.assimilation_batch_size:
+            raise TrialSourceImportError("Think and import batch sizes differ")
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT route.event_id, route.evidence_id, item.content
+                FROM evidence.route_outbox AS route
+                JOIN evidence.items AS item
+                  ON item.tenant_id = route.tenant_id
+                 AND item.evidence_id = route.evidence_id
+                JOIN objects.current_evidence_bindings AS binding
+                  ON binding.tenant_id = route.tenant_id
+                 AND binding.evidence_id = route.evidence_id
+                JOIN objects.evidence_binding_decisions AS decision
+                  ON decision.tenant_id = binding.tenant_id
+                 AND decision.binding_id = binding.binding_id
+                WHERE route.tenant_id = %s
+                  AND route.status = 'pending'
+                  AND route.semantic_route = 'assimilate'
+                  AND route.route_readiness_policy IS NULL
+                  AND decision.resolution_kind = 'resolved'
+                ORDER BY route.created_at, route.event_id
+                """,
+                (str(imported.tenant_id),),
+            ).fetchall()
+        if len(rows) != imported.evidence_count:
+            raise TrialSourceImportError("Think preflight does not cover the imported Evidence")
+        batches: list[TrialThinkBatchPlanV1] = []
+        size = controls.assimilation_batch_size
+        for offset in range(0, len(rows), size):
+            selected = rows[offset : offset + size]
+            batches.append(
+                TrialThinkBatchPlanV1(
+                    ordinal=len(batches) + 1,
+                    route_event_ids=tuple(str(row[0]) for row in selected),
+                    evidence_ids=tuple(EvidenceId(str(row[1])) for row in selected),
+                    trigger_characters=sum(len(str(row[2])) for row in selected),
+                    trigger_utf8_bytes=sum(len(str(row[2]).encode()) for row in selected),
+                )
+            )
+        per_batch = (
+            1
+            + controls.semantic_config.max_search_rounds
+            + controls.semantic_config.max_protocol_corrections
+            + controls.semantic_config.max_semantic_repairs
+        )
+        ceiling = len(batches) * per_batch
+        membership = [
+            [batch.ordinal, list(batch.route_event_ids), list(map(str, batch.evidence_ids))]
+            for batch in batches
+        ]
+        receipt = TrialThinkPreflightV1(
+            tenant_id=imported.tenant_id,
+            corpus_digest=imported.corpus_digest,
+            import_receipt_digest=import_receipt_digest,
+            evidence_count=imported.evidence_count,
+            binding_count=imported.binding_count,
+            pending_route_count=imported.pending_routes,
+            controls=controls,
+            batches=tuple(batches),
+            maximum_physical_calls_per_batch=per_batch,
+            physical_call_ceiling=ceiling,
+            maximum_rendered_prompt_characters=(ceiling * controls.rendered_prompt_character_limit),
+            estimated_input_token_ceiling=(
+                ceiling * ((controls.rendered_prompt_character_limit + 3) // 4)
+            ),
+            membership_digest=_digest(membership),
+        )
+        _atomic_receipt(receipt_path, receipt)
+        return receipt
+
+
+class _ProviderFreeNoChangeModel:
+    def __init__(self) -> None:
+        self._renderer = CodexCliProvider(CodexCliConfig())
+
+    def render_prompt(self, request: SemanticTurnRequest) -> str:
+        return self._renderer.render_prompt(request)
+
+    def render_payload(self, request: SemanticTurnRequest) -> dict[str, object]:
+        return self._renderer.render_payload(request)
+
+    def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+        return SemanticTurnResponse(
+            calls=(NoChangeCall(reason="provider-free trial drain records no State change"),)
+        )
+
+
+class TrialScriptedThinkControllerV1:
+    """Exercise the real assimilation path with a local no-change model and hard caps."""
+
+    def __init__(self, connect: ConnectionFactory, *, clock: Clock | None = None) -> None:
+        self._connect = connect
+        self._clock = clock or SystemClock()
+
+    def run(
+        self,
+        preflight_receipt_path: Path,
+        preflight_receipt_digest: str,
+        receipt_path: Path,
+        *,
+        batch_limit: int,
+    ) -> TrialScriptedThinkReceiptV1:
+        plan = TrialThinkPreflightV1.model_validate_json(
+            _exact_receipt_bytes(
+                preflight_receipt_path,
+                preflight_receipt_digest,
+                "Think preflight receipt",
+            )
+        )
+        if not 1 <= batch_limit <= plan.controls.maximum_stage_batches:
+            raise TrialSourceImportError("scripted batch limit exceeds the frozen stage control")
+        pending_batches = self._pending_batches(plan)
+        selected = pending_batches[:batch_limit]
+        physical_limit = len(selected) * plan.maximum_physical_calls_per_batch
+        model = EvaluationOnlyModelAdapter(
+            _ProviderFreeNoChangeModel(),
+            physical_call_limit=physical_limit,
+            rendered_prompt_character_limit=plan.controls.rendered_prompt_character_limit,
+        )
+        application = compose_runtime(
+            self._connect,
+            model,
+            clock=self._clock,
+            semantic_config=plan.controls.semantic_config,
+            assimilation_batch_size=plan.controls.assimilation_batch_size,
+        )
+        principal = PrincipalContext(
+            tenant_id=plan.tenant_id,
+            principal_id=PrincipalId("source-trial-scripted-think"),
+            policy_version=1,
+        )
+        results = application.assimilation.run_once(
+            plan.tenant_id,
+            principal,
+            "source-trial-scripted-think",
+            limit=max(1, len(selected)),
+            drain=True,
+        )
+        if any(not isinstance(item, AssimilationBatchWorkResult) for item in results):
+            raise TrialSourceImportError("scripted Think did not use fixed-count batches")
+        batch_results = tuple(
+            item for item in results if isinstance(item, AssimilationBatchWorkResult)
+        )
+        expected = tuple(tuple(batch.evidence_ids) for batch in selected)
+        actual = tuple(
+            tuple(member.evidence_id for member in item.batch.members) for item in batch_results
+        )
+        if actual != expected:
+            raise TrialSourceImportError("scripted Think claimed different frozen batch members")
+        if any(item.semantic_run_id is None for item in model.records):
+            raise TrialSourceImportError("scripted Think call lacks a semantic run ID")
+        calls = tuple(
+            TrialThinkCallReceiptV1(
+                ordinal=item.ordinal,
+                semantic_run_id=str(item.semantic_run_id),
+                semantic_phase=item.semantic_phase,
+                semantic_request_characters=item.semantic_request_characters,
+                rendered_prompt_characters=item.rendered_prompt_characters,
+                estimated_input_tokens=item.usage.input_tokens,
+                estimated_output_tokens=item.usage.output_tokens,
+                succeeded=item.succeeded,
+                response_kind=item.response_kind,
+                error_type=item.error_type,
+                failure_category=item.failure_category,
+            )
+            for item in model.records
+        )
+        complete = sum(
+            item.acknowledged and item.batch.status.value == "complete" for item in batch_results
+        )
+        retryable = sum(item.batch.status.value == "retryable" for item in batch_results)
+        failed = sum(
+            item.acknowledged and item.batch.status.value == "failed" for item in batch_results
+        )
+        if complete + retryable + failed != len(batch_results):
+            raise TrialSourceImportError("scripted Think returned an unaccounted batch status")
+        semantic_run_ids = [item.semantic_run_id for item in calls]
+        with self._connect() as connection:
+            state_effect_row = connection.execute(
+                """
+                SELECT count(*)
+                FROM semantic_runs.object_local_state_effects
+                WHERE tenant_id = %s AND semantic_run_id = ANY(%s::text[])
+                """,
+                (str(plan.tenant_id), semantic_run_ids),
+            ).fetchone()
+        if state_effect_row is None:
+            raise TrialSourceImportError("scripted Think State audit returned no row")
+        state_effect_count = int(state_effect_row[0])
+        if state_effect_count:
+            raise TrialSourceImportError("provider-free scripted Think created a State effect")
+        receipt = TrialScriptedThinkReceiptV1(
+            tenant_id=plan.tenant_id,
+            corpus_digest=plan.corpus_digest,
+            preflight_digest=preflight_receipt_digest,
+            requested_batch_limit=batch_limit,
+            attempted_batches=len(batch_results),
+            completed_batches=complete,
+            retryable_batches=retryable,
+            failed_batches=failed,
+            physical_calls=len(calls),
+            processed_batch_ids=tuple(item.batch.batch_id for item in batch_results),
+            remaining_planned_batches=len(self._pending_batches(plan)),
+            calls=calls,
+        )
+        _atomic_receipt(receipt_path, receipt)
+        if retryable or failed:
+            raise TrialSourceImportError(
+                "scripted Think stage did not complete; receipt was written"
+            )
+        return receipt
+
+    def _pending_batches(self, plan: TrialThinkPreflightV1) -> tuple[TrialThinkBatchPlanV1, ...]:
+        event_ids = tuple(item for batch in plan.batches for item in batch.route_event_ids)
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT event_id, status
+                FROM evidence.route_outbox
+                WHERE tenant_id = %s AND event_id = ANY(%s::text[])
+                """,
+                (str(plan.tenant_id), list(event_ids)),
+            ).fetchall()
+        statuses = {str(row[0]): str(row[1]) for row in rows}
+        if set(statuses) != set(event_ids):
+            raise TrialSourceImportError("scripted Think preflight routes are missing")
+        pending: list[TrialThinkBatchPlanV1] = []
+        published_seen = True
+        for batch in plan.batches:
+            batch_statuses = {statuses[item] for item in batch.route_event_ids}
+            if len(batch_statuses) != 1 or not batch_statuses <= {"pending", "published"}:
+                raise TrialSourceImportError("scripted Think batch has partial or leased state")
+            status = next(iter(batch_statuses))
+            if status == "published":
+                if not published_seen:
+                    raise TrialSourceImportError(
+                        "scripted Think published batches are not a prefix"
+                    )
+            else:
+                published_seen = False
+                pending.append(batch)
+        return tuple(pending)

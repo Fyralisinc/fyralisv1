@@ -4767,3 +4767,11 @@ consume results in deterministic input order, register shared source/container i
 parallel work, and prove interruption/replay plus exact post-import binding/route coverage. Report
 trigger-only token estimates as trigger-only; Retrieval/context overhead needs its own pre-model
 receipt before any paid call.
+
+## LRN-20260906-324 — A typed receipt is not a sealed stage handoff
+
+Parsing a strict, content-free receipt proves its shape but not that it is the exact output accepted
+from the preceding stage. A locally modified file can remain perfectly valid. For a resumable
+operator pipeline, require the operator to carry forward the prior file's SHA-256, verify the raw
+bytes before parsing, and commit that digest into the next receipt. Keep the preflight read-only so
+a rejected digest cannot claim or mutate work.

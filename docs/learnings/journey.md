@@ -106,13 +106,16 @@ dated journey entries are append-only and preserve what happened, including mist
   pending-grounding work item. Its Evidence-owned `source_ingestion_v1` decision projection blocks
   singular and exact claims unless a later phase records `READY_FOR_THINK`; this boundary has no
   READY writer, broker offset commit, Object resolution, authorization release, or Think path.
-  The separately authorized expedited Slack/Notion trial has completed TRIAL-1 through TRIAL-3:
-  strict disabled-by-default source configuration, bounded read-only HTTP, allowlisted Slack API/export
+  The separately authorized expedited Slack/Notion trial has completed TRIAL-1 through TRIAL-3 and
+  TRIAL-4-local: strict disabled-by-default source configuration, bounded read-only HTTP,
+  allowlisted Slack API/export
   and Notion page/block acquisition, configuration-fenced content-addressed local raw custody,
   completed-capture sealing, strict Slack/Notion normalized observations, a deterministic sealed
   replay spool, pure canonical adapters, and a bounded local PostgreSQL importer with exact
-  source-reference Objects/bindings and post-binding document-route release. No operator CLI,
-  provider credential, company data, model call, or Think activation exists in that trial lane yet.
+  source-reference Objects/bindings, post-binding document-route release, exact receipt-digest
+  handoffs, a frozen content-free Think plan, and a provider-free no-change drain through the real
+  fixed-count workflow. No provider credential, company data, external model call, State effect, or
+  live Think activation exists in that trial lane yet.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11538,3 +11541,41 @@ artifacts, unavailable local wheel build backend and default-socket PostgreSQL a
 changed trial test fails. Repository-wide formatting remains non-green on the same 36 untouched
 baseline files. The test database and synthetic credentials were disposable, and no external write
 or provider/model call occurred.
+
+## 2026-09-06 — TRIAL-4-local freezes and rehearses Think without an external model
+
+Tests were written first for a no-claim Think preflight, exact batch membership, content-free
+receipts, one-batch pause, complete resume, actual prompt-size enforcement and operator invocation.
+They initially failed because neither the control contracts nor `run_source_trial.py` existed.
+Self-review then found that accepting a parsed prior receipt was weaker than the trial's sealed-stage
+contract; both handoffs now require and verify the exact prior file SHA-256 before parsing.
+
+The smallest control reuses the existing fixed-count assimilation worker, canonical runtime
+composition, Codex prompt renderer and evaluation hard-cap adapter. Preflight performs no database
+mutation and freezes every pending ASSIMILATE route/Evidence pair, deterministic batch membership,
+trigger sizes, semantic search/repair budgets, worst-case physical calls, a per-call rendered-prompt
+limit and an estimated input-token ceiling. Scripted execution returns only `no_change`, publishes
+complete batches through the real workflow, supports prefix-only pause/resume and records exact
+request/prompt/token sizes without content. It launches no subprocess, makes no external model call
+and creates no Object-State effect.
+
+Lifecycle accounting: add provider-free control contracts and composition to the existing local
+trial app, one explicitly selected script, PostgreSQL/operator tests and a runbook; modify the
+expedited plan/current position/TODO only. Supersede the parsed-contract-only handoff during this
+boundary before release. Retire or delete no repository code, schema, migration or artifact.
+Preserve provider clients, canonical import, production readiness fences, fixed-count batching,
+Semantic prompts/contracts, State behavior and every deployed-role default unchanged.
+TODO-20260906-076 still owns eventual deletion of this temporary lane. TRIAL-4-live remains
+unimplemented and requires explicit external-model/data-egress authority; TRIAL-5 still owns full
+capture/normalize/import command composition and the spammer rehearsal.
+
+The complete trial/control, architecture, Evidence/document, Object and evaluation-cap regression
+lane passes all 177 selected tests against disposable PostgreSQL. Existing fixed-count
+pause/recovery and Codex prompt-rendering tests also pass. Strict mypy passes all 172 source files;
+full Ruff rules, architecture boundaries, public snapshots, affected-file formatting and diff
+hygiene pass. The repository-wide no-PostgreSQL suite remains explicitly non-green at 108 failures,
+870 passes, 444 skips and 49 deselections. The failures remain the known absent historical
+evaluation/preflight artifacts, unavailable local wheel build backend and default-socket
+PostgreSQL assumptions; no changed trial test fails. Repository-wide formatting remains non-green
+on the same 36 untouched baseline files. The test database is tmpfs-backed and synthetic; it is
+destroyed after validation.
