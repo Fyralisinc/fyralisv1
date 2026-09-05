@@ -150,3 +150,14 @@ State writers, Learning policies, registry/binding, schedulers, DDL/migrations a
 No temporary compatibility flag or alternate production architecture was introduced. Main and its
 original artifacts remain untouched. Journey, decisions, learnings and TODO records were updated for
 actual implementation, lessons and the explicit Object/scale deferrals.
+
+## Final verification and cleanup
+
+Commit `ef99cea1` passes a fresh provider-free run at
+`artifacts/evaluation/changing-company-story-v1/provider-free-20260905T224646Z/receipt.json`:
+161 records, eight width-20 batches, 42 logical calls, zero physical provider calls, all mechanical
+checks and replay passed. This does not extend live qualification beyond baseline `6507457a`.
+Nine task-owned rehearsal databases were removed after dump SHA-256 and `pg_restore --list`
+verification and an active-connection check. Every dump and receipt is preserved, with the later
+lifecycle action in `rehearsal-cleanup-20260905.json`. The live database remains available for
+inspection. Original main remains at `0cf25683`, with its original untracked artifacts untouched.
