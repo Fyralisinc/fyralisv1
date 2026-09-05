@@ -13,6 +13,7 @@ from fyralis.connectors.notion import (
     NotionClientV1,
     NotionInstallationConfigV1,
     NotionTrialLimitsV1,
+    notion_configuration_digest_v1,
 )
 from fyralis.connectors.runtime import TrialFileCustody
 from tests.connectors.test_source_http import mock_source
@@ -119,3 +120,22 @@ def test_notion_contract_defaults_off_and_is_strict() -> None:
         config("http://127.0.0.1:7006", allowed_page_ids=frozenset())
     with pytest.raises(ValidationError):
         NotionTrialLimitsV1(max_depth=0)
+
+
+def test_notion_contract_canonicalizes_equivalent_page_uuid_spellings() -> None:
+    compact = "3d270bc46e41800b95fdf7269997eb65"
+    canonical = "3d270bc4-6e41-800b-95fd-f7269997eb65"
+
+    selected = config(
+        "http://127.0.0.1:7006",
+        allowed_page_ids=frozenset({compact, canonical}),
+    )
+    canonical_only = config(
+        "http://127.0.0.1:7006",
+        allowed_page_ids=frozenset({canonical}),
+    )
+
+    assert selected.allowed_page_ids == frozenset({canonical})
+    assert notion_configuration_digest_v1(selected) == notion_configuration_digest_v1(
+        canonical_only
+    )

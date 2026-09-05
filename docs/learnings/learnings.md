@@ -4788,3 +4788,15 @@ Future guardrail: run the complete provider-free workflow before paid Think, mea
 and treat the preflight's search/repair call ceiling—not the happy-path batch count—as the maximum
 financial exposure. Start live use with one, then five, then 25 batches and require a new explicit
 cap before releasing the remaining frozen corpus.
+
+## LRN-20260906-326 — Canonicalize provider UUID spelling at the authority boundary
+
+A live Notion page read returned the same UUID selected from the web URL, but the URL used 32 compact
+hexadecimal characters while the API returned the canonical hyphenated spelling. Exact raw-string
+comparison rejected the authorized page even though the underlying identifier was equal.
+
+Future guardrail: canonicalize UUID-shaped allowlist values before configuration digests, provider
+requests, custody resource IDs and equality checks. Collapse equivalent spellings to one authority
+entry, while preserving exact non-UUID identifiers when a provider contract permits them. Rotate
+the installation generation and use fresh custody after changing authority normalization; never
+reinterpret a partially captured generation in place.

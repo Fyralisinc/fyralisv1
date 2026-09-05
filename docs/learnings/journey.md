@@ -115,8 +115,10 @@ dated journey entries are append-only and preserve what happened, including mist
   source-reference Objects/bindings, post-binding document-route release, exact receipt-digest
   handoffs, explicit capture/normalize/import operator stages, a loopback-only spammer E2E gate, a
   frozen content-free Think plan, and a provider-free no-change drain through the real fixed-count
-  workflow. No real provider credential, company data, external model call, State effect, or live
-  Think activation exists in that trial lane yet.
+  workflow. The owner-sandbox read-only provider gate now passes for three Slack channels and five
+  Notion pages through sealed capture, canonical replay and a complete provider-free Think drain.
+  No company data, external model call, State effect, or live Think activation exists in that trial
+  lane yet.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11630,3 +11632,46 @@ historical evaluation artifacts, missing wheel backend and default-socket Postgr
 with no changed trial test failure. All synthetic credentials stayed process-local. Both tmpfs
 databases and mock processes were destroyed; generated trial files were moved to local trash and are
 recoverable until that trash is emptied.
+
+## 2026-09-06 — Owner sandbox proves live Slack and Notion reads before paid Think
+
+The requesting project/change owner supplied replacement Slack and Notion credentials through a
+mode-0600 file outside the repository and approved read-only use against the owner's sandbox. Exact
+identity checks selected three public Slack channels where the bot was a member and five explicitly
+shared Notion child pages. No provider write, company corpus or external model call was authorized.
+
+Slack captured and normalized 28 observations. The first Notion capture stopped before committing a
+page response because the web URL's compact UUID and the API's equivalent hyphenated UUID compared
+as different strings. That non-green generation is preserved separately. A focused regression was
+written first and failed on the old behavior. The smallest repair canonicalizes UUID-shaped page
+allowlist values while preserving non-UUID provider IDs used by controlled mocks; equivalent input
+spellings now also produce the same configuration digest. A new installation generation and fresh
+capture then sealed five Notion observations.
+
+Both sealed sources replayed with credential variables absent and reproduced their exact spool
+digests. Two canonical imports produced the same receipt bytes and left exactly 54 Evidence, eight
+source-reference Objects, 54 current bindings and 54 pending routes. The content-free Think
+preflight froze six batches with a conservative ceiling of 30 physical calls, 1,800,000 rendered
+prompt characters and 450,000 estimated input tokens. The one-then-five provider-free ladder drained
+all six batches with six successful local calls, zero retries, failures, external calls or State
+effects, and no remaining planned batch.
+
+Lifecycle accounting: modify only Notion trial configuration normalization, its focused regression,
+the expedited plan and learning records. Add no dependency, schema, migration, runtime role,
+provider write, external-model selector or production transport. Supersede raw string equality for
+UUID-shaped Notion page configuration with canonical UUID equality; preserve arbitrary non-UUID test
+identifiers, the failed capture evidence, all sealed receipts, existing Evidence/Think semantics and
+every production gate. TODO-20260906-076 continues to own deletion of the temporary trial lane.
+TRIAL-4-live still requires explicit provider, data-egress and cost/call authorization; no live-model
+or company-data claim follows from this gate.
+
+The complete 86-case connector suite passes 85 tests with one existing environment-gated skip. All
+127 selected PostgreSQL source-trial, Evidence and Object regressions pass against disposable
+databases. Full Ruff rules, strict mypy across 172 source files, architecture boundaries, public
+contract snapshots, changed-file formatting and diff hygiene pass. Repository-wide formatting
+remains explicitly non-green on the same 39 untouched baseline files. One post-import diagnostic
+command was also non-green because it queried a nonexistent table name; the two imports and their
+receipt digest had already passed, and the corrected read-only query proved the exact canonical
+inventory. The immediate post-stop cleanup check observed Docker's asynchronous `--rm` still in
+progress; a bounded retry verified that the tmpfs database was destroyed. Secrets remain outside
+the repository and no changed file contains a credential.

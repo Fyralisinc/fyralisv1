@@ -3,8 +3,9 @@
 - Status: execution authorized by Sarthak Sharma, requesting project/change owner. TRIAL-1 durable
   acquisition, TRIAL-2 normalization/sealed-spool and TRIAL-3 canonical-import boundaries are
   implemented locally as of 2026-09-06. TRIAL-4-local and the provider-free TRIAL-5 simulator
-  composition are also implemented; external-model canaries and every live boundary remain
-  unimplemented and separately gated.
+  composition are also implemented. The read-only OWNER-SANDBOX provider path and complete
+  provider-free Think drain passed on 2026-09-06; external-model canaries and company live access
+  remain unimplemented and separately gated.
 - Timebox: approximately 20 hours to a controlled company-data trial.
 - Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
   complete V1 Evidence/Object/Think path on a staged cohort, and make the expensive model drain
@@ -253,7 +254,7 @@ Each boundary is tests-first, self-reviewed, documented and committed separately
 | TRIAL-4-live model canaries | pending | Explicit model/provider and egress acknowledgments; pricing; one/five/25 staged canaries and result review | Each stage stays within its frozen call/prompt/cost ceiling and is accepted before the next | Automatic continuation, production activation or full drain without review |
 | TRIAL-5 simulator E2E | implemented | Reproducible runbook and opt-in loopback-only gate against `/home/sarthak/spammer`; large synthetic corpus rehearsal | Complete capture/normalize/import/scripted-Think/replay is green; acquisition/import throughput and projected model calls are measured before live use | Company data, external model or production claim |
 | OPTIONAL-TRANSPORT-SHADOW | <=2 h, buffer only | Local MinIO/Kafka containers and byte/count round-trip of the frozen raw/normalized manifests | Shadow output exactly matches frozen manifest; failures do not block Think | Production adapters, offsets, deployed workers or canonical writes |
-| OWNER-SANDBOX | 1–2 h | Owner's real tokens and a moderate allowlisted sample | Auth/inventory, capture, normalize, import and one live-model batch pass without leakage | Company data or full backfill |
+| OWNER-SANDBOX | provider path passed; live model pending | Owner's real tokens and a moderate allowlisted sample | Read-only auth/inventory, capture, normalize, sealed replay, canonical import and provider-free Think pass; one live-model batch remains separately gated | Company data, automatic paid continuation or full backfill |
 | COMPANY-TRIAL | separately elapsed | Consenting company's credentials/export and sealed scope | Full selected capture/normalization completes; canonical preflight accepted; staged Think canary then capped/full drain | Production activation, serving or Phase 5 claim |
 
 TRIAL-1 implementation evidence is limited to sanitized/provider-free tests. It provides strict
@@ -319,6 +320,19 @@ full paid drain. A separate 12-observation opt-in E2E rerun proved sealed captur
 canonical-import replay and one scripted batch in 5.38 seconds. Simulator preparation itself was
 non-green because an unrelated Mercury seed collided after the requested Slack/Notion corpus had
 already replayed; that sibling-repository defect is a recorded limitation, not a green claim.
+
+The 2026-09-06 owner-sandbox qualification used one rotated Slack bot token and one Notion internal
+connection token from a protected file outside the repository. Exact read-only identity and access
+checks selected three public bot-member Slack channels and five child Notion pages. Slack sealed 28
+observations; the first Notion attempt failed closed because equivalent compact and hyphenated UUID
+spellings compared unequal. That failed generation remains preserved. A tests-first canonical UUID
+repair and a fresh installation generation then sealed five Notion observations. Both sources
+replayed byte-identically with credentials absent. Canonical import replayed byte-identically and
+produced 54 Evidence, 8 exact source-reference Objects, 54 current bindings and 54 pending routes.
+The six-batch provider-free drain completed with six local calls, zero retries/failures/external
+calls/State effects and no remaining route. Its conservative preflight ceiling was 30 physical
+calls, 1,800,000 rendered prompt characters and 450,000 estimated input tokens. No live model,
+company data, provider write, production transport or deployment was used or qualified.
 
 The engineering critical path is approximately 16 hours before owner credentials, leaving about
 four hours for integration surprises and the owner sandbox. Company acquisition time is additional

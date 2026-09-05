@@ -1,4 +1,5 @@
 import unicodedata
+import uuid
 from typing import Annotated
 
 from pydantic import Field, field_validator
@@ -51,6 +52,21 @@ class NotionInstallationConfigV1(Contract):
         if not normalized.strip():
             raise ValueError("Notion identity cannot be blank")
         return normalized
+
+    @field_validator("allowed_page_ids")
+    @classmethod
+    def normalize_page_ids(cls, values: frozenset[str]) -> frozenset[str]:
+        normalized: set[str] = set()
+        for value in values:
+            compact = value.replace("-", "")
+            if len(compact) == 32:
+                try:
+                    value = str(uuid.UUID(hex=compact))
+                except ValueError:
+                    normalized.add(value)
+                    continue
+            normalized.add(value)
+        return frozenset(normalized)
 
     @field_validator("base_url")
     @classmethod
