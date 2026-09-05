@@ -120,8 +120,12 @@ dated journey entries are append-only and preserve what happened, including mist
   A separately authorized one-batch live Codex canary then processed the first ten frozen Evidence
   in two successful bounded calls, published exactly ten routes and created three supported
   Object-local State effects. Frozen order made that batch Notion-only, so a live Slack semantic
-  turn remains unproved. Five owner-sandbox batches remain pending; no company data, automatic
-  continuation, production activation or later live stage is authorized.
+  turn remained unproved at that point. A separately authorized fresh Slack-only batch then passed
+  in two calls, publishing ten Slack routes and creating three supported effects, thirteen active
+  entries and two relevant Investigations across three channel Objects. Both source-specific live
+  handoffs now pass in the owner sandbox. Their disposable databases were destroyed with undrained
+  routes, and no company data, broader drain, production activation or later live stage is
+  authorized.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11721,3 +11725,37 @@ also non-green environment attempts (`psycopg` absent and `uv` unavailable); val
 repository `.venv`. A metadata-only post-run query used a nonexistent `operation` column after its
 route/run/effect counts had succeeded; the corrected schema-aware audit proved three supported,
 digest-bearing effects across three Objects. No company data or source-provider write occurred.
+
+## 2026-09-06 — Fresh Slack-only owner-sandbox Think batch closes the source gap
+
+After reviewing the Notion-only first canary, the requesting project/change owner authorized the
+recommended fresh Slack-only boundary under the same exact limits: one ten-Evidence batch, at most
+five physical calls, at most 60,000 rendered prompt characters per call, and the existing
+`gpt-5.6-sol`/medium State-only provider configuration. The already implemented hard-cap and egress
+tests passed against fresh disposable PostgreSQL before external access. No source code, prompt,
+State contract, provider configuration or canonical schema changed in this boundary.
+
+The exact sealed Slack spool replayed without a source credential and imported 28 observations as
+28 canonical Evidence with 28 pending routes. Preflight froze three exact batches. The first batch
+contained ten Slack Evidence and completed with one search and one finalization call, rendering
+24,054 and 31,793 prompt characters. Both calls succeeded; exactly ten Slack routes published while
+eighteen routes/two batches remained pending. Three supported, digest-bearing effects across all
+three channel Objects materialized thirteen active attributed entries and two open Investigations.
+Content review found the entries coherent with the selected messages and the Investigations
+appropriately asked for the still-missing permission-test result and large-workspace benchmark
+scope. No unsupported closure or commitment was observed.
+
+Lifecycle accounting: add three mode-0600 proof receipts outside the repository and modify only the
+expedited plan and journey. Add, modify, supersede or retire no runtime path, contract, schema,
+migration, configuration, test or dependency. Preserve the sealed provider captures/spools, live
+hard caps, canonical semantics, disabled deployed roles and every company/production gate.
+TODO-20260906-076 remains unchanged and still owns eventual retirement of the trial lane. The
+tmpfs database was destroyed after review, so the receipt proves the isolated source handoff but is
+not a resumable State database or authorization for the remaining Slack corpus.
+
+The ten focused controller/operator tests pass against migrated disposable PostgreSQL. The live
+receipt records two successful calls, zero retries/failures, three State effects and two remaining
+batches. Receipt and handoff files are mode 0600. No repository file contains the source token, no
+Slack/provider write occurred, and no broader test was rerun because this boundary changed
+documentation and external proof artifacts only. The previously recorded broader
+evaluation-inclusive suite remains explicitly non-green due to absent historical artifacts.
