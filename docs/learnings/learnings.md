@@ -4741,3 +4741,15 @@ every restart; never materialize a corpus-sized page tuple merely to rebuild tra
 the capture root to the exact tenant, source, installation generation and authority-bearing
 configuration digest. Count HTTP retry attempts—not just logical reads—against the hard request
 budget, and advance a cursor only after both raw bytes and its content-free receipt are durable.
+
+## LRN-20260906-322 — Seal acquisition completeness before deterministic normalization
+
+Content-addressed raw objects and durable per-resource checkpoints prove individual writes, but they
+do not prove that the selected capture is complete. Letting a normalizer enumerate whatever receipts
+happen to exist can silently turn an interrupted acquisition into an apparently valid corpus.
+
+Future guardrail: seal the exact authority, expected completed resources, ordered receipt digests and
+raw-object digests before normalization. Make normalized semantic conflict detection independent of
+raw-lineage volatility, while the final replay manifest separately pins the exact wire bytes and raw
+provenance. Preserve provider document order explicitly; a complete set of blocks in breadth-first
+order is not the same document structure as depth-first source order.

@@ -41,7 +41,7 @@ class SlackExportReaderV1:
                 source_instance_id=self._selection.source_instance_id,
                 connector_installation_id=self._selection.connector_installation_id,
                 installation_generation=self._selection.installation_generation,
-                configuration_digest=_selection_digest(self._selection),
+                configuration_digest=slack_export_selection_digest_v1(self._selection),
             )
         )
         channels_path = export_root / "channels.json"
@@ -75,6 +75,7 @@ class SlackExportReaderV1:
 
         files = 0
         messages = 0
+        sealed_resources = ["export-channel-inventory"]
         for channel_id, channel_name in sorted(selected.items()):
             directory = export_root / channel_name
             if directory.is_symlink():
@@ -98,19 +99,23 @@ class SlackExportReaderV1:
                 messages += len(values)
                 if messages > self._selection.limits.max_messages:
                     raise SlackAcquisitionError("Slack export message bound exceeded")
+                resource_id = f"export:{channel_id}:{path.name}"
                 custody.commit_page(
                     source_type="slack",
-                    resource_id=f"export:{channel_id}:{path.name}",
+                    resource_id=resource_id,
                     cursor_before=None,
                     cursor_after=None,
                     complete=True,
                     raw_response=raw,
                 )
+                sealed_resources.append(resource_id)
                 files += 1
-        return SlackExportSummaryV1(channels=len(selected), files=files, messages_seen=messages)
+        summary = SlackExportSummaryV1(channels=len(selected), files=files, messages_seen=messages)
+        custody.seal("slack", tuple(sealed_resources))
+        return summary
 
 
-def _selection_digest(selection: SlackExportSelectionV1) -> str:
+def slack_export_selection_digest_v1(selection: SlackExportSelectionV1) -> str:
     value = selection.model_dump(mode="json")
     value["allowed_channel_ids"] = sorted(selection.allowed_channel_ids)
     raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()

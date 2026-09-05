@@ -1,8 +1,8 @@
 # Slack and Notion expedited end-to-end trial plan
 
 - Status: execution authorized by Sarthak Sharma, requesting project/change owner. TRIAL-1 durable
-  acquisition is implemented locally as of 2026-09-06; TRIAL-2 and every later boundary remain
-  unimplemented and separately gated.
+  acquisition and TRIAL-2 normalization/sealed-spool boundaries are implemented locally as of
+  2026-09-06; TRIAL-3 and every later boundary remain unimplemented and separately gated.
 - Timebox: approximately 20 hours to a controlled company-data trial.
 - Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
   complete V1 Evidence/Object/Think path on a staged cohort, and make the expensive model drain
@@ -76,11 +76,6 @@ Already implemented and reused unchanged:
 
 Missing for this trial:
 
-- Slack and Notion V1 read clients and credential contracts;
-- content-addressed local raw custody, durable per-resource checkpoints and an append-only
-  normalized spool;
-- a small provider-neutral `NormalizedObservationV1` trial contract;
-- Slack-message and Notion-page normalizers;
 - a deterministic observation-to-`EvidenceCandidate` adapter;
 - an operator-only composition that imports a sealed spool, registers source descriptors/Objects,
   binds Evidence, produces a model-cost plan and drains existing Think work in capped stages;
@@ -264,8 +259,18 @@ disabled-by-default configuration and environment-secret references, bounded rea
 allowlisted Slack history/thread acquisition, an already-extracted Slack export reader, allowlisted
 Notion page/recursive-block acquisition, and local content-addressed raw custody with exact
 configuration/generation fencing. Raw bytes are durable before a content-free receipt, and the
-receipt is durable before its cursor. It does not yet provide an operator command, a sealed capture
-manifest, normalized observations, canonical import, database writes, or Think.
+receipt is durable before its cursor.
+
+TRIAL-2 seals each completed acquisition to the exact authority, resource set, receipt chain and
+raw-object digests before normalization. It adds a strict versioned `NormalizedObservationV1`,
+source/payload/container identity checks, Slack message and depth-first structural Notion document
+normalizers, and a deterministic length-delimited observation spool. Repeated equal normalization
+is idempotent even when raw lineage is volatile; equal source identity/revision with different
+normalized content fails closed. The spool manifest pins authority, ordered observation identities,
+wire digests, skip/truncation accounting and the complete spool digest. Immutable fixtures and
+provider-free replay/tamper tests qualify only this local boundary. There is still no operator
+command, observation-to-Evidence adapter, canonical import, database write, Object binding, model
+call, Think activation or live-provider qualification.
 
 The engineering critical path is approximately 16 hours before owner credentials, leaving about
 four hours for integration surprises and the owner sandbox. Company acquisition time is additional
@@ -279,19 +284,25 @@ binding coverage or paid-Think gates.
 
 ```text
 src/fyralis/ingestion/observation.py
-    strict NormalizedObservationV1 plus pure Slack-Evidence/Notion-document adaptation
+    strict NormalizedObservationV1 contract and deterministic wire/identity functions
 
 src/fyralis/connectors/http.py
     minimal bounded stdlib JSON transport shared by these two clients only
 
 src/fyralis/connectors/runtime/trial_files.py
-    content-addressed atomic raw objects, append-only receipts/checkpoints and normalized spool
+    content-addressed atomic raw objects, append-only receipts/checkpoints and capture sealing
+
+src/fyralis/connectors/runtime/trial_spool.py
+    deterministic staged observation records, sealed length-delimited replay and manifest
 
 src/fyralis/connectors/slack/{types,client,normalizer}.py
     Slack API/export read contract and provider-record -> observation
 
 src/fyralis/connectors/notion/{types,client,normalizer}.py
     Notion read/config contract, page assembly and provider-record -> observation
+
+src/fyralis/ingestion/trial_adapter.py
+    future TRIAL-3 pure Slack-Evidence/Notion-document adaptation
 
 src/fyralis/app/source_trial.py
     top-layer stage manifests, bulk import, exact source-reference binding and Think control

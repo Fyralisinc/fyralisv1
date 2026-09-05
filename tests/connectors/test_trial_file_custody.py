@@ -125,3 +125,32 @@ def test_tampered_raw_object_or_receipt_chain_is_rejected(tmp_path) -> None:
     (tmp_path / receipt.raw_object_key).write_bytes(b'{"id":"tampered"}')
     with pytest.raises(TrialCustodyConflict, match="raw object"):
         custody.read_resource_pages("notion", "page:one")
+
+
+def test_capture_seal_requires_complete_resources_and_detects_later_tamper(tmp_path) -> None:
+    custody = TrialFileCustody(tmp_path)
+    custody.bind_authority(authority())
+    custody.commit_page(
+        source_type="slack",
+        resource_id="history:C1",
+        cursor_before=None,
+        cursor_after="next",
+        complete=False,
+        raw_response=b'{"messages":[]}',
+    )
+    with pytest.raises(TrialCustodyConflict, match="not complete"):
+        custody.seal("slack", ("history:C1",))
+    custody.commit_page(
+        source_type="slack",
+        resource_id="history:C1",
+        cursor_before="next",
+        cursor_after=None,
+        complete=True,
+        raw_response=b'{"messages":[]}',
+    )
+    manifest = custody.seal("slack", ("history:C1",))
+    assert custody.verify_sealed() == manifest
+    receipt = custody.read_resource_pages("slack", "history:C1")[0][0]
+    (tmp_path / receipt.raw_object_key).write_bytes(b"tampered")
+    with pytest.raises(TrialCustodyConflict, match="raw object"):
+        custody.verify_sealed()

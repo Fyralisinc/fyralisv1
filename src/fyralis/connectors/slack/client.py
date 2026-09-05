@@ -169,7 +169,7 @@ class SlackClientV1:
                     source_instance_id=self._configuration.source_instance_id,
                     connector_installation_id=self._configuration.connector_installation_id,
                     installation_generation=self._configuration.installation_generation,
-                    configuration_digest=_configuration_digest(self._configuration),
+                    configuration_digest=slack_configuration_digest_v1(self._configuration),
                 )
             )
         except TrialCustodyConflict as error:
@@ -190,6 +190,7 @@ class SlackClientV1:
             complete=True,
             raw_response=auth.raw,
         )
+        sealed_resources = ["identity", "channel-inventory"]
 
         inventory_pages = self._capture_paginated(
             custody,
@@ -216,6 +217,7 @@ class SlackClientV1:
         thread_parents: list[tuple[str, str]] = []
         for channel_id in sorted(found):
             history_resource = f"history:{channel_id}"
+            sealed_resources.append(history_resource)
             history_pages += self._capture_paginated(
                 custody,
                 resource_id=history_resource,
@@ -246,6 +248,7 @@ class SlackClientV1:
 
         for channel_id, parent_ts in sorted(set(thread_parents)):
             thread_resource = f"thread:{channel_id}:{parent_ts}"
+            sealed_resources.append(thread_resource)
             thread_pages += self._capture_paginated(
                 custody,
                 resource_id=thread_resource,
@@ -264,7 +267,7 @@ class SlackClientV1:
                 if bounded_messages_seen > self._configuration.limits.max_messages:
                     raise SlackAcquisitionError("Slack message bound exceeded")
 
-        return SlackCaptureSummaryV1(
+        summary = SlackCaptureSummaryV1(
             workspace_id=workspace_id,
             channels=len(found),
             inventory_pages=inventory_pages,
@@ -272,9 +275,11 @@ class SlackClientV1:
             thread_pages=thread_pages,
             messages_seen=messages_seen,
         )
+        custody.seal("slack", tuple(sealed_resources))
+        return summary
 
 
-def _configuration_digest(configuration: SlackInstallationConfigV1) -> str:
+def slack_configuration_digest_v1(configuration: SlackInstallationConfigV1) -> str:
     value = configuration.model_dump(mode="json", exclude={"enabled"})
     value["allowed_channel_ids"] = sorted(configuration.allowed_channel_ids)
     raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()

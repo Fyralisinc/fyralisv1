@@ -22,6 +22,7 @@ class NotionTrialLimitsV1(Contract):
     max_block_pages: Annotated[int, Field(ge=1, le=1_000_000)] = 100_000
     max_blocks: Annotated[int, Field(ge=1, le=10_000_000)] = 2_000_000
     max_requests: Annotated[int, Field(ge=1, le=10_000_000)] = 1_000_000
+    max_characters_per_page: Annotated[int, Field(ge=1, le=100_000_000)] = 10_000_000
 
 
 class NotionInstallationConfigV1(Contract):
@@ -62,3 +63,10 @@ class NotionCaptureSummaryV1(Contract):
     pages: Annotated[int, Field(ge=0)]
     block_pages: Annotated[int, Field(ge=0)]
     blocks_seen: Annotated[int, Field(ge=0)]
+
+
+class NotionNormalizationSummaryV1(Contract):
+    staged: Annotated[int, Field(ge=0)]
+    duplicates: Annotated[int, Field(ge=0)]
+    skip_reasons: tuple[str, ...]
+    truncation_reasons: tuple[str, ...]

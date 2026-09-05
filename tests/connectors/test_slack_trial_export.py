@@ -2,12 +2,13 @@ import json
 
 import pytest
 
-from fyralis.connectors.runtime import TrialFileCustody
+from fyralis.connectors.runtime import TrialFileCustody, TrialObservationSpool
 from fyralis.connectors.slack import (
     SlackAcquisitionError,
     SlackExportReaderV1,
     SlackExportSelectionV1,
     SlackTrialLimitsV1,
+    normalize_slack_capture_v1,
 )
 
 
@@ -50,6 +51,13 @@ def test_extracted_slack_export_captures_only_allowlisted_channels(tmp_path) -> 
     raw = b"\n".join(path.read_bytes() for path in (capture / "raw").glob("*.json"))
     assert b"safe synthetic" in raw
     assert b"must not be captured" not in raw
+
+    spool = TrialObservationSpool(tmp_path / "spool", TrialFileCustody(capture).authority())
+    normalized = normalize_slack_capture_v1(
+        TrialFileCustody(capture), selection(), spool, export_workspace_id="T-SYNTHETIC"
+    )
+    spool.seal(skips=normalized.skip_reasons, truncations=normalized.truncation_reasons)
+    assert [item.payload.text for item in spool.read_verified()] == ["safe synthetic"]
 
 
 def test_export_rejects_missing_allowlist_entries_and_symlinked_content(tmp_path) -> None:

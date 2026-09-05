@@ -164,7 +164,7 @@ class NotionClientV1:
                     source_instance_id=self._configuration.source_instance_id,
                     connector_installation_id=self._configuration.connector_installation_id,
                     installation_generation=self._configuration.installation_generation,
-                    configuration_digest=_configuration_digest(self._configuration),
+                    configuration_digest=notion_configuration_digest_v1(self._configuration),
                 )
             )
         except TrialCustodyConflict as error:
@@ -184,6 +184,7 @@ class NotionClientV1:
             complete=True,
             raw_response=identity_response.raw,
         )
+        sealed_resources = ["identity"]
 
         page_count = 0
         block_page_count = 0
@@ -203,6 +204,7 @@ class NotionClientV1:
                 complete=True,
                 raw_response=page_response.raw,
             )
+            sealed_resources.append(f"page:{page_id}")
             page_count += 1
 
             pending: list[tuple[str, int]] = [(page_id, 1)]
@@ -212,6 +214,7 @@ class NotionClientV1:
                 if block_id in visited:
                     raise NotionAcquisitionError("Notion block graph contains a cycle")
                 visited.add(block_id)
+                sealed_resources.append(f"blocks:{block_id}")
                 page_total, pages = self._capture_blocks(custody, block_id=block_id)
                 block_page_count += page_total
                 if block_page_count > self._configuration.limits.max_block_pages:
@@ -230,15 +233,17 @@ class NotionClientV1:
                                 raise NotionAcquisitionError("Notion block depth bound exceeded")
                             pending.append((_object_id(block.get("id"), "block ID"), depth + 1))
 
-        return NotionCaptureSummaryV1(
+        summary = NotionCaptureSummaryV1(
             workspace_identity=workspace_identity,
             pages=page_count,
             block_pages=block_page_count,
             blocks_seen=block_count,
         )
+        custody.seal("notion", tuple(sealed_resources))
+        return summary
 
 
-def _configuration_digest(configuration: NotionInstallationConfigV1) -> str:
+def notion_configuration_digest_v1(configuration: NotionInstallationConfigV1) -> str:
     value = configuration.model_dump(mode="json", exclude={"enabled"})
     value["allowed_page_ids"] = sorted(configuration.allowed_page_ids)
     raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()

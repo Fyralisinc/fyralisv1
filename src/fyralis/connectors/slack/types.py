@@ -21,6 +21,7 @@ class SlackTrialLimitsV1(Contract):
     max_messages: Annotated[int, Field(ge=1, le=10_000_000)] = 1_000_000
     max_requests: Annotated[int, Field(ge=1, le=10_000_000)] = 1_000_000
     max_export_file_bytes: Annotated[int, Field(ge=1024, le=268_435_456)] = 67_108_864
+    max_message_characters: Annotated[int, Field(ge=1, le=1_000_000)] = 100_000
 
 
 class SlackInstallationConfigV1(Contract):
@@ -78,3 +79,10 @@ class SlackExportSummaryV1(Contract):
     channels: Annotated[int, Field(ge=0)]
     files: Annotated[int, Field(ge=0)]
     messages_seen: Annotated[int, Field(ge=0)]
+
+
+class SlackNormalizationSummaryV1(Contract):
+    staged: Annotated[int, Field(ge=0)]
+    duplicates: Annotated[int, Field(ge=0)]
+    skip_reasons: tuple[str, ...]
+    truncation_reasons: tuple[str, ...]

@@ -106,11 +106,12 @@ dated journey entries are append-only and preserve what happened, including mist
   pending-grounding work item. Its Evidence-owned `source_ingestion_v1` decision projection blocks
   singular and exact claims unless a later phase records `READY_FOR_THINK`; this boundary has no
   READY writer, broker offset commit, Object resolution, authorization release, or Think path.
-  The separately authorized expedited Slack/Notion trial has completed only TRIAL-1: strict
+  The separately authorized expedited Slack/Notion trial has completed TRIAL-1 and TRIAL-2: strict
   disabled-by-default source configuration, bounded read-only HTTP, allowlisted Slack API/export
-  and Notion page/block acquisition, and configuration-fenced content-addressed local raw custody.
-  No normalized observation, canonical Evidence/Object write, operator composition, provider
-  credential, company data, model call, or Think activation exists in that trial lane yet.
+  and Notion page/block acquisition, configuration-fenced content-addressed local raw custody,
+  completed-capture sealing, strict Slack/Notion normalized observations, and a deterministic sealed
+  replay spool. No canonical Evidence/Object write, operator composition, provider credential,
+  company data, model call, or Think activation exists in that trial lane yet.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11453,3 +11454,41 @@ repository suite remains explicitly non-green at the unchanged 109 baseline fail
 and 484 skips; the failures remain absent historical evaluation artifacts/environment inputs and
 are unrelated to this boundary. Repository-wide formatting also remains non-green on 39 untouched
 baseline files. No live-provider or end-to-end ingestion claim follows from the focused green lane.
+
+## 2026-09-06 — TRIAL-2 seals normalized Slack/Notion input before canonical work
+
+Tests were written first for a strict provider-neutral observation contract, deterministic spool,
+Slack messages and structural Notion pages. The first run failed at the intentionally absent
+modules. The smallest implementation adds exact capture sealing over authority, completed resource
+checkpoints, receipt chains and raw-object digests; normalization refuses an unsealed or mismatched
+capture. Source assertions, provider identity/revision, source-container grounding, source times,
+normalized payload and raw lineage are separate typed fields. Slack messages use exact channel and
+timestamp identity. Notion pages preserve common text blocks in depth-first document order and
+retain parent-block identity without treating archived/inaccessible data as deletion.
+
+Each observation is staged by its tenant/source/item/revision identity and then sealed into a
+deterministic length-delimited spool. Raw-object volatility does not change normalized semantic
+identity, while the same revision with different normalized content conflicts. The final manifest
+pins source authority, ordered identity and wire digests, skip/truncation accounting and the whole
+spool digest; replay verifies every frame before yielding it. Unicode NFC, equivalent timezones,
+canonical attribute/raw ordering, unknown versions/fields, authority and installation-generation
+fences, raw tampering and immutable golden bytes are covered provider-free.
+
+Lifecycle accounting: add the normalized-observation contract, two pure provider normalizers, the
+local sealed spool, one immutable wire fixture and focused tests; modify acquisition only to seal a
+successfully completed capture, expose the already authoritative configuration digests, add explicit
+normalization bounds/summaries, and refresh the public contract snapshot and current records.
+Supersede the former unsealed handoff. Retire or delete no code. Preserve provider HTTP behavior,
+raw object-before-receipt-before-checkpoint ordering, every Jira/production contract, Evidence
+canonicalization, database schemas, Object/route/Think semantics, downstream batching, disabled
+deployment roles and external gates. TRIAL-3 remains the sole future consumer of this spool.
+
+Focused connector/observation/architecture validation passes 101 tests and skips one
+PostgreSQL-dependent case. Public-contract snapshot, strict mypy, full Ruff rules, affected-file
+formatting, immutable fixture digests and diff hygiene pass. The broader non-PostgreSQL suite is
+explicitly non-green at 108 failures, 866 passes, 438 skips and 49 deselections. Those failures are
+the existing historical evaluation/preflight artifacts and local build-environment requirements;
+the focused changed lane and relevant Evidence/wire/command regressions are green. Repository-wide
+formatting remains non-green on 36 untouched baseline files. No provider request beyond sanitized
+mock fixtures, canonical Evidence write, database migration, Object resolution/binding, model call
+or Think activation occurred.

@@ -13361,6 +13361,780 @@
       "candidate_digest"
     ]
   },
+  "fyralis.ingestion.observation.NormalizedObservationV1": {
+    "$defs": {
+      "NotionBlockObservationV1": {
+        "additionalProperties": false,
+        "properties": {
+          "block_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Block Id",
+            "type": "string"
+          },
+          "heading_level": {
+            "anyOf": [
+              {
+                "maximum": 6,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Heading Level"
+          },
+          "kind": {
+            "enum": [
+              "heading",
+              "paragraph",
+              "list_item",
+              "table",
+              "code",
+              "quote",
+              "callout"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "parent_block_id": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Block Id"
+          },
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "block_id",
+          "parent_block_id",
+          "kind",
+          "text"
+        ],
+        "title": "NotionBlockObservationV1",
+        "type": "object"
+      },
+      "NotionDocumentObservationPayloadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/$defs/NotionBlockObservationV1"
+            },
+            "minItems": 1,
+            "title": "Blocks",
+            "type": "array"
+          },
+          "kind": {
+            "const": "notion_document",
+            "default": "notion_document",
+            "title": "Kind",
+            "type": "string"
+          },
+          "page_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Title",
+            "type": "string"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "page_id",
+          "title",
+          "blocks",
+          "truncated"
+        ],
+        "title": "NotionDocumentObservationPayloadV1",
+        "type": "object"
+      },
+      "RawObjectLineageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "content_length": {
+            "minimum": 0,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "object_key": {
+            "pattern": "^raw/[a-f0-9]{64}\\.json$",
+            "title": "Object Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_key",
+          "content_digest",
+          "content_length"
+        ],
+        "title": "RawObjectLineageV1",
+        "type": "object"
+      },
+      "SlackMessageObservationPayloadV1": {
+        "additionalProperties": false,
+        "properties": {
+          "channel_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "slack_message",
+            "default": "slack_message",
+            "title": "Kind",
+            "type": "string"
+          },
+          "message_timestamp": {
+            "pattern": "^[0-9]{1,20}\\.[0-9]{1,10}$",
+            "title": "Message Timestamp",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          },
+          "thread_timestamp": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{1,20}\\.[0-9]{1,10}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thread Timestamp"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel_id",
+          "message_timestamp",
+          "thread_timestamp",
+          "text",
+          "truncated"
+        ],
+        "title": "SlackMessageObservationPayloadV1",
+        "type": "object"
+      },
+      "SourceContainerClaimV1": {
+        "additionalProperties": false,
+        "properties": {
+          "claim_kind": {
+            "const": "source_container",
+            "default": "source_container",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "object_kind": {
+            "enum": [
+              "other",
+              "document"
+            ],
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "enum": [
+              "slack.channel.id",
+              "notion.page.id"
+            ],
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference_namespace",
+          "reference_value",
+          "display_name",
+          "object_kind"
+        ],
+        "title": "SourceContainerClaimV1",
+        "type": "object"
+      },
+      "TrialSourceAuthorityAssertionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_installation_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation"
+        ],
+        "title": "TrialSourceAuthorityAssertionV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "attributes": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maxLength": 100000,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Attributes",
+        "type": "array"
+      },
+      "author_locator": {
+        "anyOf": [
+          {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Author Locator"
+      },
+      "authority_assertion": {
+        "$ref": "#/$defs/TrialSourceAuthorityAssertionV1"
+      },
+      "container_claim": {
+        "$ref": "#/$defs/SourceContainerClaimV1"
+      },
+      "immutable_event_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Immutable Event Id",
+        "type": "string"
+      },
+      "normalizer_version": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Normalizer Version",
+        "type": "string"
+      },
+      "payload": {
+        "discriminator": {
+          "mapping": {
+            "notion_document": "#/$defs/NotionDocumentObservationPayloadV1",
+            "slack_message": "#/$defs/SlackMessageObservationPayloadV1"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/SlackMessageObservationPayloadV1"
+          },
+          {
+            "$ref": "#/$defs/NotionDocumentObservationPayloadV1"
+          }
+        ],
+        "title": "Payload"
+      },
+      "provider_item_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Provider Item Id",
+        "type": "string"
+      },
+      "provider_revision_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Provider Revision Id",
+        "type": "string"
+      },
+      "raw_objects": {
+        "items": {
+          "$ref": "#/$defs/RawObjectLineageV1"
+        },
+        "minItems": 1,
+        "title": "Raw Objects",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": 1,
+        "default": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "source_created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Source Created At"
+      },
+      "source_locator": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Locator",
+        "type": "string"
+      },
+      "source_type": {
+        "enum": [
+          "slack",
+          "notion"
+        ],
+        "title": "Source Type",
+        "type": "string"
+      },
+      "source_updated_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Source Updated At"
+      }
+    },
+    "required": [
+      "source_type",
+      "authority_assertion",
+      "provider_item_id",
+      "provider_revision_id",
+      "immutable_event_id",
+      "payload",
+      "source_created_at",
+      "source_updated_at",
+      "author_locator",
+      "source_locator",
+      "container_claim",
+      "attributes",
+      "raw_objects",
+      "normalizer_version"
+    ]
+  },
+  "fyralis.ingestion.observation.NotionBlockObservationV1": {
+    "additionalProperties": false,
+    "properties": {
+      "block_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Block Id",
+        "type": "string"
+      },
+      "heading_level": {
+        "anyOf": [
+          {
+            "maximum": 6,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Heading Level"
+      },
+      "kind": {
+        "enum": [
+          "heading",
+          "paragraph",
+          "list_item",
+          "table",
+          "code",
+          "quote",
+          "callout"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "parent_block_id": {
+        "anyOf": [
+          {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Parent Block Id"
+      },
+      "text": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "block_id",
+      "parent_block_id",
+      "kind",
+      "text"
+    ]
+  },
+  "fyralis.ingestion.observation.NotionDocumentObservationPayloadV1": {
+    "$defs": {
+      "NotionBlockObservationV1": {
+        "additionalProperties": false,
+        "properties": {
+          "block_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Block Id",
+            "type": "string"
+          },
+          "heading_level": {
+            "anyOf": [
+              {
+                "maximum": 6,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Heading Level"
+          },
+          "kind": {
+            "enum": [
+              "heading",
+              "paragraph",
+              "list_item",
+              "table",
+              "code",
+              "quote",
+              "callout"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "parent_block_id": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Block Id"
+          },
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "block_id",
+          "parent_block_id",
+          "kind",
+          "text"
+        ],
+        "title": "NotionBlockObservationV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "blocks": {
+        "items": {
+          "$ref": "#/$defs/NotionBlockObservationV1"
+        },
+        "minItems": 1,
+        "title": "Blocks",
+        "type": "array"
+      },
+      "kind": {
+        "const": "notion_document",
+        "default": "notion_document",
+        "title": "Kind",
+        "type": "string"
+      },
+      "page_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Page Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Title",
+        "type": "string"
+      },
+      "truncated": {
+        "title": "Truncated",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "page_id",
+      "title",
+      "blocks",
+      "truncated"
+    ]
+  },
+  "fyralis.ingestion.observation.RawObjectLineageV1": {
+    "additionalProperties": false,
+    "properties": {
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "content_length": {
+        "minimum": 0,
+        "title": "Content Length",
+        "type": "integer"
+      },
+      "object_key": {
+        "pattern": "^raw/[a-f0-9]{64}\\.json$",
+        "title": "Object Key",
+        "type": "string"
+      }
+    },
+    "required": [
+      "object_key",
+      "content_digest",
+      "content_length"
+    ]
+  },
+  "fyralis.ingestion.observation.SlackMessageObservationPayloadV1": {
+    "additionalProperties": false,
+    "properties": {
+      "channel_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Channel Id",
+        "type": "string"
+      },
+      "kind": {
+        "const": "slack_message",
+        "default": "slack_message",
+        "title": "Kind",
+        "type": "string"
+      },
+      "message_timestamp": {
+        "pattern": "^[0-9]{1,20}\\.[0-9]{1,10}$",
+        "title": "Message Timestamp",
+        "type": "string"
+      },
+      "text": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Text",
+        "type": "string"
+      },
+      "thread_timestamp": {
+        "anyOf": [
+          {
+            "pattern": "^[0-9]{1,20}\\.[0-9]{1,10}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Thread Timestamp"
+      },
+      "truncated": {
+        "title": "Truncated",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "channel_id",
+      "message_timestamp",
+      "thread_timestamp",
+      "text",
+      "truncated"
+    ]
+  },
+  "fyralis.ingestion.observation.SourceContainerClaimV1": {
+    "additionalProperties": false,
+    "properties": {
+      "claim_kind": {
+        "const": "source_container",
+        "default": "source_container",
+        "title": "Claim Kind",
+        "type": "string"
+      },
+      "display_name": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      },
+      "object_kind": {
+        "enum": [
+          "other",
+          "document"
+        ],
+        "title": "Object Kind",
+        "type": "string"
+      },
+      "reference_namespace": {
+        "enum": [
+          "slack.channel.id",
+          "notion.page.id"
+        ],
+        "title": "Reference Namespace",
+        "type": "string"
+      },
+      "reference_value": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Reference Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "reference_namespace",
+      "reference_value",
+      "display_name",
+      "object_kind"
+    ]
+  },
+  "fyralis.ingestion.observation.TrialSourceAuthorityAssertionV1": {
+    "additionalProperties": false,
+    "properties": {
+      "connector_installation_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation"
+    ]
+  },
   "fyralis.ingestion.outcomes.EvidenceStoredPendingGroundingV1": {
     "additionalProperties": false,
     "properties": {

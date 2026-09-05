@@ -54,6 +54,16 @@ class TrialRawReceiptV1(Contract):
     raw_length: Annotated[int, Field(ge=0)]
 
 
+class TrialCaptureManifestV1(Contract):
+    schema_version: Literal["trial-capture-manifest-v1"] = "trial-capture-manifest-v1"
+    authority: TrialCaptureAuthorityV1
+    source_type: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,31}$")]
+    resource_ids: tuple[str, ...]
+    receipt_digests: tuple[Sha256Hex, ...]
+    raw_object_digests: tuple[Sha256Hex, ...]
+    capture_digest: Sha256Hex
+
+
 def _canonical_bytes(value: Contract) -> bytes:
     return json.dumps(
         value.model_dump(mode="json"), ensure_ascii=False, sort_keys=True, separators=(",", ":")
@@ -108,6 +118,94 @@ class TrialFileCustody:
                     raise TrialCustodyConflict("trial capture authority does not match")
                 return
             _atomic_write(path, expected)
+
+    def authority(self) -> TrialCaptureAuthorityV1:
+        path = self._root / "authority.json"
+        if not path.is_file():
+            raise TrialCustodyConflict("trial capture authority is missing")
+        try:
+            return TrialCaptureAuthorityV1.model_validate_json(path.read_bytes(), strict=True)
+        except Exception as error:
+            raise TrialCustodyConflict("trial capture authority is malformed") from error
+
+    def iter_all_pages(self, source_type: str) -> Iterator[tuple[TrialRawReceiptV1, bytes]]:
+        receipts_root = self._root / "receipts"
+        if not receipts_root.exists():
+            return
+        for path in sorted(receipts_root.rglob("*.json")):
+            receipt = self._read_receipt(path)
+            if receipt.source_type != source_type:
+                continue
+            raw = (self._root / receipt.raw_object_key).read_bytes()
+            if (
+                len(raw) != receipt.raw_length
+                or hashlib.sha256(raw).hexdigest() != receipt.raw_digest
+            ):
+                raise TrialCustodyConflict("raw object no longer matches its receipt")
+            yield receipt, raw
+
+    def _manifest_for(
+        self, source_type: str, resource_ids: tuple[str, ...]
+    ) -> TrialCaptureManifestV1:
+        canonical_resources = tuple(sorted(resource_ids))
+        if not canonical_resources or len(canonical_resources) != len(set(canonical_resources)):
+            raise TrialCustodyConflict("trial capture resources must be nonempty and unique")
+        receipt_digests: list[str] = []
+        raw_digests: set[str] = set()
+        for resource_id in canonical_resources:
+            checkpoint = self.checkpoint(source_type, resource_id)
+            if not checkpoint.complete:
+                raise TrialCustodyConflict("trial capture resource is not complete")
+            for receipt, _ in self.iter_resource_pages(source_type, resource_id):
+                receipt_digests.append(hashlib.sha256(_canonical_bytes(receipt)).hexdigest())
+                raw_digests.add(receipt.raw_digest)
+        authority = self.authority()
+        basis = {
+            "authority": authority.model_dump(mode="json"),
+            "raw_object_digests": sorted(raw_digests),
+            "receipt_digests": receipt_digests,
+            "resource_ids": canonical_resources,
+            "source_type": source_type,
+        }
+        digest = hashlib.sha256(
+            json.dumps(basis, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        return TrialCaptureManifestV1(
+            authority=authority,
+            source_type=source_type,
+            resource_ids=canonical_resources,
+            receipt_digests=tuple(receipt_digests),
+            raw_object_digests=tuple(sorted(raw_digests)),
+            capture_digest=digest,
+        )
+
+    def seal(self, source_type: str, resource_ids: tuple[str, ...]) -> TrialCaptureManifestV1:
+        expected = self._manifest_for(source_type, resource_ids)
+        path = self._root / "manifest.json"
+        if path.exists():
+            try:
+                existing = TrialCaptureManifestV1.model_validate_json(
+                    path.read_bytes(), strict=True
+                )
+            except Exception as error:
+                raise TrialCustodyConflict("trial capture manifest is malformed") from error
+            if existing != expected:
+                raise TrialCustodyConflict("trial capture manifest does not match durable pages")
+            return existing
+        _atomic_write(path, _canonical_bytes(expected))
+        return expected
+
+    def verify_sealed(self) -> TrialCaptureManifestV1:
+        path = self._root / "manifest.json"
+        if not path.is_file():
+            raise TrialCustodyConflict("trial capture is not sealed")
+        try:
+            manifest = TrialCaptureManifestV1.model_validate_json(path.read_bytes(), strict=True)
+        except Exception as error:
+            raise TrialCustodyConflict("trial capture manifest is malformed") from error
+        if manifest != self._manifest_for(manifest.source_type, manifest.resource_ids):
+            raise TrialCustodyConflict("trial capture manifest does not match durable pages")
+        return manifest
 
     def _resource_key(self, source_type: str, resource_id: str) -> str:
         return hashlib.sha256(f"{source_type}\0{resource_id}".encode()).hexdigest()
@@ -181,6 +279,8 @@ class TrialFileCustody:
     ) -> TrialRawReceiptV1:
         if not isinstance(raw_response, bytes):
             raise TypeError("raw response must be bytes")
+        if (self._root / "manifest.json").exists():
+            raise TrialCustodyConflict("trial capture is already sealed")
         digest = hashlib.sha256(raw_response).hexdigest()
         object_key = f"raw/{digest}.json"
         lock_path = self._root / "locks" / f"{self._resource_key(source_type, resource_id)}.lock"
