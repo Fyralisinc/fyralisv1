@@ -1,9 +1,14 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v2`
+Catalog-Version: `signal-types-v5`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
+
+The epistemic ceiling limits claim strength, not whether a material qualified answer may
+establish a State question. Preserve each projection's exact scope and attribution. A report
+is not proof of execution, a proposal is not an approval, and a description of an arrangement
+does not itself establish its assignment. Routine low-consequence prose remains Evidence.
 
 ## `executive_email.graph.message.body.content`
 
@@ -15,6 +20,8 @@ decision or commitment the sender is empowered to make.
 
 A human-authored Slack message. It establishes that the identified author communicated the
 statement; mentioned Object conditions do not automatically become unattributed global facts.
+A material report or assessment may establish a qualified State answer. A proposed or described
+assignment is not thereby an enacted assignment; preserve the author's actual claim.
 
 ## `incident_chat.events_api.message.event.text`
 
@@ -45,11 +52,14 @@ success, failure or queuing does not automatically become the containing Project
 
 The rendered block content of a Notion page. It records document content at its revision and may
 contain decisions or policy, but prose remains scoped to what the page actually states.
+Material reports retain their attribution; commentary or a proposal is not an enacted decision.
 
 ## `document_drive.docs.document_with_drive_metadata.document.body.content`
 
 The rendered body of a Google document. It records the document's authored content at its revision;
 claims, plans and decisions retain the qualifications and attribution present in the document.
+Material reports may establish qualified State answers; describing or proposing an act does not
+establish that the act occurred.
 
 ## `roadmap.feature.description`
 
@@ -75,6 +85,7 @@ not the global status of every mentioned Product or Project.
 
 A generated or authored summary of a Gong call transcript. It summarizes what participants said;
 commitments, opinions and observations retain their speakers and transcript-level uncertainty.
+A reported commitment does not prove execution.
 
 ## `billing.event.data.object.description`
 
@@ -104,7 +115,6 @@ language remains scoped to that contract unless it explicitly establishes a broa
 ## `hris.worker.worker_data.employment_data.worker_status_data.status_reason`
 
 Epistemic-Ceiling: `governing_fact`
-
 The Workday reason recorded for a worker-status value. It directly describes that worker's HRIS
 status reason and must not be generalized into unrelated team or Project status.
 
@@ -132,6 +142,7 @@ context, not that a planned action occurred or that a mentioned Object changed s
 
 A generated or authored summary of a Zoom recording transcript. It summarizes participant speech;
 reported opinions, plans and observations retain attribution and meeting context.
+A reported commitment does not prove execution.
 
 ## `incident_management.incident.description`
 
@@ -141,21 +152,18 @@ hypotheses do not automatically establish a broader Project status or confirmed 
 ## `status_page.incident.body`
 
 Epistemic-Ceiling: `governing_fact`
-
 The public body of an Atlassian Statuspage incident. It directly reports the published service
 incident statement while preserving its stated scope, timing and uncertainty.
 
 ## `monitoring.event.text`
 
 Epistemic-Ceiling: `governing_fact`
-
 The text of a Datadog event. It reports the named monitored or alerted condition; it does not prove a
 suggested cause unless the visible Evidence directly measures or confirms that cause.
 
 ## `logging.search_event._raw`
 
 Epistemic-Ceiling: `governing_fact`
-
 One raw Splunk search event. It directly records the emitted log observation at its event time;
 interpretations and causes require additional Evidence.
 
@@ -167,7 +175,6 @@ automatically establish exploitation, business impact or global Project status.
 ## `iam_audit.system_log_event.debugcontext.debugdata.summary`
 
 Epistemic-Ceiling: `governing_fact`
-
 The summary carried by an Okta system-log event. It directly reports the recorded identity event and
 outcome, not broader intent or consequences that the event does not establish.
 
@@ -179,28 +186,24 @@ failure language remains scoped to the control and does not become a mentioned P
 ## `product_analytics.event.event_properties.summary`
 
 Epistemic-Ceiling: `governing_fact`
-
 The summary property of an Amplitude event. It reports that product-analytics observation and must
 not be generalized beyond the measured event or population described.
 
 ## `data_warehouse.query_history.query_text`
 
 Epistemic-Ceiling: `governing_fact`
-
 The SQL text of a Snowflake query-history record. It establishes that query text was recorded for
 the execution, not the truth of business claims appearing inside query literals or comments.
 
 ## `feature_flags.audit_log_entry.description`
 
 Epistemic-Ceiling: `governing_fact`
-
 The description of a LaunchDarkly audit-log entry. It reports the feature-flag change or action in
 that system and remains scoped to the named flag and environment.
 
 ## `experimentation.decision_event.attributes.summary`
 
 Epistemic-Ceiling: `governing_fact`
-
 The summary of an Optimizely decision event. It reports experiment assignment or decision context;
 it does not by itself establish experiment outcome or broad product conclusions.
 
@@ -213,6 +216,7 @@ or response context and must retain that sampling and attribution scope.
 
 The summary of a Diligent Boards meeting document. It reports the document's board-meeting content;
 proposals, discussion and approved decisions must be distinguished from one another by the text.
+Discussion is not approval; material assessments retain attribution.
 
 ## `press_room.article.body`
 
@@ -237,7 +241,6 @@ context; workflow-local completion does not automatically mean a mentioned Proje
 ## `architecture_decisions.adr.decision`
 
 Epistemic-Ceiling: `governing_fact`
-
 The decision section of an architecture decision record. It records the documented architecture
 decision and its stated scope; proposed or superseded wording must be interpreted from the content.
 

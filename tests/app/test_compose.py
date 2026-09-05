@@ -192,7 +192,7 @@ def test_runtime_composition_reuses_authoritative_instances_across_every_path() 
     assert application.learning_loop is not None
     assert application.learning_loop._state_writer is application.learning
     assert application.scientific_learning_loop is not None
-    assert application.scientific_learning_loop._retrieval is application.retrieval
+    assert not hasattr(application.scientific_learning_loop, "_retrieval")
     assert application.scientific_learning_loop._object_states is application.object_states
     assert application.scientific_learning_loop._state_writer is application.learning
     assert application.scientific_learning_loop._investigations is application.investigations

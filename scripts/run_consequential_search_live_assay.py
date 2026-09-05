@@ -108,6 +108,7 @@ class _ReferenceReconciler:
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
+
                                 topic="production approval status",
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 statement=(
@@ -138,6 +139,7 @@ class _ReferenceReconciler:
                     beliefs=(
                         ReconciledBelief(
                             belief=None,
+
                             topic="Vendor Nova delivery acceptance",
                             lifecycle=ObjectLocalStateLifecycle.EPISODIC,
                             statement=(

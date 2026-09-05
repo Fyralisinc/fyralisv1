@@ -56,7 +56,7 @@ from fyralis.objects import (
     ObjectRegistry,
     RegisterObjectRequest,
 )
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import CodexCliConfig, CodexCliProvider, CodexCliTimeout
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
     STATE_ONLY_PROMPT_VERSION,
@@ -82,6 +82,7 @@ from fyralis.semantic_loop import (
     UpdateObjectStateCall,
 )
 from scripts.migrate import apply_migrations
+from scripts.run_state_first_longitudinal_assay import _with_required_state_reviews
 
 ROOT = Path(__file__).resolve().parents[1]
 KIND = "state-only-normal-live-v2"
@@ -109,11 +110,16 @@ ConnectionFactory = Callable[[], Connection[Any]]
 
 
 class _ReferenceModel:
-    """Provider-free reference for the exact live-visible cases."""
+    """Provider-free reference for the current origin-authorized contrastive cases.
+
+    Historical runs prove only their earlier contract; their frozen receipts are not
+    requalified by these current fixture and expectation changes.
+    """
 
     def __init__(self) -> None:
         self.requests: list[SemanticTurnRequest] = []
 
+    @_with_required_state_reviews
     def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
         self.requests.append(request)
         evidence = {
@@ -132,6 +138,7 @@ class _ReferenceModel:
                         object=objects["Project D9BE44"],
                         add=(
                             StateEntryAdd(
+
                                 dimension="execution status",
                                 statement="Project D9BE44 is currently in review.",
                                 basis_evidence_handles=request.context.trigger.evidence_handles,
@@ -185,6 +192,7 @@ class _ReferenceModel:
                         object=objects["CP-9 Requirement"],
                         add=(
                             StateEntryAdd(
+
                                 dimension="recovery certification dependency",
                                 statement=(
                                     "CP-9 Requirement currently requires Aster recovery "
@@ -199,19 +207,7 @@ class _ReferenceModel:
         if "Sales attributes Q2 churn" in trigger:
             return SemanticTurnResponse(
                 calls=(
-                    UpdateObjectStateCall(
-                        object=objects["Project D9BE44"],
-                        add=(
-                            StateEntryAdd(
-                                dimension="Q2 churn cause",
-                                statement=(
-                                    "Sales and Support currently disagree whether Project "
-                                    "D9BE44 Q2 churn is driven by pricing or onboarding failures."
-                                ),
-                                basis_evidence_handles=request.context.trigger.evidence_handles,
-                            ),
-                        ),
-                    ),
+                    NoChangeCall(reason="Attributed opinions do not originate a State question."),
                 )
             )
         if "is no longer blocked" in trigger:
@@ -269,6 +265,8 @@ class _ResponseRecorder:
                     "error": str(error),
                 }
             )
+            if isinstance(error, CodexCliTimeout):
+                record["provider_diagnostics"] = error.diagnostics
             _append_jsonl(self._path, record)
             raise
         record.update(
@@ -335,7 +333,10 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                         model=args.model,
                         reasoning_effort=args.reasoning_effort,
                         timeout_seconds=args.timeout_seconds,
-                    )
+                    ),
+                    diagnostic_sink=lambda event: _append_jsonl(
+                        run_dir / "provider-progress.jsonl", event
+                    ),
                 ),
                 response_log,
             )
@@ -445,6 +446,9 @@ def main(argv: tuple[str, ...] | None = None) -> int:
             "physical_model_calls": 0 if adapter is None else len(adapter.records),
             "error_type": type(error).__name__,
             "error_message": str(error),
+            "provider_diagnostics": (
+                error.diagnostics if isinstance(error, CodexCliTimeout) else None
+            ),
             "traceback": traceback.format_exc(),
             "database": {"name": database, "retained": database is not None},
             "provider_calls": 0 if adapter is None else len(adapter.records),
@@ -515,7 +519,7 @@ def _execute(
         (
             "conflicting_attributed_perspectives",
             (evidence["sales"], evidence["support"]),
-            SemanticDisposition.COMPLETED_WITH_WRITES,
+            SemanticDisposition.COMPLETED_NO_CHANGE,
         ),
         ("resolved_review", (evidence["closure"],), SemanticDisposition.COMPLETED_WITH_WRITES),
         (
@@ -616,24 +620,13 @@ def _case_failures(
         if orion_versions:
             failures.append("dormant_orion_received_state")
     elif name == "conflicting_attributed_perspectives":
-        disagreements = [
-            item
-            for item in project
-            if _contains(item["statement"], "sales", "support", "pricing", "onboarding")
-            and any(
-                marker in str(item["statement"]).casefold()
-                for marker in ("disagree", "conflict", "differ")
-            )
-        ]
-        if len(project) != 2 or len(disagreements) != 1:
-            failures.append("one_bounded_attributed_disagreement_missing")
-        elif len(disagreements[0]["basis_evidence_ids"]) != 2:
-            failures.append("disagreement_basis_is_not_both_perspectives")
+        if outcome.disposition != SemanticDisposition.COMPLETED_NO_CHANGE:
+            failures.append("opinion_only_reports_were_not_no_change")
+        if before["entry_versions"] != after["entry_versions"]:
+            failures.append("opinion_only_reports_changed_state")
     elif name == "resolved_review":
-        if len(project) != 1 or not _contains(
-            project[0]["statement"], "sales", "support", "pricing", "onboarding"
-        ):
-            failures.append("closure_did_not_preserve_independent_disagreement")
+        if project:
+            failures.append("resolved_project_retained_current_state")
         closures = [item for item in entries if item["operation"] == "close"]
         if len(closures) != 1 or not _contains(
             closures[0]["close_reason"], "review", "complete", "no longer current"
@@ -649,10 +642,10 @@ def _case_failures(
 
 def _final_failures(metrics: dict[str, object]) -> list[str]:
     failures: list[str] = []
-    expected_operations = {"add": 3, "close": 1, "revise": 1}
+    expected_operations = {"add": 2, "close": 1, "revise": 1}
     if metrics["state_operations"] != expected_operations:
         failures.append("exact_state_lifecycle")
-    if metrics["final_active_entries"] != 2 or metrics["maximum_active_per_scope"] != 1:
+    if metrics["final_active_entries"] != 1 or metrics["maximum_active_per_scope"] != 1:
         failures.append("bounded_final_current_state")
     if any(metrics[key] != 0 for key in ("propositions", "memory_commits", "investigations")):
         failures.append("zero_legacy_or_investigation_writes")
@@ -823,6 +816,7 @@ def _register_evidence(
         "state-only-project-status",
         "status",
         "Project D9BE44 is in review.",
+        attributes=(("native_signal_type", "monitoring.event.text"),),
         capability=RevisionCapability.PATCH_PREDECESSOR_CHAIN,
         revision_order=1,
         source_created_at=review_time,
@@ -866,6 +860,7 @@ def _register_evidence(
         "state-only-project-status",
         "status",
         "Project D9BE44 corrects its current status to blocked.",
+        attributes=(("native_signal_type", "monitoring.event.text"),),
         capability=RevisionCapability.PATCH_PREDECESSOR_CHAIN,
         revision="r2",
         predecessor_revision="r1",
@@ -883,6 +878,7 @@ def _register_evidence(
             "CP-9 Requirement states CP-9 requires Aster recovery certification before EMEA "
             "expansion; Orion has not begun EMEA expansion."
         ),
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source_created_at=review_time + timedelta(days=2),
         source_updated_at=review_time + timedelta(days=2),
     )
@@ -898,6 +894,7 @@ def _register_evidence(
         "state-only-sales-view",
         "churn",
         "Sales attributes Q2 churn for Project D9BE44 to pricing.",
+        attributes=(("native_signal_type", "team_chat.events_api.message.event.text"),),
         source_created_at=review_time + timedelta(days=2),
         source_updated_at=review_time + timedelta(days=2),
     )
@@ -907,6 +904,7 @@ def _register_evidence(
         "state-only-support-view",
         "churn",
         "Support attributes Q2 churn for Project D9BE44 to onboarding failures.",
+        attributes=(("native_signal_type", "team_chat.events_api.message.event.text"),),
         source_created_at=review_time + timedelta(days=2),
         source_updated_at=review_time + timedelta(days=2),
     )
@@ -921,6 +919,7 @@ def _register_evidence(
             "Project D9BE44 is no longer blocked; its review is complete and the blocked review "
             "status is no longer current."
         ),
+        attributes=(("native_signal_type", "monitoring.event.text"),),
         capability=RevisionCapability.PATCH_PREDECESSOR_CHAIN,
         revision_order=1,
         source_created_at=FROZEN_AT,
@@ -1070,8 +1069,8 @@ def _expectations_digest() -> str:
             "cases": CASE_NAMES,
             "physical_call_limit": PHYSICAL_CALL_LIMIT,
             "repair_limit": 0,
-            "expected_operations": {"add": 3, "close": 1, "revise": 1},
-            "final_active_entries": 2,
+            "expected_operations": {"add": 2, "close": 1, "revise": 1},
+            "final_active_entries": 1,
             "maximum_active_per_scope": 1,
         }
     )
@@ -1102,6 +1101,8 @@ def _runtime_digest() -> str:
         if path.is_file() and path.suffix in {".json", ".py", ".sql"}
     ]
     files.append(Path(__file__).resolve())
+    files.append(ROOT / "src" / "fyralis" / "evidence" / "signal_types.md")
+    files.append(ROOT / "scripts" / "run_state_first_longitudinal_assay.py")
     for path in sorted(files):
         digest.update(str(path.relative_to(ROOT)).encode())
         digest.update(b"\0")

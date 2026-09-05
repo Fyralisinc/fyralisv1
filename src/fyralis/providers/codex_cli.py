@@ -1,12 +1,18 @@
 import json
 import os
+import re
 import signal
 import subprocess
 import tempfile
+import time
+from collections import deque
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
+from uuid import uuid4
 
 from pydantic import ValidationError
 
@@ -27,6 +33,8 @@ from fyralis.semantic_loop import (
     InvestigationDurability,
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
+    LearningHypothesisBatchOutput,
+    LearningHypothesisBatchRequest,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
     LearningModelOutput,
@@ -62,12 +70,15 @@ from fyralis.semantic_loop import (
     StateEntrySupport,
     UpdateObjectStateCall,
     render_learning_discovery_prompt,
+    render_learning_hypothesis_batch_prompt,
     render_learning_hypothesis_prompt,
     render_learning_prompt,
+    validate_learning_hypothesis_batch_output,
 )
 
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 _MAX_RESPONSE_BYTES = 1_000_000
+_DIAGNOSTIC_HEARTBEAT_SECONDS = 15
 
 
 class CodexCliProviderError(RuntimeError):
@@ -91,6 +102,16 @@ class CodexCliTimeout(CodexCliProviderError):
     """The Codex CLI did not finish within the configured deadline."""
 
     failure_category = "transport_timeout"
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        failure_category: str | None = None,
+        diagnostics: dict[str, object] | None = None,
+    ) -> None:
+        super().__init__(message, failure_category=failure_category)
+        self.diagnostics = diagnostics or {}
 
 
 class CodexCliExecutionError(CodexCliProviderError):
@@ -145,6 +166,8 @@ class CodexCliProvider:
 
     The adapter is intentionally not selected by application composition. Live use remains an
     explicit evaluation action with proof claims kept separate from canonical admission.
+    The optional diagnostic sink observes the default process runner; injected runners retain
+    their four-argument contract and own their diagnostic delivery.
     """
 
     def __init__(
@@ -152,9 +175,10 @@ class CodexCliProvider:
         config: CodexCliConfig,
         *,
         runner: ProcessRunner | None = None,
+        diagnostic_sink: Callable[[dict[str, object]], None] | None = None,
     ) -> None:
         self.config = config
-        self._runner = runner or _run_process
+        self._runner = runner or partial(_run_process, diagnostic_sink=diagnostic_sink)
 
     def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
         prompt = self.render_prompt(request)
@@ -178,9 +202,10 @@ class CodexCliProvider:
                 raise CodexCliUnavailable(
                     f"Codex CLI executable {self.config.executable!r} was not found"
                 ) from error
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired as error:
                 raise CodexCliTimeout(
-                    f"Codex CLI exceeded the {self.config.timeout_seconds:g}s deadline"
+                    f"Codex CLI exceeded the {self.config.timeout_seconds:g}s deadline",
+                    diagnostics=_output_diagnostics(error.output, error.stderr),
                 ) from None
             except OSError as error:
                 raise CodexCliExecutionError(
@@ -282,9 +307,10 @@ class CodexCliProvider:
                 raise CodexCliUnavailable(
                     f"Codex CLI executable {self.config.executable!r} was not found"
                 ) from error
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired as error:
                 raise CodexCliTimeout(
-                    f"Codex CLI exceeded the {self.config.timeout_seconds:g}s deadline"
+                    f"Codex CLI exceeded the {self.config.timeout_seconds:g}s deadline",
+                    diagnostics=_output_diagnostics(error.output, error.stderr),
                 ) from None
             except OSError as error:
                 raise CodexCliExecutionError(
@@ -336,9 +362,10 @@ class CodexCliProvider:
                 raise CodexCliUnavailable(
                     f"Codex CLI executable {self.config.executable!r} was not found"
                 ) from error
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired as error:
                 raise CodexCliTimeout(
-                    f"Codex CLI exceeded the {self.config.timeout_seconds:g}s deadline"
+                    f"Codex CLI exceeded the {self.config.timeout_seconds:g}s deadline",
+                    diagnostics=_output_diagnostics(error.output, error.stderr),
                 ) from None
             except OSError as error:
                 raise CodexCliExecutionError(
@@ -400,12 +427,12 @@ class CodexCliProvider:
 
         response_bytes = self._run_structured_stage(
             prompt=render_learning_hypothesis_prompt(request),
-            schema=_learning_hypothesis_schema(request),
+            schema=_learning_hypothesis_schema(),
             stage_slug="learning-hypothesis",
             response_label="Learning hypothesis",
         )
         try:
-            return LearningHypothesisOutput.model_validate_json(response_bytes)
+            output = LearningHypothesisOutput.model_validate_json(response_bytes)
         except ValidationError as error:
             raise CodexCliProtocolError(
                 "Codex CLI Learning hypothesis violated the contract: "
@@ -413,6 +440,50 @@ class CodexCliProvider:
                 failure_category="protocol_learning_hypothesis_response_invalid",
                 diagnostic_response_bytes=response_bytes,
             ) from None
+
+        try:
+            _validate_learning_hypothesis_references(request, output)
+        except ValueError as error:
+            raise CodexCliProtocolError(
+                f"Codex CLI Learning hypothesis violated the contract: {error}",
+                failure_category="protocol_learning_hypothesis_response_invalid",
+                diagnostic_response_bytes=response_bytes,
+            ) from None
+        return output
+
+    def test_learning_hypotheses(
+        self, request: LearningHypothesisBatchRequest
+    ) -> LearningHypothesisBatchOutput:
+        """Test one bounded set of hypotheses through one structured provider turn."""
+
+        response_bytes = self._run_structured_stage(
+            prompt=render_learning_hypothesis_batch_prompt(request),
+            schema=_learning_hypothesis_batch_schema(),
+            stage_slug="learning-hypotheses",
+            response_label="Learning hypothesis batch",
+        )
+        try:
+            output = LearningHypothesisBatchOutput.model_validate_json(response_bytes)
+        except ValidationError as error:
+            raise CodexCliProtocolError(
+                "Codex CLI Learning hypothesis batch violated the contract: "
+                + ",".join(_learning_validation_issues(error)),
+                failure_category="protocol_learning_hypotheses_response_invalid",
+                diagnostic_response_bytes=response_bytes,
+            ) from None
+        try:
+            validate_learning_hypothesis_batch_output(request, output)
+            for individual, result in zip(
+                request.individual_requests(), output.results, strict=True
+            ):
+                _validate_learning_hypothesis_references(individual, result.output)
+        except ValueError as error:
+            raise CodexCliProtocolError(
+                f"Codex CLI Learning hypothesis batch violated the contract: {error}",
+                failure_category="protocol_learning_hypotheses_response_invalid",
+                diagnostic_response_bytes=response_bytes,
+            ) from None
+        return output
 
     def render_prompt(self, request: SemanticTurnRequest) -> str:
         """Return the exact user prompt sent to the stateless CLI transport."""
@@ -435,6 +506,7 @@ def _command(
         config.executable,
         "exec",
         "--ephemeral",
+        "--json",
         "--ignore-user-config",
         "--ignore-rules",
         "--skip-git-repo-check",
@@ -504,6 +576,9 @@ semantic context, but it is not source Evidence.
 When present, `signal_type_catalog` defines the exact native Evidence projection and its strongest
 permitted single-record State claim. Treat an `attributed_report` ceiling as a hard prohibition on
 `governing_fact`; use `qualified_synthesis` only across independent source instances.
+ADD and REVISE use the same material-question and source-scope test. A material qualified report
+can establish a new question; attribution alone does not make routine prose worth retaining.
+Never turn a description into an assignment or a proposal into an enacted decision.
 A plural-trigger run does not require one action per trigger. An omitted activated Investigation is
 carried unchanged and records no progress; emit an Investigation call only for an actual update.
 During semantic repair, replace only the issued invalid scope with zero or more calls and do not
@@ -707,8 +782,8 @@ answering its stable question. Return an Object row even when all of its issued 
 `unaffected`.
 Use `current` only when trigger Evidence revises the answer or supplies useful independent support.
 Use `unaffected` when trigger Evidence changes neither the answer nor useful support. An unaffected
-decision has null `stable_question`, `current_answer`, `admission_path` and `consequence`, false
-`retains_existing_meaning` and an empty basis. A new belief always uses `current`.
+decision has null `stable_question`, `current_answer`, `admission_path` and `consequence`,
+false `retains_existing_meaning` and an empty basis. A new belief always uses `current`.
 For `referenced_close_only`, judge only ending at the issued meaning: remove if ended, otherwise use
 `unaffected`; no belief write is allowed. For `visible_support_only`, every issued belief must be
 `unaffected`.
@@ -797,8 +872,12 @@ independent.
 
 OUTPUT SHAPE
 For a new belief set `belief` to null, `decision` to `current`, provide non-null `stable_question`
-and `current_answer`, and set `retains_existing_meaning` to false. For an existing current belief
-use its issued ID, set `decision` to `current` and `stable_question` to null; trusted code obtains
+and `current_answer`, and set `retains_existing_meaning` to false. New and existing beliefs use
+the same materiality and source-scope standard. A qualified report may establish a new question;
+routine prose does not become material merely because an entry already exists. Preserve exact
+attribution and distinguish descriptions, proposals, decisions and fulfillment.
+Existing current beliefs use their issued ID, set `decision` to `current` and `stable_question`
+to null; trusted code obtains
 the stable question from the issued belief. Set `current_answer` to null when unchanged, or provide
 the complete changed answer when its meaning actually changed. An unchanged answer must set
 `retains_existing_meaning` to false. Use `retains_existing_meaning` only for a changed answer as
@@ -853,6 +932,7 @@ def _belief_reconciliation_payload(
             {
                 "signal_type": item.signal_type,
                 "description": item.description,
+
             }
             for item in request.signal_types
         ],
@@ -1100,8 +1180,20 @@ def _compact_object_local_state(
         for item in entries:
             if not isinstance(item, dict):
                 continue
+            if item.get("presentation") == "catalog":
+                catalog_entry: dict[str, object] = {
+                    "entry": _handle_token(item.get("entry")),
+                    "presentation": "catalog",
+                    "dimension": item.get("dimension") or "legacy_unlabeled_state",
+                    "statement": _catalog_state_statement(item.get("statement")),
+                }
+                if item.get("effective_at") is not None:
+                    catalog_entry["effective_at"] = item["effective_at"]
+                compact_entries.append(catalog_entry)
+                continue
             compact_entry: dict[str, object] = {
                 "entry": _handle_token(item.get("entry")),
+                "presentation": "detailed",
                 "dimension": item.get("dimension") or "legacy_unlabeled_state",
                 "statement": item.get("statement"),
                 "status": (
@@ -1134,6 +1226,17 @@ def _compact_object_local_state(
             if isinstance(item, dict)
         ]
     return result
+
+
+def _catalog_state_statement(value: object, *, limit: int = 240) -> object:
+    """Return one bounded semantic orientation without changing detailed State rendering."""
+
+    if not isinstance(value, str):
+        return value
+    normalized = " ".join(value.split())
+    if len(normalized) <= limit:
+        return normalized
+    return f"{normalized[: limit - 3].rstrip()}..."
 
 
 def _compact_repair_scope(value: object) -> object:
@@ -1583,37 +1686,243 @@ def _run_process(
     prompt: str,
     workspace: Path,
     timeout_seconds: float,
+    *,
+    diagnostic_sink: Callable[[dict[str, object]], None] | None = None,
 ) -> subprocess.CompletedProcess[str]:
+    # CLI events are observations, not backend request receipts. Retain only bounded,
+    # credential-redacted error text, never agent messages, reasoning or tool output.
+    # Persisted metadata is bounded; communicate still buffers the raw streams in memory.
+    started = time.monotonic()
+    call_id = str(uuid4())
+    stage = (
+        Path(command[command.index("--output-schema") + 1]).name
+        if "--output-schema" in command
+        else "unspecified"
+    )
+    tail: deque[dict[str, object]] = deque(maxlen=32)
+    event_count = 0
+    offset = 0
+    last_heartbeat = started
+
+    def emit(kind: str, **fields: object) -> None:
+        if diagnostic_sink is not None:
+            diagnostic_sink(
+                {
+                    "call_id": call_id,
+                    "stage": stage,
+                    "observed_at": datetime.now(UTC).isoformat(),
+                    "elapsed_seconds": round(time.monotonic() - started, 3),
+                    "event": kind,
+                    **fields,
+                }
+            )
+
+    def observe(output: str | bytes | None) -> None:
+        nonlocal offset, event_count
+        raw = _output_bytes(output)
+        end = raw.rfind(b"\n") + 1
+        for line in raw[offset:end].splitlines():
+            event = _safe_progress_event(line)
+            if event is None:
+                continue
+            event_count += 1
+            tail.append({"elapsed_seconds": round(time.monotonic() - started, 3), **event})
+            if event_count <= 128:
+                emit("cli_progress", **event)
+        offset = end
+
     process = subprocess.Popen(
         command,
         stdin=subprocess.PIPE,
         cwd=workspace,
-        stdout=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
         start_new_session=True,
     )
     try:
-        _, stderr = process.communicate(input=prompt, timeout=timeout_seconds)
-    except subprocess.TimeoutExpired:
-        _terminate_process_group(process)
+        emit("process_started", timeout_seconds=timeout_seconds, pid=process.pid)
+        first = True
+        while True:
+            remaining = timeout_seconds - (time.monotonic() - started)
+            try:
+                stdout, stderr = process.communicate(
+                    input=prompt if first else None, timeout=max(0, min(1.0, remaining))
+                )
+                observe(stdout)
+                emit(
+                    "process_completed",
+                    returncode=process.returncode,
+                    cli_event_count=event_count,
+                    cli_event_tail=list(tail),
+                    **_output_diagnostics(stdout, stderr),
+                )
+                break
+            except subprocess.TimeoutExpired as error:
+                first = False
+                observe(error.output)
+                now = time.monotonic()
+                if now - started >= timeout_seconds:
+                    stdout, stderr = _terminate_process_group(process)
+                    observe(stdout)
+                    diagnostics = {
+                        "call_id": call_id,
+                        "stage": stage,
+                        "timeout_seconds": timeout_seconds,
+                        "elapsed_seconds": round(time.monotonic() - started, 3),
+                        "returncode": process.returncode,
+                        "cli_event_count": event_count,
+                        "cli_event_tail": list(tail),
+                        **_output_diagnostics(stdout, stderr),
+                    }
+                    emit("process_timeout", diagnostics=diagnostics)
+                    raise CodexCliTimeout(
+                        f"Codex CLI exceeded the {timeout_seconds:g}s deadline",
+                        diagnostics=diagnostics,
+                    ) from None
+                if now - last_heartbeat >= _DIAGNOSTIC_HEARTBEAT_SECONDS:
+                    emit(
+                        "process_waiting",
+                        process_returncode=process.poll(),
+                        cli_event_count=event_count,
+                        **_output_diagnostics(error.output, error.stderr),
+                    )
+                    last_heartbeat = now
+    except BaseException:
+        # Sink failures and cancellation must not leave a billable process running either.
+        if process.poll() is None:
+            _terminate_process_group(process)
         raise
     return subprocess.CompletedProcess(command, process.returncode, stdout=None, stderr=stderr)
 
 
-def _terminate_process_group(process: subprocess.Popen[str]) -> None:
+def _terminate_process_group(process: subprocess.Popen[str]) -> tuple[str, str]:
     """Terminate the wrapper and every provider child before reporting a timeout."""
 
     with suppress(ProcessLookupError):
         os.killpg(process.pid, signal.SIGTERM)
     try:
-        process.communicate(timeout=1)
-        return
+        return process.communicate(timeout=1)
     except subprocess.TimeoutExpired:
         pass
     with suppress(ProcessLookupError):
         os.killpg(process.pid, signal.SIGKILL)
-    process.communicate()
+    return process.communicate()
+
+
+def _output_bytes(output: str | bytes | None) -> bytes:
+    return output.encode("utf-8") if isinstance(output, str) else output or b""
+
+
+def _redacted_diagnostic_text(value: str) -> str:
+    """Keep a small error excerpt, removing common credential and URL secret forms."""
+
+    value = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", value)
+    value = re.sub(r"(?i)\b(?:bearer|basic)\s+\S+", "[redacted authorization]", value)
+    value = re.sub(
+        r"""(?i)(["']?(?:[\w-]*(?:token|password|secret|api[_-]?key)|authorization|cookie)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)""",
+        r"\1[redacted]",
+        value,
+    )
+    value = re.sub(
+        r"\b(?:sk-[\w-]+|eyJ[\w-]+\.[\w-]+\.[\w-]+|secret-[\w-]+)\b", "[redacted]", value
+    )
+    value = re.sub(r"(https?://)[^\s/@]+:[^\s/@]+@", r"\1[redacted]@", value)
+    value = re.sub(r"(https?://[^\s?]+)\?[^\s]+", r"\1?[redacted]", value)
+    return value[-2_000:]
+
+
+def _output_diagnostics(
+    stdout: str | bytes | None, stderr: str | bytes | None
+) -> dict[str, object]:
+    raw = _output_bytes(stderr)
+    normalized = raw.decode("utf-8", errors="replace").lower()
+    return {
+        "stdout_bytes": len(_output_bytes(stdout)),
+        "stderr_bytes": len(raw),
+        "stderr_excerpt": _redacted_diagnostic_text(raw.decode("utf-8", errors="replace")),
+        "stderr_category": _failure_category(normalized),
+        "stderr_markers": [
+            marker
+            for marker in (
+                "reconnecting",
+                "retrying",
+                "stream disconnected",
+                "timeout",
+                "401",
+                "429",
+                "rate limit",
+                "invalid_json_schema",
+                "connection",
+                "network",
+            )
+            if marker in normalized
+        ],
+        "raw_output_omitted": True,
+    }
+
+
+def _safe_progress_event(line: bytes) -> dict[str, object] | None:
+    try:
+        value = json.loads(line)
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(value, dict):
+        return None
+    kind = value.get("type")
+    if kind not in (
+        "thread.started",
+        "turn.started",
+        "turn.completed",
+        "turn.failed",
+        "item.started",
+        "item.updated",
+        "item.completed",
+        "error",
+    ):
+        return None
+    result: dict[str, object] = {"cli_event": kind}
+    for key in ("thread_id", "request_id", "response_id"):
+        identifier = value.get(key)
+        if isinstance(identifier, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", identifier):
+            result[key] = identifier
+    item = value.get("item")
+    if isinstance(item, dict):
+        if item.get("type") in (
+            "agent_message",
+            "reasoning",
+            "command_execution",
+            "file_change",
+            "mcp_tool_call",
+            "web_search",
+            "todo_list",
+            "error",
+        ):
+            result["item_type"] = item["type"]
+        if item.get("status") in ("in_progress", "completed", "failed"):
+            result["item_status"] = item["status"]
+    if kind in ("error", "turn.failed") or (isinstance(item, dict) and item.get("type") == "error"):
+        result["error_markers"] = _output_diagnostics(None, line)["stderr_markers"]
+        error = item if isinstance(item, dict) and item.get("type") == "error" else value
+        nested = error.get("error")
+        if isinstance(nested, dict):
+            error = nested
+        message = error.get("message", error.get("text"))
+        if isinstance(message, str):
+            result["error_message"] = _redacted_diagnostic_text(message)
+    usage = value.get("usage")
+    if kind == "turn.completed" and isinstance(usage, dict):
+        result["usage"] = {
+            key: usage[key]
+            for key in (
+                "input_tokens",
+                "cached_input_tokens",
+                "output_tokens",
+                "reasoning_output_tokens",
+            )
+            if type(usage.get(key)) is int and usage[key] >= 0
+        }
+    return result
 
 
 def _failure_category(stderr: str | None) -> str:
@@ -1769,7 +2078,7 @@ def _belief_reconciliation_output_schema(
                 "minItems": 1,
                 "maxItems": 8,
             },
-            "question": {"type": "string", "minLength": 1, "maxLength": 500},
+            "question": {"type": "string", "minLength": 1, "maxLength": 1_000},
             "materiality": {"type": "string", "minLength": 1, "maxLength": 1_000},
             "resolution_need": {"type": "string", "minLength": 1, "maxLength": 2_000},
             "seed_evidence_handles": {
@@ -1957,16 +2266,16 @@ def _learning_discovery_schema(request: LearningDiscoveryRequest) -> dict[str, o
             for item in request.frontier_entries
             for object_id in (item.object_id, *item.grounded_object_ids)
         }
+        | {
+            str(item.owner_object_id)
+            for item in request.active_synthesized_entries
+        }
     )
+    target_ids = [item.entry_version_id for item in request.active_synthesized_entries]
     seed = _object_schema(
         {
             "ordinal": {"type": "integer", "minimum": 1, "maximum": 4},
             "hypothesis": {"type": "string", "minLength": 1, "maxLength": 1_000},
-            "population_scope": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 1_000,
-            },
             "why_useful": {"type": "string", "minLength": 1, "maxLength": 1_000},
             "focus_object_ids": {
                 "type": "array",
@@ -1980,30 +2289,49 @@ def _learning_discovery_schema(request: LearningDiscoveryRequest) -> dict[str, o
                 "minItems": 1,
                 "maxItems": min(12, len(entry_ids)),
             },
+            "target_entry_version_id": (
+                {
+                    "anyOf": [
+                        {"type": "string", "enum": target_ids},
+                        {"type": "null"},
+                    ]
+                }
+                if target_ids
+                else {"type": "null"}
+            ),
         }
     )
-    dismissal = _object_schema(
-        {
-            "entry_version_id": {"type": "string", "enum": entry_ids},
-            "reason": {"type": "string", "minLength": 1, "maxLength": 500},
-        }
-    )
-    return _object_schema(
-        {
-            "seeds": {"type": "array", "items": seed, "maxItems": 4},
-            "dismissed": {
-                "type": "array",
-                "items": dismissal,
-                "maxItems": len(entry_ids),
-            },
-        }
-    )
+    return _object_schema({"seeds": {"type": "array", "items": seed, "maxItems": 4}})
 
 
-def _learning_hypothesis_schema(request: LearningHypothesisRequest) -> dict[str, object]:
-    trajectory_ids = [item.trajectory_id for item in request.trajectories]
-    owner_ids = [str(item.object_id) for item in request.owner_candidates]
-    target_ids = [item.entry_version_id for item in request.active_synthesized_entries]
+def _validate_learning_hypothesis_references(
+    request: LearningHypothesisRequest, output: LearningHypothesisOutput
+) -> None:
+    """Enforce request-relative constraints outside the stable provider schema."""
+
+    issued = {item.trajectory_id for item in request.trajectories}
+    referenced = {
+        *output.grounding_trajectory_ids,
+        *output.falsification_trajectory_ids,
+        *output.counterexample_trajectory_ids,
+    }
+    if not referenced <= issued:
+        raise ValueError("Learning hypothesis referenced an unissued Object history")
+    target = None if output.proposal is None else output.proposal.target_entry_version_id
+    if target is not None and target not in {
+        item.entry_version_id for item in request.active_synthesized_entries
+    }:
+        raise ValueError("Learning hypothesis referenced an unissued synthesized target")
+    if (
+        request.target_entry_version_id is not None
+        and target is not None
+        and target != request.target_entry_version_id
+    ):
+        raise ValueError("Learning belief challenge changed its issued target")
+
+
+def _learning_hypothesis_schema() -> dict[str, object]:
+    """Small stable response; trusted code derives ownership and persistence mechanics."""
 
     def nullable_string(maximum: int) -> dict[str, object]:
         return {
@@ -2013,25 +2341,22 @@ def _learning_hypothesis_schema(request: LearningHypothesisRequest) -> dict[str,
             ]
         }
 
-    assessment = _object_schema(
+    trajectory_ids: dict[str, object] = {
+        "type": "array",
+        "items": {"type": "string", "minLength": 1},
+        "maxItems": 12,
+    }
+    proposal = _object_schema(
         {
-            "trajectory_id": {"type": "string", "enum": trajectory_ids},
-            "population": {"type": "string", "enum": ["in_scope", "out_of_scope"]},
-            "roles": {
-                "type": "array",
-                "items": {
-                    "type": "string",
-                    "enum": [
-                        "basis",
-                        "comparison",
-                        "falsification_test",
-                        "counterexample",
-                        "context",
-                    ],
-                },
-                "maxItems": 4,
+            "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": MAX_OBJECT_STATE_ENTRY_CHARACTERS,
             },
-            "out_of_scope_reason": nullable_string(500),
+            "dimension": nullable_string(200),
+            "resolution_test": nullable_string(2_000),
+            "target_entry_version_id": nullable_string(500),
+            "retire": {"type": "boolean"},
         }
     )
     return _object_schema(
@@ -2043,77 +2368,31 @@ def _learning_hypothesis_schema(request: LearningHypothesisRequest) -> dict[str,
             "search_questions": {
                 "type": "array",
                 "items": {"type": "string", "minLength": 1, "maxLength": 1_000},
-                "maxItems": 4,
+                "maxItems": 3,
             },
-            "operation": {
-                "anyOf": [
-                    {"type": "string", "enum": ["add", "revise", "close"]},
-                    {"type": "null"},
-                ]
-            },
-            "owner_object_id": {
-                "anyOf": [
-                    {"type": "string", "enum": owner_ids},
-                    {"type": "null"},
-                ]
-            },
-            "dimension": nullable_string(200),
-            "statement": nullable_string(MAX_OBJECT_STATE_ENTRY_CHARACTERS),
-            "target_entry_version_id": {
-                "anyOf": [
-                    {"type": "string", "enum": target_ids},
-                    {"type": "null"},
-                ]
-            },
-            "population_scope": nullable_string(1_000),
-            "condition": nullable_string(1_000),
-            "comparison": nullable_string(1_000),
-            "outcome": nullable_string(1_000),
-            "time_or_condition_scope": nullable_string(1_000),
-            "strength": {
-                "anyOf": [
-                    {
-                        "type": "string",
-                        "enum": ["correlation", "conditional_association", "causal"],
-                    },
-                    {"type": "null"},
-                ]
-            },
-            "trajectory_assessments": {
-                "type": "array",
-                "items": assessment,
-                "maxItems": len(trajectory_ids),
-            },
-            "falsification_target": nullable_string(1_000),
-            "falsification_result": {
-                "anyOf": [
-                    {
-                        "type": "string",
-                        "enum": ["survived", "weakened", "falsified", "insufficient"],
-                    },
-                    {"type": "null"},
-                ]
-            },
-            "predictive_or_interpretive_value": nullable_string(1_000),
-            "question": nullable_string(500),
-            "why_it_matters": nullable_string(1_000),
-            "resolving_criterion": nullable_string(2_000),
-            "focus_object_ids": {
-                "type": "array",
-                "items": {"type": "string", "enum": owner_ids},
-                "maxItems": min(8, len(owner_ids)),
-            },
-            "close_disposition": {
-                "anyOf": [
-                    {
-                        "type": "string",
-                        "enum": ["resolved", "retracted", "no_longer_current"],
-                    },
-                    {"type": "null"},
-                ]
-            },
-            "close_reason": nullable_string(1_000),
+            "grounding_trajectory_ids": trajectory_ids,
+            "falsification_trajectory_ids": trajectory_ids,
+            "counterexample_trajectory_ids": trajectory_ids,
+            "proposal": {"anyOf": [proposal, {"type": "null"}]},
             "reason": {"type": "string", "minLength": 1, "maxLength": 1_000},
+        }
+    )
+
+
+def _learning_hypothesis_batch_schema() -> dict[str, object]:
+    return _object_schema(
+        {
+            "results": {
+                "type": "array",
+                "items": _object_schema(
+                    {
+                        "seed_id": {"type": "string", "minLength": 1},
+                        "output": _learning_hypothesis_schema(),
+                    }
+                ),
+                "minItems": 1,
+                "maxItems": 4,
+            }
         }
     )
 
@@ -2271,6 +2550,11 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
                             "type": "string",
                             "enum": evidence_tokens,
                         },
+                        "reason": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500,
+                        },
                     }
                 ),
             },
@@ -2281,8 +2565,7 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
                         "entry": {
                             "type": "string",
                             "enum": sorted(
-                                item.token
-                                for item in request.required_state_review_entry_handles
+                                item.token for item in request.required_state_review_entry_handles
                             ),
                         },
                         "reason": {
@@ -2302,7 +2585,7 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
                 "minItems": 1,
                 "maxItems": 8,
             },
-            question={"type": "string", "minLength": 1, "maxLength": 500},
+            question={"type": "string", "minLength": 1, "maxLength": 1_000},
             materiality={"type": "string", "minLength": 1, "maxLength": 1_000},
             resolution_need={"type": "string", "minLength": 1, "maxLength": 2_000},
             seed_evidence_handles={
@@ -2429,9 +2712,7 @@ def _parse_belief_reconciliation_response(
         belief.belief: item.object for item in request.objects for belief in item.beliefs
     }
     object_contexts = {item.object: item for item in request.objects}
-    stable_questions = {
-        item.stable_question_id: item for item in request.stable_questions
-    }
+    stable_questions = {item.stable_question_id: item for item in request.stable_questions}
     decided_beliefs: set[ObjectLocalStateEntryHandle] = set()
     returned_objects: set[RunHandle] = set()
     objects: list[ReconciledObject] = []
@@ -2522,6 +2803,7 @@ def _parse_belief_reconciliation_response(
             beliefs.append(
                 ReconciledBelief(
                     belief=resolved_belief,
+
                     topic=stable_question,
                     lifecycle=None,
                     statement=current_answer,
@@ -2719,6 +3001,11 @@ def _parse_transport_call(
             reason=_required_string(raw, "reason"),
         )
     if tool == SemanticToolName.UPDATE_OBJECT_STATE:
+        for item in _object_list(raw, "add"):
+            if set(item) != {
+                "dimension", "epistemic_form", "statement", "basis_evidence_handles",
+            }:
+                raise ValueError("State ADD has an invalid envelope")
         objects = _handle_map(request, HandleKind.OBJECT)
         entries = {
             item.entry.token: item.entry
@@ -2729,6 +3016,7 @@ def _parse_transport_call(
             object=_resolved(raw, "object", objects),
             add=tuple(
                 StateEntryAdd(
+
                     dimension=_required_string(item, "dimension"),
                     epistemic_form=_state_entry_epistemic_form(item),
                     statement=_required_string(item, "statement"),
@@ -2772,6 +3060,7 @@ def _parse_transport_call(
                 StateEntrySupport(
                     entry=_resolved(item, "entry", entries),
                     evidence_handle=_resolved(item, "evidence_handle", evidence),
+                    reason=_required_string(item, "reason"),
                 )
                 for item in _object_list(raw, "support")
             ),

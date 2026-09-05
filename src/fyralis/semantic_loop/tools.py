@@ -20,7 +20,8 @@ NonEmpty = Annotated[str, Field(min_length=1)]
 OBJECT_STATE_ENTRY_CONTRACT = (
     "The single fused current answer, or compact unresolved answer, to one independently changing "
     "material question about the target Object. It is not an individual report. Explicitly name "
-    "the target Object and every referenced actor with issued canonical names."
+    "the target Object and every referenced actor with issued canonical names. Preserve semantic "
+    "time: a useful latest-episode outcome or measurement need not be a present-tense condition."
 )
 
 
@@ -108,10 +109,20 @@ class StateEntrySupport(Contract):
 
     entry: ObjectLocalStateEntryHandle
     evidence_handle: RunHandle
+    reason: Annotated[
+        str,
+        Field(
+            min_length=1,
+            max_length=500,
+            description="Why Evidence supports the whole answer, including temporal scope.",
+        ),
+    ]
 
     @model_validator(mode="after")
     def typed_evidence_handle(self) -> "StateEntrySupport":
         _is(self.evidence_handle, HandleKind.EVIDENCE, "State-entry support Evidence")
+        if not self.reason.strip():
+            raise ValueError("State-entry support reason must not be blank")
         return self
 
 
@@ -243,7 +254,7 @@ class InvestigateCall(Contract):
 
     tool: Literal["open_investigation"] = "open_investigation"
     focus_objects: Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=8)]
-    question: Annotated[str, Field(min_length=1, max_length=500)]
+    question: Annotated[str, Field(min_length=1, max_length=1_000)]
     materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
     seed_evidence_handles: Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=8)]

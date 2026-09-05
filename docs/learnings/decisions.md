@@ -4727,6 +4727,13 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   model classifier, fuzzy lookup, trust taxonomy, new service, schema, migration, embedding or
   second model call. Render only basis Evidence already present in the authorized context; broad
   direct-belief recall remains rejected.
+- 2026-09-01 direct-State follow-up: evaluate the epistemic form of the complete proposed belief,
+  not merely the Evidence newly named by its operation. ADD and REPLACE use current basis; EXTEND
+  uses the deduplicated predecessor full-support plus current-basis closure. A repair for
+  insufficient synthesis independence may rewrite only the invalid statement and downgrade its
+  epistemic form while trusted runtime freezes the Object, entry/dimension identity, operation
+  topology, support mode and Evidence handles. State-only prompt v41 makes this narrow authority
+  explicit; protocol v30, persistence and schema stay unchanged.
 - Compatibility: historical/non-native `ContextEvidence` may omit the new key and serializes to its
   old bytes when absent. Selected reconciliation requires it. Frozen long-horizon corpus bytes omit
   the derived attribute and normalize the native record again at ingestion. Preserve every old
@@ -5809,6 +5816,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260829-207 — Make declarative Object State lifecycle-neutral without rewriting storage
 
+- 2026-09-03 amendment: DEC-20260903-261 supersedes only this decision's aggregate sixteen-entry
+  reader bound. The historical decision and proof below remain a record of that implementation.
 - Status: implemented and qualified provider-free; bounded live qualification, selector activation,
   E100, deployment and physical cleanup remain deferred.
 - Context: the failed v1 live gate showed that asking the model to predict `continuous` versus
@@ -6859,3 +6868,719 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   twelve State questions across eight Projects project to eight independent episodes and pass the
   existing trusted admission gate. Focused tests, migration replay, Ruff, strict mypy, contract
   snapshot and diff checks pass. No broad suite, provider call, preflight or live run occurred.
+
+## DEC-20260901-245 — Freeze one bounded 1,000-signal Scientific Learning scale lane
+
+- Status: runner and focused checks implemented; the first immutable provider-free execution failed
+  one control-model answer invariant, its narrow repair is complete, and a fresh preflight remains
+  required before live.
+- Context: the 200-signal v7 run completed every runtime and Learning path but its receipt was red
+  only because the correct source-detail answer cited the exact discovered Evidence without asking
+  for a redundant Search. Scaling the hard-coded 200 wrapper directly would also miscount batches
+  and checkpoints, omit the scale configuration from the runtime digest and exhaust its semantic
+  call cap.
+- Decision: add one versioned 1,000-assimilation wrapper with fifty batches of twenty, one separate
+  revision probe, restart at 500 and caps of 120 semantic plus 180 Learning calls. Reuse the same
+  automatic-v7 runtime and frozen source generator; do not loop the 200 run or monkeypatch launch
+  configuration outside the digest.
+- Proof contract: Retrieval must discover the expected Evidence and the answer must cite that exact
+  Evidence; an additional model Search is optional when discovery already supplied it. Quality
+  artifacts retain `base_receipt_digest` separately from their own immutable `receipt_digest`.
+  Live preflight validation requires exact Git commit, and scale runtime bytes include migration
+  manifest, migration 020 and migration runner.
+- Lifecycle: preserve the 200 receipt and its red invariant unchanged. The new scale kind, paths,
+  preflight and receipts are separate artifacts. No State, Learning, Retrieval, provider, database
+  or benchmark semantic contract changes. Stop at either call cap rather than widening authority.
+- First-preflight adjudication: all 1,000+revision, batch, restart, Learning, access, replay and
+  preservation gates passed with zero calls. The sole red answer had the exact requested Evidence
+  already issued but the deterministic control required a prior Search before selecting it. Remove
+  only that control-model prerequisite, preserve the failed preflight, and require new committed
+  bytes plus a new immutable preflight path; do not weaken the citation invariant.
+
+## DEC-20260901-246 — Keep Investigation routing authority complete and make discovery backlog-aware
+
+- Status: implemented and focused-provider-free proven; fresh v8 scale preflight and live
+  qualification remain pending.
+- Context: the first 1,000-signal live run stopped at checkpoint 140 after a valid empty-focus
+  Investigation. Its trajectories issued nine Project Objects, while the distinct learned-belief
+  owner-candidate list retained only eight. Fallback derived a route from the ninth trajectory and
+  then incorrectly validated only against owner candidates. The run also opened repeated
+  source-status-disagreement Investigations because discovery could not see existing questions.
+- Decision: keep learned-belief ownership and Investigation routing as separate authority sets.
+  Focus may name any Object issued through an owner candidate or trajectory entry; an invented
+  Object still fails. Freeze every visible open Investigation question into discovery and require
+  covered broader, narrower or reworded hypotheses to be dismissed unless they test a materially
+  distinct condition, outcome or falsifier.
+- Scale boundary: retain one true semantic view of each width-20 batch. Reject trigger-splitting
+  without durable partition/search/replay semantics. Set only the 1,000-signal lane's rendered
+  prompt envelope to 150,000 characters after the failed run reached 87,480 characters; retain the
+  120 semantic, 180 Learning and production prompt defaults unchanged.
+- Lifecycle: advance Scientific Learning to v8/prompt v10 through migration 021 and a new immutable
+  preflight path. Preserve v2-v7 rows, migrations, provider-free receipts, the failed live bundle
+  and its testing/queued seeds. Add no fuzzy index, background dedup call, State filter, alternate
+  batch writer or compatibility branch. TODO-20260901-069 owns a principled prompt-bound contract
+  before larger scale or production claims.
+- Proof: exact nine-owner empty-focus persistence and invented-Object rejection, visibility-scoped
+  open-question persistence/replay, prompt suppression, provider parsing, migration replay, scale
+  configuration, Ruff, strict mypy, public snapshot and diff checks pass. No broad suite or provider
+  call ran.
+
+## DEC-20260901-247 — Bound presentation and provider calls without changing semantic authority
+
+- 2026-09-03 amendment: DEC-20260903-262 supersedes the State presentation-only ranking and
+  all-referenced-entry detailed exemption. Historical proof below remains unchanged; localized
+  repair and Learning batching are preserved.
+- Status: implemented and focused-provider-free proven; no fresh preflight, live/provider or
+  production qualification is implied.
+- Context: the first 1,000-signal live lane reached 87,480 rendered assimilation characters after
+  140 signals because every active observed State entry was detailed and mandatory to review. A
+  repair retry could repeat most of that context for a small rejected subset. Automatic Learning
+  separately issued one hypothesis provider call per frontier seed even though up to four seeds
+  share one frozen checkpoint context. The temporary 150,000-character scale allowance contained
+  the symptom but did not bound either amplification source.
+- Decision: route the already-authorized frozen State snapshot deterministically for assimilation
+  and reconciliation. Keep up to 24 nominal entries detailed by exact target, grounded Object and
+  lexical relevance; force synthesized and affected-existing/referenced-close-only entries to stay
+  detailed even above that budget. Present the rest as a compact exact-identity catalog. Require
+  explicit currentness review only for detailed observed entries; catalog entries remain issued and
+  mutable but are preserved by default. Question turns remain fully detailed.
+- Repair and Learning: a State-only semantic repair sees only the rejected calls, target current
+  State and minimum issued Evidence/source/Object closure, then the trusted runtime recombines the
+  result with accepted calls and revalidates it against the complete frozen turn before one atomic
+  write. Scientific Learning v9/prompt v11 tests one frontier of up to four explicit seeds in one
+  batched hypothesis provider turn per round while preserving each seed's attempt, Search,
+  admission, terminal outcome and replay. CompanyYear requires result count and order to match the
+  frozen frontier before journaling.
+- Lifecycle: add deterministic detailed/catalog routing, localized repair projection and the
+  bounded hypothesis-batch contract. Modify semantic turn construction, required-review
+  derivation, repair finalization, provider projection, Scientific orchestration and CompanyYear
+  frontier execution. Supersede all-State mandatory detailed review, full-context repair retries and
+  per-seed hypothesis provider calls in the automatic frontier. Retire the scale-only
+  150,000-character allowance and restore the standard 100,000-character fail-closed ceiling.
+  Preserve full frozen mutation authority, true width-20 outer batching and atomic cursor advance,
+  State/Search semantics, per-seed durability, checkpoint timing and journal shape, question detail,
+  every historical migration and failed receipt, and `run_next_seed` for non-batched callers. Add no
+  canonical authority, State schema, durable index or background selector.
+- Proof: focused provider-free tests cover 24-detailed/six-catalog routing, hard-required overflow,
+  exact required review, question-mode detail, deterministic replay, localized repair with frozen
+  siblings and atomic recombination, one multi-seed provider turn and one ordered CompanyYear batch
+  call. Migration 022 isolates retained versions. No broad suite, preflight or provider call ran.
+- V9 live follow-up: the fresh 200-signal pilot showed that one learned output can pass the batch
+  schema yet select fewer than two distinct trusted `episode_id` values, aborting valid siblings.
+  Scientific Learning v10/prompt v12 retains the conservative Object-level identity, states the
+  exact distinct-episode rule and terminalizes only that seed as nonwriting `no_candidate` with
+  reason `insufficient_independent_episodes`. Migration 023 isolates v10 and is included in active
+  runner digests. Focused episode, prompt, migration and scale-configuration checks pass; the failed
+  v9 artifacts remain immutable, and fresh v10 preflight/live qualification remain pending.
+
+## DEC-20260901-248 — Require revision Evidence to address the issued State question
+
+- Status: implemented in State-only prompt v42 and focused-provider-free proven; no fresh preflight,
+  provider call, live scale or production qualification is implied.
+- Context: the stopped 1,000-signal live lane preserved two revisions in which generic `complete`
+  and `needs follow-up` Evidence changed existing `release_readiness_status` lineages. The Evidence
+  was grounded to the correct Project and the model used unresolved synthesis, but no cited record
+  addressed release readiness, approval or deployment.
+- Decision: for a revision of a dimension containing meaningful non-generic tokens, require at least
+  one of those anchors in its basis Evidence. If this diagnostic rejects one revision, repair must
+  KEEP the entry and may ADD at most one distinct question from exactly the rejected Evidence.
+  Freeze Object, call slots, siblings, support and Evidence authority, then validate the recombined
+  turn. Leave all-generic dimensions revisable.
+- Boundary: this lexical check is a conservative corruption guard and may false-reject synonyms or
+  paraphrases without shared tokens. Structured predicate/relation/participant identity remains
+  deferred under TODO-20260901-071.
+- Lifecycle: modify direct-State admission, localized repair guidance/validation, State-only prompt
+  version and focused regressions. Supersede grounded-handle authority as sufficient proof that
+  revision Evidence addresses the question. Add no State schema/field, migration, provider tool,
+  model call or new authority. Preserve protocol v30, Scientific Learning v10/prompt v12,
+  bitemporal history, historical migrations and all passed, failed and operator-stopped receipts.
+- Live follow-up: the first v42 live repair correctly returned KEEP plus optional ADD, but prepended
+  the required KEEP before an existing frozen KEEP. The contract does not give that position
+  meaning. Trusted validation now accepts the required KEEP anywhere only when removing it restores
+  the exact frozen KEEP sequence. All other frozen semantics remain exact. This runtime-only repair
+  preserves prompt v42/protocol v30 and needs no schema, migration or new compatibility path. The
+  stopped run remains immutable and the ordering fix has focused provider-free proof only.
+- ADD follow-up: the next direct live lane crossed both prior failures and restart 500, then exposed
+  the same question-address gap on creation: batches 24-25 added catch-all `project_status`
+  dimensions with no meaningful semantic anchor. State-only prompt v43 extends the v42 lexical
+  guard to ADD. Every new dimension needs a non-generic anchor in its basis Evidence; catch-all
+  generic dimensions remain Evidence. Constrained repair may remove or replace only the
+  offending ADD with a same-basis anchored ADD. Add no typed identity, schema, migration or authority;
+  preserve protocol v30 and the v42 REVISE behavior. This has focused provider-free proof only until a fresh
+  committed-byte run starts from signal one.
+
+## DEC-20260901-249 — Govern new State by exact signal-origin capability, not lexical overlap
+
+- Status: implemented with focused provider-free proof; full suite and live qualification unrun
+  under the user's no-heavy-tests constraint (TODO-20260901-072).
+- Decision: catalog v3 declares `native_fact` or `explicit_act` per exact native content projection.
+  Missing capability is deny. Every normal ADD declares one origin, and every establishing Evidence
+  item must permit it. Ten of 48 projections allow native facts, seven allow explicit acts and 31
+  default-deny. No source-brand conditional or new model call is introduced. Epistemic form, Object
+  grounding, currentness and source independence still apply.
+- Replacement: retire v43 ADD lexical admission and its diagnostic/repair wording. Preserve v42
+  REVISE question addressing. Required ADD origin advances State-only prompt/protocol to v44/v31
+  and the shared general path to v41/v18. Catalog projection, provider schema/parser, reconciler,
+  deterministic producer, evaluation declarations and current public contract snapshot are aligned.
+- Repair: only remove an unauthorized ADD or correct its origin; freeze its statement, question,
+  lifecycle, epistemic form, Evidence, Object, call slot and authorized sibling operations. Full
+  admission still precedes atomic persistence. Review exposed mixed errors falling back to generic
+  repair and long diagnostics hiding origin failures. Mixed origin/other diagnostics now terminate
+  with `state_add_origin_repair_mixed_scope` before writing; origin-only scopes retain one stable
+  diagnostic plus exact call ordinals. Empty cold-start ADD-only calls still fail closed.
+- Lifecycle: add enum/catalog metadata and model-authored origin; modify the paths above, runner
+  digest inventory, focused fixtures and lifecycle records. Remove the ADD lexical validator and
+  replace its test file with origin tests. Retire summary-to-ADD replay pseudo-upgrades; incompatible
+  historical responses are reported, never assigned invented origins or Evidence. Preserve all
+  historical receipts/gold/migrations and existing State rows. No database schema, migration,
+  configuration switch, index, queue, service, normal-path call or Learning v10/prompt-v12 change.
+- Proof: focused schema/parser/catalog/admission tests; a real PostgreSQL width-20 semantic batch
+  with valid and denied ADDs plus existing REVISE/KEEP, one normal plus one existing repair call,
+  zero writes before repair and one final atomic effect. Selected checks also preserve historical
+  document citation revocation and source-revision behavior. This is not full production-path or
+  live speech-act qualification.
+- Boundary: permission does not prove that prose really describes a permitted act. Untyped document
+  sections and legacy synthetic signal types remain Evidence and cannot originate new State.
+  Do not broaden their authority to restore old assay scores. Existing-State consumption remains
+  supported; old response replay requires its pinned runtime. See the implementation plan for checks.
+
+## DEC-20260902-250 — Capture bounded redacted error detail at the existing CLI boundary
+
+- Status: implemented; 58 focused provider tests pass; bounded diagnostic comparison complete.
+- Context: marker-only logging lost the contents of nested CLI error items and could not explain
+  two hypothesis timeouts. The user authorized the smallest diagnostic change and a maximum of
+  three sequential calls plus one isolated control, preserving request and execution settings.
+- Decision: use the existing observer to retain up to 2,000 characters of credential-redacted
+  stderr/error text, including nested error messages; preserve emitted correlation IDs, usage
+  counters and process identity. Exclude reasoning, agent-message and tool-output bodies. Treat
+  artifacts as private because pattern redaction cannot classify all sensitive free text.
+- Lifecycle: supersede section 23's marker-only/no-stderr-excerpt policy, not its raw-stream
+  exclusion. Keep existing event names, exception types, public signatures and four-argument
+  injected runners. No migration, canonical schema, feature flag, service or model/timeout change.
+  Preserve all historical receipts. The one-off artifact harness is not a composed runtime path.
+- Result: all four calls succeeded. The original State turn was reconstructed with an identical
+  persisted digest; downstream prompts/schemas were frozen. This tests provider call ordering,
+  not persistence integration. The warning and mixed CLI/cache versions found are not proven
+  timeout causes. Recovery and complete live qualification remain explicitly open.
+
+## DEC-20260902-251 — Static hypothesis schemas with existing opaque IDs
+
+- Status: implemented; focused provider-free checks and four-call live comparison complete.
+- Context: fresh real hypothesis calls timed out while saved-input replays succeeded. Dynamic
+  schema handling is a candidate mechanism, not a confirmed cache/compilation diagnosis. The user
+  approved the narrower static-schema experiment without slots or scheduling/recovery changes.
+- Decision: single/batched hypothesis provider schemas have request-independent shapes and global
+  bounds. Existing opaque IDs stay in prompts and outputs. One private shared provider validator
+  checks exact terminal trajectory coverage, issued owner/focus IDs and issued synthesized targets
+  before returning; existing typed decision validation and ordered batch accounting remain.
+- Lifecycle: retire request-specific hypothesis enums/counts and duplicated per-seed/decision
+  output objects from active provider schemas. Preserve dynamic source only in the frozen A/B
+  artifact. No active feature flag, alternate production schema, slot mapping, canonical contract,
+  migration, prompt, public API, model, timeout, transport, State or discovery change.
+- Limits: normalization of irrelevant transport placeholders remains unchanged. Fewer generation
+  constraints do not eliminate trusted validation or guarantee live quality. Exact complete
+  terminal coverage is now checked at the single-call provider boundary as well as in admission.
+  Recovery remains TODO-20260901-066; async workers and transport replacement are not authorized.
+- Proof: 83 focused provider/adapter/contract checks including one PostgreSQL seed-batch
+  Search/completion/replay integration passed in 6.82 seconds; the 21 modified provider cases
+  passed again after a closure-binding lint repair. Scoped Ruff, mypy and diff checks pass.
+  No full suite or preflight. The separately bounded live comparison is four calls, no Search,
+  admission, database writes or retry; see State-origin plan section 28.
+- Result: dynamic fresh controls passed in 23.504/38.297 seconds; static calls passed in
+  29.226/25.257 seconds. Schema size fell from 16,100 to 3,858 bytes, but no timeout reproduced.
+  Both static raw Search outputs included assessments removed by the existing normalizer; this
+  proves normalized Search behavior, not raw placeholder compliance or terminal learned admission.
+  Fresh-schema coldness is not established as the timeout cause. The four-call gate is closed.
+
+## DEC-20260902-252 — Settle caught Scientific Learning call failures without retry
+
+- Status: implemented; 14 focused PostgreSQL failure/normal-path checks, Ruff and scoped mypy pass.
+- Observed failure: discovery and single/batched hypothesis dispatch persisted in-flight work
+  before calling the model, but caught provider errors left those durable records unsettled.
+- Decision: catch ordinary call/response-validation exceptions before acknowledgement. Discovery
+  uses its existing failed-batch record. Hypotheses atomically fail every dispatched attempt and
+  seed, and terminalize its run with failed_terminal/error metadata using the existing completed
+  lifecycle status. Completed means settled, not successful; never manufacture no_candidate.
+  Count the failed model invocation in the existing per-seed call counter. Preserve exception
+  class in the error code, not raw exception text; existing call logs retain provider diagnostics.
+- Reuse: the single hypothesis path now shares existing batch mark/ack SQL. Explicit failed-work
+  requests raise a recorded-failure conflict; they neither retry nor silently look missing.
+- Scope: no schema/migration/public type, provider/prompt, scheduling or automatic retry change.
+  The private run failure JSON uses existing terminal/error conventions; failed seeds bypass
+  successful ScientificLearningSeedOutcome parsing. Active readers are scientific seed/frontier
+  claims and generic JSON exports; legacy Learning retains its version isolation.
+- Boundary: uncaught interruption, lost acknowledgement, database-write failure, concurrent
+  ownership and post-response admission/recovery remain outside this repair. Settlement rolls
+  back all siblings if a record conflicts; the raised error retains the original call exception
+  as its context. Historical failed records are preserved, not backfilled.
+- Live follow-up: the authorized fresh 200-signal pilot on detached `60e281a5` passed both existing
+  gates in 23 calls, with no timeout or provider failure. This proves the normal pipeline remains
+  functional; it does not exercise this repair under a live failure or establish timeout causality.
+
+## DEC-20260902-253 — Preserve claim meaning before origin selection
+
+- Status: implemented; 57 focused checks, scoped Ruff/mypy and one bounded live State-only assay pass.
+- Decision: a bare relational description alone does not establish an assignment/designation act.
+  Interpret the unchanged claim before choosing origin and operation. If it is ineligible for ADD,
+  leave it as Evidence or use an already-authorized existing-question/Investigation path; never
+  strengthen it to fit a permitted origin. Approved responsibility registers can record standing
+  assignments without an action verb. This is contextual semantics, not a keyword classifier.
+- Scope: shared prompt v42, State-only v45 and matching general config default/public snapshot;
+  protocols v18/v31, source catalog, admission/repair, schemas, provider and Learning unchanged.
+- Fixture correction: the evaluation-only relational control turned descriptions into assigned
+  ownership. Its positive input must now record an approved assignment; its bare-description test
+  expects no ADD. This is not model training or a production authority rule.
+- Reuse: version the twenty-trigger origin assay to v2, replacing five fillers with description,
+  proposal and assignment contrasts. One fresh three-call maximum was authorized; actual execution
+  used one call and no repair, with raw semantic review and zero-call replay.
+- Proof boundary: exact binding and scripted initial State; no Search/Learning, workflow batching,
+  general semantic recall, A/B improvement, heavy suite or scale qualification. Preserve the six
+  excluded prior release histories as Evidence; do not broaden source permission or retune old
+  receipts to recover counts. Closed-history Learning remains separate.
+- Lifecycle: old current wording/fixture expectation superseded; old source and receipts retained.
+  No new runtime abstraction, persistence, migration, retry, normal-path call or temporary dual path.
+  See plan section 31 and the claim-fidelity-v2-1fYWzE semantic review for immutable proof identities.
+
+## DEC-20260902-254 — Preserve temporal truth and material latest-episode answers in State
+
+- Status: implemented; the one authorized assimilation-only run completed. Semantic qualification
+  remains partial: retention improves, phase wording remains ambiguous, live SUPPORT is unexercised.
+- A current material question may concern the most recent relevant episode, its outcome,
+  measurement or explicitly historical condition. Retain that answer with its time scope rather
+  than either deleting useful outcome detail or promoting past conditions into present truth.
+  Reuse existing dimensions/lineages; no per-event State log or new temporal schema.
+- SUPPORT must explain its whole-claim corroboration in a required bounded reason, retained by
+  existing call/attempt records. This is semantic accountability, not a deterministic entailment
+  proof or another LLM verifier. Advance prompt/protocol identities and all active producers.
+- Preserve existing origin permissions. Version the qualification fixture so engineered positive
+  review conditions use a suitable eligible native event; retain the original records/receipts
+  and the final description-only negatives. Do not claim an unchanged-input A/B or new authority
+  for the six old excluded histories. Broader report origination was raised with the user and is
+  not inferred from this implementation request.
+- Scope/lifecycle, executable core gate and one 50-call maximum/zero-Learning run are recorded in
+  `docs/plans/fyralis-v1-state-temporal-retention-repair-plan.md`. No full suite, preflight, new
+  persistence, feature flag, automatic rerun or historical deletion.
+
+## DEC-20260902-255 — Generic State semantics and a fixed-input prospective holdout
+
+- Decision: remove the worked examples introduced after description/assignment and review-history
+  failures. Retain their domain-independent semantic principles. Evidence-demonstrated correction
+  of an unsupported implication is a warranted-answer change, not a cosmetic rewrite; silence is
+  not sufficient to remove a previously supported qualifier. No automatic qualifier deletion.
+- Independence for SUPPORT concerns observation/attestation origin, not connector identity. The
+  existing same-source-item-lineage rejection is a minimum guard, not proof of independence. Use
+  existing Search only for consequential missing provenance; otherwise do not claim corroboration.
+  No new provenance store, verifier, automatic call, authority or admission change is authorized.
+- Freeze generic instructions before constructing twenty new contrast cases. Compare old coached
+  v46 versus generic v47 instructions on identical inputs, sources and current runtime, at most
+  three physical calls per arm, Learning disabled. Do not retune from holdout results. This is a
+  same-author prospective transfer check, not independently authored blind or production proof.
+- Scope, replacement inventory and gates:
+  `docs/plans/fyralis-v1-general-state-semantics-holdout-plan.md`. Preserve all historical receipts,
+  regressions and source snapshots. Correct the earlier same-connector SUPPORT explanation in a
+  new report: no SUPPORT was attempted/rejected in that run and connector identity alone did not
+  cause trusted admission to reject it.
+
+## DEC-20260902-256 — Recorded playback is an isolated artifact viewer, not a second runtime
+
+- Build the authorized visual demo in a separate branch/worktree from the pinned runtime snapshot.
+  Do not switch, stage, commit, merge or otherwise modify the dirty source checkout.
+- Use the existing persisted effects, active-version sets, Evidence and workflow batches from the
+  hash-verified export. Model proposals and post-run summaries cannot fabricate checkpoint State.
+- Use Python's standard library and native browser UI; no new package dependencies, production
+  endpoint, schema, projection table, compatibility path, hosted deployment or semantic mechanism.
+- Label recorded playback, accelerated timing, synthetic data and incomplete coverage. A known
+  omitted relation stays omitted. The shortcut to inspect it is demo navigation, not a case-specific
+  semantic rule. Preserve source text verbatim and never interpret it as executable HTML.
+- Serve only a local projected recording and allowlisted static files. Full-recording review is
+  distinct from checkpoint State. Client checkpoint filtering is navigation, not access control.
+- Live questions and ingestion are not implemented here; they require separate authorization and
+  qualification. See the recorded-run demo plan and closeout report.
+
+## DEC-20260902-257 — Live demo reuses the normal runtime in a new isolated database
+
+- The user explicitly requested live LLM behavior. Extend the existing demo branch, not the dirty
+  source checkout. Reuse CompanyYearCorpusExecutor with the existing real CodexCliProvider,
+  response recorder and physical-call cap. No alternate semantic prompt, fabricated answer,
+  parallel ingestion path, schema, migration or production runtime change.
+- Explicit buttons start a fresh database, process exactly twenty native signals, or ask a
+  question using existing answering/Search. All model work is serialized, bounded and receipted;
+  page loads and status reads are provider-free. Preserve both successful and failed work.
+- Question answers must not change company knowledge; compare exported content including State
+  before and after. Persisted State effects remain the only source of displayed active answers.
+- Preserve recorded playback as an explicitly selected reference, never an automatic live fallback.
+  Learning, arbitrary source onboarding, public hosting and a server-restart resume UI are outside
+  this slice. Six-call live qualification: one batch and one question, no automatic 200-signal run.
+- The first integration exposed a post-commit viewer conversion failure. Add only an operator
+  attach option for completely accounted, committed checkpoints, reusing saved cursor and prior
+  call records without replay or cap reset. This is not automatic recovery or a resume UI. Preserve
+  the failed receipt; append a separate restoration receipt. Report and proof:
+  `docs/reports/live-demo-qualification-20260902.md`.
+
+## DEC-20260902-258 — Batch summaries are evidence-grounded views, not new semantic output
+
+- Address the observed demo usability failure with an outcome-first review over existing
+  persisted checkpoint membership, versions, predecessors and evidence. Do not add another
+  model-generated summary, summary store or case-specific status classifier.
+- Show exact before/after wording and distinguish newly recorded, updated and closed answers.
+  An unchanged version is not proof of reconfirmation. The overview describes answer changes,
+  not SUPPORT-edge events absent from the current viewer projection.
+- Group domain-independently by Object and dimension. Prioritize revised/closed entries for
+  navigation, not an invented business-importance score. Preserve the full explorer as a drill-down.
+- Completed-batch navigation is read-only. Questions still target latest live memory. Old answers
+  must be explicitly labelled stale after newer signals arrive; preparing a follow-up never sends
+  an LLM call. Existing model authority/caps and all semantic runtime contracts remain unchanged.
+
+## DEC-20260902-259 — Admit material qualified claims without a source-type origination veto
+
+- User authorized replacing the overly restrictive gate after batches 3/4 of the live demo.
+  The earlier pollution was real and already attributed; removing false certainty alone is not
+  sufficient. Admission requires a specific material question, exact claim fidelity and source
+  scope, using the same standard for new and existing questions in one existing model call.
+- Retire StateOriginMode, state_origins, ADD origin and constrained origin-only repair from
+  current runtime/projections/provider schemas/parsers/evaluation producers. Preserve epistemic
+  ceilings/forms, known-type checks for every basis item, grounding, time, access, atomic writes,
+  ordinary bounded repair and the separate REVISE question-address guard. No origin default or
+  compatibility bypass. Advance general v45/v20, State-only v48/v33 and catalog v4 together.
+- Materiality remains model judgment; an attributed prefix is not proof of usefulness or fidelity.
+  There is no new model call, scoring subsystem, store, migration, flag or learning authority.
+- Frozen mixed assay: six material reports and fourteen unchanged historical records 461–474,
+  cold and warm State conditions, six total physical calls maximum. Expectations never enter
+  prompts. This is exact-bound semantic qualification, not workflow/500-signal/full-E2E proof.
+- Existing demo session remains pinned and is not restarted or resumed against new bytes.
+  Historical origin receipts/fixtures/migrations remain; old origin assay execution is retired.
+  Plan: docs/plans/fyralis-v1-material-claim-admission-plan.md.
+- Closeout: corrected opaque-label live gate at `2504b6d4` passes six meaningful reports and
+  fourteen old noise negatives, cold/warm retention and zero-call replay. Four calls total,
+  including the preserved preliminary label-leaking run. Production prompts and fixture content
+  are unchanged between attempts. Broad semantic quality and existing-demo activation remain
+  separate; see `docs/reports/material-claim-admission-20260902.md`.
+
+## DEC-20260903-260 — Qualify claim fidelity separately from legal State writes
+
+- Accepted scope: repair inconsistent source policy and clarify the existing one-call interpretation
+  contract; add small contrastive qualification, not a new semantic subsystem or a scale run.
+- A source-type ceiling is only an upper bound. The model must preserve the warranted authority of
+  each predicate within the exact native projection. Unknown scope normally warrants attribution,
+  not source-wide rejection or self-authenticated governing truth.
+- Coverage is about materially distinct predicates, not whether each record contributed any State.
+  Historical conditions are distinct from subsequent events; actual corrections can revise the
+  earlier answer. These remain model judgments, not deterministic entailment guarantees.
+- Advance shared prompt v46, State-only v49 and catalog v5; preserve protocols v20/v33, epistemic
+  types, grounding, question identity, support/history, atomic persistence and ordinary repairs.
+  No model-visible field, extra call, native projection expansion, migration or runtime flag.
+- Freeze policy before authoring the v2 development contrasts. Keep private review questions and
+  expected meanings outside provider context. Reuse the existing cold/warm runner; its new receipts
+  report operational_pass independently and leave semantic_pass pending a separate adjudication.
+  The v1 fixture and prior receipts remain unchanged. Author-known cases are not an independent
+  holdout even when expected answers are hidden from the tested model.
+- No new live calls, heavy tests or activation in this change. Plan and closeout:
+  `docs/plans/fyralis-v1-claim-fidelity-repair-plan.md` and
+  `docs/reports/claim-fidelity-repair-20260903.md`.
+
+## DEC-20260903-261 — Separate related-State read volume from mutation budgets
+
+- Authority: the user explicitly requested a 200,000-character prompt allowance, then removal of
+  the sixteen-entry cap. Scope remains the isolated demo branch; no new live run or activation.
+- Evidence: the preserved v49 500-signal attempt matched 25 visible referenced entries across
+  nine Objects and stopped before the LLM because of the aggregate reader cap. This was not an
+  oversized response or a sixteen-mutation write. It supersedes the reader-bound portion of
+  DEC-20260829-207, not the surviving per-Object write or provenance limits.
+- Decision: remove the counter and capacity exception from the existing shared loader. Return all
+  matching visible active entries without truncation or a new count setting. Preserve exact
+  reference matching, direct-target exclusion, tenant/access/snapshot filtering, affected-existing
+  authority, mandatory review, per-Object sixteen-mutation and batch write bounds. Keep existing
+  application-specific rendered-prompt guards; the assimilation runner uses its local 200,000-
+  character allowance, not a new global provider default.
+- No workflow-classifier change is needed for this removed error: legitimate snapshot conflicts
+  retain their retry behavior. Add no schema, migration, response field, prompt, pagination,
+  selector, abstraction or compatibility path. Preserve failed receipts, databases and frozen
+  semantic assays. Nothing beyond the obsolete counter/exception and its test expectation is
+  retired; no deferred implementation cleanup remains.
+- Proof: exact 17-entry and 25-entry loader regressions fail before and pass after; eighteen
+  cross-owner entries traverse the scripted runtime and close under unchanged per-Object write
+  bounds. Twenty-five focused provider-free checks, targeted Ruff and source mypy pass. This
+  proves the read-boundary repair, not model quality, a completed 500-signal run or production.
+
+## DEC-20260903-262 — Fuse independent State pathways per signal before model exposure
+
+- Authority: user approved multiple retrieval pathways for a signal, ranking by cross-path
+  agreement, then explicitly authorized implementation. Scope is the existing isolated demo
+  branch; no live call, global index, embedding provider, heavy suite or deployment is authorized.
+- Reuse the full access-checked frozen State candidate set. Each trigger gets its own Object,
+  non-owner relationship and question/answer lexical rankings. Previous-Evidence support creates
+  protected correction matches. Resolved names/aliases are removed from lexical text; dimension
+  and answer overlap share one family. Do not pool different signals' votes or count an owner's
+  own grounded identity again as a relationship.
+- Reuse the existing breadth-plus-reciprocal-rank arithmetic through a small domain-independent
+  scoring function; Evidence/Proposition behavior is unchanged. State is not a new CandidateDomain
+  and does not become Evidence, a citation source or a general Search result. Merge ranked lists
+  fairly per signal, deduplicate and select complete entries under the nominal 24-entry/12,000-
+  text-character budget. Preserve protected corrections and synthesized governing inputs even
+  on nominal overflow, with the existing full rendered-prompt cap as the final stop.
+- Omitted State is absent from provider context and retained in the authoritative frozen snapshot,
+  not sent through a growing catalog or deleted. Only selected observed entries require review.
+  Finalization rejects hidden/foreign entry handles before admission; complete-snapshot admission
+  still preserves siblings and checks normalized duplicate dimensions. No semantic-equivalence
+  guarantee is added to that existing duplicate check.
+- Advance generic prompt v47/State-only v50 to explain subset exposure; response schema/protocol,
+  SQL, migrations, persistence and call structure are unchanged. Catalog representation remains
+  an existing public/manual/historical contract, owned by typed State context and CodexCliProvider;
+  it has no producer in this normal selector. Its removal would require a separately versioned
+  public-contract change, not a second active runtime architecture.
+- Retire combined-batch lexicographic ranking, irrelevant deterministic fill, blanket related-entry
+  mandatory detail and the automatic losing-entry catalog. Keep question mode, legacy historical
+  windows, optional adapter, synthesized lineage, frozen fixtures and all failed receipts.
+- Proof: 86 focused provider-free checks, targeted Ruff and strict source mypy pass. This proves
+  executable routing, preservation, authority and compatibility, not live precision, synonym
+  recall, globally indexed discovery or a successful 500-signal rerun. Plan and detailed boundary:
+  `docs/plans/fyralis-v1-state-multipath-selection-plan.md`.
+
+## DEC-20260904-263 — Make Scientific Learning State-native and keep model judgment compact
+
+- Authority: the user accepted the reviewer direction, instructed us to remove Evidence-based
+  Learning, reuse existing components and avoid overengineering.
+- Learning treats observed semantic Object-State histories as its scientific substrate. Its one
+  bounded Search reuses `ObjectLocalStateStore.search_current` and expands matched entries into
+  observed histories; raw Evidence content is not included in the Learning model request. Evidence
+  remains transitively preserved beneath State for provenance, access, correction and audit.
+- Discovery always receives relevant active synthesized beliefs. A challenge seed must name an
+  issued target and precede novel seeds. Unselected frontier changes need no model bookkeeping;
+  trusted code carries at most sixteen into exactly the next window, reserves capacity for new
+  State and never invokes discovery from carryover alone.
+- Each Object is one conservative case containing its bounded observed history. Each hypothesis is
+  tested in its own call with at most one Search. The compact output contains a decision, reason,
+  optional questions, three case-reference sets and one natural-language proposal. Trusted code
+  derives neutral cases, ownership and ADD/REVISE/CLOSE mechanics.
+- Investigation remains epistemic. Missing owner, insufficient independence, unrepresentable
+  provenance, duplicate meaning or another admission failure returns `admission_rejected`; it does
+  not open an Investigation and is not mislabeled as semantic `no_candidate`.
+- Lifecycle: migration 024 admits `scientific-learning-v11`; provider schemas, composition,
+  current runners, tests, documentation and the public snapshot move together. Raw-Evidence model
+  context, exact model-authored dismissals, role matrices, model-selected write mechanics, a second
+  Search round and active hypothesis batching are superseded. Historical migrations, receipts,
+  State/Investigation stores and the compatibility batch transport are preserved. Configuration,
+  scheduling and database tables are unchanged. No live proof artifact, provider call, demo
+  activation, deployment or production claim is authorized by this implementation.
+
+## DEC-20260904-264 — Use one trusted CompanyYear Object only when no natural owner exists
+
+- Authority: after reviewing the two retained-shadow admission rejections, the user approved a
+  fallback Object and asked for the smallest implementation using existing components.
+- CompanyYear registers one deterministic Organization Object only when Scientific Learning is
+  composed. Its ID is supplied by trusted application code on the seed request; it is never shown
+  as a model choice. Learning still prefers exactly one eligible shared natural owner. It uses the
+  CompanyYear fallback only when natural ownership is unavailable, never when ownership is
+  ambiguous, support is non-independent, provenance is invalid or a lifecycle target is missing.
+- The fallback must exist in the same tenant, be an Organization and predate the frozen snapshot.
+  Its identity is part of the durable seed context so an in-progress replay cannot swap owners.
+  Revising or closing an existing belief continues to inherit that belief's current owner.
+- Lifecycle: add one optional trusted request field and one conditional CompanyYear Object; modify
+  owner admission, CompanyYear wiring, the retained-shadow runner, tests and public snapshot.
+  Supersede only `natural_owner_unavailable` rejection for a valid CompanyYear fallback. Retire no
+  store, schema, migration, prompt, provider response or historical receipt. Preserve natural-owner
+  priority, ambiguity rejection, Investigation semantics, State provenance and all live artifacts.
+- Provider-free replay of the exact four saved live responses over a disposable retained-corpus
+  clone admitted both formerly rejected beliefs on the same CompanyYear Object, added two
+  synthesized State versions, opened no Investigation, made zero provider calls, preserved the
+  source dump digest and removed the clone. This proves fallback execution, not new live-model
+  quality, scheduling, deployment or production behavior.
+
+## DEC-20260904-265 — Find fallback beliefs through their grounded Objects
+
+- Authority: the user authorized the next challenge/revision gate and asked to keep the design
+  simple and reuse existing components.
+- An active synthesized belief is relevant to a changed-State frontier when either its owner is in
+  the frontier neighborhood or its trusted grounded Object IDs overlap that neighborhood. This lets
+  later Project State challenge a CompanyYear-owned belief without scanning raw Evidence or adding
+  a global learning index.
+- A targeted discovery seed may focus the issued belief owner even when that owner is not itself a
+  frontier Object. The provider's request-relative enum and trusted validator expose only that
+  already-issued owner. Novel seeds remain restricted to frontier Objects and grounding.
+- REVISE/CLOSE still inherit the active target's owner and dimension. The model cannot choose a new
+  owner, and target currentness, access, support, independence and provenance remain trusted gates.
+- Lifecycle: modify relevance SQL, discovery validation, provider schema, focused tests and
+  documentation; add one bounded assay runner. Supersede owner-only fallback-belief relevance.
+  Retire nothing. Preserve prompts, response types, tables, migrations, scheduling and all prior
+  receipts. Provider-free runtime proof precedes the separately authorized maximum-three-call live
+  assay; neither proves deployment or production operation.
+- Verification: the provider-free PostgreSQL lifecycle and exact replay pass. On exact commit
+  `0320819670689a79a513827046a52ed27d8961b4`, the zero-call preflight passed and the single live
+  attempt used two calls: one first-position targeted discovery and one same-target/same-dimension
+  revision with no Search. The live assay proves model behavior, while persistence and replay remain
+  provider-free proof.
+
+## DEC-20260904-266 — Test Scientific Learning primarily from a direct World Model corpus
+
+- Authority: after the Assimilation-backed assay produced a shallow world and an epistemic negative,
+  the user chose a direct World Model corpus as the easiest, fastest and most precise Learning test.
+- The primary Scientific Learning benchmark now begins with explicit versioned observed Object
+  State. A typed loader writes that State through the existing store and supplies only the minimum
+  immutable Evidence and Object bindings required for provenance and trusted learned-write
+  admission. Learning model context remains State-only.
+- Keep source-to-State behavior outside this benchmark. A separate small Evidence -> Assimilation ->
+  State -> Learning smoke test proves composition; it must not be conflated with precise Learning
+  semantics. The direct corpus does not qualify Assimilation or live model behavior.
+- Lifecycle: add a checked-in JSON corpus, typed evaluation runner, provider-free CLI, tests and
+  receipts. Supersede Assimilation-dependent fixtures only as the primary Learning semantic test.
+  Retire no runtime, schema, migration, prompt or historical artifact. Preserve production
+  assimilation, State/provenance authority, Scientific Learning and all prior receipts.
+- Live qualification reuses this exact corpus and changes only the model transport. It stops when
+  the initial phase yields no belief, accepts trusted revision or retirement of the same lineage,
+  scores no exact prose, records each call, uses a 90-second timeout and performs zero retries.
+
+## DEC-20260904-267 — Inherit targeted challenge ownership in trusted code
+
+- Authority: the user approved the smallest fix after the direct World Model live response named
+  the exact active belief and grounded Projects but omitted its already-issued CompanyYear owner.
+- A targeted discovery seed inherits the owner of its issued active belief before trusted
+  validation and seed persistence. The raw provider response remains recorded unchanged. Novel
+  seeds receive no owner, and trusted code does not alter the hypothesis, source entries or target.
+- If the model already uses all eight routing positions, trusted normalization retains seven and
+  reserves one for the target owner. Focus is routing metadata; source State references remain the
+  complete scientific basis.
+- Lifecycle: modify Scientific Learning discovery completion, the direct corpus reference model
+  and focused tests. Supersede the redundant owner-echo obligation. Add no schema, prompt,
+  migration, configuration or compatibility path. Retire nothing. Preserve access, currentness,
+  grounding, target and admission validation plus all historical receipts.
+- Verification: seven focused tests, Ruff, strict mypy and exact-commit provider-free lifecycle
+  pass. The subsequent one-run live gate stopped epistemically before a target belief existed, so
+  live owner inheritance remains unexercised and live revision remains unqualified.
+
+## DEC-20260904-268 — Inherit an omitted hypothesis target from its issued seed
+
+- Authority: the user authorized the next exact World Model lifecycle run. The balanced v2 live
+  corpus produced an initial belief and exact targeted challenge, but the terminal response omitted
+  the target already fixed by the seed and request.
+- For a targeted seed ending in `learned_belief`, trusted code fills a null proposal target from the
+  request. A different non-null target remains invalid. Investigation and no-candidate outcomes are
+  not forced to revise or close anything.
+- Raw model output remains the acknowledged provider response and is preserved in qualification
+  receipts. Normalization occurs before trusted lifecycle admission and also applies on replay.
+- Lifecycle: add one small normalizer and provider/runtime regressions; modify request-relative
+  provider validation to accept only null or the exact issued target. Supersede the redundant echo
+  requirement. Add no prompt, schema, migration, configuration or compatibility path. Retire
+  nothing. Preserve currentness, access, target existence, grounding, independence, provenance and
+  admission checks plus all old corpus versions and receipts.
+- Verification: twenty focused tests, Ruff, strict mypy and the exact v2 provider-free lifecycle
+  pass. The consumed live attempt preceded this repair, so live target inheritance and revision are
+  not yet qualified.
+
+## DEC-20260905-269 — Inherit the active dimension for a targeted belief result
+
+- Authority: the user asked to remove avoidable formatting limitations, fail quickly and keep the
+  Learning design simple. A threshold-family live result targeted the exact active belief and
+  proposed a valid semantic narrowing, but admission rejected a model-authored dimension label that
+  added the words "and review round."
+- A REVISE/CLOSE target already fixes the persisted belief lineage, owner and dimension. For a
+  targeted `learned_belief` result, trusted normalization therefore uses the issued active target's
+  dimension while preserving the model-authored statement and reason. A different non-null target
+  remains invalid. Novel learned beliefs still supply their own dimension.
+- The raw provider response remains immutable in the receipt. Normalization happens before existing
+  currentness, grounding, independence, access, provenance and persistence checks; it grants no new
+  target or write authority.
+- Lifecycle: modify one existing normalizer, its provider-free reference model and focused tests.
+  Supersede only the redundant targeted-dimension echo. Add no prompt, response schema, migration,
+  configuration, compatibility path or second judge. Retire nothing and preserve every prior
+  failure receipt.
+- Verification: twenty-two focused tests, Ruff, strict mypy and exact temporal/threshold
+  provider-free preflights pass. The second threshold live run exercised the normalization and
+  completed same-lineage revision with one active successor, five calls, zero retries and database
+  cleanup.
+
+## DEC-20260905-270 — Activate Scientific Learning in explicit live demo batches
+
+- Authority: the user asked to activate the merged working Learning loop in the latest demo while
+  keeping the implementation simple and reusing existing components.
+- Live mode composes the existing Scientific Learning model into CompanyYear. Its existing
+  post-assimilation scheduler runs after each explicitly requested durable batch; no demo scheduler,
+  second Learning path, new prompt, schema or migration is added.
+- One demo-local pre-dispatch allowance covers semantic, Search, repair, discovery and hypothesis
+  provider calls. The default is twelve calls. Learning receipts are associated append-only with
+  the completed demo batch; the qualified full-system runner and frozen receipts remain unchanged.
+- The UI shows only persisted synthesized State as learned beliefs and persisted Investigation rows
+  as unresolved questions. It generates no explanatory summary and the recorded reference remains
+  Learning-off.
+- Lifecycle: supersede the live demo's explicit Learning-off wiring and six-call default. Retire or
+  delete nothing. Preserve historical playback, artifacts, migrations, runtime contracts and all
+  prior proof. Live-model quality, deployment and production operation remain separate gates.
+
+## DEC-20260905-271 — Accept an explicit falsifier on a learned-belief proposal
+
+- Authority: after the live demo gate failed on an otherwise valid learned belief, the user
+  authorized the repair and a fresh LLM run, continuing the instruction to remove avoidable model
+  formatting limitations and keep Learning simple.
+- `resolution_test` remains required for an Investigation, but is also accepted as optional
+  explanatory content on `learned_belief`. It grants no owner, target, operation, support,
+  provenance or admission authority, and learned-State persistence does not consume it.
+- Remove only the conditional rejection. Keep the compact response schema, prompt, decision types,
+  scientific case requirements, falsification requirement and every trusted write gate unchanged.
+- Lifecycle: modify one validator and provider regression, plus qualification records. Supersede
+  only the rule that the field must be null for learned beliefs. Add no normalization, prompt,
+  schema, migration or compatibility path. Retire nothing and preserve the failed raw response,
+  database and receipts.
+
+## DEC-20260905-272 — Derive discovery routing focus from cited issued State
+
+- Authority: the user asked to remove avoidable limitations, fail quickly and authorized one fresh
+  LLM gate. That gate produced three coherent seeds, but one added a contextual Vendor to its focus
+  while citing only Project-owned State and caused whole-frontier rejection after the successful
+  discovery call.
+- `focus_object_ids` is a retrieval-routing hint, not evidence or write authority. Before trusted
+  validation, retain only focus Objects available from the seed's cited issued State, including its
+  issued grounded Objects. If none remain, derive primary Objects from those cited State entries.
+  For a targeted challenge, continue adding only the issued active belief owner.
+- Preserve the raw model response. Unissued source or target references, changed target identity,
+  access, grounding, falsification, independence, provenance, admission and persistence checks are
+  unchanged and remain rejecting.
+- Lifecycle: modify the existing normalizer and one provider-free regression. Supersede only the
+  independent model-echo requirement for routing focus. Add no prompt, provider schema, migration,
+  store, scheduler, retry, judge or compatibility path. Retire nothing; preserve the consumed live
+  run and isolated database.
+- Verification: 131 focused tests, Ruff and strict mypy pass at exact commit `3d2b1129`. The live
+  gate preceded this repair and was not retried, so learned-write quality remains unqualified.
+
+## DEC-20260905-273 — Persist the issued hypothesis as the Investigation question
+
+- Authority: the user authorized a fresh live gate after routing normalization. The gate opened one
+  Investigation, then a second valid Investigation response failed because its 554-character final
+  proposal explanation was passed into the existing 500-character question field.
+- Scientific Learning already has a stable, issued seed hypothesis and terminal fields with distinct
+  jobs. Persist the seed hypothesis as the Investigation question, the terminal reason as
+  materiality and `resolution_test` as the resolution need. Preserve the complete terminal proposal
+  in the raw model-call receipt.
+- This is semantic field alignment, not truncation or relaxed storage. It preserves the exact
+  question Learning chose to test while allowing the final response to explain uncertainty and
+  falsification in natural language.
+- Lifecycle: modify one existing adapter mapping and its provider-free regression. Supersede only
+  use of `proposal.text` as Investigation identity. Add no prompt, response schema, migration,
+  store, retry, judge or compatibility path. Retire nothing and preserve the consumed live run,
+  durable Investigation and isolated database.
+- Verification: 131 focused tests, Ruff and strict mypy pass at exact commit `f0541c7e`. The run
+  preceded this repair and was not retried; a complete live visual checkpoint remains unqualified.
+
+## DEC-20260905-274 — Double the shared Investigation question capacity
+
+- Authority: after the 554-character live Investigation explanation exposed the existing
+  500-character boundary, the user explicitly requested doubling the limit and rerunning the gate.
+- Increase the shared Investigation question maximum from 500 to 1,000 characters across typed
+  inputs, activation/read models, provider schemas and PostgreSQL. Keep Scientific Learning's
+  clearer seed-hypothesis mapping from DEC-273; the wider contract supports all other legitimate
+  Investigation producers and stored records rather than reintroducing a path-specific exception.
+- Add migration 025 to replace only the existing question check. Preserve migration 004 and every
+  historical database/receipt unchanged. Update the migration manifest and current runners that pin
+  migration source files.
+- Lifecycle: modify four active typed contracts, two provider schema builders, one manifest and
+  migration-pinned runners/tests. Add one migration and capacity regression. Supersede only the
+  500-character ceiling. Retire or delete nothing; add no alternate store, prompt, truncation,
+  compatibility path, retry or judge.
+- Verification before the authorized fresh run: 154 focused migration, persistence, provider,
+  Scientific Learning, CompanyYear, runner and demo tests pass; targeted Ruff and strict mypy pass.
+  The complete suite ran once and exposed the expected public-contract snapshot drift plus 49
+  unrelated or frozen-runtime failures. Regenerating the snapshot changed only twelve 500-to-1,000
+  schema values, and its architecture test now passes. Historical qualification receipts remain
+  frozen rather than rewritten for the new runtime digest.
+- Live result: exact commit `5c0c9f05` completed the fresh 20-signal demo action in eight successful
+  calls with zero retries. All three hypotheses searched once and opened three durable
+  Investigations; the visual checkpoint was published. This qualifies the doubled contract and
+  complete demo Investigation path, not learned-belief persistence, deployment or production.

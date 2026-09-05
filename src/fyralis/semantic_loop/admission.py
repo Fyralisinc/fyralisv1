@@ -1,3 +1,4 @@
+import re
 import unicodedata
 from collections.abc import Sequence
 from datetime import datetime
@@ -79,6 +80,23 @@ from fyralis.semantic_loop.tools import (
 )
 
 MAX_MEANING_BYTES = 16_384
+
+_GENERIC_STATE_DIMENSION_TOKENS = frozenset(
+    {
+        "current",
+        "delivery",
+        "execution",
+        "operation",
+        "operational",
+        "overall",
+        "project",
+        "reported",
+        "state",
+        "status",
+        "work",
+        "workflow",
+    }
+)
 
 
 class IssuedEvidence(Contract):
@@ -548,6 +566,23 @@ class TrustedAdmission:
             if candidate_effective_at < predecessor_effective_at:
                 raise GroundingAdmissionError("object_state_temporal_regression")
 
+        def validate_revision_basis_addresses_dimension(
+            dimension: str,
+            basis: tuple[IssuedEvidence, ...],
+        ) -> None:
+            anchors = _semantic_tokens(dimension) - _GENERIC_STATE_DIMENSION_TOKENS
+            if not anchors:
+                return
+            basis_tokens = frozenset(
+                token
+                for item in basis
+                for token in _semantic_tokens(state_evidence(item.evidence_id).candidate.content)
+            )
+            if anchors.isdisjoint(basis_tokens):
+                raise GroundingAdmissionError(
+                    "object_state_basis_does_not_address_dimension"
+                )
+
         def native_signal_type(item: Evidence) -> str | None:
             values = tuple(
                 value
@@ -563,24 +598,32 @@ class TrustedAdmission:
             basis: tuple[IssuedEvidence, ...],
             statement: str,
             *,
-            declared: bool,
+            retained_evidence_ids: tuple[EvidenceId, ...] = (),
         ) -> str:
-            if not declared:
-                return statement
-            evidence = tuple(state_evidence(item.evidence_id) for item in basis)
-            signal_types = tuple(native_signal_type(item) for item in evidence)
-            if form == StateEntryEpistemicForm.GOVERNING_FACT:
-                if not any(signal_types):
-                    raise GroundingAdmissionError("object_state_signal_type_missing")
-                if any(signal_type is None for signal_type in signal_types):
-                    raise GroundingAdmissionError("object_state_signal_type_incomplete")
-                try:
-                    ceilings = tuple(
-                        signal_type_epistemic_ceiling(cast(str, signal_type))
-                        for signal_type in signal_types
+            evidence_ids = tuple(
+                dict.fromkeys(
+                    (
+                        *retained_evidence_ids,
+                        *(item.evidence_id for item in basis),
                     )
-                except SignalTypeCatalogError:
-                    raise GroundingAdmissionError("object_state_signal_type_unknown") from None
+                )
+            )
+            evidence = tuple(state_evidence(evidence_id) for evidence_id in evidence_ids)
+            signal_types = tuple(native_signal_type(item) for item in evidence)
+            # Claim strength is checked for every supporting item, for ADD and REVISE alike.
+            # Attribution is not a bypass for missing or unrecognized source semantics.
+            if not any(signal_types):
+                raise GroundingAdmissionError("object_state_signal_type_missing")
+            if any(signal_type is None for signal_type in signal_types):
+                raise GroundingAdmissionError("object_state_signal_type_incomplete")
+            try:
+                ceilings = tuple(
+                    signal_type_epistemic_ceiling(cast(str, signal_type))
+                    for signal_type in signal_types
+                )
+            except SignalTypeCatalogError:
+                raise GroundingAdmissionError("object_state_signal_type_unknown") from None
+            if form == StateEntryEpistemicForm.GOVERNING_FACT:
                 if any(
                     ceiling != SignalTypeEpistemicCeiling.GOVERNING_FACT
                     for ceiling in ceilings
@@ -831,7 +874,6 @@ class TrustedAdmission:
                     addition.epistemic_form,
                     basis,
                     statement,
-                    declared="epistemic_form" in addition.model_fields_set,
                 )
                 validate_current_basis(basis)
                 normalized = " ".join(statement.casefold().split())
@@ -914,11 +956,16 @@ class TrustedAdmission:
                         predecessor.full_support_grounded_object_ids
                     ),
                 )
+                validate_revision_basis_addresses_dimension(predecessor.dimension, basis)
                 statement = admit_epistemic_form(
                     revision.epistemic_form,
                     basis,
                     statement,
-                    declared="epistemic_form" in revision.model_fields_set,
+                    retained_evidence_ids=(
+                        predecessor.full_support_evidence_ids
+                        if revision.support_mode == ObjectLocalStateRevisionSupportMode.EXTEND
+                        else ()
+                    ),
                 )
                 validate_current_basis(basis, predecessor.full_support_evidence_ids)
                 normalized = " ".join(statement.casefold().split())
@@ -1331,6 +1378,12 @@ def _clean_language(value: str, field: str) -> str:
 
 def _normalize_meaning(value: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+
+def _semantic_tokens(value: str) -> frozenset[str]:
+    return frozenset(
+        re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", value).casefold())
+    )
 
 
 def _is(handle: RunHandle, expected: HandleKind, label: str) -> None:

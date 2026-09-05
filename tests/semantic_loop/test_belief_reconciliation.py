@@ -112,6 +112,7 @@ def _request(
             ReconciliationSignalType(
                 signal_type=SIGNAL_TYPE,
                 description="A Jira issue description.",
+
             ),
         ),
         sources=(
@@ -181,6 +182,7 @@ def test_compile_new_belief_to_add() -> None:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
+
                         topic="execution status",
                         statement="Atlas is currently blocked.",
                         basis_evidence_handles=(E2,),
@@ -197,6 +199,12 @@ def test_compile_new_belief_to_add() -> None:
     assert call.object == ATLAS  # type: ignore[union-attr]
     assert call.add[0].dimension == "execution status"  # type: ignore[union-attr]
     assert call.add[0].lifecycle == ObjectLocalStateLifecycle.CONTINUOUS  # type: ignore[union-attr]
+
+
+
+
+
+
 
 
 def test_compile_changed_existing_belief_to_revision() -> None:
@@ -505,6 +513,7 @@ def test_compile_orders_state_opening_and_activated_decision_deterministically()
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
+
                         topic="execution status",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement="Atlas is blocked by an unresolved security dependency.",
@@ -574,6 +583,7 @@ def test_compile_rejects_duplicate_new_topic() -> None:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
+
                         topic=" Execution   Status ",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement="Atlas remains queued.",

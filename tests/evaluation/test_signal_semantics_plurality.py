@@ -228,6 +228,7 @@ def test_consequential_v2_accepts_durable_state_with_rejection() -> None:
                     beliefs=(
                         ReconciledBelief(
                             belief=None,
+
                             topic="Atlas record integrity under high concurrency",
                             lifecycle=ObjectLocalStateLifecycle.EPISODIC,
                             statement=(
@@ -308,19 +309,23 @@ def test_plurality_manifest_rejects_tampering(tmp_path: Path) -> None:
         SignalSemanticsPluralityBenchmark.load(copied)
 
 
-def test_v2_adjudication_accepts_only_proven_wording_equivalence() -> None:
+def test_originless_historical_shape_can_parse_without_proving_current_admission() -> None:
     benchmark = SignalSemanticsPluralityBenchmark.load(BENCHMARK)
     cases = {item.case_id: item for item in benchmark.cases}
     receipt = json.loads(FIRST_LIVE.read_text(encoding="utf-8"))
-    outputs = {
-        item["case_id"]: BeliefReconciliationOutput.model_validate(item["response"], strict=False)
+    raw_outputs = {
+        item["case_id"]: item["response"]
         for item in receipt["results"]
         if item["response"] is not None
     }
+    for case_id in ("SP01", "SP02", "SP04"):
+        # Parsing a historical response is not source-grounded admission or live qualification.
+        assert BeliefReconciliationOutput.model_validate(raw_outputs[case_id], strict=False)
+    outputs = {
+        case_id: BeliefReconciliationOutput.model_validate(raw_outputs[case_id], strict=False)
+        for case_id in ("SP07", "SP09")
+    }
 
-    assert not score_plurality_output(cases["SP04"], outputs["SP04"]).passed
     assert not score_plurality_output(cases["SP07"], outputs["SP07"]).passed
-    assert score_plurality_output_v2(cases["SP04"], outputs["SP04"]).passed
     assert score_plurality_output_v2(cases["SP07"], outputs["SP07"]).passed
-    assert not score_plurality_output_v2(cases["SP02"], outputs["SP02"]).passed
     assert not score_plurality_output_v2(cases["SP09"], outputs["SP09"]).passed

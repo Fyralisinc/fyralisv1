@@ -288,9 +288,9 @@ class ReconciledBelief(Contract):
     # beliefs provide it; existing beliefs normally omit it because their issued handle owns the
     # stable identity. Historical v1 artifacts may still repeat the exact issued topic.
     topic: Annotated[str, Field(min_length=1, max_length=200)] | None
-    # Historical typed v1 artifacts remain readable, but the lifecycle-neutral provider schema
-    # never emits this field. New active runtime beliefs therefore compile with the neutral legacy
-    # storage value supplied by trusted code.
+    # Optional lifecycle remains compatibility metadata; the lifecycle-neutral provider schema
+    # never emits it. New beliefs compile with the neutral legacy storage value supplied by
+    # trusted code.
     lifecycle: ObjectLocalStateLifecycle | None = None
     statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
     retains_existing_meaning: bool = False
@@ -564,6 +564,7 @@ def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationReq
             ReconciliationSignalType(
                 signal_type=item.signal_type,
                 description=item.description,
+
             )
             for item in signal_type_definitions(value.signal_type for value in evidence)
         ),
@@ -648,15 +649,11 @@ def compile_reconciliation(
     def epistemic_form(basis: tuple[RunHandle, ...]) -> StateEntryEpistemicForm:
         evidence = tuple(evidence_by_handle[handle] for handle in basis)
         try:
-            ceilings = tuple(
-                signal_type_epistemic_ceiling(item.signal_type) for item in evidence
-            )
+            ceilings = tuple(signal_type_epistemic_ceiling(item.signal_type) for item in evidence)
         except SignalTypeCatalogError:
             # Preserved synthetic adapter fixtures predate the governed native catalog.
             return StateEntryEpistemicForm.GOVERNING_FACT
-        if all(
-            ceiling == SignalTypeEpistemicCeiling.GOVERNING_FACT for ceiling in ceilings
-        ):
+        if all(ceiling == SignalTypeEpistemicCeiling.GOVERNING_FACT for ceiling in ceilings):
             return StateEntryEpistemicForm.GOVERNING_FACT
         if len({item.source_handle for item in evidence}) >= 2:
             return StateEntryEpistemicForm.QUALIFIED_SYNTHESIS
@@ -702,6 +699,7 @@ def compile_reconciliation(
                 active_statements.add(statement)
                 additions.append(
                     StateEntryAdd(
+
                         dimension=belief.topic,
                         lifecycle=(
                             belief.lifecycle
@@ -741,7 +739,14 @@ def compile_reconciliation(
                 accounted.update(independent_triggers)
                 mechanical_no_change.update(basis_triggers - independent_triggers)
                 supports.extend(
-                    StateEntrySupport(entry=belief.belief, evidence_handle=handle)
+                    StateEntrySupport(
+                        entry=belief.belief,
+                        evidence_handle=handle,
+                        reason=(
+                            "The reconciled statement exactly matches the complete issued answer; "
+                            "it cites this independent trigger for that unchanged claim."
+                        ),
+                    )
                     for handle in basis
                     if handle in independent_triggers
                 )

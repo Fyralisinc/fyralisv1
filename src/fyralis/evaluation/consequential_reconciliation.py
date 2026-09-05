@@ -225,6 +225,7 @@ def consequential_request(case: ConsequentialCase) -> BeliefReconciliationReques
             ReconciliationSignalType(
                 signal_type="test.consequential.record",
                 description=case.signal_description,
+
             ),
         ),
         sources=(
@@ -270,6 +271,7 @@ def consequential_request(case: ConsequentialCase) -> BeliefReconciliationReques
 def contract_perfect_consequential_output(
     case: ConsequentialCase,
 ) -> BeliefReconciliationOutput:
+    """Represent frozen intended facts, without granting synthetic signal authority."""
     request = consequential_request(case)
     expected = case.expected
     trigger = request.trigger_evidence_handles[0]
@@ -282,6 +284,7 @@ def contract_perfect_consequential_output(
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
+
                         topic=expected.state_topic,
                         lifecycle=expected.state_lifecycle,
                         statement=expected.state_statement,

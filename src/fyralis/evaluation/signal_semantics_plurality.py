@@ -231,7 +231,11 @@ def plurality_request(case: PluralityCase) -> BeliefReconciliationRequest:
     return BeliefReconciliationRequest(
         signal_type_catalog_version="signal-semantics-plurality-v1",
         signal_types=tuple(
-            ReconciliationSignalType(signal_type=key, description=signal_descriptions[key])
+            ReconciliationSignalType(
+                signal_type=key,
+                description=signal_descriptions[key],
+
+            )
             for key in sorted(signal_descriptions)
         ),
         sources=tuple(
@@ -269,6 +273,7 @@ def plurality_request(case: PluralityCase) -> BeliefReconciliationRequest:
 
 
 def contract_perfect_plurality_output(case: PluralityCase) -> BeliefReconciliationOutput:
+    """Represent frozen gold structurally; a scripted response is not admission proof."""
     request = plurality_request(case)
     expected = case.expected
     triggers = request.trigger_evidence_handles
@@ -288,6 +293,7 @@ def contract_perfect_plurality_output(case: PluralityCase) -> BeliefReconciliati
                 beliefs=(
                     ReconciledBelief(
                         belief=belief,
+
                         topic=topic,
                         lifecycle=expected.lifecycle,
                         statement=expected.statement,

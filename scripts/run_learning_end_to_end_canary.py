@@ -143,6 +143,7 @@ class _ReferenceModel:
                         object=objects["Launch Delta"],
                         add=(
                             StateEntryAdd(
+
                                 dimension="manual approval wait",
                                 statement=(
                                     "Launch Delta is currently waiting for manual approval in "
@@ -176,11 +177,13 @@ class _ReferenceModel:
                     object=objects[f"Launch {project_name}"],
                     add=(
                         StateEntryAdd(
+
                             dimension="review outcome",
                             statement=outcome,
                             basis_evidence_handles=(outcome_handle,),
                         ),
                         StateEntryAdd(
+
                             dimension="review mechanism",
                             statement=mechanism,
                             basis_evidence_handles=(mechanism_handle,),

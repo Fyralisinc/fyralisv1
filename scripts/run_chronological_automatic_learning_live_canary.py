@@ -22,7 +22,6 @@ from fyralis.evaluation.native_sources import emit_native_record
 from fyralis.foundation import RunHandle
 from fyralis.semantic_loop import (
     LearningDiscoveryOutput,
-    LearningFrontierDismissal,
     ObjectLocalStateRevisionSupportMode,
     SemanticTurnRequest,
     SemanticTurnResponse,
@@ -50,7 +49,11 @@ STATUS_DIMENSION = "current standard release-readiness status"
 
 
 class _ProviderFreeSemanticModel(canonical._CanonicalProviderFreeSemanticModel):
-    """Create the same ADD-then-REVISE trajectories expected from the live semantic model."""
+    """Create ADD-then-REVISE trajectories only from eligible native projections.
+
+    Previous fixture-dependent eight-trajectory discovery counts require requalification;
+    rewritten prose does not grant its inherited source type new authority.
+    """
 
     def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
         if request.mode.value == "question":
@@ -60,6 +63,11 @@ class _ProviderFreeSemanticModel(canonical._CanonicalProviderFreeSemanticModel):
         states = {item.object_handle: item for item in request.object_local_states}
         additions: dict[RunHandle, list[StateEntryAdd]] = defaultdict(list)
         revisions: dict[RunHandle, list[StateEntryRevision]] = defaultdict(list)
+        native_fact_types = {
+            item.signal_type
+            for item in request.signal_types
+            if item.epistemic_ceiling == "governing_fact"
+        }
 
         for evidence in request.context.visible_evidence:
             if (
@@ -87,8 +95,11 @@ class _ProviderFreeSemanticModel(canonical._CanonicalProviderFreeSemanticModel):
                 None,
             )
             if current is None:
+                if evidence.signal_type not in native_fact_types:
+                    continue
                 additions[project].append(
                     StateEntryAdd(
+
                         dimension=STATUS_DIMENSION,
                         statement=evidence.content,
                         basis_evidence_handles=(evidence.handle,),
@@ -128,19 +139,7 @@ class _ProviderFreeScientificModel(historical._ProviderFreeScientificModel):
         )
         if relevant and all("awaiting approval" in item.statement for item in relevant):
             self.discovery_requests.append(request)
-            return LearningDiscoveryOutput(
-                seeds=(),
-                dismissed=tuple(
-                    LearningFrontierDismissal(
-                        entry_version_id=item.entry_version_id,
-                        reason="Approval outcomes are not yet observed for this active review.",
-                    )
-                    for item in sorted(
-                        request.frontier_entries,
-                        key=lambda entry: entry.entry_version_id,
-                    )
-                ),
-            )
+            return LearningDiscoveryOutput()
         return super().discover_learning(request)
 
     def test_learning_hypothesis(self, request: Any) -> Any:

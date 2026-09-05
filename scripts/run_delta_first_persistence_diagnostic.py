@@ -175,7 +175,7 @@ def _adapt_legacy_state_response(
     value: object,
     request: SemanticTurnRequest,
 ) -> object:
-    """Project frozen summary-style evaluation output into the v9 read model only."""
+    """Reject legacy summaries that cannot satisfy current State origination authority."""
 
     if not isinstance(value, dict):
         return value
@@ -184,7 +184,6 @@ def _adapt_legacy_state_response(
     if not isinstance(calls, list):
         return payload
     adapted: list[object] = []
-    basis = [item.model_dump(mode="json") for item in request.model_evidence_handles[-8:]]
     for raw in calls:
         if not isinstance(raw, dict) or raw.get("tool") != "update_object_state":
             adapted.append(raw)
@@ -194,20 +193,9 @@ def _adapt_legacy_state_response(
         if not isinstance(summary, str):
             adapted.append(call)
             continue
-        call.update(
-            {
-                "add": [
-                    {
-                        "dimension": "legacy evaluation state",
-                        "statement": summary,
-                        "basis_evidence_handles": basis,
-                    }
-                ],
-                "revise": [],
-                "close": [],
-            }
+        raise ValueError(
+            "legacy State summaries have no declared origin; replay with their pinned runtime"
         )
-        adapted.append(call)
     payload["calls"] = adapted
     return payload
 

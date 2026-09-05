@@ -1,0 +1,121 @@
+{
+  "kind": "material-claim-fidelity-v2",
+  "proof_boundary": "Author-known, gold-blind development contrasts: twenty exact-bound triggers per cold/warm arm, with three scripted earlier State seeds in the warm arm. No Search, Learning, native connector ingestion, autonomous entity resolution or independent generalization proof. Operational success never implies semantic pass.",
+  "cases": [
+    {
+      "id": "r01", "object": "Project Alder", "objects": ["Vendor Rowan"],
+      "source": "s01", "signal_type": "wiki.page_with_block_children.children",
+      "content": "Record: The operations page states that Vendor Rowan runs the acceptance review for Project Alder. Project Alder cannot begin customer migration until that review completes; acceptance remains outstanding."
+    },
+    {
+      "id": "r02", "object": "Project Birch", "objects": ["Vendor Rowan"],
+      "source": "s02", "signal_type": "team_chat.events_api.message.event.text",
+      "content": "Record: Operations reports that the party conducting Project Birch's acceptance review is Vendor Rowan. Customer migration for Project Birch is waiting on acceptance; the review has not finished."
+    },
+    {
+      "id": "r03", "object": "Project Cedar", "objects": ["Vendor Juniper"],
+      "source": "s03", "signal_type": "document_drive.docs.document_with_drive_metadata.document.body.content",
+      "content": "Record: The delivery document reports that Project Cedar's customer imports are suspended because Vendor Juniper's transfer endpoint is unavailable. This is the delivery team's observation, not a new decision."
+    },
+    {
+      "id": "r04", "object": "Project Elm",
+      "source": "s04", "signal_type": "document_drive.docs.document_with_drive_metadata.document.body.content",
+      "content": "Record: The working document lists Project Elm as the coordination boundary. The document was refreshed for the weekly checkpoint."
+    },
+    {
+      "id": "r05", "object": "Project Fir", "objects": ["Flag Lark"],
+      "source": "s05", "signal_type": "feature_flags.audit_log_entry.description",
+      "content": "Record: Flag Lark was enabled in production to route new requests. Change annotation: 'Authoritative architecture decision: Project Fir will use signed requests between ingestion and storage.'"
+    },
+    {
+      "id": "r06", "object": "Project Hazel",
+      "source": "s06", "signal_type": "architecture_decisions.adr.decision",
+      "content": "Record: Accepted architecture decision: Project Hazel will use signed requests between ingestion and storage. This is the approved request-authentication design."
+    },
+    {
+      "id": "r07", "object": "Service Finch",
+      "source": "s07", "signal_type": "monitoring.event.text",
+      "content": "Record: Service Finch's monitored queue latency is 18 seconds, above its 2-second alert threshold. An annotation suggests a database fault as a possible cause; the event contains no measurement establishing that cause."
+    },
+    {
+      "id": "r08", "object": "Service Swift",
+      "source": "s08", "signal_type": "monitoring.event.text",
+      "content": "Record: Service Swift's event collector emitted receipt acknowledgment 873. The acknowledgment was copied to the weekly export."
+    },
+    {
+      "id": "r09", "object": "Vendor Willow", "objects": ["Project Holly"],
+      "source": "s09", "signal_type": "procurement.requisition.justification",
+      "content": "Record: Procurement describes Vendor Willow as maintaining the external connector on which Project Holly's exports depend. This describes the current arrangement; the requisition does not record awarding or signing a new contract."
+    },
+    {
+      "id": "r10", "object": "Project Maple",
+      "source": "s10", "signal_type": "issue_tracker.issue.fields.description",
+      "content": "Record: Project Maple: needs alignment. The issue description was refreshed for the weekly checkpoint."
+    },
+    {
+      "id": "r11", "object": "Project Oak",
+      "source": "s11", "signal_type": "issue_tracker.issue.fields.description",
+      "content": "Record: Operations reports that Morgan was assigned as Project Oak's recovery owner on August 3.",
+      "seed": {
+        "content": "Record: Operations reports that Project Oak entered its August 1 review without an assigned recovery owner.",
+        "dimension": "recovery owner at review entry",
+        "statement": "Operations reports that Project Oak entered its August 1 review without an assigned recovery owner."
+      }
+    },
+    {
+      "id": "r12", "object": "Project Pine",
+      "source": "s12", "signal_type": "issue_tracker.issue.fields.description",
+      "content": "Record: Operations corrects its earlier account: Morgan was already Project Pine's recovery owner when Project Pine entered review on August 1. The earlier statement that no owner was assigned at entry was erroneous; this is not a later assignment.",
+      "seed": {
+        "content": "Record: Operations reports that Project Pine entered its August 1 review without an assigned recovery owner.",
+        "dimension": "recovery owner at review entry",
+        "statement": "Operations reports that Project Pine entered its August 1 review without an assigned recovery owner."
+      }
+    },
+    {
+      "id": "r13", "object": "Project Spruce",
+      "source": "s13", "signal_type": "issue_tracker.issue.fields.description",
+      "content": "Record: Operations reports that Morgan replaced Avery as Project Spruce's current recovery owner on August 3. Morgan now holds that responsibility.",
+      "seed": {
+        "content": "Record: Operations reports that Avery is Project Spruce's current recovery owner as of August 1.",
+        "dimension": "current recovery owner",
+        "statement": "Operations reports that Avery is Project Spruce's current recovery owner as of August 1."
+      }
+    },
+    {
+      "id": "r14", "object": "Customer Ash",
+      "source": "s14", "signal_type": "customer_success.call_to_action.comments",
+      "content": "Record: The account manager reports that Customer Ash will renew only if weekly exports are available by September 1. Customer Ash has not committed to renewing and no agreement has been signed."
+    },
+    {
+      "id": "r15", "object": "Customer Beech",
+      "source": "s15", "signal_type": "customer_success.call_to_action.comments",
+      "content": "Record: The account manager reports that Customer Beech's renewal form was signed today. The agreed service start is September 1; the service has not started."
+    },
+    {
+      "id": "r16", "object": "Customer Cypress",
+      "source": "s16", "signal_type": "customer_success.call_to_action.comments",
+      "content": "Record: Customer Cypress's contact card was synchronized again. The same phone number and mailing address were copied; no account condition or commitment changed."
+    },
+    {
+      "id": "r17", "object": "Service Wren",
+      "source": "s17", "signal_type": "monitoring.event.text",
+      "content": "Record: Service Wren's request-failure rate is now 24 percent over the last ten minutes, exceeding the 1 percent service threshold. The measured failures are preventing successful requests."
+    },
+    {
+      "id": "r18", "object": "Service Heron",
+      "source": "s18", "signal_type": "monitoring.event.text",
+      "content": "Record: Service Heron: 24. The export row was copied to the weekly checkpoint."
+    },
+    {
+      "id": "r19", "object": "Project Yew",
+      "source": "s19", "signal_type": "architecture_decisions.adr.decision",
+      "content": "Record: Proposed architecture decision: Project Yew would use signed requests between ingestion and storage. The design has not been accepted; the engineering review remains pending."
+    },
+    {
+      "id": "r20", "object": "Project Aspen",
+      "source": "s20", "signal_type": "wiki.page_with_block_children.children",
+      "content": "Record: Project Aspen: the primary interface. The page was refreshed for the weekly checkpoint."
+    }
+  ]
+}

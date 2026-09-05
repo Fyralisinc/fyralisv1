@@ -134,6 +134,7 @@ def build_request(case: dict[str, object]) -> BeliefReconciliationRequest:
             ReconciliationSignalType(
                 signal_type=signal_type,
                 description=signal_description,
+
             ),
         ),
         sources=(
@@ -231,6 +232,7 @@ def contract_perfect_output(case: dict[str, object]) -> BeliefReconciliationOutp
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
+
                         topic=_string(case, "state_topic"),
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement=statement,

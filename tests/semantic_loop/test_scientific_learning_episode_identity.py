@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -5,9 +6,15 @@ from fyralis.foundation import ObjectId, RunId, TenantId
 from fyralis.semantic_loop.learning import (
     LearningModelOutput,
     LearningModelRequest,
+    LearningStateEntryVersion,
+    LearningTrajectory,
     _admit_learning_output,
 )
 from fyralis.semantic_loop.scientific_learning import (
+    LearningHypothesisOutput,
+    LearningHypothesisRequest,
+    LearningOwnerCandidate,
+    LearningProposal,
     PostgresScientificLearningLoop,
     ScientificLearningSeedRequest,
 )
@@ -67,9 +74,11 @@ def test_state_dimensions_share_object_episode_identity_for_admission(monkeypatc
         tuple(f"entry-{ordinal:02d}" for ordinal in range(1, 13)),
     )
 
-    assert len(trajectories) == 12
+    assert len(trajectories) == 8
     assert len({item.episode_id for item in trajectories}) == 8
-    assert trajectories[0].episode_id == trajectories[8].episode_id == "object:project-01"
+    assert trajectories[0].trajectory_id == "case:project-01"
+    assert trajectories[0].episode_id == "object:project-01"
+    assert len(trajectories[0].entries) == 2
 
     model_request = LearningModelRequest(
         learning_run_id=RunId("eight-project-episode-admission"),
@@ -96,3 +105,68 @@ def test_state_dimensions_share_object_episode_identity_for_admission(monkeypatc
 
     assert receipt.disposition == "candidate"
     assert receipt.independent_episode_count == 8
+
+
+def test_many_basis_trajectories_from_one_episode_terminalize_without_writing() -> None:
+    trajectories = tuple(
+        LearningTrajectory(
+            trajectory_id=f"trajectory-{ordinal:02d}",
+            episode_id="object:shared-project",
+            access_scope_digest="0" * 64,
+            entries=(
+                LearningStateEntryVersion(
+                    object_id=ObjectId("shared-project"),
+                    state_version=ordinal,
+                    state_effect_digest=f"{ordinal:064x}",
+                    entry_version_id=f"entry-{ordinal:02d}-v1",
+                    dimension=f"dimension-{ordinal:02d}",
+                    statement=f"Shared Project dimension {ordinal:02d}.",
+                ),
+            ),
+        )
+        for ordinal in range(1, 9)
+    )
+    model_request = LearningHypothesisRequest(
+        seed_id="single-episode-seed",
+        hypothesis="Several State questions may describe a reusable pattern.",
+        why_useful="The result could improve future interpretation.",
+        trajectories=trajectories,
+        owner_candidates=(
+            LearningOwnerCandidate(
+                object_id=ObjectId("shared-system"),
+                object_name="Shared system",
+                object_kind="system",
+            ),
+        ),
+    )
+    output = LearningHypothesisOutput(
+        decision="learned_belief",
+        grounding_trajectory_ids=tuple(item.trajectory_id for item in trajectories),
+        falsification_trajectory_ids=(trajectories[-1].trajectory_id,),
+        proposal=LearningProposal(
+            text="The reviewed workflow shows a shared pattern.",
+            dimension="shared review pattern",
+        ),
+        reason="The dimensions agree, but they all belong to one trusted episode.",
+    )
+    request = cast(
+        ScientificLearningSeedRequest,
+        SimpleNamespace(tenant_id=TenantId("episode-identity-tenant")),
+    )
+    loop = object.__new__(PostgresScientificLearningLoop)
+    loop._clock = SimpleNamespace(now=lambda: datetime(2026, 9, 1, tzinfo=UTC))
+
+    outcome = loop._apply_final_output(
+        request,
+        "single-episode-seed",
+        model_request,
+        output,
+        provider_calls=2,
+        search_count=1,
+    )
+
+    assert outcome.disposition == "admission_rejected"
+    assert outcome.reason == "insufficient_independent_episodes"
+    assert outcome.provider_calls == 2
+    assert outcome.search_count == 1
+    assert outcome.state_write is None

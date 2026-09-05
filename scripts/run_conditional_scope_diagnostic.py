@@ -286,6 +286,7 @@ def _state_add(
         object=object_handle,
         add=(
             StateEntryAdd(
+
                 dimension="diagnostic current state",
                 statement=statement,
                 basis_evidence_handles=request.model_evidence_handles[-8:],

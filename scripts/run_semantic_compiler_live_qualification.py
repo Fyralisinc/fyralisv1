@@ -447,6 +447,7 @@ def _ideal_response(fixture: CaseFixture) -> SemanticTurnResponse:
                 object=owner_handle,
                 add=tuple(
                     StateEntryAdd(
+
                         dimension=cast(str, item["dimension"]),
                         statement=(
                             cast(str, item["ideal_statement"])
@@ -501,6 +502,7 @@ def _ideal_response(fixture: CaseFixture) -> SemanticTurnResponse:
                     StateEntrySupport(
                         entry=entry_handle(owner, item),
                         evidence_handle=fixture.trigger_handle,
+                        reason="The trigger corroborates the complete unchanged scoped answer.",
                     )
                     for item in owned
                     if item["action"] == "SUPPORT"
@@ -523,6 +525,7 @@ def _transport_payload(response: SemanticTurnResponse) -> dict[str, object]:
                     "add": [
                         {
                             "dimension": item.dimension,
+
                             "epistemic_form": item.epistemic_form.value,
                             "statement": item.statement,
                             "basis_evidence_handles": [
@@ -558,6 +561,7 @@ def _transport_payload(response: SemanticTurnResponse) -> dict[str, object]:
                         {
                             "entry": item.entry.token,
                             "evidence_handle": item.evidence_handle.token,
+                            "reason": item.reason,
                         }
                         for item in call.support
                     ],
@@ -962,7 +966,18 @@ def build_replay_receipt(source_path: Path) -> dict[str, object]:
                 }
             )
             continue
-        response = SemanticTurnResponse.model_validate(raw_response)
+        try:
+            response = SemanticTurnResponse.model_validate(raw_response)
+        except ValueError:
+            replayed.append(
+                {
+                    "case_id": case_id,
+                    "repetition": source_outcome.get("repetition"),
+                    "score": None,
+                    "error": "stored_response_contract_incompatible: replay with pinned runtime",
+                }
+            )
+            continue
         replayed.append(
             {
                 "case_id": case_id,

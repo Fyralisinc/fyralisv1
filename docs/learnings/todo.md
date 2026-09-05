@@ -8,6 +8,7 @@ Status values: `deferred`, `resumed`, `completed`, `cancelled`.
 
 | ID | Status | Deferred work | Why deferred | Resume when |
 |---|---|---|---|---|
+| TODO-20260902-DEMO-01 | completed | Live questions and fresh ingestion in the visual demo | User explicitly requested actual LLM calls on 2026-09-02; reuse CompanyYear and existing answering/Search in a new local database | Qualified twenty signals and one Search-backed question in three of six allowed calls; 48 Python and six JavaScript checks pass. A post-commit display bug was repaired without replaying assimilation. See docs/reports/live-demo-qualification-20260902.md. Resume UI and arbitrary source onboarding remain out of scope |
 | TODO-20260809-001 | deferred | General predicate, causal and workflow ontology | Not required to prove the v1 semantic-memory thesis | Repeated evaluated cases cannot be represented coherently without it |
 | TODO-20260809-002 | deferred | Mandatory Proposition clause decomposition | Risks fragmenting qualifications and causal explanations | Coherent-Proposition correction or retrieval benchmarks fail for granularity reasons |
 | TODO-20260809-003 | deferred | Rich Proposition relationship graph beyond `supersedes` | Adds topology before longitudinal replacement is proven | Biography evaluations expose a necessary relation that supersession cannot express |
@@ -33,7 +34,7 @@ Status values: `deferred`, `resumed`, `completed`, `cancelled`.
 | TODO-20260812-023 | deferred | Permit pressure-triggered synthesis to write a compact canonical Proposition and safely subsume or retire its input Propositions | Read-only pressure measurement is implemented, but the four canonical operations have no accepted subsumption meaning. Automatically replacing or retiring inputs would either destroy independent history or leave uncontrolled duplicate current homes | A provider-free fixture proves an explicit minimal lifecycle/subsumption contract across repeated state, multi-Evidence explanation, correction, access and replay cases |
 | TODO-20260812-024 | deferred | Add connector-declared state-slot and explicit correction-reference continuity as additional assimilation lifecycle authority | Current source revisions and direct basis impacts are safe in reconciliation; current provider records do not expose one trusted common state-slot/correction contract. Similarity, shared project or source family are forbidden substitutes | One real provider fixture supplies a stable typed slot or correction reference and proves current-only target issuance, cross-event noninterference, access closure and replay |
 | TODO-20260812-025 | deferred | Expand a selected document section to its structural parent | Previous/next expansion is implemented, but current normalized document records do not populate `parent_section_key`; inferring parenthood from heading text/path would fabricate structure | A normalizer persists stable parent links for an accepted provider fixture and Retrieval proves active-revision, ACL, snapshot and bounded parent expansion |
-| TODO-20260813-026 | deferred | Add fuzzy or embedding-based Investigation deduplication/activation | Frontier v1 deliberately uses exact normalized-question deduplication plus resolved-Object and lexical activation. Semantic similarity would add model/index dependence and could incorrectly merge access-distinct or meaningfully different questions before live selectivity is measured | A capped frontier canary demonstrates repeated materially equivalent open questions or missed activations that exact/Object/lexical behavior cannot handle; retain access-first filtering, canonical rehydration and deterministic replay |
+| TODO-20260813-026 | deferred | Add fuzzy or embedding-based Investigation deduplication/activation | The 1,000-signal v7 live run demonstrated repeated materially equivalent questions. Scientific Learning v8 applies the smaller repair first: its existing discovery call sees every visible open question and suppresses reworded hypotheses unless condition, outcome or falsifier differs materially. A separate fuzzy index would still add persistence and access-distinct merge risk | Resume only if a fresh v8 bounded run still opens material semantic duplicates or misses activation. Retain access-first filtering, canonical rehydration and deterministic replay; do not add a second model call merely for deduplication |
 | TODO-20260813-027 | deferred | Add a user/reviewer interface for inspecting, closing or editing open Investigations | The current requirement is autonomous provider-free lifecycle proof. A UI would add product workflow and authority choices before question quality is measured | A live canary shows investigations are valuable enough to review and the user approves reviewer roles, audit receipts and edit/close semantics |
 | TODO-20260813-028 | deferred | Add background or scheduled Investigation processing | New Evidence synchronously touches only matching questions, which is sufficient for the current bounded 100-question frontier. A background pass would create a second scheduler and historical-rescan path without measured need | Latency, backlog or missed-pattern measurements show trigger-local activation is insufficient; preserve one journaled Semantic Loop and prohibit unbounded history scans |
 | TODO-20260814-029 | deferred | Remove Investigation-v1 activation compatibility and drop the legacy generated `search_document` column | Migration 005 must preserve historical v1 rows and exports, and no evidence yet proves every mutable deployment has zero open v1 Investigations | After every activated deployment reports zero open v1 rows and v2 plus historical-artifact reader tests pass; then remove the active v1 branch and add a cleanup migration without altering preserved exports |
@@ -73,10 +74,77 @@ Status values: `deferred`, `resumed`, `completed`, `cancelled`.
 | TODO-20260831-063 | completed | Prevent multiple State questions on one Object from manufacturing independent Scientific Learning episodes | Scientific Learning v7 now projects `episode_id` from the owning Object while preserving State-entry-specific `trajectory_id`. Twelve questions across eight Projects therefore remain twelve visible trajectories but count as eight independent episodes in trusted admission | Completed as the conservative pilot-safe identity by DEC-20260901-244. This intentionally undercounts genuinely separate business episodes on one Object; lifting that restriction requires a trusted episode primitive and remains deferred under TODO-20260901-066 |
 | TODO-20260831-064 | completed | Represent an in-population trajectory that is neutral to the tested hypothesis | The clean v5 live pilot crossed the original post-Search crash and completed two cautious Investigations, then failed at ordinal 40 because Project F2BA6D's rollback-owner trajectory was correctly left `in_scope` with no scientific role in a hypothesis about post-approval deployment dwell. The contract incorrectly required every in-scope trajectory to be basis, comparison, falsification or counterexample evidence | Scientific v5 now accepts an explicitly assessed `in_scope` trajectory with an empty role set as neutral and non-counting. Prompt v7 forbids inventing a role or excluding the episode merely for accounting. The preserved live response parses exactly, provider schema still requires the field while allowing an empty array, and focused admission proof excludes neutral trajectories and their State versions from basis, falsification, counterexample, independent-count and synthesized lineage. No migration, selector, State, Retrieval, persistence, batching or scheduling path changed. A fresh preflight and separately authorized live run remain qualification, not implementation cleanup |
 | TODO-20260901-065 | completed | Align Scientific learned-belief cardinality and write representability end to end | The prompt-v7 live run exposed an 11-basis response rejected by an obsolete eight-basis adapter. Deeper audit showed the same response expanded to 17 Evidence, beyond synthesized State's unchanged 16-Evidence bound, and exposed model-selected owner authorization plus smaller Search/CLOSE/EXTEND inconsistencies | Scientific Learning v6 aligns the active twelve-trajectory adapters, accepts the two-episode minimum, derives ADD ownership only from one shared grounded connector, inherits REVISE/CLOSE ownership from the target, and terminalizes unrepresentable or unowned candidates without a State write. Search preserves the original cohort, CLOSE needs no invented statement, EXTEND validation uses the same support closure as construction, and prompt v8 is product-neutral. Focused PostgreSQL, provider, migration, contract, lint and type gates pass. Preserve every failed bundle and never resume v5 testing seeds; a fresh clean preflight and separately authorized live run remain qualification gates |
-| TODO-20260901-066 | deferred | Finish production-grade Scientific Learning recovery and lift the conservative Object-level episode proxy | The pre-rerun audit found recovery gaps for indeterminate/model-completed discovery attempts, concurrent frontier claims, crash-time call accounting and semantic Investigation dedupe. The bounded runtime already re-enters unfinished automatic Learning before later signals; an earlier claim that testing/queued seeds were skipped on ordinary resume was disproved by a focused regression. Scientific Learning v7 now safely counts one independent episode per Object, which prevents dimension inflation but undercounts genuinely separate episodes on the same Object | Keep the next proof narrow and single-process. Before production or interruption-recovery claims, add deterministic recovery for every persisted attempt state, durable failure diagnostics, concurrency ownership, a trusted business-episode identity, Search-coverage semantics and semantic Investigation dedupe. Do not fold these into the bounded pilot rerun |
+| TODO-20260901-066 | deferred | Finish production-grade Scientific Learning recovery and lift the conservative Object-level episode proxy | The v9 200-signal live run made the undercount concrete: eight distinct Project review instances were stored as Project-specific operation entries on one Vendor. V11 now presents one coherent observed State-history case per Object and safely rejects fewer than two independent Objects, but deliberately does not infer multiple business episodes within one Object. Its first retained-shadow attempt also lost the exact ephemeral call count when final receipt serialization failed, although source invariance and clone cleanup were verified | Keep the next proof narrow and single-process. Before production or interruption-recovery claims, add deterministic recovery for every persisted attempt state, incrementally durable call/failure diagnostics, concurrency ownership, a trusted business-episode identity and semantic Investigation dedupe. State-only Search coverage and bounded carryover are focused-test-proven in v11; they are not live or production proof. Do not move relational State merely to satisfy Learning |
 | TODO-20260901-067 | completed | Accept a semantically complete Investigation without a model-selected routing focus | The v6 live run stopped after 120 signals because the model correctly refused to invent a shared owner and returned `focus_object_ids=[]`; the provider schema allowed it while the conditional validator rejected it. Scientific Learning v7/prompt v9 now treats focus as routing metadata, accepts an empty model value and deterministically derives up to eight issued basis-owner Objects before persistence | Completed by DEC-20260901-244 with the minimized preserved response, provider parsing and PostgreSQL persistence regressions. Supplied focus remains restricted to issued Objects; no belief ownership or scientific support is inferred from the fallback |
+| TODO-20260901-068 | completed | Qualify automatic Scientific Learning v10 through a fresh 200-signal pilot before returning to the 1,000-signal lane | Exact commit `da1131719fce5a29498e75135f2c01312d734af8` passed the zero-call preflight and fresh live gate: ten width-20 batches, restart at 100, 200 assimilations plus one revision, zero-call replay, 14/14 semantic calls and 18/18 Learning calls under the standard prompt ceiling. The root EXTEND repair completed checkpoint 100 first-pass and the constrained guard completed one later same-source repair without topology drift. Six seeds terminalized as six distinct Investigations; no learned State write occurred | Preserve the stopped predecessor and passed artifact at `/Users/rachinkalakheti/Documents/ChatGPT/fyralis-state41-pilot-200-artifacts/da113171/runs/live-20260901T205325Z`. The 1,000-signal lane may resume only through its separate frozen gate. Do not infer live proof of under-two-episode terminalization, learned-write admission, richer episode identity, interruption recovery, real connectors, deployment or production |
+| TODO-20260901-069 | completed | Bound direct-State prompt and repair growth without weakening frozen authority or true width-20 semantics | Assimilation and reconciliation deterministically route the already-authorized frozen State snapshot into a nominal maximum of 24 detailed entries plus a compact catalog. Synthesized and affected/close-only entries are always detailed; catalog entries remain issued and mutable but are preserved unless the model explicitly acts. State-only repair projects only rejected calls and their minimum issued Evidence/current State, then revalidates the recombined result against the complete frozen turn before one atomic write. The scale-only 150,000-character allowance is retired in favor of the standard 100,000-character ceiling | Completed as the bounded in-memory routing and localized-repair optimization in DEC-20260901-247. Focused provider-free tests cover detailed/catalog routing, hard-required overflow, exact required review, question-mode detail, deterministic replay and atomic repair. No provider, live scale or production qualification is implied |
+| TODO-20260901-070 | deferred | Add a measured global State-entry index if local multi-path selection remains insufficient | The user-authorized richer in-memory selector is implemented under DEC-20260903-262; the durable/global index portion remains deferred. Current selection still starts from the complete authorized Object/reference snapshot, without embeddings or background indexing | Resume indexing only after measured candidate-discovery misses or physical loading cost justify it. Preserve access, exact correction recall, full stored State, issued-entry authority, atomic persistence and replay; do not infer global discovery or live precision from scripted selection checks |
+| TODO-20260901-071 | deferred | Replace the narrow lexical question-address guard with structured stable-question and relation identity if needed | State-only v42 blocks observed wrong-dimension REVISE corruption by requiring non-generic predecessor-dimension anchors in revision Evidence. The stopped `727efaf9` lane then showed the same gap on ADD in batches 24-25, so proposed prompt v43 applies the same basis-anchor boundary to new dimensions. This remains deliberately conservative: synonyms or paraphrases with no shared token can false-reject, while free-text `dimension` has no trusted predicate, participant or relation identity | First prove v43 narrowly and rerun from signal one; do not resume the stopped database. Resume typed-identity work only if focused or live receipts show material false rejects or repeated wrong-question ADD/REVISE that lexical anchors cannot express. Define the smallest predicate/relation, participant and scope identity while preserving bitemporal lineage and model-authored questions; do not add a benchmark ontology, global registry or similarity bypass speculatively |
+
+| TODO-20260901-072 | deferred | Full-suite and live qualification of State-origin authority v44/v31 | The user authorized parallel implementation with no heavy tests. Focused catalog, provider, admission, repair and selected database checks are the present proof, not live semantic quality. Broad explicit-act signals still require model judgment; untyped legacy fixtures and old originless responses are not current-authority proof | Resume the complete suite only with heavy-test authority, and any paired live assay or fresh pilot only with explicit provider authority and a frozen cap. Start from signal one; inspect the original 441-500 pollution boundary only if that larger run is separately authorized. Preserve old receipts; do not resume stopped databases or silently supply missing origins |
+| TODO-20260905-073 | deferred | Expand direct-State Learning qualification beyond association, temporal-ordering and threshold patterns | The current closeout already exercises initial learning, falsification, Search, same-lineage revision, replay and conservative Investigation across three families. Adding more synthetic families now would increase fixtures without addressing an observed semantic failure | Resume when a real State history or reviewer identifies a materially different pattern shape. Add the smallest direct-State corpus first. For the existing temporal family, add contemporaneous later late-finalization cases only if same-lineage temporal revision itself becomes a required gate; do not force a write from incomplete comparisons |
+
+2026-09-01 update to TODO-20260901-071: ADD lexical authority is now retired by DEC-20260901-249
+in favor of signal-origin permission. The v42 REVISE lexical guard remains. Structured
+question/predicate/participant identity is still deferred until a new preserved failure justifies
+it; no ontology or alternate admission subsystem was added. The older v43 gate text in the row
+above records the prior plan, not the current ADD authority.
+
+2026-09-02 result for TODO-20260901-072: the authorized contrastive live width-20 check passed.
+The conditional 200-signal pilot failed at the first Learning checkpoint after its first 20-signal
+State batch succeeded. One small Learning hypothesis request timed out at 480 seconds; missing
+timeout diagnostics prevent distinguishing generation, transport or internal retries. No rerun or
+runtime fix followed. Full-suite and completed-pilot qualification remain deferred. See
+`docs/reports/state-origin-live-20260902.md`; do not resume the retained failed database.
+
+2026-09-02 diagnostic follow-up to TODO-20260901-072: the separately approved timeout/progress
+repair is implemented and focused provider-free checks pass. The original timeout cause and a
+completed fresh pilot remain unqualified; no new live run or full preflight was authorized here.
+The focused check also exposed
+`test_multisource_quality_review_is_digest_bound_and_uses_dynamic_counts` failing on both current
+and untouched `1ad8f6e5` bytes. Preserve that known qualification failure for the resumed gate;
+no evaluator thresholds, historical receipts or source fixtures were changed to suppress it.
+
+2026-09-02 bounded replay follow-up: one explicitly authorized exact-request replay on `19e9e0c4`
+completed in 32.992 seconds and returned a valid Search request. It did not execute Search, make
+a second call, write to a database or qualify the original failed checkpoint. The original timeout
+cause and the fresh completed pilot remain open. The adjacent quality-review test issue is now
+resolved: its mock receipt lacked the already-required batching invariant. True/false/missing
+cases and the existing batch-adapter test pass (four checks); production evaluation is unchanged.
+No full suite or new full-runtime preflight ran. Historical failure records remain preserved.
+
+2026-09-02 pilot authorization follow-up to TODO-20260901-072: the user approved one fresh
+200-signal live pilot on `6a544a29`, width 20, restart check at 100, existing revision probe,
+480-second deadline and 50 Semantic/70 Learning invocation caps. Normal Learning/Search execution
+is authorized within the cap. No preflight, heavy suite, larger run, old-database resume or new
+automatic replay is authorized. See State-origin plan section 25 for frozen checkout/artifact paths.
+
+2026-09-02 result of that fresh pilot: `live-20260902T130708Z` stopped at 20/200 with three total
+CLI invocations and zero Search; the first hypothesis call again reached its 480-second deadline.
+Startup/timeout diagnostics were retained but did not establish a cause. The actual processes
+exited; durable Learning remains in flight and must not be resumed as qualified evidence.
+Full-suite, completed-pilot and Learning/Search qualification remain open. No extra call, repair,
+preflight or rerun followed. Two noise-copy and two unqualified-perspective trace flags remain
+unadjudicated. Evidence: `docs/reports/state-origin-pilot-200-20260902T130708Z.md`.
 
 Source of initial entries: Section 16, “Explicit deferrals,” of the reviewer implementation plan.
+
+2026-09-02 bounded diagnostic comparison: the authorized four-call cap was consumed by three
+frozen sequential provider calls and one isolated hypothesis control; all succeeded. A preceding
+harness parsing failure used zero calls and is preserved. Expanded redacted error capture is
+implemented and 58 focused provider tests pass. The timeout cause, full-checkpoint integration,
+production recovery and completed-pilot qualification remain unresolved under TODO-20260901-066
+and TODO-20260901-072. No additional live reproduction, CLI upgrade or cache cleanup is authorized
+by this completed experiment. See `docs/reports/hypothesis-timeout-boundary-20260902.md`.
+
+2026-09-02 real-checkpoint follow-up: the separately authorized one-checkpoint/eight-call cap
+execution stopped after three calls when the first fresh hypothesis timed out at 480 seconds.
+Twenty signals and four observed State ADDs committed; Learning did not reach Search. Durable
+in-flight recovery remains unresolved under TODO-20260901-066 and live qualification under
+TODO-20260901-072. All diagnostics, the failed receipt, database dump and export are preserved;
+no runtime fix, extra replay, CLI/cache change or further live call followed. A future fresh
+isolated request/schema control requires separate authorization. See
+`docs/reports/hypothesis-real-checkpoint20-20260902.md`.
 
 Resolution evidence for TODO-20260809-004: Phase 5 permits strict model-planned Search only before
 Memory buffering, pins every query to the initial authorized snapshot, bounds calls/repetition and
@@ -141,3 +209,202 @@ not resume email or CRM breadth and does not complete live Google/Notion qualifi
 document-affine reconciliation, structural expansion, live-source and operational proof boundaries
 are listed in `docs/plans/fyralis-v1-large-document-proof-matrix.md`; TODO-20260810-021 remains
 deferred.
+2026-09-01 authorization update to TODO-20260901-072: the user approved committing the implementation,
+one 20-signal live contrastive check, and only if it passes one fresh 200-signal pilot in width-20
+batches. Freeze the contrastive check at three physical calls; retain the existing pilot ceilings
+of 50 semantic and 70 Learning calls. No full suite or larger run is authorized. Reuse the existing
+runtime and immutable logging; add only an evaluation runner for the four origin cases. Preserve
+all historical artifacts and run from clean committed bytes in a fresh isolated worktree.
+
+2026-09-02 static-schema follow-up to TODO-20260901-066/072: the user-approved static hypothesis
+provider and four-call comparison are complete. Both fresh dynamic controls and static calls
+succeeded; no timeout root cause or completed real checkpoint was established. Recovery remains
+unchanged and deferred; asynchronous workers/transport replacement were explicitly excluded.
+Any fresh width-20 checkpoint requires new bounded live authority. No remaining call budget,
+full-suite gate or larger pilot is authorized by this comparison. See DEC-20260902-251 and
+`docs/reports/hypothesis-static-schema-comparison-20260902.md`.
+
+2026-09-02 real-static-checkpoint follow-up to TODO-20260901-066/072: the newly authorized
+width-20/eight-call integration gate completed with four calls and one real Search. Retrieved
+counterexamples caused a terminal no-candidate decision; all new-run attempts completed. This
+closes the one-checkpoint Search-to-negative-terminal gate, not full-pilot, learned-admission or
+recovery qualification. Historical timeout causality and stale in-flight recovery remain open.
+No remaining call budget authorizes a larger run or automatic retry. See
+`docs/reports/hypothesis-static-checkpoint20-20260902.md`.
+
+2026-09-02 partial implementation and live authorization for TODO-20260901-066/072: caught
+Scientific Learning call failures now settle dispatched attempts/runs/seeds atomically; discovery
+uses its failed-batch state. Explicit failed-work requests do not retry. Fourteen focused checks
+plus scoped lint/type checks pass. This completes only caught-error bookkeeping, not hard-crash,
+acknowledgement, concurrency or admission recovery. The user also authorized one fresh 200-signal
+pilot with the established 50 Semantic/70 Learning caps, standard restart/revision/replay checks,
+no preflight or heavy suite, and no second pilot. See plan section 30 and DEC-20260902-252.
+
+2026-09-02 completed bounded pilot for TODO-20260901-072: `live-20260902T154948Z` on detached
+`60e281a5` passed the existing runtime and pilot-quality gates: 200 signals plus revision,
+ten width-20 batches, restart/replay, 23 calls and zero failures. This closes this bounded pilot,
+not the full suite, broad semantic quality, live learned-write admission or production gate.
+Caught-call bookkeeping under TODO-20260901-066 is focused-test-proven; this successful live run
+did not exercise a timeout. Hard-crash, acknowledgement, concurrency and admission recovery remain
+deferred. Nothing authorizes a second pilot or larger run. See the failure-bookkeeping pilot report.
+
+2026-09-02 bounded follow-up to TODO-20260901-072: shared prompt v42/State-only v45 claim-fidelity
+repair and its one authorized v2 twenty-trigger assay are complete. Fifty-seven focused checks,
+Ruff and scoped mypy pass; `live-20260902T171124Z` used one call, no repair, and passed raw semantic
+review plus zero-call replay. Retain `claim-fidelity-v2-1fYWzE`, its detached source and fresh DB.
+This does not close broad/full-suite qualification or authorize another call. Current source
+permissions and the six excluded prior release histories are unchanged. Earlier v40 assertions
+in unrelated diagnostics remain pre-existing qualification debt, not passing proof. The corrected
+relational fixture may invalidate old full-system State/Learning count expectations; that larger
+gate was neither run nor retuned. Address it only when that gate is resumed, preserving old receipts.
+
+2026-09-02 authorized follow-up to TODO-20260901-072: the user now requests one 200-signal
+assimilation-only run, Learning disabled. Resume only that bounded quality check: exact prior
+inputs, ten true width-20 batches, 50 Semantic-call maximum/zero Learning, no revision/questions,
+no preflight, heavy suite or automatic rerun. See State-origin plan section 32; the broader old
+Learning-specific count gate remains outside this scope.
+
+2026-09-02 completed assimilation-only follow-up to TODO-20260901-072: `live-20260902T172639Z`
+on `1d26e3cc` completed 200 originals/ten width-20 batches in 11 calls and 285.456 seconds, zero
+Learning. Exact prior inputs and the three description-to-assignment negatives were preserved;
+all three now yield no State. Four active entries, two revisions, two support edges. Raw semantic
+review and receipt/source/dump/export verification complete; see the assimilation-only semantic
+review report. This closes the newly authorized bounded test only, not broad semantic coverage,
+the potentially stale owner qualifier, duration retention, full suite or the older Learning gate.
+No additional run or repair was performed.
+
+2026-09-02 temporal-retention follow-up to TODO-20260901-072: the requested plan, scoped repair
+and one 200-signal run are complete. General v43/v19 and State-only v46/v32 pass 82 focused checks;
+`live-20260902T193907Z` on `09c4351c` completes ten width-20 batches in ten calls, Learning absent.
+All eight outcomes/durations/owner-at-entry conditions persist; all three description negatives
+remain clean. The old six exclusions are not reauthorized: fourteen synthetic source wrappers
+were corrected, with every claim text unchanged and the old fixture retained.
+
+Do not close full semantic qualification: incidental "active review" wording remains ambiguous,
+and no independent SUPPORT occurred. The one-run authorization is used; no new experiment,
+historical-State rewrite, broader source authority, heavy gate or Learning recovery work is
+implicitly authorized. Preserve these open proof boundaries for the next user decision rather
+than using remaining call capacity for another run. See the temporal-retention report/plan and
+separate partial semantic-review-v1.json; no temporary runtime compatibility path was added.
+
+### 2026-09-02 material-claim replacement of TODO-20260901-072
+
+The old origin implementation/qualification item is superseded, not retroactively live-qualified.
+Its six-state-origin and scale receipts remain unchanged. The user authorized the material-claim
+replacement and bounded mixed evaluation (six total calls), not a heavy suite, 200-signal run or
+restart of the active demo database. Implementation and focused checks are complete; close the
+new semantic qualification only after inspecting both cold/warm outputs and omissions. Keep any
+failed result explicit; do not retune held-out inputs/prompts or silently expand the cap.
+
+Closeout: the narrow material-claim gate is complete. Corrected opaque-label run
+`live-20260902T235828Z` retains all six reports, rejects all fourteen historical noise records from
+State, and preserves six existing answers with zero rewrites. Four calls total including the
+preliminary label-leaking execution; its evidence remains. Manual review and digest checks passed.
+No scale/generalization, independent SUPPORT or existing-demo activation claim is added. See
+`docs/reports/material-claim-admission-20260902.md`; no remaining authorized implementation cleanup.
+
+### 2026-09-02 — Material-claim 500-signal gate requested and completed (UTC 2026-09-03)
+
+The user separately authorized 500 signals directly, newer version only, with Learning disabled.
+Completed `live-20260903T001918Z`: 500 signals / 25 width-20 batches / 25 calls, no failures or
+repairs, original noise boundary clean. The eight cohort histories retain all 24 reviewed answers;
+the later description adds three attributed answers. Shared vendor review-operation coverage is
+still omitted. Report: `docs/reports/material-claim-500-20260903.md`.
+
+This closes the requested single-run gate, not all semantic limitations. No new repair, broader
+benchmark, activation, old/new comparison or additional call authorization is inferred. Existing
+receipts/databases and the old demo remain preserved; no implementation cleanup remains.
+
+### 2026-09-03 — Claim fidelity: implementation complete, live quality pending
+
+The user authorized the scoped follow-through after the audit. Catalog/prompt consistency and the
+versioned contrastive qualification harness are implemented with 32 focused provider-free checks.
+No temporary runtime compatibility or cleanup remains. Preserve the earlier omission/overclaim
+findings; policy edits and scripted tests do not close their live semantic qualification.
+
+Next gate, requiring separate live authorization: run the frozen `material_claim_v2` cold/warm
+assay through the existing runner with at most six physical calls, review every meaning obligation,
+actual support and extra State entry, and preserve a separate adjudication even if it fails.
+Do not tune the frozen examples from the outputs and call the result generalization. Independent
+holdout authorship, real Search-backed questions/corrections and Learning restoration remain later
+gates, not new code or background work in this scope. No 200/500/1000 rerun or demo restart follows
+from this implementation. See `docs/reports/claim-fidelity-repair-20260903.md`.
+
+### 2026-09-03 — User requested 500 directly on the claim-fidelity version
+
+The user now authorizes one 500-signal, Learning-disabled run instead of the proposed small live
+gate. Use the unchanged retained input and existing 25-batch/50-call-capped runner; no extra test
+run, prompt tuning or activation. Preserve a separate semantic review even if execution passes.
+The frozen v2 contrast assay remains unexecuted, not implicitly qualified by this scale run.
+Scope: `docs/plans/claim-fidelity-500-qualification-20260903.md`.
+
+Outcome: the authorized attempt `live-20260903T011959Z` stopped after 300 ingestions and fourteen
+completed batches; 261–280 failed twice before a model call. Read-only reproduction confirms
+25 related State entries versus a hard-coded aggregate cap of 16, misreported as
+object_state_context_changed. The one-run authorization is consumed; no new repair or retry is
+implicitly authorized. Preserve the failed database/receipt. Next proposed scope is the related-
+State capacity/error boundary, with a focused provider-free reproduction before any separately
+authorized live attempt. Do not remove useful relationships or silently truncate context to pass.
+The 461–474 noise boundary and frozen v2 contrast assay remain unqualified by this attempt.
+Report: `docs/reports/claim-fidelity-500-20260903.md`.
+
+### 2026-09-03 — Related-State count-cap repair completed; live gate still pending
+
+The user subsequently authorized the runner-local 200,000-character prompt allowance and removal
+of the aggregate sixteen-entry reader cap. Both are implemented on the isolated demo branch.
+Twenty-five focused provider-free checks cover complete above-sixteen reads and cross-owner runtime
+writes, unchanged write/access controls, and the prompt-character boundary. No compatibility path
+or implementation cleanup remains. DEC-20260903-261 supersedes the old reader-bound decision.
+
+This closes the authorized implementation, not the failed 500-signal qualification. No LLM calls,
+demo restart, frozen-assay execution or live retry occurred; the consumed one-run authorization is
+not renewed by these code changes. Retain all prior failures and semantic limitations. A separately
+authorized live gate must still prove the formerly failed batch and the remaining input complete.
+
+### 2026-09-03 — Multi-path State selector implemented; precision gate remains separate
+
+The user explicitly resumed the richer-selector portion of TODO-20260901-070. Implementation is
+complete with 86 focused provider-free checks, rank-fusion reuse and no new index/model/service.
+This supersedes TODO-20260901-069's presentation-only implementation, not its historical receipts
+or the independently preserved localized-repair/Learning batching work. No implementation cleanup
+remains. The global-index portion of TODO-070 remains outside the authorized scope.
+
+Next qualification is independent precision/recall adjudication of selected versus omitted entries
+and, only with explicit authorization, a fresh live run. A smaller prompt, scripted correct writes
+or more matching pathways do not prove semantic relevance. Preserve old material-claim v2
+prompt/fixture digests; running it on the new prompt requires a separately versioned qualification
+scope rather than silently editing its frozen manifest. No live call or demo activation occurred.
+
+### 2026-09-03 — Authorized multi-path 500 run complete; precision not established
+
+The user's fresh 500-signal authorization was consumed by `live-20260903T030840Z` at `97adf9d4`.
+All 500 signals completed in 25 width-20 batches; one timeout recovered through normal retry and
+four semantic repairs used thirty calls total. The strict receipt remains failed for the timeout.
+No remaining implementation or run work is claimed under this authorization; no second run,
+source fix or demo restart follows automatically.
+
+The separate precision question is still unresolved: every normal authorized candidate pool fit
+the budget and the new selector omitted nothing. Five routine status reports entered State as
+new dimensions after rejected revisions, despite existing readiness answers being visible.
+Preserve the full bundle/database, failed receipt and separate review adjudication. This evidence
+does not justify the deferred global index, nor semantic promotion. Any requested follow-up must
+evaluate actual candidate exclusion and durable-materiality admission without case-specific prompt
+tuning. Report: `docs/reports/state-multipath-500-20260903.md`.
+
+### 2026-09-05 — Complete live demo visual-checkpoint qualification completed
+
+Two authorized fresh 20-signal gates were consumed without retries. The first, at `94afac6a`, stopped
+on one extra routing-focus Object; `3d2b1129` repaired that metadata boundary. The next, at
+`bb90b8ca`, crossed discovery, opened one durable Investigation and then stopped when a second valid
+Investigation's 554-character explanation exceeded the separate 500-character question field. The
+source batches, databases, raw responses and receipts remain retained.
+
+Exact commit `f0541c7e` persists the already-issued seed hypothesis as the Investigation question.
+The user subsequently authorized doubling the shared question ceiling and a fresh run. The
+1,000-character contract and migration pass 154 focused tests plus Ruff and strict mypy.
+
+Exact commit `5c0c9f05` completed the gate on a fresh isolated database with the existing twelve-call
+shared cap: one 20-signal batch, eight successful calls, zero retries, no question call, three
+epistemically valid persisted Investigations and a complete visual checkpoint. This TODO is closed.
+Learned-belief persistence on this particular demo corpus remains a separate quality question, not
+unfinished plumbing: the observed frontier lacked the outcome histories needed to support a write.

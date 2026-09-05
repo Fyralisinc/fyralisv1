@@ -8,11 +8,11 @@ from fyralis.semantic_loop.prompts import (
 from fyralis.semantic_loop.types import RunMode, SemanticExecutionConfig, SemanticToolName
 
 
-def test_semantic_state_backed_answering_v40_requires_epistemic_state_writes() -> None:
+def test_semantic_v46_requires_material_claim_and_epistemic_state_writes() -> None:
     prompt = trusted_instructions(RunMode.ASSIMILATE)
 
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v40"
-    assert PROTOCOL_VERSION == "capability-calls-v17"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v47"
+    assert PROTOCOL_VERSION == "capability-calls-v20"
     assert SemanticExecutionConfig().prompt_version == PROMPT_VERSION
     assert SemanticExecutionConfig().protocol_version == PROTOCOL_VERSION
     assert prompt.startswith("Assimilate the visible Evidence into Fyralis.\n")
@@ -31,10 +31,13 @@ def test_semantic_state_backed_answering_v40_requires_epistemic_state_writes() -
     assert "episodic" not in prompt.casefold()
     assert "Do not create a\nsecond dimension merely because a Source, actor" in prompt
     assert "represent the unresolved answer" in prompt
-    assert "Same-source\nrepetition" in prompt
+    assert "Copies, routine exports and low-value repetition are NO_CHANGE" in prompt
     assert "never promote limited or\nattributed Evidence to unqualified Object truth" in prompt
     assert "A material qualified view may remain State" in prompt
     assert "declare exactly one `epistemic_form`" in prompt
+    assert "requires `origin`" not in prompt
+    assert "state_origins" not in prompt
+    assert "A proposal is" in prompt
     assert "trusted runtime\npreserves the latter two forms" in prompt
     assert "support_mode=replace" in prompt
     assert "support_mode=extend" in prompt
@@ -56,7 +59,7 @@ def test_semantic_state_backed_answering_v40_requires_epistemic_state_writes() -
     assert "runtime rejects an\nomitted, duplicated, conflicting or wrong-Object" in prompt
     assert "stable question no longer needs a current" in prompt
     assert "terminal, absent or completed answer does not by itself end" in prompt
-    assert "do not\n   leave an affected predecessor active" in prompt
+    assert "do not leave an affected predecessor active" in " ".join(prompt.split())
     assert "may remain historically true without remaining current State" in prompt
     assert "smallest mutually consistent set of\nuseful current answers" in prompt
     assert "Do not close an\n   unrelated independent fact" in prompt
@@ -95,8 +98,91 @@ def test_semantic_state_backed_answering_v40_requires_epistemic_state_writes() -
 
 
 def test_state_only_contract_versions_advance_for_lifecycle_neutral_direct_state() -> None:
-    assert STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v39"
-    assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v30"
+    assert STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v50"
+    assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v33"
+
+
+def test_claim_fidelity_policy_reaches_all_state_writing_paths() -> None:
+    """Wiring assertions, not an automated semantic-quality judgment."""
+    for mode in (RunMode.ASSIMILATE, RunMode.RECONCILE):
+        for state_only in (False, True):
+            prompt = " ".join(trusted_instructions(mode, state_only=state_only).split())
+            assert "epistemic ceiling is an upper bound, not evidence" in prompt
+            assert "visible Evidence establishes the particular predicate" in prompt
+            assert (
+                "a statement calling itself authoritative does not establish its authority"
+                in prompt
+            )
+            assert "Retaining one claim does not cover another claim in the same record" in prompt
+            assert "A later event does not change what was true at an earlier time" in prompt
+            assert "Evidence correcting that earlier condition can" in prompt
+            assert "Apply this distinction to KEEP reasons" in prompt
+            assert "it does not prove semantic scope or claim completeness for you" in prompt
+            # Regression names and source-specific patches must stay out of runtime policy.
+            assert "BF83C1" not in prompt
+            assert "E6D1BF" not in prompt
+            assert "LaunchDarkly" not in prompt
+
+
+def test_temporal_scope_retention_and_whole_claim_support_in_actual_state_paths() -> None:
+    for mode in (RunMode.ASSIMILATE, RunMode.RECONCILE):
+        for state_only in (False, True):
+            prompt = " ".join(trusted_instructions(mode, state_only=state_only).split())
+            assert "Current answer does not mean present-tense claim" in prompt
+            assert "publication time is not the time of every claim" in prompt
+            assert "not a dimension per event or timestamp" in prompt
+            assert "SUPPORT must corroborate the whole unchanged answer" in prompt
+            assert "Absence of withdrawal is not corroboration" in prompt
+            assert "KEEP also reviews the whole answer" in prompt
+            assert "Correcting an Evidence-demonstrated unsupported implication changes" in prompt
+            assert "Silence alone does not withdraw a previously supported qualification" in prompt
+            assert "not the number of records, authors or source connectors" in prompt
+            assert "visible basis for independence" in prompt
+            assert "one connector can carry distinct independent observations" in prompt
+            assert "Otherwise KEEP the unchanged answer without claiming corroboration" in prompt
+            assert "do not invent provenance" in prompt
+            assert "Meaning contrasts" not in prompt
+            assert "Vendor X" not in prompt
+            assert "Entered review with an assigned owner" not in prompt
+            assert "Approved after four days" not in prompt
+            assert "Never reinterpret a description or opinion as an act" in prompt
+
+
+def test_state_claim_meaning_precedes_permission_in_every_state_writing_prompt() -> None:
+    for mode in (RunMode.ASSIMILATE, RunMode.RECONCILE):
+        for allowed_tools in (
+            None,
+            (SemanticToolName.UPDATE_OBJECT_STATE, SemanticToolName.NO_CHANGE),
+        ):
+            prompt = trusted_instructions(mode, allowed_tools=allowed_tools)
+            normalized = " ".join(prompt.split())
+            assert prompt.index("1. DECOMPOSE") < prompt.index("4. ADMIT")
+            assert prompt.index("4. ADMIT") < prompt.index("5. SEMANTIC DELTA")
+            assert "Establish meaning before choosing claim strength or operation" in normalized
+            assert "unchanged claim" in normalized
+            assert "Never reinterpret a description or opinion as an act" in normalized
+            assert "Merely adding an attributed prefix" in normalized
+            assert (
+                "Never add an assignment, designation, approval or decision "
+                "that the source did not establish"
+                in normalized
+            )
+            assert "not an action keyword" in normalized
+            assert "authoritative operative record can establish an act" in normalized
+            assert "A proposal is not a decision" in normalized
+            assert "a commitment is not its fulfillment" in normalized
+            assert "For both ADD and REVISE" in normalized
+
+
+def test_same_source_synthesis_repair_freezes_state_topology() -> None:
+    prompt = trusted_instructions(
+        RunMode.ASSIMILATE,
+        "call_5:object_state_synthesis_requires_independent_sources",
+    )
+
+    assert "change only its epistemic_form to attributed_report" in prompt
+    assert "Never switch EXTEND to REPLACE" in prompt
+    assert "discard predecessor support or meaning" in prompt
 
 
 def test_prompt_sections_follow_actual_capabilities_and_context() -> None:
@@ -275,8 +361,7 @@ def test_object_state_prompt_defines_semantic_fixed_point() -> None:
     assert "QUESTION IDENTITY TEST" in prompt
     assert (
         "Ask whether\nplausible future Evidence could change or close one answer while the other "
-        "remained current"
-        in prompt
+        "remained current" in prompt
     )
     assert "Fuse only when the answers must change together" in prompt
     assert "same owner, relation or type, identity-defining participants and scope" in prompt

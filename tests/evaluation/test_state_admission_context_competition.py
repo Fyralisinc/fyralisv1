@@ -73,6 +73,7 @@ def test_scorer_rejects_newsroom_promotion() -> None:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
+
                         topic="execution status",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement="The company publicly reports Project 0BE61D as complete.",

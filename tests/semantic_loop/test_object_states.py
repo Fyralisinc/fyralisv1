@@ -165,18 +165,23 @@ def test_legacy_entry_digest_omits_new_default_dimension_fields() -> None:
     assert object_local_state_entry_mutation_digest(legacy) == expected
 
 
-def test_referenced_active_state_fails_closed_above_operation_bound(
+@pytest.mark.parametrize("entry_counts", [(17,), (3,) * 8 + (1,)])
+def test_referenced_active_state_returns_all_entries_above_mutation_bound(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    entry_counts: tuple[int, ...],
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
     store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
     viewer = principal(tenant)
-    owner = register_object(object_registry, tenant, "Council", "referenced-active-owner")
+    owners = tuple(
+        register_object(object_registry, tenant, f"Council {i}", f"referenced-active-owner-{i}")
+        for i in range(len(entry_counts))
+    )
     referenced = register_object(
         object_registry,
         tenant,
@@ -188,9 +193,12 @@ def test_referenced_active_state_fails_closed_above_operation_bound(
         tenant,
         source="referenced-active-source",
         item="conditions",
-        content="Council records seventeen current conditions concerning Harbor.",
+        content=" ".join(
+            f"{owner.canonical_name} records current conditions concerning Harbor."
+            for owner in owners
+        ),
     )
-    bind_objects(object_registry, evidence, (owner, referenced), viewer)
+    bind_objects(object_registry, evidence, (*owners, referenced), viewer)
     context = _start_run(
         retrieval,
         journal,
@@ -199,31 +207,33 @@ def test_referenced_active_state_fails_closed_above_operation_bound(
         evidence,
         "referenced-active-bound",
     )
-    target = store.load(tenant, viewer, context.snapshot, (owner.object_id,)).targets[0]
-    mutations = tuple(
-        make_object_local_state_entry_mutation(
-            operation_ordinal=ordinal,
-            operation="add",
-            dimension=f"Harbor condition {ordinal:02d}",
-            entry_id=f"referenced-active-{ordinal:02d}",
-            entry_version=1,
-            entry_version_id=f"referenced-active-{ordinal:02d}-v1",
-            statement=f"Council condition {ordinal:02d} currently concerns Harbor.",
-            basis_evidence_ids=(evidence.evidence_id,),
-            grounded_object_ids=(owner.object_id, referenced.object_id),
-            predecessor_version_id=None,
-            close_disposition=None,
-            close_reason=None,
+    effects = []
+    expected_entries = {}
+    for index, (owner, count) in enumerate(zip(owners, entry_counts, strict=True), start=1):
+        target = store.load(tenant, viewer, context.snapshot, (owner.object_id,)).targets[0]
+        mutations = tuple(
+            make_object_local_state_entry_mutation(
+                operation_ordinal=ordinal,
+                operation="add",
+                dimension=f"Harbor condition {ordinal:02d}",
+                entry_id=f"referenced-active-{index}-{ordinal:02d}",
+                entry_version=1,
+                entry_version_id=f"referenced-active-{index}-{ordinal:02d}-v1",
+                statement=(
+                    f"{owner.canonical_name} condition {ordinal:02d} currently concerns Harbor."
+                ),
+                basis_evidence_ids=(evidence.evidence_id,),
+                grounded_object_ids=(owner.object_id, referenced.object_id),
+                predecessor_version_id=None,
+                close_disposition=None,
+                close_reason=None,
+            )
+            for ordinal in range(1, count + 1)
         )
-        for ordinal in range(1, 18)
-    )
-    store.apply_effects(
-        tenant,
-        RunId("referenced-active-bound"),
-        viewer,
-        (
+        expected_entries[owner.object_id] = {mutation.entry_version_id for mutation in mutations}
+        effects.append(
             make_object_local_state_entry_effect(
-                effect_ordinal=1,
+                effect_ordinal=index,
                 object_id=owner.object_id,
                 expected_object_version=target.object_version,
                 expected_state_version=0,
@@ -238,21 +248,51 @@ def test_referenced_active_state_fails_closed_above_operation_bound(
                     model_evidence_ids=(evidence.evidence_id,),
                     trigger_evidence_ids=(evidence.evidence_id,),
                 ),
-            ),
-        ),
+            )
+        )
+    store.apply_effects(
+        tenant,
+        RunId("referenced-active-bound"),
+        viewer,
+        tuple(effects),
     )
 
-    with pytest.raises(
-        ObjectLocalStateConflict,
-        match="referenced active State exceeds the sixteen-operation bound",
-    ):
+    selected = store.load_referenced_active(
+        tenant,
+        viewer,
+        context.snapshot,
+        (referenced.object_id,),
+        exclude_object_ids=(referenced.object_id,),
+    )
+    assert {
+        target.object_id: {entry.entry_version_id for entry in target.current.active_entries}
+        for target in selected.targets
+        if target.current is not None
+    } == expected_entries
+    assert all(target.write_scope == "affected_existing" for target in selected.targets)
+
+    with pytest.raises(ObjectLocalStateConflict, match="access scope changed"):
         store.load_referenced_active(
             tenant,
-            viewer,
+            principal(tenant, "leadership"),
             context.snapshot,
             (referenced.object_id,),
-            exclude_object_ids=(referenced.object_id,),
         )
+    earlier = context.snapshot.model_copy(update={"frozen_at": instant - timedelta(seconds=1)})
+    assert store.load_referenced_active(
+        tenant, viewer, earlier, (referenced.object_id,)
+    ).targets == ()
+
+    excluded = store.load_referenced_active(
+        tenant,
+        viewer,
+        context.snapshot,
+        (referenced.object_id,),
+        exclude_object_ids=(referenced.object_id, owners[0].object_id),
+    )
+    assert {target.object_id for target in excluded.targets} == {
+        owner.object_id for owner in owners[1:]
+    }
 
 
 def test_question_state_search_returns_only_matching_active_dimension_with_full_support(

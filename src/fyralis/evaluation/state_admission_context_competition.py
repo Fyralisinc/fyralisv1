@@ -105,6 +105,7 @@ class StateAdmissionFixture:
                 ReconciliationSignalType(
                     signal_type=item.signal_type,
                     description=item.description,
+
                 )
                 for item in signal_type_definitions(value.signal_type for value in evidence)
             ),
@@ -252,6 +253,7 @@ def contract_perfect_output(
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
+
                         topic="architecture migration proposal",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement=(

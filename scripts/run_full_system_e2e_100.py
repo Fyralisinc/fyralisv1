@@ -61,7 +61,12 @@ from fyralis.evaluation import (
     validate_materialized_corpus,
 )
 from fyralis.foundation import Contract, PrincipalContext, PrincipalId, RunHandle, RunId
-from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
+from fyralis.providers import (
+    CodexCliConfig,
+    CodexCliProtocolError,
+    CodexCliProvider,
+    CodexCliTimeout,
+)
 from fyralis.retrieval import (
     BootstrapMode,
     BootstrapRequest,
@@ -73,17 +78,23 @@ from fyralis.semantic_loop import (
     AnswerSegment,
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
-    LearningFrontierDismissal,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
     RunCapability,
     SemanticTurnRequest,
     SemanticTurnResponse,
     StateEntryAdd,
+    StateEntryEpistemicForm,
     StateEntryKeep,
     UpdateObjectStateCall,
     render_learning_discovery_prompt,
     render_learning_hypothesis_prompt,
+)
+from fyralis.semantic_loop.scientific_learning import (
+    LearningHypothesisBatchOutput,
+    LearningHypothesisBatchRequest,
+    LearningHypothesisBatchResult,
+    render_learning_hypothesis_batch_prompt,
 )
 from scripts.migrate import apply_migrations
 
@@ -107,21 +118,35 @@ _PROJECT_STATUS = re.compile(
     r"(queued|in review|blocked|watching|complete|needs follow-up)\b"
 )
 _RUNTIME_PATHS = (
+    "migrations/manifest.json",
+    "migrations/semantic_runs/021_scientific_learning_v8.sql",
+    "migrations/semantic_runs/022_scientific_learning_v9.sql",
+    "migrations/semantic_runs/023_scientific_learning_v10.sql",
+    "migrations/semantic_runs/024_scientific_learning_v11.sql",
+    "migrations/semantic_runs/025_investigation_question_capacity.sql",
     "src/fyralis/app/companyyear.py",
     "src/fyralis/app/companyyear_bundle.py",
     "src/fyralis/app/compose.py",
+    "src/fyralis/evidence/signal_types.py",
+    "src/fyralis/evidence/signal_types.md",
     "src/fyralis/objects/postgres.py",
+    "src/fyralis/providers/codex_cli.py",
     "src/fyralis/retrieval/postgres.py",
     "src/fyralis/semantic_loop/admission.py",
+    "src/fyralis/semantic_loop/belief_reconciliation.py",
     "src/fyralis/semantic_loop/learning.py",
     "src/fyralis/semantic_loop/scientific_learning.py",
     "src/fyralis/semantic_loop/object_states.py",
     "src/fyralis/semantic_loop/prompts.py",
     "src/fyralis/semantic_loop/runtime.py",
+    "src/fyralis/semantic_loop/state_entry_routing.py",
+    "src/fyralis/semantic_loop/types.py",
+    "src/fyralis/semantic_loop/tools.py",
     "src/fyralis/workflows/batch_store.py",
     "src/fyralis/workflows/batching.py",
     "src/fyralis/workflows/ingest.py",
     "scripts/run_full_system_e2e_100.py",
+    "scripts/migrate.py",
 )
 _LearningResponse = TypeVar("_LearningResponse", bound=Contract)
 
@@ -132,28 +157,31 @@ class _ProviderFreeScientificLearningModel:
     def __init__(self) -> None:
         self.discovery_requests: list[LearningDiscoveryRequest] = []
         self.hypothesis_requests: list[LearningHypothesisRequest] = []
+        self.hypothesis_batch_requests: list[LearningHypothesisBatchRequest] = []
 
     def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
         self.discovery_requests.append(request)
-        return LearningDiscoveryOutput(
-            seeds=(),
-            dismissed=tuple(
-                LearningFrontierDismissal(
-                    entry_version_id=item.entry_version_id,
-                    reason="Provider-free control preserves semantic abstention.",
-                )
-                for item in sorted(
-                    request.frontier_entries,
-                    key=lambda candidate: candidate.entry_version_id,
-                )
-            ),
-        )
+        return LearningDiscoveryOutput()
 
     def test_learning_hypothesis(
         self, request: LearningHypothesisRequest
     ) -> LearningHypothesisOutput:
         self.hypothesis_requests.append(request)
         raise AssertionError("provider-free discovery must not manufacture a hypothesis seed")
+
+    def test_learning_hypotheses(
+        self, request: LearningHypothesisBatchRequest
+    ) -> LearningHypothesisBatchOutput:
+        self.hypothesis_batch_requests.append(request)
+        return LearningHypothesisBatchOutput(
+            results=tuple(
+                LearningHypothesisBatchResult(
+                    seed_id=individual.seed_id,
+                    output=self.test_learning_hypothesis(individual),
+                )
+                for individual in request.individual_requests()
+            )
+        )
 
 
 class _LiveScientificLearningModel:
@@ -164,6 +192,7 @@ class _LiveScientificLearningModel:
         self._path = path
         self.discovery_requests: list[LearningDiscoveryRequest] = []
         self.hypothesis_requests: list[LearningHypothesisRequest] = []
+        self.hypothesis_batch_requests: list[LearningHypothesisBatchRequest] = []
         self.physical_calls = 0
 
     def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
@@ -184,6 +213,18 @@ class _LiveScientificLearningModel:
             request=request,
             prompt=render_learning_hypothesis_prompt(request),
             invoke=lambda: self._provider.test_learning_hypothesis(request),
+        )
+
+    def test_learning_hypotheses(
+        self, request: LearningHypothesisBatchRequest
+    ) -> LearningHypothesisBatchOutput:
+        self.hypothesis_batch_requests.append(request)
+        self.hypothesis_requests.extend(request.individual_requests())
+        return self._call(
+            protocol="learning_hypothesis_batch",
+            request=request,
+            prompt=render_learning_hypothesis_batch_prompt(request),
+            invoke=lambda: self._provider.test_learning_hypotheses(request),
         )
 
     def _call(
@@ -222,6 +263,8 @@ class _LiveScientificLearningModel:
                 record["diagnostic_response"] = error.diagnostic_response_bytes.decode(
                     "utf-8", errors="replace"
                 )
+            if isinstance(error, CodexCliTimeout):
+                record["provider_diagnostics"] = error.diagnostics
             _append_jsonl(self._path, record)
             raise
         record.update(
@@ -259,7 +302,7 @@ class _ProviderFreeSemanticModel:
                     for item in result.results.visible_evidence
                 ),
             )
-            if question_match is not None and request.search_results:
+            if question_match is not None:
                 exact_phrase = question_match.group(0)
                 exact_evidence = next(
                     (item for item in searched_evidence if exact_phrase in item.content),
@@ -295,12 +338,22 @@ class _ProviderFreeSemanticModel:
         states = {item.object_handle: item for item in request.object_local_states}
         names = {item.handle: item.canonical_name for item in request.context.resolved_objects}
         additions: dict[RunHandle, list[StateEntryAdd]] = defaultdict(list)
+        known_signal_types = {
+            item.signal_type
+            for item in request.signal_types
+        }
         trigger_evidence = [
             item
             for item in request.context.visible_evidence
             if item.handle in request.context.trigger.evidence_handles
         ]
         for evidence in trigger_evidence:
+            if evidence.signal_type not in known_signal_types:
+                continue
+            # Scripted fixture recognition, not semantic authority: bare descriptions do not
+            # become assignments. The positive control must actually record an approved act.
+            if not evidence.content.startswith("Approved dependency assignment: "):
+                continue
             projects = sorted(
                 (
                     handle
@@ -345,13 +398,14 @@ class _ProviderFreeSemanticModel:
                 (
                     project,
                     "primary external dependency",
-                    f"{project_name} currently has {vendor_name} as its primary external "
-                    "dependency.",
+                    f"The cited document records {vendor_name} as the assigned primary external "
+                    f"dependency for {project_name}.",
                 ),
                 (
                     vendor,
                     f"external dependency ownership for {project_name}",
-                    f"{vendor_name} currently owns one external dependency for {project_name}.",
+                    f"The cited document records {vendor_name}'s assigned ownership of one "
+                    f"external dependency for {project_name}.",
                 ),
             ):
                 current_state = states.get(owner)
@@ -364,6 +418,8 @@ class _ProviderFreeSemanticModel:
                     continue
                 additions[owner].append(
                     StateEntryAdd(
+
+                        epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
                         dimension=dimension,
                         statement=statement,
                         basis_evidence_handles=(evidence.handle,),
@@ -405,6 +461,14 @@ def main(argv: tuple[str, ...] | None = None) -> int:
     lane = parser.add_mutually_exclusive_group(required=True)
     lane.add_argument("--provider-free", action="store_true")
     lane.add_argument("--authorize-live", action="store_true")
+    parser.add_argument(
+        "--skip-provider-free-preflight",
+        action="store_true",
+        help=(
+            "run the live lane without a provider-free receipt when explicitly "
+            "operator-authorized"
+        ),
+    )
     parser.add_argument("--corpus", type=Path, default=CORPUS_ROOT)
     parser.add_argument("--manifest", type=Path, default=CORPUS_MANIFEST)
     parser.add_argument("--run-root", type=Path, default=RUN_ROOT)
@@ -420,6 +484,13 @@ def main(argv: tuple[str, ...] | None = None) -> int:
     parser.add_argument("--learning-call-limit", type=int, default=LEARNING_CALL_LIMIT)
     args = parser.parse_args(argv)
     live = bool(args.authorize_live)
+    if args.skip_provider_free_preflight and not live:
+        parser.error("--skip-provider-free-preflight requires --authorize-live")
+    preflight_status = (
+        "operator_skipped"
+        if live and args.skip_provider_free_preflight
+        else "validated" if live else "not_applicable"
+    )
     if live and (
         args.semantic_call_limit != SEMANTIC_CALL_LIMIT
         or args.learning_call_limit != LEARNING_CALL_LIMIT
@@ -432,7 +503,8 @@ def main(argv: tuple[str, ...] | None = None) -> int:
     if live:
         if starting_environment["git_dirty_paths"]:
             raise RuntimeError("live full-system E100 requires committed clean starting bytes")
-        _validate_live_preflight(args.preflight, runtime_digest)
+        if not args.skip_provider_free_preflight:
+            _validate_live_preflight(args.preflight, runtime_digest, _git_commit())
     lane_name = "live" if live else "provider-free"
     execution_id = f"{lane_name}-{started_at.strftime('%Y%m%dT%H%M%SZ')}"
     run_dir = args.run_root / execution_id
@@ -528,7 +600,10 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                     model=args.model,
                     reasoning_effort=args.reasoning_effort,
                     timeout_seconds=args.timeout_seconds,
-                )
+                ),
+                diagnostic_sink=lambda event: _append_jsonl(
+                    run_dir / "provider-progress.jsonl", event
+                ),
             )
             semantic_adapter = EvaluationOnlyModelAdapter(
                 provider,
@@ -673,8 +748,8 @@ def main(argv: tuple[str, ...] | None = None) -> int:
         retrieved_evidence_ids = authorized_retrieval["retrieved_evidence_ids"]
         if not isinstance(retrieved_evidence_ids, tuple):
             raise RuntimeError("authorized Retrieval proof has an invalid Evidence ID list")
-        answer_used_discovery = (
-            answer is not None and answer.searches >= 1 and accessible_id in cited
+        source_answer_cited_discovered_evidence = _cites_expected_evidence(
+            cited, accessible_id
         )
         state_question = (
             f"What is the current status or relationship recorded for {accessible_match.group(1)}?"
@@ -731,6 +806,11 @@ def main(argv: tuple[str, ...] | None = None) -> int:
         learning_invoked = any(
             frontier.get("provider_calls") == 1 for frontier in learning_frontiers
         )
+        hypothesis_batches_complete = not learning_model.hypothesis_requests or (
+            bool(learning_model.hypothesis_batch_requests)
+            and len(learning_model.hypothesis_requests)
+            == sum(len(item.seeds) for item in learning_model.hypothesis_batch_requests)
+        )
 
         invariants = {
             f"exactly_{SIGNAL_COUNT}_assimilation_signals_plus_revision_probe": (
@@ -757,7 +837,9 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                 "expected_evidence_retrieved"
             ],
             "restricted_evidence_did_not_leak": not hidden_retrieval["expected_evidence_retrieved"],
-            "answer_used_search_discovery": answer_used_discovery,
+            "source_answer_cited_retrieval_discovered_evidence": (
+                source_answer_cited_discovered_evidence
+            ),
             "source_revision_reconciled": (
                 state.counters.reconciliation_routes == 1
                 and state.counters.reconciliation_scopes == 1
@@ -765,6 +847,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
             ),
             "automatic_learning_checkpointed": bool(completed_learning_events),
             "automatic_learning_invoked": learning_invoked,
+            "automatic_learning_hypotheses_batched": hypothesis_batches_complete,
             "automatic_learning_failed_closed": not failed_learning_events,
             "automatic_learning_replay_zero_calls": learning_replay_zero_calls,
             "automatic_learning_tail_below_trigger_threshold": (
@@ -799,6 +882,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                 "semantic_call_limit": SEMANTIC_CALL_LIMIT if live else 0,
                 "learning_call_limit": LEARNING_CALL_LIMIT if live else 0,
                 "total_call_limit": TOTAL_CALL_LIMIT if live else 0,
+                "provider_free_preflight": preflight_status,
             },
             "state": state.model_dump(mode="json"),
             "revision_probe": revision_signal.model_dump(mode="json"),
@@ -821,6 +905,9 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                 "seed_outcomes": learning_seed_outcomes,
                 "discovery_request_count": len(learning_model.discovery_requests),
                 "hypothesis_request_count": len(learning_model.hypothesis_requests),
+                "hypothesis_batch_request_count": len(
+                    learning_model.hypothesis_batch_requests
+                ),
                 "replay_zero_calls": learning_replay_zero_calls,
                 "checkpoint_proof": learning_checkpoint_proof,
             },
@@ -851,8 +938,16 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                 "Production-shaped provider-free plumbing only. Semantic model quality, live "
                 "Learning quality, deployment, and production operation are not proven."
                 if not live
-                else "One bounded live-model execution through the full natural-ingestion path. "
-                "The structural invariants and recorded answers are measured; benchmark-gold "
+                else (
+                    "One operator-authorized bounded live-model execution without a preceding "
+                    "provider-free receipt. "
+                    if args.skip_provider_free_preflight
+                    else (
+                        "One bounded live-model execution through the full natural-ingestion "
+                        "path. "
+                    )
+                )
+                + "The structural invariants and recorded answers are measured; benchmark-gold "
                 "semantic correctness, deployment, and production operation are not proven."
             ),
             "environment": starting_environment,
@@ -913,6 +1008,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
             "execution_id": execution_id,
             "stage": stage,
             "runtime_digest": runtime_digest,
+            "provider_free_preflight": preflight_status,
             "source_native_records_digest": source_digest,
             "database": {"name": database, "retained": True},
             "physical_model_calls": (
@@ -925,6 +1021,12 @@ def main(argv: tuple[str, ...] | None = None) -> int:
             ),
             "error_type": type(error).__name__,
             "error_message": str(error),
+            "provider_diagnostics": (
+                error.diagnostics if isinstance(error, CodexCliTimeout) else None
+            ),
+            "provider_progress_log": (
+                str((run_dir / "provider-progress.jsonl").resolve()) if live else None
+            ),
             "preservation": preservation,
             "semantic_model_call_log": (
                 str(semantic_call_log_path.resolve()) if semantic_call_log_path.exists() else None
@@ -969,7 +1071,15 @@ def _ask_question(
     }
 
 
-def _validate_live_preflight(path: Path, runtime_digest: str) -> dict[str, object]:
+def _cites_expected_evidence(
+    cited_evidence_ids: tuple[str, ...], expected_evidence_id: str
+) -> bool:
+    return expected_evidence_id in cited_evidence_ids
+
+
+def _validate_live_preflight(
+    path: Path, runtime_digest: str, git_commit: str
+) -> dict[str, object]:
     receipt = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(receipt, dict):
         raise RuntimeError("full-system E100 preflight must be a JSON object")
@@ -981,6 +1091,7 @@ def _validate_live_preflight(path: Path, runtime_digest: str) -> dict[str, objec
         receipt.get("passed") is True,
         receipt.get("physical_model_calls") == 0,
         receipt.get("runtime_digest") == runtime_digest,
+        receipt.get("git_commit") == git_commit,
         isinstance(environment, dict) and environment.get("git_dirty_paths") == [],
     )
     if not all(checks):

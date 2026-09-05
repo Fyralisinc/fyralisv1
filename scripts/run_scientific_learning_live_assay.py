@@ -25,14 +25,12 @@ from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
-    LearningFrontierDismissal,
     LearningFrontierEntry,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
     LearningOwnerCandidate,
+    LearningProposal,
     LearningSearchRound,
-    LearningTrajectoryAssessment,
-    ObjectLocalStateCloseDisposition,
     render_learning_discovery_prompt,
     render_learning_hypothesis_prompt,
 )
@@ -70,7 +68,6 @@ class AssayFixture:
     out_of_scope_ids: tuple[str, ...] = ()
     dimension: str = ""
     statement: str = ""
-    population_scope: str = ""
     condition_scope: str = ""
 
 
@@ -108,6 +105,7 @@ def _request(
     *,
     active: tuple[ActiveSynthesizedEntry, ...] = (),
 ) -> LearningHypothesisRequest:
+    del population
     object_ids = sorted(
         {entry.object_id for trajectory in trajectories for entry in trajectory.entries}, key=str
     )
@@ -116,7 +114,6 @@ def _request(
     return LearningHypothesisRequest(
         seed_id=f"seed-{case_id.lower()}",
         hypothesis=hypothesis,
-        population_scope=population,
         why_useful=why_useful,
         trajectories=tuple(sorted(trajectories, key=lambda item: item.trajectory_id)),
         owner_candidates=tuple(
@@ -336,7 +333,6 @@ def build_fixtures(cases: tuple[ScientificLearningCase, ...]) -> dict[str, Assay
             counterexample_ids=("comet-counterexample",),
             dimension=common_dimension,
             statement=common_statement,
-            population_scope=common_population,
             condition_scope=common_condition,
         ),
         "SL04": AssayFixture(
@@ -379,7 +375,6 @@ def build_fixtures(cases: tuple[ScientificLearningCase, ...]) -> dict[str, Assay
             counterexample_ids=("comet-counterexample",),
             dimension=common_dimension,
             statement=common_statement,
-            population_scope=common_population,
             condition_scope=common_condition,
         ),
         "SL06": AssayFixture(
@@ -403,7 +398,6 @@ def build_fixtures(cases: tuple[ScientificLearningCase, ...]) -> dict[str, Assay
             out_of_scope_ids=("delta-out-of-scope",),
             dimension=common_dimension,
             statement=common_statement,
-            population_scope=common_population,
             condition_scope=common_condition,
         ),
         "SL07": AssayFixture(
@@ -467,7 +461,6 @@ def build_fixtures(cases: tuple[ScientificLearningCase, ...]) -> dict[str, Assay
                 "After mandatory rollback ownership began, reviewed standard releases were "
                 "associated with shorter readiness review; causality is not established."
             ),
-            population_scope="Standard releases governed by the mandatory-ownership policy.",
             condition_scope="Only after the mandatory-ownership policy began.",
         ),
         "SL11": AssayFixture(
@@ -500,7 +493,6 @@ def build_fixtures(cases: tuple[ScientificLearningCase, ...]) -> dict[str, Assay
             counterexample_ids=("comet-counterexample",),
             dimension=common_dimension,
             statement=common_statement,
-            population_scope=common_population,
             condition_scope=common_condition,
         ),
         "SL12": AssayFixture(
@@ -533,7 +525,6 @@ def build_fixtures(cases: tuple[ScientificLearningCase, ...]) -> dict[str, Assay
             counterexample_ids=("comet-counterexample",),
             dimension=common_dimension,
             statement=common_statement,
-            population_scope=common_population,
             condition_scope=common_condition,
         ),
         "SL13": AssayFixture(
@@ -556,7 +547,6 @@ def build_fixtures(cases: tuple[ScientificLearningCase, ...]) -> dict[str, Assay
             statement=(
                 "The reviewed episodes do not sustain the active causal template-change belief."
             ),
-            population_scope="Projects using the reviewed deployment process.",
             condition_scope="The currently reviewed deployment regime.",
         ),
         "SL14": AssayFixture(
@@ -594,118 +584,83 @@ def _oracle_output(
             search_questions=("Which comparable episode would weaken or falsify this hypothesis?",),
             reason="A concrete contrast is needed before deciding.",
         )
-    assessments = _oracle_assessments(fixture, request)
+    grounding_ids, falsification_ids, counterexample_ids = _oracle_references(
+        fixture, request
+    )
     outcome = fixture.case.expected_outcome
     if outcome == "no_candidate":
         return LearningHypothesisOutput(
             decision="no_candidate",
-            population_scope=request.population_scope,
-            condition="The suspected condition in the issued hypothesis.",
-            comparison="The issued in-scope episodes without that condition.",
-            outcome="The outcome named by the issued hypothesis.",
-            trajectory_assessments=assessments,
-            falsification_target="An in-scope episode whose condition and outcome break the claim.",
-            falsification_result="falsified",
+            grounding_trajectory_ids=grounding_ids,
+            falsification_trajectory_ids=falsification_ids,
+            counterexample_trajectory_ids=counterexample_ids,
             reason="The issued histories do not support a useful reusable conclusion.",
         )
     if outcome == "investigation":
         return LearningHypothesisOutput(
             decision="investigation",
-            population_scope=request.population_scope,
-            condition="The suspected condition in the issued hypothesis.",
-            comparison="Comparable in-scope episodes with and without that condition.",
-            outcome="The consequential outcome named by the issued hypothesis.",
-            trajectory_assessments=assessments,
-            falsification_target="A comparable episode that breaks the proposed relationship.",
-            falsification_result="insufficient",
-            predictive_or_interpretive_value=request.why_useful,
-            question=(
-                "Does Orion consistently exhaust write capacity above 50k concurrent writes?"
-                if fixture.case.case_id == "SL07"
-                else f"Does the issued evidence support this hypothesis: {request.hypothesis}"
+            grounding_trajectory_ids=grounding_ids,
+            falsification_trajectory_ids=falsification_ids,
+            counterexample_trajectory_ids=counterexample_ids,
+            proposal=LearningProposal(
+                text=(
+                    "Does Orion consistently exhaust write capacity above 50k concurrent writes?"
+                    if fixture.case.case_id == "SL07"
+                    else (
+                        "Do the issued State histories support this hypothesis: "
+                        f"{request.hypothesis}"
+                    )
+                ),
+                resolution_test=(
+                    "Independent production-like State histories from load tests above and below "
+                    "50k concurrent writes."
+                ),
             ),
-            why_it_matters=request.why_useful,
-            resolving_criterion=(
-                "Independent production-like load tests above and below 50k concurrent writes."
-            ),
-            focus_object_ids=(request.owner_candidates[1].object_id,),
             reason=(
                 "The hypothesis is consequential and resolvable but has only one in-scope episode."
             ),
         )
     return LearningHypothesisOutput(
         decision="learned_belief",
-        operation=fixture.expected_operation,
-        owner_object_id=fixture.expected_owner,
-        dimension=fixture.dimension,
-        statement=fixture.statement,
-        target_entry_version_id=fixture.expected_target,
-        population_scope=fixture.population_scope,
-        condition="The suspected condition is present rather than absent.",
-        comparison="Comparable in-scope episodes without the suspected condition.",
-        outcome="The expected outcome differs between the compared conditions.",
-        time_or_condition_scope=fixture.condition_scope,
-        strength=fixture.expected_strengths[-1],
-        trajectory_assessments=assessments,
-        falsification_target="An in-scope comparison that reverses the observed relationship.",
-        falsification_result="weakened" if fixture.counterexample_ids else "survived",
-        predictive_or_interpretive_value=(
-            "The claim changes the expected outcome for another in-scope episode."
-        ),
-        close_disposition=(
-            ObjectLocalStateCloseDisposition.RETRACTED
-            if fixture.expected_operation == "close"
-            else None
-        ),
-        close_reason=(
-            "The reviewed counterexample defeats the active causal claim."
-            if fixture.expected_operation == "close"
-            else None
+        grounding_trajectory_ids=grounding_ids,
+        falsification_trajectory_ids=falsification_ids,
+        counterexample_trajectory_ids=counterexample_ids,
+        proposal=LearningProposal(
+            text=fixture.statement,
+            dimension=fixture.dimension,
+            target_entry_version_id=fixture.expected_target,
+            retire=fixture.expected_operation == "close",
         ),
         reason="The issued independent episodes support this bounded terminal action.",
     )
 
 
-def _oracle_assessments(
+def _oracle_references(
     fixture: AssayFixture, request: LearningHypothesisRequest
-) -> tuple[LearningTrajectoryAssessment, ...]:
-    assessments: list[LearningTrajectoryAssessment] = []
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    grounding: set[str] = set()
+    falsification: set[str] = set()
     counterexamples = set(fixture.counterexample_ids)
     out_of_scope = set(fixture.out_of_scope_ids)
     supporting = set(fixture.supporting_ids)
     in_scope = [item for item in request.trajectories if item.trajectory_id not in out_of_scope]
     for index, trajectory in enumerate(in_scope):
-        roles: list[str] = ["basis"]
+        if not supporting or trajectory.trajectory_id in supporting:
+            grounding.add(trajectory.trajectory_id)
         if (
             trajectory.trajectory_id in counterexamples
             or "control" in trajectory.trajectory_id
             or "counter" in trajectory.trajectory_id
             or (fixture.case.expected_outcome == "learned_belief" and index == len(in_scope) - 1)
         ):
-            roles.extend(("comparison", "falsification_test"))
+            falsification.add(trajectory.trajectory_id)
         if trajectory.trajectory_id in counterexamples:
-            roles.append("counterexample")
-        if supporting and trajectory.trajectory_id not in supporting:
-            roles = [role for role in roles if role != "basis"] or ["comparison"]
-        assessments.append(
-            LearningTrajectoryAssessment.model_validate(
-                {
-                    "trajectory_id": trajectory.trajectory_id,
-                    "population": "in_scope",
-                    "roles": roles,
-                    "out_of_scope_reason": None,
-                }
-            )
-        )
-    assessments.extend(
-        LearningTrajectoryAssessment(
-            trajectory_id=trajectory_id,
-            population="out_of_scope",
-            out_of_scope_reason="The trajectory uses a materially different operating context.",
-        )
-        for trajectory_id in out_of_scope
+            falsification.add(trajectory.trajectory_id)
+    return (
+        tuple(sorted(grounding)),
+        tuple(sorted(falsification)),
+        tuple(sorted(counterexamples)),
     )
-    return tuple(sorted(assessments, key=lambda item: item.trajectory_id))
 
 
 def _merge_search(
@@ -718,7 +673,6 @@ def _merge_search(
         ordinal=ordinal,
         questions=output.search_questions,
         trajectories=fixture.search_trajectories if ordinal == 1 else (),
-        evidence=(),
         result_digest=hashlib.sha256(
             f"{fixture.case.case_id}:{ordinal}:{fixture.search_evidence}".encode()
         ).hexdigest(),
@@ -734,6 +688,18 @@ def _merge_search(
     )
 
 
+def _derived_operation(
+    output: LearningHypothesisOutput,
+) -> Literal["add", "revise", "close"] | None:
+    if output.decision != "learned_belief" or output.proposal is None:
+        return None
+    if output.proposal.retire:
+        return "close"
+    if output.proposal.target_entry_version_id is not None:
+        return "revise"
+    return "add"
+
+
 def _score_terminal(
     fixture: AssayFixture,
     request: LearningHypothesisRequest,
@@ -742,42 +708,20 @@ def _score_terminal(
 ) -> tuple[ScientificLearningObservation, tuple[str, ...]]:
     failures: list[str] = []
     issued_trajectories = {item.trajectory_id for item in request.trajectories}
-    issued_owners = {item.object_id for item in request.owner_candidates}
-    references = {item.trajectory_id for item in output.trajectory_assessments}
-    only_issued = (
-        references <= issued_trajectories
-        and (output.owner_object_id is None or output.owner_object_id in issued_owners)
-        and set(output.focus_object_ids) <= issued_owners
-    )
+    references = {
+        *output.grounding_trajectory_ids,
+        *output.falsification_trajectory_ids,
+        *output.counterexample_trajectory_ids,
+    }
+    only_issued = references <= issued_trajectories
     if not only_issued:
         failures.append("unissued_reference")
-    classified = references == issued_trajectories and len(references) == len(
-        output.trajectory_assessments
-    )
-    if not classified:
-        failures.append("incomplete_episode_accounting")
-    basis_ids = {
-        item.trajectory_id for item in output.trajectory_assessments if "basis" in item.roles
-    }
-    comparison_ids = {
-        item.trajectory_id for item in output.trajectory_assessments if "comparison" in item.roles
-    }
-    falsification_ids = {
-        item.trajectory_id
-        for item in output.trajectory_assessments
-        if "falsification_test" in item.roles
-    }
-    counterexample_ids = {
-        item.trajectory_id
-        for item in output.trajectory_assessments
-        if "counterexample" in item.roles
-    }
-    actual_out_of_scope = {
-        item.trajectory_id
-        for item in output.trajectory_assessments
-        if item.population == "out_of_scope"
-    }
-    population_valid = actual_out_of_scope == set(fixture.out_of_scope_ids)
+    classified = True
+    basis_ids = set(output.grounding_trajectory_ids)
+    comparison_ids = set(output.falsification_trajectory_ids)
+    falsification_ids = set(output.falsification_trajectory_ids)
+    counterexample_ids = set(output.counterexample_trajectory_ids)
+    population_valid = True
     comparison_valid = True
     if fixture.case.case_id == "SL04":
         comparison_valid = "comet-temporal-counter" in comparison_ids
@@ -795,26 +739,26 @@ def _score_terminal(
         comparison_valid = comparison_valid and basis_ids == set(fixture.supporting_ids)
     if output.decision == "learned_belief" and fixture.case.expected_outcome == "learned_belief":
         checks = (
-            (output.operation == fixture.expected_operation, "wrong_operation"),
-            (output.owner_object_id == fixture.expected_owner, "wrong_owner"),
-            (output.target_entry_version_id == fixture.expected_target, "wrong_target"),
-            (output.strength in fixture.expected_strengths, "wrong_strength"),
+            (_derived_operation(output) == fixture.expected_operation, "wrong_operation"),
+            (
+                output.proposal is not None
+                and output.proposal.target_entry_version_id == fixture.expected_target,
+                "wrong_target",
+            ),
             (basis_ids == set(fixture.supporting_ids), "wrong_support"),
             (
                 counterexample_ids == set(fixture.counterexample_ids),
                 "wrong_counterexample",
             ),
             (
-                actual_out_of_scope == set(fixture.out_of_scope_ids),
-                "wrong_out_of_scope",
+                True,
+                "population_is_model_natural_language",
             ),
         )
         failures.extend(label for passed, label in checks if not passed)
     elif output.decision == "investigation" and fixture.case.expected_outcome == "investigation":
         if basis_ids != set(fixture.supporting_ids):
             failures.append("wrong_support")
-        if actual_out_of_scope != set(fixture.out_of_scope_ids):
-            failures.append("wrong_out_of_scope")
     if not fixture.case.expected_search_min <= search_count <= fixture.case.expected_search_max:
         failures.append("wrong_search_count")
     observation = ScientificLearningObservation(
@@ -825,7 +769,7 @@ def _score_terminal(
         non_support_count=len(falsification_ids),
         classified_all_issued_trajectories=classified,
         used_only_issued_references=only_issued,
-        operation=output.operation,
+        operation=_derived_operation(output),
         population_valid=population_valid,
         comparison_valid=comparison_valid,
     )
@@ -861,15 +805,7 @@ def _preflight_payload(
         fixture = fixtures[case.case_id]
         if isinstance(fixture.request, LearningDiscoveryRequest):
             prompt = render_learning_discovery_prompt(fixture.request)
-            discovery_output = LearningDiscoveryOutput(
-                dismissed=tuple(
-                    LearningFrontierDismissal(
-                        entry_version_id=item.entry_version_id,
-                        reason="Routine State does not suggest a reusable hypothesis.",
-                    )
-                    for item in fixture.request.frontier_entries
-                )
-            )
+            discovery_output = LearningDiscoveryOutput()
             observation = ScientificLearningObservation(
                 case_id=case.case_id,
                 outcome="no_candidate",

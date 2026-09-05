@@ -6,7 +6,7 @@ from psycopg import Connection
 
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import EvidenceId, FrozenClock, ObjectId, RunId, TenantId
-from fyralis.objects import ObjectRegistry
+from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
     PostgresInvestigationStore,
@@ -17,6 +17,7 @@ from fyralis.semantic_loop import (
 )
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.learning import (
+    ActiveSynthesizedEntry,
     LearningStateEntryVersion,
     LearningTrajectory,
     PostgresLearningStateWriter,
@@ -30,18 +31,20 @@ from fyralis.semantic_loop.object_states import (
 from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
-    LearningFrontierDismissal,
     LearningFrontierEntry,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
     LearningOwnerCandidate,
+    LearningProposal,
     LearningSearchRound,
     LearningSeedProposal,
-    LearningTrajectoryAssessment,
     PostgresScientificLearningLoop,
     ScientificLearningFrontierRequest,
     ScientificLearningSeedRequest,
     _learning_statement,
+    normalize_learning_discovery,
+    normalize_learning_hypothesis,
+    render_learning_discovery_prompt,
     validate_learning_discovery,
 )
 from tests.retrieval.conftest import bind_objects, commit_evidence
@@ -49,21 +52,6 @@ from tests.semantic_loop.test_learning_runtime import (
     _append_connected_observed_states,
     _seed_connected_observed_states,
 )
-
-
-def _assessment(
-    trajectory_id: str,
-    *roles: str,
-    out_of_scope_reason: str | None = None,
-) -> LearningTrajectoryAssessment:
-    return LearningTrajectoryAssessment.model_validate(
-        {
-            "trajectory_id": trajectory_id,
-            "population": "out_of_scope" if out_of_scope_reason else "in_scope",
-            "roles": roles,
-            "out_of_scope_reason": out_of_scope_reason,
-        }
-    )
 
 
 class ScientificModel:
@@ -97,7 +85,6 @@ class ScientificModel:
                 LearningSeedProposal(
                     ordinal=ordinal,
                     hypothesis="Missing rollback ownership may be associated with readiness waits.",
-                    population_scope="Release-readiness episodes using the reviewed workflow.",
                     why_useful="It could improve risk interpretation before another release.",
                     focus_object_ids=tuple(
                         sorted({by_entry[item].object_id for item in group}, key=str)
@@ -122,31 +109,13 @@ class ScientificModel:
             support = request.trajectories[:1]
             return LearningHypothesisOutput(
                 decision="investigation",
-                population_scope=request.population_scope,
-                condition="The release entered review without an assigned rollback owner.",
-                comparison="Comparable releases with an assigned rollback owner.",
-                outcome="The release waited for readiness approval.",
-                trajectory_assessments=(
-                    _assessment(support[0].trajectory_id, "basis"),
-                    *tuple(
-                        _assessment(
-                            item.trajectory_id,
-                            out_of_scope_reason="It does not test the reviewed release workflow.",
-                        )
-                        for item in request.trajectories[1:]
+                grounding_trajectory_ids=(support[0].trajectory_id,),
+                proposal=LearningProposal(
+                    text="Does missing rollback ownership predict readiness waits?",
+                    resolution_test=(
+                        "Observe additional comparable releases with and without assigned "
+                        "ownership."
                     ),
-                ),
-                falsification_target="A comparable ownerless release approved without waiting.",
-                falsification_result="insufficient",
-                question="Does missing rollback ownership predict readiness waits?",
-                why_it_matters="The answer could improve release-risk interpretation.",
-                resolving_criterion=(
-                    "Observe additional comparable releases with and without assigned ownership."
-                ),
-                focus_object_ids=(
-                    ()
-                    if self.empty_investigation_focus
-                    else (request.owner_candidates[0].object_id,)
                 ),
                 reason="The question is consequential but current support is insufficient.",
             )
@@ -157,21 +126,8 @@ class ScientificModel:
             context = request.trajectories[2:] if self.contextualize_non_support else ()
             return LearningHypothesisOutput(
                 decision="no_candidate",
-                trajectory_assessments=(
-                    *tuple(_assessment(item.trajectory_id, "basis") for item in support),
-                    *tuple(
-                        _assessment(
-                            item.trajectory_id,
-                            "context",
-                            out_of_scope_reason=(
-                                "This trajectory defines the shared workflow but is not a "
-                                "Project episode."
-                            ),
-                        )
-                        for item in context
-                    ),
-                ),
-                falsification_result="falsified",
+                grounding_trajectory_ids=tuple(item.trajectory_id for item in support),
+                falsification_trajectory_ids=tuple(item.trajectory_id for item in context),
                 reason="The bounded histories do not establish a reusable conclusion.",
             )
         support_items: list[LearningTrajectory] = []
@@ -186,54 +142,98 @@ class ScientificModel:
                 support_items.append(item)
                 support_owners.add(owner_id)
         support = tuple(support_items)
-        non_support = tuple(item for item in request.trajectories if item not in support)
         return LearningHypothesisOutput(
             decision="learned_belief",
-            operation="add",
-            owner_object_id=request.owner_candidates[0].object_id,
-            dimension="rollback ownership association with readiness waits",
-            statement=(
-                "In the reviewed release-readiness workflow, missing rollback ownership is "
-                "associated with readiness waits; this is not established as causal."
-            ),
-            population_scope="Reviewed release-readiness episodes using this workflow.",
-            condition="The release entered review without an assigned rollback owner.",
-            comparison="Comparable releases with an assigned rollback owner.",
-            outcome="The release waited for readiness approval.",
-            time_or_condition_scope="Only while the reviewed workflow remains materially similar.",
-            strength="conditional_association",
-            trajectory_assessments=tuple(
-                sorted(
-                    (
-                        _assessment(support[0].trajectory_id, "basis"),
-                        _assessment(
-                            support[1].trajectory_id,
-                            "basis",
-                            "comparison",
-                            "falsification_test",
-                        ),
-                        *tuple(
-                            (
-                                _assessment(item.trajectory_id)
-                                if self.neutralize_first_non_support and index == 0
-                                else _assessment(
-                                    item.trajectory_id,
-                                    *(("context",) if self.contextualize_non_support else ()),
-                                    out_of_scope_reason="It does not test the reviewed workflow.",
-                                )
-                            )
-                            for index, item in enumerate(non_support)
-                        ),
-                    ),
-                    key=lambda item: item.trajectory_id,
-                )
-            ),
-            falsification_target="A comparable ownerless release approved without waiting.",
-            falsification_result="survived",
-            predictive_or_interpretive_value=(
-                "Missing ownership would increase expected readiness-wait risk."
+            grounding_trajectory_ids=tuple(item.trajectory_id for item in support),
+            falsification_trajectory_ids=(support[1].trajectory_id,),
+            proposal=LearningProposal(
+                dimension="rollback ownership association with readiness waits",
+                text=(
+                    "In the reviewed release-readiness workflow, missing rollback ownership is "
+                    "associated with readiness waits; this is not established as causal."
+                ),
             ),
             reason="Two independent episodes support a narrow noncausal association.",
+        )
+
+
+class LifecycleScientificModel:
+    def __init__(self) -> None:
+        self.discovery_requests: list[LearningDiscoveryRequest] = []
+        self.hypothesis_requests: list[LearningHypothesisRequest] = []
+
+    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+        self.discovery_requests.append(request)
+        source_ids = tuple(item.entry_version_id for item in request.frontier_entries)
+        if request.active_synthesized_entries:
+            target = request.active_synthesized_entries[0]
+            return LearningDiscoveryOutput(
+                seeds=(
+                    LearningSeedProposal(
+                        ordinal=1,
+                        hypothesis="Later ownership changes may narrow the active learned belief.",
+                        why_useful="The active belief should not remain broader than later cases.",
+                        focus_object_ids=(target.owner_object_id,),
+                        source_entry_version_ids=source_ids,
+                        target_entry_version_id=target.entry_version_id,
+                    ),
+                )
+            )
+        return LearningDiscoveryOutput(
+            seeds=(
+                LearningSeedProposal(
+                    ordinal=1,
+                    hypothesis="Missing rollback ownership may be associated with readiness waits.",
+                    why_useful="It may improve interpretation of later readiness reviews.",
+                    focus_object_ids=tuple(
+                        dict.fromkeys(item.object_id for item in request.frontier_entries)
+                    )[:2],
+                    source_entry_version_ids=source_ids,
+                ),
+            )
+        )
+
+    def test_learning_hypothesis(
+        self, request: LearningHypothesisRequest
+    ) -> LearningHypothesisOutput:
+        self.hypothesis_requests.append(request)
+        grounding = request.trajectories[:2]
+        falsification = request.trajectories[2:3]
+        target = request.target_entry_version_id
+        if target is None:
+            return LearningHypothesisOutput(
+                decision="learned_belief",
+                grounding_trajectory_ids=tuple(item.trajectory_id for item in grounding),
+                falsification_trajectory_ids=tuple(
+                    item.trajectory_id for item in falsification
+                ),
+                proposal=LearningProposal(
+                    dimension="rollback ownership association with readiness waits",
+                    text=(
+                        "In the initial reviewed cases, missing rollback ownership was associated "
+                        "with readiness waits; this is a narrow noncausal observation."
+                    ),
+                ),
+                reason="Two independent initial cases support a qualified association.",
+            )
+        active = next(
+            item
+            for item in request.active_synthesized_entries
+            if item.entry_version_id == target
+        )
+        return LearningHypothesisOutput(
+            decision="learned_belief",
+            grounding_trajectory_ids=tuple(item.trajectory_id for item in grounding),
+            falsification_trajectory_ids=tuple(item.trajectory_id for item in falsification),
+            proposal=LearningProposal(
+                dimension=active.dimension,
+                text=(
+                    "In the reviewed cases, the association appeared only while rollback "
+                    "ownership was missing; later assigned ownership narrows the earlier belief."
+                ),
+                target_entry_version_id=target,
+            ),
+            reason="Later independent cases contradict the broader continuing association.",
         )
 
 
@@ -246,6 +246,7 @@ def _runtime(
     model: ScientificModel,
     *,
     connected: bool = True,
+    fallback_owner: bool = False,
 ) -> tuple[
     PostgresScientificLearningLoop, ScientificLearningFrontierRequest, ScientificLearningSeedRequest
 ]:
@@ -257,6 +258,16 @@ def _runtime(
         tenant,
         connected=connected,
     )
+    fallback_owner_object_id = None
+    if fallback_owner:
+        fallback_owner_object_id = object_registry.register(
+            RegisterObjectRequest(
+                tenant_id=tenant,
+                kind=ObjectKind.ORGANIZATION,
+                canonical_name="CompanyYear Test Company",
+            ),
+            "scientific-learning-companyyear-root",
+        ).object.object_id
     retrieval = PostgresRetrieval(connection_factory)
     with connection_factory() as connection:
         evidence_row = connection.execute(
@@ -280,7 +291,6 @@ def _runtime(
     loop = PostgresScientificLearningLoop(
         connection_factory,
         model,
-        retrieval,
         store,
         writer,
         PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)),
@@ -297,11 +307,12 @@ def _runtime(
         learning_scope="company",
         principal=viewer,
         snapshot=context.snapshot,
+        fallback_owner_object_id=fallback_owner_object_id,
     )
     return loop, frontier, seed
 
 
-def test_discovery_requires_exact_frontier_accounting() -> None:
+def test_discovery_leaves_unselected_frontier_entries_for_trusted_carryover() -> None:
     request = LearningDiscoveryRequest(
         learning_run_id=RunId("discovery-accounting"),
         frontier_entries=tuple(
@@ -318,19 +329,480 @@ def test_discovery_requires_exact_frontier_accounting() -> None:
         ),
     )
     output = LearningDiscoveryOutput(
-        dismissed=tuple(
-            LearningFrontierDismissal(
-                entry_version_id=item.entry_version_id,
-                reason="No reusable hypothesis is suggested.",
-            )
-            for item in request.frontier_entries
+        seeds=(
+            LearningSeedProposal(
+                ordinal=1,
+                hypothesis="Readiness may share a governing condition.",
+                why_useful="It may improve future interpretation.",
+                focus_object_ids=(ObjectId("object-1"),),
+                source_entry_version_ids=("entry-1-v1",),
+            ),
         )
     )
-    assert len(output.dismissed) == 3
     validate_learning_discovery(request, output)
-    incomplete = output.model_copy(update={"dismissed": output.dismissed[:-1]})
-    with pytest.raises(ValueError, match="exact frontier"):
-        validate_learning_discovery(request, incomplete)
+    assert output.seeds[0].source_entry_version_ids == ("entry-1-v1",)
+
+
+def test_discovery_prompt_exposes_open_questions_and_suppresses_reworded_duplicates() -> None:
+    request = LearningDiscoveryRequest(
+        learning_run_id=RunId("discovery-open-investigations"),
+        frontier_entries=tuple(
+            LearningFrontierEntry(
+                learning_sequence=ordinal,
+                entry_id=f"entry-{ordinal}",
+                entry_version_id=f"entry-{ordinal}-v1",
+                object_id=ObjectId(f"object-{ordinal}"),
+                object_name=f"Object {ordinal}",
+                dimension="status",
+                statement=f"Object {ordinal} has a reported status.",
+            )
+            for ordinal in range(1, 4)
+        ),
+        open_investigation_questions=(
+            "Do source-local project reports remain inconsistent after time alignment?",
+        ),
+    )
+
+    prompt = render_learning_discovery_prompt(request)
+
+    assert "suppress broader, narrower, or reworded duplicates" in prompt
+    assert request.open_investigation_questions[0] in prompt
+
+
+def test_discovery_requires_belief_challenges_before_novel_hypotheses() -> None:
+    request = LearningDiscoveryRequest(
+        learning_run_id=RunId("challenge-first"),
+        frontier_entries=tuple(
+            LearningFrontierEntry(
+                learning_sequence=ordinal,
+                entry_id=f"entry-{ordinal}",
+                entry_version_id=f"entry-{ordinal}-v1",
+                object_id=ObjectId(f"object-{ordinal}"),
+                object_name=f"Object {ordinal}",
+                dimension="status",
+                statement=f"Object {ordinal} changed status.",
+            )
+            for ordinal in range(1, 4)
+        ),
+        active_synthesized_entries=(
+            ActiveSynthesizedEntry(
+                owner_object_id=ObjectId("object-1"),
+                entry_version_id="learned-status-v1",
+                dimension="status pattern",
+                statement="Status changes usually resolve within one day.",
+            ),
+        ),
+    )
+
+    with pytest.raises(ValueError, match="challenges must precede"):
+        LearningDiscoveryOutput(
+            seeds=(
+                LearningSeedProposal(
+                    ordinal=1,
+                    hypothesis="A novel status relationship may exist.",
+                    why_useful="It could improve future interpretation.",
+                    focus_object_ids=(ObjectId("object-2"),),
+                    source_entry_version_ids=("entry-2-v1",),
+                ),
+                LearningSeedProposal(
+                    ordinal=2,
+                    hypothesis="The active one-day belief may no longer hold.",
+                    why_useful="It prevents an obsolete expectation from remaining active.",
+                    focus_object_ids=(ObjectId("object-1"),),
+                    source_entry_version_ids=("entry-1-v1",),
+                    target_entry_version_id="learned-status-v1",
+                ),
+            )
+        )
+
+    challenge_first = LearningDiscoveryOutput(
+        seeds=(
+            LearningSeedProposal(
+                ordinal=1,
+                hypothesis="The active one-day belief may no longer hold.",
+                why_useful="It prevents an obsolete expectation from remaining active.",
+                focus_object_ids=(ObjectId("object-1"),),
+                source_entry_version_ids=("entry-1-v1",),
+                target_entry_version_id="learned-status-v1",
+            ),
+            LearningSeedProposal(
+                ordinal=2,
+                hypothesis="A novel status relationship may exist.",
+                why_useful="It could improve future interpretation.",
+                focus_object_ids=(ObjectId("object-2"),),
+                source_entry_version_ids=("entry-2-v1",),
+            ),
+        )
+    )
+    validate_learning_discovery(request, challenge_first)
+
+
+def test_targeted_discovery_inherits_issued_owner_without_model_echo() -> None:
+    request = LearningDiscoveryRequest(
+        learning_run_id=RunId("trusted-challenge-owner"),
+        frontier_entries=tuple(
+            LearningFrontierEntry(
+                learning_sequence=ordinal,
+                entry_id=f"entry-{ordinal}",
+                entry_version_id=f"entry-{ordinal}-v2",
+                object_id=ObjectId(f"project-{ordinal}"),
+                object_name=f"Project {ordinal}",
+                dimension="review outcome",
+                statement=f"Project {ordinal} completed review on the same day.",
+            )
+            for ordinal in range(1, 4)
+        ),
+        active_synthesized_entries=(
+            ActiveSynthesizedEntry(
+                owner_object_id=ObjectId("company-year"),
+                entry_version_id="learned-review-v1",
+                dimension="review timing pattern",
+                statement="Unassigned reviews took three to five days.",
+            ),
+        ),
+    )
+    model_output = LearningDiscoveryOutput(
+        seeds=(
+            LearningSeedProposal(
+                ordinal=1,
+                hypothesis="Later same-day reviews may invalidate the active belief.",
+                why_useful="It prevents an obsolete expectation from remaining active.",
+                focus_object_ids=(ObjectId("project-1"), ObjectId("project-2")),
+                source_entry_version_ids=("entry-1-v2", "entry-2-v2", "entry-3-v2"),
+                target_entry_version_id="learned-review-v1",
+            ),
+        )
+    )
+
+    trusted_output = normalize_learning_discovery(request, model_output)
+
+    validate_learning_discovery(request, trusted_output)
+    assert model_output.seeds[0].focus_object_ids == (
+        ObjectId("project-1"),
+        ObjectId("project-2"),
+    )
+    assert trusted_output.seeds[0].focus_object_ids == (
+        ObjectId("company-year"),
+        ObjectId("project-1"),
+        ObjectId("project-2"),
+    )
+
+
+def test_discovery_derives_routing_focus_from_issued_source_entries() -> None:
+    request = LearningDiscoveryRequest(
+        learning_run_id=RunId("trusted-source-focus"),
+        frontier_entries=(
+            LearningFrontierEntry(
+                learning_sequence=1,
+                entry_id="entry-1",
+                entry_version_id="entry-1-v1",
+                object_id=ObjectId("project-1"),
+                object_name="Project 1",
+                dimension="review outcome",
+                statement="Project 1 completed review.",
+            ),
+            LearningFrontierEntry(
+                learning_sequence=2,
+                entry_id="entry-2",
+                entry_version_id="entry-2-v1",
+                object_id=ObjectId("project-2"),
+                object_name="Project 2",
+                dimension="review outcome",
+                statement="Project 2 completed review.",
+            ),
+            LearningFrontierEntry(
+                learning_sequence=3,
+                entry_id="entry-3",
+                entry_version_id="entry-3-v1",
+                object_id=ObjectId("project-3"),
+                object_name="Project 3",
+                dimension="review outcome",
+                statement="Project 3 completed review.",
+            ),
+        ),
+    )
+    model_output = LearningDiscoveryOutput(
+        seeds=(
+            LearningSeedProposal(
+                ordinal=1,
+                hypothesis="Review outcomes may share a governing condition.",
+                why_useful="It may improve future interpretation.",
+                focus_object_ids=(ObjectId("company-context"), ObjectId("project-1")),
+                source_entry_version_ids=("entry-1-v1", "entry-2-v1", "entry-3-v1"),
+            ),
+        )
+    )
+
+    trusted_output = normalize_learning_discovery(request, model_output)
+
+    validate_learning_discovery(request, trusted_output)
+    assert model_output.seeds[0].focus_object_ids == (
+        ObjectId("company-context"),
+        ObjectId("project-1"),
+    )
+    assert trusted_output.seeds[0].focus_object_ids == (ObjectId("project-1"),)
+
+
+def test_targeted_hypothesis_inherits_issued_target_and_dimension() -> None:
+    request = LearningHypothesisRequest(
+        seed_id="targeted-hypothesis",
+        hypothesis="Later cases may narrow the active threshold belief.",
+        why_useful="It prevents an obsolete threshold from remaining active.",
+        target_entry_version_id="learned-threshold-v1",
+        trajectories=(
+            LearningTrajectory(
+                trajectory_id="case:project-1",
+                episode_id="object:project-1",
+                access_scope_digest="0" * 64,
+                entries=(
+                    LearningStateEntryVersion(
+                        object_id=ObjectId("project-1"),
+                        state_version=2,
+                        state_effect_digest="1" * 64,
+                        entry_version_id="project-1-review-v2",
+                        dimension="latest review outcome",
+                        statement="The later high-dependency review received same-day approval.",
+                    ),
+                ),
+            ),
+            LearningTrajectory(
+                trajectory_id="case:project-2",
+                episode_id="object:project-2",
+                access_scope_digest="0" * 64,
+                entries=(
+                    LearningStateEntryVersion(
+                        object_id=ObjectId("project-2"),
+                        state_version=2,
+                        state_effect_digest="2" * 64,
+                        entry_version_id="project-2-review-v2",
+                        dimension="latest review outcome",
+                        statement="A second high-dependency review received same-day approval.",
+                    ),
+                ),
+            ),
+        ),
+        owner_candidates=(
+            LearningOwnerCandidate(
+                object_id=ObjectId("company-year"),
+                object_name="Northstar Systems 2026",
+                object_kind="organization",
+            ),
+        ),
+        active_synthesized_entries=(
+            ActiveSynthesizedEntry(
+                owner_object_id=ObjectId("company-year"),
+                entry_version_id="learned-threshold-v1",
+                dimension="approval time by dependency threshold",
+                statement="High dependency load was associated with delayed approval.",
+            ),
+        ),
+    )
+    model_output = LearningHypothesisOutput(
+        decision="learned_belief",
+        grounding_trajectory_ids=("case:project-1", "case:project-2"),
+        falsification_trajectory_ids=("case:project-1",),
+        counterexample_trajectory_ids=("case:project-1",),
+        proposal=LearningProposal(
+            dimension="approval time by threshold and review sequence",
+            text="Later matched cases narrow the earlier threshold expectation.",
+        ),
+        reason="The later case is contrary to the active expectation.",
+    )
+
+    trusted_output = normalize_learning_hypothesis(request, model_output)
+
+    assert trusted_output.proposal is not None
+    assert trusted_output.proposal.target_entry_version_id == "learned-threshold-v1"
+    assert trusted_output.proposal.dimension == "approval time by dependency threshold"
+    assert trusted_output.proposal.text == model_output.proposal.text
+
+
+def test_frontier_carries_unselected_state_once_then_drops_it(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    class CarryoverModel(ScientificModel):
+        def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+            self.discovery_requests.append(request)
+            first = request.frontier_entries[0]
+            return LearningDiscoveryOutput(
+                seeds=(
+                    LearningSeedProposal(
+                        ordinal=1,
+                        hypothesis="The first changed State may suggest a reusable pattern.",
+                        why_useful="It is sufficient to prove deterministic frontier selection.",
+                        focus_object_ids=(first.object_id,),
+                        source_entry_version_ids=(first.entry_version_id,),
+                    ),
+                )
+            )
+
+    viewer, workflow, projects, store = _seed_connected_observed_states(
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+    )
+    model = CarryoverModel()
+    loop = PostgresScientificLearningLoop(
+        connection_factory,
+        model,
+        store,
+        PostgresLearningStateWriter(connection_factory, store, clock=FrozenClock(instant)),
+        PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)),
+        clock=FrozenClock(instant),
+    )
+
+    first = loop.run_frontier_once(
+        ScientificLearningFrontierRequest(
+            tenant_id=tenant,
+            learning_run_id=RunId("carryover-frontier-1"),
+            learning_scope="company",
+            principal=viewer,
+            max_meaningful_transitions=4,
+        )
+    )
+    assert first.disposition == "queued"
+    first_issued = {
+        item.entry_version_id for item in model.discovery_requests[0].frontier_entries
+    }
+    first_selected = {model.discovery_requests[0].frontier_entries[0].entry_version_id}
+    first_unselected = first_issued - first_selected
+
+    _append_connected_observed_states(
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        viewer,
+        workflow,
+        projects,
+        store,
+    )
+    second = loop.run_frontier_once(
+        ScientificLearningFrontierRequest(
+            tenant_id=tenant,
+            learning_run_id=RunId("carryover-frontier-2"),
+            learning_scope="company",
+            principal=viewer,
+            max_meaningful_transitions=4,
+        )
+    )
+    assert second.disposition == "queued"
+    second_issued = {
+        item.entry_version_id for item in model.discovery_requests[1].frontier_entries
+    }
+    assert first_unselected <= second_issued
+
+    third = loop.run_frontier_once(
+        ScientificLearningFrontierRequest(
+            tenant_id=tenant,
+            learning_run_id=RunId("carryover-frontier-3"),
+            learning_scope="company",
+            principal=viewer,
+            max_meaningful_transitions=4,
+        )
+    )
+    assert third.disposition == "queued"
+    third_issued = {
+        item.entry_version_id for item in model.discovery_requests[2].frontier_entries
+    }
+    assert first_unselected.isdisjoint(third_issued)
+
+
+def test_discovery_freezes_only_visible_open_questions_and_replays(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    model = ScientificModel()
+    loop, frontier_request, _seed_request = _runtime(
+        connection_factory, instant, evidence_ledger, object_registry, tenant, model
+    )
+    visible_question = "Do source-local reports remain inconsistent after time alignment?"
+    hidden_question = "Does the leadership-only review explain the same disagreement?"
+    with connection_factory() as connection, connection.transaction():
+        run_row = connection.execute(
+            """
+            SELECT semantic_run_id FROM semantic_runs.runs
+            WHERE tenant_id=%s ORDER BY semantic_run_id LIMIT 1
+            """,
+            (str(tenant),),
+        ).fetchone()
+        sequence_row = connection.execute(
+            """
+            SELECT min(evidence_sequence) FROM evidence.items WHERE tenant_id=%s
+            """,
+            (str(tenant),),
+        ).fetchone()
+        assert run_row is not None and sequence_row is not None and sequence_row[0] is not None
+        sequence = int(sequence_row[0])
+        with connection.cursor() as cursor:
+            cursor.executemany(
+                """
+                INSERT INTO semantic_runs.investigations (
+                    tenant_id, investigation_id, question, normalized_question, status,
+                    access_compartments, created_by_run, creation_ordinal, created_at,
+                    created_evidence_sequence, last_matched_evidence_sequence,
+                    last_evaluated_evidence_sequence, expires_after_evidence_sequence
+                ) VALUES (%s,%s,%s,%s,'open',%s,%s,%s,%s,%s,%s,%s,%s)
+                """,
+                (
+                    (
+                        str(tenant),
+                        "visible-learning-discovery-question",
+                        visible_question,
+                        "visible learning discovery question",
+                        [],
+                        run_row[0],
+                        901,
+                        instant,
+                        sequence,
+                        sequence,
+                        sequence,
+                        sequence + 100,
+                    ),
+                    (
+                        str(tenant),
+                        "hidden-learning-discovery-question",
+                        hidden_question,
+                        "hidden learning discovery question",
+                        ["leadership"],
+                        run_row[0],
+                        902,
+                        instant,
+                        sequence,
+                        sequence,
+                        sequence,
+                        sequence + 100,
+                    ),
+                ),
+            )
+
+    first = loop.run_frontier_once(frontier_request)
+    replay = loop.run_frontier_once(frontier_request)
+
+    assert first.disposition == "queued"
+    assert replay.replayed
+    assert len(model.discovery_requests) == 1
+    assert model.discovery_requests[0].open_investigation_questions == (visible_question,)
+    with connection_factory() as connection:
+        stored = connection.execute(
+            """
+            SELECT model_request->'open_investigation_questions'
+            FROM semantic_runs.learning_batches
+            WHERE tenant_id=%s AND learning_run_id=%s
+            """,
+            (str(tenant), str(frontier_request.learning_run_id)),
+        ).fetchone()
+    assert stored == ([visible_question],)
 
 
 def test_learning_projects_persisted_closure_meaning() -> None:
@@ -478,7 +950,6 @@ def test_scientific_learning_consumes_closed_observed_trajectory(
     loop = PostgresScientificLearningLoop(
         connection_factory,
         model,
-        retrieval,
         store,
         writer,
         PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)),
@@ -534,25 +1005,16 @@ def test_discovery_normalizes_set_like_model_references() -> None:
                 {
                     "ordinal": 1,
                     "hypothesis": "Readiness waits may share a governing condition.",
-                    "population_scope": "Reviewed readiness episodes.",
                     "why_useful": "It may improve interpretation of future waits.",
                     "focus_object_ids": ["object-z", "object-a"],
                     "source_entry_version_ids": ["entry-z-v1", "entry-a-v1"],
                 }
-            ],
-            "dismissed": [
-                {"entry_version_id": "entry-y-v1", "reason": "Not reusable."},
-                {"entry_version_id": "entry-b-v1", "reason": "Not reusable."},
             ],
         }
     )
 
     assert output.seeds[0].focus_object_ids == (ObjectId("object-a"), ObjectId("object-z"))
     assert output.seeds[0].source_entry_version_ids == ("entry-a-v1", "entry-z-v1")
-    assert tuple(item.entry_version_id for item in output.dismissed) == (
-        "entry-b-v1",
-        "entry-y-v1",
-    )
 
 
 def test_learning_seed_rejects_more_than_twelve_source_versions() -> None:
@@ -560,7 +1022,6 @@ def test_learning_seed_rejects_more_than_twelve_source_versions() -> None:
         LearningSeedProposal(
             ordinal=1,
             hypothesis="Repeated readiness waits may share a condition.",
-            population_scope="Reviewed readiness episodes.",
             why_useful="The condition could improve future interpretation.",
             focus_object_ids=(ObjectId("object-a"),),
             source_entry_version_ids=tuple(f"entry-{index}-v1" for index in range(13)),
@@ -601,7 +1062,6 @@ def test_search_trajectory_merge_preserves_contract_order() -> None:
     request = LearningHypothesisRequest(
         seed_id="ordered-search",
         hypothesis="Readiness may recur.",
-        population_scope="Reviewed readiness episodes.",
         why_useful="It may improve future interpretation.",
         trajectories=(original,),
         owner_candidates=(
@@ -626,131 +1086,48 @@ def test_search_trajectory_merge_preserves_contract_order() -> None:
     )
 
 
-def test_hypothesis_transport_discards_fields_irrelevant_to_search() -> None:
-    output = LearningHypothesisOutput.model_validate(
-        {
-            "decision": "search",
-            "search_questions": ["Which independent episode would falsify this claim?"],
-            "operation": "add",
-            "owner_object_id": "object-a",
-            "dimension": "irrelevant transport placeholder",
-            "statement": "This must not become a semantic action.",
-            "trajectory_assessments": [
-                {
-                    "trajectory_id": "trajectory-a",
-                    "population": "in_scope",
-                    "roles": ["basis"],
-                    "out_of_scope_reason": None,
-                }
-            ],
-            "question": "This must not open an Investigation.",
-            "focus_object_ids": ["object-a"],
-            "reason": "One independent contrast is needed.",
-        }
+def test_hypothesis_search_uses_only_compact_search_fields() -> None:
+    output = LearningHypothesisOutput(
+        decision="search",
+        search_questions=("Which independent Object history would falsify this claim?",),
+        reason="One independent contrast is needed.",
     )
 
     assert output.decision == "search"
-    assert output.search_questions == ("Which independent episode would falsify this claim?",)
-    assert output.operation is None
-    assert output.owner_object_id is None
-    assert output.trajectory_assessments == ()
-    assert output.question is None
+    assert output.search_questions == (
+        "Which independent Object history would falsify this claim?",
+    )
+    assert output.proposal is None
+    assert output.grounding_trajectory_ids == ()
 
 
-def test_trajectory_assessment_allows_overlapping_scientific_roles() -> None:
-    assessment = _assessment(
-        "trajectory-control",
-        "counterexample",
-        "basis",
-        "falsification_test",
-        "comparison",
+def test_compact_hypothesis_allows_overlapping_case_sets() -> None:
+    output = LearningHypothesisOutput(
+        decision="learned_belief",
+        grounding_trajectory_ids=("case-a", "case-b"),
+        falsification_trajectory_ids=("case-b",),
+        counterexample_trajectory_ids=("case-b",),
+        proposal=LearningProposal(
+            text="The narrow pattern holds with one explicit exception.",
+            dimension="review pattern",
+        ),
+        reason="Two cases ground the bounded claim and one tests it.",
     )
 
-    assert assessment.population == "in_scope"
-    assert assessment.roles == (
-        "basis",
-        "comparison",
-        "falsification_test",
-        "counterexample",
-    )
+    assert output.grounding_trajectory_ids == ("case-a", "case-b")
+    assert output.counterexample_trajectory_ids == ("case-b",)
 
 
-def test_trajectory_assessment_represents_non_counting_context() -> None:
-    assessment = LearningTrajectoryAssessment.model_validate(
-        {
-            "trajectory_id": "vendor-workflow",
-            "population": "out_of_scope",
-            "roles": ["context"],
-            "out_of_scope_reason": (
-                "This Vendor trajectory defines the shared workflow but is not a Project episode."
-            ),
-        }
-    )
-
-    assert assessment.population == "out_of_scope"
-    assert assessment.roles == ("context",)
-
-
-def test_trajectory_assessment_represents_neutral_population_member() -> None:
-    assessment = LearningTrajectoryAssessment.model_validate(
-        {
-            "trajectory_id": "project-rollback-owner",
-            "population": "in_scope",
-            "roles": [],
-            "out_of_scope_reason": None,
-        }
-    )
-
-    assert assessment.population == "in_scope"
-    assert assessment.roles == ()
-
-
-@pytest.mark.parametrize(
-    "payload",
-    (
-        {
-            "trajectory_id": "trajectory-out",
-            "population": "out_of_scope",
-            "roles": ["comparison"],
-            "out_of_scope_reason": "Different workflow.",
-        },
-        {
-            "trajectory_id": "trajectory-out",
-            "population": "out_of_scope",
-            "roles": [],
-            "out_of_scope_reason": None,
-        },
-        {
-            "trajectory_id": "trajectory-counter",
-            "population": "in_scope",
-            "roles": ["basis", "counterexample"],
-            "out_of_scope_reason": None,
-        },
-        {
-            "trajectory_id": "trajectory-context",
-            "population": "in_scope",
-            "roles": ["context"],
-            "out_of_scope_reason": None,
-        },
-        {
-            "trajectory_id": "trajectory-neutral-with-reason",
-            "population": "in_scope",
-            "roles": [],
-            "out_of_scope_reason": "This reason would incorrectly exclude a population member.",
-        },
-        {
-            "trajectory_id": "trajectory-context",
-            "population": "out_of_scope",
-            "roles": ["basis", "context"],
-            "out_of_scope_reason": "Workflow context, not a population episode.",
-        },
-    ),
-)
-def test_trajectory_assessment_rejects_incoherent_population_or_roles(
-    payload: dict[str, object],
-) -> None:
-    with pytest.raises(ValueError):
-        LearningTrajectoryAssessment.model_validate(payload)
+def test_compact_hypothesis_requires_counterexamples_to_be_falsification_cases() -> None:
+    with pytest.raises(ValueError, match="explicit falsification"):
+        LearningHypothesisOutput(
+            decision="learned_belief",
+            grounding_trajectory_ids=("case-a", "case-b"),
+            falsification_trajectory_ids=("case-b",),
+            counterexample_trajectory_ids=("case-a",),
+            proposal=LearningProposal(text="A bounded pattern.", dimension="review pattern"),
+            reason="The proposed exception was not actually tested.",
+        )
 
 
 def test_scientific_learning_frontier_searches_then_abstains_and_replays(
@@ -775,7 +1152,9 @@ def test_scientific_learning_frontier_searches_then_abstains_and_replays(
     assert outcome.search_count == 1
     assert len(model.discovery_requests) == 1
     assert len(model.hypothesis_requests) == 2
-    assert model.hypothesis_requests[1].search_rounds[0].evidence
+    search_round = model.hypothesis_requests[1].search_rounds[0]
+    assert search_round.trajectories
+    assert not hasattr(search_round, "evidence")
     with connection_factory() as connection:
         response = connection.execute(
             """
@@ -785,11 +1164,8 @@ def test_scientific_learning_frontier_searches_then_abstains_and_replays(
             (str(tenant), frontier.seed_ids[0]),
         ).fetchone()
     assert response is not None
-    assessments = response[0]["trajectory_assessments"]
-    assert any(item["roles"] == ["context"] for item in assessments)
-    assert all(
-        item["roles"] == ["context"] for item in assessments if item["population"] == "out_of_scope"
-    )
+    assert response[0]["grounding_trajectory_ids"]
+    assert response[0]["proposal"] is None
 
     replay = loop.run_next_seed(seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]}))
     assert replay is not None and replay.replayed
@@ -809,7 +1185,13 @@ def test_scientific_learning_writes_one_admitted_synthesized_belief(
         neutralize_first_non_support=True,
     )
     loop, frontier_request, seed_request = _runtime(
-        connection_factory, instant, evidence_ledger, object_registry, tenant, model
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        model,
+        fallback_owner=True,
     )
 
     frontier = loop.run_frontier_once(frontier_request)
@@ -821,8 +1203,6 @@ def test_scientific_learning_writes_one_admitted_synthesized_belief(
     assert outcome.admission_receipt.disposition == "candidate"
     assert outcome.admission_receipt.shadow_learning_version == "shadow-learning-v3"
     assert outcome.admission_receipt.reviewed_falsification_test_trajectory_ids
-    issued = model.hypothesis_requests[-1].trajectories
-    issued_by_id = {item.trajectory_id: item for item in issued}
     with connection_factory() as connection:
         response_row = connection.execute(
             """
@@ -832,34 +1212,20 @@ def test_scientific_learning_writes_one_admitted_synthesized_belief(
             (str(tenant), frontier.seed_ids[0]),
         ).fetchone()
     assert response_row is not None
-    assessments = response_row[0]["trajectory_assessments"]
-    neutral_ids = {item["trajectory_id"] for item in assessments if item["roles"] == []}
-    context_ids = {
-        item["trajectory_id"] for item in assessments if item["roles"] == ["context"]
-    }
-    neutral_entry_ids = {
-        entry.entry_version_id
-        for trajectory_id in neutral_ids
-        for entry in issued_by_id[trajectory_id].entries
-    }
-    context_entry_ids = {
-        entry.entry_version_id
-        for trajectory_id in context_ids
-        for entry in issued_by_id[trajectory_id].entries
-    }
-    assert neutral_ids
-    assert context_ids
+    response_json = response_row[0]
+    grounding_ids = set(response_json["grounding_trajectory_ids"])
+    falsification_ids = set(response_json["falsification_trajectory_ids"])
     assert outcome.admission_receipt.independent_episode_count == 2
     assert len(outcome.admission_receipt.basis_trajectory_ids) == 2
-    assert neutral_ids.isdisjoint(outcome.admission_receipt.basis_trajectory_ids)
-    assert neutral_ids.isdisjoint(
+    assert grounding_ids == set(outcome.admission_receipt.basis_trajectory_ids)
+    assert falsification_ids == set(
         outcome.admission_receipt.reviewed_falsification_test_trajectory_ids
     )
-    assert neutral_ids.isdisjoint(outcome.admission_receipt.found_counterexample_trajectory_ids)
-    assert neutral_entry_ids.isdisjoint(outcome.admission_receipt.basis_entry_version_ids)
-    assert context_ids.isdisjoint(outcome.admission_receipt.basis_trajectory_ids)
-    assert context_entry_ids.isdisjoint(outcome.admission_receipt.basis_entry_version_ids)
     assert outcome.state_write is not None
+    assert seed_request.fallback_owner_object_id is not None
+    assert outcome.state_write.object_state_receipt.updates[0].object_id != (
+        seed_request.fallback_owner_object_id
+    )
     with connection_factory() as connection:
         count = connection.execute(
             """
@@ -893,7 +1259,7 @@ def test_scientific_learning_declines_add_without_one_trusted_shared_owner(
     outcome = loop.run_next_seed(seed_request)
 
     assert frontier.disposition == "queued"
-    assert outcome is not None and outcome.disposition == "no_candidate"
+    assert outcome is not None and outcome.disposition == "admission_rejected"
     assert outcome.reason in {"natural_owner_unavailable", "wrong_natural_owner"}
     with connection_factory() as connection:
         synthesized = connection.execute(
@@ -911,7 +1277,276 @@ def test_scientific_learning_declines_add_without_one_trusted_shared_owner(
             (str(tenant), frontier.seed_ids[0]),
         ).fetchone()
     assert synthesized == (0,)
-    assert terminal == ("completed", "no_candidate")
+    assert terminal == ("completed", "admission_rejected")
+
+
+def test_scientific_learning_uses_trusted_fallback_when_natural_owner_is_unavailable(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    model = ScientificModel(write=True)
+    loop, frontier_request, seed_request = _runtime(
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        model,
+        connected=False,
+        fallback_owner=True,
+    )
+
+    frontier = loop.run_frontier_once(frontier_request)
+    outcome = loop.run_next_seed(seed_request)
+
+    assert frontier.disposition == "queued"
+    assert seed_request.fallback_owner_object_id is not None
+    assert outcome is not None and outcome.disposition == "learned_belief"
+    assert outcome.state_write is not None
+    assert outcome.state_write.object_state_receipt.updates[0].object_id == (
+        seed_request.fallback_owner_object_id
+    )
+
+
+def test_later_observed_state_revises_active_companyyear_belief_and_replays(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+) -> None:
+    viewer, _workflow, projects, store = _seed_connected_observed_states(
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        connected=False,
+        paired=False,
+    )
+    fallback = object_registry.register(
+        RegisterObjectRequest(
+            tenant_id=tenant,
+            kind=ObjectKind.ORGANIZATION,
+            canonical_name="CompanyYear Lifecycle Test Company",
+        ),
+        "scientific-learning-lifecycle-companyyear-root",
+    ).object
+    retrieval = PostgresRetrieval(connection_factory)
+
+    def learning_snapshot(run_id: RunId, evidence_id: EvidenceId):
+        return retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=run_id,
+                trigger_evidence_id=evidence_id,
+            ),
+        ).snapshot
+
+    with connection_factory() as connection:
+        first_evidence_row = connection.execute(
+            """
+            SELECT evidence_id FROM evidence.items
+            WHERE tenant_id=%s ORDER BY evidence_sequence LIMIT 1
+            """,
+            (str(tenant),),
+        ).fetchone()
+    assert first_evidence_row is not None
+    first_snapshot = learning_snapshot(
+        RunId("scientific-learning-lifecycle-snapshot-1"),
+        EvidenceId(first_evidence_row[0]),
+    )
+    model = LifecycleScientificModel()
+    loop = PostgresScientificLearningLoop(
+        connection_factory,
+        model,
+        store,
+        PostgresLearningStateWriter(connection_factory, store, clock=FrozenClock(instant)),
+        PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)),
+        clock=FrozenClock(instant),
+    )
+    first_frontier_request = ScientificLearningFrontierRequest(
+        tenant_id=tenant,
+        learning_run_id=RunId("scientific-learning-lifecycle-frontier-1"),
+        learning_scope="company",
+        principal=viewer,
+    )
+    seed_base = ScientificLearningSeedRequest(
+        tenant_id=tenant,
+        learning_scope="company",
+        principal=viewer,
+        snapshot=first_snapshot,
+        fallback_owner_object_id=fallback.object_id,
+    )
+
+    first_frontier = loop.run_frontier_once(first_frontier_request)
+    first_outcome = loop.run_next_seed(seed_base)
+
+    assert first_frontier.disposition == "queued"
+    assert first_outcome is not None and first_outcome.disposition == "learned_belief"
+    assert first_outcome.state_write is not None
+    first_update = first_outcome.state_write.object_state_receipt.updates[0]
+    first_state = store.load_version(
+        tenant, viewer, fallback.object_id, first_update.state_version
+    )
+    assert first_state is not None
+    first_belief = next(
+        entry for entry in first_state.active_entries if entry.formation_mode == "synthesized"
+    )
+
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    latest_evidence_id: EvidenceId | None = None
+    for index, project in enumerate(projects, start=1):
+        current_snapshot = learning_snapshot(
+            RunId(f"scientific-learning-lifecycle-revision-snapshot-{index}"),
+            EvidenceId(first_evidence_row[0]),
+        )
+        target = store.load(
+            tenant, viewer, current_snapshot, (project.object_id,)
+        ).targets[0]
+        assert target.current is not None and len(target.current.active_entries) == 1
+        predecessor = target.current.active_entries[0]
+        connector_ids = tuple(
+            item for item in predecessor.grounded_object_ids if item != project.object_id
+        )
+        assert len(connector_ids) == 1
+        connector = object_registry.get(tenant, connector_ids[0], viewer)
+        assert connector is not None
+        evidence = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source=f"scientific-learning-lifecycle-later-{index}",
+            item="rollback-ownership",
+            content=(
+                f"{project.canonical_name} now has assigned rollback ownership through "
+                f"{connector.canonical_name}."
+            ),
+        )
+        latest_evidence_id = evidence.evidence_id
+        bind_objects(object_registry, evidence, (project, connector), viewer)
+        run_id = RunId(f"scientific-learning-lifecycle-observed-{index}")
+        context = retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=run_id,
+                trigger_evidence_id=evidence.evidence_id,
+            ),
+        )
+        journal.begin_or_load(
+            SemanticRunRequest(
+                tenant_id=tenant,
+                semantic_run_id=run_id,
+                principal=viewer,
+                mode=RunMode.ASSIMILATE,
+                capabilities=frozenset({RunCapability.OBJECT_STATE}),
+                context=context,
+            )
+        )
+        mutation = make_object_local_state_entry_mutation(
+            operation_ordinal=1,
+            operation="revise",
+            dimension=predecessor.dimension,
+            entry_id=predecessor.entry_id,
+            entry_version=predecessor.entry_version + 1,
+            entry_version_id=f"scientific-learning-lifecycle-entry-{index}-v2",
+            statement=f"{project.canonical_name} now has assigned rollback ownership.",
+            basis_evidence_ids=(evidence.evidence_id,),
+            grounded_object_ids=(project.object_id, connector.object_id),
+            predecessor_version_id=predecessor.entry_version_id,
+            close_disposition=None,
+            close_reason=None,
+        )
+        store.apply_effects(
+            tenant,
+            run_id,
+            viewer,
+            (
+                make_object_local_state_entry_effect(
+                    effect_ordinal=1,
+                    object_id=project.object_id,
+                    expected_object_version=target.object_version,
+                    expected_state_version=target.current.state_version,
+                    expected_prior_effect_digest=target.current.effect_digest,
+                    supporting_evidence_ids=(evidence.evidence_id,),
+                    grounded_object_ids=(project.object_id, connector.object_id),
+                    entry_mutations=(mutation,),
+                    active_entry_version_ids=(mutation.entry_version_id,),
+                    access_scope_digest=context.snapshot.access_scope_digest,
+                    formation_context=ObjectLocalStateFormationContext(
+                        turn_request_digest=str(index + 3) * 64,
+                        model_evidence_ids=(evidence.evidence_id,),
+                        trigger_evidence_ids=(evidence.evidence_id,),
+                        governing_synthesized_entry_version_ids=(
+                            first_belief.entry_version_id,
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+    assert latest_evidence_id is not None
+    second_snapshot = learning_snapshot(
+        RunId("scientific-learning-lifecycle-snapshot-2"), latest_evidence_id
+    )
+    second_frontier_request = first_frontier_request.model_copy(
+        update={"learning_run_id": RunId("scientific-learning-lifecycle-frontier-2")}
+    )
+    second_seed_base = seed_base.model_copy(update={"snapshot": second_snapshot})
+
+    second_frontier = loop.run_frontier_once(second_frontier_request)
+    second_outcome = loop.run_next_seed(second_seed_base)
+
+    assert second_frontier.disposition == "queued"
+    assert len(model.discovery_requests) == 2
+    assert model.discovery_requests[1].active_synthesized_entries == (
+        ActiveSynthesizedEntry(
+            owner_object_id=fallback.object_id,
+            entry_version_id=first_belief.entry_version_id,
+            dimension=first_belief.dimension,
+            statement=first_belief.statement,
+        ),
+    )
+    second_seed = model.hypothesis_requests[1]
+    assert second_seed.target_entry_version_id == first_belief.entry_version_id
+    assert second_outcome is not None and second_outcome.disposition == "learned_belief"
+    assert second_outcome.state_write is not None
+    second_update = second_outcome.state_write.object_state_receipt.updates[0]
+    assert second_update.object_id == fallback.object_id
+    current = store.load_version(tenant, viewer, fallback.object_id, second_update.state_version)
+    assert current is not None
+    active_synthesized = tuple(
+        entry for entry in current.active_entries if entry.formation_mode == "synthesized"
+    )
+    assert len(active_synthesized) == 1
+    revised_belief = active_synthesized[0]
+    assert revised_belief.entry_id == first_belief.entry_id
+    assert revised_belief.entry_version == first_belief.entry_version + 1
+    assert revised_belief.predecessor_version_id == first_belief.entry_version_id
+    assert "narrows the earlier belief" in revised_belief.statement
+
+    discovery_calls = len(model.discovery_requests)
+    hypothesis_calls = len(model.hypothesis_requests)
+    frontier_replay = loop.run_frontier_once(second_frontier_request)
+    seed_replay = loop.run_next_seed(
+        second_seed_base.model_copy(update={"seed_id": second_frontier.seed_ids[0]})
+    )
+    assert frontier_replay.replayed
+    assert seed_replay is not None and seed_replay.replayed
+    assert len(model.discovery_requests) == discovery_calls
+    assert len(model.hypothesis_requests) == hypothesis_calls
+    with connection_factory() as connection:
+        investigations = connection.execute(
+            "SELECT count(*) FROM semantic_runs.investigations WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchone()
+    assert investigations == (0,)
 
 
 def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
@@ -964,34 +1599,15 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
                 """,
                 ([str(item) for item in basis], str(tenant), entry.entry_version_id),
             )
-    support_ids = {item.trajectory_id for item in support}
-    assessments = tuple(
-        _assessment(
-            trajectory.trajectory_id,
-            *(("basis", "falsification_test") if trajectory.trajectory_id in support_ids else ()),
-            **(
-                {}
-                if trajectory.trajectory_id in support_ids
-                else {"out_of_scope_reason": "It does not establish this exact pattern."}
-            ),
-        )
-        for trajectory in model_request.trajectories
-    )
+    support_ids = tuple(sorted(item.trajectory_id for item in support))
     output = LearningHypothesisOutput(
         decision="learned_belief",
-        operation="add",
-        owner_object_id=model_request.owner_candidates[0].object_id,
-        dimension="bounded capacity pattern",
-        statement="The bounded evidence closure cannot represent this candidate exactly.",
-        population_scope="Connected project episodes.",
-        condition="The shared workflow was present.",
-        comparison="Comparable connected projects.",
-        outcome="A repeated outcome was reported.",
-        strength="conditional_association",
-        trajectory_assessments=assessments,
-        falsification_target="A connected project with the reverse outcome.",
-        falsification_result="survived",
-        predictive_or_interpretive_value="This would alter future interpretation.",
+        grounding_trajectory_ids=support_ids,
+        falsification_trajectory_ids=(support_ids[-1],),
+        proposal=LearningProposal(
+            text="The bounded evidence closure cannot represent this candidate exactly.",
+            dimension="bounded capacity pattern",
+        ),
         reason="The exact basis is intentionally wider than synthesized State can represent.",
     )
 
@@ -1008,7 +1624,7 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
         seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
     )
 
-    assert completed.disposition == "no_candidate"
+    assert completed.disposition == "admission_rejected"
     assert completed.reason == "learning_basis_evidence_capacity_exceeded"
     assert replay is not None and replay.replayed
     assert replay.reason == completed.reason
@@ -1043,7 +1659,7 @@ def test_scientific_learning_exposes_completed_sibling_write_to_next_seed(
     assert len(frontier.seed_ids) == 2
     assert first is not None and first.disposition == "learned_belief"
     assert first.state_write is not None
-    assert second is not None and second.disposition == "no_candidate"
+    assert second is not None and second.disposition == "admission_rejected"
     assert second.admission_receipt is not None
     assert "duplicate_active_synthesized_meaning" in second.admission_receipt.rejection_reasons
     assert model.hypothesis_requests[1].active_synthesized_entries
@@ -1114,6 +1730,115 @@ def test_scientific_learning_derives_empty_investigation_focus_from_basis(
         ).fetchone()
     assert row == ([str(basis_owner)],)
 
+
+def test_scientific_learning_accepts_derived_focus_from_more_than_eight_trajectory_owners(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = ScientificModel()
+    loop, frontier_request, seed_request = _runtime(
+        connection_factory, instant, evidence_ledger, object_registry, tenant, model
+    )
+    frontier = loop.run_frontier_once(frontier_request)
+    seed_row, _ = loop._claim_seed(
+        seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
+    )
+    assert seed_row is not None
+    seed = LearningSeedProposal.model_validate(seed_row["seed_json"])
+    model_request = loop._initial_hypothesis_context(
+        seed_request, frontier.seed_ids[0], seed
+    )
+    owners = tuple(ObjectId(f"object-{index:02d}") for index in range(9))
+    trajectories = tuple(
+        LearningTrajectory(
+            trajectory_id=f"trajectory-{index:02d}",
+            episode_id=f"object:{owners[index % len(owners)]}",
+            access_scope_digest=seed_request.snapshot.access_scope_digest,
+            entries=(
+                LearningStateEntryVersion(
+                    object_id=owners[index % len(owners)],
+                    state_version=1,
+                    state_effect_digest=f"{index + 1:064x}",
+                    entry_version_id=f"entry-{index:02d}-v1",
+                    dimension="reported workflow status",
+                    statement=f"Object {index:02d} has a reported workflow status.",
+                ),
+            ),
+        )
+        for index in range(12)
+    )
+    owner_candidates = tuple(
+        LearningOwnerCandidate(
+            object_id=owner,
+            object_name=f"Object {owner}",
+            object_kind="project",
+        )
+        for owner in (*owners[:7], owners[8])
+    )
+    model_request = model_request.model_copy(
+        update={"trajectories": trajectories, "owner_candidates": owner_candidates}
+    )
+    loop._call_hypothesis_model(
+        seed_request,
+        frontier.seed_ids[0],
+        1,
+        model_request,
+    )
+    output = LearningHypothesisOutput(
+        decision="investigation",
+        grounding_trajectory_ids=tuple(
+            sorted(trajectory.trajectory_id for trajectory in trajectories)
+        ),
+        proposal=LearningProposal(
+            text=(
+                "The final scientific explanation may be deliberately detailed while the "
+                "discovered hypothesis remains the stable Investigation question. " * 4
+            ),
+            resolution_test="Compare the same projects across independent source systems.",
+        ),
+        reason="The cross-Object pattern is consequential but not yet resolved.",
+    )
+    with connection_factory() as connection:
+        evidence_row = connection.execute(
+            """
+            SELECT evidence_id FROM evidence.items
+            WHERE tenant_id=%s ORDER BY evidence_sequence LIMIT 1
+            """,
+            (str(tenant),),
+        ).fetchone()
+    assert evidence_row is not None
+    monkeypatch.setattr(
+        loop,
+        "_state_basis_evidence",
+        lambda *_: ((EvidenceId(str(evidence_row[0])),), ()),
+    )
+
+    outcome = loop._apply_final_output(
+        seed_request,
+        frontier.seed_ids[0],
+        model_request,
+        output,
+        provider_calls=1,
+        search_count=0,
+    )
+
+    assert outcome.disposition == "investigation"
+    with connection_factory() as connection:
+        row = connection.execute(
+            """
+            SELECT question, focus_object_ids FROM semantic_runs.investigations
+            WHERE tenant_id=%s AND status='open'
+            """,
+            (str(tenant),),
+        ).fetchone()
+    expected_focus = tuple(sorted(owners, key=str)[:8])
+    assert row == (model_request.hypothesis, [str(item) for item in expected_focus])
+    assert owners[7] in expected_focus
+    assert owners[7] not in {item.object_id for item in owner_candidates}
 
 def test_completed_seed_does_not_starve_the_next_queued_seed(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],

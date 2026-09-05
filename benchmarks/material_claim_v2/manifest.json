@@ -1,0 +1,13 @@
+{
+  "kind": "material-claim-fidelity-freeze-v2",
+  "frozen_on": "2026-09-03",
+  "runtime_base": "2b98b20a",
+  "policy_frozen_before_case_authoring": true,
+  "provenance": "Prompt and catalog hashes recorded before writing these cases. The same agent authored the development cases; this is gold-blind to the tested model, not an independently authored holdout. No live outputs were used to tune these inputs or expectations.",
+  "sha256": {
+    "src/fyralis/semantic_loop/prompts.py": "e68317ec0b011a26aed752daf7b6a59b14d34a6435bb69cc4b58ea5f7fdb7be3",
+    "src/fyralis/evidence/signal_types.md": "f6a93a2ce00a73988ef08d3b4a685da80c46e823e526df61dab8924de3d425fc",
+    "benchmarks/material_claim_v2/input.json": "61ecc114ff4fb29b1127a5992d6f517a36245a252e97a41c004198f981d2dea8",
+    "benchmarks/material_claim_v2/review.json": "492880f533a0e5574e511d1c970f1e174e673a66a1ec91777eec2bbcc32d4a00"
+  }
+}

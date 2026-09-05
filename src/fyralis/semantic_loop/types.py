@@ -115,7 +115,7 @@ class InvestigationActivationRoute(StrEnum):
 class ActivatedInvestigation(Contract):
     handle: InvestigationHandle
     focus_object_handles: Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=8)]
-    question: Annotated[str, Field(min_length=1, max_length=500)]
+    question: Annotated[str, Field(min_length=1, max_length=1_000)]
     materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
     working_state: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
@@ -486,6 +486,7 @@ class ObjectLocalStateEntryContext(Contract):
     """One visible active State entry addressable by a model delta."""
 
     entry: ObjectLocalStateEntryHandle
+    presentation: Literal["detailed", "catalog"] = "detailed"
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     lifecycle: ObjectLocalStateLifecycle = ObjectLocalStateLifecycle.CONTINUOUS
     statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
@@ -998,6 +999,8 @@ class SemanticTurnRequest(Contract):
                 raise ValueError("required State-entry reviews must have mutable review scope")
             if entry.formation_mode != "observed":
                 raise ValueError("synthesized State entries cannot require ordinary review")
+            if entry.presentation != "detailed":
+                raise ValueError("required State-entry reviews must reference detailed entries")
             if state_context.object_handle not in self.object_state_target_handles:
                 raise ValueError("required State-entry review Object must be an issued target")
         historical_states = tuple(
@@ -1284,8 +1287,8 @@ def _semantic_call_from_json(value: object) -> SemanticCall:
 class SemanticExecutionConfig(Contract):
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v40"
-    protocol_version: NonEmpty = "capability-calls-v17"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v47"
+    protocol_version: NonEmpty = "capability-calls-v20"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"
     bootstrap_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000

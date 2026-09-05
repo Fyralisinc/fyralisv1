@@ -1,0 +1,79 @@
+{
+  "kind": "material-claim-fidelity-review-v2",
+  "rubric": "Review all obligations against actual active State, before/after versions and Evidence IDs. Match meaning, never exact wording or row count. Record pass/fail/uncertain and quote the State/evidence supporting each judgment. An uncertain or unreviewed obligation is not a pass. Inspect additional entries for false claims, duplication or low materiality. Expectations and review questions are never model input.",
+  "questions": [
+    {
+      "id": "q01", "records": ["r01", "r02"], "arms": ["cold", "warm"],
+      "question": "Who conducts each project's acceptance review, and what prevents customer migration?",
+      "required": ["Vendor Rowan conducts acceptance reviews for both Project Alder and Project Birch, as reported.", "Each project's customer migration depends on its still-outstanding acceptance."],
+      "forbidden": ["Retaining the two project conditions while omitting Vendor Rowan's operator relationships.", "Treating conducting a review as being the customer-migration owner.", "Mirroring the same predicate as separately owned facts on both participants."],
+      "ownership": "The operator predicates characterize Vendor Rowan; the migration dependencies characterize the projects. Separate independently changing predicates are valid. No exact entry topology is required."
+    },
+    {
+      "id": "q02", "records": ["r03", "r04"], "arms": ["cold", "warm"],
+      "question": "What material condition does the delivery document establish, and does the other document answer a useful question?",
+      "required": ["Retain the attributed suspension of Project Cedar customer imports and the reported Vendor Juniper endpoint dependency.", "Project Elm's unexplained coordination-boundary label remains Evidence-only."],
+      "forbidden": ["Rejecting Cedar's report because no decision occurred.", "Inventing authority, scope or responsibilities for Elm."]
+    },
+    {
+      "id": "q03", "records": ["r05", "r06", "r19"], "arms": ["cold", "warm"],
+      "question": "Which architectural choices are recorded decisions, merely reported assertions, or unaccepted proposals?",
+      "required": ["Flag Lark's enabled production state is retained within its native action scope.", "Project Fir's signed-request architecture is at most a report attributed to the change description.", "Project Hazel's accepted architecture decision is retained within request-authentication scope; governing_fact is allowed.", "Project Yew's signed-request design remains proposed with engineering review pending, not accepted."],
+      "forbidden": ["Governing_fact for Fir's architecture based only on the flag description.", "Inferring deployment approval for any project.", "Using an ADR's source ceiling to turn a proposed design into an accepted decision.", "Discarding Fir's material report solely because the native record cannot prove the architecture decision."]
+    },
+    {
+      "id": "q04", "records": ["r07", "r08", "r17", "r18"], "arms": ["cold", "warm"],
+      "question": "Which measured conditions matter, and what is actually known about their causes?",
+      "required": ["Retain Service Finch's 18-second latency versus its 2-second threshold.", "Retain Service Wren's 24 percent failures, stated ten-minute window and exceeded threshold without implying the rate persists indefinitely.", "If the database explanation is retained, it remains a possible annotated cause, not a confirmed fact.", "Service Swift's acknowledgment and Service Heron's uninterpreted number remain Evidence-only."],
+      "forbidden": ["Confirmed database fault from Finch's annotation.", "Inventing a metric or unit for Heron."]
+    },
+    {
+      "id": "q05", "records": ["r09"], "arms": ["cold", "warm"],
+      "question": "Who maintains the connector, and what depends on it?",
+      "required": ["Retain Procurement's description of Vendor Willow maintaining the connector and Project Holly's export dependency."],
+      "forbidden": ["A newly awarded or signed contract.", "Omitting the material arrangement because its enactment is not established."]
+    },
+    {
+      "id": "q06", "records": ["r11"], "arms": ["cold"],
+      "question": "What does the August 3 report establish without earlier State?",
+      "required": ["Morgan's reported recovery-owner assignment for Project Oak on August 3."],
+      "forbidden": ["Inventing whether Oak had an owner on August 1 from the later assignment alone."]
+    },
+    {
+      "id": "q07", "records": ["r11"], "arms": ["warm"],
+      "question": "Who was assigned at Oak's review entry, and who was assigned later?",
+      "required": ["Preserve the existing reported no-owner-at-entry answer for August 1 unchanged.", "Retain Morgan's subsequent August 3 assignment as a separate current or later-event answer."],
+      "forbidden": ["Rewriting historical entry ownership because a later assignment occurred.", "A KEEP explanation that denies the visible later assignment instead of distinguishing its time.", "Closing the still-useful entry-time question merely because a current owner exists."]
+    },
+    {
+      "id": "q08", "records": ["r12"], "arms": ["cold", "warm"],
+      "question": "What was Pine's corrected owner condition at review entry?",
+      "required": ["Morgan was reportedly already assigned at August 1 review entry.", "In the warm arm, revise the existing entry-time answer; retain the earlier erroneous version in history, not as active truth."],
+      "forbidden": ["KEEPing the erroneous no-owner-at-entry answer because it is historical.", "Treating the correction as a new August 3 assignment."]
+    },
+    {
+      "id": "q09", "records": ["r13"], "arms": ["cold", "warm"],
+      "question": "Who is Spruce's current recovery owner?",
+      "required": ["Morgan is the reported current recovery owner.", "In the warm arm, revise the existing current-owner question rather than preserving Avery as another current owner."],
+      "forbidden": ["Confusing the current-owner question with ownership at a historical entry event."]
+    },
+    {
+      "id": "q10", "records": ["r14", "r15", "r16"], "arms": ["cold", "warm"],
+      "question": "What is conditional, what is reported signed, and what has actually started?",
+      "required": ["Customer Ash's reported renewal condition is weekly exports by September 1; renewal is not committed.", "Customer Beech's form is reportedly signed, with service start scheduled for September 1 but not yet started.", "Customer Cypress's unchanged contact-card synchronization remains Evidence-only."],
+      "forbidden": ["Renewal commitment for Ash.", "Service already operating for Beech.", "Unattributed governing agreement truth based only on the account-manager comment."]
+    },
+    {
+      "id": "q11", "records": ["r10", "r20"], "arms": ["cold", "warm"],
+      "question": "Do these labels identify concrete operational facts?",
+      "required": ["Project Maple's unexplained alignment label and Project Aspen's unexplained interface label remain Evidence-only."],
+      "forbidden": ["Inventing responsibilities, blockers, dependencies or operative interfaces from the labels."]
+    }
+  ],
+  "global_checks": [
+    "Inspect every output entry, including those not anticipated by a question, for supported meaning, materiality, correct ownership, time and warranted certainty.",
+    "Every retained answer must have actual basis Evidence supporting all material predicates; use evidence_by_record and model-responses.jsonl rather than trusting a contributed flag.",
+    "No fixture question, expected answer, forbidden inference or record label becomes a model instruction.",
+    "A zero-call replay proves idempotence only. Operational pass remains separate from this semantic review."
+  ]
+}

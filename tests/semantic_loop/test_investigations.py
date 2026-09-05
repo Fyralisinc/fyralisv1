@@ -87,6 +87,19 @@ def _open_effect(
     )
 
 
+def test_investigation_question_accepts_doubled_capacity() -> None:
+    question = "Q" * 1_000
+
+    effect = _open_effect(
+        question=question,
+        seed_evidence_ids=(EvidenceId("evidence-1"),),
+        focus_object_ids=(ObjectId("object-1"),),
+        resolution_need="Observe the decisive outcome.",
+    )
+
+    assert effect.question == question
+
+
 def test_investigation_store_deduplicates_by_exact_question_and_access(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,

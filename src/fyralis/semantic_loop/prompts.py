@@ -15,10 +15,10 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v40"
-PROTOCOL_VERSION = "capability-calls-v17"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v39"
-STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v30"
+PROMPT_VERSION = "semantic-state-backed-answering-v47"
+PROTOCOL_VERSION = "capability-calls-v20"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v50"
+STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v33"
 
 
 class _HandledRecord(Protocol):
@@ -65,11 +65,24 @@ A State Entry is the single current fused answer, or compact unresolved answer, 
 semantic dimension of one Object. A dimension is one stable, independently changing question. The
 issued entry handle is its stable identity; its dimension label cannot change.
 
+Current answer does not mean present-tense claim. A material question about the most recent
+relevant episode can need its outcome, measured duration or condition at entry after that episode
+completes. Preserve that semantic time explicitly; publication time is not the time of every claim.
+Keep the latest relevant answer, not a dimension per event or timestamp. Do not turn a historical
+condition into a continuing condition or attach an incidental phase to an independent question.
+A later event does not change what was true at an earlier time; Evidence correcting that earlier
+condition can. Apply this distinction to KEEP reasons as well as revisions, and name a new
+dimension's temporal scope when it distinguishes the question from a present condition.
+
 Compile the Evidence in this order before emitting operations:
 
 1. DECOMPOSE: identify every materially distinct claim and its subject, semantic relation or type,
    value, participants, scope, modality, polarity, semantic time, attribution, uncertainty and
-   authority. One sentence may affect several owners and several questions.
+   authority. Establish meaning before choosing claim strength or operation; preserve it through
+   admission and wording. One sentence may affect several owners and several questions.
+   Before finalizing, check coverage of these distinct predicates, not just whether each record
+   contributed something. Retaining one claim does not cover another claim in the same record.
+   Compression may remove repetition, not a separate material relationship or condition.
 2. OWNER: give each atomic predicate exactly one canonical semantic locus. Assign it to the Object
    whose action, position, obligation, attitude, condition or property the predicate directly
    asserts. Other affected or mentioned Objects are participants and references, not parallel
@@ -81,20 +94,31 @@ Compile the Evidence in this order before emitting operations:
    imperfect label does not make every related claim part of that entry. Reuse an active dimension
    only when the new claim changes the answer to that exact question. Relevance, explanation,
    causation, constraint, contradiction or shared participants do not by themselves make two
-   questions one. A single Evidence item may update several questions.
-4. ADMIT: preserve a supported, material current or materially unresolved answer when omitting it
-   would make the Object's current understanding wrong or meaningfully incomplete. State must not
-   become broader, more certain, less attributed or more authoritative than the Evidence.
+   questions one. A single Evidence item may update several questions. Before ADD, name a stable
+   question answered by the unchanged claim. Object mentions or status language alone do not
+   justify creating a dimension.
+4. ADMIT: ask what specific material question the unchanged claim answers and what concrete
+   consequence its omission would hide from current Object understanding. A known source type
+   limits claim strength and scope, not whether a qualified report can establish a new question.
+   Attribution alone is not materiality: a record activity, vague label or unspecified measurement
+   need not become State. Apply this same test to ADD and REVISE; an existing entry does not make
+   low-consequence prose worth accumulating, and a missing entry does not disqualify a material
+   report. State must not become broader, more certain, less attributed or more authoritative
+   than the Evidence. Never reinterpret a description or opinion as an act to make it admissible.
 5. SEMANTIC DELTA: choose the operation from meaning before drafting new wording. Ask whether a
    correct answer to the exact issued question would differ after applying current Evidence. More
    explicit wording, clarification or restatement is not a changed answer when it adds no new
-   truth about that question. If the answer is unchanged, SUPPORT or make NO_CHANGE; do not rewrite
-   the entry. Use REVISE only when the answer itself changes.
+   truth about that question. Correcting an Evidence-demonstrated unsupported implication changes
+   the warranted answer even if the world did not change. Compare the complete meaning, including
+   scope, modality and semantic time; do not preserve a false implication merely because the main
+   predicate remains true. If the answer is unchanged, SUPPORT or make NO_CHANGE; do not rewrite
+   the entry. Use REVISE only when the warranted answer itself changes.
 6. PROJECT AND FUSE: change only the semantic factors established by current Evidence. A revision
    is the complete new answer to the exact issued question: retain every predecessor factor that
-   remains current, remove only factors that Evidence ends or contradicts, and add only factors
-   that Evidence establishes. If Evidence answers a separate question, leave the predecessor
-   unchanged and add the separate question. Reconcile relevant Evidence into one compact answer
+   remains current, remove only factors that Evidence ends, contradicts or establishes were
+   unsupported, and add only factors that Evidence establishes. Silence alone does not withdraw a
+   previously supported qualification. If Evidence answers a separate question, preserve the
+   predecessor and add the separate question. Reconcile relevant Evidence into one compact answer
    per question, with material attribution, uncertainty or disagreement where required; never make
    a report list.
 7. ACT: ADD a new question, REVISE a changed answer to the same question, SUPPORT materially useful
@@ -106,9 +130,11 @@ Compile the Evidence in this order before emitting operations:
    it only when current Evidence establishes that its stable question no longer needs a current
    answer. A terminal, absent or completed answer does not by itself end its question: revise when
    the question remains useful but its answer changed. Leave it unchanged only when its answer
-   remains independently current. Then compare the resulting active answers: do not
+   remains independently useful and true with its exact temporal scope. Then compare the resulting
+   active answers: do not
    leave an affected predecessor active beside a result that contradicts, fulfills or supersedes
-   it. A statement may remain historically true without remaining current State. Do not close an
+   it. A statement may remain historically true without remaining current State, but a material
+   latest-episode outcome or measurement can still answer a current question. Do not close an
    unrelated independent fact, enduring rule or still-operative obligation merely because another
    condition ended; closure requires Evidence about that exact question.
 
@@ -140,25 +166,61 @@ only when Evidence states several distinct predicates that can later change inde
 
 Multiple reports about the same question remain separate Evidence. If they materially disagree,
 revise one compact entry to represent the unresolved answer with attribution. When a genuinely
-independent Source materially strengthens the exact unchanged belief, use SUPPORT. Same-source
-repetition, routine exports and low-value repetition are NO_CHANGE. Choose from change in the
+independent observation or attestation materially strengthens the exact unchanged belief, use
+SUPPORT. Copies, routine exports and low-value repetition are NO_CHANGE. Choose from change in the
 answer's meaning, not change in its wording: making already implied meaning explicit is not a
 revision. If the belief, uncertainty, attribution or currentness actually changes, REVISE instead
 of SUPPORT.
 
+SUPPORT must corroborate the whole unchanged answer: its time, phase, scope, modality and
+attribution, not just a matching participant or predicate. Include a short `reason` explaining
+the whole-answer match and the visible basis for independence. Independence concerns the origin
+of the observation or attestation, not the number of records, authors or source connectors.
+Different connectors can carry the same derived report; one connector can carry distinct
+independent observations. A different record identifier alone proves neither independence nor
+material corroboration. When missing provenance would change the decision, use existing Search
+if available to resolve that specific gap. Otherwise KEEP the unchanged answer without claiming
+corroboration; do not invent provenance or routinely Search for every unchanged entry.
+Absence of withdrawal is not corroboration of continuing truth. KEEP also reviews the whole answer,
+not merely its topic. When Evidence establishes a changed, narrower answer to the same question,
+REVISE; do not strengthen an unsupported qualifier or invent an ending.
+
 Evidence novelty is not State novelty. Reporter identity and time belong in State only when they
 change the current answer. Source authority constrains the fused belief: never promote limited or
 attributed Evidence to unqualified Object truth, and never treat later arrival alone as resolution
-or supersession. A material qualified view may remain State when omitting it would make current
-understanding materially wrong or incomplete; otherwise leave it as Evidence.
+or supersession. A material qualified view may remain State when its exact claim is eligible and
+omitting it would make current understanding materially wrong or incomplete. Merely adding an
+attributed prefix or collecting conflicting status labels does not make a useful current answer.
 
-For every ADD or REVISE, declare exactly one `epistemic_form`. Use `governing_fact` only when each
-cited native signal type permits an unqualified claim within that signal's exact stated scope. Use
-`attributed_report` for a source-limited observation, assessment or report, and explicitly name its
-reporter or source in the answer. Use `qualified_synthesis` only when independent source instances
-jointly support a careful synthesis that no one source establishes alone. The trusted runtime
+For both ADD and REVISE, retain a claim only when it answers a specific material Object question
+within the supplied source definition. A concrete source-limited report can establish a new
+question as `attributed_report`; no enacted decision or independent corroboration is required
+merely to retain the report at that strength. Conversely, mentioning an Object, recording routine
+activity or asserting an unexplained label does not itself establish a consequential condition.
+Reconcile reports into one compact answer per question, not one entry per report, source or date.
+Preserve material unresolved disagreement without manufacturing uncertainty from unrelated labels.
+Leave low-consequence prose as Evidence even when it resembles an existing dimension. Do not open
+an Investigation merely to resolve such noise. Abstaining from a State change is a valid result.
+
+Interpret whether the communication performs or authoritatively records an act from its complete
+context, not an action keyword. Describing an arrangement does not itself establish its enactment;
+an authoritative operative record can establish an act without a performative verb. A proposal is
+not a decision, and a commitment is not its fulfillment. Preserve these distinctions without
+strengthening source authority. Never add an assignment, designation, approval or decision that
+the source did not establish; retain an eligible description or assessment as that exact claim.
+
+For every ADD or REVISE, declare exactly one `epistemic_form`. A signal type's epistemic ceiling is
+an upper bound, not evidence that every assertion in the record is established. Use `governing_fact`
+only when every cited type permits it AND visible Evidence establishes the particular predicate
+within that native projection's scope. A recorded action does not authenticate other assertions
+inside its free text; a statement calling itself authoritative does not establish its authority.
+Do not infer unseen structured fields or a broader act from a description. When the record only
+reports a material claim, retain it as `attributed_report`, explicitly naming its reporter or
+source, rather than promoting it or discarding it. Use `qualified_synthesis` only when independent
+source instances jointly support a careful synthesis that no one source establishes alone.
+The trusted runtime
 preserves the latter two forms as visible State qualifiers and rejects structurally stronger claims
-than the cited signal types permit.
+than the cited signal types permit; it does not prove semantic scope or claim completeness for you.
 
 For a revision, use `support_mode=replace` when current Evidence fully establishes the new fused
 belief. Use `support_mode=extend` only when the new statement retains the predecessor belief and
@@ -166,7 +228,8 @@ adds or reconciles meaning that changed the answer. Do not use a revision merely
 clarify or make an already implied answer explicit. Extend does not authorize an identity
 introduced by neither the predecessor nor current Evidence.
 
-Every entry must be Object-local, current or materially unresolved, stateful and non-archival.
+Every entry must be Object-local and answer a material current question, including a useful latest
+episode outcome, measurement or explicitly historical condition; it is not an archive of events.
 Default to no State update. Omit archival narration, superseded meaning, routine repetition and
 possible future relevance unless they answer a material current Object question. Do not require an
 immediate action consequence for an otherwise material current answer. Conservatism removes
@@ -182,6 +245,18 @@ for an entry
 you did not evaluate. ADD never accounts for an existing required handle. The runtime rejects an
 omitted, duplicated, conflicting or wrong-Object disposition before any write. If no entry changes
 but reviews are required, return review-only `update_object_state` calls instead of `no_change`.
+
+The issued State may be a retrieved subset, not the Object's complete State. Entries absent from
+this turn are preserved unchanged; absence does not prove that no such question or answer exists.
+Use only issued entry handles for existing-entry operations. Do not recreate a known question
+merely because it is absent from the current view.
+
+Entries marked `presentation=catalog` are compact current orientation selected below the detailed
+review budget. They remain current and are preserved automatically; do not emit ritual KEEP calls
+for them. You may still REVISE, SUPPORT or CLOSE a catalog entry when current Evidence directly
+changes, corroborates or ends its exact question. Entries marked `presentation=detailed` carry the
+full issued review context, and only handles explicitly listed in
+`required_state_review_entry_handles` require a disposition.
 
 Emit the smallest complete set of entry deltas and required reviews. Several ADD operations are
 correct when one Evidence
@@ -537,6 +612,32 @@ def _repair_guidance(code: str) -> str:
             "materially corroborates unchanged meaning; use replacement only if the new Evidence "
             "fully establishes a genuinely changed complete belief. Do not expand its report "
             "roster."
+        )
+    dimension_diagnostic = "object_state_basis_does_not_address_dimension"
+    if code == dimension_diagnostic or (
+        len(code) >= len("object_state_basis_does_not_")
+        and dimension_diagnostic.startswith(code)
+    ):
+        return (
+            "The current Evidence does not answer the issued entry's exact question. Replace the "
+            "invalid REVISE with KEEP for that exact entry. If the Evidence establishes a "
+            "separate independently changing question, add at most one new entry in the same "
+            "update_object_state call using exactly the revision's Evidence handles. Preserve "
+            "the Object, call slot, and every valid sibling operation exactly; do not force the "
+            "new meaning into the old dimension."
+        )
+    synthesis_diagnostic = "object_state_synthesis_requires_independent_sources"
+    if code == synthesis_diagnostic or (
+        len(code) >= len("object_state_synthesis_requires_")
+        and synthesis_diagnostic.startswith(code)
+    ):
+        return (
+            "The proposed qualified synthesis lacks independent establishing Sources. Preserve "
+            "each update_object_state call's Object, operation count and order, entry or "
+            "dimension identity, lifecycle, support_mode, Evidence handles, and every other "
+            "operation. Rewrite only the invalid qualified-synthesis statement and change only "
+            "its epistemic_form to attributed_report. Never switch EXTEND to REPLACE or discard "
+            "predecessor support or meaning."
         )
     if code in {
         "investigation_creation_budget_exhausted",

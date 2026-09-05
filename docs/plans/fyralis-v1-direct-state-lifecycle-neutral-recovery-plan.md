@@ -684,3 +684,141 @@ Lifecycle accounting:
   producer declares the form and current-byte preflights are versioned from clean bytes.
 - Deferred: a new live semantic-quality run, production activation, historical receipt rewriting
   and the unrelated Learning E2E selector/fixture mismatch found by the complete suite.
+
+### EXTEND full-support and constrained-repair follow-up
+
+Implementation status: passed provider-free and in one fresh bounded live 200-signal gate on exact
+commit `da1131719fce5a29498e75135f2c01312d734af8`.
+
+The partial v10 pilot `live-20260901T201740Z` completed 100 signals before an operator stop and is
+preserved as `stopped_not_qualified`. At signal 100, five correct unresolved EXTEND revisions were
+rejected because direct-State epistemic admission checked only each revision's new Evidence basis.
+That delta contained one source even though the complete fused belief retained one or more
+independent predecessor sources. The unconstrained repair then changed all five revisions to
+REPLACE and discarded predecessor meaning.
+
+The smallest repair keeps the existing State lineage and support contract:
+
+1. ADD and REPLACE epistemic admission continue to inspect current operation basis only.
+2. EXTEND epistemic admission inspects the deduplicated union of predecessor full-support Evidence
+   and current operation basis.
+3. A genuine insufficient-source repair may change only the invalid synthesis statement and its
+   epistemic form. Trusted runtime freezes target, operation count/order, entry or dimension
+   identity, lifecycle, support mode, Evidence handles and every unaffected operation.
+4. State-only prompt v41 explicitly forbids converting EXTEND to REPLACE or dropping predecessor
+   support or meaning. Protocol v30 remains unchanged.
+
+Lifecycle accounting: modify admission, bounded repair validation, prompt guidance and focused
+regressions. Supersede delta-only epistemic validation and generic semantic authority for this exact
+repair diagnostic. Add no State field, migration, provider tool, persistence path, source trust
+score, durable index or new model call. Preserve State version history, Evidence provenance,
+historical migrations, prompt/protocol receipts, the retained database and every partial/failed run.
+
+Acceptance passed. The zero-call preflight and live artifact
+`/Users/rachinkalakheti/Documents/ChatGPT/fyralis-state41-pilot-200-artifacts/da113171/runs/live-20260901T205325Z`
+use runtime digest `fc8b3e8af6f2eabf4c512927761d83b902885cac100fd87b6ccea5f39ae27a27`.
+Checkpoint 100 admitted the predecessor-plus-delta EXTEND cohort first-pass. One later genuine
+same-source synthesis invoked localized repair and completed while retaining EXTEND topology. The
+run completed ten width-20 batches, restart at 100, revision reconciliation and zero-call replay in
+14/14 semantic calls; its maximum State prompt was 71,109 characters. Twenty-nine of 32 active
+overall-status heads enumerate every known value. Project 28ABA7 omits `queued`, Project 87EB68
+omits initial `needs follow-up`, and Project F216BC omits initial `queued`; the unresolved heads and
+complete Evidence/history remain durable. This is bounded semantic incompleteness, not duplicate,
+stale or failed State. TODO-20260901-070 owns further measured escalation if it becomes systematic.
+No 1,000-signal, interruption-recovery, deployment or production claim follows.
+
+### Wrong-dimension revision guard
+
+Implementation status: State-only prompt v42/protocol v30 passes focused provider-free admission,
+prompt and repair checks. No new preflight or live/provider qualification has run on v42.
+
+The stopped 1,000-signal lane preserved two semantically invalid revisions within its first 60
+durable signals. Evidence saying only that Project E6D1BF was `complete` and Project 207249
+`needs follow-up` revised existing `release_readiness_status` entries. The Evidence was grounded to
+the Project and the model produced epistemically cautious unresolved synthesis, but it did not
+address whether approval, deployment or release readiness had changed. The current free-text entry
+handle was sufficient mutation authority, and trusted admission had no question-address check.
+
+The narrow v42 repair keeps the lifecycle-neutral lineage and adds one trusted guard. After removing
+generic status words from the predecessor dimension, revision basis Evidence must contain at least
+one remaining dimension anchor. An invalid single revision is repaired by retaining the issued
+entry exactly and optionally adding at most one distinct current question from the same Evidence.
+Trusted runtime freezes target, operation slots, unaffected siblings, support and Evidence handles;
+the recombined turn still receives full validation before an atomic write. Broad dimensions made
+only of generic terms remain revisable rather than becoming impossible to update.
+
+Lifecycle accounting: modify admission, localized repair guidance/validation, State-only prompt
+version and focused regressions. Supersede the assumption that grounded Evidence necessarily
+addresses every State question on its Object. Add no schema, migration, State field, provider tool,
+model call, ontology, durable registry or compatibility path. Preserve bitemporal State versions,
+stable dimension lineages, provenance, Retrieval/Search, Scientific Learning v10, protocol v30,
+historical migrations and every passed, failed or operator-stopped receipt.
+
+The token overlap rule is intentionally conservative and can false-reject a valid synonym or
+paraphrase with no shared lexical anchor. It is not the final stable-question identity model.
+Structured question/relation/participant identity is deferred under TODO-20260901-071 and should be
+introduced only when evidence demonstrates that this bounded guard is insufficient.
+
+### V42 live KEEP-order follow-up
+
+The fresh v42 provider-free 1,000-signal gate passed. Its live counterpart exercised the new
+dimension repair at batch 120: the model kept both invalidly revised readiness entries, added the
+independent product-readout questions on the exact Evidence and preserved every frozen sibling. It
+prepended each required KEEP before an existing frozen KEEP. Runtime rejected the response because
+its validator required that new KEEP to appear last, although the prompt and semantic contract do
+not assign meaning to that list position. The batch failed atomically with no State write.
+
+The smallest fix changes only trusted runtime comparison. A required KEEP may occur anywhere if
+removing it restores the exact frozen KEEP sequence; every other operation and authority check is
+unchanged. State-only prompt v42, protocol v30, schemas, migrations and provider projection are
+preserved. Focused provider-free proof covers the prepended form. The stopped run and receipt remain
+immutable, and a fresh provider-free gate plus separately authorized live rerun are still required.
+
+### V43 ADD question-address guard
+
+The direct rerun used the user's explicit `--skip-provider-free-preflight` override on clean commit
+`727efaf9eac9931dca724cc998ba9c3fab0f9e6c`. Its first attempt proved the checkpoint-20 Scientific
+batch-schema repair, then timed out at checkpoint 40 under the 240-second call limit. A fresh
+480-second attempt crossed that boundary, completed 25 exact width-20 batches and restarted cleanly
+at 500 with zero replay calls. Semantic review then found State pollution created by ADDs in batches
+24-25, covering signals 461-500. The operator stopped the run while batch 501-520 had durable
+Evidence and membership but no terminal outcome.
+
+The preserved run is not qualification evidence. Its State cursor remains 501, semantic attempt 2
+for batch 501-520 is inflight, and exact resume would fail that attempt closed without removing the
+already completed pollution. The retained dump and self-digesting receipt are under
+`/Users/rachinkalakheti/Documents/ChatGPT/fyralis-state42-scale-1000-artifacts/727efaf9/runs/live-20260901T232310Z`;
+receipt digest `2fba1cfc8fd2b7898b3eaee983349514da018a3b7f68730700b25941e466c8e3`.
+
+The smallest repair extends the existing v42 lexical question-address rule to ADD. Every new
+dimension must have at least one meaningful non-generic anchor in its basis Evidence; catch-all
+generic dimensions remain Evidence.
+For this diagnostic, localized repair may remove or replace only the offending ADD, and any
+replacement must use the same basis with an anchored dimension. The recombined turn still receives
+complete frozen validation before one atomic write.
+
+Lifecycle accounting: modify State-only prompt/admission and this one localized repair envelope;
+supersede the assumption that direct ADD grounding proves its model-authored question is addressed.
+Add no typed identity, schema, migration, provider tool, call, durable index or authority. Preserve
+protocol v30, v42 REVISE behavior, bitemporal history, Scientific Learning v10/prompt v12, all
+historical receipts and the stopped dump. Focused admission, repair and prompt checks pass; the
+remaining gate is a fresh run from signal
+one. Structured identity remains deferred under TODO-20260901-071.
+
+### V44 ADD-origin authority replacement
+
+The v43 lexical ADD guard above is historical and superseded by
+`docs/plans/fyralis-v1-state-origin-authority-plan.md` (implementation record in section 20).
+Catalog v3 governs exact native signal projections; every ADD declares `native_fact` or
+`explicit_act`, and each basis Evidence must permit it. State-only advances to v44/v31 and the
+shared general Semantic contract to v41/v18. Missing permissions deny. V42 REVISE validation,
+existing State persistence/history and all historical artifacts remain unchanged.
+
+Origin repair may remove an invalid ADD or correct only origin, preserving content, basis and
+authorized siblings. Mixed origin/other errors terminate before writing. Focused schema, admission,
+producer and width-20 PostgreSQL atomic-repair checks pass; the full suite and all live gates remain
+unrun under the user's no-heavy-tests constraint. No migration, question registry, extra normal-path
+call or compatibility lane was added. Broad explicit-act recognition remains model judgment.
+Originless historical responses require their pinned runtime rather than a synthesized origin.
+The preserved stopped-run path/digest above are unchanged. TODO-20260901-072 owns subsequent gated
+qualification; no stopped database should be resumed.

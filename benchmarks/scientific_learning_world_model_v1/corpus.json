@@ -1,0 +1,99 @@
+{
+  "corpus_version": "scientific-learning-world-model-v1",
+  "fallback_owner_key": "companyyear",
+  "objects": [
+    {
+      "object_key": "companyyear",
+      "kind": "organization",
+      "canonical_name": "Northstar Systems 2026"
+    },
+    {
+      "object_key": "atlas",
+      "kind": "project",
+      "canonical_name": "Project Atlas"
+    },
+    {
+      "object_key": "beacon",
+      "kind": "project",
+      "canonical_name": "Project Beacon"
+    },
+    {
+      "object_key": "comet",
+      "kind": "project",
+      "canonical_name": "Project Comet"
+    },
+    {
+      "object_key": "delta",
+      "kind": "project",
+      "canonical_name": "Project Delta"
+    }
+  ],
+  "phases": [
+    {
+      "phase_id": "initial_pattern",
+      "state_versions": [
+        {
+          "object_key": "atlas",
+          "entry_key": "atlas-review-outcome",
+          "entry_version": 1,
+          "dimension": "latest release review outcome",
+          "statement": "Project Atlas had no assigned rollback owner and required four days to receive final approval.",
+          "effective_at": "2026-01-08T16:00:00Z"
+        },
+        {
+          "object_key": "beacon",
+          "entry_key": "beacon-review-outcome",
+          "entry_version": 1,
+          "dimension": "latest release review outcome",
+          "statement": "Project Beacon had no assigned rollback owner and required three days to receive final approval.",
+          "effective_at": "2026-01-09T16:00:00Z"
+        },
+        {
+          "object_key": "comet",
+          "entry_key": "comet-review-outcome",
+          "entry_version": 1,
+          "dimension": "latest release review outcome",
+          "statement": "Project Comet had no assigned rollback owner and required five days to receive final approval.",
+          "effective_at": "2026-01-10T16:00:00Z"
+        },
+        {
+          "object_key": "delta",
+          "entry_key": "delta-review-outcome",
+          "entry_version": 1,
+          "dimension": "latest release review outcome",
+          "statement": "Project Delta had an assigned rollback owner and received final approval on the same day.",
+          "effective_at": "2026-01-11T16:00:00Z"
+        }
+      ]
+    },
+    {
+      "phase_id": "counterexamples",
+      "state_versions": [
+        {
+          "object_key": "atlas",
+          "entry_key": "atlas-review-outcome",
+          "entry_version": 2,
+          "dimension": "latest release review outcome",
+          "statement": "Project Atlas's later review still had no assigned rollback owner but received final approval on the same day.",
+          "effective_at": "2026-02-08T16:00:00Z"
+        },
+        {
+          "object_key": "beacon",
+          "entry_key": "beacon-review-outcome",
+          "entry_version": 2,
+          "dimension": "latest release review outcome",
+          "statement": "Project Beacon's later review still had no assigned rollback owner but received final approval on the same day.",
+          "effective_at": "2026-02-09T16:00:00Z"
+        },
+        {
+          "object_key": "comet",
+          "entry_key": "comet-review-outcome",
+          "entry_version": 2,
+          "dimension": "latest release review outcome",
+          "statement": "Project Comet's later review still had no assigned rollback owner but received final approval on the same day.",
+          "effective_at": "2026-02-10T16:00:00Z"
+        }
+      ]
+    }
+  ]
+}

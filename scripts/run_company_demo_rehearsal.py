@@ -229,6 +229,7 @@ class CompanyDemoProviderFreeModel:
                         object=target,
                         add=(
                             StateEntryAdd(
+
                                 dimension="availability incident status",
                                 statement=statement,
                                 basis_evidence_handles=(incident_item.handle,),

@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from fyralis.evaluation import (
     observations_from_persisted_attempts,
     observe_repair_drift,
@@ -22,6 +24,18 @@ FIXTURE = (
     / "fixtures"
     / "companyyear_v6_pronoun_six_action.json"
 )
+
+
+def test_legacy_summary_receipts_are_reported_as_incompatible_not_upgraded() -> None:
+    response = {
+        "calls": [{"tool": "update_object_state", "object": "old-object", "summary": "Old state"}]
+    }
+    attempts = (
+        {"attempt_number": 1, "error_code": "repair", "response_json": response},
+        {"attempt_number": 2, "response_json": response},
+    )
+    with pytest.warns(RuntimeWarning, match="pinned runtime"):
+        assert observations_from_persisted_attempts(attempts) == ()
 
 
 def _observed_response() -> SemanticTurnResponse:
@@ -120,6 +134,7 @@ def test_persisted_local_repair_is_scored_after_frozen_sibling_recombination() -
                 object=atlas,
                 add=(
                     StateEntryAdd(
+
                         dimension="approval status",
                         statement="It remains approved. ⟦evidence-one⟧",
                         basis_evidence_handles=(evidence,),
@@ -134,6 +149,7 @@ def test_persisted_local_repair_is_scored_after_frozen_sibling_recombination() -
                 object=atlas,
                 add=(
                     StateEntryAdd(
+
                         dimension="approval status",
                         statement="Atlas remains approved. ⟦evidence-one⟧",
                         basis_evidence_handles=(evidence,),

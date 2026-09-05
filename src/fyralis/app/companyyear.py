@@ -82,6 +82,7 @@ from fyralis.objects import (
     Mention,
     ObjectCommandConflict,
     ObjectKind,
+    RegisterObjectRequest,
     ResolutionKind,
     SourceReferenceInput,
     normalize_alias,
@@ -489,7 +490,9 @@ class ProviderFreeCorpusModel:
     Its legacy mirror lane searches once when configured, mirrors each unseen trigger into Memory,
     uses exact semantic equality for corroboration, replaces directly affected revision targets,
     and answers from the best retrieved current Proposition. Its State-only lane mechanically
-    maintains the latest visible Project status and the frozen demo's incident-cause lineage. Its
+    maintains the latest visible Project status and the frozen demo's incident-cause lineage,
+    originating entries only from signal types that allow native facts. It does not classify
+    speech acts from free text. Its
     evidence-only scale lane emits no canonical semantic writes and answers from Retrieval. No lane
     is an oracle or a live-model quality baseline.
     """
@@ -541,6 +544,11 @@ class ProviderFreeCorpusModel:
     @staticmethod
     def _maintain_object_state(request: SemanticTurnRequest) -> SemanticTurnResponse:
         evidence = {item.handle: item for item in request.context.visible_evidence}
+        native_fact_types = {
+            item.signal_type
+            for item in request.signal_types
+            if item.epistemic_ceiling == "governing_fact"
+        }
         targets = set(request.object_state_target_handles)
         objects = {
             item.canonical_name: item.handle
@@ -657,11 +665,14 @@ class ProviderFreeCorpusModel:
                 )
             )
             if existing is None:
+                if evidence[evidence_handle].signal_type not in native_fact_types:
+                    continue
                 calls.append(
                     UpdateObjectStateCall(
                         object=object_handle,
                         add=(
                             StateEntryAdd(
+
                                 dimension="execution status",
                                 epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
                                 statement=statement,
@@ -711,11 +722,14 @@ class ProviderFreeCorpusModel:
             ):
                 continue
             if existing is None:
+                if evidence[evidence_handle].signal_type not in native_fact_types:
+                    continue
                 calls.append(
                     UpdateObjectStateCall(
                         object=object_handle,
                         add=(
                             StateEntryAdd(
+
                                 dimension="availability incident cause attribution",
                                 epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
                                 statement=statement,
@@ -1029,7 +1043,7 @@ class CompanyYearCorpusExecutor:
             worker = _worker_principal_from_state(state)
             self._clock.advance_to(_first_arrival(corpus_dir, company, state))
             catalog_started = perf_counter()
-            entity_objects = self._register_catalog(
+            companyyear_object_id, entity_objects = self._register_catalog(
                 state.tenant_id,
                 company.company.company_id,
                 sources,
@@ -1060,6 +1074,7 @@ class CompanyYearCorpusExecutor:
                 state,
                 worker,
                 journal,
+                fallback_owner_object_id=companyyear_object_id,
                 through_ordinal=state.next_ordinal - 1,
             )
 
@@ -1198,6 +1213,7 @@ class CompanyYearCorpusExecutor:
                         state,
                         worker,
                         journal,
+                        fallback_owner_object_id=companyyear_object_id,
                         through_ordinal=signal.ordinal,
                     )
 
@@ -1256,6 +1272,7 @@ class CompanyYearCorpusExecutor:
                             state,
                             worker,
                             journal,
+                            fallback_owner_object_id=companyyear_object_id,
                             through_ordinal=state.next_ordinal - 1,
                         )
             completed_at = (
@@ -1455,9 +1472,19 @@ class CompanyYearCorpusExecutor:
         company_id: str,
         sources: tuple[LongHorizonSource, ...],
         entities: tuple[LongHorizonEntity, ...],
-    ) -> dict[str, tuple[ObjectId, tuple[str, ...], ObjectKind]]:
+    ) -> tuple[ObjectId | None, dict[str, tuple[ObjectId, tuple[str, ...], ObjectKind]]]:
         for source in sources:
             self._application.evidence.register_source(source.descriptor(tenant_id, company_id))
+        companyyear_object_id = None
+        if self._application.scientific_learning_loop is not None:
+            companyyear_object_id = self._application.objects.register(
+                RegisterObjectRequest(
+                    tenant_id=tenant_id,
+                    kind=ObjectKind.ORGANIZATION,
+                    canonical_name=f"CompanyYear {company_id}",
+                ),
+                f"companyyear-register-root-{_safe_token(company_id)}",
+            ).object.object_id
         entity_objects: dict[str, tuple[ObjectId, tuple[str, ...], ObjectKind]] = {}
         for entity in entities:
             request = entity.register_request(tenant_id)
@@ -1480,7 +1507,7 @@ class CompanyYearCorpusExecutor:
                     ),
                     f"companyyear-alias-{entity.entity_id}-{_safe_token(alias)}",
                 )
-        return entity_objects
+        return companyyear_object_id, entity_objects
 
     def _ingest_one(
         self,
@@ -1776,6 +1803,7 @@ class CompanyYearCorpusExecutor:
         principal: PrincipalContext,
         journal: CorpusExecutionJournal | None,
         *,
+        fallback_owner_object_id: ObjectId | None,
         through_ordinal: int,
     ) -> None:
         loop = self._application.scientific_learning_loop
@@ -1808,19 +1836,30 @@ class CompanyYearCorpusExecutor:
                     journal,
                     through_ordinal=through_ordinal,
                 )
-                for seed_id in frontier.seed_ids:
-                    outcome = loop.run_next_seed(
-                        ScientificLearningSeedRequest(
-                            tenant_id=state.tenant_id,
-                            learning_scope="companyyear-automatic-scientific-v1",
-                            principal=principal,
-                            snapshot=snapshot,
-                            seed_id=seed_id,
-                        )
+                seed_requests = tuple(
+                    ScientificLearningSeedRequest(
+                        tenant_id=state.tenant_id,
+                        learning_scope="companyyear-automatic-scientific-v1",
+                        principal=principal,
+                        snapshot=snapshot,
+                        seed_id=seed_id,
+                        fallback_owner_object_id=fallback_owner_object_id,
                     )
+                    for seed_id in frontier.seed_ids
+                )
+                outcomes = loop.run_seed_batch(seed_requests)
+                if len(outcomes) != len(seed_requests):
+                    raise CorpusExecutionError(
+                        "automatic Learning seed batch changed its result count"
+                    )
+                for seed_id, outcome in zip(frontier.seed_ids, outcomes, strict=True):
                     if outcome is None:
                         raise CorpusExecutionError(
                             f"automatic Learning seed {seed_id!r} disappeared"
+                        )
+                    if outcome.seed_id != seed_id:
+                        raise CorpusExecutionError(
+                            "automatic Learning seed batch changed its result order"
                         )
                     seed_outcomes.append(outcome.model_dump(mode="json"))
             details: dict[str, JsonValue] = {

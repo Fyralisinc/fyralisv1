@@ -892,6 +892,19 @@ def test_automatic_learning_processes_every_discovered_seed_with_frozen_snapshot
         "automatic-seed-1",
         "automatic-seed-2",
     ]
+    fallback_owner_ids = {request.fallback_owner_object_id for request in seed_requests}
+    assert None not in fallback_owner_ids and len(fallback_owner_ids) == 1
+    with connection_factory() as connection:
+        fallback_owner = connection.execute(
+            """
+            SELECT canonical_name, object_kind FROM objects.objects
+            WHERE tenant_id=%s AND object_id=%s
+            """,
+            (str(state.tenant_id), str(next(iter(fallback_owner_ids)))),
+        ).fetchone()
+    assert fallback_owner is not None
+    assert fallback_owner[0].startswith("CompanyYear ")
+    assert fallback_owner[1] == "organization"
     assert len({request.snapshot.model_dump_json() for request in seed_requests}) == 1
     assert len(checkpoint.details["seed_outcomes"]) == 2
     assert sum(item.event_type == "automatic_learning_snapshot" for item in events) == 1

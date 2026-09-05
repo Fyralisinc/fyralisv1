@@ -4560,3 +4560,533 @@ that inflation while keeping every State question visible to the model.
 Future guardrail: separate trajectory identity from episode identity. Accept the resulting
 undercount explicitly, and lift it only with a trusted episode key—never by interpreting prose,
 timestamps or dimension labels.
+
+## LRN-20260901-307 — Evidence discovery is the invariant; redundant Search is not
+
+The 200-signal live answer retrieved and cited the exact expected Evidence but failed a harness
+rule requiring at least one additional model Search. That rule confused a tool-use trace with the
+actual reliability property and made a correct grounded answer look like a system failure.
+
+Future guardrail: test discovery and use separately. Require Retrieval to surface the authorized
+Evidence and require the answer to cite that exact item. Require model Search only when the issued
+context is insufficient, never as ceremonial work after the answer is already grounded.
+
+## LRN-20260901-308 — A control model must not confuse Search history with Evidence visibility
+
+At 1,000 signals, bounded Retrieval issued the exact requested source record alongside a relevant
+current State entry. The provider-free control ignored the record because its exact-Evidence branch
+was gated on a prior model Search, then answered from State. The failure was in the deterministic
+control, not Retrieval rank, context capacity or State persistence.
+
+Future guardrail: a mechanical answer control should choose from all currently issued Evidence,
+including bootstrap Retrieval, independently of how that Evidence became visible. Search is needed
+only when the required record is absent; State must not replace an already-issued exact source fact.
+
+## LRN-20260901-309 — Issued owner choices and issued Investigation routes are different sets
+
+A learned-belief owner candidate is a possible durable home for a conclusion. A trajectory Object
+is a possible retrieval route for an Investigation. Capping the first set and then using it to
+validate the second can reject a fully issued, scientifically coherent route as invented.
+
+Future guardrail: validate each output field against the authority set matching its role. Learned
+ownership stays structurally derived; Investigation focus may use any issued owner or trajectory
+Object. Keep both sets bounded independently and retain a hard rejection for genuinely absent IDs.
+
+## LRN-20260901-310 — Discovery cannot suppress work it is not allowed to see
+
+Exact persistence deduplication prevents identical normalized questions, but it cannot stop a model
+from opening semantically equivalent rewordings when the discovery prompt omits the open backlog.
+Repeated status-disagreement Investigations at 1,000-signal scale were therefore a request-context
+failure before they were a similarity-algorithm failure.
+
+Future guardrail: give the existing bounded discovery call the visible open-question inventory,
+freeze it for replay and ask for materially distinct condition/outcome/falsifier tests. Add fuzzy or
+embedding infrastructure only if this simpler context-aware suppression still fails live.
+
+## LRN-20260901-311 — A pilot prompt envelope is not a scalable context-selection contract
+
+Mandatory review of current State reached 87,480 rendered characters after only 140 live signals.
+Truncating State would risk stale beliefs, while splitting trigger Evidence would change true
+width-20 semantics and introduce partial-write, Search and replay contracts.
+
+Future guardrail: a bounded pilot may freeze a larger fail-closed envelope when the model context
+supports it, but must keep that override local and visible. Before larger scale or production,
+define a principled partition or context-selection contract that preserves all triggers, connected
+Objects, mandatory review, atomic persistence and exact physical-call receipts.
+
+## LRN-20260901-312 — Logical batches can amplify both context and physical calls
+
+A logical width-20 assimilation batch remained atomic, yet its prompt grew with every active State
+entry carried by recurring Objects. A Scientific Learning checkpoint similarly looked like one
+frontier round while issuing one physical hypothesis call per seed. Logical batching therefore does
+not itself bound either rendered context or provider cost; both must be measured at the physical
+turn boundary.
+
+Future guardrail: reduce amplification at trusted projections without weakening authority. Keep
+hard-required and relevant State detailed, retain the remainder as an issued compact catalog and
+preserve it by default. Project repair onto only its rejected scope, then revalidate the recombined
+turn against full frozen authority. Batch independent seed hypotheses into one provider turn while
+retaining per-seed durable attempts, outcomes and replay. Do not split the outer semantic batch,
+silently hide mutable State, or raise a prompt ceiling in place of a measured bound.
+
+## LRN-20260901-313 — One invalid terminal result must not erase valid batched siblings
+
+A batched provider response can be structurally complete while one seed fails a trusted semantic
+admission rule that depends on request-side identity. Treating that expected under-support as a raw
+exception aborts independently valid siblings and makes call-free replay repeat the same failure.
+
+Future guardrail: keep schema validation and trusted semantic admission distinct, but give every
+expected admission rejection an explicit per-seed nonwriting outcome. Preserve its exact attempts,
+Searches and reason, then continue applying sibling results in frozen order. Reserve checkpoint-wide
+failure for corrupted accounting, changed authority or indeterminate external work—not for a
+scientifically cautious result that lacks enough trusted support.
+
+## LRN-20260901-314 — Validate a fused belief against its full support closure
+
+An EXTEND revision cites only the new delta in its current operation, but its complete current
+meaning and durable establishing support retain the predecessor. Checking epistemic strength only
+against the delta can reject a valid multi-source synthesis. A generic repair can then make the
+response structurally admissible by changing EXTEND to REPLACE and silently deleting exactly the
+prior meaning that supplied independence.
+
+Future guardrail: validate claim strength against the support closure that establishes the complete
+proposed belief—current basis for ADD/REPLACE and deduplicated predecessor-plus-current basis for
+EXTEND. Give a narrow diagnostic only narrow repair authority: freeze belief identity, operation
+topology, support mode and Evidence basis, and reject any repair that discards predecessor meaning.
+Do not ask the model to reconstruct a trusted support invariant from prompt text alone.
+
+## LRN-20260901-315 — Grounding to an Object does not prove that Evidence addresses a State question
+
+Two generic Project-status records were correctly grounded to their Projects but revised existing
+`release_readiness_status` lineages without saying that readiness, approval or deployment changed.
+Object authorization and epistemic caution therefore cannot protect the semantic identity of a
+free-text State question by themselves.
+
+Future guardrail: keep mutation authority and question-address validity separate. A narrow lexical
+anchor can fail closed on observed corruption without pretending to be final semantic identity, and
+repair should preserve the old answer while optionally adding the independently changing question.
+Record its false-reject boundary explicitly: synonyms and paraphrases may share no token. Add typed
+predicate/relation/participant identity only when measured failures justify that larger contract.
+
+The later 1,000-signal lane showed that this boundary applies equally to creation. An ADD can be
+grounded to the right Object and Evidence yet invent a non-generic question that its basis does not
+address; downstream Scientific Learning may then correctly quarantine the polluted trajectories as
+Investigations without repairing current State. Apply the same question-address check at ADD and
+REVISE admission, and keep Scientific caution as containment rather than a substitute for State
+integrity.
+
+## LRN-20260901-316 — Do not invent positional meaning for a semantically unordered repair list
+
+The dimension repair returned the required new KEEP before an existing frozen KEEP. Both entries
+and their meanings were exact, but trusted runtime required the new KEEP to be last and rejected the
+repair as semantic drift. That positional rule existed only in validation code, not in the prompt or
+State contract.
+
+Future guardrail: validate the semantic delta directly. Remove the one required item and require the
+remaining sequence to equal the frozen sequence exactly; keep every other field and operation
+strict. Do not turn incidental model list order into a hidden contract.
+
+## LRN-20260901-317 — Attribution does not grant permission to originate a durable question
+
+Routine reports in the stopped scale lane were correctly attributed yet still polluted new State
+dimensions. Lexical overlap could suppress the demonstrated labels, but could neither authorize
+legitimate synonyms nor reject every exact-word operational report. The reusable boundary is an
+exact signal-type capability checked on every establishing basis item, separate from epistemic
+strength and Object grounding. A permitted communication type still requires the model to
+distinguish an actual decision or commitment from opinion.
+
+Constrained repair must survive aggregation. Review exposed an existing fallback where mixed
+errors or truncated diagnostic strings could select generic replacement and erase frozen intent.
+Decide the repair envelope using complete issues before presentation limits; fail mixed origin
+scopes closed and retain one stable diagnostic for homogeneous scopes. Diagnostic formatting must
+not silently widen model authority.
+
+Historical read-only analysis must not invent newly required fields. Preserve old receipts and
+report schema incompatibility, using the pinned historical runtime when old scoring is needed.
+
+## LRN-20260902-318 — A timed-out CLI invocation is not proof of slow model reasoning
+
+A 10,443-character one-seed/four-trajectory Learning request spent 480 seconds inside the external
+CLI, while a 54,269-character State request completed in 33.844 seconds. The synchronous checkpoint
+blocked the next batch. This locates the bottleneck but does not distinguish inference, service
+queueing, stream interruptions or retries. The adapter discarded stderr when converting the
+timeout, and the ephemeral child left no matching persistent diagnostic log.
+
+Preserve bounded sanitized diagnostic output across timeout and record request progress before
+drawing a causal conclusion or increasing deadlines. Application-level call counts also do not
+prove backend request counts when the provider CLI has its own retry mechanisms. The preserved
+failed receipt remains evidence of a provider-boundary timeout, not of prompt bloat or semantic
+reasoning failure.
+
+The subsequent diagnostic repair preserves only allowlisted event metadata and fixed stderr
+markers, not arbitrary provider text. These are observations at the CLI boundary, not proof of
+backend retries, first-token timing or model reasoning duration. Separate progress records from
+terminal call receipts so heartbeats never inflate model-call counts. Local subprocess tests
+prove delivery before exit, retained shutdown markers, deadline preservation, process cleanup,
+fragmented UTF-8 handling and bounded diagnostic persistence without requiring a live model.
+
+An exact-request live replay subsequently returned a valid Search decision in 32.992 seconds
+under the same model, reasoning setting, schema and deadline. That demonstrates the old timeout
+is not consistently reproduced by the frozen input, not that its cause has been established.
+Missing comparison/outcome evidence can legitimately lead to Search; a valid Search request is
+neither a completed hypothesis verdict nor proof of the Search-to-Learning execution path.
+
+The next fresh integrated pilot again timed out at its first hypothesis, now with retained CLI
+events. A startup error-type item was present in both this failure and the successful isolated
+replay, so its mere presence is not a causal explanation. Heartbeats prove the local observer is
+alive, not that model inference is progressing. Likewise, a return code collected after explicit
+timeout termination does not supersede the deadline failure or prove a valid response. Preserve
+these distinctions before proposing another pilot or declaring the latency problem repaired.
+
+A subsequent frozen three-call replay and isolated control both succeeded. Capturing nested error
+text showed the apparent startup error was an unstable-feature warning, not a failed request.
+Bounded redacted stderr also exposed incompatible CLI/cache-writer versions, but affected calls
+completed. Do not elevate either warning into a timeout root cause. Replaying fixed inputs through
+provider adapters tests call ordering; it does not reproduce database orchestration, fresh IDs,
+schema coldness or original backend timing. Exact digests and explicit proof boundaries matter
+more than calling a harness "integrated." Fifty-eight focused provider tests support the logging
+change, not a claim that the timeout itself is fixed.
+
+The next real width-20 checkpoint reproduced the first-hypothesis timeout. During the wait, the
+CLI's HTTPS byte counters grew, but JSON progress and the final-response file did not advance;
+read-only checks found no other session in the run database. Encrypted traffic is not proof of
+model progress, and a one-second wait-stack sample is not a complete trace. These observations
+locate the stall downstream of the caller without establishing its internal cause. Also separate
+freshly generated request/schema behavior from replay of already-submitted bytes before attributing
+the real-versus-isolated difference solely to integration or to a schema cache.
+
+Two later never-submitted seed-ID variants completed under the dynamic schema in 23.504 and
+38.297 seconds. Their static-schema counterparts also completed. A new local schema hash does
+not necessarily produce the observed eight-minute stall, and does not prove a cold backend cache.
+Preserve the small sample, unchanged non-seed IDs and accidentally same-order pairs as limitations.
+
+Stabilizing a schema also changes generation constraints. The smaller static hypothesis schema
+allowed Search outputs to include unused trajectory assessments; existing normalization removed
+them without admitting actions. Raw-output instruction compliance, normalized semantic validity,
+terminal reference coverage and output-token efficiency are distinct properties. Preserve raw
+responses and prove each removed authority constraint locally rather than equating parser success
+with all four properties.
+
+The subsequent fresh static-schema real width-20 checkpoint completed through actual Search and
+terminal no-candidate in four calls. Eight retrieved Evidence observations included four concrete
+counterexamples, and the terminal reason used them to reject the proposed rule. This is stronger
+integration evidence than isolated Search proposals, but it does not identify timeout causality
+or qualify learned admission/recovery. Also inspect component-specific accounting: the outer
+Semantic Search counter was zero while Scientific Learning's durable Search receipt and outcome
+both correctly recorded one. A local counter is not automatically a whole-system total.
+
+Caught call failures and unknown acknowledgement outcomes need different bookkeeping. The small
+Scientific Learning repair catches invocation/response-validation errors before acknowledgement,
+atomically settles the actual dispatched work and rethrows. Interruption and acknowledgement
+failures remain indeterminate rather than being falsely reported as known provider failures.
+Reuse existing lifecycle statuses: a completed run can have a failed_terminal outcome without
+pretending the science produced no_candidate. Error-class codes avoid persisting raw diagnostics
+in operational tables. Successful shared-call batching also requires atomic failure recording
+for all affected seeds, as verified by a sibling-conflict rollback check.
+
+## LRN-20260902-319 — Source permission does not establish the meaning of an individual claim
+
+A permitted document can contain a description, a proposal or an actual assignment. Preserve the
+source meaning before selecting origin; attribution cannot turn a described arrangement into a
+documented act. Contrastive examples should include an approved standing register without an
+action verb so that the repair does not become a keyword detector or blanket refusal.
+
+Inspect test oracles as well as runtime outputs. The provider-free relational control encoded the
+same description-to-assignment strengthening found in live State. Correcting that oracle and its
+test is necessary; it does not explain the live model's reasoning or justify broadening authority.
+An old fixture may cease satisfying structural counts after that correction; preserve its receipt
+and qualify a new bounded semantic case rather than forcing its old count back to green.
+
+The v45 contrastive State assay passed in one call with both negative descriptions and positive
+assignments handled correctly, exact Evidence bases and no duplicated relation owners. This is
+targeted evidence, not generalization: the examples are close to the repaired prompt, initial State
+and bindings are scripted, and no comparative control or repeatability run occurred. Keep the raw
+response, mechanical receipt and separate semantic adjudication rather than treating a count check
+as semantic proof.
+
+## LRN-20260902-320 — Correct abstention and stale qualifiers need separate State review
+
+The exact-input assimilation-only 200-signal follow-up eliminated the nine description-to-act
+upgrades without relaxing origin permissions. Its four active entries are not automatically worse
+than the prior fifteen lineages: nine former additions were inappropriate, and activity/approval
+were fused into a single status question. Compare claim meaning and independent questions rather
+than treating old row-count floors as semantic truth.
+
+At the same time, correct top-level status revision does not prove every unchanged sibling remains
+well worded. The owner entry still says “for the active release-readiness review” after approval,
+while the later support concerns ownership at entry. Check incidental time/phase qualifications
+and the exact entailment of SUPPORT, not only stable dimension identity and legal Evidence handles.
+This is a potential temporal precision issue, not proof of an actual owner withdrawal. The run
+also left approval durations unrepresented and six release histories excluded by current policy.
+Targeted abstention success, temporal precision and State coverage are distinct proof questions.
+
+## LRN-20260902-321 — Retention policy, source eligibility and semantic verification are separate
+
+The temporal-retention 200-signal run kept all eight measured durations once the shared prompt
+explicitly allowed useful latest-episode answers and the engineered positive sources were eligible.
+The original absence was not evidence truncation. But changing fixture authority and runtime
+instructions together does not identify each change's independent causal contribution.
+
+Past-tense ownership-at-entry improves on an ungrounded continuing-owner claim, yet an incidental
+"active review" adjective can survive every required KEEP. A review explanation may discuss the
+correct core claim while overlooking an extra qualification in the stored answer. Required reason
+text improves inspectability, not entailment. Separate execution pass, fact retention, clean scope,
+and whether the live run actually exercised SUPPORT. Preserve partial/failed semantic findings
+instead of editing State or redefining the gate after the result.
+
+## LRN-20260902-DEMO-01 — Recorded visualizations must reconstruct committed checkpoints
+
+An interactive replay should join workflow membership to committed State effects and project the
+effect's active-version set, not replay proposed model operations or show final State at an earlier
+cursor. A physical Search continuation is not an additional assimilation batch. Filter source
+records, Objects, versions and inspector selections together when rewinding; even a stale count
+can imply later information at an earlier checkpoint. Keep the post-run semantic review explicitly
+labelled as full-recording context. Hash identity proves the recording, not its completeness.
+
+## LRN-20260902-DEMO-02 — Reuse serialized receipts at the live display boundary
+
+The actual semantic call and State transaction can succeed while a newly added view projection
+fails. EvaluationCallRecord is a dataclass with a nested typed UsageAccounting model;
+dataclasses.asdict does not turn that nested model into serialized JSON. Use the existing
+append_model_call_record output for the viewer instead of inventing another converter, and
+exercise the real typed record in the adapter regression. Preserve the failed display receipt.
+When saved cursor, completed workflow batches and physical-call accounting agree, reconstruct
+the view without rerunning committed model work or resetting the call allowance. Do not confuse
+this completed-checkpoint attach with safe recovery of unknown interrupted provider work.
+
+## LRN-20260902-DEMO-03 — A snapshot hides the learning event from the viewer
+
+Showing only current State makes even real revisions look like a static database. Put the
+committed delta first, use predecessor-linked before/after wording, and make source evidence
+one click away. Use the snapshot as a drill-down, not the first explanation of what a batch did.
+A saved grounded answer can become stale when ingestion advances even though that answer was
+correct at its original frontier. Keep both its historical meaning and the latest-live question
+scope explicit; never imply that old answer text was recomputed for the newer State.
+
+## LRN-20260902-CLAIM-01 — Claim strength and admission consequence are separate judgments
+
+LRN-20260901-317 correctly identified report pollution but its blanket source-origin remedy also
+excluded material attributed reports, even when no authoritative fact was asserted. The replacement
+keeps source scope and epistemic ceilings while asking whether the exact claim answers a specific
+material question. A cold-start question should not be rejected solely because it is new, and an
+existing question should not absorb low-consequence prose merely because the topic overlaps.
+
+Do not mistake structural qualification for semantic proof: the existing attributed prefix does
+not prove fidelity, and source-instance diversity alone does not prove independent observations.
+The small mixed cold/warm gate must retain useful reports AND reject the old noise. Freeze both
+positive and negative inputs before live calls; never improve scores by changing source wrappers.
+
+Qualification exposed a separate leakage risk: evaluation source/item identifiers containing
+`material` and `historical` cued intended outcomes even though expected-answer fields were absent.
+Preserve that first receipt, make identifiers opaque, verify the actual provider projection, and
+repeat unchanged content/prompts within the remaining authorized cap. The corrected two-call run
+passed without prompt tuning. Blinding applies to metadata as well as prose instructions.
+
+## LRN-20260903-CLAIM-02 — Test the semantic obligation, not a convenient structural proxy
+
+The 500-signal run completed correctly but omitted an operator relationship and overstated a broad
+business claim embedded in a native action description. Object presence, an attributed prefix,
+one contributed Evidence record, or complete KEEP coverage does not prove all claims are retained
+faithfully. An authoritative record of one action does not authenticate arbitrary assertions in
+free text. Catalog prose is executable model policy; removing metadata while leaving a contradictory
+sentence preserves the old behavior surface.
+
+Volume is weak qualification when formatting separates routine records from every meaningful
+record. Use same-format contrasts, multiple predicates, source-scope differences and semantic-time
+changes; judge actual supported answers rather than exact State wording or row counts. Keep cases
+and private meaning expectations frozen before live calls and separate from model inputs. Scripted
+desired writes prove executable plumbing; deliberately incomplete writes can also pass plumbing.
+Neither is live semantic proof. Author-known development contrasts still need an independent holdout.
+
+## LRN-20260903-CLAIM-03 — More connected State exposes aggregate-context assumptions
+
+The v49 run retained the previously omitted vendor relationships, but repeating the operator in
+project conditions also made those entries eligible for reverse-reference context. A later batch
+matched 25 related entries across nine Objects. The loader treated more than sixteen aggregate
+entries as ObjectLocalStateConflict; runtime converted that capacity failure into the retryable
+object_state_context_changed error. Two retries could not resolve a stable bound and neither called
+the model. Reproduce a generic error at its original read boundary before assuming concurrency,
+transport failure or timeout. A per-Object mutation bound is not evidence of a correct aggregate
+context limit, and removing meaningful relationships is not a valid infrastructure repair.
+
+Runtime trace-export status and ingestion cursor are not assimilation success. Here cursor 301 and
+300 Evidence rows coexisted with one failed intervening batch and fourteen completed batches. Use
+workflow batch outcomes and immutable model receipts when reporting completion or call failures.
+
+## LRN-20260903-CLAIM-04 — Pathway agreement must be independent and local to one signal
+
+Whole-batch State routing mixed all signal words and Objects, prioritized structural overlap, and
+left every losing entry visible in a catalog. A shared entity name could count as both structural
+and lexical relevance, while all indirectly related entries bypassed ranking entirely. This is
+not independent evidence that an entry addresses the incoming signal's question.
+
+The replacement keeps votes per signal and per pathway family, strips known names before lexical
+matching, distinguishes ownership from non-owner references, and shares the existing fusion score.
+Omitting State from model exposure requires retaining it in trusted persistence/admission and
+checking that a returned entry handle was actually shown; provider enums alone are insufficient.
+Omission is not deletion or proof that a dimension does not exist. Exact correction targets need
+protection independent of lexical overlap. Small scripted checks prove these contracts, not
+semantic precision or paraphrase recall; fewer reviewed entries are not by themselves quality proof.
+
+## LRN-20260903-CLAIM-05 — Rank fusion below capacity is not a precision filter
+
+The live multi-path 500 run selected every candidate on every normal call because all candidates
+matched at least one eligible pathway and pools peaked at sixteen entries, below the 24-entry/
+12,000-text-character budget. Ranking changes priority but does not itself exclude low-value
+same-Object candidates when they all fit. Verify full candidate versus selected membership before
+claiming fewer model reads or improved precision; localized repair's smaller view is not selector
+evidence. Different model-produced State granularity is another confounder in old/new prompt size.
+
+Dimension-addressing validation also has a narrower guarantee than materiality. The same run
+rejected generic status replacements of release-readiness answers, then accepted five generic
+status reports as new dimensions during repair. This preserved the specific old answers but
+retained doubtful durable content. Attribution and non-overwrite safety do not prove useful
+admission. Because all relevant entries were visible, retrieval omission is not the explanation
+for those observed additions. Preserve the original calls and evaluate the distinct boundary;
+do not add benchmark-specific terms to force a clean result.
+
+## LRN-20260904-LEARNING-01 — Keep semantic judgment rich and transport bookkeeping small
+
+Requiring a model to classify every issued case, select a persistence owner and spell out every
+operation made the Scientific Learning response large without improving the scientific judgment.
+The simpler boundary asks which Object histories ground, test or contradict a natural-language
+claim. Trusted code can derive neutral cases by omission, ownership from topology, lifecycle from
+an issued target and provenance from State lineage.
+
+This is not an argument for an unvalidated free-form response. Keep a small decision envelope so
+replay and authority remain deterministic, but do not make the model reproduce bookkeeping the
+runtime already knows. Representation failure must also remain distinct from uncertainty: the
+former is an admission rejection, while only the latter may justify an Investigation.
+
+The first bounded v11 live shadow made this distinction observable: two schema-valid,
+falsification-aware learned-belief proposals lacked a natural owner. Trusted code rejected both
+without opening Investigations or mislabeling them as no candidates. Score discovery quality and
+write representability separately; a useful cross-Object hypothesis can be scientifically coherent
+while still having no authorized place in the current State topology.
+
+## LRN-20260904-LEARNING-02 — A bounded authority insertion must reserve its own slot
+
+The retained-response replay first failed before persistence because trusted code prepended the
+CompanyYear fallback to an already full eight-owner context, producing nine entries. Selecting an
+authoritative value does not relax the receiving contract's capacity. Keep the selected owner
+first and cap the remaining contextual owners to the seven residual slots. Exercise new authority
+paths with a realistic maximum-width saved response, not only small synthetic fixtures.
+
+## LRN-20260904-LEARNING-03 — Validate external artifact paths through final serialization
+
+Normalizing and validating an external preflight path before live work is insufficient if receipt
+construction later assumes the path is beneath the active checkout. An isolated exact-commit run
+may legitimately consume a preflight stored in a sibling review worktree. Test both resolution and
+final receipt rendering for in-root and external absolute paths before provider authorization. If
+serialization fails after the provider phase and calls were not journaled incrementally, preserve
+an operator reconstruction, mark calls and semantics unknown, verify cleanup and do not retry
+automatically.
+
+## LRN-20260904-LEARNING-04 — Semantic support and representable provenance are separate gates
+
+The same bounded live run produced two falsification-aware learned-belief proposals. One had a
+representable observed-State closure and wrote successfully to CompanyYear; the other exceeded the
+trusted establishing-Evidence capacity and was rejected before persistence. A good model proposal
+is not by itself a writable belief. Report semantic decision, independence, owner resolution and
+provenance-capacity admission separately, and do not route a capacity rejection to Investigation.
+
+## LRN-20260904-LEARNING-05 — Find a fallback-owned belief by what it describes
+
+Selecting active learned beliefs only by owner works for Object-local patterns but hides a
+CompanyYear-owned belief when later change occurs on the Projects it describes. Persisted
+synthesized State already carries trusted grounded Object IDs, so reuse that lineage to establish
+relevance. Do not add raw-Evidence retrieval or a second index for this case.
+
+The model-facing contract must move with the trusted rule. If the validator permits an issued
+target owner as challenge focus but the generated provider enum contains only frontier Objects, the
+model can never produce the valid action. Test retrieval, prompt request, generated schema,
+validation, same-lineage persistence and call-free replay together at this boundary.
+
+## LRN-20260904-LEARNING-06 — Do not make a scientific gate require a predetermined belief
+
+Removing the assay's one-seed ceiling exposed the real result: three simultaneous blocked statuses
+supported falsifiable questions, but not a learned company pattern. The model used Search, opened
+three precise Investigations for missing dependency evidence and later returned no candidate. The
+provider, scheduler and replay all worked while the desired belief lifecycle remained absent.
+
+Qualification should accept production discovery plurality and score epistemic outcomes separately
+from transport and orchestration. A fixture intended to prove learned-belief revision must contain
+enough observed history to support the initial belief naturally; deterministic expected outputs
+cannot substitute for that evidence, and trusted code must not force a belief merely to pass.
+
+## LRN-20260904-LEARNING-07 — Test Learning against the world it reads
+
+An Assimilation-backed Learning fixture mixes two questions: whether Evidence becomes the intended
+State and whether Learning reasons correctly over that State. The six-record assay reached the real
+loop quickly, but its shallow assimilated world could not support the intended belief, so ten good
+Learning calls answered a different question than the lifecycle gate.
+
+Use a direct, versioned observed-State corpus as the primary fast semantic benchmark for Learning.
+Retain minimal provenance so trusted writes remain real, but keep it out of model context and prove
+that no Assimilation job ran. Test source-to-State composition separately with a small smoke path.
+
+## LRN-20260904-LEARNING-08 — A targeted challenge should not depend on re-echoing trusted ownership
+
+The direct World Model live gate wrote a valid fallback belief, then presented three explicit
+counterexamples. Discovery named the exact active target first and grounded it in every changed
+Project, but omitted the target's CompanyYear owner from `focus_object_ids`. The response was
+semantically targeted yet failed the conditional validator before hypothesis testing.
+
+Target identity already determines trusted owner inheritance. Requiring the model to echo that
+owner in a second field adds a conditional formatting obligation without adding authority. Before
+changing runtime behavior, prove provider-free that trusted normalization can add only the issued
+target owner, while novel seeds remain restricted to frontier Objects and all access, currentness,
+grounding and lifecycle checks remain unchanged.
+
+## LRN-20260905-LEARNING-09 — Counterexamples do not always justify an immediate revision
+
+Three later early-finalization projects all missed schedule and required rework, directly weakening
+an active timing/outcome belief. They did not, however, show whether later late-finalization
+projects also deteriorated. Without that contemporaneous comparison, the model correctly searched
+once and opened an Investigation rather than inventing a revised relationship.
+
+Score discovery, falsification, Investigation and belief lifecycle separately. A live run can prove
+that Learning notices and responsibly handles disconfirming State even when it does not qualify a
+same-lineage revision. Do not force every counterexample phase to write.
+
+For targeted lifecycle results, also distinguish semantic content from structural identity. The
+target fixes owner, lineage and dimension; the model's statement and reason carry the meaningful
+narrowing. Requiring it to paraphrase structural identity exactly creates failure without adding
+scientific or write authority.
+
+## LRN-20260905-LEARNING-10 — Do not reject a learned belief for an extra disconfirmation field
+
+The live demo's first hypothesis response was scientifically coherent: it grounded a narrow belief
+in five Object histories, examined two falsification cases, limited the claim and stated what future
+observation would overturn it. It failed solely because that final condition appeared both in the
+proposal text and in `resolution_test`; the latter is currently reserved for Investigations.
+
+This is another redundant model-formatting boundary, not additional epistemic safety. The decision,
+grounding, falsification, target, ownership, provenance and trusted admission rules already carry
+the actual authority. Preserve the raw response, but do not require the model to express a
+disconfirmation condition in exactly one nullable field when the decision unambiguously fixes its
+meaning. Any repair should remain narrow and provider-free before another live authorization.
+
+## LRN-20260905-LEARNING-11 — Routing hints should be derived from issued semantic references
+
+A live discovery call returned three useful hypotheses, but the third included a Vendor as
+contextual focus while its eight cited State entries were Project-owned. Rejecting the complete
+frontier protected no scientific or write boundary: the source references already fixed the State
+available for retrieval, and the focus list only narrowed routing.
+
+Preserve model-authored output for audit, but derive executable routing hints from cited issued
+State and issued target ownership. Keep invalid source and target references rejecting. This avoids
+spending another model call merely to reproduce metadata trusted code can determine exactly, while
+leaving semantic judgment and admission with their existing owners.
+
+## LRN-20260905-LEARNING-12 — Keep Investigation identity separate from its final explanation
+
+Scientific Learning first discovers a hypothesis, then tests it and may return a detailed terminal
+explanation plus a resolution test. Passing that explanation into the Investigation's bounded
+question field conflates identity with analysis and can fail after otherwise successful scientific
+work.
+
+Use the issued seed hypothesis as the stable Investigation question. Persist the final reason as
+materiality and the resolution test as the next evidence needed; retain the full proposal in the
+immutable model receipt. This produces a simpler durable record without truncating model output or
+expanding a shared storage contract.

@@ -26,6 +26,7 @@ def _entry(ordinal: int, statement: str) -> ObjectLocalStateEntryContext:
 
 def test_state_entry_accepts_1980_characters_and_sixteen_evidence_handles() -> None:
     entry = StateEntryAdd(
+
         dimension="execution status",
         statement="x" * 1_980,
         basis_evidence_handles=_evidence_handles(16),
@@ -38,12 +39,14 @@ def test_state_entry_accepts_1980_characters_and_sixteen_evidence_handles() -> N
 def test_state_entry_rejects_1981_characters_or_seventeen_evidence_handles() -> None:
     with pytest.raises(ValidationError, match="at most 1980 characters"):
         StateEntryAdd(
+
             dimension="execution status",
             statement="x" * 1_981,
             basis_evidence_handles=_evidence_handles(1),
         )
     with pytest.raises(ValidationError, match="at most 16 items"):
         StateEntryAdd(
+
             dimension="execution status",
             statement="current",
             basis_evidence_handles=_evidence_handles(17),

@@ -368,6 +368,12 @@ Preserve trusted checks for:
 
 ## Phase 4: Generalize referenced closure safely
 
+2026-09-03 amendment: the aggregate sixteen-entry read bound in item 9 below and its Phase 8
+regression are superseded by DEC-20260903-261. The current loader returns every matching visible
+active entry; per-Object mutation limits and application prompt guards remain independent.
+The original plan text is preserved for provenance. See the subsequent repair scope in
+`docs/plans/claim-fidelity-500-qualification-20260903.md`.
+
 Replace:
 
 ```text

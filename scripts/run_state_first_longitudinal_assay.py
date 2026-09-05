@@ -193,6 +193,7 @@ def _state_delta(
             object=object_handle,
             add=(
                 StateEntryAdd(
+
                     dimension="assay current state",
                     statement=statement,
                     basis_evidence_handles=_state_basis_handles(request),

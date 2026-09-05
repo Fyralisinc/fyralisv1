@@ -93,6 +93,7 @@ def build_request() -> BeliefReconciliationRequest:
             ReconciliationSignalType(
                 signal_type=definition.signal_type,
                 description=definition.description,
+
             ),
         ),
         sources=(
@@ -151,6 +152,7 @@ def contract_perfect_output() -> BeliefReconciliationOutput:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
+
                         topic="draft integrated delivery plan",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement=(

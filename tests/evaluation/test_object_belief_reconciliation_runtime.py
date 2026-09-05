@@ -63,7 +63,13 @@ class _LifecycleReviewFallback:
         if content == "Independent deployment review confirms Orion rollout is queued.":
             call = UpdateObjectStateCall(
                 object=state.object_handle,
-                support=(StateEntrySupport(entry=entry.entry, evidence_handle=trigger),),
+                support=(
+                    StateEntrySupport(
+                        entry=entry.entry,
+                        evidence_handle=trigger,
+                        reason="Independent trigger confirms the same queued rollout condition.",
+                    ),
+                ),
             )
         elif content == "Orion rollout is blocked by security review.":
             call = UpdateObjectStateCall(
@@ -106,9 +112,7 @@ class _WrongOwnerReviewFallback:
         trigger = request.context.trigger.evidence_handles[0]
         objects = {item.canonical_name: item.handle for item in request.context.resolved_objects}
         wrong = next(
-            item
-            for item in request.object_local_states
-            if item.write_scope == "affected_existing"
+            item for item in request.object_local_states if item.write_scope == "affected_existing"
         )
         return SemanticTurnResponse(
             calls=(
@@ -127,6 +131,7 @@ class _WrongOwnerReviewFallback:
                     object=objects["Orion"],
                     add=(
                         StateEntryAdd(
+
                             dimension="execution status",
                             statement="Orion is blocked pending Security approval.",
                             basis_evidence_handles=(trigger,),
@@ -157,6 +162,7 @@ class _LifecycleReconciler:
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
+
                                 topic="rollout execution",
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 statement="Orion rollout is queued.",
@@ -269,6 +275,7 @@ class _InvestigationReconciler:
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
+
                                 topic="write-capacity integrity risk",
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 statement=("Orion corrupts records above 50k concurrent writes."),
@@ -316,6 +323,7 @@ class _WrongOwnerRepairReconciler:
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
+
                                 topic="execution status",
                                 statement=(
                                     "Acme currently records Orion as blocked pending Security "
@@ -339,9 +347,7 @@ class _WrongOwnerRepairReconciler:
                 for item in request.evidence
                 if item.handle in wrong.beliefs[0].basis_evidence_handles
             }
-            assert basis_contents == {
-                "The Acme record incorrectly carries Orion's blocked status."
-            }
+            assert basis_contents == {"The Acme record incorrectly carries Orion's blocked status."}
             return BeliefReconciliationOutput(
                 objects=(
                     ReconciledObject(
@@ -360,6 +366,7 @@ class _WrongOwnerRepairReconciler:
                         beliefs=(
                             ReconciledBelief(
                                 belief=None,
+
                                 topic="execution status",
                                 statement="Orion is blocked pending Security approval.",
                                 basis_evidence_handles=(trigger,),
@@ -386,7 +393,7 @@ def test_composed_runtime_selects_declarative_reconciliation_and_replays_without
         source="composed-reconciliation-source",
         item="event",
         content="Orion rollout is queued.",
-        attributes=(("native_signal_type", "issue_tracker.issue.fields.description"),),
+        attributes=(("native_signal_type", "monitoring.event.text"),),
     )
     bind_objects(registry, evidence, (orion,), viewer)
     reconciler = _LifecycleReconciler()
@@ -414,7 +421,7 @@ def test_composed_runtime_selects_declarative_reconciliation_and_replays_without
         tenant,
         _companyyear_access_scope_digest(viewer),
         instant,
-    ) == ("Attributed report: Orion rollout is queued.",)
+    ) == ("Orion rollout is queued.",)
 
 
 def test_reconciliation_hydrates_referenced_basis_and_repairs_wrong_owner(
@@ -435,7 +442,7 @@ def test_reconciliation_hydrates_referenced_basis_and_repairs_wrong_owner(
             source="reconciliation-repair-report",
             item="wrong-owner",
             content="The Acme record incorrectly carries Orion's blocked status.",
-            attributes=(("native_signal_type", "team_chat.events_api.message.event.text"),),
+            attributes=(("native_signal_type", "logging.search_event._raw"),),
         ),
         commit_evidence(
             ledger,
@@ -527,7 +534,7 @@ def test_reconciliation_runs_through_postgres_state_restart_and_replay(
             attributes=(
                 (
                     "native_signal_type",
-                    "issue_tracker.issue.fields.description",
+                    "monitoring.event.text",
                 ),
             ),
         )
@@ -576,8 +583,8 @@ def test_reconciliation_runs_through_postgres_state_restart_and_replay(
                 instant,
             )
             == {
-                1: ("Attributed report: Orion rollout is queued.",),
-                2: ("Attributed report: Orion rollout is queued.",),
+                1: ("Orion rollout is queued.",),
+                2: ("Orion rollout is queued.",),
                 3: ("Orion rollout is blocked by security review.",),
                 4: (),
                 5: (),
@@ -652,7 +659,7 @@ def test_state_only_reconciliation_opens_activates_and_resolves_investigation_in
             source=f"reconciliation-investigation-{ordinal}",
             item="event",
             content=content,
-            attributes=(("native_signal_type", "issue_tracker.issue.fields.description"),),
+            attributes=(("native_signal_type", "monitoring.event.text"),),
         )
         for ordinal, content in enumerate(
             (
@@ -716,7 +723,7 @@ def test_state_only_reconciliation_opens_activates_and_resolves_investigation_in
         tenant,
         _companyyear_access_scope_digest(viewer),
         instant,
-    ) == ("Attributed report: Orion corrupts records above 50k concurrent writes.",)
+    ) == ("Orion corrupts records above 50k concurrent writes.",)
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT status, count(*) FROM semantic_runs.investigations GROUP BY status"

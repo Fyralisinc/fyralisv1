@@ -915,7 +915,7 @@ class PostgresObjectLocalStateStore:
         *,
         exclude_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateSnapshot:
-        """Load active beliefs that explicitly reference directly touched Objects."""
+        """Load all visible active beliefs that explicitly reference directly touched Objects."""
 
         if principal.tenant_id != tenant_id:
             raise ObjectLocalStateConflict("Object-local state Principal and tenant must match")
@@ -981,18 +981,12 @@ class PostgresObjectLocalStateStore:
                     grouped[object_id] = (row, [])
                 grouped[object_id][1].append(row["entry_version_id"])
             targets = []
-            visible_entry_count = 0
             for object_id, (effect, entry_ids) in grouped.items():
                 visible = _visible_entry_records_at_snapshot(
                     cursor, tenant_id, principal, snapshot, tuple(entry_ids)
                 )
                 if not visible:
                     continue
-                visible_entry_count += len(visible)
-                if visible_entry_count > 16:
-                    raise ObjectLocalStateConflict(
-                        "referenced active State exceeds the sixteen-operation bound"
-                    )
                 cursor.execute(
                     """
                     SELECT alias

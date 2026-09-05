@@ -104,6 +104,7 @@ def test_object_state_update_is_an_evidence_bound_entry_delta() -> None:
         object=atlas,
         add=(
             StateEntryAdd(
+
                 dimension="deployment review status",
                 statement="Atlas deployment has recently stalled during review.",
                 basis_evidence_handles=(evidence,),
@@ -113,6 +114,8 @@ def test_object_state_update_is_an_evidence_bound_entry_delta() -> None:
 
     assert call.object == atlas
     assert call.add[0].basis_evidence_handles == (evidence,)
+
+    assert "origin" not in StateEntryAdd.model_json_schema()["properties"]
     statement_schema = StateEntryAdd.model_json_schema()["properties"]["statement"]
     assert statement_schema["description"].startswith("The single fused current answer")
     assert UpdateObjectStateCall.model_json_schema()["properties"]["add"]["maxItems"] == 16
@@ -121,6 +124,9 @@ def test_object_state_update_is_an_evidence_bound_entry_delta() -> None:
         add=(call.add[0], call.add[0]),
     )
     assert len(multi.add) == 2
+    assert len(UpdateObjectStateCall(object=atlas, add=(call.add[0],) * 16).add) == 16
+    with pytest.raises(ValidationError):
+        UpdateObjectStateCall(object=atlas, add=(call.add[0],) * 17)
     kept = UpdateObjectStateCall(
         object=atlas,
         keep=(
@@ -133,6 +139,17 @@ def test_object_state_update_is_an_evidence_bound_entry_delta() -> None:
     assert kept.keep[0].entry.token == "atlas-status"
     with pytest.raises(ValidationError, match="entry operation or review"):
         UpdateObjectStateCall(object=atlas)
+
+
+def test_state_add_has_no_origin_contract_or_legacy_bypass() -> None:
+    payload = {
+        "dimension": "deployment review status",
+        "statement": "Atlas deployment is approved.",
+        "basis_evidence_handles": (evidence_handle("e7"),),
+    }
+    assert StateEntryAdd.model_validate(payload).dimension == "deployment review status"
+    with pytest.raises(ValidationError, match="Extra inputs"):
+        StateEntryAdd.model_validate({**payload, "origin": "native_fact"})
 
 
 def test_escaped_source_lookalike_cannot_become_a_citation() -> None:

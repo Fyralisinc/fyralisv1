@@ -1,12 +1,20 @@
 import gzip
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from fyralis.app.companyyear_bundle import json_digest
-from fyralis.evaluation import CorpusPartition, LongHorizonMaterializedCorpus, LongHorizonSignal
-from fyralis.providers import CodexCliProtocolError
+from fyralis.evaluation import (
+    CorpusPartition,
+    LongHorizonMaterializedCorpus,
+    LongHorizonSignal,
+    NativeSourceRecord,
+)
+from fyralis.foundation import HandleKind, RunHandle
+from fyralis.providers import CodexCliProtocolError, CodexCliTimeout
+from scripts import run_multisource_automatic_learning_pilot_200 as multisource
 from scripts.run_full_system_e2e_100 import (
     BATCH_SIZE,
     EXPECTED_BATCH_COUNT,
@@ -16,13 +24,59 @@ from scripts.run_full_system_e2e_100 import (
     SEMANTIC_CALL_LIMIT,
     SIGNAL_COUNT,
     TOTAL_CALL_LIMIT,
+    _cites_expected_evidence,
     _LiveScientificLearningModel,
     _materialize_runtime_slice,
+    _ProviderFreeSemanticModel,
     _runtime_digest,
+    _validate_live_preflight,
 )
+from scripts.run_state_only_normal_live_canary import _ResponseRecorder
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS_ROOT = ROOT / "artifacts" / "evaluation" / "phase9-long-horizon-v3"
+
+
+def test_live_learning_log_retains_timeout_diagnostics_once(tmp_path: Path) -> None:
+    path = tmp_path / "learning-calls.jsonl"
+    model = _LiveScientificLearningModel(None, path)  # type: ignore[arg-type]
+    request = SimpleNamespace(model_dump=lambda **kwargs: {"request": "frozen"})
+    diagnostics = {"stderr_markers": ["reconnecting"], "cli_event_count": 1}
+
+    def timeout() -> None:
+        raise CodexCliTimeout("deadline", diagnostics=diagnostics)
+
+    with pytest.raises(CodexCliTimeout):
+        model._call(protocol="learning_hypothesis", request=request, prompt="test", invoke=timeout)
+    records = [json.loads(line) for line in path.read_text().splitlines()]
+    assert model.physical_calls == len(records) == 1
+    assert records[0]["provider_diagnostics"] == diagnostics
+    assert records[0]["succeeded"] is False
+
+
+def test_state_canary_log_retains_timeout_diagnostics_once(tmp_path: Path) -> None:
+    path = tmp_path / "state-calls.jsonl"
+    diagnostics = {"stderr_markers": ["network"]}
+
+    def timeout(request: object) -> None:
+        raise CodexCliTimeout("deadline", diagnostics=diagnostics)
+
+    delegate = SimpleNamespace(
+        render_prompt=lambda request: "test",
+        render_payload=lambda request: {},
+        deliberate=timeout,
+    )
+    request = SimpleNamespace(
+        context=SimpleNamespace(snapshot=SimpleNamespace(scope_id="run")),
+        phase=SimpleNamespace(value="investigation"),
+        model_dump=lambda **kwargs: {"request": "frozen"},
+    )
+    model = _ResponseRecorder(delegate, path)
+    with pytest.raises(CodexCliTimeout):
+        model.deliberate(request)
+    records = [json.loads(line) for line in path.read_text().splitlines()]
+    assert len(records) == 1
+    assert records[0]["provider_diagnostics"] == diagnostics
 
 
 def test_live_learning_log_preserves_invalid_response_bytes(tmp_path: Path) -> None:
@@ -62,6 +116,161 @@ def test_full_system_gate_freezes_100_signals_as_five_batches_of_20() -> None:
     assert SEMANTIC_CALL_LIMIT == 39
     assert LEARNING_CALL_LIMIT == 65
     assert TOTAL_CALL_LIMIT == 104
+
+
+def test_source_answer_accepts_exact_discovered_citation_without_redundant_search() -> None:
+    assert _cites_expected_evidence(("evidence-expected",), "evidence-expected")
+    assert not _cites_expected_evidence(("evidence-other",), "evidence-expected")
+
+
+def test_provider_free_source_answer_uses_exact_visible_evidence_without_search() -> None:
+    exact_handle = RunHandle(kind=HandleKind.EVIDENCE, token="exact-evidence")
+    distractor_handle = RunHandle(kind=HandleKind.EVIDENCE, token="state-distractor")
+    request = SimpleNamespace(
+        mode=SimpleNamespace(value="question"),
+        context=SimpleNamespace(
+            trigger=SimpleNamespace(
+                question=(
+                    "What does Qualtrics report in the record that says "
+                    "Project 1056EE is watching?"
+                )
+            ),
+            visible_evidence=(
+                SimpleNamespace(
+                    handle=exact_handle,
+                    content="[Qualtrics/survey] Project 1056EE is watching.",
+                ),
+                SimpleNamespace(
+                    handle=distractor_handle,
+                    content="Project 1056EE is approved and awaiting deployment.",
+                ),
+            ),
+        ),
+        search_results=(),
+        object_local_states=(
+            SimpleNamespace(
+                entries=(
+                    SimpleNamespace(
+                        dimension="execution status",
+                        statement="Project 1056EE is approved and awaiting deployment.",
+                        supporting_evidence_handles=(distractor_handle,),
+                    ),
+                )
+            ),
+        ),
+    )
+
+    response = _ProviderFreeSemanticModel().deliberate(request)
+
+    answer = response.calls[0]
+    assert answer.tool == "answer"
+    assert answer.segments[0].citation_handles == (exact_handle,)
+    assert answer.segments[0].text == "[Qualtrics/survey] Project 1056EE is watching."
+
+
+def test_live_preflight_requires_exact_git_commit(tmp_path: Path) -> None:
+    path = tmp_path / "preflight.json"
+    payload = {
+        "lane": "provider_free",
+        "passed": True,
+        "physical_model_calls": 0,
+        "runtime_digest": "a" * 64,
+        "git_commit": "b" * 40,
+        "environment": {"git_dirty_paths": []},
+    }
+    path.write_text(
+        json.dumps({**payload, "receipt_digest": json_digest(payload)}),
+        encoding="utf-8",
+    )
+
+    _validate_live_preflight(path, "a" * 64, "b" * 40)
+    with pytest.raises(RuntimeError, match="matching clean passing provider-free preflight"):
+        _validate_live_preflight(path, "a" * 64, "c" * 40)
+
+
+@pytest.mark.parametrize("hypotheses_batched", [True, False, None])
+def test_multisource_quality_review_is_digest_bound_and_uses_dynamic_counts(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    hypotheses_batched: bool | None,
+) -> None:
+    monkeypatch.setattr(multisource, "SIGNAL_COUNT", 40)
+    monkeypatch.setattr(multisource, "EXPECTED_BATCH_COUNT", 2)
+    monkeypatch.setattr(multisource, "BATCH_SIZE", 20)
+    run_dir = tmp_path / "provider-free-quality"
+    native_path = run_dir / "input" / "runtime" / "open-native-records.jsonl.gz"
+    native_path.parent.mkdir(parents=True)
+    with gzip.open(CORPUS_ROOT / "runtime" / "open-native-records.jsonl.gz", "rt") as stream:
+        template = NativeSourceRecord.model_validate_json(next(stream))
+    source_keys = [
+        "issue_tracker",
+        "executive_email",
+        "wiki",
+        "document_drive",
+        "team_chat",
+        *(f"source-{ordinal:02d}" for ordinal in range(35)),
+    ]
+    with gzip.open(native_path, "wt", encoding="utf-8") as stream:
+        for source_key in source_keys:
+            stream.write(template.model_copy(update={"source_key": source_key}).model_dump_json())
+            stream.write("\n")
+
+    export_path = run_dir / "tenant-state.jsonl.gz"
+    with gzip.open(export_path, "wt", encoding="utf-8") as stream:
+        for entry_ordinal in range(8):
+            for version, operation in ((1, "add"), (2, "revise")):
+                stream.write(
+                    json.dumps(
+                        {
+                            "schema": "semantic_runs",
+                            "table": "object_local_state_entry_versions",
+                            "row": {
+                                "entry_id": f"entry-{entry_ordinal}",
+                                "entry_version": version,
+                                "formation_mode": "observed",
+                                "operation": operation,
+                            },
+                        }
+                    )
+                    + "\n"
+                )
+
+    base_receipt_digest = "d" * 64
+    receipt = {
+        "execution_id": "provider-free-dynamic-quality",
+        "receipt_digest": base_receipt_digest,
+        "lane": "provider_free",
+        "passed": True,
+        "batches": [{"member_count": 20}, {"member_count": 20}],
+        "learning": {
+            "frontiers": [
+                {"from_learning_sequence": 0, "through_learning_sequence": 1, "seed_ids": ["s1"]},
+                {"from_learning_sequence": 1, "through_learning_sequence": 2, "seed_ids": []},
+                {"from_learning_sequence": 2, "through_learning_sequence": 3, "seed_ids": []},
+            ],
+            "seed_outcomes": [{"disposition": "no_candidate"}],
+            "discovery_request_count": 1,
+            "hypothesis_request_count": 1,
+        },
+        "invariants": {
+            "automatic_learning_replay_zero_calls": True,
+            "automatic_learning_tail_below_trigger_threshold": True,
+        },
+    }
+    if hypotheses_batched is not None:
+        receipt["invariants"]["automatic_learning_hypotheses_batched"] = hypotheses_batched
+    (run_dir / "receipt.json").write_text(json.dumps(receipt), encoding="utf-8")
+
+    assert multisource._quality_review(run_dir) is (hypotheses_batched is True)
+    quality = json.loads((run_dir / multisource.QUALITY_REVIEW).read_text(encoding="utf-8"))
+    quality_digest = quality.pop("receipt_digest")
+
+    assert json_digest(quality) == quality_digest
+    assert quality["base_receipt_digest"] == base_receipt_digest
+    assert quality["checks"]["exactly_2_true_width_20_batches"] is True
+    assert quality["checks"]["automatic_learning_checkpointed_every_boundary"] is True
+    assert quality["checks"]["hypothesis_calls_are_batched"] is (hypotheses_batched is True)
+    assert "40 assimilations" in quality["proof_boundary"]
 
 
 def test_full_system_slice_has_explicit_connected_coverage_and_one_revision(

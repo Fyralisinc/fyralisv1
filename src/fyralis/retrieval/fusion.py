@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass
 
 from fyralis.retrieval.algebra import CandidateDomain, RetrievalPathway
@@ -131,13 +132,22 @@ def _fuse_one_need(receipts: tuple[CandidateReceipt, ...]) -> tuple[FusedCandida
                 item.rank,
                 best_by_pathway.get(item.pathway, item.rank),
             )
-        score = len(best_by_pathway) * PATHWAY_BREADTH_SCALE + sum(
-            RRF_SCALE // (RRF_K + rank) for rank in best_by_pathway.values()
+        score = rank_fusion_score(
+            tuple(best_by_pathway.values()),
+            exact=RetrievalPathway.EXACT in best_by_pathway,
         )
-        if any(item.pathway == RetrievalPathway.EXACT for item in ordered):
-            score += EXACT_BONUS
         fused.append(FusedCandidate(candidate=candidate, score=score, receipts=ordered))
     return tuple(sorted(fused, key=_fused_sort_key))
+
+
+def rank_fusion_score(best_pathway_ranks: Collection[int], *, exact: bool = False) -> int:
+    """Score one best rank per distinct pathway, without assuming a retrieval domain."""
+
+    return (
+        len(best_pathway_ranks) * PATHWAY_BREADTH_SCALE
+        + sum(RRF_SCALE // (RRF_K + rank) for rank in best_pathway_ranks)
+        + (EXACT_BONUS if exact else 0)
+    )
 
 
 def _fused_sort_key(

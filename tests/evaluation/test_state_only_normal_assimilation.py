@@ -136,6 +136,7 @@ class _StateOnlyModel:
                         object=objects["Project D9BE44"],
                         add=(
                             StateEntryAdd(
+
                                 dimension="execution status",
                                 statement="Project D9BE44 is currently in review.",
                                 basis_evidence_handles=request.context.trigger.evidence_handles,
@@ -181,6 +182,7 @@ class _StateOnlyModel:
                         object=objects["CP-9 Requirement"],
                         add=(
                             StateEntryAdd(
+
                                 dimension="recovery certification dependency",
                                 statement=(
                                     "CP-9 Requirement currently requires Aster recovery "
@@ -195,19 +197,7 @@ class _StateOnlyModel:
         if "Sales attributes Q2 churn" in trigger_text:
             return SemanticTurnResponse(
                 calls=(
-                    UpdateObjectStateCall(
-                        object=objects["Project D9BE44"],
-                        add=(
-                            StateEntryAdd(
-                                dimension="Q2 churn cause",
-                                statement=(
-                                    "Sales and Support currently disagree whether Project D9BE44 "
-                                    "Q2 churn is driven by pricing or onboarding failures."
-                                ),
-                                basis_evidence_handles=request.context.trigger.evidence_handles,
-                            ),
-                        ),
-                    ),
+                    NoChangeCall(reason="Attributed opinions do not originate a State question."),
                 )
             )
         if "is no longer blocked" in trigger_text:
@@ -377,6 +367,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
         source="state-only-project-status",
         item="status",
         content="Project D9BE44 is in review.",
+        attributes=(("native_signal_type", "monitoring.event.text"),),
         order=1,
         capability=RevisionCapability.PATCH_PREDECESSOR_CHAIN,
         source_created_at=review_time,
@@ -424,6 +415,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
         predecessor="r1",
         capability=RevisionCapability.PATCH_PREDECESSOR_CHAIN,
         content="Project D9BE44 corrects its current status to blocked.",
+        attributes=(("native_signal_type", "monitoring.event.text"),),
         source_created_at=review_time + timedelta(days=2),
         source_updated_at=review_time + timedelta(days=2),
     )
@@ -444,6 +436,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
         tenant,
         source="state-only-requirement-source",
         item="cp-9",
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         content=(
             "CP-9 Requirement states CP-9 requires Aster recovery certification before EMEA "
             "expansion; Orion has not begun EMEA expansion."
@@ -457,6 +450,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
         source="state-only-sales-view",
         item="churn",
         content="Sales attributes Q2 churn for Project D9BE44 to pricing.",
+        attributes=(("native_signal_type", "team_chat.events_api.message.event.text"),),
     )
     support_view = commit_evidence(
         evidence_ledger,
@@ -464,6 +458,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
         source="state-only-support-view",
         item="churn",
         content="Support attributes Q2 churn for Project D9BE44 to onboarding failures.",
+        attributes=(("native_signal_type", "team_chat.events_api.message.event.text"),),
     )
     bind_objects(object_registry, sales_view, (sales, project), viewer)
     bind_objects(object_registry, support_view, (support, project), viewer)
@@ -473,6 +468,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
         tenant,
         source="state-only-project-status",
         item="review-closed",
+        attributes=(("native_signal_type", "monitoring.event.text"),),
         content=(
             "Project D9BE44 is no longer blocked; its review is complete and the blocked review "
             "status is no longer current."
@@ -505,7 +501,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
         (
             "state-only-perspectives",
             (sales_view, support_view),
-            SemanticDisposition.COMPLETED_WITH_WRITES,
+            SemanticDisposition.COMPLETED_NO_CHANGE,
         ),
         ("state-only-closure", (closure,), SemanticDisposition.COMPLETED_WITH_WRITES),
         ("state-only-source-description", (unchanged,), SemanticDisposition.COMPLETED_NO_CHANGE),
@@ -617,7 +613,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
             ORDER BY operation
             """
         ).fetchall()
-        assert operations == [("add", 3), ("close", 1), ("revise", 1)]
+        assert operations == [("add", 2), ("close", 1), ("revise", 1)]
         object_effects = dict(
             connection.execute(
                 """
@@ -627,7 +623,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
                 """
             ).fetchall()
         )
-        assert object_effects == {project.object_id: 4, requirement.object_id: 1}
+        assert object_effects == {project.object_id: 3, requirement.object_id: 1}
         project_active = connection.execute(
             """
             SELECT active_entry_version_ids
@@ -638,7 +634,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
             """,
             (str(project.object_id),),
         ).fetchone()
-        assert project_active is not None and len(project_active[0]) == 1
+        assert project_active is not None and len(project_active[0]) == 0
         active_dimensions = connection.execute(
             """
             WITH latest AS (
@@ -657,7 +653,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
             """,
             (str(project.object_id),),
         ).fetchall()
-        assert active_dimensions == [("Q2 churn cause",)]
+        assert active_dimensions == []
         assert connection.execute(
             """
             SELECT count(*)
@@ -671,6 +667,7 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
     assert source_handle.kind == HandleKind.SOURCE_INSTANCE
     try:
         StateEntryAdd(
+
             dimension="source-derived state",
             statement="Project D9BE44 has a source-derived state.",
             basis_evidence_handles=(RunHandle(kind=HandleKind.SOURCE_INSTANCE, token="source"),),

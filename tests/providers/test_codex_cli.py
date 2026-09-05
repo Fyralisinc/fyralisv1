@@ -19,7 +19,7 @@ from fyralis.providers import (
     CodexCliTimeout,
     CodexCliUnavailable,
 )
-from fyralis.providers.codex_cli import _run_process
+from fyralis.providers.codex_cli import _parse_transport_call, _run_process
 from fyralis.retrieval import (
     BootstrapMode,
     BudgetReport,
@@ -39,7 +39,6 @@ from fyralis.semantic_loop import (
     InvestigationActivationRoute,
     InvestigationDurability,
     InvestigationHandle,
-    LearningDiscoveryOutput,
     LearningDiscoveryRequest,
     LearningFrontierEntry,
     LearningHypothesisOutput,
@@ -47,6 +46,7 @@ from fyralis.semantic_loop import (
     LearningModelOutput,
     LearningModelRequest,
     LearningOwnerCandidate,
+    LearningProposal,
     NoChangeCall,
     ObjectDossier,
     ObjectLocalStateContext,
@@ -61,7 +61,11 @@ from fyralis.semantic_loop import (
     SemanticTurnRequest,
     SemanticTurnResponse,
 )
-from fyralis.semantic_loop.learning import LearningStateEntryVersion, LearningTrajectory
+from fyralis.semantic_loop.learning import (
+    ActiveSynthesizedEntry,
+    LearningStateEntryVersion,
+    LearningTrajectory,
+)
 from fyralis.semantic_loop.payload import turn_request_digest
 
 
@@ -236,6 +240,7 @@ def test_codex_cli_provider_uses_isolated_schema_constrained_exec() -> None:
             "minItems": 1,
             "maxItems": 8,
         }
+        assert investigation["properties"]["question"]["maxLength"] == 1_000
         assert {item["properties"]["tool"]["const"] for item in calls["items"]["anyOf"]} == {
             "search_memory",
             "remember",
@@ -400,9 +405,12 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
         )
         assert state_schema["properties"]["add"]["maxItems"] == 16
         assert "lifecycle" not in state_schema["properties"]["add"]["items"]["properties"]
-        assert state_schema["properties"]["add"]["items"]["properties"][
-            "epistemic_form"
-        ]["enum"] == ["governing_fact", "attributed_report", "qualified_synthesis"]
+        addition_schema = state_schema["properties"]["add"]["items"]
+        assert "origin" not in addition_schema["properties"]
+        assert "origin" not in state_schema["properties"]["revise"]["items"]["properties"]
+        assert state_schema["properties"]["add"]["items"]["properties"]["epistemic_form"][
+            "enum"
+        ] == ["governing_fact", "attributed_report", "qualified_synthesis"]
         assert (
             state_schema["properties"]["revise"]["items"]["properties"]["statement"]["maxLength"]
             == 1_980
@@ -417,6 +425,12 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
         assert state_schema["properties"]["support"]["items"]["properties"] == {
             "entry": {"type": "string", "enum": [atlas_entry.token]},
             "evidence_handle": {"type": "string", "enum": ["e1"]},
+            "reason": {"type": "string", "minLength": 1, "maxLength": 500},
+        }
+        assert set(state_schema["properties"]["support"]["items"]["required"]) == {
+            "entry",
+            "evidence_handle",
+            "reason",
         }
         assert state_schema["properties"]["keep"]["items"]["properties"] == {
             "entry": {"type": "string", "enum": [atlas_entry.token]},
@@ -431,6 +445,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
                             "object": atlas.token,
                             "add": [
                                 {
+
                                     "dimension": "deployment review status",
                                     "epistemic_form": "governing_fact",
                                     "statement": "Atlas deployment is approved.",
@@ -461,6 +476,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
     assert response.calls[0].tool == "update_object_state"
     assert response.calls[0].add[0].lifecycle.value == "continuous"
     assert response.calls[0].add[0].epistemic_form.value == "governing_fact"
+    assert "origin" not in response.calls[0].add[0].model_dump()
     assert response.calls[0].keep[0].entry == atlas_entry
     assert payload["object_local_states"] == [
         {
@@ -468,6 +484,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
             "entries": [
                 {
                     "entry": atlas_entry.token,
+                    "presentation": "detailed",
                     "dimension": "deployment review status",
                     "statement": "Atlas deployment has recently stalled during review.",
                     "status": "writable_observed_state",
@@ -604,6 +621,7 @@ def test_codex_cli_question_cites_opaque_state_support_without_rendering_raw_evi
     ]
     assert payload["object_local_states"][0]["entries"][0] == {
         "entry": "atlas-approval",
+        "presentation": "detailed",
         "dimension": "launch approval status",
         "statement": "Atlas is currently approved for launch.",
         "status": "read_only_current_state",
@@ -653,6 +671,7 @@ def test_codex_cli_projects_bounded_history_as_superseded_orientation_only() -> 
             "entries": [
                 {
                     "entry": "atlas-approval",
+                    "presentation": "detailed",
                     "dimension": "launch approval status",
                     "statement": "Atlas is currently approved for launch.",
                     "status": "writable_observed_state",
@@ -789,7 +808,7 @@ def test_codex_cli_projects_exact_signal_semantics_and_authority_ceiling() -> No
     request = base.model_copy(
         update={
             "context": base.context.model_copy(update={"visible_evidence": (evidence,)}),
-            "signal_type_catalog_version": "signal-types-v2",
+            "signal_type_catalog_version": "signal-types-v3",
             "signal_types": (
                 SemanticSignalType(
                     signal_type="meeting_transcript.recording.transcript.summary",
@@ -799,6 +818,7 @@ def test_codex_cli_projects_exact_signal_semantics_and_authority_ceiling() -> No
                         "retain attribution and meeting context."
                     ),
                     epistemic_ceiling="attributed_report",
+
                 ),
             ),
         }
@@ -810,7 +830,7 @@ def test_codex_cli_projects_exact_signal_semantics_and_authority_ceiling() -> No
         "meeting_transcript.recording.transcript.summary"
     )
     assert payload["signal_type_catalog"] == {
-        "version": "signal-types-v2",
+        "version": "signal-types-v3",
         "definitions": [
             {
                 "signal_type": "meeting_transcript.recording.transcript.summary",
@@ -820,9 +840,106 @@ def test_codex_cli_projects_exact_signal_semantics_and_authority_ceiling() -> No
                     "retain attribution and meeting context."
                 ),
                 "epistemic_ceiling": "attributed_report",
+
             }
         ],
     }
+
+
+def test_codex_cli_projects_claim_ceiling_without_origin_permission() -> None:
+    request = _request().model_copy(
+        update={
+            "signal_type_catalog_version": "signal-types-v3",
+            "signal_types": (
+                SemanticSignalType(
+                    signal_type="executive_email.graph.message.body.content",
+                    description="An attributed executive communication and its explicit acts.",
+                    epistemic_ceiling="attributed_report",
+
+                ),
+            ),
+        }
+    )
+    payload = CodexCliProvider(CodexCliConfig()).render_payload(request)
+    definition = payload["signal_type_catalog"]["definitions"][0]
+    assert definition["epistemic_ceiling"] == "attributed_report"
+    assert "state_origins" not in definition
+
+
+@pytest.mark.parametrize("origin", (None, "native_fact", "unrestricted"))
+def test_codex_cli_accepts_new_add_and_rejects_legacy_origin(origin: str | None) -> None:
+    addition: dict[str, object] = {
+        "dimension": "deployment approval",
+        "epistemic_form": "governing_fact",
+        "statement": "Atlas deployment is approved.",
+        "basis_evidence_handles": ["e1"],
+    }
+    if origin is not None:
+        addition["origin"] = origin
+    raw: dict[str, object] = {
+        "tool": "update_object_state",
+        "object": "object-1",
+        "add": [addition],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": [],
+    }
+    if origin is None:
+        call = _parse_transport_call(_request(), "update_object_state", raw)
+        assert call.tool == "update_object_state"
+        assert call.add[0].dimension == "deployment approval"
+    else:
+        with pytest.raises(ValueError, match="invalid envelope"):
+            _parse_transport_call(_request(), "update_object_state", raw)
+
+
+@pytest.mark.parametrize("reason", [None, "", " \n\t", "x" * 501])
+def test_codex_cli_rejects_missing_blank_or_oversized_support_reason(reason: str | None) -> None:
+    request, raw = _support_transport(reason)
+    with pytest.raises((TypeError, ValueError)):
+        _parse_transport_call(request, "update_object_state", raw)
+
+
+def _support_transport(reason: str | None) -> tuple[SemanticTurnRequest, dict[str, object]]:
+    base = _request()
+    entry = ObjectLocalStateEntryHandle(token="atlas-status")
+    request = base.model_copy(
+        update={
+            "object_local_states": (
+                ObjectLocalStateContext(
+                    object_handle=base.context.resolved_objects[0].handle,
+                    entries=(
+                        ObjectLocalStateEntryContext(
+                            entry=entry,
+                            dimension="review duration",
+                            statement="Atlas latest review took four days.",
+                        ),
+                    ),
+                ),
+            )
+        }
+    )
+    support = {"entry": entry.token, "evidence_handle": "e1"}
+    if reason is not None:
+        support["reason"] = reason
+    return request, {
+        "tool": "update_object_state",
+        "object": "object-1",
+        "add": [],
+        "revise": [],
+        "close": [],
+        "keep": [],
+        "support": [support],
+    }
+
+
+def test_codex_cli_preserves_whole_claim_support_reason() -> None:
+    reason = "The independent record confirms four days for the same latest review."
+    request, raw = _support_transport(reason)
+    call = _parse_transport_call(request, "update_object_state", raw)
+    assert call.support[0].reason == reason
+    assert call.model_dump(mode="json")["support"][0]["reason"] == reason
 
 
 def test_dossier_projection_renders_records_once_and_accounts_catalog_and_index() -> None:
@@ -1092,7 +1209,7 @@ def test_codex_cli_timeout_terminates_the_entire_provider_process_group(
         "time.sleep(30)"
     )
 
-    with pytest.raises(subprocess.TimeoutExpired):
+    with pytest.raises(CodexCliTimeout):
         _run_process(
             (sys.executable, "-c", wrapper_code),
             "",
@@ -1281,11 +1398,18 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
             )
             for ordinal in range(1, 4)
         ),
+        active_synthesized_entries=(
+            ActiveSynthesizedEntry(
+                owner_object_id=ObjectId("companyyear"),
+                entry_version_id="learned-readiness-v1",
+                dimension="readiness pattern",
+                statement="Readiness changes usually resolve within one day.",
+            ),
+        ),
     )
     hypothesis_request = LearningHypothesisRequest(
         seed_id="seed-1",
         hypothesis="Readiness may recur.",
-        population_scope="Reviewed readiness episodes.",
         why_useful="Could improve future interpretation.",
         trajectories=tuple(
             LearningTrajectory(
@@ -1334,59 +1458,50 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
                 ]
                 == 3
             )
+            focus_schema = schema["properties"]["seeds"]["items"]["properties"][
+                "focus_object_ids"
+            ]
+            assert "companyyear" in focus_schema["items"]["enum"]
             payload = {
-                "seeds": [],
-                "dismissed": [
+                "seeds": [
                     {
-                        "entry_version_id": item.entry_version_id,
-                        "reason": "No reusable hypothesis.",
+                        "ordinal": 1,
+                        "hypothesis": "The active one-day belief may no longer hold.",
+                        "why_useful": "It prevents an obsolete expectation from remaining active.",
+                        "focus_object_ids": ["companyyear"],
+                        "source_entry_version_ids": ["entry-1-v1"],
+                        "target_entry_version_id": "learned-readiness-v1",
                     }
-                    for item in discovery_request.frontier_entries
-                ],
+                ]
             }
         else:
             assert "FROZEN HYPOTHESIS CONTEXT" in prompt
-            assert "Context may shape the theory, but it is never independent support" in prompt
-            assert "keep it in_scope with an empty role list" in prompt
+            assert "never raw Evidence" in prompt
+            assert "Unreferenced issued cases are\nneutral" in prompt
             properties = schema["properties"]
-            assert "trajectory_assessments" in properties
-            assert "supporting_state_version_ids" not in properties
-            assessment = properties["trajectory_assessments"]["items"]
-            assert assessment["properties"]["trajectory_id"]["enum"] == [
-                "trajectory-1",
-                "trajectory-2",
-                "trajectory-3",
-            ]
-            assert assessment["properties"]["roles"]["items"]["enum"] == [
-                "basis",
-                "comparison",
-                "falsification_test",
-                "counterexample",
-                "context",
-            ]
+            assert set(properties) == {
+                "decision",
+                "reason",
+                "search_questions",
+                "grounding_trajectory_ids",
+                "falsification_trajectory_ids",
+                "counterexample_trajectory_ids",
+                "proposal",
+            }
             payload = {
-                "decision": "no_candidate",
-                "trajectory_assessments": [
-                    {
-                        "trajectory_id": item.trajectory_id,
-                        "population": (
-                            "out_of_scope" if item.trajectory_id == "trajectory-3" else "in_scope"
-                        ),
-                        "roles": (
-                            ["context"]
-                            if item.trajectory_id == "trajectory-3"
-                            else ([] if item.trajectory_id == "trajectory-2" else ["basis"])
-                        ),
-                        "out_of_scope_reason": (
-                            "Vendor workflow context, not a Project episode."
-                            if item.trajectory_id == "trajectory-3"
-                            else None
-                        ),
-                    }
-                    for item in hypothesis_request.trajectories
-                ],
-                "falsification_result": "falsified",
-                "reason": "The evidence does not establish a reusable conclusion.",
+                "decision": "learned_belief",
+                "reason": "Two histories establish the narrow pattern and one tests it.",
+                "search_questions": [],
+                "grounding_trajectory_ids": ["trajectory-1", "trajectory-2"],
+                "falsification_trajectory_ids": ["trajectory-2"],
+                "counterexample_trajectory_ids": [],
+                "proposal": {
+                    "text": "Readiness recurs in the observed histories.",
+                    "dimension": "readiness recurrence",
+                    "resolution_test": "Reject if a comparable history does not recur.",
+                    "target_entry_version_id": None,
+                    "retire": False,
+                },
             }
         _output_path(command).write_text(json.dumps(payload), encoding="utf-8")
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -1395,174 +1510,32 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
     discovery = provider.discover_learning(discovery_request)
     hypothesis = provider.test_learning_hypothesis(hypothesis_request)
 
-    assert discovery == LearningDiscoveryOutput(
-        dismissed=tuple(
-            {
-                "entry_version_id": item.entry_version_id,
-                "reason": "No reusable hypothesis.",
-            }
-            for item in discovery_request.frontier_entries
-        )
-    )
+    assert discovery.seeds[0].focus_object_ids == (ObjectId("companyyear"),)
+    assert discovery.seeds[0].target_entry_version_id == "learned-readiness-v1"
     assert hypothesis == LearningHypothesisOutput(
-        decision="no_candidate",
-        trajectory_assessments=tuple(
-            {
-                "trajectory_id": item.trajectory_id,
-                "population": (
-                    "out_of_scope" if item.trajectory_id == "trajectory-3" else "in_scope"
-                ),
-                "roles": (
-                    ["context"]
-                    if item.trajectory_id == "trajectory-3"
-                    else ([] if item.trajectory_id == "trajectory-2" else ["basis"])
-                ),
-                "out_of_scope_reason": (
-                    "Vendor workflow context, not a Project episode."
-                    if item.trajectory_id == "trajectory-3"
-                    else None
-                ),
-            }
-            for item in hypothesis_request.trajectories
+        decision="learned_belief",
+        grounding_trajectory_ids=("trajectory-1", "trajectory-2"),
+        falsification_trajectory_ids=("trajectory-2",),
+        proposal=LearningProposal(
+            text="Readiness recurs in the observed histories.",
+            dimension="readiness recurrence",
+            resolution_test="Reject if a comparable history does not recur.",
         ),
-        falsification_result="falsified",
-        reason="The evidence does not establish a reusable conclusion.",
+        reason="Two histories establish the narrow pattern and one tests it.",
     )
 
 
-def test_codex_cli_provider_accepts_preserved_live_neutral_in_scope_investigation() -> None:
-    fixture_path = (
-        Path(__file__).with_name("fixtures")
-        / "scientific_learning_v5_neutral_in_scope_investigation.json"
-    )
-    response_bytes = fixture_path.read_bytes()
-    payload = json.loads(response_bytes)
-    trajectory_ids = tuple(
-        item["trajectory_id"] for item in payload["trajectory_assessments"]
-    )
-    owner_ids = tuple(ObjectId(item) for item in payload["focus_object_ids"])
-    request = LearningHypothesisRequest(
-        seed_id="preserved-live-neutral-investigation",
-        hypothesis="Post-approval constraints may increase deployment dwell.",
-        population_scope="Projects using the shared release-readiness workflow.",
-        why_useful="It could focus follow-up investigation on shared deployment constraints.",
-        trajectories=tuple(
-            LearningTrajectory(
-                trajectory_id=trajectory_id,
-                episode_id=f"episode-{ordinal}",
-                access_scope_digest="0" * 64,
-                entries=(
-                    LearningStateEntryVersion(
-                        object_id=owner_ids[ordinal % len(owner_ids)],
-                        state_version=1,
-                        state_effect_digest=f"{ordinal:x}"[-1] * 64,
-                        entry_version_id=f"entry-{ordinal}-v1",
-                        dimension="release-readiness status",
-                        statement=f"Project {ordinal} is approved and awaiting deployment.",
-                    ),
-                ),
-            )
-            for ordinal, trajectory_id in enumerate(trajectory_ids, start=1)
-        ),
-        owner_candidates=tuple(
-            LearningOwnerCandidate(
-                object_id=object_id,
-                object_name=f"Project {ordinal}",
-                object_kind="project",
-            )
-            for ordinal, object_id in enumerate(owner_ids, start=1)
-        ),
-    )
+@pytest.mark.parametrize(
+    "fixture_name",
+    (
+        "scientific_learning_v5_neutral_in_scope_investigation.json",
+        "scientific_learning_v6_empty_focus_investigation.json",
+    ),
+)
+def test_historical_scientific_learning_receipts_are_not_current_outputs(
+    fixture_name: str,
+) -> None:
+    payload = json.loads((Path(__file__).with_name("fixtures") / fixture_name).read_bytes())
 
-    def runner(
-        command: tuple[str, ...], prompt: str, workspace: Path, timeout: float
-    ) -> subprocess.CompletedProcess[str]:
-        del workspace, timeout
-        assert "keep it in_scope with an empty role list" in prompt
-        schema = json.loads(
-            Path(command[command.index("--output-schema") + 1]).read_text(encoding="utf-8")
-        )
-        roles_schema = schema["properties"]["trajectory_assessments"]["items"]["properties"][
-            "roles"
-        ]
-        assert "minItems" not in roles_schema
-        _output_path(command).write_bytes(response_bytes)
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    output = CodexCliProvider(CodexCliConfig(), runner=runner).test_learning_hypothesis(request)
-
-    neutral = next(item for item in output.trajectory_assessments if not item.roles)
-    assert output.decision == "investigation"
-    assert len(output.trajectory_assessments) == 12
-    assert neutral.trajectory_id == "episode:olste_bc99ec577a457174470118057754fc51"
-    assert neutral.population == "in_scope"
-    assert neutral.out_of_scope_reason is None
-    assert output.owner_object_id is None
-    assert output.dimension is None
-    assert output.statement is None
-    assert output.time_or_condition_scope is None
-    assert output.strength is None
-
-
-def test_codex_cli_provider_accepts_live_shaped_investigation_without_focus() -> None:
-    fixture_path = (
-        Path(__file__).with_name("fixtures")
-        / "scientific_learning_v6_empty_focus_investigation.json"
-    )
-    response_bytes = fixture_path.read_bytes()
-    payload = json.loads(response_bytes)
-    trajectory_ids = tuple(
-        item["trajectory_id"] for item in payload["trajectory_assessments"]
-    )
-    request = LearningHypothesisRequest(
-        seed_id="preserved-live-empty-focus-investigation",
-        hypothesis="Source diversity may increase disagreement in Project status terminology.",
-        population_scope="Projects with multiple operational-status reports.",
-        why_useful="It could improve source-aware status interpretation.",
-        trajectories=tuple(
-            LearningTrajectory(
-                trajectory_id=trajectory_id,
-                episode_id=f"entry:{ordinal:02d}",
-                access_scope_digest="0" * 64,
-                entries=(
-                    LearningStateEntryVersion(
-                        object_id=ObjectId(f"object-{ordinal:02d}"),
-                        state_version=1,
-                        state_effect_digest=f"{ordinal:x}"[-1] * 64,
-                        entry_version_id=f"entry-{ordinal:02d}-v1",
-                        dimension="project operational status",
-                        statement=f"Project {ordinal:02d} has an attributed status report.",
-                    ),
-                ),
-            )
-            for ordinal, trajectory_id in enumerate(trajectory_ids, start=1)
-        ),
-        owner_candidates=tuple(
-            LearningOwnerCandidate(
-                object_id=ObjectId(f"object-{ordinal:02d}"),
-                object_name=f"Project {ordinal:02d}",
-                object_kind="project",
-            )
-            for ordinal in range(1, 9)
-        ),
-    )
-
-    def runner(
-        command: tuple[str, ...], prompt: str, workspace: Path, timeout: float
-    ) -> subprocess.CompletedProcess[str]:
-        del workspace, timeout
-        assert "focus Objects are retrieval routes, not owners" in prompt
-        assert "focus_object_ids empty" in prompt
-        schema = json.loads(
-            Path(command[command.index("--output-schema") + 1]).read_text(encoding="utf-8")
-        )
-        focus_schema = schema["properties"]["focus_object_ids"]
-        assert "minItems" not in focus_schema
-        _output_path(command).write_bytes(response_bytes)
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    output = CodexCliProvider(CodexCliConfig(), runner=runner).test_learning_hypothesis(request)
-
-    assert output.decision == "investigation"
-    assert len(output.trajectory_assessments) == 10
-    assert output.focus_object_ids == ()
+    with pytest.raises(ValidationError):
+        LearningHypothesisOutput.model_validate(payload)
