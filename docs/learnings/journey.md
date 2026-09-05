@@ -6,6 +6,18 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-05
+- A fresh current-`main` provider-free longitudinal run exposed its first real end-to-end coherence
+  failure at the 1,000-signal checkpoint and stopped immediately. State remained compact and
+  temporally coherent through 1,030 ingested records: 376 immutable entry versions, 17 active
+  scopes/entries, maximum one active entry per scope and zero duplicate revisions, temporal
+  regressions, stale-only writes, ambiguous-only additions, assimilation failures or reconciliation
+  failures. The companion Learning write/replay and both periodic no-candidate checkpoints passed.
+  The checkpoint question's current State correctly retained Evidence with Operational metric 14,
+  but Retrieval cited an older same-Project/same-status record with metric 471; exact replay repeated
+  the wrong citation. This is a longitudinal State-to-Evidence basis-fidelity failure, not State
+  forgetting. A stale evaluator also rejects the currently required `Attributed report:` prefix and
+  must not be conflated with the citation failure. Database, dump, corpus and partial closeout are
+  retained; report: `docs/reports/longitudinal-coherence-1000-stop-20260905.md`.
 - Scientific Learning now has direct World Model qualification across three distinct pattern
   families. The balanced association corpus and the threshold corpus each passed the complete live
   lifecycle: learn an initial CompanyYear belief, challenge it first after three later

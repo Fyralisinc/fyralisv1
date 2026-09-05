@@ -5090,3 +5090,16 @@ Use the issued seed hypothesis as the stable Investigation question. Persist the
 materiality and the resolution test as the next evidence needed; retain the full proposal in the
 immutable model receipt. This produces a simpler durable record without truncating model output or
 expanding a shared storage contract.
+
+## LRN-20260905-LONGITUDINAL-01 — Correct current State does not guarantee basis-faithful answers
+
+At 1,000 chronological signals, current State retained the right Project status and the exact
+Evidence containing the requested operational metric. Answer Retrieval nevertheless selected an
+older record with the same Project and status but a different metric, and deterministic replay
+reproduced that wrong citation.
+
+Long-horizon coherence must score the whole State-to-Evidence answer path, not only active-State
+cardinality and temporal lifecycle. When a question is formed from current State, its exact basis
+must remain protected against older semantic lookalikes. Also keep evaluator drift separate: a
+regex that omits the required `Attributed report:` prefix is stale evaluation, whereas citing the
+wrong basis record is a real product failure.
