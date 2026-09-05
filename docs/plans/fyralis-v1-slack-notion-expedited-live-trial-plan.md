@@ -3,8 +3,9 @@
 - Status: execution plan requested by Sarthak Sharma, requesting project/change owner, on
   2026-09-05; no source implementation is part of this planning change.
 - Timebox: approximately 20 hours to a controlled company-data trial.
-- Purpose: prove one bounded Slack-and-Notion path from provider reads through a versioned
-  normalized observation and the existing V1 Evidence/Object/Think runtime.
+- Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
+  complete V1 Evidence/Object/Think path on a staged cohort, and make the expensive model drain
+  resumable and independently auditable.
 - Claim boundary: this is a disposable, operator-run trial lane. It is not Phase 2–5 production
   ingestion, a production security qualification, a reusable customer connector release, or
   authorization to expose results to users.
@@ -12,22 +13,26 @@
   authoritative for production. This plan temporarily reorders local work; it does not weaken or
   close any production gate.
 
-## 1. Fastest useful outcome
+## 1. Fastest reliable outcome
 
-The trial succeeds when the same command can run these three stages, with stage receipts and no
-secret or customer-content logging:
+The trial succeeds through four separately resumable commands, each with a sealed input/output
+manifest and no secret or customer-content logging:
 
 ```text
 Slack read API                    Notion read API
   auth.test                         users/me
-  conversations.list               search pages
+  conversations.list               search/retrieve pages
   history + thread replies          recursive block children
            \                       /
-            -> NormalizedObservationV1
-                    -> EvidenceCandidate / canonical V1 Evidence
-                    -> source-reference Object registration and exact binding
+            -> immutable content-addressed raw capture
+                    -> durable raw manifest/checkpoints
+                    -> strict NormalizedObservationV1 spool
+                    -> complete normalized manifest and replay audit
+                    -> Slack EvidenceCandidate / Notion DocumentOccurrence
+                    -> canonical V1 Evidence + exact source-reference Object binding
+                    -> frozen corpus/cohort and model-cost plan
                     -> existing assimilation worker and Semantic Loop (Think)
-                    -> State/Memory/run receipt inspection
+                    -> restartable State/Memory/run receipt inspection
 ```
 
 Historical data is the success path for both providers. Slack signed events and Notion webhooks
@@ -35,11 +40,26 @@ are not on the critical path: the simulator exposes Slack live events, but a fre
 receives no historical webhook replay, and the simulator's Notion emit integration is not the
 dependable backfill path.
 
-The trial deliberately does not force Slack or Notion through the Jira-only
-`NormalizedEnvelopeV1`, PR 2B memory custody fakes, or PR 2D's fail-closed
-`source_ingestion_v1` route. It uses the established direct V1 Evidence path already exercised by
-synthetic/document proofs. This means it proves the semantic product flow, not the production
-transport/readiness flow.
+Acquisition, normalization, canonical import and Think never run as one streaming command. The
+entire selected source corpus is captured and normalized first. Its counts, hashes, coverage,
+errors, truncations and estimated model batches are accepted before the first paid model call. A
+small representative cohort then runs through Think; the full drain begins only if that canary is
+green. An ingestion failure therefore cannot consume model budget, and a model failure never
+requires another provider pull.
+
+The trial preserves the production *stage boundaries* but does not force Slack or Notion through
+the Jira-only `NormalizedEnvelopeV1`, PR 2B memory custody fakes, or PR 2D's fail-closed
+`source_ingestion_v1` route. It uses durable local raw objects and an append-only normalized spool,
+then the established direct V1 Evidence/document paths. This proves the large-corpus semantic
+product flow and the contracts on either side of future S3/Kafka adapters; it does not prove the
+production transport/readiness implementation.
+
+Actual MinIO/Kafka are an optional, non-critical shadow assay after the complete simulator and
+canonical-import gates pass. They must never sit between the frozen corpus and tomorrow's Think
+run. Bringing real broker/object-store clients into V1's critical path now would require new runtime
+dependencies, product selection, persistent offsets/leases and generalization of the current
+Jira-shaped Phase 2 coordinator. That work cannot be qualified safely inside this timebox and adds
+no model-layer evidence.
 
 ## 2. Current repository facts
 
@@ -50,17 +70,19 @@ Already implemented and reused unchanged:
 - restart-safe assimilation/reconciliation, fixed-count batching and State/Memory persistence;
 - the opt-in `CodexCliProvider` and scripted provider;
 - strict migration tooling and disposable PostgreSQL test support;
-- structural document normalization if the bounded Notion page needs sectioning;
+- structural document normalization and durable document-section routing for large Notion pages;
 - donor-import guards and the Jira production-readiness route fence.
 
 Missing for this trial:
 
 - Slack and Notion V1 read clients and credential contracts;
+- content-addressed local raw custody, durable per-resource checkpoints and an append-only
+  normalized spool;
 - a small provider-neutral `NormalizedObservationV1` trial contract;
 - Slack-message and Notion-page normalizers;
 - a deterministic observation-to-`EvidenceCandidate` adapter;
-- an operator-only composition that registers source descriptors/Objects, binds Evidence and drains
-  existing Think work;
+- an operator-only composition that imports a sealed spool, registers source descriptors/Objects,
+  binds Evidence, produces a model-cost plan and drains existing Think work in capped stages;
 - one reproducible `/home/sarthak/spammer` end-to-end test and live-source dry-run procedure.
 
 The donor Slack/Notion connectors are reference material only. Their useful source identity,
@@ -71,32 +93,37 @@ repository at runtime.
 ## 3. Trial contract and semantic boundary
 
 `NormalizedObservationV1` is a closed, strict JSON contract owned by `fyralis.ingestion`. It is not
-the donor's Kafka `NormalizedEnvelope`, and it does not pretend raw custody occurred. It contains:
+the donor's Kafka `NormalizedEnvelope`. Every observation points to an exact content-addressed raw
+object in the sealed trial capture. It contains:
 
 - schema version and source type;
 - trusted tenant, source-instance and installation-generation assertions that the trial runner
   verifies against its local run manifest;
 - provider item ID, provider revision ID and immutable-event identity;
-- evidence kind, normalized nonblank content and source locator;
+- a discriminated Slack-message or Notion-document payload, normalized nonblank content and source
+  locator;
 - source-created/source-updated timestamps and author locator when present;
 - a typed source-container claim: provider namespace, stable provider ID, source-provided display
   name and V1 Object kind;
 - a tuple of sorted source attributes; and
-- a digest of the source response used to produce the observation, for local replay diagnostics
-  only. Raw payload bytes do not become Evidence identity and are not printed.
+- the exact raw-object key/digest and normalizer version. Raw payload bytes do not become Evidence
+  identity and are not printed.
 
 The observation-to-Evidence adapter:
 
 1. reloads the exact trial manifest rather than trusting tenant/source fields alone;
 2. rejects a source, workspace, channel or page outside the allowlist;
-3. renders a stable source-context header plus source text, then creates one deterministic
-   `EvidenceCandidate`;
+3. renders a stable source-context header plus source text, then creates either one deterministic
+   Slack `EvidenceCandidate` or a Notion `DocumentOccurrence` containing the complete bounded block
+   tree;
 4. uses an immutable-event item key that includes the provider revision for this one-shot trial,
    avoiding unsupported edit/delete reconciliation;
 5. registers or reuses the source container through an exact provider source reference;
-6. appends through the ordinary direct Evidence path and immediately binds the rendered,
-   source-provided container display name to that Object with the provider source reference; and
-7. permits the runner to start/drain Think only after an audit proves every routed Evidence in the
+6. appends Slack through the ordinary direct Evidence path, and Notion through the existing
+   structural document normalizer/ledger so large pages become stable bounded section Evidence;
+7. immediately binds each inserted Slack item or Notion section using the provider source
+   reference, then releases the Notion document route; and
+8. permits the runner to start/drain Think only after an audit proves every routed Evidence in the
    run has that exact binding. No worker runs concurrently with append/bind in this trial lane.
 
 For Slack the source container is a channel (`slack.channel.id`, V1 `OTHER` Object). For Notion it
@@ -109,6 +136,21 @@ inside the message/page prose. The binding receipt must label this resolver
 `trial-source-reference-v1`. No general literal entity resolver or automatic Object creation is
 added.
 
+### Durable trial custody and spool
+
+The capture root is an explicitly supplied directory outside the source tree. Raw provider
+responses are written atomically as `raw/<sha256>.json`; a strict append-only receipt records source,
+resource, cursor, response digest and fetch status. Cursor advancement occurs only after the raw
+object and receipt are durable. Normalization reads only those objects and writes deterministic
+length-delimited observation records plus a manifest containing record count, ordered record
+digests, source coverage, skips, truncations and a whole-spool digest. Reopening the same completed
+capture verifies every byte before use.
+
+This is deliberately a local implementation of the same object-custody/message-boundary concepts,
+not an S3/Kafka claim. Its interfaces must remain narrow enough that later S3 and Kafka adapters can
+replace the filesystem object store and spool without changing provider normalization or the V1
+adapter.
+
 ## 4. Provider scope
 
 ### Slack
@@ -119,18 +161,23 @@ Implement only:
 - cursor-paginated `conversations.list`;
 - an explicit channel-ID allowlist;
 - bounded `conversations.history` plus `conversations.replies` for selected thread parents;
-- a fixed oldest timestamp, maximum pages, maximum messages and request timeout;
+- an explicit oldest timestamp plus high but finite per-channel/page/message/request bounds;
 - retry of transport/5xx failures and exact `429 Retry-After` handling;
 - current snapshots of ordinary nonblank messages, including edited timestamp when present;
 - stable channel/message/revision identity and safe skip receipts for unsupported/empty subtypes.
 
 Do not implement OAuth UI/callbacks, direct-message user tokens, files, reactions as separate
-signals, deletes, edit reconciliation, workspace-wide history, webhooks or continuous polling.
+signals, deletes, edit reconciliation, webhooks or continuous polling. Public/private channel
+history is allowed only when every channel ID is manifest-allowlisted and the token is authorized.
 
-Slack's current documentation applies especially restrictive history/replies rates to many
-non-Marketplace applications. The company run therefore starts with one or two channels, a narrow
-time window and a hard message cap. “Full flow” means every selected item reaches Think; it does not
-mean all workspace history is copied.
+Slack's current documentation applies a one-request-per-minute and 15-message page limit to many
+non-Marketplace history/replies installations. At that rate, even ideal continuous acquisition is
+only 900 messages per hour per method/workspace, so a multi-year workspace may be impossible to
+pull before the trial. Preflight must identify the installed app class and observed response limits.
+If the company app has the higher internal/Marketplace behavior, use the API with checkpoints. If
+it has the restrictive behavior, the recommended large-history input is an authorized Slack export
+captured into the same raw-object contract; use the API for identity/current-window validation.
+An export path is reported separately and never described as API backfill.
 
 ### Notion
 
@@ -142,12 +189,13 @@ Implement only:
 - page metadata and cursor-paginated recursive block-child reads;
 - deterministic plain-text rendering for common text, heading, list, to-do, quote, callout, code and
   table-row blocks;
-- fixed recursion, block and character limits with a visible truncation receipt;
+- high but finite recursion, block, page and character limits with a visible truncation receipt;
 - request timeout, bounded retry and exact `429 Retry-After` handling;
 - one current immutable snapshot per selected page keyed by `last_edited_time`.
 
 Do not implement comments, database/data-source semantics, page deletes/archives, incremental sync,
-webhooks, unsupported media extraction, attachments or complete permission reconstruction.
+webhooks, unsupported media extraction, attachments or complete permission reconstruction. The
+selected page allowlist may be large, but it remains explicit and sealed in the manifest.
 
 Notion returns only content shared with the integration, and nested content requires recursive
 block-child pagination. A `403` or `404` is reported as inaccessible/unknown and never inferred to
@@ -164,18 +212,25 @@ The executable must be impossible to confuse with a deployed role:
 - real credentials must be entered by the owner in the local shell/secret mechanism, not pasted
   into chat;
 - every run requires a fresh, single-company database and one explicit tenant ID;
+- every run requires a fresh capture directory on an encrypted local volume with enough measured
+  free space for the bounded raw corpus and normalized spool;
 - provider base URLs have no executable default: simulator runs must supply explicit loopback URLs,
   while live runs must supply the exact official HTTPS roots plus an explicit `--live-provider`
   acknowledgment;
 - discovery/dry-run performs no Evidence append and no Think;
-- ingestion and Think are separate switches, so normalized/Evidence counts can be inspected before
-  any model call;
+- capture, normalization, canonical import and Think are separate commands; a later stage accepts
+  only the exact completed manifest digest from the prior stage;
+- Think cannot start until raw/normalized counts, skips, truncations, binding coverage, pending-route
+  count, batch count and estimated prompt characters have been written to a frozen preflight
+  receipt;
 - no Think worker runs concurrently with acquisition, append or binding; the runner audits complete
   bindings before it composes the Think stage;
 - Think requires a second explicit acknowledgment that selected content may leave the machine for
   the configured model provider;
 - maximum sources, channels, pages, items, characters, provider calls and model calls are hard
   bounds;
+- a model call cap stops only before claiming the next batch; committed and retryable V1 workflow
+  state remains restartable from the same frozen database and spool;
 - receipts contain IDs, digests, counts, cursors, failure categories and truncation facts, never
   tokens or full content;
 - the trial serves no users and offers no query endpoint; results are inspected only by the
@@ -193,42 +248,50 @@ Each boundary is tests-first, self-reviewed, documented and committed separately
 
 | Boundary | Target elapsed time | Adds | Gate | Explicitly does not add |
 |---|---:|---|---|---|
-| TRIAL-0 plan | 0.5 h | This governing expedited plan | Plan states the compromise, lifecycle and live stop points | Source code or external access |
-| TRIAL-1 source reads | 3 h | Strict credential/config types; stdlib HTTP transport; Slack and Notion bounded read clients; sanitized fixtures | Unit/contract tests cover auth rejection, pagination, 429, timeout/5xx retry, malformed JSON, allowlists, Slack threads and nested Notion blocks | Evidence, database, donor import, OAuth, webhooks or Think |
-| TRIAL-2 normalization/adaptation | 3 h | `NormalizedObservationV1`; Slack message and whole-page Notion normalizers; deterministic adapter to `EvidenceCandidate`; typed source-container commitment | Golden fixtures prove Unicode/time normalization, ordering, stable replay, raw-volatility separation, empty-content skips, identity collision rejection and source-attribute namespace protection | Provider access, persistence, Object guessing or Think |
-| TRIAL-3 canonical trial runner | 4 h | App-level orchestration; manifest verification; source registration; Evidence append; source-reference Object registration/binding; dry-run/ingest/Think stage switches; metadata-only receipt | Disposable-Postgres tests prove duplicate rerun, exact bindings, no unbound Think claim, bounded drain, restart after append and scripted-provider State result | PR 2D readiness promotion, Kafka/S3, migrations, deployed workers, serving or live access |
-| TRIAL-4 simulator E2E | 3 h | Reproducible scripts/runbook against `/home/sarthak/spammer` Slack :7001 and Notion :7006 | Fresh seed reaches normalized observations, Evidence, bound Objects and scripted Think; rerun creates no duplicate Evidence/State. Then one capped Codex-CLI synthetic Think run succeeds or is recorded honestly as non-green | Company data or production claim |
-| OWNER-SANDBOX | 2 h | Owner's real Slack/Notion tokens, one or two explicitly allowed resources | Auth/inventory dry-run, then bounded ingest, inspect, capped Think, replay; no secret/content leakage | Company data or broad backfill |
-| COMPANY-TRIAL | 2–3 h | Consenting company's tokens and agreed small scope | Dry-run receipt accepted, ingest counts accepted, capped Think run and replay receipt captured, data cleanup performed as agreed | Production activation, serving, broad history or Phase 5 claim |
+| TRIAL-0R plan | 0.5 h | This revised large-corpus plan and the S3/Kafka decision | Plan separates full capture, sealed import and paid Think | Source code or external access |
+| TRIAL-1 durable acquisition | 4 h | Strict credential/config types; bounded stdlib HTTP; content-addressed raw store; durable cursor/receipt; Slack API/export and Notion read clients | Tests cover atomic object-before-cursor ordering, restart, auth rejection, pagination, 429, timeout/5xx retry, malformed JSON, allowlists, Slack threads and nested Notion blocks | Evidence, donor import, OAuth, webhooks or Think |
+| TRIAL-2 normalization/spool | 3 h | Strict `NormalizedObservationV1`; Slack message and structural Notion-page normalizers; deterministic append-only spool and final manifest | Golden/replay tests prove Unicode/time normalization, deterministic order, exact raw linkage, empty/unsupported handling, stable repeated normalization and tamper rejection | Provider access, canonical DB writes or Think |
+| TRIAL-3 canonical bulk import | 4 h | Slack Evidence and Notion document adapters; source registration; Object registration/binding; document route release; cohort selection; preflight/cost receipt | Disposable-Postgres tests prove replay, exact binding coverage, no unbound claims, document sectioning, large synthetic import throughput and identical corpus digest after restart | PR 2D readiness promotion, deployed workers, serving or live access |
+| TRIAL-4 Think control | 2.5 h | Scripted full drain; Codex-CLI call/character caps; canary ladder; pause/resume and result receipt | Scripted provider accounts for the complete corpus; one, five and 25 synthetic live-model batch gates must pass sequentially before any larger drain | Automatic live activation or a model-quality claim |
+| TRIAL-5 simulator E2E | 2 h | Reproducible runbook against `/home/sarthak/spammer`; medium/large corpus rehearsal | Complete capture/normalize/import/scripted-Think/replay is green; measured acquisition/import throughput and projected model calls fit the agreed trial window | Company data or production claim |
+| OPTIONAL-TRANSPORT-SHADOW | <=2 h, buffer only | Local MinIO/Kafka containers and byte/count round-trip of the frozen raw/normalized manifests | Shadow output exactly matches frozen manifest; failures do not block Think | Production adapters, offsets, deployed workers or canonical writes |
+| OWNER-SANDBOX | 1–2 h | Owner's real tokens and a moderate allowlisted sample | Auth/inventory, capture, normalize, import and one live-model batch pass without leakage | Company data or full backfill |
+| COMPANY-TRIAL | separately elapsed | Consenting company's credentials/export and sealed scope | Full selected capture/normalization completes; canonical preflight accepted; staged Think canary then capped/full drain | Production activation, serving or Phase 5 claim |
 
-The engineering critical path is approximately 13.5 hours before owner credentials, leaving roughly
-6.5 hours for integration surprises, the owner sandbox and the company run. If TRIAL-3 is not green
-by hour 10 or the full simulator flow is not green by hour 14, reduce the number of selected items
-and block types; do not remove tenant/source verification, credential redaction, idempotency,
-binding, or the separate Think acknowledgment.
+The engineering critical path is approximately 16 hours before owner credentials, leaving about
+four hours for integration surprises and the owner sandbox. Company acquisition time is additional
+and depends on provider volume/rate limits; it can start as soon as TRIAL-1 passes and run while
+later local work continues against the simulator. If canonical import is not green by hour 12 or the
+simulator path is not green by hour 16, skip the optional MinIO/Kafka shadow and reduce unsupported
+content breadth—not custody ordering, manifest verification, tenant/source checks, idempotency,
+binding coverage or paid-Think gates.
 
 ## 7. Target package map
 
 ```text
 src/fyralis/ingestion/observation.py
-    strict NormalizedObservationV1 and pure EvidenceCandidate adaptation
+    strict NormalizedObservationV1 plus pure Slack-Evidence/Notion-document adaptation
 
 src/fyralis/connectors/http.py
     minimal bounded stdlib JSON transport shared by these two clients only
 
+src/fyralis/connectors/runtime/trial_files.py
+    content-addressed atomic raw objects, append-only receipts/checkpoints and normalized spool
+
 src/fyralis/connectors/slack/{types,client,normalizer}.py
-    Slack read/config contract and provider-record -> observation
+    Slack API/export read contract and provider-record -> observation
 
 src/fyralis/connectors/notion/{types,client,normalizer}.py
     Notion read/config contract, page assembly and provider-record -> observation
 
 src/fyralis/app/source_trial.py
-    top-layer manifest, dry-run, append, exact source-reference binding and Think drain
+    top-layer stage manifests, bulk import, exact source-reference binding and Think control
 
 scripts/run_source_trial.py
     operator entry point; disabled unless explicit stage switches are supplied
 
 tests/ingestion/test_trial_observation.py
+tests/connectors/test_trial_file_custody.py
 tests/connectors/slack/*
 tests/connectors/notion/*
 tests/app/test_source_trial_postgres.py
@@ -240,8 +303,8 @@ docs/runbooks/slack-notion-source-trial-v1.md
 Dependency direction is:
 
 ```text
-foundation + evidence <- ingestion <- connectors <- app/source_trial <- script
-objects + workflows + providers -----------------------^
+foundation + evidence <- ingestion <- connectors/runtime <- app/source_trial <- script
+objects + workflows + providers + local durable files -------------------^
 ```
 
 `ingestion` does not import `connectors`, and provider packages do not import Evidence, Objects,
@@ -253,33 +316,61 @@ The architecture check must reject `fyraliscore`, `services.*`, `lib.shared.*` a
 
 ### Simulator
 
-1. Reset and prepare a small deterministic spammer company.
+1. Reset and prepare a medium deterministic spammer company, then repeat the no-model acquisition
+   and import gates at the largest practical simulator size.
 2. Start Slack and Notion mocks on their documented loopback ports.
-3. Run source preflight and inventory; select two Slack channels and two Notion pages.
-4. Run normalization dry-run and verify counts, source identities and truncation/skip facts.
-5. Ingest into a fresh disposable V1 database with Think off.
-6. Verify every accepted observation has one Evidence and one resolved source-reference binding.
-7. Run scripted Think and verify every routed Evidence is terminally accounted.
-8. Repeat the exact command and verify no duplicate Evidence, Object, binding or State effect.
-9. Arm 429, revoke a token, return malformed JSON and interrupt after one append; verify bounded
-   retry/fail-closed/resume behavior.
-10. Run one small opt-in Codex-CLI Think batch on synthetic content and inspect the resulting State
-    plus model-call receipt.
+3. Capture all manifest-selected channels/pages to a fresh raw directory; interrupt mid-page and
+   mid-channel, resume, and verify raw count/digest equality with an uninterrupted reference.
+4. Normalize the sealed raw capture twice into separate spools; require byte-identical observation
+   order, counts and whole-spool digest.
+5. Import one spool into a fresh disposable V1 database with Think off. Verify every routed Slack
+   Evidence and Notion section has one resolved source-reference binding, and every Notion document
+   route is released only afterward.
+6. Generate the corpus preflight: source/time distribution, raw/normalized/Evidence counts, skips,
+   truncations, duplicate/conflict counts, pending routes, batch plan, prompt-character estimate and
+   configured physical-call ceiling.
+7. Run a no-write scripted provider over every planned batch to prove route selection, fixed batch
+   membership, restart and terminal accounting without external model cost.
+8. Replay capture, normalization and import and verify no duplicate raw object, observation,
+   Evidence, Object, binding, route or State effect.
+9. Arm 429, revoke a token, return malformed JSON, tamper with one raw object/spool record, exhaust
+   disk-space preflight and interrupt after one append; verify bounded fail-closed/resume behavior.
+10. Run opt-in Codex-CLI Think canaries of one, then five, then 25 batches on representative
+    synthetic content. Stop on any unaccounted batch, protocol failure, unexpected repair spike or
+    configured cost/call limit.
 
 ### Owner sandbox
 
 1. Owner supplies tokens through the local shell and names exact resource IDs.
 2. Preflight only; compare returned workspace identities with the manifest.
-3. Dry-run at five items per source and inspect metadata-only receipts.
-4. Ingest with Think off; inspect Evidence and bindings.
-5. Enable at most one small Think batch after explicit data-egress acknowledgment.
-6. Replay and then destroy the sandbox database.
+3. Capture and normalize a moderate sample, inspect the sealed manifest, then import with Think off.
+4. Inspect Evidence, document sections, bindings and the projected full-corpus call/character plan.
+5. Enable one small representative Think batch after explicit data-egress acknowledgment.
+6. Replay without provider reads, then destroy the sandbox database/capture as agreed.
 
 ### Company trial
 
-Repeat the same artifact and commands with a new tenant and fresh database. Start with one Slack
-channel, one Notion page, at most 15 Slack messages, at most 3 Notion pages/30,000 rendered
-characters total, and a small model-call cap. Expand only after the first receipt is accepted.
+Repeat the same artifact and commands with a new tenant, capture root and database. Capture and
+normalize the complete agreed corpus before Think. Start canonical import with a manifest-selected
+representative cohort spanning both sources and the history window. Run one, five and 25 paid
+batches; only then import/drain the remaining accepted corpus under an explicit total call/cost cap.
+The full corpus stays frozen, so increasing the model cohort never requires another source read.
+
+### Spend-protection gate
+
+Immediately before each paid stage, record the exact pending Evidence IDs, fixed batch membership,
+rendered bootstrap-character upper bound, maximum search rounds, physical-call ceiling and
+estimated token range. The estimate is planning evidence, not provider billing truth. After each
+stage compare attempted/successful/repaired/failed calls, State effects and elapsed time with the
+ceiling. Any non-green batch pauses the next stage while preserving the exact resumable workflow
+state. Never automatically continue from canary to full drain.
+
+Do not change model prompts, Semantic contracts or State behavior for the trial. Preserve existing
+fixed-count downstream batching. Import and drain Slack and Notion as separately measured cohorts so
+each source can use a fixed batch size whose worst-case normalized trigger content fits the existing
+bootstrap budget. If the projected call count or cost is unacceptable, reduce the owner-approved
+Think cohort or raise the explicit budget; do not silently summarize, drop or merge source Evidence
+to make the bill smaller.
 
 ## 9. Blocking edge cases for tomorrow
 
@@ -289,10 +380,14 @@ Must be green before company data:
 - provider identity does not match the run manifest;
 - a discovered resource is not automatically authorized;
 - Slack and Notion cursor pagination terminates and cannot loop forever;
+- a cursor advances only after its exact raw object and receipt are durable, and resume cannot skip
+  or duplicate a page;
 - `429 Retry-After`, timeout and transient 5xx handling are bounded;
 - `403`/`404` never means delete;
 - duplicate provider delivery and full command replay are idempotent;
 - same identity/revision with different normalized content stops as a conflict;
+- raw/spool corruption, incomplete manifests, count/digest mismatch and insufficient local disk
+  stop before canonical import or model calls;
 - empty/bot/system Slack events and unsupported/empty Notion blocks cannot create blank Evidence;
 - Slack thread replies and nested Notion blocks are bounded and attributed to their container;
 - timezone and Unicode normalization do not change identity on replay;
@@ -301,14 +396,16 @@ Must be green before company data:
 - no Evidence reaches Think without its exact source-reference binding;
 - an interrupted ingest can resume without repulling already durable Evidence into another State
   effect;
-- dry-run, ingest-only and Think-enabled modes cannot be confused.
+- capture, normalize, import-only and Think-enabled modes cannot be confused;
+- a paid run cannot exceed its exact call ceiling or silently advance to the next canary stage.
 
 Deferred until the production plan resumes:
 
 - permission revocation/narrowing after ingestion, RLS and multi-tenant serving;
 - Slack deletes/edits, channel archive/move, complete threads/files/DMs and continuous events;
 - Notion archive/delete, comments, databases/data sources, deep unsupported blocks and webhooks;
-- Kafka/S3/raw custody, persistent provider checkpoints, deployed workers and operational HA;
+- production Kafka/S3 adapters, broker offsets, distributed provider leases, deployed workers and
+  operational HA;
 - production primary-Object readiness, authorization overlays and route promotion;
 - broad backfill, capacity/SLO qualification and provider parity claims.
 
@@ -316,14 +413,16 @@ Deferred until the production plan resumes:
 
 Fallbacks preserve the meaning of the evidence rather than disguising a partial run:
 
-1. If workspace discovery is slow or rate-limited, require explicit Slack channel IDs and Notion
-   page IDs; do not broaden discovery.
-2. If Slack history limits make the window too large, reduce to the newest 15 messages in one
-   channel; do not bypass `Retry-After`.
+1. If workspace discovery is slow or rate-limited, require the complete approved Slack channel-ID
+   and Notion page-ID manifests; do not broaden discovery.
+2. If Slack's installation has the restrictive history limit, use an authorized company Slack
+   export for the historical corpus and the API for identity/current-window validation. If no export
+   exists, record the mathematically reachable API window and reduce the corpus honestly; never
+   bypass `Retry-After` or claim complete history.
 3. If a Notion block type is unsupported, record and skip that block while retaining the page's
    supported text and a truncation/coverage fact.
-4. If live provider ingestion succeeds but Think fails, retain the disposable database and rerun
-   only the bounded Think stage; do not reacquire or duplicate Evidence.
+4. If provider capture succeeds but normalization/import/Think fails, retain the sealed prior-stage
+   artifacts and resume only the failed stage; do not reacquire or duplicate Evidence.
 5. If a live API cannot be made green, an operator-exported sanitized JSON fixture may prove the
    downstream bridge, but the receipt must say `offline_fixture`; it cannot be reported as a live
    provider success.
@@ -334,20 +433,45 @@ Fallbacks preserve the meaning of the evidence rather than disguising a partial 
 Immediately before real company access, the requesting owner must provide or confirm:
 
 1. written company consent for this bounded read and model-processing trial;
-2. the company display name, one Slack team/workspace ID, exact allowed Slack channel IDs, one
-   Notion workspace identity, and exact allowed Notion page IDs;
+2. the company display name, Slack team/workspace ID, complete allowed Slack channel IDs, Notion
+   workspace identity, and complete allowed Notion page IDs;
 3. read-only tokens installed with access to only those resources, entered outside chat;
-4. whether private Slack channels or restricted Notion pages are excluded (recommended: exclude
-   both for this trial);
-5. the model provider/model and confirmation that the selected company content may be sent to it;
-6. the maximum source window/item count and model-call/cost cap; and
-7. the retention deadline and authorization to destroy the disposable database and trial outputs.
+4. whether the Slack app is Marketplace-approved, an internal/customer-built app subject to the
+   restrictive history limit, or another class—and whether an authorized Slack export is available;
+5. whether private Slack channels or restricted Notion pages are excluded (recommended: exclude
+   both unless every item may be processed by the same trial principal and model provider);
+6. the model provider/model and confirmation that all selected company content may be sent to it;
+7. the full source date window, approximate Slack-message/Notion-page volumes, maximum paid calls
+   and total cost ceiling; and
+8. capture/database capacity, retention deadline and authorization to destroy the disposable
+   database and trial outputs.
 
-Recommended default: one public/internal Slack channel, one ordinary shared Notion page, the newest
-15 Slack messages, at most 30,000 Notion characters, one isolated tenant/database, no serving, a
-maximum of five model calls, and deletion immediately after the accepted receipt is exported.
+Recommended default: capture and normalize the complete explicitly approved corpus; use a
+representative cross-source/cross-time cohort for the one/five/25-batch Think canary; then release
+the remaining frozen corpus only under a separately confirmed total call/cost cap. Use one isolated
+tenant/database, no serving, encrypted local artifacts, and delete the capture/database immediately
+after the accepted receipts and required diagnostics are exported.
 
-## 12. Return to the production plan
+## 12. Replacement and cleanup accounting
+
+- Added: two read clients, durable local trial custody/spool, a strict normalized-observation
+  contract, pure adapters, an operator-only app composition, tests, receipts and a runbook.
+- Modified: public connector/ingestion exports and architecture fixtures only as needed for these
+  exact contracts. Existing Evidence, document, Object, workflow and model semantics are not
+  changed.
+- Superseded: the first thin direct-poller version of this expedited plan. The revised path captures
+  and seals the full selected corpus before canonical import or paid Think.
+- Preserved: every historical migration/artifact, PR 0B–2D contract, the fail-closed
+  `source_ingestion_v1` route, donor-import exclusion, direct synthetic/document behavior, existing
+  fixed-count Think batching and every production gate.
+- Retired or deleted now: nothing.
+- Temporary owner and cleanup gate: the requesting project/change owner owns the trial command,
+  local custody format and direct-route exception. Delete the trial composition and local-custody
+  implementation after equivalent Slack/Notion source-to-Think canaries pass through the governed
+  Phase 2–5 production path. Reusable strict provider clients, fixtures and pure normalizers may
+  remain only after ordinary review and architecture checks.
+
+## 13. Return to the production plan
 
 After the trial, keep only reusable, reviewed provider clients, strict fixtures and pure
 normalization contracts that satisfy the normal architecture rules. The trial composition remains

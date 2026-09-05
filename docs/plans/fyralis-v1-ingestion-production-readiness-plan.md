@@ -20,8 +20,8 @@
   commit `04e1d466f9e378bf7c882840fcdc8d8b53651384`. This V1 file is now the governing copy.
 
 On 2026-09-05 the requesting project/change owner directed a temporary, approximately 20-hour
-Slack/Notion trial workstream ahead of the next production boundary. The bounded, disposable trial
-lane is specified in
+Slack/Notion trial workstream ahead of the next production boundary. The large-corpus,
+spend-protected and disposable trial lane is specified in
 [the expedited Slack/Notion plan](fyralis-v1-slack-notion-expedited-live-trial-plan.md). It may
 exercise the established direct V1 Evidence-to-Think path only under that plan's explicit trial
 guards. It does not complete or weaken this plan's transport, custody, grounding, access, RLS,
