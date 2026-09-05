@@ -106,16 +106,17 @@ dated journey entries are append-only and preserve what happened, including mist
   pending-grounding work item. Its Evidence-owned `source_ingestion_v1` decision projection blocks
   singular and exact claims unless a later phase records `READY_FOR_THINK`; this boundary has no
   READY writer, broker offset commit, Object resolution, authorization release, or Think path.
-  The separately authorized expedited Slack/Notion trial has completed TRIAL-1 through TRIAL-3 and
-  TRIAL-4-local: strict disabled-by-default source configuration, bounded read-only HTTP,
+  The separately authorized expedited Slack/Notion trial has completed TRIAL-1 through TRIAL-5-local:
+  strict disabled-by-default source configuration, bounded read-only HTTP,
   allowlisted Slack API/export
   and Notion page/block acquisition, configuration-fenced content-addressed local raw custody,
   completed-capture sealing, strict Slack/Notion normalized observations, a deterministic sealed
   replay spool, pure canonical adapters, and a bounded local PostgreSQL importer with exact
   source-reference Objects/bindings, post-binding document-route release, exact receipt-digest
-  handoffs, a frozen content-free Think plan, and a provider-free no-change drain through the real
-  fixed-count workflow. No provider credential, company data, external model call, State effect, or
-  live Think activation exists in that trial lane yet.
+  handoffs, explicit capture/normalize/import operator stages, a loopback-only spammer E2E gate, a
+  frozen content-free Think plan, and a provider-free no-change drain through the real fixed-count
+  workflow. No real provider credential, company data, external model call, State effect, or live
+  Think activation exists in that trial lane yet.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11579,3 +11580,53 @@ evaluation/preflight artifacts, unavailable local wheel build backend and defaul
 PostgreSQL assumptions; no changed trial test fails. Repository-wide formatting remains non-green
 on the same 36 untouched baseline files. The test database is tmpfs-backed and synthetic; it is
 destroyed after validation.
+
+## 2026-09-06 — TRIAL-5 composes and measures the complete provider-free source path
+
+Tests were written first for explicit capture/normalize and canonical-import commands, exact sealed
+resume with the provider offline, both source branches and a loopback-only external-process E2E
+gate. They initially failed because the operator script exposed only TRIAL-4 Think controls.
+Self-review found two security/correctness gaps before closeout: an already sealed path initially
+trusted its artifacts without comparing them to the newly supplied authority-bearing configuration,
+and raw Pydantic errors could echo an accidentally embedded secret. Exact tenant/source/install/
+generation/configuration-digest comparison and content-free validation errors now close both gaps.
+
+The smallest composition adds no runtime service. `run_source_trial.py` now invokes the existing
+bounded clients, durable custody, pure normalizers, sealed observation spool and canonical importer
+as four explicit stages. Credentials remain environment-only; strict disabled templates contain no
+secret values. The opt-in E2E test imports no sibling code and refuses a non-loopback provider,
+non-loopback database or tenant not explicitly named synthetic. It proves both captures, artifact-
+only replay, two byte-identical canonical imports, complete preflight and one provider-free Think
+batch through actual mock HTTP processes.
+
+The large synthetic rehearsal selected 14 readable public Slack channels and 1,362 Notion pages.
+Capture/normalization sealed 2,246 and 1,362 observations in 10.48 and 48.16 seconds. Four-worker
+canonical import produced exactly 3,608 Evidence, bindings and pending routes in 180.94 seconds;
+preflight covered 361 batches in 1.21 seconds. Fifteen capped invocations drained all 361 batches in
+1,100 seconds with 361 successful local calls, zero retries/failures/external calls/State effects
+and all 3,608 routes published. Its 1,805-call and 27,075,000-input-token worst-case ceilings remain
+a hard warning, not paid-model authorization. The spammer prepare command itself remained non-green:
+an unrelated Mercury seed collided after 24,848 source events had replayed. The Slack/Notion run was
+usable, but the sibling defect is retained as an explicit limitation.
+
+Lifecycle accounting: add two disabled documentation templates and an opt-in E2E test; modify the
+existing operator script, runbook and expedited plan/learning records. Supersede the Think-only
+operator surface with complete explicit trial-stage composition. Retire or delete no repository
+code, schema, migration, contract, proof artifact or runtime path. Preserve PR 0B–2D, fail-closed
+production routes, canonical Evidence semantics, existing fixed-count Think batching, provider
+clients/normalizers, deployed-role defaults and every live/external gate unchanged.
+TODO-20260906-076 still owns deletion of this temporary lane after the governed replacement passes.
+TRIAL-4-live, owner credentials, company data, external model calls, Kafka/S3, access overlays and
+production activation remain unimplemented and unauthorized.
+
+The focused connector/observation/import/Think/Evidence/Object/document lane passes 151 tests against
+disposable PostgreSQL with one separately gated E2E skip. The final 12-observation real-mock E2E
+passes independently in 5.38 seconds, and the earlier complete 3,608-observation real-mock run also
+passes. Full Ruff, strict mypy across 172 source files, architecture, public contracts, changed-file
+formatting and diff hygiene pass. Repository-wide formatting remains explicitly non-green on 39
+untouched baseline files. The repository-wide non-PostgreSQL suite also remains explicitly
+non-green at 108 failures, 874 passes, 445 skips and 50 deselections; failures are the same absent
+historical evaluation artifacts, missing wheel backend and default-socket PostgreSQL assumptions,
+with no changed trial test failure. All synthetic credentials stayed process-local. Both tmpfs
+databases and mock processes were destroyed; generated trial files were moved to local trash and are
+recoverable until that trash is emptied.

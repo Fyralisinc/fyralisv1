@@ -1,17 +1,58 @@
 import hashlib
+import json
 from collections.abc import Callable
 from pathlib import Path
 
+import pytest
 from psycopg import Connection
 
-from fyralis.app.source_trial import TrialImportLimitsV1, TrialSourceImporterV1
+from fyralis.app.source_trial import (
+    TrialImportLimitsV1,
+    TrialSourceImportError,
+    TrialSourceImporterV1,
+)
+from fyralis.connectors.notion import NotionInstallationConfigV1
+from fyralis.connectors.runtime import TrialFileCustody, TrialObservationSpool
+from fyralis.connectors.slack import SlackInstallationConfigV1
 from fyralis.foundation import FrozenClock
 from scripts.run_source_trial import build_parser, main
 from tests.app.test_source_trial_postgres import _slack_observation, _spool
+from tests.connectors.test_notion_trial_acquisition import config as notion_config
+from tests.connectors.test_notion_trial_acquisition import fixture as notion_fixture
+from tests.connectors.test_slack_trial_acquisition import config as slack_config
+from tests.connectors.test_slack_trial_acquisition import fixture as slack_fixture
+from tests.connectors.test_source_http import mock_source
+
+ROOT = Path(__file__).parents[2]
 
 
-def test_source_trial_cli_exposes_only_provider_free_think_commands() -> None:
+def test_source_trial_cli_exposes_provider_free_pipeline_commands() -> None:
     parser = build_parser()
+    capture = parser.parse_args(
+        [
+            "capture-normalize",
+            "--source",
+            "slack",
+            "--configuration",
+            "/tmp/slack.json",
+            "--capture-root",
+            "/tmp/capture",
+            "--spool-root",
+            "/tmp/spool",
+        ]
+    )
+    import_stage = parser.parse_args(
+        [
+            "import",
+            "--database-url-env",
+            "SYNTHETIC_DATABASE_URL",
+            "--input",
+            "/tmp/capture",
+            "/tmp/spool",
+            "--output",
+            "/tmp/import.json",
+        ]
+    )
     preflight = parser.parse_args(
         [
             "think-preflight",
@@ -41,11 +82,195 @@ def test_source_trial_cli_exposes_only_provider_free_think_commands() -> None:
         ]
     )
 
+    assert capture.command == "capture-normalize"
+    assert import_stage.command == "import"
     assert preflight.command == "think-preflight"
     assert scripted.command == "think-scripted"
     assert "--database-url" not in parser.format_help()
     assert "codex" not in parser.format_help().casefold()
     assert "live" not in parser.format_help().casefold()
+
+
+def test_source_trial_configuration_templates_are_strict_disabled_and_secret_free() -> None:
+    templates = (
+        (
+            SlackInstallationConfigV1,
+            ROOT / "docs/examples/slack-source-trial-config.json",
+        ),
+        (
+            NotionInstallationConfigV1,
+            ROOT / "docs/examples/notion-source-trial-config.json",
+        ),
+    )
+    for contract, path in templates:
+        raw = path.read_bytes()
+        configuration = contract.model_validate_json(raw, strict=True)
+        assert configuration.enabled is False
+        assert b'"secret"' not in raw.lower()
+        assert b"bearer " not in raw.lower()
+
+
+def test_capture_configuration_failure_does_not_echo_input(
+    tmp_path: Path,
+) -> None:
+    configuration = tmp_path / "invalid.json"
+    configuration.write_text('{"token":"must-not-appear"}', encoding="utf-8")
+    with pytest.raises(SystemExit, match="source configuration is invalid") as captured:
+        main(
+            [
+                "capture-normalize",
+                "--source",
+                "slack",
+                "--configuration",
+                str(configuration),
+                "--capture-root",
+                str(tmp_path / "capture"),
+                "--spool-root",
+                str(tmp_path / "spool"),
+            ]
+        )
+    assert "must-not-appear" not in str(captured.value)
+
+
+def test_capture_normalize_resumes_sealed_slack_without_provider_access(
+    tmp_path: Path, monkeypatch
+) -> None:
+    configuration = slack_config("http://127.0.0.1:7001")
+    configuration_path = tmp_path / "slack.json"
+    configuration_path.write_text(configuration.model_dump_json(), encoding="utf-8")
+    capture_root = tmp_path / "capture"
+    spool_root = tmp_path / "spool"
+    monkeypatch.setenv("FYRALIS_SLACK_TOKEN", "synthetic-cli-secret")
+    responses = [
+        (200, {}, slack_fixture("auth.json")),
+        (200, {}, slack_fixture("channels_page_1.json")),
+        (200, {}, slack_fixture("channels_page_2.json")),
+        (200, {}, slack_fixture("history_page_1.json")),
+        (200, {}, slack_fixture("history_page_2.json")),
+        (200, {}, slack_fixture("replies.json")),
+    ]
+    with mock_source(responses) as (base_url, _):
+        bound_configuration = configuration.model_copy(update={"base_url": base_url})
+        configuration_path.write_text(
+            bound_configuration.model_dump_json(),
+            encoding="utf-8",
+        )
+        arguments = [
+            "capture-normalize",
+            "--source",
+            "slack",
+            "--configuration",
+            str(configuration_path),
+            "--capture-root",
+            str(capture_root),
+            "--spool-root",
+            str(spool_root),
+        ]
+        assert main(arguments) == 0
+
+    first_capture = TrialFileCustody(capture_root).verify_sealed()
+    first_spool = TrialObservationSpool(spool_root, first_capture).verified_manifest()
+    assert first_spool.record_count == 4
+
+    # The provider is now offline. A sealed rerun verifies and reuses exact artifacts.
+    assert main(arguments) == 0
+    assert TrialFileCustody(capture_root).verify_sealed() == first_capture
+    assert TrialObservationSpool(spool_root, first_capture).verified_manifest() == first_spool
+
+    changed = bound_configuration.model_copy(update={"installation_generation": 4})
+    configuration_path.write_text(changed.model_dump_json(), encoding="utf-8")
+    with pytest.raises(TrialSourceImportError, match="configuration"):
+        main(arguments)
+
+
+def test_capture_normalize_resumes_sealed_notion_without_provider_access(
+    tmp_path: Path, monkeypatch
+) -> None:
+    configuration_path = tmp_path / "notion.json"
+    capture_root = tmp_path / "capture"
+    spool_root = tmp_path / "spool"
+    monkeypatch.setenv("FYRALIS_NOTION_TOKEN", "synthetic-cli-secret")
+    responses = [
+        (200, {}, notion_fixture("me.json")),
+        (200, {}, notion_fixture("page.json")),
+        (200, {}, notion_fixture("blocks_page_1.json")),
+        (200, {}, notion_fixture("blocks_page_2.json")),
+        (200, {}, notion_fixture("nested_blocks.json")),
+    ]
+    with mock_source(responses) as (base_url, _):
+        configuration_path.write_text(notion_config(base_url).model_dump_json(), encoding="utf-8")
+        arguments = [
+            "capture-normalize",
+            "--source",
+            "notion",
+            "--configuration",
+            str(configuration_path),
+            "--capture-root",
+            str(capture_root),
+            "--spool-root",
+            str(spool_root),
+        ]
+        assert main(arguments) == 0
+
+    first_capture = TrialFileCustody(capture_root).verify_sealed()
+    first_spool = TrialObservationSpool(spool_root, first_capture).verified_manifest()
+    assert first_spool.record_count == 1
+    assert main(arguments) == 0
+    assert TrialFileCustody(capture_root).verify_sealed() == first_capture
+    assert TrialObservationSpool(spool_root, first_capture).verified_manifest() == first_spool
+
+
+def test_import_cli_accepts_verified_capture_spool_inputs(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    value = _slack_observation(1)
+    spool = _spool(tmp_path / "source", (value,))
+    manifest = spool.verified_manifest()
+    capture_root = tmp_path / "capture"
+    capture = TrialFileCustody(capture_root)
+    capture.bind_authority(manifest.authority)
+    capture.commit_page(
+        source_type="slack",
+        resource_id="fixture",
+        cursor_before=None,
+        cursor_after=None,
+        complete=True,
+        raw_response=json.dumps({"fixture": True}).encode(),
+    )
+    capture.seal("slack", ("fixture",))
+    # Rebuild a spool bound to the real capture, as the CLI requires an exact handoff.
+    rebound = TrialObservationSpool(tmp_path / "rebound", capture.verify_sealed())
+    assert rebound.stage(value)
+    rebound.seal(skips=(), truncations=())
+    monkeypatch.setenv("SYNTHETIC_DATABASE_URL", postgres_database_url)
+    output = tmp_path / "import.json"
+
+    assert (
+        main(
+            [
+                "import",
+                "--database-url-env",
+                "SYNTHETIC_DATABASE_URL",
+                "--input",
+                str(capture_root),
+                str(tmp_path / "rebound"),
+                "--output",
+                str(output),
+                "--cohort-size",
+                "1",
+                "--assimilation-batch-size",
+                "1",
+            ]
+        )
+        == 0
+    )
+    receipt = json.loads(output.read_text(encoding="utf-8"))
+    assert receipt["observation_count"] == 1
+    assert receipt["evidence_count"] == 1
+    assert receipt["pending_routes"] == 1
 
 
 def test_source_trial_cli_freezes_and_runs_provider_free_stage(

@@ -1,8 +1,9 @@
-# Slack/Notion source trial — provider-free Think control
+# Slack/Notion source trial — sealed provider-free rehearsal
 
-This runbook covers only the implemented provider-free TRIAL-4 control. It never contacts Slack,
-Notion, Codex or another model provider. It expects a fresh disposable V1 PostgreSQL database and
-the content-free canonical-import receipt produced by TRIAL-3.
+This runbook covers the implemented TRIAL-5 provider-free lane from read-only Slack/Notion HTTP
+capture through sealed normalization, canonical import, Think preflight and scripted Think. The
+source stages may contact only the explicitly configured providers; the spammer gate below permits
+literal loopback addresses only. No command can contact Codex or another model provider.
 
 It is not authorization to use company data, external credentials or paid model calls. The
 provider-free drain exercises the real fixed-count assimilation workflow with a local model fake
@@ -11,11 +12,71 @@ that always records `no_change`; it intentionally creates no Object-State effect
 ## Preconditions
 
 - Use a fresh one-company database with all V1 migrations applied.
-- Finish canonical import with the same batch size that will be used here.
+- Create one strict JSON configuration for Slack and one for Notion. Set `enabled: true` only for
+  this explicit run. Include the tenant/source/installation generation, provider origin, expected
+  workspace identity, exact channel/page allowlist, oldest Slack timestamp and hard HTTP/content
+  bounds. Set `credential_reference.variable_name` to a dedicated environment-variable name.
+  Never put a token in either file.
+- Copy the disabled templates in `docs/examples/slack-source-trial-config.json` and
+  `docs/examples/notion-source-trial-config.json` outside the repository, replace every approved
+  placeholder, and enable only those protected copies. Do not edit the safe defaults in place.
 - Keep the database connection string in an environment variable. Never place it directly on the
   command line or in a receipt.
 - Calculate receipt SHA-256 values locally and pass the exact digest to the next stage.
 - Keep all receipts outside the source tree and on the same protected trial volume as the capture.
+
+## Capture and normalize
+
+The same command resumes an incomplete paginated capture from durable checkpoints. Once capture and
+spool manifests exist, it verifies their bytes and exact configuration authority and performs no
+provider request. A changed tenant, source, installation generation, allowlist, bound or provider
+origin requires a new capture root.
+
+```bash
+export FYRALIS_TRIAL_SLACK_TOKEN='set-outside-shell-history'
+export FYRALIS_TRIAL_NOTION_TOKEN='set-outside-shell-history'
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_source_trial.py capture-normalize \
+  --source slack \
+  --configuration /protected/trial/slack-config.json \
+  --capture-root /protected/trial/slack-capture \
+  --spool-root /protected/trial/slack-spool
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_source_trial.py capture-normalize \
+  --source notion \
+  --configuration /protected/trial/notion-config.json \
+  --capture-root /protected/trial/notion-capture \
+  --spool-root /protected/trial/notion-spool
+```
+
+Unset the token variables after sealed capture. Re-run both commands with the providers stopped to
+prove exact artifact-only resume. Do not copy a capture or spool across configurations.
+
+## Canonical import
+
+Use a fresh disposable one-company V1 database with all migrations applied. Import verifies both
+capture manifests and both complete spools before writing through the existing Evidence, Object,
+binding and route APIs. It does not compose Think.
+
+```bash
+export FYRALIS_TRIAL_DATABASE_URL='postgresql://synthetic-user:synthetic-password@127.0.0.1/trial'
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_source_trial.py import \
+  --database-url-env FYRALIS_TRIAL_DATABASE_URL \
+  --input /protected/trial/slack-capture /protected/trial/slack-spool \
+  --input /protected/trial/notion-capture /protected/trial/notion-spool \
+  --output /protected/trial/import.json \
+  --max-observations 2000000 \
+  --max-evidence 5000000 \
+  --cohort-size 25 \
+  --assimilation-batch-size 10 \
+  --import-workers 4
+```
+
+Repeat the exact command and require the same receipt bytes and no duplicate Evidence, binding or
+route. A changed input or output collision fails closed.
+
+## Think preflight and scripted drain
 
 Example with synthetic names only:
 
@@ -59,6 +120,40 @@ The only currently accepted stage ceilings are one, five or 25 batches. A frozen
 maximum: for example, a 25-batch preflight can execute one batch and later five batches. Repeated
 bounded invocations can account for a larger provider-free corpus.
 
+## Automated spammer gate
+
+`tests/e2e/test_spammer_slack_notion_trial.py` is opt-in and refuses non-loopback providers or a
+tenant name that does not contain `synthetic`. Start the sibling Slack and Notion mocks against a
+disposable simulator database, supply strict synthetic configuration files and a fresh migrated V1
+database, then run:
+
+```bash
+export FYRALIS_SPAMMER_SLACK_CONFIG=/protected/trial/slack-config.json
+export FYRALIS_SPAMMER_NOTION_CONFIG=/protected/trial/notion-config.json
+export FYRALIS_SPAMMER_DATABASE_URL='postgresql://synthetic-user:synthetic-password@127.0.0.1/trial'
+
+PYTHONPATH=src:. .venv/bin/pytest tests/e2e/test_spammer_slack_notion_trial.py -q
+```
+
+The credential variables named inside the two configuration files must also be present. The test
+captures and normalizes both sources, verifies sealed replay, imports both spools, freezes all exact
+membership and drains one batch with the local no-change model. A complete provider-free drain uses
+the same preflight receipt repeatedly with a new scripted receipt path until
+`remaining_planned_batches` is zero.
+
+### Latest provider-free capacity evidence
+
+On 2026-09-06, a large synthetic run captured and normalized 2,246 Slack messages from 14 readable
+public channels in 10.48 seconds and 1,362 Notion pages in 48.16 seconds. Four-worker canonical
+import wrote exactly 3,608 Evidence, bindings and pending routes in 180.94 seconds. Preflight took
+1.21 seconds; all 361 fixed-count batches then completed through scripted Think in 1,100 seconds,
+with zero retries, failures, external calls or State effects. A separate small opt-in E2E test also
+proved exact capture and canonical-import replay.
+
+These timings are local component evidence, not provider throughput or production SLOs. The large
+preflight allowed a 1,805-call/27,075,000-estimated-input-token worst case. Do not infer paid-drain
+cost from the 361-call no-change happy path.
+
 ## Explicit stop before external Think
 
 This command contains no external-provider selector and cannot invoke Codex. Do not substitute a
@@ -66,5 +161,6 @@ live model into this path yet. External Think requires a separate implementation
 covering data egress, model/provider, reasoning effort, pricing/call ceiling, the one/five/25 canary
 ladder, result review and the exact company-approved cohort.
 
-TRIAL-5 still owns the complete acquisition/normalization/import command sequence and spammer E2E
-rehearsal. Production Kafka/S3, access overlays and the production readiness route remain separate.
+Production Kafka/S3, access overlays and the production readiness route remain separate. This lane
+does not establish live Slack/Notion compatibility; provider-specific rate, permission, history and
+revision behavior stays for the owner sandbox/company trial.

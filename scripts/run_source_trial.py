@@ -1,24 +1,70 @@
-"""Run provider-free, explicitly selected Slack/Notion trial control stages."""
+"""Run explicitly selected, bounded Slack/Notion trial stages."""
 
 import argparse
 import os
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import psycopg
 from psycopg import Connection
+from pydantic import SecretStr, ValidationError
 
 from fyralis.app.source_trial import (
+    TrialImportLimitsV1,
     TrialScriptedThinkControllerV1,
+    TrialSourceImportError,
+    TrialSourceImporterV1,
     TrialThinkControlsV1,
     TrialThinkPlannerV1,
 )
+from fyralis.connectors.http import SourceRuntimeCredentialV1
+from fyralis.connectors.notion import (
+    NotionClientV1,
+    NotionInstallationConfigV1,
+    normalize_notion_capture_v1,
+    notion_configuration_digest_v1,
+)
+from fyralis.connectors.runtime import (
+    TrialCaptureAuthorityV1,
+    TrialFileCustody,
+    TrialObservationSpool,
+)
+from fyralis.connectors.slack import (
+    SlackClientV1,
+    SlackInstallationConfigV1,
+    normalize_slack_capture_v1,
+    slack_configuration_digest_v1,
+)
+
+TrialSource = Literal["slack", "notion"]
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    capture = commands.add_parser(
+        "capture-normalize", help="capture and normalize one explicitly configured source"
+    )
+    capture.add_argument("--source", choices=("slack", "notion"), required=True)
+    capture.add_argument("--configuration", type=Path, required=True)
+    capture.add_argument("--capture-root", type=Path, required=True)
+    capture.add_argument("--spool-root", type=Path, required=True)
+    import_stage = commands.add_parser("import", help="import exact sealed source spools")
+    import_stage.add_argument("--database-url-env", required=True)
+    import_stage.add_argument(
+        "--input",
+        action="append",
+        nargs=2,
+        metavar=("CAPTURE_ROOT", "SPOOL_ROOT"),
+        required=True,
+    )
+    import_stage.add_argument("--output", type=Path, required=True)
+    import_stage.add_argument("--max-observations", type=int, default=2_000_000)
+    import_stage.add_argument("--max-evidence", type=int, default=5_000_000)
+    import_stage.add_argument("--cohort-size", type=int, default=25)
+    import_stage.add_argument("--assimilation-batch-size", type=int, default=10)
+    import_stage.add_argument("--import-workers", type=int, default=1)
     preflight = commands.add_parser("think-preflight", help="freeze provider-free batch controls")
     scripted = commands.add_parser("think-scripted", help="run the bounded no-change model fake")
     for command in (preflight, scripted):
@@ -39,12 +85,160 @@ def _connect(database_url: str) -> Callable[[], Connection[Any]]:
     return lambda: psycopg.connect(database_url)
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+def _runtime_credential(variable_name: str) -> SourceRuntimeCredentialV1:
     try:
-        database_url = os.environ[args.database_url_env]
+        secret = os.environ[variable_name]
+    except KeyError:
+        raise SystemExit("configured source credential environment variable is absent") from None
+    if not secret:
+        raise SystemExit("configured source credential environment variable is blank")
+    return SourceRuntimeCredentialV1(secret=SecretStr(secret))
+
+
+def _assert_capture_authority(
+    authority: TrialCaptureAuthorityV1,
+    *,
+    tenant_id: str,
+    source_instance_id: str,
+    connector_installation_id: str,
+    installation_generation: int,
+    configuration_digest: str,
+) -> None:
+    if (
+        authority.tenant_id != tenant_id
+        or authority.source_instance_id != source_instance_id
+        or authority.connector_installation_id != connector_installation_id
+        or authority.installation_generation != installation_generation
+        or authority.configuration_digest != configuration_digest
+    ):
+        raise TrialSourceImportError("sealed capture does not match source configuration")
+
+
+def _capture_normalize(
+    source: TrialSource,
+    configuration_path: Path,
+    capture_root: Path,
+    spool_root: Path,
+) -> tuple[int, int, str]:
+    raw_configuration = configuration_path.read_bytes()
+    try:
+        if source == "slack":
+            slack_configuration = SlackInstallationConfigV1.model_validate_json(
+                raw_configuration, strict=True
+            )
+        else:
+            notion_configuration = NotionInstallationConfigV1.model_validate_json(
+                raw_configuration, strict=True
+            )
+    except ValidationError:
+        raise SystemExit("source configuration is invalid") from None
+    custody = TrialFileCustody(capture_root)
+    manifest_path = capture_root / "manifest.json"
+    if source == "slack":
+        if manifest_path.exists():
+            capture_manifest = custody.verify_sealed()
+        else:
+            credential = _runtime_credential(slack_configuration.credential_reference.variable_name)
+            SlackClientV1(slack_configuration, credential).capture(custody)
+            capture_manifest = custody.verify_sealed()
+        if capture_manifest.source_type != "slack":
+            raise TrialSourceImportError("sealed capture source is not Slack")
+        _assert_capture_authority(
+            capture_manifest.authority,
+            tenant_id=slack_configuration.tenant_id,
+            source_instance_id=slack_configuration.source_instance_id,
+            connector_installation_id=slack_configuration.connector_installation_id,
+            installation_generation=slack_configuration.installation_generation,
+            configuration_digest=slack_configuration_digest_v1(slack_configuration),
+        )
+        spool = TrialObservationSpool(spool_root, capture_manifest)
+        spool_manifest_path = spool_root / "manifest.json"
+        if spool_manifest_path.exists():
+            spool_manifest = spool.verified_manifest()
+        else:
+            slack_summary = normalize_slack_capture_v1(custody, slack_configuration, spool)
+            spool_manifest = spool.seal(
+                skips=slack_summary.skip_reasons,
+                truncations=slack_summary.truncation_reasons,
+            )
+    else:
+        if manifest_path.exists():
+            capture_manifest = custody.verify_sealed()
+        else:
+            credential = _runtime_credential(
+                notion_configuration.credential_reference.variable_name
+            )
+            NotionClientV1(notion_configuration, credential).capture(custody)
+            capture_manifest = custody.verify_sealed()
+        if capture_manifest.source_type != "notion":
+            raise TrialSourceImportError("sealed capture source is not Notion")
+        _assert_capture_authority(
+            capture_manifest.authority,
+            tenant_id=notion_configuration.tenant_id,
+            source_instance_id=notion_configuration.source_instance_id,
+            connector_installation_id=notion_configuration.connector_installation_id,
+            installation_generation=notion_configuration.installation_generation,
+            configuration_digest=notion_configuration_digest_v1(notion_configuration),
+        )
+        spool = TrialObservationSpool(spool_root, capture_manifest)
+        spool_manifest_path = spool_root / "manifest.json"
+        if spool_manifest_path.exists():
+            spool_manifest = spool.verified_manifest()
+        else:
+            notion_summary = normalize_notion_capture_v1(custody, notion_configuration, spool)
+            spool_manifest = spool.seal(
+                skips=notion_summary.skip_reasons,
+                truncations=notion_summary.truncation_reasons,
+            )
+    return spool_manifest.record_count, len(spool_manifest.skips), spool_manifest.spool_digest
+
+
+def _database_url(variable_name: str) -> str:
+    try:
+        return os.environ[variable_name]
     except KeyError:
         raise SystemExit("configured database environment variable is absent") from None
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command == "capture-normalize":
+        count, skip_kinds, spool_digest = _capture_normalize(
+            args.source,
+            args.configuration,
+            args.capture_root,
+            args.spool_root,
+        )
+        print(
+            "sealed source spool: "
+            f"source={args.source} observations={count} skip_kinds={skip_kinds} "
+            f"spool_sha256={spool_digest}"
+        )
+        return 0
+
+    database_url = _database_url(args.database_url_env)
+    if args.command == "import":
+        spools = []
+        for capture_value, spool_value in args.input:
+            manifest = TrialFileCustody(Path(capture_value)).verify_sealed()
+            spools.append(TrialObservationSpool(Path(spool_value), manifest))
+        receipt = TrialSourceImporterV1(_connect(database_url)).run(
+            tuple(spools),
+            args.output,
+            limits=TrialImportLimitsV1(
+                max_observations=args.max_observations,
+                max_evidence=args.max_evidence,
+                cohort_size=args.cohort_size,
+                assimilation_batch_size=args.assimilation_batch_size,
+                import_workers=args.import_workers,
+            ),
+        )
+        print(
+            "wrote content-free import receipt: "
+            f"{args.output} observations={receipt.observation_count} "
+            f"evidence={receipt.evidence_count} pending_routes={receipt.pending_routes}"
+        )
+        return 0
     if args.command == "think-preflight":
         controls = TrialThinkControlsV1(
             assimilation_batch_size=args.batch_size,

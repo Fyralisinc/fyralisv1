@@ -1,0 +1,31 @@
+{
+  "allowed_page_ids": [
+    "approved-page-id"
+  ],
+  "base_url": "https://api.notion.com",
+  "connector_installation_id": "notion-installation-approved",
+  "credential_reference": {
+    "variable_name": "FYRALIS_TRIAL_NOTION_TOKEN"
+  },
+  "enabled": false,
+  "expected_workspace_identity": "approved-workspace-identity",
+  "http_limits": {
+    "max_attempts": 3,
+    "max_response_bytes": 8388608,
+    "max_retry_after_seconds": 60,
+    "request_timeout_seconds": 30
+  },
+  "installation_generation": 1,
+  "limits": {
+    "max_block_pages": 100000,
+    "max_blocks": 2000000,
+    "max_characters_per_page": 10000000,
+    "max_depth": 32,
+    "max_pages": 10000,
+    "max_requests": 1000000,
+    "page_size": 100
+  },
+  "notion_version": "2022-06-28",
+  "source_instance_id": "notion:approved-workspace",
+  "tenant_id": "tenant-approved"
+}

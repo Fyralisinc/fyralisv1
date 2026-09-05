@@ -2,8 +2,9 @@
 
 - Status: execution authorized by Sarthak Sharma, requesting project/change owner. TRIAL-1 durable
   acquisition, TRIAL-2 normalization/sealed-spool and TRIAL-3 canonical-import boundaries are
-  implemented locally as of 2026-09-06. The provider-free part of TRIAL-4 is also implemented;
-  external-model canaries and every later boundary remain unimplemented and separately gated.
+  implemented locally as of 2026-09-06. TRIAL-4-local and the provider-free TRIAL-5 simulator
+  composition are also implemented; external-model canaries and every live boundary remain
+  unimplemented and separately gated.
 - Timebox: approximately 20 hours to a controlled company-data trial.
 - Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
   complete V1 Evidence/Object/Think path on a staged cohort, and make the expensive model drain
@@ -250,7 +251,7 @@ Each boundary is tests-first, self-reviewed, documented and committed separately
 | TRIAL-3 canonical bulk import | 4 h | Slack Evidence and Notion document adapters; source registration; Object registration/binding; document route release; cohort selection; preflight/cost receipt | Disposable-Postgres tests prove replay, exact binding coverage, no unbound claims, document sectioning, large synthetic import throughput and identical corpus digest after restart | PR 2D readiness promotion, deployed workers, serving or live access |
 | TRIAL-4-local provider-free control | implemented | Frozen exact batch/spend plan; environment-only database reference; scripted no-change drain; hard prompt/call caps; pause/resume and content-free receipts | Disposable PostgreSQL proves exact byte-digest handoff, no-claim preflight, complete scripted accounting, fixed membership, restart and zero State effects/external calls | External model, paid call, data egress or model-quality claim |
 | TRIAL-4-live model canaries | pending | Explicit model/provider and egress acknowledgments; pricing; one/five/25 staged canaries and result review | Each stage stays within its frozen call/prompt/cost ceiling and is accepted before the next | Automatic continuation, production activation or full drain without review |
-| TRIAL-5 simulator E2E | 2 h | Reproducible runbook against `/home/sarthak/spammer`; medium/large corpus rehearsal | Complete capture/normalize/import/scripted-Think/replay is green; measured acquisition/import throughput and projected model calls fit the agreed trial window | Company data or production claim |
+| TRIAL-5 simulator E2E | implemented | Reproducible runbook and opt-in loopback-only gate against `/home/sarthak/spammer`; large synthetic corpus rehearsal | Complete capture/normalize/import/scripted-Think/replay is green; acquisition/import throughput and projected model calls are measured before live use | Company data, external model or production claim |
 | OPTIONAL-TRANSPORT-SHADOW | <=2 h, buffer only | Local MinIO/Kafka containers and byte/count round-trip of the frozen raw/normalized manifests | Shadow output exactly matches frozen manifest; failures do not block Think | Production adapters, offsets, deployed workers or canonical writes |
 | OWNER-SANDBOX | 1–2 h | Owner's real tokens and a moderate allowlisted sample | Auth/inventory, capture, normalize, import and one live-model batch pass without leakage | Company data or full backfill |
 | COMPANY-TRIAL | separately elapsed | Consenting company's credentials/export and sealed scope | Full selected capture/normalization completes; canonical preflight accepted; staged Think canary then capped/full drain | Production activation, serving or Phase 5 claim |
@@ -298,6 +299,27 @@ sizes. It has no external-provider selector, performs zero subprocess/model call
 State effects. TRIAL-4-live remains separately gated for model selection, pricing, data-egress
 acknowledgment and sequential one/five/25 canaries.
 
+TRIAL-5 adds explicit `capture-normalize` and `import` operator stages without adding another
+runtime path. Strict JSON configuration carries only an environment-secret reference; the token is
+resolved at the last responsible moment and never appears in command arguments or receipts. A
+sealed rerun verifies the source type, complete custody/spool bytes and exact authority-bearing
+configuration before reusing artifacts without provider access. The opt-in E2E test refuses
+non-loopback providers and non-synthetic tenant names, then composes both actual mock HTTP servers
+through canonical import, exact preflight and the existing local no-change Think controller. It has
+no sibling-repository Python import or deployed-role effect.
+
+The 2026-09-06 large synthetic rehearsal selected 14 readable public Slack channels and 1,362
+Notion pages. It sealed 2,246 Slack plus 1,362 Notion observations in 10.48 and 48.16 seconds,
+respectively; four-worker canonical import produced exactly 3,608 Evidence/bindings/pending routes
+in 180.94 seconds; and preflight covered 361 ten-item batches in 1.21 seconds. The complete scripted
+drain published all 3,608 routes in 1,100 seconds with 361 local calls, zero retryable/failed batches,
+zero external calls and zero State effects. The preflight's worst case remains 1,805 physical calls
+and 27,075,000 estimated input tokens, so this result does not authorize or economically qualify a
+full paid drain. A separate 12-observation opt-in E2E rerun proved sealed capture replay, identical
+canonical-import replay and one scripted batch in 5.38 seconds. Simulator preparation itself was
+non-green because an unrelated Mercury seed collided after the requested Slack/Notion corpus had
+already replayed; that sibling-repository defect is a recorded limitation, not a green claim.
+
 The engineering critical path is approximately 16 hours before owner credentials, leaving about
 four hours for integration surprises and the owner sandbox. Company acquisition time is additional
 and depends on provider volume/rate limits; it can start as soon as TRIAL-1 passes and run while
@@ -334,7 +356,7 @@ src/fyralis/app/source_trial.py
     top-layer stage manifests, bulk import, exact source-reference binding and provider-free control
 
 scripts/run_source_trial.py
-    provider-free Think preflight/scripted entry point; no external-model command exists
+    explicit capture/normalize/import/Think-preflight/scripted stages; no external-model command
 
 tests/ingestion/test_trial_observation.py
 tests/connectors/test_trial_file_custody.py
@@ -343,6 +365,7 @@ tests/connectors/notion/*
 tests/app/test_source_trial_postgres.py
 tests/e2e/test_spammer_slack_notion_trial.py
 tests/.../fixtures/{slack,notion}/
+docs/examples/{slack,notion}-source-trial-config.json
 docs/runbooks/slack-notion-source-trial-v1.md
 ```
 

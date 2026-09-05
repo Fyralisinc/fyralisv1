@@ -4775,3 +4775,16 @@ from the preceding stage. A locally modified file can remain perfectly valid. Fo
 operator pipeline, require the operator to carry forward the prior file's SHA-256, verify the raw
 bytes before parsing, and commit that digest into the next receipt. Keep the preflight read-only so
 a rejected digest cannot claim or mutate work.
+
+## LRN-20260906-325 — A provider-free model fake does not make Think computationally free
+
+A local `no_change` response avoids token spend, but the real workflow still claims fixed batches,
+hydrates authorized Evidence, builds Retrieval context, renders prompts, journals semantic runs and
+publishes routes. On a multi-thousand-Evidence corpus, that database and prompt-construction work can
+take much longer than capture or preflight and can reveal a live cost ceiling far above the expected
+one-call-per-batch path.
+
+Future guardrail: run the complete provider-free workflow before paid Think, measure every stage,
+and treat the preflight's search/repair call ceiling—not the happy-path batch count—as the maximum
+financial exposure. Start live use with one, then five, then 25 batches and require a new explicit
+cap before releasing the remaining frozen corpus.
