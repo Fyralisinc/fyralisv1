@@ -57,6 +57,7 @@ from fyralis.semantic_loop import (
     STATE_ONLY_PROTOCOL_VERSION,
     NoChangeCall,
     SemanticExecutionConfig,
+    SemanticModel,
     SemanticTurnRequest,
     SemanticTurnResponse,
 )
@@ -750,6 +751,43 @@ class TrialScriptedThinkReceiptV1(Contract):
         return self
 
 
+class TrialLiveThinkReceiptV1(Contract):
+    schema_version: Literal["trial-live-think-receipt-v1"] = "trial-live-think-receipt-v1"
+    tenant_id: TenantId
+    corpus_digest: Sha256Hex
+    preflight_digest: Sha256Hex
+    data_egress_acknowledged: Literal[True]
+    maximum_batches: Literal[1] = 1
+    maximum_physical_calls: Literal[5] = 5
+    attempted_batches: Annotated[int, Field(ge=0, le=1)]
+    completed_batches: Annotated[int, Field(ge=0, le=1)]
+    retryable_batches: Annotated[int, Field(ge=0, le=1)]
+    failed_batches: Annotated[int, Field(ge=0, le=1)]
+    physical_calls: Annotated[int, Field(ge=0, le=5)]
+    processed_batch_ids: tuple[str, ...]
+    remaining_planned_batches: Annotated[int, Field(ge=0)]
+    calls: tuple[TrialThinkCallReceiptV1, ...]
+    provider_kind: Literal["codex-cli-v1"] = "codex-cli-v1"
+    model: str
+    reasoning_effort: str
+    model_calls_external: Annotated[int, Field(ge=0, le=5)]
+    state_effect_count: Annotated[int, Field(ge=0)]
+
+    @model_validator(mode="after")
+    def exact_accounting(self) -> "TrialLiveThinkReceiptV1":
+        if self.attempted_batches != (
+            self.completed_batches + self.retryable_batches + self.failed_batches
+        ):
+            raise ValueError("trial live batch accounting does not balance")
+        if self.physical_calls != len(self.calls):
+            raise ValueError("trial live call accounting does not balance")
+        if self.model_calls_external != self.physical_calls:
+            raise ValueError("trial live external-call accounting does not balance")
+        if len(self.processed_batch_ids) != self.attempted_batches:
+            raise ValueError("trial live batch IDs do not match attempts")
+        return self
+
+
 class TrialThinkPlannerV1:
     """Freeze the currently pending, exactly grounded trial corpus without claiming work."""
 
@@ -858,6 +896,38 @@ class _ProviderFreeNoChangeModel:
         )
 
 
+def _pending_think_batches(
+    connect: ConnectionFactory, plan: TrialThinkPreflightV1
+) -> tuple[TrialThinkBatchPlanV1, ...]:
+    event_ids = tuple(item for batch in plan.batches for item in batch.route_event_ids)
+    with connect() as connection:
+        rows = connection.execute(
+            """
+            SELECT event_id, status
+            FROM evidence.route_outbox
+            WHERE tenant_id = %s AND event_id = ANY(%s::text[])
+            """,
+            (str(plan.tenant_id), list(event_ids)),
+        ).fetchall()
+    statuses = {str(row[0]): str(row[1]) for row in rows}
+    if set(statuses) != set(event_ids):
+        raise TrialSourceImportError("trial Think preflight routes are missing")
+    pending: list[TrialThinkBatchPlanV1] = []
+    published_seen = True
+    for batch in plan.batches:
+        batch_statuses = {statuses[item] for item in batch.route_event_ids}
+        if len(batch_statuses) != 1 or not batch_statuses <= {"pending", "published"}:
+            raise TrialSourceImportError("trial Think batch has partial or leased state")
+        status = next(iter(batch_statuses))
+        if status == "published":
+            if not published_seen:
+                raise TrialSourceImportError("trial Think published batches are not a prefix")
+        else:
+            published_seen = False
+            pending.append(batch)
+    return tuple(pending)
+
+
 class TrialScriptedThinkControllerV1:
     """Exercise the real assimilation path with a local no-change model and hard caps."""
 
@@ -882,7 +952,7 @@ class TrialScriptedThinkControllerV1:
         )
         if not 1 <= batch_limit <= plan.controls.maximum_stage_batches:
             raise TrialSourceImportError("scripted batch limit exceeds the frozen stage control")
-        pending_batches = self._pending_batches(plan)
+        pending_batches = _pending_think_batches(self._connect, plan)
         selected = pending_batches[:batch_limit]
         physical_limit = len(selected) * plan.maximum_physical_calls_per_batch
         model = EvaluationOnlyModelAdapter(
@@ -973,7 +1043,7 @@ class TrialScriptedThinkControllerV1:
             failed_batches=failed,
             physical_calls=len(calls),
             processed_batch_ids=tuple(item.batch.batch_id for item in batch_results),
-            remaining_planned_batches=len(self._pending_batches(plan)),
+            remaining_planned_batches=len(_pending_think_batches(self._connect, plan)),
             calls=calls,
         )
         _atomic_receipt(receipt_path, receipt)
@@ -983,33 +1053,139 @@ class TrialScriptedThinkControllerV1:
             )
         return receipt
 
-    def _pending_batches(self, plan: TrialThinkPreflightV1) -> tuple[TrialThinkBatchPlanV1, ...]:
-        event_ids = tuple(item for batch in plan.batches for item in batch.route_event_ids)
+
+class TrialLiveThinkControllerV1:
+    """Run exactly one frozen trial batch through the explicitly selected Codex lane."""
+
+    def __init__(
+        self,
+        connect: ConnectionFactory,
+        *,
+        config: CodexCliConfig | None = None,
+        model: SemanticModel | None = None,
+        clock: Clock | None = None,
+    ) -> None:
+        self._connect = connect
+        self._clock = clock or SystemClock()
+        self._config = config or CodexCliConfig()
+        self._model = model or CodexCliProvider(self._config)
+
+    def run(
+        self,
+        preflight_receipt_path: Path,
+        preflight_receipt_digest: str,
+        receipt_path: Path,
+        *,
+        data_egress_acknowledged: bool,
+    ) -> TrialLiveThinkReceiptV1:
+        if not data_egress_acknowledged:
+            raise TrialSourceImportError("external model data egress was not acknowledged")
+        plan = TrialThinkPreflightV1.model_validate_json(
+            _exact_receipt_bytes(
+                preflight_receipt_path,
+                preflight_receipt_digest,
+                "Think preflight receipt",
+            )
+        )
+        if plan.maximum_physical_calls_per_batch > 5:
+            raise TrialSourceImportError("live Think preflight exceeds the five-call canary limit")
+        pending_batches = _pending_think_batches(self._connect, plan)
+        if not pending_batches:
+            raise TrialSourceImportError("live Think preflight has no pending batch")
+        selected = pending_batches[:1]
+        model = EvaluationOnlyModelAdapter(
+            self._model,
+            physical_call_limit=5,
+            rendered_prompt_character_limit=plan.controls.rendered_prompt_character_limit,
+        )
+        application = compose_runtime(
+            self._connect,
+            model,
+            clock=self._clock,
+            semantic_config=plan.controls.semantic_config,
+            assimilation_batch_size=plan.controls.assimilation_batch_size,
+        )
+        principal = PrincipalContext(
+            tenant_id=plan.tenant_id,
+            principal_id=PrincipalId("source-trial-live-think"),
+            policy_version=1,
+        )
+        results = application.assimilation.run_once(
+            plan.tenant_id,
+            principal,
+            "source-trial-live-think",
+            limit=1,
+            drain=True,
+        )
+        if any(not isinstance(item, AssimilationBatchWorkResult) for item in results):
+            raise TrialSourceImportError("live Think did not use a fixed-count batch")
+        batch_results = tuple(
+            item for item in results if isinstance(item, AssimilationBatchWorkResult)
+        )
+        expected = tuple(tuple(batch.evidence_ids) for batch in selected)
+        actual = tuple(
+            tuple(member.evidence_id for member in item.batch.members) for item in batch_results
+        )
+        if actual != expected:
+            raise TrialSourceImportError("live Think claimed different frozen batch members")
+        if any(item.semantic_run_id is None for item in model.records):
+            raise TrialSourceImportError("live Think call lacks a semantic run ID")
+        calls = tuple(
+            TrialThinkCallReceiptV1(
+                ordinal=item.ordinal,
+                semantic_run_id=str(item.semantic_run_id),
+                semantic_phase=item.semantic_phase,
+                semantic_request_characters=item.semantic_request_characters,
+                rendered_prompt_characters=item.rendered_prompt_characters,
+                estimated_input_tokens=item.usage.input_tokens,
+                estimated_output_tokens=item.usage.output_tokens,
+                succeeded=item.succeeded,
+                response_kind=item.response_kind,
+                error_type=item.error_type,
+                failure_category=item.failure_category,
+            )
+            for item in model.records
+        )
+        complete = sum(
+            item.acknowledged and item.batch.status.value == "complete" for item in batch_results
+        )
+        retryable = sum(item.batch.status.value == "retryable" for item in batch_results)
+        failed = sum(
+            item.acknowledged and item.batch.status.value == "failed" for item in batch_results
+        )
+        if complete + retryable + failed != len(batch_results):
+            raise TrialSourceImportError("live Think returned an unaccounted batch status")
+        semantic_run_ids = [item.semantic_run_id for item in calls]
         with self._connect() as connection:
-            rows = connection.execute(
+            state_effect_row = connection.execute(
                 """
-                SELECT event_id, status
-                FROM evidence.route_outbox
-                WHERE tenant_id = %s AND event_id = ANY(%s::text[])
+                SELECT count(*)
+                FROM semantic_runs.object_local_state_effects
+                WHERE tenant_id = %s AND semantic_run_id = ANY(%s::text[])
                 """,
-                (str(plan.tenant_id), list(event_ids)),
-            ).fetchall()
-        statuses = {str(row[0]): str(row[1]) for row in rows}
-        if set(statuses) != set(event_ids):
-            raise TrialSourceImportError("scripted Think preflight routes are missing")
-        pending: list[TrialThinkBatchPlanV1] = []
-        published_seen = True
-        for batch in plan.batches:
-            batch_statuses = {statuses[item] for item in batch.route_event_ids}
-            if len(batch_statuses) != 1 or not batch_statuses <= {"pending", "published"}:
-                raise TrialSourceImportError("scripted Think batch has partial or leased state")
-            status = next(iter(batch_statuses))
-            if status == "published":
-                if not published_seen:
-                    raise TrialSourceImportError(
-                        "scripted Think published batches are not a prefix"
-                    )
-            else:
-                published_seen = False
-                pending.append(batch)
-        return tuple(pending)
+                (str(plan.tenant_id), semantic_run_ids),
+            ).fetchone()
+        if state_effect_row is None:
+            raise TrialSourceImportError("live Think State audit returned no row")
+        receipt = TrialLiveThinkReceiptV1(
+            tenant_id=plan.tenant_id,
+            corpus_digest=plan.corpus_digest,
+            preflight_digest=preflight_receipt_digest,
+            data_egress_acknowledged=True,
+            attempted_batches=len(batch_results),
+            completed_batches=complete,
+            retryable_batches=retryable,
+            failed_batches=failed,
+            physical_calls=len(calls),
+            processed_batch_ids=tuple(item.batch.batch_id for item in batch_results),
+            remaining_planned_batches=len(_pending_think_batches(self._connect, plan)),
+            calls=calls,
+            model=self._config.model,
+            reasoning_effort=self._config.reasoning_effort,
+            model_calls_external=len(calls),
+            state_effect_count=int(state_effect_row[0]),
+        )
+        _atomic_receipt(receipt_path, receipt)
+        if retryable or failed:
+            raise TrialSourceImportError("live Think canary did not complete; receipt was written")
+        return receipt

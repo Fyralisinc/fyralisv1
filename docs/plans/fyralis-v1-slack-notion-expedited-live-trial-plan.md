@@ -4,8 +4,9 @@
   acquisition, TRIAL-2 normalization/sealed-spool and TRIAL-3 canonical-import boundaries are
   implemented locally as of 2026-09-06. TRIAL-4-local and the provider-free TRIAL-5 simulator
   composition are also implemented. The read-only OWNER-SANDBOX provider path and complete
-  provider-free Think drain passed on 2026-09-06; external-model canaries and company live access
-  remain unimplemented and separately gated.
+  provider-free Think drain passed on 2026-09-06. The separately authorized one-batch OWNER-SANDBOX
+  Codex canary also passed on 2026-09-06; later model stages and company live access remain
+  separately gated.
 - Timebox: approximately 20 hours to a controlled company-data trial.
 - Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
   complete V1 Evidence/Object/Think path on a staged cohort, and make the expensive model drain
@@ -251,10 +252,10 @@ Each boundary is tests-first, self-reviewed, documented and committed separately
 | TRIAL-2 normalization/spool | 3 h | Strict `NormalizedObservationV1`; Slack message and structural Notion-page normalizers; deterministic append-only spool and final manifest | Golden/replay tests prove Unicode/time normalization, deterministic order, exact raw linkage, empty/unsupported handling, stable repeated normalization and tamper rejection | Provider access, canonical DB writes or Think |
 | TRIAL-3 canonical bulk import | 4 h | Slack Evidence and Notion document adapters; source registration; Object registration/binding; document route release; cohort selection; preflight/cost receipt | Disposable-Postgres tests prove replay, exact binding coverage, no unbound claims, document sectioning, large synthetic import throughput and identical corpus digest after restart | PR 2D readiness promotion, deployed workers, serving or live access |
 | TRIAL-4-local provider-free control | implemented | Frozen exact batch/spend plan; environment-only database reference; scripted no-change drain; hard prompt/call caps; pause/resume and content-free receipts | Disposable PostgreSQL proves exact byte-digest handoff, no-claim preflight, complete scripted accounting, fixed membership, restart and zero State effects/external calls | External model, paid call, data egress or model-quality claim |
-| TRIAL-4-live model canaries | pending | Explicit model/provider and egress acknowledgments; pricing; one/five/25 staged canaries and result review | Each stage stays within its frozen call/prompt/cost ceiling and is accepted before the next | Automatic continuation, production activation or full drain without review |
+| TRIAL-4-live model canaries | one-batch owner-sandbox canary passed; later stages pending | Explicit model/provider and egress acknowledgments; pricing; one/five/25 staged canaries and result review | The first frozen 10-Evidence batch completed in two successful `gpt-5.6-sol`/medium calls, published exactly ten routes and created three supported Object-local State effects; each later stage still requires review and fresh authorization | Automatic continuation, production activation or full drain without review |
 | TRIAL-5 simulator E2E | implemented | Reproducible runbook and opt-in loopback-only gate against `/home/sarthak/spammer`; large synthetic corpus rehearsal | Complete capture/normalize/import/scripted-Think/replay is green; acquisition/import throughput and projected model calls are measured before live use | Company data, external model or production claim |
 | OPTIONAL-TRANSPORT-SHADOW | <=2 h, buffer only | Local MinIO/Kafka containers and byte/count round-trip of the frozen raw/normalized manifests | Shadow output exactly matches frozen manifest; failures do not block Think | Production adapters, offsets, deployed workers or canonical writes |
-| OWNER-SANDBOX | provider path passed; live model pending | Owner's real tokens and a moderate allowlisted sample | Read-only auth/inventory, capture, normalize, sealed replay, canonical import and provider-free Think pass; one live-model batch remains separately gated | Company data, automatic paid continuation or full backfill |
+| OWNER-SANDBOX | provider path and one live-model batch passed | Owner's real tokens and a moderate allowlisted sample | Read-only auth/inventory, capture, normalize, sealed replay, canonical import, provider-free Think and one explicitly acknowledged live-model batch pass | Company data, automatic paid continuation or full backfill |
 | COMPANY-TRIAL | separately elapsed | Consenting company's credentials/export and sealed scope | Full selected capture/normalization completes; canonical preflight accepted; staged Think canary then capped/full drain | Production activation, serving or Phase 5 claim |
 
 TRIAL-1 implementation evidence is limited to sanitized/provider-free tests. It provides strict
@@ -297,8 +298,18 @@ fixed-count worker, Codex prompt renderer and evaluation hard-cap adapter, but d
 to a local `no_change` fake. It can pause and resume only at complete frozen batch boundaries;
 published batches must be an exact prefix. Its receipts include only IDs, digests, counts and call
 sizes. It has no external-provider selector, performs zero subprocess/model calls and creates zero
-State effects. TRIAL-4-live remains separately gated for model selection, pricing, data-egress
-acknowledgment and sequential one/five/25 canaries.
+State effects.
+
+TRIAL-4-live now has an explicit one-batch command with no model or fallback selector. It requires a
+positive data-egress flag, accepts only an exact frozen preflight digest, runs exactly one pending
+batch, enforces at most five physical calls and 60,000 rendered prompt characters per call, and
+writes a content-free result receipt. The 2026-09-06 OWNER-SANDBOX canary sent the first ten frozen
+Evidence through the existing `gpt-5.6-sol`/medium State-only lane. One search turn and one
+finalization turn completed, all ten routes published, three supported State effects were recorded
+across three Objects, and five batches remained pending. Frozen canonical ordering made all ten
+members Notion-derived, so this proves the live Notion semantic handoff but not a live Slack semantic
+turn. The process stopped there. Pricing review, the five/25 stages, any full drain and company data
+remain separately gated.
 
 TRIAL-5 adds explicit `capture-normalize` and `import` operator stages without adding another
 runtime path. Strict JSON configuration carries only an environment-secret reference; the token is

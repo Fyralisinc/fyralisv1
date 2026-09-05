@@ -81,14 +81,28 @@ def test_source_trial_cli_exposes_provider_free_pipeline_commands() -> None:
             "1",
         ]
     )
+    live = parser.parse_args(
+        [
+            "think-live-codex",
+            "--database-url-env",
+            "SYNTHETIC_DATABASE_URL",
+            "--preflight-receipt",
+            "/tmp/preflight.json",
+            "--preflight-receipt-sha256",
+            "c" * 64,
+            "--output",
+            "/tmp/live.json",
+            "--acknowledge-external-model-data-egress",
+        ]
+    )
 
     assert capture.command == "capture-normalize"
     assert import_stage.command == "import"
     assert preflight.command == "think-preflight"
     assert scripted.command == "think-scripted"
+    assert live.command == "think-live-codex"
+    assert live.acknowledge_external_model_data_egress is True
     assert "--database-url" not in parser.format_help()
-    assert "codex" not in parser.format_help().casefold()
-    assert "live" not in parser.format_help().casefold()
 
 
 def test_source_trial_configuration_templates_are_strict_disabled_and_secret_free() -> None:

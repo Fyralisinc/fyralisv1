@@ -12,6 +12,7 @@ from pydantic import SecretStr, ValidationError
 
 from fyralis.app.source_trial import (
     TrialImportLimitsV1,
+    TrialLiveThinkControllerV1,
     TrialScriptedThinkControllerV1,
     TrialSourceImportError,
     TrialSourceImporterV1,
@@ -67,7 +68,10 @@ def build_parser() -> argparse.ArgumentParser:
     import_stage.add_argument("--import-workers", type=int, default=1)
     preflight = commands.add_parser("think-preflight", help="freeze provider-free batch controls")
     scripted = commands.add_parser("think-scripted", help="run the bounded no-change model fake")
-    for command in (preflight, scripted):
+    live = commands.add_parser(
+        "think-live-codex", help="run one frozen batch through the explicit Codex canary lane"
+    )
+    for command in (preflight, scripted, live):
         command.add_argument("--database-url-env", required=True)
         command.add_argument("--output", type=Path, required=True)
     preflight.add_argument("--import-receipt", type=Path, required=True)
@@ -78,6 +82,13 @@ def build_parser() -> argparse.ArgumentParser:
     scripted.add_argument("--preflight-receipt", type=Path, required=True)
     scripted.add_argument("--preflight-receipt-sha256", required=True)
     scripted.add_argument("--batch-limit", type=int, required=True)
+    live.add_argument("--preflight-receipt", type=Path, required=True)
+    live.add_argument("--preflight-receipt-sha256", required=True)
+    live.add_argument(
+        "--acknowledge-external-model-data-egress",
+        action="store_true",
+        required=True,
+    )
     return parser
 
 
@@ -251,12 +262,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             controls,
             args.output,
         )
-    else:
+    elif args.command == "think-scripted":
         TrialScriptedThinkControllerV1(_connect(database_url)).run(
             args.preflight_receipt,
             args.preflight_receipt_sha256,
             args.output,
             batch_limit=args.batch_limit,
+        )
+    else:
+        TrialLiveThinkControllerV1(_connect(database_url)).run(
+            args.preflight_receipt,
+            args.preflight_receipt_sha256,
+            args.output,
+            data_egress_acknowledged=args.acknowledge_external_model_data_egress,
         )
     print(f"wrote content-free receipt: {args.output}")
     return 0

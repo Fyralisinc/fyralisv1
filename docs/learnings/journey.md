@@ -117,8 +117,11 @@ dated journey entries are append-only and preserve what happened, including mist
   frozen content-free Think plan, and a provider-free no-change drain through the real fixed-count
   workflow. The owner-sandbox read-only provider gate now passes for three Slack channels and five
   Notion pages through sealed capture, canonical replay and a complete provider-free Think drain.
-  No company data, external model call, State effect, or live Think activation exists in that trial
-  lane yet.
+  A separately authorized one-batch live Codex canary then processed the first ten frozen Evidence
+  in two successful bounded calls, published exactly ten routes and created three supported
+  Object-local State effects. Frozen order made that batch Notion-only, so a live Slack semantic
+  turn remains unproved. Five owner-sandbox batches remain pending; no company data, automatic
+  continuation, production activation or later live stage is authorized.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11675,3 +11678,46 @@ receipt digest had already passed, and the corrected read-only query proved the 
 inventory. The immediate post-stop cleanup check observed Docker's asynchronous `--rm` still in
 progress; a bounded retry verified that the tmpfs database was destroyed. Secrets remain outside
 the repository and no changed file contains a credential.
+
+## 2026-09-06 — One owner-sandbox Think batch passes the bounded live Codex gate
+
+The requesting project/change owner explicitly authorized exactly one frozen owner-sandbox batch,
+at most five physical calls and at most 60,000 rendered prompt characters per call, using the
+existing Codex CLI provider configuration. Tests were written first for zero calls and zero route
+change without a positive data-egress acknowledgment, then for exact one-batch execution and
+content-free accounting. They initially failed because the live controller did not exist.
+
+The smallest implementation adds an explicit `think-live-codex` command, a strict live receipt and
+an operator-only controller. There is no model/fallback/batch-count argument: the command preserves
+the existing `gpt-5.6-sol`/medium State-only prompt and protocol, requires the exact preflight file
+digest and an explicit egress flag, selects exactly the first whole pending batch, and wraps the
+provider with the existing pre-call prompt and physical-call caps. It does not alter canonical
+Evidence, Object grounding, State semantics, deployed roles or production readiness.
+
+The sealed owner-sandbox Slack/Notion spools were imported into a fresh tmpfs PostgreSQL database
+and reproduced the exact 33-observation, 54-Evidence corpus digest. A fresh preflight froze six
+batches. Frozen ordering made all ten selected members Notion-derived; a live Slack semantic turn is
+therefore still unproved. One search turn rendered 29,175 characters and one finalization turn
+rendered 34,322 characters. Both calls succeeded, exactly ten routes were published, one semantic
+run completed and three digest-bearing State effects with Evidence support were recorded across
+three Objects. Those effects materialized fourteen active attributed entries; a content review
+found them coherent with the selected owner-sandbox Notion pages. Forty-four routes/five batches
+remain pending. Execution stopped without automatic continuation.
+
+Lifecycle accounting: add one live trial controller/receipt, one CLI command and focused tests;
+modify the shared frozen-route status helper plus this plan and journey. Supersede no canonical or
+production path and retire nothing. Preserve the source captures/spools, exact receipts, all
+Evidence/Object/State semantics, fixed-count batching, disabled deployed roles and every company or
+production gate. TODO-20260906-076 continues to own deletion of the temporary trial lane. Later
+owner-sandbox stages, company access, full drain and production activation remain unimplemented and
+unauthorized.
+
+All 175 focused source-trial, Evidence, Object, evaluation-cap and Codex-provider regressions pass
+against disposable PostgreSQL. Full Ruff, strict mypy across 172 source files, architecture,
+contract snapshots, changed-file formatting and diff hygiene pass. The broader evaluation-inclusive
+run remains explicitly non-green because checked-in historical evaluation artifacts are absent;
+none of the changed source-trial tests failed. The first system-Python and `uv` invocations were
+also non-green environment attempts (`psycopg` absent and `uv` unavailable); validation used the
+repository `.venv`. A metadata-only post-run query used a nonexistent `operation` column after its
+route/run/effect counts had succeeded; the corrected schema-aware audit proved three supported,
+digest-bearing effects across three Objects. No company data or source-provider write occurred.

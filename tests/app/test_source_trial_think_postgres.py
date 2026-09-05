@@ -9,6 +9,7 @@ from psycopg import Connection
 
 from fyralis.app.source_trial import (
     TrialImportLimitsV1,
+    TrialLiveThinkControllerV1,
     TrialScriptedThinkControllerV1,
     TrialSourceImportError,
     TrialSourceImporterV1,
@@ -16,7 +17,14 @@ from fyralis.app.source_trial import (
     TrialThinkPlannerV1,
 )
 from fyralis.foundation import FrozenClock
-from fyralis.semantic_loop import STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION
+from fyralis.providers import CodexCliConfig
+from fyralis.semantic_loop import (
+    STATE_ONLY_PROMPT_VERSION,
+    STATE_ONLY_PROTOCOL_VERSION,
+    NoChangeCall,
+    SemanticTurnRequest,
+    SemanticTurnResponse,
+)
 from tests.app.test_source_trial_postgres import _slack_observation, _spool
 
 
@@ -36,6 +44,15 @@ def _route_counts(postgres_database_url: str) -> tuple[int, int]:
         ).fetchone()
     assert row is not None
     return int(row[0]), int(row[1])
+
+
+class _RecordingNoChangeModel:
+    def __init__(self) -> None:
+        self.requests: list[SemanticTurnRequest] = []
+
+    def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+        self.requests.append(request)
+        return SemanticTurnResponse(calls=(NoChangeCall(reason="bounded live transport fake"),))
 
 
 def test_think_preflight_is_content_free_exact_and_does_not_claim_routes(
@@ -153,3 +170,73 @@ def test_scripted_think_drain_pauses_resumes_and_accounts_for_every_batch(
             "SELECT count(*) FROM semantic_runs.object_local_state_effects"
         ).fetchone() == (0,)
         assert connection.execute("SELECT count(*) FROM semantic_runs.runs").fetchone() == (3,)
+
+
+def test_live_think_requires_egress_ack_and_runs_exactly_one_frozen_batch(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant,
+    tmp_path: Path,
+) -> None:
+    spool = _spool(tmp_path / "spool", tuple(_slack_observation(i) for i in range(6)))
+    import_path = tmp_path / "import.json"
+    TrialSourceImporterV1(connection_factory, clock=FrozenClock(instant)).run(
+        (spool,),
+        import_path,
+        limits=TrialImportLimitsV1(
+            max_observations=6,
+            max_evidence=6,
+            cohort_size=3,
+            assimilation_batch_size=2,
+        ),
+    )
+    preflight_path = tmp_path / "preflight.json"
+    TrialThinkPlannerV1(connection_factory).freeze(
+        import_path,
+        _sha256(import_path),
+        TrialThinkControlsV1(
+            assimilation_batch_size=2,
+            rendered_prompt_character_limit=60_000,
+            maximum_stage_batches=1,
+        ),
+        preflight_path,
+    )
+    model = _RecordingNoChangeModel()
+    controller = TrialLiveThinkControllerV1(
+        connection_factory,
+        config=CodexCliConfig(model="gpt-test-codex", reasoning_effort="medium"),
+        model=model,
+        clock=FrozenClock(instant),
+    )
+
+    with pytest.raises(TrialSourceImportError, match="data egress"):
+        controller.run(
+            preflight_path,
+            _sha256(preflight_path),
+            tmp_path / "rejected.json",
+            data_egress_acknowledged=False,
+        )
+    assert model.requests == []
+    assert _route_counts(postgres_database_url) == (6, 0)
+
+    receipt_path = tmp_path / "live.json"
+    result = controller.run(
+        preflight_path,
+        _sha256(preflight_path),
+        receipt_path,
+        data_egress_acknowledged=True,
+    )
+
+    assert result.attempted_batches == result.completed_batches == 1
+    assert result.physical_calls == result.model_calls_external == 1
+    assert result.maximum_physical_calls == 5
+    assert result.remaining_planned_batches == 2
+    assert result.provider_kind == "codex-cli-v1"
+    assert result.model == "gpt-test-codex"
+    assert result.reasoning_effort == "medium"
+    assert result.state_effect_count == 0
+    assert len(model.requests) == 1
+    assert _route_counts(postgres_database_url) == (4, 2)
+    raw = receipt_path.read_text(encoding="utf-8")
+    assert "Synthetic message" not in raw
+    assert json.loads(raw)["data_egress_acknowledged"] is True
