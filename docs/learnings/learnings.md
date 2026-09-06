@@ -5274,3 +5274,13 @@ only in review prose; the stale State version remained active. Correct downstrea
 masked this persistence failure. Compare review claims with the exact retained State representation
 and frozen rubric. Structured requirements improve handoff observability but do not guarantee that
 the initial semantic verdict is correct; this live run never exercised repair or re-review.
+
+## 2026-09-06 — A cleaner prompt is not a demonstrated semantic repair
+
+The result-first policy is33.5% shorter on exact B6, shares its State semantics across writing paths
+and explicitly forbids KEEP-reason historicization. A frozen paired live call still retains the
+original dependency. Explicit historical wording is preserved by both arms. Distinguish instruction
+clarity, model discrimination and end-to-end State effects. Mechanical scoring also confounds
+resolved-vs-closed choices and missing SUPPORT with false world meaning; preserve raw scores and
+record separate semantic interpretations. Never call prose simplification a fix before its targeted
+failure passes. Verify saved-JSON decoding and rendered baseline equality before paying for calls.

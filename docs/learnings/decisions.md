@@ -7791,3 +7791,8 @@ prompt53 and State-only54 supersede current52/53; protocol identities and histor
 unchanged. DEC226's no-cosmetic-revision objective survives with the applicability distinction.
 This changes instruction policy, not the trusted source-timestamp regression guard. Qualification
 is a separate bounded live component comparison, not permission to bypass failed semantic gates.
+
+2026-09-06 DEC286 qualification: the fixed sixteen-call comparison completed without transport or
+parse failure, but both arms retained the original B6 dependency. The policy is implemented only;
+semantic qualification and promotion are not granted. Preserve baseline/candidate outputs and raw
+mechanical scores; no prompt retuning or extra calls within this consumed experiment.

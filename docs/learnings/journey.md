@@ -9,8 +9,8 @@ dated journey entries are append-only and preserve what happened, including mist
 - Isolated world-model prompt revision implemented on codex/assimilation-world-model-prompt.
   Shared result-first State policy, accurate temporal interpretation and explicit applicability
   replace duplicated projection/anti-restatement prose. State-only v54/general v53; protocols and
-  authority unchanged. 155 focused checks pass; live component comparison pending under a fixed
-  16-call cap. See docs/plans/fyralis-v1-world-model-prompt-plan.md.
+  authority unchanged. 156 focused checks pass; all16 live calls parse, but both arms KEEP the
+  original B6 dependency. Candidate is not qualified; see world-model-prompt-comparison report. See docs/plans/fyralis-v1-world-model-prompt-plan.md.
 - Live handoff qualification on62e1541a failed B6 earlier than repair: review marked the unchanged
   January31 dependency compatible by interpreting it as historical. B6 committed the stale version;
   correct Q6 answers did not cure it. Six calls,49/128 total; no repair, Learning call or B7.
@@ -13087,3 +13087,15 @@ Restored Question Search verbatim and used exact top-level boundaries. 153 focus
 actual-wire checks pass; three historical-receipt tests require artifacts absent from this worktree
 and were explicitly excluded. Scoped Ruff/mypy and public contract check pass. Live semantic quality
 remains pending; no full-story/production claim.
+
+## 2026-09-06 — Frozen prompt comparison fails original B6
+
+Eight paired contexts completed sixteen no-retry sol-medium calls on ab67e443. The exact original
+B6 baseline prompt was reproduced. Both arms KEEP the original dependency and preserve explicitly
+historical approval. Compiler controls score3/6 baseline,4/6 candidate; distinguish missing SUPPORT
+and resolved-vs-closed output from stale factual meaning. Candidate also duplicates acceptance across
+B6 entries. No prompt retuning, reviewer, live writes, Learning or full-story continuation. Source
+receipt and frozen files remain unchanged;152-file manifest and separate manual adjudication saved.
+156 local checks, scoped lint/type checks and public snapshot pass; three unavailable historical
+receipt tests excluded explicitly. Keep this candidate isolated and unqualified. See
+docs/reports/world-model-prompt-comparison-20260906.md for artifacts and exact proof boundary.

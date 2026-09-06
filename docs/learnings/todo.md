@@ -521,3 +521,10 @@ Next boundary is distinguishing explicit historical State from superseded curren
 force date-keyword changes or treat reviewer prose as a State rewrite. Six new calls,49/128 total.
 Retain original passed B5 as future authorized retry origin; B6 is operationally complete but
 semantically failed. Learning, B7/B8/full story and production remain pending. See handoff-live report.
+
+2026-09-06 user resumed prompt implementation/testing on isolated codex/assimilation-world-model-prompt.
+Implementation and156 local controls complete. Fixed16-call live comparison consumed: original B6
+fails under both old and revised prompts. Explicit-history and several regression controls survive;
+this does not qualify committed coherence. Prior B6/full-story/production deferrals remain open.
+Do not treat this branch as a qualified replacement or infer another experiment from the existing
+authorization. See world-model-prompt-comparison-20260906 report; original B5 checkpoint preserved.
