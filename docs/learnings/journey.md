@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Live coherence continuation on6a7042df restored B5 without repeating earlier calls. The gate
+  caught the exact stale KEEP, but repair historicized the whole dependency and re-review rejected
+  loss of continuing relationship meaning. B6 failed closed with no State/inquiry writes; only
+  the preceding duration correction committed. Five new calls,43/128 total; no Learning/B7/B8.
+  See `docs/reports/coherence-live-checkpoint-20260906.md`; full story remains unqualified.
 - Precommit cross-Object State coherence gate implemented: risky retained observed entries require
   a complete read-only audit before writes; stale/uncertain findings trigger bounded repair and
   re-review. State-only prompt52/protocol34; control tests and exact saved B6 candidate selection
@@ -13029,3 +13034,13 @@ prove no writes before compatible review and preserve valid historical/enduring 
 selects the exact saved B6 dependency; all45 original bundle files remain unchanged. No live calls
 or registry/schema changes. State-only prompt52/protocol34 supersede current51/33 defaults; original
 receipts remain immutable. See the State coherence report for tests, lifecycle and limits.
+
+## 2026-09-06 — Live coherence interception passes, repair convergence fails
+
+User authorized live validation. Added a narrow dump-based B5 evaluation continuation, verified
+exact restored State/batches/investigations and zero-call pre-dispatch gate, then restored a fresh
+live clone. Original stale KEEP recurred and was intercepted. Audit suggested historical scoping;
+repair applied it; re-review rejected losing continuing dependency meaning. B6 exhausted its repair
+budget without any State/inquiry effects. Five calls completed, no timeout or subsequent Learning.
+Original manifests unchanged; preflight clone removed, failed live clone/dump retained. No runtime
+repair or second attempt. Report records the inconsistent criterion and split-meaning repair need.

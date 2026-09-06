@@ -5249,3 +5249,12 @@ history and enduring dependencies from current dated plans, and re-audit repair 
 repair as intrinsically improving quality. Journal reconstruction must carry the original proposal
 and rejected findings, not mistake the audit response for the mutation draft. Scripted refusal tests
 prove the commit boundary; only live qualification tests the auditor's semantic judgment.
+
+## 2026-09-06 — Re-review needs a consistent preservation criterion
+
+The live coherence audit correctly rejected a dated stale KEEP but explicitly offered historical
+scoping as a repair. Re-review then rejected that repair for losing a continuing gateway relation.
+A compound State answer can mix an enduring relationship with a superseded target qualifier.
+Review should distinguish the meaning to preserve from the meaning to change, and re-review should
+apply that same criterion. A safe refusal is not successful world-model convergence. Preserve both
+audits and the frozen rubric rather than treating the final model verdict as unquestionable gold.

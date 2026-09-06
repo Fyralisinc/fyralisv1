@@ -501,3 +501,10 @@ from saved inputs. Live audit quality is still pending: no new provider calls in
 B5/failure dumps and use a separately authorized bounded continuation; do not force old saved outputs
 through prompt52/protocol34. Earlier Learning timeout, B7–B8/full story, registry and production remain
 deferred. See `docs/reports/state-coherence-gate-20260906.md`.
+
+2026-09-06 authorized live coherence continuation consumed and closed. Exact B5 restore and zero-call
+preflight passed; five new calls (43/128 cumulative) caught stale KEEP but failed audit/repair
+convergence. Preserve the continuing gateway relationship while superseding its date qualifier in
+a future targeted repair; use one consistent audit criterion. No automatic second attempt. Saved
+B5 dump remains the safe retry origin; failed cursor122 must not skip B6. Learning, B7/B8/full story,
+registry and production remain deferred. See coherence-live-checkpoint report.

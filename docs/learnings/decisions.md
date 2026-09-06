@@ -7751,3 +7751,14 @@ retrieval pass. Structural admission remains necessary; audit output creates no 
 Fail closed on missing context, invalid review, provider failure, exhaustion or a partially rejected
 proposal. State-only prompt52/protocol34 identify this contract. The same model may still judge
 incorrectly; control tests do not qualify live semantic quality or whole-company completeness.
+
+## DEC-20260906-284 — Explicit evaluation checkpoint rebind across runtime repair
+
+For this authorized continuation, restore the immutable passed B5 database into a unique clone and
+verify exact State/batch/inquiry snapshot plus corpus/config identity before dispatch. Copy cursor101
+and rebind only runtime digest and clone database identity with a before/after receipt; retain
+tenant/execution identity and durable journals. This is evaluation-only, not a silent relaxation
+of production resume checks or adaptation of saved responses across protocols. A zero-call
+pre-dispatch restore gate precedes live. Preserve inherited38 calls in the128 ceiling, and pause
+before B6 Learning to assess State before further work. The one live attempt stopped at B6
+semantic_repair_exhausted; failed native cursor122 is not a passed B6 checkpoint.
