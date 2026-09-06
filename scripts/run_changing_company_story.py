@@ -341,6 +341,9 @@ class StoryLearningControl:
             )
         return LearningHypothesisOutput(
             decision="learned_belief",
+            basis_entry_version_ids=tuple(
+                sorted({entry.entry_version_id for case in cases[:2] for entry in case.entries})
+            ),
             grounding_trajectory_ids=tuple(x.trajectory_id for x in cases[:2]),
             falsification_trajectory_ids=(cases[2].trajectory_id,),
             proposal=LearningProposal(

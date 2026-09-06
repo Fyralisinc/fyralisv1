@@ -129,7 +129,9 @@ from fyralis.semantic_loop.types import (
     ActivatedInvestigation,
     AnswerCall,
     AnswerCitation,
+    AnswerOutcome,
     AnswerSearchCoverage,
+    AnswerSupportRepair,
     ContinueInvestigationCall,
     FrozenSemanticCall,
     HistoricalObjectStateContext,
@@ -846,11 +848,7 @@ class SemanticLoop:
         )
         visible_evidence = (
             *safe_context.visible_evidence,
-            *(
-                item
-                for result in compact_results
-                for item in result.results.visible_evidence
-            ),
+            *(item for result in compact_results for item in result.results.visible_evidence),
         )
         evidence_by_handle = {item.handle: item for item in visible_evidence}
         governed_signal_types: list[SignalTypeDefinition] = []
@@ -866,6 +864,20 @@ class SemanticLoop:
                 governed_signal_types.extend(signal_type_definitions((signal_type,)))
             except SignalTypeCatalogError:
                 continue
+        repair_scope = None if state.pending_repair is None else state.pending_repair.scope
+        if (
+            repair_scope is not None
+            and repair_scope.issues[0].code == "answer_state_support_incomplete"
+        ):
+            original = repair_scope.invalid_calls[0]
+            assert isinstance(original, AnswerCall)
+            repair_scope = repair_scope.model_copy(
+                update={
+                    "answer_support_repairs": _answer_support_repairs(
+                        original.outcome(), _question_state_support_by_entry(request, state)
+                    )
+                }
+            )
         turn = SemanticTurnRequest(
             mode=request.mode,
             phase=phase,
@@ -890,7 +902,6 @@ class SemanticLoop:
                     signal_type=item.signal_type,
                     description=item.description,
                     epistemic_ceiling=item.epistemic_ceiling.value,
-
                 )
                 for item in governed_signal_types
             ),
@@ -907,7 +918,7 @@ class SemanticLoop:
             ),
             allowed_tools=allowed_tools,
             protocol_issues=state.protocol_issues,
-            repair_scope=None if state.pending_repair is None else state.pending_repair.scope,
+            repair_scope=repair_scope,
             object_local_states=object_local_states,
             object_state_target_handles=object_state_target_handles,
             required_state_review_entry_handles=required_state_review_entry_handles,
@@ -1681,11 +1692,31 @@ class SemanticLoop:
                     "answer_evidence_detail_not_visible",
                     repair_tools,
                 )
+            support_by_entry = _question_state_support_by_entry(request, state)
             directly_visible = set(turn.model_evidence_handles)
-            if any(
-                cited & (support - directly_visible) and not support <= cited
-                for support in _question_state_support_sets(request, state)
-            ):
+            for segment in answer.segments:
+                if not set(segment.state_entry_version_ids) <= support_by_entry.keys():
+                    raise _repair_needed(
+                        calls, (1,), "answer_state_reference_not_issued", repair_tools
+                    )
+                declared_support = set().union(
+                    *(support_by_entry[entry_id] for entry_id in segment.state_entry_version_ids)
+                )
+                corroboration = {
+                    handle
+                    for target in turn.object_local_states
+                    for entry in target.entries
+                    if entry.entry_version_id in segment.state_entry_version_ids
+                    for handle in entry.corroborating_evidence_handles
+                }
+                if (
+                    not set(segment.citation_handles)
+                    <= directly_visible | declared_support | corroboration
+                ):
+                    raise _repair_needed(
+                        calls, (1,), "answer_state_basis_not_declared", repair_tools
+                    )
+            if _answer_support_repairs(answer, support_by_entry):
                 raise _repair_needed(
                     calls,
                     (1,),
@@ -1897,14 +1928,14 @@ def _question_state_evidence_by_handle(
     }
 
 
-def _question_state_support_sets(
+def _question_state_support_by_entry(
     request: SemanticRunRequest,
     state: _ExecutionState,
-) -> tuple[frozenset[RunHandle], ...]:
+) -> dict[str, frozenset[RunHandle]]:
     if request.mode != RunMode.QUESTION or state.object_state_snapshot is None:
-        return ()
-    return tuple(
-        frozenset(
+        return {}
+    return {
+        entry.entry_version_id: frozenset(
             make_run_handle(
                 request.tenant_id,
                 request.context.snapshot,
@@ -1916,6 +1947,22 @@ def _question_state_support_sets(
         for target in state.object_state_snapshot.targets
         if target.current is not None
         for entry in target.current.active_entries
+    }
+
+
+def _answer_support_repairs(
+    answer: AnswerOutcome,
+    support_by_entry: dict[str, frozenset[RunHandle]],
+) -> tuple[AnswerSupportRepair, ...]:
+    return tuple(
+        AnswerSupportRepair(
+            segment_ordinal=ordinal,
+            state_entry_version_id=entry_id,
+            missing_citation_handles=tuple(sorted(missing, key=str)),
+        )
+        for ordinal, segment in enumerate(answer.segments, start=1)
+        for entry_id in segment.state_entry_version_ids
+        if (missing := support_by_entry.get(entry_id, frozenset()) - set(segment.citation_handles))
     )
 
 
@@ -2756,14 +2803,19 @@ def _repair_tools(
 ) -> tuple[SemanticToolName, ...]:
     """Return the deterministic final capabilities that may replace one invalid scope."""
 
+    remaining = (
+        max(0, request.config.max_search_rounds - len(state.searches))
+        if request.mode == RunMode.QUESTION
+        else 0
+    )
     return _allowed_tools(
         request,
         state,
-        SemanticPhase.FINALIZATION,
+        SemanticPhase.INVESTIGATION if remaining else SemanticPhase.FINALIZATION,
         mutable_handles=_mutable_handles(request),
         corroboration_handles=_corroboration_handles(request, state),
         activated=_activated_investigations(request, state),
-        remaining_search_rounds=0,
+        remaining_search_rounds=remaining,
     )
 
 
@@ -2983,6 +3035,8 @@ def _repair_needed(
     allowed = tuple(tool for tool in allowed_tools if not frozen or tool not in terminal_tools)
     if not allowed:
         raise ValueError("semantic repair has no legal replacement capability")
+    if code == "answer_state_support_incomplete":
+        allowed = (SemanticToolName.ANSWER,)
     error_code = f"semantic_repair[{','.join(str(item) for item in ordered)}]|{code}"
     pending = _PendingRepair(
         original_calls=calls,
@@ -3097,6 +3151,28 @@ def _recombine_repair(
     pending: _PendingRepair,
     replacements: tuple[SemanticCall, ...],
 ) -> tuple[SemanticCall, ...]:
+    if pending.scope.issues[0].code == "answer_state_support_incomplete":
+        original = pending.scope.invalid_calls[0]
+        if (
+            not isinstance(original, AnswerCall)
+            or len(replacements) != 1
+            or not isinstance(replacements[0], AnswerCall)
+        ):
+            raise _StructuralResponse("answer_citation_repair_changed_content")
+        replacement = replacements[0]
+        if (
+            len(original.segments) != len(replacement.segments)
+            or original.coverage_statement != replacement.coverage_statement
+        ):
+            raise _StructuralResponse("answer_citation_repair_changed_content")
+        for prior, revised in zip(original.segments, replacement.segments, strict=True):
+            if (
+                prior.text != revised.text
+                or prior.factual != revised.factual
+                or prior.state_entry_version_ids != revised.state_entry_version_ids
+                or not set(prior.citation_handles) <= set(revised.citation_handles)
+            ):
+                raise _StructuralResponse("answer_citation_repair_changed_content")
     allowed = set(pending.scope.allowed_replacement_tools)
     if any(SemanticToolName(call.tool) not in allowed for call in replacements):
         raise _StructuralResponse("repair_tool_outside_scope")
@@ -3164,7 +3240,6 @@ def _requires_constrained_state_dimension_repair(pending: _PendingRepair) -> boo
             for diagnostic in diagnostics
         )
     )
-
 
 
 def _requires_constrained_state_synthesis_repair(pending: _PendingRepair) -> bool:
@@ -3328,7 +3403,6 @@ def _validate_constrained_state_dimension_repair(
             != invalid_revision.basis_evidence_handles
         ):
             raise _StructuralResponse("state_dimension_repair_changed_basis_evidence")
-
 
 
 def _validate_synthesis_operation_repair(

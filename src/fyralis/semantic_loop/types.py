@@ -335,9 +335,16 @@ class AnswerSegment(Contract):
     text: NonEmpty
     factual: bool
     citation_handles: tuple[RunHandle, ...] = ()
+    state_entry_version_ids: tuple[NonEmpty, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def factual_segments_are_cited(self) -> "AnswerSegment":
+        if len(self.state_entry_version_ids) != len(set(self.state_entry_version_ids)):
+            raise ValueError("answer State references must be unique")
+        if not self.factual and self.state_entry_version_ids:
+            raise ValueError("State-backed answer segments must be factual")
         if self.factual and not self.citation_handles:
             raise ValueError("factual answer segments require issued citation handles")
         if not self.factual and self.citation_handles:
@@ -412,12 +419,21 @@ class FrozenSemanticCall(Contract):
     call_digest: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 
+class AnswerSupportRepair(Contract):
+    segment_ordinal: Annotated[int, Field(ge=1)]
+    state_entry_version_id: NonEmpty
+    missing_citation_handles: tuple[RunHandle, ...]
+
+
 class SemanticRepairScope(Contract):
     original_ordinals: Annotated[tuple[Annotated[int, Field(ge=1)], ...], Field(min_length=1)]
     invalid_calls: Annotated[tuple[SemanticCall, ...], Field(min_length=1)]
     issues: Annotated[tuple[SemanticIssue, ...], Field(min_length=1, max_length=4)]
     frozen_siblings: tuple[FrozenSemanticCall, ...] = ()
     allowed_replacement_tools: Annotated[tuple[SemanticToolName, ...], Field(min_length=1)]
+    answer_support_repairs: tuple[AnswerSupportRepair, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def coherent_scope(self) -> "SemanticRepairScope":
@@ -1303,7 +1319,7 @@ def _semantic_call_from_json(value: object) -> SemanticCall:
 class SemanticExecutionConfig(Contract):
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v50"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v52"
     protocol_version: NonEmpty = "capability-calls-v20"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"

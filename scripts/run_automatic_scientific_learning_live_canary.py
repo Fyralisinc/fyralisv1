@@ -174,16 +174,26 @@ class _ProviderFreeScientificModel(full._ProviderFreeScientificLearningModel):
             if "with an assigned rollback owner" in text:
                 falsification_ids.append(trajectory.trajectory_id)
             is_counterexample = (
-                "without an assigned rollback owner" in text
-                and "approval immediately" in text
-            ) or (
-                "with an assigned rollback owner" in text and "waited four days" in text
-            )
+                "without an assigned rollback owner" in text and "approval immediately" in text
+            ) or ("with an assigned rollback owner" in text and "waited four days" in text)
             if is_counterexample:
                 falsification_ids.append(trajectory.trajectory_id)
                 counterexample_ids.append(trajectory.trajectory_id)
         return LearningHypothesisOutput(
             decision="learned_belief",
+            basis_entry_version_ids=tuple(
+                sorted(
+                    {
+                        entry.entry_version_id
+                        for case in tuple(
+                            item
+                            for item in request.trajectories
+                            if item.trajectory_id in grounding_ids
+                        )
+                        for entry in case.entries
+                    }
+                )
+            ),
             grounding_trajectory_ids=tuple(sorted(set(grounding_ids))),
             falsification_trajectory_ids=tuple(sorted(set(falsification_ids))),
             counterexample_trajectory_ids=tuple(sorted(set(counterexample_ids))),

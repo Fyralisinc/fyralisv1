@@ -181,6 +181,14 @@ def _oracle_hypothesis(request: LearningHypothesisRequest) -> LearningHypothesis
     return LearningHypothesisOutput(
         decision="learned_belief",
         grounding_trajectory_ids=("case:project-atlas", "case:project-beacon"),
+        basis_entry_version_ids=tuple(
+            sorted(
+                entry.entry_version_id
+                for case in request.trajectories
+                if case.trajectory_id in {"case:project-atlas", "case:project-beacon"}
+                for entry in case.entries
+            )
+        ),
         falsification_trajectory_ids=("case:project-cedar", "case:project-comet"),
         counterexample_trajectory_ids=("case:project-comet",),
         proposal=LearningProposal(
@@ -223,6 +231,12 @@ def _validate_terminal(
     request: LearningHypothesisRequest, output: LearningHypothesisOutput
 ) -> tuple[str, ...]:
     failures: list[str] = []
+    from fyralis.semantic_loop.scientific_learning import validate_learning_basis
+
+    try:
+        validate_learning_basis(request.trajectories, output)
+    except ValueError:
+        failures.append("invalid_establishing_state_basis")
     issued = {item.trajectory_id for item in request.trajectories}
     references = {
         *output.grounding_trajectory_ids,

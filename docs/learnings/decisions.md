@@ -7695,3 +7695,23 @@ receipt/dump handling. Require completed width-20 database batch receipts, not n
 Four provider-free tests cover the boundary. This is evaluation-only: no product schema/worker,
 model authority change or source hint. On 29ca1c9a the Q2 failure stopped exactly at forty records
 and twelve calls, preserving a normal receipt; no automatic retry, transfer or runtime repair.
+
+## DEC-20260906-281 — Explicit establishing proof and content-preserving citation completion
+
+The user authorized the core failure fixes. Scientific v14/prompt v16 requires exact establishing
+State versions inside selected grounding cases. Full inspection context stays in the model journal;
+owner derivation and unchanged exact-basis writer admission receive the selected proof projection.
+This avoids weakening the shared validator or shrinking useful reasoning context. Single/batch
+schemas enumerate issued State versions and trusted validation enforces per-case membership.
+
+Answer segments declare exact State versions. Complete establishing support is enforced per segment
+only for declared State, consistently across raw visibility. Raw-only facts remain supported directly
+by visible Evidence. Known-support citation completion exposes exact missing handles, permits only
+Answer replacements and preserves all text/flags/bases and existing citations. Other Question repairs
+can Search within remaining original bounds. Mutation repair is unchanged. Prompt/default v52 keeps
+semantic gap explanations in answer segments; trusted operational coverage is not semantic proof.
+
+Migration 028 only extends accepted scientific versions. Default-empty new fields are omitted from
+historical wire shapes; no automatic historical lineage migration or old-run continuation. Preserve
+failed runs, original main and registry. Structural/content-preservation gates pass; a live model's
+basis selection, semantic sufficiency and complete changing-company story remain unqualified.

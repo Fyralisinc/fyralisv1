@@ -5203,3 +5203,17 @@ and a correct first comparison; a broad synthesized support set required an extr
 citation. A generic repair diagnostic led the model to discard the comparison instead. Raw Evidence
 retrieval truncation is distinct from missing State. Do not diagnose every missing-value answer as
 selector loss, or assume a citation-valid repair preserves the initial answer's supported meaning.
+
+## 2026-09-06 — Inspection, proof and repair are different contracts
+
+Selecting a relevant case does not establish that every dimension in it supports the conclusion.
+Keep complete inspection context, but pass precise establishing versions through every downstream
+admission and owner-selection boundary. The first composed test caught an exact-case validator
+still requiring inspection-wide proof after the model output had become more precise.
+
+Shared Evidence cannot establish that an answer used every overlapping belief. Declare State use
+per segment and check complete support there. Citation-only completion should preserve text and
+factual flags in trusted code, with exact repair diagnostics reconstructed from the frozen snapshot.
+Test a broad learned aggregate beside independently supported facts, partial raw visibility,
+content degradation and lost terminal acknowledgement. A valid citation shape or operational
+coverage footer does not prove semantic completeness or entailment.

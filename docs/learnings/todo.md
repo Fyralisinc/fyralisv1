@@ -455,3 +455,11 @@ stopping is implemented and exercised successfully. Q2 selector and initial full
 have live evidence, but citation-support repair lost the comparison; investigate broad synthesized
 support/answer overlap and repair guidance before another run. No repair or retry is included in
 this completed attempt. Full story, transfer and production promotion remain deferred.
+
+2026-09-06 claim-support implementation resumed and completed by explicit user authorization.
+Exact scientific basis selection, segment-scoped State support, precise content-preserving citation
+completion and bounded Question repair Search pass provider-free composed/shared gates and saved
+failure finalization. Historical broad provenance remains intentionally preserved as failed-run
+evidence; it is not migrated in place. Complete live story, transfer and production qualification
+remain deferred; no new live run is included. Object creation remains deferred. See DEC-281 and
+`docs/reports/claim-support-repair-20260906.md`.

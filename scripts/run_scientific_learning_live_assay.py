@@ -584,13 +584,24 @@ def _oracle_output(
             search_questions=("Which comparable episode would weaken or falsify this hypothesis?",),
             reason="A concrete contrast is needed before deciding.",
         )
-    grounding_ids, falsification_ids, counterexample_ids = _oracle_references(
-        fixture, request
-    )
+    grounding_ids, falsification_ids, counterexample_ids = _oracle_references(fixture, request)
     outcome = fixture.case.expected_outcome
     if outcome == "no_candidate":
         return LearningHypothesisOutput(
             decision="no_candidate",
+            basis_entry_version_ids=tuple(
+                sorted(
+                    {
+                        entry.entry_version_id
+                        for case in tuple(
+                            item
+                            for item in request.trajectories
+                            if item.trajectory_id in grounding_ids
+                        )
+                        for entry in case.entries
+                    }
+                )
+            ),
             grounding_trajectory_ids=grounding_ids,
             falsification_trajectory_ids=falsification_ids,
             counterexample_trajectory_ids=counterexample_ids,
@@ -599,6 +610,19 @@ def _oracle_output(
     if outcome == "investigation":
         return LearningHypothesisOutput(
             decision="investigation",
+            basis_entry_version_ids=tuple(
+                sorted(
+                    {
+                        entry.entry_version_id
+                        for case in tuple(
+                            item
+                            for item in request.trajectories
+                            if item.trajectory_id in grounding_ids
+                        )
+                        for entry in case.entries
+                    }
+                )
+            ),
             grounding_trajectory_ids=grounding_ids,
             falsification_trajectory_ids=falsification_ids,
             counterexample_trajectory_ids=counterexample_ids,
@@ -622,6 +646,17 @@ def _oracle_output(
         )
     return LearningHypothesisOutput(
         decision="learned_belief",
+        basis_entry_version_ids=tuple(
+            sorted(
+                {
+                    entry.entry_version_id
+                    for case in tuple(
+                        item for item in request.trajectories if item.trajectory_id in grounding_ids
+                    )
+                    for entry in case.entries
+                }
+            )
+        ),
         grounding_trajectory_ids=grounding_ids,
         falsification_trajectory_ids=falsification_ids,
         counterexample_trajectory_ids=counterexample_ids,
@@ -707,6 +742,12 @@ def _score_terminal(
     search_count: int,
 ) -> tuple[ScientificLearningObservation, tuple[str, ...]]:
     failures: list[str] = []
+    from fyralis.semantic_loop.scientific_learning import validate_learning_basis
+
+    try:
+        validate_learning_basis(request.trajectories, output)
+    except ValueError:
+        failures.append("invalid_establishing_state_basis")
     issued_trajectories = {item.trajectory_id for item in request.trajectories}
     references = {
         *output.grounding_trajectory_ids,

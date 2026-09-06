@@ -343,15 +343,17 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
                 calls=(
                     UpdateObjectStateCall(
                         object=request.object_state_target_handles[0],
-                        add=(StateEntryAdd(
-                            dimension="deployment review",
-                            statement=(
-                                "The Jira issue reports Atlas deployment stalled "
-                                "during legal review."
+                        add=(
+                            StateEntryAdd(
+                                dimension="deployment review",
+                                statement=(
+                                    "The Jira issue reports Atlas deployment stalled "
+                                    "during legal review."
+                                ),
+                                epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
+                                basis_evidence_handles=request.model_evidence_handles,
                             ),
-                            epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
-                            basis_evidence_handles=request.model_evidence_handles,
-                        ),),
+                        ),
                     ),
                 )
             )
@@ -386,7 +388,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v50"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v52"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -3019,6 +3021,7 @@ def test_question_mode_rejects_actions_then_accepts_typed_cited_answer(
         SemanticToolName.ABSTAIN,
     }
     assert set(provider.requests[1].allowed_tools) == {
+        SemanticToolName.SEARCH_MEMORY,
         SemanticToolName.ANSWER,
         SemanticToolName.ABSTAIN,
     }
@@ -3065,7 +3068,6 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
                         object=state_context.resolved_objects[0].handle,
                         add=(
                             StateEntryAdd(
-
                                 dimension="availability incident cause attribution",
                                 statement=(
                                     "Product 01D98D's availability incident is provisionally "
@@ -3190,6 +3192,7 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
                                     "saturation."
                                 ),
                                 factual=True,
+                                state_entry_version_ids=(entry.entry_version_id,),
                                 citation_handles=citations,
                             ),
                         ),
@@ -3335,6 +3338,7 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
                             AnswerSegment(
                                 text="The source used the State wording verbatim.",
                                 factual=True,
+                                state_entry_version_ids=(entry.entry_version_id,),
                                 citation_handles=entry.supporting_evidence_handles,
                             ),
                         ),

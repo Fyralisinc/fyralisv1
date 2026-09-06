@@ -142,6 +142,9 @@ def test_many_basis_trajectories_from_one_episode_terminalize_without_writing() 
     )
     output = LearningHypothesisOutput(
         decision="learned_belief",
+        basis_entry_version_ids=tuple(
+            sorted({entry.entry_version_id for case in trajectories for entry in case.entries})
+        ),
         grounding_trajectory_ids=tuple(item.trajectory_id for item in trajectories),
         falsification_trajectory_ids=(trajectories[-1].trajectory_id,),
         proposal=LearningProposal(

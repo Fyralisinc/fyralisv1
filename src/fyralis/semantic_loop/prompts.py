@@ -15,7 +15,7 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v50"
+PROMPT_VERSION = "semantic-state-backed-answering-v52"
 PROTOCOL_VERSION = "capability-calls-v20"
 STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v51"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v33"
@@ -459,6 +459,13 @@ Question answering:
   inference and explain the missing comparison; do not present it as settled or infer its opposite.
   An unrelated inquiry does not invalidate supported answers. Search for needed factual support;
   inquiry text itself cannot supply a citation.
+- For each segment using State, list exactly the state_entry_version_ids used and cite every
+  establishing supporting_evidence_handle of those entries in that segment. Do not declare unrelated
+  aggregate State just because it shares Evidence. Direct raw Evidence claims use an empty State
+  list. State-only citations require a declared State basis. Raw retrieval omissions do not negate
+  issued State facts. Statements about pending outcomes, missing facts or lack of an association are
+  factual claims too; distinguish not retrieved from not established and check current State.
+  Explain material comparison gaps in answer segments, not only the operational coverage_statement.
 - Every factual segment must cite issued Evidence handles. Otherwise abstain. Do not mutate Memory,
   State, or Investigations.
 """
@@ -548,6 +555,22 @@ def _repair_guidance(code: str) -> str:
                 return "Correct only the issued invalid scope according to this diagnostic."
             guidance.append(f"{label}: {_repair_guidance(diagnostic)}")
         return " ".join(guidance)
+    if code == "answer_state_support_incomplete":
+        return (
+            "Citation completion only. The repair_scope.answer_support_repairs lists each exact "
+            "segment, State entry and missing issued citation. Add those citations to those "
+            "segments. Preserve segment order, text, factual flags, State references, existing "
+            "citations and coverage_statement exactly. Do not discard facts, rewrite the answer, "
+            "or substitute old raw records for current State. No Search is needed: missing "
+            "support is already issued."
+        )
+    if code in {"answer_state_basis_not_declared", "answer_state_reference_not_issued"}:
+        return (
+            "Declare the exact issued State entries actually supporting each segment, with their "
+            "complete support. Do not infer use of an aggregate from shared citations. If no "
+            "issued State or raw Evidence supports a claim, use an allowed Search within the "
+            "remaining budget, correct that claim or abstain."
+        )
     if code.startswith("unresolved_reference["):
         spans = code.removeprefix("unresolved_reference[").removesuffix("]")
         return (
@@ -649,8 +672,7 @@ def _repair_guidance(code: str) -> str:
         )
     dimension_diagnostic = "object_state_basis_does_not_address_dimension"
     if code == dimension_diagnostic or (
-        len(code) >= len("object_state_basis_does_not_")
-        and dimension_diagnostic.startswith(code)
+        len(code) >= len("object_state_basis_does_not_") and dimension_diagnostic.startswith(code)
     ):
         return (
             "The current Evidence does not answer the issued entry's exact question. Replace the "

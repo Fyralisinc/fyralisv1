@@ -56,7 +56,8 @@ def evaluate(answers, calls):
         "semantic_quality_passed": False,
         "boundary": (
             "Citation shape, leakage sentinels and Search dependency only; "
-            "meaning requires the frozen checkpoint rubric."
+            "This does not prove comparison completeness or preservation through repair; "
+            "meaning requires the frozen checkpoint rubric and composed answer regression."
         ),
     }
 

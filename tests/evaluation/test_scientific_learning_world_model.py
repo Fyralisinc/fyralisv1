@@ -182,6 +182,15 @@ def test_direct_world_model_stops_before_counterexamples_when_initial_belief_is_
             self.hypothesis_requests.append(request)
             return LearningHypothesisOutput(
                 decision="no_candidate",
+                basis_entry_version_ids=tuple(
+                    sorted(
+                        {
+                            entry.entry_version_id
+                            for case in request.trajectories[:2]
+                            for entry in case.entries
+                        }
+                    )
+                ),
                 grounding_trajectory_ids=tuple(
                     item.trajectory_id for item in request.trajectories[:2]
                 ),
@@ -200,9 +209,7 @@ def test_direct_world_model_stops_before_counterexamples_when_initial_belief_is_
         scientific_learning_model=model,
     )
 
-    receipt = ScientificLearningWorldModelRunner(
-        application, model, connection_factory
-    ).run(corpus)
+    receipt = ScientificLearningWorldModelRunner(application, model, connection_factory).run(corpus)
 
     assert not receipt.passed
     assert [item.phase_id for item in receipt.phases] == ["initial_pattern"]
@@ -229,6 +236,15 @@ def test_direct_world_model_accepts_justified_retirement(
             )
             return LearningHypothesisOutput(
                 decision="learned_belief",
+                basis_entry_version_ids=tuple(
+                    sorted(
+                        {
+                            entry.entry_version_id
+                            for case in request.trajectories[:2]
+                            for entry in case.entries
+                        }
+                    )
+                ),
                 grounding_trajectory_ids=tuple(
                     item.trajectory_id for item in request.trajectories[:2]
                 ),
@@ -253,9 +269,7 @@ def test_direct_world_model_accepts_justified_retirement(
         scientific_learning_model=model,
     )
 
-    receipt = ScientificLearningWorldModelRunner(
-        application, model, connection_factory
-    ).run(corpus)
+    receipt = ScientificLearningWorldModelRunner(application, model, connection_factory).run(corpus)
 
     assert receipt.passed
     assert receipt.same_belief_lineage

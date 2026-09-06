@@ -1458,9 +1458,7 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
                 ]
                 == 3
             )
-            focus_schema = schema["properties"]["seeds"]["items"]["properties"][
-                "focus_object_ids"
-            ]
+            focus_schema = schema["properties"]["seeds"]["items"]["properties"]["focus_object_ids"]
             assert "companyyear" in focus_schema["items"]["enum"]
             payload = {
                 "seeds": [
@@ -1483,6 +1481,7 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
                 "decision",
                 "reason",
                 "search_questions",
+                "basis_entry_version_ids",
                 "grounding_trajectory_ids",
                 "falsification_trajectory_ids",
                 "counterexample_trajectory_ids",
@@ -1493,6 +1492,11 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
                 "reason": "Two histories establish the narrow pattern and one tests it.",
                 "search_questions": [],
                 "grounding_trajectory_ids": ["trajectory-1", "trajectory-2"],
+                "basis_entry_version_ids": [
+                    entry.entry_version_id
+                    for case in hypothesis_request.trajectories[:2]
+                    for entry in case.entries
+                ],
                 "falsification_trajectory_ids": ["trajectory-2"],
                 "counterexample_trajectory_ids": [],
                 "proposal": {
@@ -1515,6 +1519,11 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
     assert hypothesis == LearningHypothesisOutput(
         decision="learned_belief",
         grounding_trajectory_ids=("trajectory-1", "trajectory-2"),
+        basis_entry_version_ids=tuple(
+            entry.entry_version_id
+            for case in hypothesis_request.trajectories[:2]
+            for entry in case.entries
+        ),
         falsification_trajectory_ids=("trajectory-2",),
         proposal=LearningProposal(
             text="Readiness recurs in the observed histories.",

@@ -66,9 +66,9 @@ from fyralis.semantic_loop.types import InvestigationDisposition
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
-SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v13"] = "scientific-learning-v13"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v15"] = (
-    "scientific-learning-prompt-v15"
+SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v14"] = "scientific-learning-v14"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v16"] = (
+    "scientific-learning-prompt-v16"
 )
 _MAX_FRONTIER_CARRYOVER = 16
 
@@ -251,8 +251,12 @@ class LearningHypothesisOutput(Contract):
     falsification_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=12)] = ()
     counterexample_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=12)] = ()
     proposal: LearningProposal | None = None
+    basis_entry_version_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=64)] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @field_validator(
+        "basis_entry_version_ids",
         "search_questions",
         "grounding_trajectory_ids",
         "falsification_trajectory_ids",
@@ -268,6 +272,7 @@ class LearningHypothesisOutput(Contract):
     @model_validator(mode="after")
     def decision_shape(self) -> LearningHypothesisOutput:
         for values in (
+            self.basis_entry_version_ids,
             self.search_questions,
             self.grounding_trajectory_ids,
             self.falsification_trajectory_ids,
@@ -487,6 +492,38 @@ def validate_learning_hypothesis_batch_output(
         }
         if not referenced <= set(seed.trajectory_ids):
             raise ValueError("Learning batch result referenced an unissued trajectory")
+        validate_learning_basis(
+            tuple(
+                item
+                for item in request.trajectory_catalog
+                if item.trajectory_id in seed.trajectory_ids
+            ),
+            result.output,
+        )
+
+
+def validate_learning_basis(
+    trajectories: tuple[LearningTrajectory, ...], output: LearningHypothesisOutput
+) -> tuple[str, ...]:
+    """Separate inspected cases from explicitly selected establishing State versions."""
+
+    selected = set(output.basis_entry_version_ids)
+    grounding = set(output.grounding_trajectory_ids)
+    cases = {item.trajectory_id: item for item in trajectories}
+    if not grounding <= cases.keys():
+        raise ValueError("Learning basis references an unissued grounding case")
+    allowed = {entry.entry_version_id for case_id in grounding for entry in cases[case_id].entries}
+    if not selected <= allowed:
+        raise ValueError("Learning basis must belong to its issued grounding cases")
+    if output.decision in {"learned_belief", "investigation"} and (
+        not selected
+        or any(
+            not selected.intersection(entry.entry_version_id for entry in cases[case_id].entries)
+            for case_id in grounding
+        )
+    ):
+        raise ValueError("Learning requires explicit establishing State from every grounding case")
+    return output.basis_entry_version_ids
 
 
 class ScientificLearningModel(Protocol):
@@ -2166,15 +2203,7 @@ class PostgresScientificLearningLoop:
         basis_trajectory_ids = output.grounding_trajectory_ids
         falsification_test_trajectory_ids = output.falsification_trajectory_ids
         counterexample_trajectory_ids = output.counterexample_trajectory_ids
-        supporting_entries = tuple(
-            sorted(
-                {
-                    entry.entry_version_id
-                    for trajectory_id in basis_trajectory_ids
-                    for entry in trajectories[trajectory_id].entries
-                }
-            )
-        )
+        supporting_entries = validate_learning_basis(model_request.trajectories, output)
         if output.decision == "no_candidate":
             return ScientificLearningSeedOutcome(
                 tenant_id=request.tenant_id,
@@ -2186,10 +2215,15 @@ class PostgresScientificLearningLoop:
                 completed_at=self._clock.now(),
             )
         if output.decision == "investigation":
-            if (model_request.investigation is not None and
-                    model_request.investigation.status == "resolved"):
+            if (
+                model_request.investigation is not None
+                and model_request.investigation.status == "resolved"
+            ):
                 return self._nonwriting_outcome(
-                    request, seed_id, provider_calls, search_count,
+                    request,
+                    seed_id,
+                    provider_calls,
+                    search_count,
                     "resolved_inquiry_requires_a_distinct_new_question",
                     disposition="admission_rejected",
                 )
@@ -2289,9 +2323,27 @@ class PostgresScientificLearningLoop:
                 rejection,
                 disposition="admission_rejected",
             )
+        # The model journal retains complete inspected histories. The existing exact-basis
+        # admission/writer receives only establishing versions in grounding cases; unselected
+        # falsification cases retain their context. Never re-expand inspection into proof.
+        proof_trajectories = tuple(
+            item.model_copy(
+                update={
+                    "entries": tuple(
+                        entry
+                        for entry in item.entries
+                        if entry.entry_version_id in supporting_entries
+                    )
+                }
+            )
+            if item.trajectory_id in basis_trajectory_ids
+            else item
+            for item in model_request.trajectories
+        )
+        proof_request = model_request.model_copy(update={"trajectories": proof_trajectories})
         trusted_owner_id, close_statement, owner_rejection = self._trusted_owner(
             request,
-            model_request,
+            proof_request,
             output.proposal,
             basis_trajectory_ids,
         )
@@ -2307,7 +2359,7 @@ class PostgresScientificLearningLoop:
         active_synthesized = self._current_synthesized_entries(request, trusted_owner_id)
         legacy_request = LearningModelRequest(
             learning_run_id=RunId(f"{seed_id}:write"),
-            trajectories=model_request.trajectories,
+            trajectories=proof_trajectories,
             eligible_owner_ids_nearest_first=(
                 trusted_owner_id,
                 *tuple(item for item in owner_ids if item != trusted_owner_id)[:7],
@@ -2369,13 +2421,19 @@ class PostgresScientificLearningLoop:
                    SET state_transition=%s::jsonb,state_transition_digest=%s,updated_at=%s
                    WHERE tenant_id=%s AND seed_id=%s AND status='testing'
                      AND state_transition IS NULL""",
-                (json.dumps(payload), _digest(payload), self._clock.now(),
-                 str(request.tenant_id), seed_id),
+                (
+                    json.dumps(payload),
+                    _digest(payload),
+                    self._clock.now(),
+                    str(request.tenant_id),
+                    seed_id,
+                ),
             ).rowcount
             if changed != 1:
                 raise SemanticRunConflict("Learning transition acknowledgement changed")
-        return self._finish_transition(request, seed_id, model_request, output, transition,
-                                       provider_calls, search_count)
+        return self._finish_transition(
+            request, seed_id, model_request, output, transition, provider_calls, search_count
+        )
 
     def _finish_transition(
         self, request: ScientificLearningSeedRequest, seed_id: str,
@@ -2824,6 +2882,12 @@ Use grounding_trajectory_ids for every case that materially establishes or const
 judgment. Use falsification_trajectory_ids for cases that could weaken it, and put actual contrary
 cases in counterexample_trajectory_ids. These sets may overlap. Unreferenced issued cases are
 neutral; do not classify them merely for bookkeeping.
+For investigation and learned_belief, select basis_entry_version_ids: the exact observed State
+versions that establish or materially constrain this particular proposal, at least one per grounding
+case. Include required comparator facts, outcome/condition dimensions, and contrary facts reflected
+in the conclusion. Omit unrelated dependencies and incidental history even within a selected case.
+Selecting a case for inspection does not make every entry proof. Only these selected versions
+become establishing lineage. Use an empty basis for search/no_candidate when none is needed.
 
 If the visible State histories lack one decisive comparison, request one to three concrete Search
 questions. If context_truncated is true, the case is incomplete: do not infer absence from omitted

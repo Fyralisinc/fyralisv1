@@ -274,6 +274,11 @@ class ProviderFreeWorldModelScientificLearningModel:
             }[family]
             return LearningHypothesisOutput(
                 decision="learned_belief",
+                basis_entry_version_ids=tuple(
+                    sorted(
+                        {entry.entry_version_id for case in supporting for entry in case.entries}
+                    )
+                ),
                 grounding_trajectory_ids=tuple(item.trajectory_id for item in supporting),
                 falsification_trajectory_ids=tuple(item.trajectory_id for item in contrasts),
                 proposal=LearningProposal(
@@ -307,12 +312,13 @@ class ProviderFreeWorldModelScientificLearningModel:
             ),
         }[family]
         revised_dimension = (
-            f"{active.dimension} and review sequence"
-            if family == "threshold"
-            else active.dimension
+            f"{active.dimension} and review sequence" if family == "threshold" else active.dimension
         )
         return LearningHypothesisOutput(
             decision="learned_belief",
+            basis_entry_version_ids=tuple(
+                sorted({entry.entry_version_id for case in grounding for entry in case.entries})
+            ),
             grounding_trajectory_ids=tuple(item.trajectory_id for item in grounding),
             falsification_trajectory_ids=tuple(item.trajectory_id for item in falsification),
             proposal=LearningProposal(

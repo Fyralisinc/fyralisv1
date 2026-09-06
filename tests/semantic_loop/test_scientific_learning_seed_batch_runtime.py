@@ -138,6 +138,11 @@ def test_seed_batch_preserves_per_seed_attempts_searches_outcomes_and_replay(
 def _no_candidate(request: LearningHypothesisRequest) -> LearningHypothesisOutput:
     return LearningHypothesisOutput(
         decision="no_candidate",
+        basis_entry_version_ids=tuple(
+            sorted(
+                {entry.entry_version_id for case in request.trajectories for entry in case.entries}
+            )
+        ),
         grounding_trajectory_ids=tuple(item.trajectory_id for item in request.trajectories),
         reason="The bounded evidence does not establish a reusable conclusion.",
     )

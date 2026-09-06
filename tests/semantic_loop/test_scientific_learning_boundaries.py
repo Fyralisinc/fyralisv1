@@ -40,6 +40,9 @@ def test_eleven_basis_trajectories_and_one_neutral_cross_active_adapters() -> No
 
     scientific = LearningHypothesisOutput(
         decision="learned_belief",
+        basis_entry_version_ids=tuple(
+            item.entries[0].entry_version_id for item in trajectories[:11]
+        ),
         grounding_trajectory_ids=basis_ids,
         falsification_trajectory_ids=(trajectories[0].trajectory_id,),
         proposal=LearningProposal(
@@ -123,6 +126,9 @@ def test_learned_close_uses_a_compact_retirement_proposal() -> None:
 
     output = LearningHypothesisOutput(
         decision="learned_belief",
+        basis_entry_version_ids=tuple(
+            sorted({entry.entry_version_id for case in (first, second) for entry in case.entries})
+        ),
         grounding_trajectory_ids=(first.trajectory_id, second.trajectory_id),
         falsification_trajectory_ids=(first.trajectory_id,),
         proposal=LearningProposal(

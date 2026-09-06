@@ -708,7 +708,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v50",
+            "default": "semantic-state-backed-answering-v52",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -771,7 +771,7 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v50",
+          "prompt_version": "semantic-state-backed-answering-v52",
           "protocol_version": "capability-calls-v20",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
@@ -27731,6 +27731,16 @@
         "additionalProperties": false,
         "description": "One compact scientific judgment over issued Object-State histories.",
         "properties": {
+          "basis_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Basis Entry Version Ids",
+            "type": "array"
+          },
           "counterexample_trajectory_ids": {
             "default": [],
             "items": {
@@ -28318,6 +28328,16 @@
         "additionalProperties": false,
         "description": "One compact scientific judgment over issued Object-State histories.",
         "properties": {
+          "basis_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Basis Entry Version Ids",
+            "type": "array"
+          },
           "counterexample_trajectory_ids": {
             "default": [],
             "items": {
@@ -28541,6 +28561,16 @@
     },
     "additionalProperties": false,
     "properties": {
+      "basis_entry_version_ids": {
+        "default": [],
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 64,
+        "title": "Basis Entry Version Ids",
+        "type": "array"
+      },
       "counterexample_trajectory_ids": {
         "default": [],
         "items": {
@@ -31283,6 +31313,15 @@
             "title": "Factual",
             "type": "boolean"
           },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
           "text": {
             "minLength": 1,
             "title": "Text",
@@ -31420,6 +31459,15 @@
           "factual": {
             "title": "Factual",
             "type": "boolean"
+          },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
           },
           "text": {
             "minLength": 1,
@@ -31568,6 +31616,15 @@
       "factual": {
         "title": "Factual",
         "type": "boolean"
+      },
+      "state_entry_version_ids": {
+        "default": [],
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": "State Entry Version Ids",
+        "type": "array"
       },
       "text": {
         "minLength": 1,
@@ -33045,7 +33102,7 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v50",
+        "default": "semantic-state-backed-answering-v52",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
@@ -33140,6 +33197,15 @@
           "factual": {
             "title": "Factual",
             "type": "boolean"
+          },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
           },
           "text": {
             "minLength": 1,
@@ -34017,6 +34083,15 @@
             "title": "Factual",
             "type": "boolean"
           },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
           "text": {
             "minLength": 1,
             "title": "Text",
@@ -34028,6 +34103,35 @@
           "factual"
         ],
         "title": "AnswerSegment",
+        "type": "object"
+      },
+      "AnswerSupportRepair": {
+        "additionalProperties": false,
+        "properties": {
+          "missing_citation_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Missing Citation Handles",
+            "type": "array"
+          },
+          "segment_ordinal": {
+            "minimum": 1,
+            "title": "Segment Ordinal",
+            "type": "integer"
+          },
+          "state_entry_version_id": {
+            "minLength": 1,
+            "title": "State Entry Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "segment_ordinal",
+          "state_entry_version_id",
+          "missing_citation_handles"
+        ],
+        "title": "AnswerSupportRepair",
         "type": "object"
       },
       "ContinueInvestigationCall": {
@@ -34776,6 +34880,14 @@
         "title": "Allowed Replacement Tools",
         "type": "array"
       },
+      "answer_support_repairs": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/AnswerSupportRepair"
+        },
+        "title": "Answer Support Repairs",
+        "type": "array"
+      },
       "frozen_siblings": {
         "default": [],
         "items": {
@@ -34986,6 +35098,15 @@
           "factual": {
             "title": "Factual",
             "type": "boolean"
+          },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
           },
           "text": {
             "minLength": 1,
@@ -36740,7 +36861,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v50",
+            "default": "semantic-state-backed-answering-v52",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -36839,7 +36960,7 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v50",
+          "prompt_version": "semantic-state-backed-answering-v52",
           "protocol_version": "capability-calls-v20",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
@@ -38252,6 +38373,15 @@
             "title": "Factual",
             "type": "boolean"
           },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
           "text": {
             "minLength": 1,
             "title": "Text",
@@ -38263,6 +38393,35 @@
           "factual"
         ],
         "title": "AnswerSegment",
+        "type": "object"
+      },
+      "AnswerSupportRepair": {
+        "additionalProperties": false,
+        "properties": {
+          "missing_citation_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Missing Citation Handles",
+            "type": "array"
+          },
+          "segment_ordinal": {
+            "minimum": 1,
+            "title": "Segment Ordinal",
+            "type": "integer"
+          },
+          "state_entry_version_id": {
+            "minLength": 1,
+            "title": "State Entry Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "segment_ordinal",
+          "state_entry_version_id",
+          "missing_citation_handles"
+        ],
+        "title": "AnswerSupportRepair",
         "type": "object"
       },
       "BootstrapMode": {
@@ -40192,6 +40351,14 @@
             "title": "Allowed Replacement Tools",
             "type": "array"
           },
+          "answer_support_repairs": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/AnswerSupportRepair"
+            },
+            "title": "Answer Support Repairs",
+            "type": "array"
+          },
           "frozen_siblings": {
             "default": [],
             "items": {
@@ -41037,6 +41204,15 @@
           "factual": {
             "title": "Factual",
             "type": "boolean"
+          },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
           },
           "text": {
             "minLength": 1,
@@ -41956,6 +42132,15 @@
           "factual": {
             "title": "Factual",
             "type": "boolean"
+          },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
           },
           "text": {
             "minLength": 1,
@@ -42901,6 +43086,15 @@
           "factual": {
             "title": "Factual",
             "type": "boolean"
+          },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
           },
           "text": {
             "minLength": 1,
@@ -44068,6 +44262,15 @@
             "title": "Factual",
             "type": "boolean"
           },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
           "text": {
             "minLength": 1,
             "title": "Text",
@@ -45173,6 +45376,15 @@
             "title": "Factual",
             "type": "boolean"
           },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
           "text": {
             "minLength": 1,
             "title": "Text",
@@ -46253,6 +46465,15 @@
             "title": "Factual",
             "type": "boolean"
           },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
           "text": {
             "minLength": 1,
             "title": "Text",
@@ -47308,6 +47529,15 @@
             "title": "Factual",
             "type": "boolean"
           },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
           "text": {
             "minLength": 1,
             "title": "Text",
@@ -48258,6 +48488,15 @@
           "factual": {
             "title": "Factual",
             "type": "boolean"
+          },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
           },
           "text": {
             "minLength": 1,
@@ -49226,6 +49465,15 @@
             "title": "Factual",
             "type": "boolean"
           },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
           "text": {
             "minLength": 1,
             "title": "Text",
@@ -50082,6 +50330,15 @@
           "factual": {
             "title": "Factual",
             "type": "boolean"
+          },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
           },
           "text": {
             "minLength": 1,

@@ -835,6 +835,9 @@ class ProviderFreeCorpusModel:
                                 text=state_entry.statement,
                                 factual=True,
                                 citation_handles=state_entry.supporting_evidence_handles,
+                                state_entry_version_ids=(state_entry.entry_version_id,)
+                                if state_entry.entry_version_id
+                                else (),
                             ),
                         ),
                         coverage_statement="Answer is limited to authorized active Object State.",
@@ -887,8 +890,7 @@ class ProviderFreeCorpusModel:
                     item
                     for item in evidence
                     if all(
-                        clause in _normalized_meaning(item.content)
-                        for clause in required_clauses
+                        clause in _normalized_meaning(item.content) for clause in required_clauses
                     )
                 )
                 if not evidence:

@@ -437,20 +437,31 @@ def test_provider_schema_excludes_the_exact_case_typo_from_failed_live_call():
         _validate_learning_hypothesis_references,
     )
     from fyralis.semantic_loop.scientific_learning import LearningHypothesisOutput
+
     issued = "case:obj_812a97a27702760ec1370cc487668355"
     typo = "case:obj_812a97a27760ec1370cc487668355"
     case = _case((_entry("duration", 1),)).model_copy(update={"trajectory_id": issued})
     request = LearningHypothesisRequest(
-        seed_id="exact-live-typo", hypothesis="Test the measured duration.", why_useful="Compare.",
-        trajectories=(case,), owner_candidates=(LearningOwnerCandidate(
-            object_id=ObjectId("project-a"), object_name="A", object_kind="project"),),
+        seed_id="exact-live-typo",
+        hypothesis="Test the measured duration.",
+        why_useful="Compare.",
+        trajectories=(case,),
+        owner_candidates=(
+            LearningOwnerCandidate(
+                object_id=ObjectId("project-a"), object_name="A", object_kind="project"
+            ),
+        ),
     )
-    schema = _learning_hypothesis_schema((issued,))
-    for field in ("grounding_trajectory_ids", "falsification_trajectory_ids",
-                  "counterexample_trajectory_ids"):
+    schema = _learning_hypothesis_schema((issued,), (case.entries[0].entry_version_id,))
+    for field in (
+        "grounding_trajectory_ids",
+        "falsification_trajectory_ids",
+        "counterexample_trajectory_ids",
+    ):
         assert schema["properties"][field]["items"]["enum"] == [issued]
         assert typo not in schema["properties"][field]["items"]["enum"]
-    output = LearningHypothesisOutput(decision="no_candidate", reason="No conclusion.",
-                                      falsification_trajectory_ids=(typo,))
+    output = LearningHypothesisOutput(
+        decision="no_candidate", reason="No conclusion.", falsification_trajectory_ids=(typo,)
+    )
     with pytest.raises(ValueError, match="unissued Object history"):
         _validate_learning_hypothesis_references(request, output)

@@ -67,6 +67,11 @@ def _request(
 def _no_candidate(request: LearningHypothesisRequest, reason: str) -> LearningHypothesisOutput:
     return LearningHypothesisOutput(
         decision="no_candidate",
+        basis_entry_version_ids=tuple(
+            sorted(
+                {entry.entry_version_id for case in request.trajectories for entry in case.entries}
+            )
+        ),
         grounding_trajectory_ids=tuple(item.trajectory_id for item in request.trajectories),
         reason=reason,
     )
@@ -153,6 +158,11 @@ def _reference_request(ordinal: int) -> LearningHypothesisRequest:
 def _learned_output(request: LearningHypothesisRequest) -> dict[str, Any]:
     return LearningHypothesisOutput(
         decision="learned_belief",
+        basis_entry_version_ids=tuple(
+            sorted(
+                {entry.entry_version_id for case in request.trajectories for entry in case.entries}
+            )
+        ),
         grounding_trajectory_ids=tuple(item.trajectory_id for item in request.trajectories),
         falsification_trajectory_ids=(request.trajectories[-1].trajectory_id,),
         proposal=LearningProposal(
@@ -166,7 +176,8 @@ def _learned_output(request: LearningHypothesisRequest) -> dict[str, Any]:
 
 @pytest.mark.parametrize("batched", [False, True])
 @pytest.mark.parametrize(
-    "fault", ["none", "trajectory", "missing", "duplicate", "target"]
+    "fault",
+    ["none", "trajectory", "missing", "duplicate", "target", "basis_foreign", "basis_missing"],
 )
 def test_provider_validates_issued_and_complete_references(
     batched: bool,
@@ -174,16 +185,20 @@ def test_provider_validates_issued_and_complete_references(
 ) -> None:
     first, second = _reference_request(1), _reference_request(2)
     payload = _learned_output(first)
-    if fault == "trajectory":
+    if fault == "basis_foreign":
+        payload["basis_entry_version_ids"][0] = second.trajectories[0].entries[0].entry_version_id
+    elif fault == "basis_missing":
+        payload.pop("basis_entry_version_ids")
+    elif fault == "trajectory":
         payload["grounding_trajectory_ids"][0] = second.trajectories[0].trajectory_id
     elif fault == "missing":
         payload["grounding_trajectory_ids"].pop()
     elif fault == "duplicate":
         payload["grounding_trajectory_ids"][1] = payload["grounding_trajectory_ids"][0]
     elif fault == "target":
-        payload["proposal"]["target_entry_version_id"] = (
-            second.active_synthesized_entries[0].entry_version_id
-        )
+        payload["proposal"]["target_entry_version_id"] = second.active_synthesized_entries[
+            0
+        ].entry_version_id
     response = (
         {
             "results": [
@@ -368,13 +383,32 @@ def test_schema_only_varies_issued_case_enums_across_requests() -> None:
             else:
                 provider.test_learning_hypothesis(selected[-1])
             schema = json.loads(schemas[batched][-1])
-            output = (schema["properties"]["results"]["items"]["properties"]["output"]
-                      if batched else schema)
-            expected_ids = [item.trajectory_id for item in (
-                batch.trajectory_catalog if batched else selected[-1].trajectories)]
-            for field in ("grounding_trajectory_ids", "falsification_trajectory_ids",
-                          "counterexample_trajectory_ids"):
+            output = (
+                schema["properties"]["results"]["items"]["properties"]["output"]
+                if batched
+                else schema
+            )
+            expected_ids = [
+                item.trajectory_id
+                for item in (batch.trajectory_catalog if batched else selected[-1].trajectories)
+            ]
+            for field in (
+                "grounding_trajectory_ids",
+                "falsification_trajectory_ids",
+                "counterexample_trajectory_ids",
+            ):
                 assert output["properties"][field]["items"].pop("enum") == expected_ids
+            expected_entries = sorted(
+                {
+                    entry.entry_version_id
+                    for case in (batch.trajectory_catalog if batched else selected[-1].trajectories)
+                    for entry in case.entries
+                }
+            )
+            assert (
+                output["properties"]["basis_entry_version_ids"]["items"].pop("enum")
+                == expected_entries
+            )
             shapes[batched].append(json.dumps(schema, sort_keys=True))
         assert len(set(shapes[batched])) == 1
         assert len(set(schemas[batched])) == 3

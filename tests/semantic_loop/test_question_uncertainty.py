@@ -29,6 +29,15 @@ class ChallengedLearningModel(ProviderFreeWorldModelScientificLearningModel):
         self.hypothesis_requests.append(request)
         return LearningHypothesisOutput(
             decision="investigation",
+            basis_entry_version_ids=tuple(
+                sorted(
+                    {
+                        entry.entry_version_id
+                        for case in request.trajectories[:2]
+                        for entry in case.entries
+                    }
+                )
+            ),
             grounding_trajectory_ids=tuple(item.trajectory_id for item in request.trajectories[:2]),
             reason="Later same-day approvals challenge the prior rollback ownership association.",
             proposal=LearningProposal(

@@ -109,6 +109,11 @@ class ScientificModel:
             support = request.trajectories[:1]
             return LearningHypothesisOutput(
                 decision="investigation",
+                basis_entry_version_ids=tuple(
+                    sorted(
+                        {entry.entry_version_id for case in support[:1] for entry in case.entries}
+                    )
+                ),
                 grounding_trajectory_ids=(support[0].trajectory_id,),
                 proposal=LearningProposal(
                     text="Does missing rollback ownership predict readiness waits?",
@@ -126,6 +131,9 @@ class ScientificModel:
             context = request.trajectories[2:] if self.contextualize_non_support else ()
             return LearningHypothesisOutput(
                 decision="no_candidate",
+                basis_entry_version_ids=tuple(
+                    sorted({entry.entry_version_id for case in support for entry in case.entries})
+                ),
                 grounding_trajectory_ids=tuple(item.trajectory_id for item in support),
                 falsification_trajectory_ids=tuple(item.trajectory_id for item in context),
                 reason="The bounded histories do not establish a reusable conclusion.",
@@ -144,6 +152,9 @@ class ScientificModel:
         support = tuple(support_items)
         return LearningHypothesisOutput(
             decision="learned_belief",
+            basis_entry_version_ids=tuple(
+                sorted({entry.entry_version_id for case in support for entry in case.entries})
+            ),
             grounding_trajectory_ids=tuple(item.trajectory_id for item in support),
             falsification_trajectory_ids=(support[1].trajectory_id,),
             proposal=LearningProposal(
@@ -203,10 +214,11 @@ class LifecycleScientificModel:
         if target is None:
             return LearningHypothesisOutput(
                 decision="learned_belief",
-                grounding_trajectory_ids=tuple(item.trajectory_id for item in grounding),
-                falsification_trajectory_ids=tuple(
-                    item.trajectory_id for item in falsification
+                basis_entry_version_ids=tuple(
+                    sorted({entry.entry_version_id for case in grounding for entry in case.entries})
                 ),
+                grounding_trajectory_ids=tuple(item.trajectory_id for item in grounding),
+                falsification_trajectory_ids=tuple(item.trajectory_id for item in falsification),
                 proposal=LearningProposal(
                     dimension="rollback ownership association with readiness waits",
                     text=(
@@ -217,12 +229,13 @@ class LifecycleScientificModel:
                 reason="Two independent initial cases support a qualified association.",
             )
         active = next(
-            item
-            for item in request.active_synthesized_entries
-            if item.entry_version_id == target
+            item for item in request.active_synthesized_entries if item.entry_version_id == target
         )
         return LearningHypothesisOutput(
             decision="learned_belief",
+            basis_entry_version_ids=tuple(
+                sorted({entry.entry_version_id for case in grounding for entry in case.entries})
+            ),
             grounding_trajectory_ids=tuple(item.trajectory_id for item in grounding),
             falsification_trajectory_ids=tuple(item.trajectory_id for item in falsification),
             proposal=LearningProposal(
@@ -1564,9 +1577,7 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
     seed_row, _ = loop._claim_seed(seed_request)
     assert seed_row is not None
     seed = LearningSeedProposal.model_validate(seed_row["seed_json"])
-    model_request = loop._initial_hypothesis_context(
-        seed_request, frontier.seed_ids[0], seed
-    )
+    model_request = loop._initial_hypothesis_context(seed_request, frontier.seed_ids[0], seed)
     support: list[LearningTrajectory] = []
     owners: set[ObjectId] = set()
     for trajectory in model_request.trajectories:
@@ -1602,6 +1613,9 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
     support_ids = tuple(sorted(item.trajectory_id for item in support))
     output = LearningHypothesisOutput(
         decision="learned_belief",
+        basis_entry_version_ids=tuple(
+            sorted(entry.entry_version_id for case in support for entry in case.entries)
+        ),
         grounding_trajectory_ids=support_ids,
         falsification_trajectory_ids=(support_ids[-1],),
         proposal=LearningProposal(
@@ -1620,9 +1634,7 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
         search_count=0,
     )
     completed = loop._complete_seed(tenant, frontier.seed_ids[0], outcome)
-    replay = loop.run_next_seed(
-        seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
-    )
+    replay = loop.run_next_seed(seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]}))
 
     assert completed.disposition == "admission_rejected"
     assert completed.reason == "learning_basis_evidence_capacity_exceeded"
@@ -1749,9 +1761,7 @@ def test_scientific_learning_accepts_derived_focus_from_more_than_eight_trajecto
     )
     assert seed_row is not None
     seed = LearningSeedProposal.model_validate(seed_row["seed_json"])
-    model_request = loop._initial_hypothesis_context(
-        seed_request, frontier.seed_ids[0], seed
-    )
+    model_request = loop._initial_hypothesis_context(seed_request, frontier.seed_ids[0], seed)
     owners = tuple(ObjectId(f"object-{index:02d}") for index in range(9))
     trajectories = tuple(
         LearningTrajectory(
@@ -1790,6 +1800,9 @@ def test_scientific_learning_accepts_derived_focus_from_more_than_eight_trajecto
     )
     output = LearningHypothesisOutput(
         decision="investigation",
+        basis_entry_version_ids=tuple(
+            sorted(entry.entry_version_id for case in trajectories for entry in case.entries)
+        ),
         grounding_trajectory_ids=tuple(
             sorted(trajectory.trajectory_id for trajectory in trajectories)
         ),
@@ -1839,6 +1852,7 @@ def test_scientific_learning_accepts_derived_focus_from_more_than_eight_trajecto
     assert row == (model_request.hypothesis, [str(item) for item in expected_focus])
     assert owners[7] in expected_focus
     assert owners[7] not in {item.object_id for item in owner_candidates}
+
 
 def test_completed_seed_does_not_starve_the_next_queued_seed(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],

@@ -85,6 +85,9 @@ class AutomaticLifecycleModel:
         target = request.target_entry_version_id
         return LearningHypothesisOutput(
             decision="learned_belief",
+            basis_entry_version_ids=tuple(
+                sorted({entry.entry_version_id for case in grounding for entry in case.entries})
+            ),
             grounding_trajectory_ids=tuple(item.trajectory_id for item in grounding),
             falsification_trajectory_ids=tuple(item.trajectory_id for item in falsification),
             proposal=LearningProposal(

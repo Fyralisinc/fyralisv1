@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Claim support and answer preservation repairs pass 329 shared provider-free tests, six composed
+  recovery tests, scoped Ruff, strict mypy and contract checks. Scientific v14/prompt v16 selects
+  exact establishing versions; Question v52 declares segment State use and preserves text during
+  precise citation completion. Saved Q2 finalization accepts the original comparison with explicit
+  observed bases and rejects its degraded repair. No live rerun, full-story or production claim.
+  See `docs/reports/claim-support-repair-20260906.md`.
 - Fresh reviewed live run on 29ca1c9a passed B1 and B2 State/Learning but failed Q2 answer repair.
   All six durations were exposed and initially answered correctly. A synthesized-support citation
   check triggered repair, which dropped A/B/C values despite their remaining in context. Stopped
@@ -12911,3 +12917,23 @@ Fresh reviewed live run on 29ca1c9a passed B1 and B2 State/Learning but failed Q
   cleanly at two width-20 batches/forty records/twelve calls; no third batch. Exact-commit preflight
   passed 161 records. Failed database/dump/receipt retained; full live quality and transfer remain
   unqualified. See `docs/reports/question-coverage-live-20260906.md`.
+
+## 2026-09-06 — Exact establishing support and answer repair preservation
+
+The user authorized fixing the investigated failures. Scientific v14 selects exact establishing
+State versions within fully inspected cases; only those versions feed owner derivation and the
+unchanged exact-basis writer admission. Question v52 declares State use per segment and replaces
+overlapping aggregate obligations with exact segment support. Known-support citation completion
+exposes exact missing handles and freezes content; other Question repairs retain bounded Search.
+
+The composed PostgreSQL gate persists twelve selected facts from thirty inspected versions,
+preserves six-case comparison text through repair, rejects dropped/reflagged coverage and recovers
+a lost terminal acknowledgement without another provider call. The saved live Q2 comparison now
+passes finalization with explicit observed bases; its actual degraded replacement is rejected.
+329 shared tests pass, with the six-test composed module rerun for interruption recovery. Scoped
+Ruff, six-module strict mypy and public contract checks pass. Original main and failed databases
+remain untouched; no new live/native-story run, registry change or production promotion follows.
+
+Records changed: this journey, DEC-281, reusable lessons, qualification TODO, claim-support plan
+and report. Migration 028 preserves prior versions. No historical provenance is rewritten and
+no compatibility flag or second runtime path was introduced.

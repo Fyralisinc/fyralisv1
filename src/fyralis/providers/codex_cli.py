@@ -75,6 +75,7 @@ from fyralis.semantic_loop import (
     render_learning_prompt,
     validate_learning_hypothesis_batch_output,
 )
+from fyralis.semantic_loop.scientific_learning import validate_learning_basis
 
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 _MAX_RESPONSE_BYTES = 1_000_000
@@ -428,7 +429,16 @@ class CodexCliProvider:
         response_bytes = self._run_structured_stage(
             prompt=render_learning_hypothesis_prompt(request),
             schema=_learning_hypothesis_schema(
-                tuple(item.trajectory_id for item in request.trajectories)
+                tuple(item.trajectory_id for item in request.trajectories),
+                tuple(
+                    sorted(
+                        {
+                            entry.entry_version_id
+                            for item in request.trajectories
+                            for entry in item.entries
+                        }
+                    )
+                ),
             ),
             stage_slug="learning-hypothesis",
             response_label="Learning hypothesis",
@@ -1257,6 +1267,7 @@ def _compact_repair_scope(value: object) -> object:
         if isinstance(invalid_calls, list)
         else [],
         "issues": value.get("issues", []),
+        "answer_support_repairs": value.get("answer_support_repairs", []),
         "frozen_siblings": value.get("frozen_siblings", []),
         "allowed_replacement_tools": value.get("allowed_replacement_tools", []),
     }
@@ -2324,6 +2335,7 @@ def _validate_learning_hypothesis_references(
 ) -> None:
     """Enforce request-relative constraints outside the stable provider schema."""
 
+    validate_learning_basis(request.trajectories, output)
     issued = {item.trajectory_id for item in request.trajectories}
     referenced = {
         *output.grounding_trajectory_ids,
@@ -2345,7 +2357,9 @@ def _validate_learning_hypothesis_references(
         raise ValueError("Learning belief challenge changed its issued target")
 
 
-def _learning_hypothesis_schema(issued_ids: tuple[str, ...]) -> dict[str, object]:
+def _learning_hypothesis_schema(
+    issued_ids: tuple[str, ...], entry_ids: tuple[str, ...]
+) -> dict[str, object]:
     """Compact response with issued case choices; trusted code still validates every reference."""
 
     def nullable_string(maximum: int) -> dict[str, object]:
@@ -2385,6 +2399,11 @@ def _learning_hypothesis_schema(issued_ids: tuple[str, ...]) -> dict[str, object
                 "items": {"type": "string", "minLength": 1, "maxLength": 1_000},
                 "maxItems": 3,
             },
+            "basis_entry_version_ids": {
+                "type": "array",
+                "items": {"type": "string", "enum": list(entry_ids)},
+                "maxItems": 64,
+            },
             "grounding_trajectory_ids": trajectory_ids,
             "falsification_trajectory_ids": trajectory_ids,
             "counterexample_trajectory_ids": trajectory_ids,
@@ -2405,7 +2424,16 @@ def _learning_hypothesis_batch_schema(
                     {
                         "seed_id": {"type": "string", "minLength": 1},
                         "output": _learning_hypothesis_schema(
-                            tuple(item.trajectory_id for item in request.trajectory_catalog)
+                            tuple(item.trajectory_id for item in request.trajectory_catalog),
+                            tuple(
+                                sorted(
+                                    {
+                                        entry.entry_version_id
+                                        for item in request.trajectory_catalog
+                                        for entry in item.entries
+                                    }
+                                )
+                            ),
                         ),
                     }
                 ),
@@ -2667,6 +2695,20 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
                     {
                         "text": string,
                         "factual": {"type": "boolean"},
+                        "state_entry_version_ids": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": sorted(
+                                    {
+                                        entry.entry_version_id
+                                        for state in request.object_local_states
+                                        for entry in state.entries
+                                        if entry.entry_version_id is not None
+                                    }
+                                ),
+                            },
+                        },
                         "citation_handles": {
                             "type": "array",
                             "items": {"type": "string", "enum": evidence_tokens},
@@ -3166,6 +3208,9 @@ def _parse_answer_segment(
     return AnswerSegment(
         text=_required_string(value, "text"),
         factual=factual,
+        state_entry_version_ids=tuple(_string_list(value, "state_entry_version_ids"))
+        if "state_entry_version_ids" in value
+        else (),
         citation_handles=tuple(
             _resolved_token(token, evidence) for token in _string_list(value, "citation_handles")
         ),
