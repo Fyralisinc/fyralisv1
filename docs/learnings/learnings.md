@@ -5183,3 +5183,15 @@ provider can become a recorded protocol failure while the harness continues to l
 and ingestion. This run required runner SIGINT; finally saved dumps but KeyboardInterrupt bypassed
 normal receipt creation. Preserve an explicit operator-stop receipt and distinguish injected
 failures from model defects. Native-record progress alone does not prove completed assimilation.
+
+## 2026-09-06 — Verify the answer consumer, not only learning context
+
+Improved Learning case context does not repair a separate Question selector. A relevant-fact list
+can spend most of its budget on one Object and still omit a necessary comparison value. Test
+actual case/dimension coverage, including tight budgets and different periods; do not substitute
+mechanical citation checks or scripted answer prose for that test.
+
+Missing selected context is not missing knowledge. Recovery needs both a nonrestrictive Search
+scope when the sample is truncated and a chance to explain empty results. Preserve access and
+round bounds while allowing a read-only partial answer. Scripted continuation proves the runtime
+path, not that a live model will consistently choose it.

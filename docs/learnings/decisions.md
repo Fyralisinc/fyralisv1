@@ -7670,3 +7670,18 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   exactly-once follow-through, private exclusion and interruptions before/after settlement. The old
   helper silently capped a requested six at three; extend only the test fixture and preserve the
   earlier logs. Current provider-free proof does not retroactively change the failed live receipt.
+
+## DEC-20260906-279 — Bounded comparison coverage and recoverable Question gaps
+
+The user authorized the diagnosed Q2 fix. Supersede the old Question four-Object/eight-entry caps
+and greedy per-Object packing with twelve Objects/64 entries under the existing 8,000-character
+budget. Rank dimensions with stemming and distribute entries across cases. Expose only known
+authorized omissions; missing metadata is never a proof of complete company coverage. Keep false
+default metadata out of old immutable snapshot JSON. No new durable entity/schema or output tool.
+
+Prompt v50 treats absent context as not yet retrieved, aligns periods/populations, and asks Search
+to close material gaps. This is semantic model policy, not trusted automatic completeness judgment.
+A known-truncated single Object cannot hard-scope Search. Distinct repeated/empty Search results
+may reach a read-only partial answer; duplicate questions, round bounds and write-mode no-progress
+stops remain. The saved failure and thirteen new regressions establish the smallest core; no live
+quality or scale claim follows the 164 provider-free checks.

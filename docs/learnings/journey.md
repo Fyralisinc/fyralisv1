@@ -6,6 +6,13 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Question comparison repairs now pass 164 focused provider-free tests. Question selection uses
+  twelve Objects/64 entries inside the existing 8,000-character budget, prioritizes requested
+  dimensions across Objects, and exposes authorized truncation. Prompt v50 asks for gap recovery;
+  truncated samples no longer hard-scope Search and read-only empty searches can reach a partial
+  answer. Original Q2 snapshot now exposes all six January durations using 6,178 characters.
+  No new live run or retained-database write; live model quality remains unqualified. See
+  `docs/reports/question-comparison-coverage-20260906.md`.
 - Fresh user-authorized live requalification on 24b0e766 passed the original Learning handoff:
   one bounded January association persisted and the inquiry resolved. Q2 failed because question
   context omitted CCCCCC's stored five-day duration and Search only requested A/B. Stopped under
@@ -12879,3 +12886,13 @@ Fresh user-authorized live requalification on 24b0e766 passed the original Learn
 
 Exact-current provider-free rehearsal passed and was dump-verified/cleaned. Runtime bytes and
 original main stayed unchanged. The failed live database remains evidence; no automatic retry.
+
+## 2026-09-06 — Comparison coverage in answering
+
+Question comparison repairs now pass 164 focused provider-free tests. Question selection uses
+  twelve Objects/64 entries inside the existing 8,000-character budget, prioritizes requested
+  dimensions across Objects, and exposes authorized truncation. Prompt v50 asks for gap recovery;
+  truncated samples no longer hard-scope Search and read-only empty searches can reach a partial
+  answer. Original Q2 snapshot now exposes all six January durations using 6,178 characters.
+  No new live run or retained-database write; live model quality remains unqualified. See
+  `docs/reports/question-comparison-coverage-20260906.md`.

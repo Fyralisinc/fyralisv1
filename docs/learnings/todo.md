@@ -443,3 +443,9 @@ checkpoint-level live evidence. Full gate remains failed at Q2: stored CCCCCC du
 from question context and not searched. Further implementation/requalification is deferred.
 Also retain the interrupted third batch and live database; the harness needs an explicit semantic
 stop boundary before another qualification. No transfer or production promotion is authorized here.
+
+2026-09-06 Question coverage resumed by explicit user authorization and implemented: fair bounded
+selection, truncation visibility, gap-recovery policy, nonrestrictive truncated Search and empty
+Search finalization pass provider-free checks and saved-snapshot selection replay. This closes
+the implementation deferral recorded after Q2; live requalification, safe harness stopping, full
+company story, transfer and production promotion remain deferred. No new live authorization used.

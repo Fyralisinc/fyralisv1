@@ -5,6 +5,7 @@ import unicodedata
 from collections.abc import Callable
 from datetime import datetime
 from enum import StrEnum
+from itertools import zip_longest
 from typing import Annotated, Any, Literal, Protocol, cast
 
 from psycopg import Connection
@@ -31,8 +32,8 @@ NonEmpty = Annotated[str, Field(min_length=1)]
 MAX_OBJECT_STATE_ENTRY_CHARACTERS = 1_980
 MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE = 16
 MAX_OBJECT_STATE_CHARACTERS = 8_000
-MAX_QUESTION_STATE_OBJECTS = 4
-MAX_QUESTION_STATE_ENTRIES = 8
+MAX_QUESTION_STATE_OBJECTS = 12
+MAX_QUESTION_STATE_ENTRIES = 64
 MAX_QUESTION_STATE_CHARACTERS = MAX_OBJECT_STATE_CHARACTERS
 _QUESTION_STATE_STOP_WORDS = frozenset(
     {
@@ -512,6 +513,8 @@ class ObjectLocalStateHistoryWindow(Contract):
 
 class ObjectLocalStateSnapshot(Contract):
     access_scope_digest: Digest
+    # Known authorized omissions only; false is not exhaustive company coverage.
+    selection_truncated: bool = Field(default=False, exclude_if=lambda value: not value)
     targets: tuple[ObjectLocalStateTarget, ...] = ()
     context_objects: tuple[ObjectLocalStateContextObject, ...] = ()
     history_windows: Annotated[tuple[ObjectLocalStateHistoryWindow, ...], Field(max_length=2)] = ()
@@ -1092,6 +1095,11 @@ class PostgresObjectLocalStateStore:
                            latest.object_id = ANY(%s::text[]) AS seeded,
                            latest.object_id IN (SELECT object_id FROM named_objects) AS named,
                            ts_rank_cd(
+                               to_tsvector('english', entry.dimension),
+                               CASE WHEN %s = '' THEN NULL::tsquery
+                                    ELSE to_tsquery('english', %s) END
+                           ) AS dimension_rank,
+                           ts_rank_cd(
                                to_tsvector(
                                    'simple',
                                    concat_ws(
@@ -1149,7 +1157,7 @@ class PostgresObjectLocalStateStore:
                 )
                 SELECT *
                 FROM candidates
-                ORDER BY seeded DESC, named DESC, lexical_rank DESC,
+                ORDER BY seeded DESC, named DESC, dimension_rank DESC, lexical_rank DESC,
                          created_at DESC, access_scope_digest,
                          object_id, candidate_entry_id
                 LIMIT %s
@@ -1166,6 +1174,8 @@ class PostgresObjectLocalStateStore:
                     snapshot.object_cutoff_version,
                     snapshot.object_cutoff_version,
                     [str(item) for item in seed_object_ids],
+                    tsquery,
+                    tsquery,
                     tsquery,
                     tsquery,
                     snapshot.object_cutoff_version,
@@ -1188,49 +1198,62 @@ class PostgresObjectLocalStateStore:
                 effect_by_head.setdefault(head, row)
                 ranked_by_head.setdefault(head, []).append(str(row["candidate_entry_version_id"]))
 
-            targets: list[ObjectLocalStateTarget] = []
-            selected_entries = 0
-            selected_characters = 0
-            selected_object_ids: set[ObjectId] = set()
+            # Establish authorized candidates before reporting omissions. Private rows must
+            # never publish their names, dimensions or presence through coverage metadata.
+            eligible: list[tuple[tuple[ObjectId, str, str], list[ObjectLocalStateEntryRecord]]] = []
+            visible_object_ids: set[ObjectId] = set()
             for head, entry_version_ids in ranked_by_head.items():
-                if len(targets) >= max_objects or selected_entries >= max_entries:
-                    break
-                object_id = head[0]
-                if object_id in selected_object_ids:
+                if head[0] in visible_object_ids:
                     continue
                 visible = _visible_entry_records_at_snapshot(
-                    cursor,
-                    tenant_id,
-                    principal,
-                    snapshot,
-                    tuple(entry_version_ids),
+                    cursor, tenant_id, principal, snapshot, tuple(entry_version_ids)
                 )
                 visible_by_id = {item.entry_version_id: item for item in visible}
-                selected: list[ObjectLocalStateEntryRecord] = []
-                selected_dimensions: set[str] = set()
-                for entry_version_id in entry_version_ids:
-                    entry = visible_by_id.get(entry_version_id)
+                dimensions: set[str] = set()
+                entries: list[ObjectLocalStateEntryRecord] = []
+                for version in entry_version_ids:
+                    entry = visible_by_id.get(version)
                     if entry is None:
                         continue
                     dimension = " ".join((entry.dimension or "").casefold().split())
-                    if dimension in selected_dimensions:
+                    if dimension in dimensions:
+                        continue
+                    dimensions.add(dimension)
+                    entries.append(entry)
+                if entries:
+                    eligible.append((head, entries))
+                    visible_object_ids.add(head[0])
+
+            selected_by_head: dict[
+                tuple[ObjectId, str, str], list[ObjectLocalStateEntryRecord]
+            ] = {}
+            selected_entries = 0
+            selected_characters = 0
+            selection_truncated = False
+            # Serve one ranked dimension per Object before another Object's supplementary
+            # dimensions. An oversized entry must not hide a later smaller relevant fact.
+            for entry_round in zip_longest(*(entries for _, entries in eligible)):
+                for (head, _), entry in zip(eligible, entry_round, strict=True):
+                    if entry is None:
                         continue
                     cost = len(entry.dimension or "") + len(entry.statement)
                     if (
-                        selected_entries == max_entries
+                        selected_entries >= max_entries
                         or selected_characters + cost > max_characters
+                        or (head not in selected_by_head and len(selected_by_head) >= max_objects)
                     ):
-                        break
-                    selected.append(entry)
-                    selected_dimensions.add(dimension)
+                        selection_truncated = True
+                        continue
+                    selected_by_head.setdefault(head, []).append(entry)
                     selected_entries += 1
                     selected_characters += cost
-                if not selected:
-                    continue
+
+            targets: list[ObjectLocalStateTarget] = []
+            for head, selected in selected_by_head.items():
                 effect = effect_by_head[head]
                 targets.append(
                     ObjectLocalStateTarget(
-                        object_id=object_id,
+                        object_id=head[0],
                         object_version=int(effect["object_version"]),
                         object_kind=ObjectKind(effect["object_kind"]),
                         canonical_name=effect["canonical_name"],
@@ -1239,10 +1262,10 @@ class PostgresObjectLocalStateStore:
                         current=_state_record(effect, active_entries=tuple(selected)),
                     )
                 )
-                selected_object_ids.add(object_id)
             frozen_targets = tuple(targets)
             return ObjectLocalStateSnapshot(
                 access_scope_digest=snapshot.access_scope_digest,
+                selection_truncated=selection_truncated,
                 targets=frozen_targets,
                 context_objects=_state_context_objects(cursor, tenant_id, snapshot, frozen_targets),
             )

@@ -733,6 +733,9 @@ class SemanticTurnRequest(Contract):
     corroboration_proposition_handles: tuple[RunHandle, ...] = ()
     activated_investigations: tuple[ActivatedInvestigation, ...] = ()
     question_uncertainties: tuple[QuestionUncertainty, ...] = ()
+    question_state_selection_truncated: bool = Field(
+        default=False, exclude_if=lambda value: not value
+    )
     allowed_tools: Annotated[tuple[SemanticToolName, ...], Field(min_length=1)]
     protocol_issues: tuple[ProtocolIssue, ...] = ()
     repair_scope: SemanticRepairScope | None = None
@@ -1300,7 +1303,7 @@ def _semantic_call_from_json(value: object) -> SemanticCall:
 class SemanticExecutionConfig(Contract):
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v49"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v50"
     protocol_version: NonEmpty = "capability-calls-v20"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"

@@ -106,3 +106,9 @@ superseding only the previous authorization's no-second-run boundary. Exact-curr
 passed. Live 051441Z passed the Learning handoff but failed Q2 coverage; stopped and preserved.
 No transfer, runtime edits, promotion or further retry followed. See the report for manual-stop
 accounting and the remaining answer-context/Search completeness gate.
+
+## Question coverage implementation follow-up
+
+The user subsequently authorized the Q2 implementation described in
+`fyralis-v1-question-comparison-coverage-plan.md`. That bounded core is now provider-free qualified;
+no further live or transfer run occurred. Historical failed receipts and stop boundaries remain.

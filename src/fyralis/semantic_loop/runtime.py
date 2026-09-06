@@ -900,6 +900,11 @@ class SemanticLoop:
             corroboration_proposition_handles=corroboration_handles,
             activated_investigations=activated,
             question_uncertainties=state.investigation_activation.question_uncertainties,
+            question_state_selection_truncated=(
+                request.mode == RunMode.QUESTION
+                and state.object_state_snapshot is not None
+                and state.object_state_snapshot.selection_truncated
+            ),
             allowed_tools=allowed_tools,
             protocol_issues=state.protocol_issues,
             repair_scope=None if state.pending_repair is None else state.pending_repair.scope,
@@ -1774,7 +1779,13 @@ class SemanticLoop:
             questions=questions,
             snapshot=request.context.snapshot,
             anchors=anchors,
-            hard_object_handles=(state_object_handles if len(state_object_handles) == 1 else ()),
+            hard_object_handles=(
+                state_object_handles
+                if len(state_object_handles) == 1
+                and state.object_state_snapshot is not None
+                and not state.object_state_snapshot.selection_truncated
+                else ()
+            ),
             budget=RetrievalBudget(
                 max_results=request.config.search_max_results,
                 max_characters=request.config.search_max_characters,
@@ -1817,7 +1828,10 @@ class SemanticLoop:
         state.search_progress_fingerprints.append(progress_fingerprint)
         state.searches.append(result)
         state.exposure = _merge_exposure(state.exposure, exposure)
-        if no_progress:
+        # A read-only question must still be able to explain a checked gap after
+        # distinct searches return the same (including empty) results. The existing
+        # round cap and duplicate-question guard bound continuation.
+        if no_progress and request.mode != RunMode.QUESTION:
             raise _UnresolvedResponse("search_made_no_progress")
 
     @staticmethod

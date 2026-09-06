@@ -15,7 +15,7 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v49"
+PROMPT_VERSION = "semantic-state-backed-answering-v50"
 PROTOCOL_VERSION = "capability-calls-v20"
 STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v51"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v33"
@@ -424,6 +424,23 @@ _TYPED_ASSIMILATION_CORE = _ASSIMILATION_CORE.replace(
 
 _ANSWER = """\
 Question answering:
+- Before answering a comparison, identify its population, period and necessary dimensions from
+  the question and issued facts. Check each relevant case for those dimensions, including numeric
+  values. Keep ownership/conditions and outcomes aligned to the same episode or period; never
+  fill a gap with another period's value or count repeated reports as independent cases.
+- State selection is bounded. question_state_selection_truncated means authorized candidate State
+  was omitted; absence of that flag does not certify exhaustive coverage. A fact absent from the
+  selected context is not yet retrieved, not necessarily absent from company knowledge.
+- For consequential gaps, use search_memory to seek the missing case/period/dimension. A single
+  search question may cover several cases. After each Search, check the whole requested comparison
+  again. While remaining_search_rounds permits, continue targeted Search for unresolved necessary
+  facts rather than finalizing after recovering only some cases. Do not repeat an already answered
+  search or search merely because the truncation flag is set when the requested facts are present.
+- If Search cannot recover a needed fact, give the supported partial answer and explain what was
+  checked and the remaining limit. Distinguish not retrieved, explicitly pending, conflicting
+  evidence and not found within the search budget. Do not manufacture a value, label a missing
+  observation zero, or claim complete population coverage from a selected subset. State in
+  coverage_statement which comparison is covered and which necessary facts remain unresolved.
 - Active dimensioned State is the compact read model for what Fyralis currently believes. For a
   present-tense question, answer directly from a complete relevant State entry and cite every
   supporting Evidence handle shown with that entry. The raw Evidence does not need to be searched

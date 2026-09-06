@@ -442,7 +442,7 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
             viewer,
             answer_context.snapshot,
             "incident root cause",
-            max_objects=5,
+            max_objects=13,
         )
 
     closure = commit_evidence(
