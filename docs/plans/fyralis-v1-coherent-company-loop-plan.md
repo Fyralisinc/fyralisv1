@@ -72,3 +72,19 @@ Learning transition journal. Migration 026 adds them without rewriting old recor
 Learning freezes its admitted transition before writing; retries reuse it and finish the existing
 idempotent inquiry receipt. This replaces recomputation after partial writes; no second write path
 or compatibility selector is introduced. Test interruption before and after settlement.
+
+## Bounded v2 live stop and corrective gate
+
+The sole development live attempt on 4f438a0f stopped after 12 physical calls: the model copied one
+case ID incorrectly, and trusted validation correctly rejected it. The same run showed Assimilation
+resolving the Learning-origin comparison locally before discovery, which only selected open inquiries.
+No transfer or second live run follows. Preserve its database, dump, raw schema/response and receipt.
+
+The smallest post-stop fixes add issued case-ID enums to the existing provider schemas and expose
+recently resolved Learning-origin inquiries for one scientific follow-through. Do not reopen or
+rewrite a valid operational settlement. The frozen inquiry context carries status and closure reason;
+completed linked seeds suppress repeated follow-through. Scientific v13/prompt v15 and additive
+migration 027 preserve the v12 contract and migration 026 as historical evidence. No new table or
+column is needed. Add a real Investigation-store local settlement between State arrival and Learning
+in the existing six-case regression; retain interruption and access tests. Qualify current bytes
+without providers only, and keep full live coherence explicitly unqualified.

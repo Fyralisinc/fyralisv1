@@ -425,3 +425,10 @@ qualification. The complete-case/inquiry-settlement core now passes provider-fre
 including interrupted settlement. Native story v2 is prepared without analytical source hints.
 Transfer qualification and scale remain gated on its complete semantic pass; Object creation remains
 deferred. No production promotion is included. See the coherent-company-loop plan for exact live caps.
+
+2026-09-06 v2 live gate failed after forty records/twelve calls. Preserve the failed database and
+queued sibling; do not resume it automatically. The mistyped case ID and lost locally resolved
+scientific question have bounded post-stop repairs. Complete live company coherence, later State
+qualifier/acceptance/dependency behavior, and conditional transfer remain unqualified. There is no
+second live run under this plan. Background Learning concurrency, generic semantic judges, Object
+creation and production promotion remain outside this work. See DEC-278 and the closeout report.

@@ -1614,6 +1614,15 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
             )
         }
     )
+    unrelated_context = _context(
+        tenant, object_registry, "unrelated-trigger-old-owner-basis",
+        evidence=(("trigger", trigger), ("prior", prior)),
+        objects=(("security", security.object_id), ("atlas", atlas.object_id),
+                 ("nimbus", nimbus.object_id)),
+        bound_objects_by_evidence_token={"trigger": (nimbus.object_id,),
+                                        "prior": (security.object_id,)},
+        trigger_evidence_token="trigger",
+    )
     with pytest.raises(GroundingAdmissionError):
         admission.bind_object_states(
             (
@@ -1626,14 +1635,16 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
                             statement=("Security Team reports Atlas rollout is "
                                    "conditionally blocked "
                                    "by Nimbus approval."),
-                            basis_evidence_handles=(_evidence_handle("trigger"),),
+                            basis_evidence_handles=(
+                                _evidence_handle("trigger"), _evidence_handle("prior")),
                         ),
                     ),
                 ),
             ),
-            context,
+            unrelated_context,
             unrelated_snapshot,
-            formation,
+            formation.model_copy(update={"model_evidence_ids":
+                                         (trigger.evidence_id, prior.evidence_id)}),
         )
 
 

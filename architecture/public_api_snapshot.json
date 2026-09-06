@@ -27506,6 +27506,18 @@
         "additionalProperties": false,
         "description": "An issued scientific inquiry whose population is preserved on a fresh attempt.",
         "properties": {
+          "closure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Closure Reason"
+          },
           "focus_object_ids": {
             "items": {
               "type": "string"
@@ -27540,6 +27552,15 @@
           "resolution_need": {
             "minLength": 1,
             "title": "Resolution Need",
+            "type": "string"
+          },
+          "status": {
+            "default": "open",
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "title": "Status",
             "type": "string"
           },
           "target_entry_version_id": {
@@ -28049,6 +28070,18 @@
         "additionalProperties": false,
         "description": "An issued scientific inquiry whose population is preserved on a fresh attempt.",
         "properties": {
+          "closure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Closure Reason"
+          },
           "focus_object_ids": {
             "items": {
               "type": "string"
@@ -28083,6 +28116,15 @@
           "resolution_need": {
             "minLength": 1,
             "title": "Resolution Need",
+            "type": "string"
+          },
+          "status": {
+            "default": "open",
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "title": "Status",
             "type": "string"
           },
           "target_entry_version_id": {
@@ -28620,6 +28662,18 @@
         "additionalProperties": false,
         "description": "An issued scientific inquiry whose population is preserved on a fresh attempt.",
         "properties": {
+          "closure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Closure Reason"
+          },
           "focus_object_ids": {
             "items": {
               "type": "string"
@@ -28654,6 +28708,15 @@
           "resolution_need": {
             "minLength": 1,
             "title": "Resolution Need",
+            "type": "string"
+          },
+          "status": {
+            "default": "open",
+            "enum": [
+              "open",
+              "resolved"
+            ],
+            "title": "Status",
             "type": "string"
           },
           "target_entry_version_id": {

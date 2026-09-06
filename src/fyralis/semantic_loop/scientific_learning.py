@@ -66,9 +66,9 @@ from fyralis.semantic_loop.types import InvestigationDisposition
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
-SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v12"] = "scientific-learning-v12"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v14"] = (
-    "scientific-learning-prompt-v14"
+SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v13"] = "scientific-learning-v13"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v15"] = (
+    "scientific-learning-prompt-v15"
 )
 _MAX_FRONTIER_CARRYOVER = 16
 
@@ -123,6 +123,8 @@ class LearningInvestigationContext(Contract):
     """An issued scientific inquiry whose population is preserved on a fresh attempt."""
 
     investigation_id: NonEmpty
+    status: Literal["open", "resolved"] = "open"
+    closure_reason: str | None = None
     question: NonEmpty
     resolution_need: NonEmpty
     working_state: str | None = None
@@ -1054,14 +1056,15 @@ class PostgresScientificLearningLoop:
                 FROM semantic_runs.investigations inquiry
                 JOIN semantic_runs.learning_seeds seed
                   ON seed.tenant_id=inquiry.tenant_id AND seed.seed_id=inquiry.created_by_run
-                WHERE inquiry.tenant_id=%s AND inquiry.status='open'
+                WHERE inquiry.tenant_id=%s AND inquiry.status IN ('open','resolved')
                   AND inquiry.access_compartments <@ %s::text[]
                   AND seed.learning_scope=%s AND seed.access_scope_digest=%s
                   AND NOT EXISTS (
                     SELECT 1 FROM semantic_runs.learning_seeds pending
                     WHERE pending.tenant_id=inquiry.tenant_id
                       AND pending.seed_json->>'resume_investigation_id'=inquiry.investigation_id
-                      AND pending.status IN ('queued','testing')
+                      AND (pending.status IN ('queued','testing')
+                           OR (inquiry.status='resolved' AND pending.status='completed'))
                   )
                 ORDER BY inquiry.created_at, inquiry.investigation_id LIMIT 100
                 """,
@@ -1080,6 +1083,7 @@ class PostgresScientificLearningLoop:
             resumable = tuple(
                 LearningInvestigationContext(
                     investigation_id=row["investigation_id"],
+                    status=row["status"], closure_reason=row["close_reason"],
                     question=row["question"],
                     resolution_need=row["resolution_need"],
                     working_state=row["working_state"],
@@ -2182,6 +2186,13 @@ class PostgresScientificLearningLoop:
                 completed_at=self._clock.now(),
             )
         if output.decision == "investigation":
+            if (model_request.investigation is not None and
+                    model_request.investigation.status == "resolved"):
+                return self._nonwriting_outcome(
+                    request, seed_id, provider_calls, search_count,
+                    "resolved_inquiry_requires_a_distinct_new_question",
+                    disposition="admission_rejected",
+                )
             assert output.proposal is not None and output.proposal.resolution_test is not None
             if model_request.investigation is not None:
                 self._decide_inquiry(
@@ -2403,6 +2414,10 @@ class PostgresScientificLearningLoop:
         *,
         next_needed: str | None,
     ) -> None:
+        # Assimilation may already have answered the local question. Scientific follow-through
+        # can learn from that answer without reopening or rewriting its valid settlement.
+        if inquiry.status == "resolved":
+            return
         evidence_ids, _ = self._state_basis_evidence(request, supporting_entries)
         effect = InvestigationDecisionEffect(
             effect_ordinal=1,
@@ -2782,6 +2797,12 @@ target_entry_version_id. Next examine resumable_investigations: when the new Sta
 resolution need, resume that inquiry before inventing a new hypothesis. Set resume_investigation_id
 to its issued identity and retain its exact question and original focus population. Include new
 frontier evidence for the resumption; the complete prior cases are fetched for hypothesis testing.
+A resolved inquiry may have been answered locally by Assimilation before Learning ran. Give that
+completed comparison scientific follow-through before novel hypotheses: test its original question
+against the complete cases and decide whether it establishes a bounded reusable conclusion. Its
+closure reason is orientation, not evidence. Do not reopen a resolved inquiry or assume a local
+answer automatically warrants a learned belief. For a resolved inquiry choose learned_belief
+or no_candidate; a distinct further uncertainty requires its own new discovery question.
 Then use remaining capacity for novel hypotheses with a null target and null resume identity.
 
 Each seed must reference one to twelve issued trigger State versions and only their issued Objects.

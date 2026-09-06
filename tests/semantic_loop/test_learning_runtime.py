@@ -183,7 +183,9 @@ def _seed_connected_observed_states(
             name,
             f"learning-runtime-project-{index}",
         )
-        for index, name in enumerate(("Atlas", "Beacon", "Comet")[:owner_count], start=1)
+        for index, name in enumerate(
+            ("Atlas", "Beacon", "Comet", "Delta", "Echo", "Foxtrot")[:owner_count], start=1
+        )
     )
     connectors = (
         (workflow,) * len(projects)

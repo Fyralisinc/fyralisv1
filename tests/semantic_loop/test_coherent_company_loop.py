@@ -195,6 +195,7 @@ def _append_completed_cases(connect, instant, ledger, registry, tenant, viewer, 
 
 
 @pytest.mark.parametrize("hide_inquiry", [False, True])
+@pytest.mark.parametrize("locally_resolved", [False, True])
 @pytest.mark.parametrize("crash_stage", [None, "before_settlement", "after_settlement"])
 def test_inquiry_resumes_complete_six_cases_settles_and_replays(
     connection_factory,
@@ -203,6 +204,7 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
     object_registry,
     tenant,
     hide_inquiry,
+    locally_resolved,
     crash_stage,
     monkeypatch,
 ):
@@ -215,6 +217,8 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
         owner_count=6,
         paired=False,
     )
+
+    assert len(projects) == 6
 
     class ContinuingModel(ScientificModel):
         def discover_learning(self, request):
@@ -312,13 +316,31 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
         store,
     )
     second_snapshot = snapshot("completed-snapshot")
+    if locally_resolved:
+        from fyralis.semantic_loop.investigations import InvestigationDecisionEffect
+        from fyralis.semantic_loop.types import InvestigationDisposition, InvestigationDurability
+        with connection_factory() as connection:
+            basis = tuple(EvidenceId(row[0]) for row in connection.execute(
+                "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s "
+                "ORDER BY evidence_sequence DESC LIMIT 6", (str(tenant),)).fetchall())
+        loop._investigations.apply_effects(
+            tenant, RunId("completed-case-5"), (), (InvestigationDecisionEffect(
+                effect_ordinal=1, investigation_id=inquiry_id,
+                disposition=InvestigationDisposition.RESOLVED,
+                durability=InvestigationDurability.LOCAL_ONLY,
+                reason="The completed outcomes answer the bounded comparison locally.",
+                evidence_ids=basis,
+                matched_evidence_sequence=second_snapshot.evidence_cutoff_sequence,
+            ),), max_open=100, inactivity_window=10_000,
+        )
     if hide_inquiry:
         with connection_factory() as connection:
             connection.execute("UPDATE semantic_runs.investigations SET access_compartments=%s "
                                "WHERE tenant_id=%s AND investigation_id=%s",
                                (["leadership"], str(tenant), inquiry_id))
     second = loop.run_frontier_once(
-        frontier_request.model_copy(update={"learning_run_id": RunId("completed-frontier")})
+        frontier_request.model_copy(update={"learning_run_id": RunId("completed-frontier"),
+                                             "max_meaningful_transitions": 6})
     )
     issued = model.discovery_requests[-1]
     if hide_inquiry:
@@ -326,6 +348,8 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
         assert issued.open_investigation_questions == ()
         return
     assert issued.resumable_investigations[0].investigation_id == inquiry_id
+    assert issued.resumable_investigations[0].status == (
+        "resolved" if locally_resolved else "open")
     from fyralis.providers.codex_cli import _learning_discovery_schema
     schema = _learning_discovery_schema(issued)
     seed_properties = schema["properties"]["seeds"]["items"]["properties"]
@@ -367,6 +391,12 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
             (str(tenant),),
         ).fetchall()
     assert rows == [(inquiry_id, "resolved")]
+    if locally_resolved:
+        with connection_factory() as connection:
+            assert connection.execute(
+                "SELECT closed_by_run FROM semantic_runs.investigations "
+                "WHERE tenant_id=%s AND investigation_id=%s", (str(tenant), inquiry_id),
+            ).fetchone()[0] == "completed-case-5"
     calls_before = len(model.hypothesis_requests)
     assert loop.run_next_seed(second_request).replayed
     assert loop.run_next_seed(original_request).disposition == "investigation"
@@ -380,6 +410,10 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
     assert all(
         entry.dimension == "rollback ownership" for case in old_cases for entry in case.entries
     )
+    remaining = loop.run_frontier_once(frontier_request.model_copy(update={
+        "learning_run_id": RunId("remaining-outcomes-frontier")}))
+    assert remaining.disposition == "queued"
+    assert model.discovery_requests[-1].resumable_investigations == ()
     # The model cannot turn an arbitrary ID into authority to settle an inquiry.
     proposed = model.discover_learning(issued)
     with pytest.raises(ValueError, match="unissued"):
@@ -395,3 +429,28 @@ def test_inquiry_resumes_complete_six_cases_settles_and_replays(
                 }
             ),
         )
+
+
+def test_provider_schema_excludes_the_exact_case_typo_from_failed_live_call():
+    from fyralis.providers.codex_cli import (
+        _learning_hypothesis_schema,
+        _validate_learning_hypothesis_references,
+    )
+    from fyralis.semantic_loop.scientific_learning import LearningHypothesisOutput
+    issued = "case:obj_812a97a27702760ec1370cc487668355"
+    typo = "case:obj_812a97a27760ec1370cc487668355"
+    case = _case((_entry("duration", 1),)).model_copy(update={"trajectory_id": issued})
+    request = LearningHypothesisRequest(
+        seed_id="exact-live-typo", hypothesis="Test the measured duration.", why_useful="Compare.",
+        trajectories=(case,), owner_candidates=(LearningOwnerCandidate(
+            object_id=ObjectId("project-a"), object_name="A", object_kind="project"),),
+    )
+    schema = _learning_hypothesis_schema((issued,))
+    for field in ("grounding_trajectory_ids", "falsification_trajectory_ids",
+                  "counterexample_trajectory_ids"):
+        assert schema["properties"][field]["items"]["enum"] == [issued]
+        assert typo not in schema["properties"][field]["items"]["enum"]
+    output = LearningHypothesisOutput(decision="no_candidate", reason="No conclusion.",
+                                      falsification_trajectory_ids=(typo,))
+    with pytest.raises(ValueError, match="unissued Object history"):
+        _validate_learning_hypothesis_references(request, output)

@@ -922,7 +922,10 @@ class TrustedAdmission:
                 affected_basis_ids = frozenset(
                     set(predecessor.full_support_grounded_object_ids) & trigger_object_ids
                 )
-                if target.write_scope == "affected_existing" and not affected_basis_ids:
+                if (
+                    target.write_scope == "affected_existing"
+                    or target.object_id not in trigger_object_ids
+                ) and not affected_basis_ids:
                     raise GroundingAdmissionError("object_state_affected_entry_not_authorized")
                 if (
                     target.write_scope == "affected_existing"
@@ -937,7 +940,7 @@ class TrustedAdmission:
                     issued_evidence_by_handle=evidence_by_handle,
                     basis_bound_object_ids=(
                         affected_basis_ids | {target.object_id}
-                        if target.write_scope == "direct"
+                        if target.object_id in trigger_object_ids
                         else affected_basis_ids
                     ),
                     retained_authorized_object_ids=(
@@ -1013,11 +1016,8 @@ class TrustedAdmission:
                     set(predecessor.full_support_grounded_object_ids) & trigger_object_ids
                 )
                 if (
-                    target.write_scope
-                    in {
-                        "affected_existing",
-                        "referenced_close_only",
-                    }
+                    (target.write_scope in {"affected_existing", "referenced_close_only"}
+                     or target.object_id not in trigger_object_ids)
                     and not referenced_basis_ids
                 ):
                     raise GroundingAdmissionError("object_state_referenced_closure_not_authorized")
@@ -1034,7 +1034,7 @@ class TrustedAdmission:
                     issued_evidence_by_handle=evidence_by_handle,
                     basis_bound_object_ids=(
                         referenced_basis_ids | {target.object_id}
-                        if target.write_scope == "direct"
+                        if target.object_id in trigger_object_ids
                         else referenced_basis_ids
                     ),
                     retained_authorized_object_ids=(predecessor.full_support_grounded_object_ids),

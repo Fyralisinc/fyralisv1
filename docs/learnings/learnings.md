@@ -5160,3 +5160,18 @@ those operations otherwise causes recovery to classify its own successful write 
 Test interruption on both sides of settlement, exact receipt replay, original-seed replay and the
 older snapshot's Evidence cutoff. Serialize the same exclude-unset transition shape used by the
 existing writer; serializing additional default formation fields changes its digest on reload.
+
+## 2026-09-06 — Correct local answers can still break the global learning loop
+
+Assimilation can correctly answer and close a factual comparison before scientific discovery runs.
+An open-only inquiry reader then loses the useful question. Preserve the local settlement and give
+its original scientific question a bounded, exactly-once follow-through over actual State. An
+inquiry's closure reason is context, not Evidence authority or an automatic learned conclusion.
+
+A static unconstrained identifier field allowed a three-character copy error in a live case ID.
+Trusted rejection was correct; exact issued-ID choices can reduce that generation failure while
+retaining the same validator. Do not recover it by guessing which Object the model meant.
+
+Assert the actual fixture population. The initial new test requested six Projects from an older
+helper that returned at most three; its recovery checks passed but did not prove six-case capacity.
+The corrected fixture explicitly asserts six and exercises eighteen current lineages.

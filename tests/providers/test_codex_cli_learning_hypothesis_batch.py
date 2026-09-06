@@ -117,7 +117,7 @@ def test_codex_cli_batches_two_hypotheses_in_one_strict_structured_invocation() 
         assert grounding["maxItems"] == 12
         assert grounding["items"] == {
             "type": "string",
-            "minLength": 1,
+            "enum": [item.trajectory_id for item in batch.trajectory_catalog],
         }
         response_path = Path(command[command.index("--output-last-message") + 1])
         response_path.write_text(expected.model_dump_json(), encoding="utf-8")
@@ -168,7 +168,7 @@ def _learned_output(request: LearningHypothesisRequest) -> dict[str, Any]:
 @pytest.mark.parametrize(
     "fault", ["none", "trajectory", "missing", "duplicate", "target"]
 )
-def test_static_schema_validates_issued_and_complete_references(
+def test_provider_validates_issued_and_complete_references(
     batched: bool,
     fault: str,
 ) -> None:
@@ -262,7 +262,7 @@ def test_provider_accepts_omitted_issued_target_for_trusted_inheritance(
 
 
 @pytest.mark.parametrize("fault", ["missing", "extra", "duplicate", "reordered", "unknown"])
-def test_static_schema_retains_exact_seed_accounting(fault: str) -> None:
+def test_provider_retains_exact_seed_accounting(fault: str) -> None:
     requests = (_reference_request(1), _reference_request(2))
     results = [{"seed_id": item.seed_id, "output": _learned_output(item)} for item in requests]
     if fault == "missing":
@@ -290,8 +290,9 @@ def test_static_schema_retains_exact_seed_accounting(fault: str) -> None:
     assert caught.value.diagnostic_response_bytes == raw
 
 
-def test_schema_bytes_are_static_across_ids_counts_and_search_rounds() -> None:
+def test_schema_only_varies_issued_case_enums_across_requests() -> None:
     schemas: dict[bool, list[bytes]] = {False: [], True: []}
+    shapes: dict[bool, list[str]] = {False: [], True: []}
     requests = tuple(_reference_request(i) for i in range(1, 5))
     for batched in (False, True):
         for count in (1, 2, 4):
@@ -366,12 +367,21 @@ def test_schema_bytes_are_static_across_ids_counts_and_search_rounds() -> None:
                 provider.test_learning_hypotheses(batch)
             else:
                 provider.test_learning_hypothesis(selected[-1])
-        assert len(set(schemas[batched])) == 1
+            schema = json.loads(schemas[batched][-1])
+            output = (schema["properties"]["results"]["items"]["properties"]["output"]
+                      if batched else schema)
+            expected_ids = [item.trajectory_id for item in (
+                batch.trajectory_catalog if batched else selected[-1].trajectories)]
+            for field in ("grounding_trajectory_ids", "falsification_trajectory_ids",
+                          "counterexample_trajectory_ids"):
+                assert output["properties"][field]["items"].pop("enum") == expected_ids
+            shapes[batched].append(json.dumps(schema, sort_keys=True))
+        assert len(set(shapes[batched])) == 1
+        assert len(set(schemas[batched])) == 3
         for request in requests:
             for identifier in (
                 request.seed_id,
                 str(request.owner_candidates[0].object_id),
-                request.trajectories[0].trajectory_id,
                 request.active_synthesized_entries[0].entry_version_id,
             ):
                 assert identifier.encode() not in schemas[batched][0]

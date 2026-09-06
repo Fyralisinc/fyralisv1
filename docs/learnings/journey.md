@@ -6,13 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
-- In isolated `codex/changing-company-story`, the authorized coherent-loop repairs are implemented:
-  relationship-based existing-entry admission, complete bounded Object cases, same-case Search
-  merging, fresh Learning-inquiry continuation, and journaled write/settlement recovery. Scientific
-  v12/prompt v14, Assimilation prompt v51 and migration 026 are aligned. The core qualification has
-  195 focused provider-free tests and strict mypy over five changed core/provider modules. Native
-  story v2 removes analytical source hints and adds acceptance preservation. Full current-byte
-  provider-free/live story qualification is the next gate; no live quality claim follows yet.
+- In isolated `codex/changing-company-story`, coherent-loop repairs are implemented, with the live
+  gate still failed. The v2 run on 4f438a0f processed forty records in two width-20 batches and stopped
+  after twelve physical calls on a mistyped case ID. Six complete January cases were visible, but
+  Assimilation's local settlement removed the original question from open-only discovery. Scientific
+  v13/prompt v15 now includes resolved-inquiry follow-through and exact provider case-ID choices,
+  with migration 027 preserving v12. Recovery keeps the original settlement and uses the journaled
+  transition. Further work under this authorization is provider-free qualification and closeout;
+  no second live or transfer run will follow. See the coherent-company-loop plan and report.
 - In isolated `codex/changing-company-story`, read-only question uncertainty context is implemented.
   The one authorized native company-story baseline completed 161 records in eight width-20 batches
   plus a correction, twelve questions and call-free replay, using 72 successful physical calls.
@@ -12823,3 +12824,25 @@ truncation metadata is omitted from shared Learning trajectory wire bytes to pre
 Records changed: this journey, DEC-20260906-277, the coherent-loop plan, reusable lessons and the
 qualification TODO. Public contract snapshot, provider schema, migration manifest and active v2
 runner were updated together. Two pre-existing architecture-check violations remain unrelated.
+
+## 2026-09-06 — V2 live stop and bounded post-stop correction
+
+The exact-4f438a0f provider-free native story passed: 161 records, eight width-20 batches plus one
+revision, thirteen questions, actual Search follow-ups and call-free replay. The original dump was
+verified and the disposable database removed, preserving a separate cleanup receipt.
+
+The sole live development run used twelve physical calls, eleven valid model responses and zero
+transport retries. Two normal batches committed forty records and twenty observed State versions;
+there was no synthesized write. The original ownership inquiry resolved locally with the correct
+six-project comparison; the deployment inquiry remained open. Open-only discovery therefore
+proposed different future-duration hypotheses. The following model response mistyped an issued
+case ID and was rejected before any effect. The failed database, dump, raw response, schema and
+source snapshot are retained. Later dependency/correction/February coherence checkpoints were not
+reached; neither full live coherence nor transfer qualification is established.
+
+Post-stop changes preserve valid local settlement while allowing one scientific follow-through;
+provider case enums supplement exact trusted validation. Migration 027/Scientific v13, provider
+contracts and the public snapshot are aligned. DEC-278 records the narrow change from the earlier
+static-schema experiment. No additional model call is made. An earlier fixture limitation was also
+corrected: the requested six Projects had been silently capped at three. The new test explicitly
+asserts six, eighteen current lineages, resolved/open handoff, access and interrupted recovery.

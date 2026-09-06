@@ -427,7 +427,9 @@ class CodexCliProvider:
 
         response_bytes = self._run_structured_stage(
             prompt=render_learning_hypothesis_prompt(request),
-            schema=_learning_hypothesis_schema(),
+            schema=_learning_hypothesis_schema(
+                tuple(item.trajectory_id for item in request.trajectories)
+            ),
             stage_slug="learning-hypothesis",
             response_label="Learning hypothesis",
         )
@@ -458,7 +460,7 @@ class CodexCliProvider:
 
         response_bytes = self._run_structured_stage(
             prompt=render_learning_hypothesis_batch_prompt(request),
-            schema=_learning_hypothesis_batch_schema(),
+            schema=_learning_hypothesis_batch_schema(request),
             stage_slug="learning-hypotheses",
             response_label="Learning hypothesis batch",
         )
@@ -2341,8 +2343,8 @@ def _validate_learning_hypothesis_references(
         raise ValueError("Learning belief challenge changed its issued target")
 
 
-def _learning_hypothesis_schema() -> dict[str, object]:
-    """Small stable response; trusted code derives ownership and persistence mechanics."""
+def _learning_hypothesis_schema(issued_ids: tuple[str, ...]) -> dict[str, object]:
+    """Compact response with issued case choices; trusted code still validates every reference."""
 
     def nullable_string(maximum: int) -> dict[str, object]:
         return {
@@ -2354,7 +2356,7 @@ def _learning_hypothesis_schema() -> dict[str, object]:
 
     trajectory_ids: dict[str, object] = {
         "type": "array",
-        "items": {"type": "string", "minLength": 1},
+        "items": {"type": "string", "enum": list(issued_ids)},
         "maxItems": 12,
     }
     proposal = _object_schema(
@@ -2390,7 +2392,9 @@ def _learning_hypothesis_schema() -> dict[str, object]:
     )
 
 
-def _learning_hypothesis_batch_schema() -> dict[str, object]:
+def _learning_hypothesis_batch_schema(
+    request: LearningHypothesisBatchRequest,
+) -> dict[str, object]:
     return _object_schema(
         {
             "results": {
@@ -2398,7 +2402,9 @@ def _learning_hypothesis_batch_schema() -> dict[str, object]:
                 "items": _object_schema(
                     {
                         "seed_id": {"type": "string", "minLength": 1},
-                        "output": _learning_hypothesis_schema(),
+                        "output": _learning_hypothesis_schema(
+                            tuple(item.trajectory_id for item in request.trajectory_catalog)
+                        ),
                     }
                 ),
                 "minItems": 1,

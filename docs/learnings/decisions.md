@@ -7644,3 +7644,29 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Retire inconsistent direct-only mutation admission and the ignore-known-case Search branch. No
   background worker, registry mutation, duplicate runtime selector, full-company model call or
   generic semantic judge is added. Native story v2 is the semantic gate; transfer remains conditional.
+
+## DEC-20260906-278 — Preserve local settlement and complete scientific follow-through
+
+- The bounded v2 live run on 4f438a0f processed forty records but stopped at physical call 12 on
+  an unissued case ID. It also reproduced a handoff gap: Assimilation validly resolved the original
+  ownership comparison locally, so open-only discovery lost that scientific question. No transfer
+  or second live run follows this failed gate.
+- Scientific v13 exposes both open Learning-origin inquiries and locally resolved ones that lack a
+  completed linked scientific follow-through. Preserve original question/population, access, new
+  State relevance and frozen closure reason. A completed linked seed suppresses another resolved
+  follow-through. A valid local settlement is not reopened or rewritten by Learning. An attempt to
+  reopen that already answered question is rejected; a distinct uncertainty needs a new question.
+- Narrowly supersede DEC-20260902-251 for case-reference choices: single and compatibility-batch
+  schemas enumerate issued case IDs. Keep the compact common response shape, global bounds, exact
+  trusted reference validation, target inheritance and per-seed accounting. Do not restore the old
+  duplicated per-seed schemas, owner selection or request-dependent counts. No alias/fuzzy-ID repair.
+  This addresses an observed three-character copy error. The older experiment did not establish
+  schema coldness as a timeout cause; latency of these new enums remains live-unqualified.
+- Additive migration 027 admits v13 alongside v12 and previous contracts; no column or table change.
+  Preserve migration 026 and its transition journals, the failed seed and the queued sibling.
+  A stronger authority negative combines an unrelated trigger with old owner Evidence: neither
+  direct nor affected scope can use that mixture to authorize an unrelated existing relationship.
+- Qualification: true six-Project cases now assert their population, including local settlement,
+  exactly-once follow-through, private exclusion and interruptions before/after settlement. The old
+  helper silently capped a requested six at three; extend only the test fixture and preserve the
+  earlier logs. Current provider-free proof does not retroactively change the failed live receipt.
