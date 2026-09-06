@@ -218,6 +218,7 @@ class _ExecutionState:
     search_progress_fingerprints: list[str] = field(default_factory=list)
     protocol_corrections: int = 0
     semantic_repairs: int = 0
+    coherence_repairs: int = 0
     protocol_issues: tuple[ProtocolIssue, ...] = ()
     pending_repair: _PendingRepair | None = None
     pending_coherence: StateCoherenceReview | None = None
@@ -551,7 +552,7 @@ class SemanticLoop:
             + request.config.max_protocol_corrections
             + request.config.max_semantic_repairs
             + (
-                1 + request.config.max_semantic_repairs
+                1 + 2 * request.config.max_semantic_repairs
                 if state.object_state_snapshot is not None
                 else 0
             )
@@ -694,7 +695,13 @@ class SemanticLoop:
                 error.pending.error_code,
             )
             state.semantic_repairs += 1
-            if state.semantic_repairs > request.config.max_semantic_repairs:
+            if error.pending.scope.coherence_findings:
+                state.coherence_repairs += 1
+            admission_repairs = state.semantic_repairs - state.coherence_repairs
+            if (
+                admission_repairs > request.config.max_semantic_repairs
+                or state.coherence_repairs > request.config.max_semantic_repairs
+            ):
                 contained = _contained_noncanonical_calls(error.pending)
                 if contained is not None:
                     kept_calls, rejected = contained
@@ -1929,13 +1936,7 @@ class SemanticLoop:
             questions=questions,
             snapshot=request.context.snapshot,
             anchors=anchors,
-            hard_object_handles=(
-                state_object_handles
-                if len(state_object_handles) == 1
-                and state.object_state_snapshot is not None
-                and not state.object_state_snapshot.selection_truncated
-                else ()
-            ),
+            # State ownership is orientation, not authority to restrict the user's search.
             budget=RetrievalBudget(
                 max_results=request.config.search_max_results,
                 max_characters=request.config.search_max_characters,

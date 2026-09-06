@@ -546,3 +546,9 @@ restores the existing contract and introduces no temporary compatibility path or
 abstention and has a stale January-status answer concern. Preserve new failed clones and candidate
 passed B4 checkpoint. No further repair/retry authorized by this consumed run. Full-story, later
 candidate Learning, prompt promotion, registry and production qualification remain open.
+
+2026-09-06 user authorized consolidated blocker fixes and live continuation. Search hard-scope
+promotion removed; admission/coherence allowances separated; stage-aware evaluation runner added.
+Original artifacts retained. Continue candidate from passed B4 and baseline from recovered B7 under
+24/64 and47/64 inherited calls respectively; record all failed questions without relabeling passes.
+Full-story qualification and production remain open until new receipts establish the result.

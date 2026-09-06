@@ -5347,3 +5347,11 @@ A subsequent stale-State finding can fail closed because earlier identity admiss
 shared semantic repair allowance; inspect call order and terminal receipt before blaming the
 reviewer's judgment. An answered question can still quote obsolete source status even while current
 State is correct. Answered-only mechanical checks must not hide an unanswered required question.
+
+## 2026-09-06 — Selected summary ownership must not become query scope
+
+Both failed Q7 Searches were hard-filtered to the owner of a company-level learned summary. A frozen,
+read-only replay changing only that filter recovered four project records, including January5 days
+and February0 days. Reuse State owner handles as context; do not silently turn retrieval orientation
+into scope authority. Validate repair chains across admission, coherence and journal restart rather
+than testing each stage only in isolation. Save the State/Learning checkpoint before question tests.

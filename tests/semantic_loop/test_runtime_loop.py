@@ -3372,6 +3372,7 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
     assert len(quote_provider.requests) == 2
 
 
+@pytest.mark.parametrize("company_owned", [False, True])
 def test_question_search_can_answer_with_newly_retrieved_evidence(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
@@ -3379,9 +3380,17 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
     object_registry: ObjectRegistry,
     memory_ledger: MemoryLedger,
     tenant: TenantId,
+    company_owned: bool,
 ) -> None:
     viewer = principal(tenant)
     atlas = register_object(object_registry, tenant, "Atlas", "question-search-state-atlas")
+    summary_owner = (
+        register_object(
+            object_registry, tenant, "Example Company", "search-summary-company",
+            kind=ObjectKind.ORGANIZATION,
+        )
+        if company_owned else atlas
+    )
     target = commit_evidence(
         evidence_ledger,
         tenant,
@@ -3397,13 +3406,14 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
         source="release-notes",
         item="atlas-lane-pointer",
         content=(
-            "The selected color for the Atlas rollout lane is documented in Deployment Registry "
+            ("Example Company: " if company_owned else "")
+            + "The selected color for the Atlas rollout lane is documented in Deployment Registry "
             "entry DR-742."
         ),
     )
     retrieval = PostgresRetrieval(connection_factory)
     bind_objects(object_registry, target, (atlas,), viewer)
-    bind_objects(object_registry, clue, (atlas,), viewer)
+    bind_objects(object_registry, clue, (summary_owner,), viewer)
     state_context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -3447,35 +3457,36 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
     ).run(_run_request(tenant, viewer, state_context))
     assert seed_outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
 
-    helios = register_object(object_registry, tenant, "Helios", "question-search-state-helios")
-    helios_evidence = commit_evidence(
-        evidence_ledger,
-        tenant,
-        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
-        source="release-notes",
-        item="helios-lane-pointer",
-        content="Helios's current rollout lane color is documented in its release registry.",
-    )
-    bind_objects(object_registry, helios_evidence, (helios,), viewer)
-    helios_context = retrieval.bootstrap(
-        tenant,
-        viewer,
-        BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION,
-            scope_id=RunId("question-search-helios-state-seed"),
-            trigger_evidence_id=helios_evidence.evidence_id,
-        ),
-    )
-    helios_seed = SemanticLoop(
-        StateWriter(),
-        retrieval,
-        retrieval,
-        TrustedAdmission(evidence_ledger, object_registry),
-        memory_ledger,
-        PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
-        object_state_store=state_store,
-    ).run(_run_request(tenant, viewer, helios_context))
-    assert helios_seed.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+    if not company_owned:
+        helios = register_object(object_registry, tenant, "Helios", "question-search-state-helios")
+        helios_evidence = commit_evidence(
+            evidence_ledger,
+            tenant,
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+            source="release-notes",
+            item="helios-lane-pointer",
+            content="Helios's current rollout lane color is documented in its release registry.",
+        )
+        bind_objects(object_registry, helios_evidence, (helios,), viewer)
+        helios_context = retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=RunId("question-search-helios-state-seed"),
+                trigger_evidence_id=helios_evidence.evidence_id,
+            ),
+        )
+        helios_seed = SemanticLoop(
+            StateWriter(),
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+            object_state_store=state_store,
+        ).run(_run_request(tenant, viewer, helios_context))
+        assert helios_seed.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
 
     context = retrieval.bootstrap(
         tenant,
@@ -3551,7 +3562,8 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
     assert len(provider.requests[0].object_local_states) == 1
     state_object = provider.requests[0].object_local_states[0].object_handle
     frozen = journal.begin_or_load(request)
-    assert frozen.searches[0].request.hard_object_handles == (state_object,)
+    assert frozen.searches[0].request.hard_object_handles == ()
+    assert state_object in frozen.searches[0].request.anchors.object_handles
     assert provider.cited_handle is not None
     assert provider.cited_handle not in {item.handle for item in context.visible_evidence}
     assert provider.requests[1].search_results[0].results.evidence_candidates == (
@@ -3563,6 +3575,9 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
     assert outcome.answer_citations[0].handle == provider.cited_handle
     assert outcome.answer_citations[0].evidence_id == target.evidence_id
     assert memory_ledger.current(tenant, viewer) == ()
+
+    if company_owned:
+        return
 
     ambiguous_context = retrieval.bootstrap(
         tenant,

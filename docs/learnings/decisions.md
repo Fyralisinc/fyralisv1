@@ -7796,3 +7796,21 @@ is a separate bounded live component comparison, not permission to bypass failed
 parse failure, but both arms retained the original B6 dependency. The policy is implemented only;
 semantic qualification and promotion are not granted. Preserve baseline/candidate outputs and raw
 mechanical scores; no prompt retuning or extra calls within this consumed experiment.
+
+## DEC-20260906-287 — State anchors remain soft; bounded coherence repair is independent
+
+A selected State owner is not trusted evidence that a question is restricted to that Object. Keep
+these handles as soft Search anchors; preserve explicit hard-filter support in Retrieval for callers
+with actual scope authority. The failed CCCCCC searches reproduced 0 results with a company-owner
+hard filter and 4 (including both original outcomes) without it at the same frozen snapshot.
+
+Coherence review occurs after ordinary admission. Give each stage the configured bounded semantic
+repair allowance independently, retaining aggregate repair telemetry and the finite provider-call
+bound. Do not run the reviewer against inadmissible drafts merely to merge error messages. No new
+configuration/schema field, prompt policy, migration, or compatibility path. Zero configured repairs
+still allows no repairs; repeated coherence failure remains terminal. Reconstruct counters on replay.
+
+Evaluation continuation saves State/Learning checkpoints before independent questions, records
+abstentions as failed results, and uses explicit new question attempt IDs after a terminal answer.
+Failed State updates still block downstream batches. Preserve terminal journals; restore a passed
+checkpoint instead of erasing failure rows. These are run-completion mechanics, not semantic passes.

@@ -1218,3 +1218,19 @@ path. Preserve closure semantics, visibility/identity checks, support limits, pr
 schemas, migrations, configuration, and all failed live databases/receipts. No runtime path is
 retired; the incomplete projection is superseded. Update journey, reusable lessons and TODO
 status at closeout. This repair does not authorize new live calls or qualify the complete story.
+
+## 2026-09-06 — Complete-story blocker repair lifecycle
+
+User authorized fixing the identified blockers and continuing both stories. Modify runtime Search
+composition to keep State-owner anchors soft, and reserve the existing configured repair allowance
+independently for coherence findings versus ordinary semantic admission. Preserve total repair
+telemetry and replay reconstruction; adjust finite call bound. No migration/provider schema/config
+field or prompt change. Retire only automatic State-owner hard filtering and the shared exhaustion
+behavior. Preserve explicit Retrieval hard filters and all historical journals/receipts.
+
+Add focused real-runtime regressions and a checkpoint continuation runner with stage receipts,
+passed-checkpoint clone restore, distinct retry question IDs, per-question failures, and no skipping
+failed State. Candidate restarts only B5 from passed B4; baseline keeps recovered B7 and retries
+failed Q7 separately. Preflight without provider calls before live. Existing cumulative64-call arm
+ceilings remain (candidate24 inherited, baseline47). No production recovery schema or terminal-journal
+rewriting. Preserve source DBs; disposable preflight clones removed after dumps; live clones retained.

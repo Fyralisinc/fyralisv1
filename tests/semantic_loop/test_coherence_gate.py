@@ -35,6 +35,8 @@ from tests.retrieval.conftest import bind_objects, commit_evidence, principal, r
 @pytest.mark.parametrize(
     "behavior",
     [
+        "admission_then_coherence_replay",
+        "admission_then_coherence",
         "repair",
         "compatible",
         "enduring",
@@ -67,6 +69,7 @@ def test_coherence_gate_is_atomic_and_bounded(
     viewer = principal(tenant)
     project = register_object(object_registry, tenant, "Project A", "coherence-project")
     orbit = register_object(object_registry, tenant, "Orbit", "coherence-orbit")
+    admission_first = behavior.startswith("admission_then_coherence")
     historical = behavior in {"compatible", "enduring"}
     statement = (
         "Project A uses Orbit's gateway independently of deployment dates."
@@ -243,7 +246,7 @@ def test_coherence_gate_is_atomic_and_bounded(
                         if historical
                         or (
                             turn.repair_scope is None
-                            and len(turns) >= 4
+                            and len(turns) >= (5 if admission_first else 4)
                             and behavior not in {"exhaust", "uncertain"}
                         )
                         else "uncertain"
@@ -281,7 +284,7 @@ def test_coherence_gate_is_atomic_and_bounded(
                 s for s in turn.object_local_states if s.object_handle != project_view.object_handle
             )
             basis = turn.context.trigger.evidence_handles
-            revised = turn.repair_scope is not None
+            revised = turn.repair_scope is not None and bool(turn.repair_scope.coherence_findings)
             if revised:
                 if behavior == "abandon":
                     return SemanticTurnResponse()
@@ -325,7 +328,7 @@ def test_coherence_gate_is_atomic_and_bounded(
                 )
             return SemanticTurnResponse(
                 calls=(
-                    project_call,
+                    *((project_call,) if turn.repair_scope is None or revised else ()),
                     UpdateObjectStateCall(
                         object=orbit_view.object_handle,
                         revise=(
@@ -333,7 +336,11 @@ def test_coherence_gate_is_atomic_and_bounded(
                                 entry=orbit_view.entries[0].entry,
                                 support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
                                 statement=orbit_after,
-                                basis_evidence_handles=basis,
+                                basis_evidence_handles=(
+                                    RunHandle(kind=HandleKind.EVIDENCE, token="not-issued"),
+                                )
+                                if admission_first and len(turns) == 1
+                                else basis,
                             ),
                         ),
                     ),
@@ -349,13 +356,18 @@ def test_coherence_gate_is_atomic_and_bounded(
 
         def mark_attempt_error(self, *args, **kwargs):
             journal.mark_attempt_error(*args, **kwargs)
-            raise Interrupted()
+            if behavior != "admission_then_coherence_replay" or "state_coherence_conflict" in str(
+                args
+            ):
+                raise Interrupted()
 
-    if behavior == "replay":
+    if behavior in {"replay", "admission_then_coherence_replay"}:
         with pytest.raises(Interrupted):
             loop(Provider(), InterruptJournal()).run(request)
     outcome = loop(Provider()).run(request)
     if behavior in {
+        "admission_then_coherence_replay",
+        "admission_then_coherence",
         "repair",
         "compatible",
         "enduring",
@@ -373,7 +385,9 @@ def test_coherence_gate_is_atomic_and_bounded(
         assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, (outcome, errors)
         current = store.load_version(tenant, viewer, orbit.object_id, 2)
         assert current.active_entries[0].statement == orbit_after
-        assert len(turns) == (2 if historical else 5 if behavior == "protocol" else 4)
+        assert len(turns) == (
+            2 if historical else 5 if behavior == "protocol" or admission_first else 4
+        )
         if historical:
             assert store.load_version(tenant, viewer, project.object_id, 2) is None
         elif closure is not None:

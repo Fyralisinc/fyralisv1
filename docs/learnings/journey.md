@@ -6,6 +6,9 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Completion blockers repaired: State-owner Search anchors remain soft, ordinary/coherence repair
+  allowances are independently bounded, and a stage-aware continuation runner preserves passed
+  State/Learning checkpoints and records failed questions separately. Qualification in progress.
 - Live recovery of both failed Learning writes succeeds on repaired7bd57bc4 with zero new Learning
   calls. Continuation uses20 new calls: baseline stops Q7-discovery abstention; candidate stops B5
   shared semantic-repair exhaustion after detecting stale dependency. Candidate B4 preserves target
@@ -13197,3 +13200,18 @@ B5 exhausted semantic repair after an unauthorized Person attribution and correc
 KEEP. No B5 State writes. Baseline recovered B7 weakening, then Q7-discovery abstained after empty
 Searches; Q7-pattern also included stale January pending status.20 new calls,71 cumulative. Retained
 all originals and both live clones; no additional repair/run. Full story remains unqualified.
+
+## 2026-09-06 — Consolidated completion-blocker repair
+
+Removed automatic State-owner hard Search filtering; explicit Retrieval hard filters remain intact.
+Separated ordinary and coherence repair allowances with aggregate telemetry and replay reconstruction.
+Added real-store company-summary/project-evidence and admission-then-coherence restart regressions.
+Added evaluation runner for passed-checkpoint restore, distinct terminal-question retries, and
+nonfatal question abstention. No schema, migration, prompt or registry change. DEC287 records the
+behavioral decisions; source databases/failed journals remain preserved. Live continuation authorized
+under existing cumulative64-call arm ceilings; no completed work needs a fresh corpus restart.
+
+Initial validation:113 focused checks passed; one CompanyYear lifecycle test could not start because
+its historical phase9-long-horizon-v3 fixture is absent in this isolated checkout. It did not reach
+changed runtime code. Ruff and source mypy pass. Use the available complete changing-story scripted
+rehearsal plus exact restored-checkpoint preflights for this run's execution gate.
