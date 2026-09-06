@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Live handoff qualification on62e1541a failed B6 earlier than repair: review marked the unchanged
+  January31 dependency compatible by interpreting it as historical. B6 committed the stale version;
+  correct Q6 answers did not cure it. Six calls,49/128 total; no repair, Learning call or B7.
+  Source/failed artifacts preserved. See `docs/reports/coherence-handoff-live-20260906.md`.
 - Explicit coherence handoff implemented: current findings name required change, supported meaning
   to preserve and uncertainty; original findings accompany re-review unchanged. Generalized
   instructions permit evidenced removal as well as preservation. Prompt53/protocol35;201 focused
@@ -13056,3 +13060,12 @@ include requirements; old receipt decoding stays readable without current-admiss
 General claim/scope instructions replace gateway/date-specific advice; evidence can justify removal.
 201 tests cover positive/negative controls and handoff replay. No new tables, registry changes or
 retry budget. Evaluation runner now accounts43 inherited calls; bounded live validation authorized.
+
+## 2026-09-06 — Explicit handoff live gate fails at initial temporal classification
+
+Exact-byte B5 restore passed with zero calls; fresh live attempt completed six calls. Review supplied
+all required fields but classified unchanged present-tense continuous dependency State as historical
+because the target was dated. B6 committed without repair; Q6 correction/current answers passed
+while the old dependency version remained. Operator stop consumed at B6; no B7/B8 or Learning model
+call. Source/previous/current manifests verified; failed clone/dumps retained, preflight clone removed.
+Full-story and live handoff convergence remain unqualified. No automatic second attempt.

@@ -5265,3 +5265,12 @@ A coherence repair should preserve only independently supported meaning, not eve
 default. Pair preservation tests with cancellation, fulfillment, reassignment and corrected false
 relations. Structural tests should prove the same requirements reach repair and re-review without
 turning the first reviewer into authority; semantic correctness remains a separate live gate.
+
+## 2026-09-06 — Review interpretation does not change stored temporal meaning
+
+The generalized coherence reviewer labeled an unchanged dated, present-tense continuous dependency
+historical and returned compatible with change_required=none. That historical interpretation lived
+only in review prose; the stale State version remained active. Correct downstream question answers
+masked this persistence failure. Compare review claims with the exact retained State representation
+and frozen rubric. Structured requirements improve handoff observability but do not guarantee that
+the initial semantic verdict is correct; this live run never exercised repair or re-review.

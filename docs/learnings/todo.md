@@ -514,3 +514,10 @@ change/preserve/uncertainty requirements and original re-review handoff are impl
 201 focused checks, including legitimate relationship removal. One live B5 continuation is now
 authorized under43 inherited/128 total calls; stop at first decisive failure. Full-story/Learning
 qualification, registry and production remain pending. See coherence-handoff report.
+
+2026-09-06 explicit handoff implementation complete; authorized live attempt consumed and failed
+B6. Reviewer approved unchanged dated dependency as historical, so repair/re-review never ran.
+Next boundary is distinguishing explicit historical State from superseded current meaning; do not
+force date-keyword changes or treat reviewer prose as a State rewrite. Six new calls,49/128 total.
+Retain original passed B5 as future authorized retry origin; B6 is operationally complete but
+semantically failed. Learning, B7/B8/full story and production remain pending. See handoff-live report.
