@@ -413,7 +413,8 @@ class PostgresInvestigationStore:
                   AND investigation.status = 'open'
                   AND investigation.frontier_contract_version = 2
                   AND investigation.created_by_run <> %s
-                  AND investigation.access_compartments <@ %s::text[]
+                  AND (investigation.access_compartments || investigation.state_access_compartments)
+                      <@ %s::text[]
                 ORDER BY investigation.last_evaluated_evidence_sequence,
                          investigation.investigation_id
                 """,
@@ -550,7 +551,7 @@ class PostgresInvestigationStore:
                        focus_object_ids, investigation_id, last_evaluated_evidence_sequence
                 FROM semantic_runs.investigations
                 WHERE tenant_id = %s AND status = 'open' AND frontier_contract_version = 2
-                  AND access_compartments <@ %s::text[]
+                  AND (access_compartments || state_access_compartments) <@ %s::text[]
                   AND created_evidence_sequence <= %s
                   AND last_evaluated_evidence_sequence <= %s
                 ORDER BY last_evaluated_evidence_sequence DESC, investigation_id
@@ -777,8 +778,13 @@ class PostgresInvestigationStore:
                     raise InvestigationStoreConflict(
                         "only an open issued investigation may be decided"
                     )
-                if decision_effect.evidence_ids:
+                basis_rows = (
                     _seed_rows(cursor, tenant_id, decision_effect.evidence_ids)
+                    if decision_effect.evidence_ids else ()
+                )
+                state_access = sorted(set(row["state_access_compartments"]).union(
+                    *(set(item["access_compartments"]) for item in basis_rows)
+                ))
                 state_evidence_ids = tuple(
                     sorted(
                         {
@@ -820,6 +826,7 @@ class PostgresInvestigationStore:
                             working_state = %s,
                             next_needed = %s,
                             state_evidence_ids = %s,
+                            state_access_compartments = %s,
                             progress_count = progress_count + CASE WHEN %s THEN 1 ELSE 0 END,
                             no_progress_count = CASE
                                 WHEN %s THEN 0 ELSE no_progress_count + 1
@@ -842,6 +849,7 @@ class PostgresInvestigationStore:
                             decision_effect.working_state,
                             decision_effect.next_needed,
                             [str(item) for item in state_evidence_ids],
+                            state_access,
                             made_progress,
                             made_progress,
                             made_progress,
@@ -866,6 +874,7 @@ class PostgresInvestigationStore:
                                 last_evaluated_evidence_sequence, %s
                             ),
                             state_evidence_ids = %s,
+                            state_access_compartments = %s,
                             progress_count = progress_count + 1,
                             no_progress_count = 0,
                             last_progress_evidence_sequence = %s,
@@ -885,6 +894,7 @@ class PostgresInvestigationStore:
                             decision_effect.matched_evidence_sequence,
                             decision_effect.matched_evidence_sequence,
                             [str(item) for item in state_evidence_ids],
+                            state_access,
                             decision_effect.matched_evidence_sequence,
                             str(semantic_run_id),
                             self._clock.now(),

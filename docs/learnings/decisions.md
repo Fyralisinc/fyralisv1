@@ -7715,3 +7715,23 @@ Migration 028 only extends accepted scientific versions. Default-empty new field
 historical wire shapes; no automatic historical lineage migration or old-run continuation. Preserve
 failed runs, original main and registry. Structural/content-preservation gates pass; a live model's
 basis selection, semantic sufficiency and complete changing-company story remain unqualified.
+
+## DEC-20260906-282 — Inquiry content restrictions and verified saved-prefix continuation
+
+Mutable inquiry content inherits the union of all continuation/settlement Evidence compartments
+in state_access_compartments, atomically with each decision. Opening access and identity remain
+immutable so creation replay and same-question deduplication retain their original contracts.
+Every principal-facing inquiry read requires both sets of restrictions, including Learning's
+resolved-inquiry follow-through. This conservatively restricts the whole inquiry after private
+progress; no parallel public/private summaries or new identity are introduced. Migration029
+backfills existing content basis restrictions. Historical model snapshots remain immutable;
+new callers must not reuse a contaminated saved Question snapshot as a fresh access proof.
+
+The user authorized repairing access and continuing from the failed checkpoint without repeated
+live calls. Evaluation-only reconstruction may apply saved responses only after exact typed
+request equality and source SHA verification, in a new database. Saved25-call prefix reproduces
+B5 writes under the repaired admission and all State/batch IDs; fresh live work starts at Q5.
+Reconstruction is not fresh live quality. Keep inherited33 physical calls in the128 total ceiling,
+allowing95 new calls maximum, sol medium/180 seconds/zero retries. Save real checkpoint dumps going
+forward, inspect evidence before releasing each checkpoint, and stop on the first new decisive
+failure. Original failed database/receipts remain unchanged; no general product resume mechanism.

@@ -76,7 +76,8 @@
         "semantic_runs/025_investigation_question_capacity.sql",
         "semantic_runs/026_scientific_learning_v12.sql",
         "semantic_runs/027_scientific_learning_v13.sql",
-        "semantic_runs/028_scientific_learning_v14.sql"
+        "semantic_runs/028_scientific_learning_v14.sql",
+        "semantic_runs/029_investigation_state_access.sql"
       ]
     },
     {

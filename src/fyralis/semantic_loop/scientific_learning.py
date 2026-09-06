@@ -1076,7 +1076,7 @@ class PostgresScientificLearningLoop:
                 """
                 SELECT DISTINCT question FROM semantic_runs.investigations
                 WHERE tenant_id=%s AND status='open'
-                  AND access_compartments <@ %s::text[]
+                  AND (access_compartments || state_access_compartments) <@ %s::text[]
                 ORDER BY question LIMIT 100
                 """,
                 (str(request.tenant_id), sorted(request.principal.compartments)),
@@ -1094,7 +1094,8 @@ class PostgresScientificLearningLoop:
                 JOIN semantic_runs.learning_seeds seed
                   ON seed.tenant_id=inquiry.tenant_id AND seed.seed_id=inquiry.created_by_run
                 WHERE inquiry.tenant_id=%s AND inquiry.status IN ('open','resolved')
-                  AND inquiry.access_compartments <@ %s::text[]
+                  AND (inquiry.access_compartments || inquiry.state_access_compartments)
+                      <@ %s::text[]
                   AND seed.learning_scope=%s AND seed.access_scope_digest=%s
                   AND NOT EXISTS (
                     SELECT 1 FROM semantic_runs.learning_seeds pending

@@ -483,3 +483,8 @@ access propagation and all consumer isolation checks are deferred for a targeted
 second attempt here. Also inspect incidental B6 retained synthesis/dependency currency before
 full-story qualification. Preserve live-20260906T141701Z and DB fyralis_changing_story_92fcde402538.
 B7–B8, full story, registry, transfer and production remain deferred. See state-identity live report.
+
+2026-09-06 user resumed inquiry-access repair and live continuation from the failed checkpoint.
+Use verified saved-response reconstruction in a new database to avoid repeating prior live calls;
+original failed database stays untouched. See inquiry-access-resume plan. Registry/transfer and
+production remain deferred.

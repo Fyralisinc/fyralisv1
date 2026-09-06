@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Inquiry content-access repair is implemented: separate monotonic basis restrictions, all four
+  principal-facing read paths and migration029 backfill. 53 focused tests and strict runtime mypy
+  pass. Saved25-call prefix reconstructs B5 writes with exact requests/State/batches and no live
+  calls; fresh provider-free public Q5 excludes the leak. Authorized resumed live gate follows.
 - Compact Question State identity repair passes 130 tests and fresh live Q2 with all twelve citations,
   no Search or repair. Live 48df passed B1–B4 but failed B5: public inquiry notes exposed a private
   reschedule in provider context. A premature review release allowed incidental B6; stopped cleanly
@@ -12986,3 +12990,14 @@ with 121 records/33 completed calls. This operator error and incidental results 
 new report. All nine answers replayed call-free; full-story replay and B7–B8 were not reached.
 Dump hash/inventory and runtime invariance pass. Original main and older evidence unchanged.
 No post-failure runtime repair, automatic retry, registry, transfer or production work was made.
+
+## 2026-09-06 — Inquiry access repaired and checkpoint continuation prepared
+
+User authorized the access repair and resuming at the failure. Separate accumulated content
+restrictions preserve opening identity while protecting continuation/closure notes across
+activation, Question and Learning. Migration029 derives historical restrictions from basis;
+operational export includes the column when present. 53 focused tests and strict runtime mypy pass.
+Saved-response reconstruction matches all25 calls through B5 writes, exact State versions and
+width20 batches, without live calls. Fresh provider-free Q5 input excludes the private date.
+The older unchanged v1 corpus rebuild test fails against the current builder; frozen artifacts
+are preserved. No new live call yet; exact-commit rehearsal/live follows. See DEC-282 and plan.

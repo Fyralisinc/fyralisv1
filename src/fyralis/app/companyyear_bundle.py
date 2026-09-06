@@ -1668,6 +1668,12 @@ def runtime_trace_for_evidence_batch(
                            NULL::bigint AS last_progress_evidence_sequence,
                 """
             )
+            investigation_state_access_projection = (
+                "state_access_compartments,"
+                if _column_exists(connection, "semantic_runs", "investigations",
+                                  "state_access_compartments")
+                else ""
+            )
             investigation_settlement_projection = (
                 """
                            close_durability, represented_by_proposition_id,
@@ -1691,7 +1697,8 @@ def runtime_trace_for_evidence_batch(
                     SELECT investigation_id, question, normalized_question,
                            {investigation_v2_projection}
                            status,
-                           access_compartments, created_by_run, creation_ordinal,
+                           access_compartments, {investigation_state_access_projection}
+                           created_by_run, creation_ordinal,
                            created_at, created_evidence_sequence,
                            last_matched_evidence_sequence,
                            last_evaluated_evidence_sequence,

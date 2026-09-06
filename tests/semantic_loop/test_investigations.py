@@ -853,3 +853,146 @@ def test_v2_activation_refuses_an_open_v1_investigation(
             max_results=3,
             inactivity_window=100,
         )
+
+
+@pytest.mark.parametrize(
+    "disposition", [InvestigationDisposition.KEEP_OPEN, InvestigationDisposition.RESOLVED]
+)
+def test_private_continuation_restricts_public_inquiry_without_changing_identity(
+    connection_factory,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    instant,
+    disposition,
+):
+    store = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant))
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    public, private = principal(tenant), principal(tenant, "leadership")
+    atlas = register_object(object_registry, tenant, "Atlas", "access-atlas")
+    seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="access-public",
+        item="seed",
+        content="Atlas deployment date remains uncertain.",
+    )
+    secret = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="access-private",
+        item="decision",
+        content="Atlas will deploy February 14. PRIVATE-714",
+        compartments=frozenset({"leadership"}),
+    )
+    for evidence, viewer in [(seed, public), (secret, private)]:
+        bind_objects(object_registry, evidence, (atlas,), viewer)
+    _run(retrieval, journal, tenant, public, seed, "access-open")
+    opening = _open_effect(
+        question="When will Atlas deploy?",
+        seed_evidence_ids=(seed.evidence_id,),
+        focus_object_ids=(atlas.object_id,),
+        resolution_need="An authoritative Atlas deployment decision.",
+    )
+    opened = store.apply_effects(
+        tenant, RunId("access-open"), (opening,), (), max_open=100, inactivity_window=1000
+    )
+    inquiry = opened.opened_investigation_ids[0]
+    context = _run(retrieval, journal, tenant, private, secret, "access-continue")
+    cutoff = context.snapshot.evidence_cutoff_sequence
+    decision = InvestigationDecisionEffect(
+        effect_ordinal=1,
+        investigation_id=inquiry,
+        disposition=disposition,
+        reason="Private decision: February 14. PRIVATE-714",
+        evidence_ids=(secret.evidence_id,),
+        matched_evidence_sequence=cutoff,
+        working_state="February 14. PRIVATE-714"
+        if disposition == InvestigationDisposition.KEEP_OPEN
+        else None,
+        next_needed="Public notification."
+        if disposition == InvestigationDisposition.KEEP_OPEN
+        else None,
+    )
+    first = store.apply_effects(
+        tenant, RunId("access-continue"), (), (decision,), max_open=100, inactivity_window=1000
+    )
+    assert (
+        store.apply_effects(
+            tenant, RunId("access-continue"), (), (decision,), max_open=100, inactivity_window=1000
+        )
+        == first
+    )
+    # The creation receipt still replays after the mutable access restriction changes.
+    assert store.apply_effects(
+        tenant, RunId("access-open"), (opening,), (), max_open=100, inactivity_window=1000
+    ).opened_investigation_ids == (inquiry,)
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT access_compartments,state_access_compartments FROM "
+            "semantic_runs.investigations WHERE investigation_id=%s",
+            (inquiry,),
+        ).fetchone() == ([], ["leadership"])
+    assert (
+        store.read_for_question(
+            tenant,
+            public,
+            "Atlas deployment",
+            (atlas.object_id,),
+            evidence_cutoff_sequence=cutoff,
+            max_results=10,
+        ).question_uncertainties
+        == ()
+    )
+    if disposition == InvestigationDisposition.KEEP_OPEN:
+        assert (
+            len(
+                store.read_for_question(
+                    tenant,
+                    private,
+                    "Atlas deployment",
+                    (atlas.object_id,),
+                    evidence_cutoff_sequence=cutoff,
+                    max_results=10,
+                ).question_uncertainties
+            )
+            == 1
+        )
+        # A later public trigger cannot activate private working notes.
+        later = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source="access-later",
+            item="public",
+            content="Atlas deployment date update requested.",
+        )
+        bind_objects(object_registry, later, (atlas,), public)
+        ctx = _run(retrieval, journal, tenant, public, later, "access-later")
+        assert (
+            store.activate(
+                tenant,
+                public,
+                RunId("access-later"),
+                (later.evidence_id,),
+                evidence_cutoff_sequence=ctx.snapshot.evidence_cutoff_sequence,
+                max_results=10,
+                inactivity_window=1000,
+            ).records
+            == ()
+        )
+        # Backfill repairs an old persisted row with private basis and no derived label.
+        with connection_factory() as connection:
+            connection.execute(
+                "ALTER TABLE semantic_runs.investigations DROP COLUMN state_access_compartments"
+            )
+            from pathlib import Path
+
+            connection.execute(
+                Path("migrations/semantic_runs/029_investigation_state_access.sql").read_text()
+            )
+            assert connection.execute(
+                "SELECT state_access_compartments FROM semantic_runs.investigations "
+                "WHERE investigation_id=%s",
+                (inquiry,),
+            ).fetchone() == (["leadership"],)

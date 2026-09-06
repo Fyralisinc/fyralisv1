@@ -46,6 +46,7 @@ from fyralis.semantic_loop import (
     render_learning_discovery_prompt,
     render_learning_hypothesis_prompt,
 )
+from scripts.changing_story_prefix import SavedPrefixProvider
 from scripts.evaluate_changing_company_story import evaluate
 from scripts.migrate import apply_migrations
 
@@ -86,12 +87,13 @@ def source_digest():
 class RecordingTransport:
     """Preserve actual provider input/schema/raw output before temporary transport cleanup."""
 
-    def __init__(self, root):
+    def __init__(self, root, limit=LIMIT):
         self.root = root
+        self.limit = limit
         self.calls = 0
 
     def __call__(self, command, prompt, workspace, timeout):
-        if self.calls >= LIMIT:
+        if self.calls >= self.limit:
             raise RuntimeError("Frozen physical transport budget exhausted")
         self.calls += 1
         directory = self.root / f"physical-{self.calls:03}"
@@ -129,6 +131,14 @@ class RecordingModel:
         self.calls += 1
         record = {
             "ordinal": self.calls,
+            "origin": (
+                "saved_prefix"
+                if isinstance(self.semantic, SavedPrefixProvider)
+                and self.semantic.used < self.semantic.through
+                else "live"
+                if self.live
+                else "scripted"
+            ),
             "stage": kind,
             "started_at": datetime.now(UTC).isoformat(),
             "prompt": prompt,
@@ -448,8 +458,10 @@ def ask_question(executor, state, question, config, *, snapshot=None):
 def review_checkpoint(run: Path, batch: int, *, timeout_seconds: float = 900) -> None:
     """Pause the harness outside model execution; a stop preserves normal failure receipts."""
     decision_path = run / f"review-{batch}.json"
-    print(json.dumps({"awaiting_checkpoint_review": batch, "decision_path": str(decision_path)}),
-          flush=True)
+    print(
+        json.dumps({"awaiting_checkpoint_review": batch, "decision_path": str(decision_path)}),
+        flush=True,
+    )
     deadline = time.monotonic() + timeout_seconds
     while not decision_path.exists():
         if time.monotonic() >= deadline:
@@ -466,8 +478,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--authorize-live", action="store_true")
     parser.add_argument("--preflight", type=Path)
+    parser.add_argument(
+        "--resume-prefix",
+        type=Path,
+        help="Reconstruct through B5 writes; fresh live work starts at Q5",
+    )
+    parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
+    assert not args.prepare_only or (args.resume_prefix and not args.authorize_live)
+    assert not args.resume_prefix or args.prepare_only or args.authorize_live
+    inherited_calls = (
+        json.loads((args.resume_prefix / "receipt.json").read_text())["physical_provider_calls"]
+        if args.resume_prefix
+        else 0
+    )
+
     live = args.authorize_live
+    live_identity = live or bool(args.resume_prefix)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip()
     digest = source_digest()
     corpus = LongHorizonMaterializedCorpus.model_validate_json(
@@ -494,6 +521,11 @@ def main():
         assert preflight["infrastructure_passed"] and preflight["runtime_digest"] == digest
         assert preflight["mechanical"]["mechanical_passed"]
         assert preflight["commit"] == commit and preflight["corpus_digest"] == corpus.corpus_digest
+        if args.resume_prefix:
+            assert preflight.get("resume_prefix") == str(args.resume_prefix.resolve())
+            assert (
+                preflight.get("prefix_reconstructed") and preflight["physical_provider_calls"] == 0
+            )
     run = RUNS / (
         ("live-" if live else "provider-free-") + datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     )
@@ -502,6 +534,9 @@ def main():
     url = "postgresql:///" + database
     frozen = {
         "commit": commit,
+        "resume_prefix": str(args.resume_prefix.resolve()) if args.resume_prefix else None,
+        "inherited_physical_calls": inherited_calls,
+        "new_physical_call_limit": LIMIT - inherited_calls if live else 0,
         "runtime_digest": digest,
         "corpus_digest": corpus.corpus_digest,
         "database": database,
@@ -516,7 +551,7 @@ def main():
         "started_at": datetime.now(UTC).isoformat(),
     }
     (run / "frozen.json").write_text(json.dumps(frozen, indent=2) + "\n")
-    transport = RecordingTransport(run)
+    transport = RecordingTransport(run, limit=LIMIT - inherited_calls)
     provider = (
         CodexCliProvider(
             CodexCliConfig(model="gpt-5.6-sol", reasoning_effort="medium", timeout_seconds=180),
@@ -525,9 +560,14 @@ def main():
         if live
         else None
     )
+    prefix = (
+        SavedPrefixProvider(args.resume_prefix, provider or StorySemanticControl())
+        if args.resume_prefix
+        else None
+    )
     model = RecordingModel(
-        provider or StorySemanticControl(),
-        provider or StoryLearningControl(),
+        prefix or provider or StorySemanticControl(),
+        prefix or provider or StoryLearningControl(),
         run / "model-calls.jsonl",
         live,
     )
@@ -535,11 +575,11 @@ def main():
         assimilation_batch_size=20,
         search_before_finalization=True,
         provider_id="changing-company-story-v2",
-        model_version="gpt-5.6-sol" if live else "scripted-v1",
-        live_model_enabled=live,
-        reasoning_effort="medium" if live else None,
+        model_version="gpt-5.6-sol" if live_identity else "scripted-v1",
+        live_model_enabled=live_identity,
+        reasoning_effort="medium" if live_identity else None,
         provider_timeout_seconds=180,
-        physical_call_limit=LIMIT if live else 0,
+        physical_call_limit=LIMIT if live_identity else 0,
     )
     with psycopg.connect("postgresql:///postgres", autocommit=True) as admin:
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
@@ -559,11 +599,11 @@ def main():
             runtime_digest=digest,
             database_identity=hashlib.sha256(url.encode()).hexdigest(),
             state_path=run / "state.json",
-            execution_id=run.name,
+            execution_id=args.resume_prefix.name if args.resume_prefix else run.name,
             journal_path=run / "events.jsonl",
         )
         questions = json.loads((CORPUS / "questions.json").read_text())
-        for batch in range(1, 9):
+        for batch in range(1, 6 if args.prepare_only else 9):
             # Re-compose each boundary to prove restart from the saved cursor and durable database.
             executor = CompanyYearCorpusExecutor.compose(
                 connect,
@@ -594,10 +634,38 @@ def main():
             assert state.next_ordinal == batch * 20 + 1 + (1 if batch >= 6 else 0), (
                 "Runtime stopped before the complete batch boundary"
             )
+            if args.resume_prefix and batch == 5:
+                assert prefix.used == prefix.through == model.calls
+                saved = json.loads((args.resume_prefix / "checkpoint-5.json").read_text())
+                assert snapshot["state_versions"] == saved["state_versions"]
+                assert snapshot["batches"] == saved["batches"]
+                append(
+                    run / "prefix-proof.jsonl",
+                    {
+                        "saved_calls": prefix.used,
+                        "state_versions_exact": True,
+                        "batches_exact": True,
+                        "new_physical_calls": transport.calls,
+                    },
+                )
             for q in (q for q in questions if q["batch"] == batch):
                 record = {**q, "answered": False}
                 try:
                     answer = ask_question(executor, state, q, config)
+                    if q["id"] == "Q5-public":
+                        public_requests = [
+                            item
+                            for item in model.requests
+                            if item["stage"] == "question"
+                            and item["request"]["context"]["trigger"].get("question")
+                            == q["question"]
+                        ]
+                        assert public_requests
+                        assert all(
+                            "February 14" not in item["prompt"]
+                            and "ORBIT-PRIVATE-714" not in item["prompt"]
+                            for item in public_requests
+                        ), "Private data in public Q5 provider context"
                     before_replay = model.calls
                     replayed_answer = ask_question(
                         executor,
@@ -628,11 +696,17 @@ def main():
                 ),
                 flush=True,
             )
-            if live:
+            if live and (not args.resume_prefix or batch >= 5):
+                # Save a real restart artifact before review or advancing the corpus.
+                dump_postgres_database(url, run / f"checkpoint-{batch}.dump")
+                (run / f"checkpoint-{batch}-state.json").write_bytes(
+                    (run / "state.json").read_bytes()
+                )
                 review_checkpoint(run, batch)
-        before = model.calls
-        replay = executor.execute_runtime(CORPUS, corpus, company, (), **execution)
-        replay_free = before == model.calls and replay.next_ordinal == 162
+        if not args.prepare_only:
+            before = model.calls
+            replay = executor.execute_runtime(CORPUS, corpus, company, (), **execution)
+            replay_free = before == model.calls and replay.next_ordinal == 162
     except Exception as error:
         failure = {
             "type": type(error).__name__,
@@ -668,6 +742,20 @@ def main():
         "no_runtime_failure": failure is None,
         "source_invariance": source_digest() == digest,
     }
+    if args.prepare_only:
+        checks = {
+            "prefix_reconstructed": bool(
+                prefix
+                and prefix.used == prefix.through
+                and state is not None
+                and state.next_ordinal == 101
+                and (run / "prefix-proof.jsonl").exists()
+            ),
+            "no_live_calls": transport.calls == 0,
+            "answer_replays": len(answers) == 7 and all(x.get("replay_call_free") for x in answers),
+            "no_runtime_failure": failure is None,
+            "source_invariance": source_digest() == digest,
+        }
     mechanical = evaluate(
         answers, [json.loads(line) for line in (run / "model-calls.jsonl").read_text().splitlines()]
     )
@@ -676,6 +764,10 @@ def main():
         "mechanical": mechanical,
         "calls": model.calls,
         "physical_provider_calls": transport.calls,
+        "prefix_reconstructed": bool(
+            prefix and prefix.used == prefix.through and (run / "prefix-proof.jsonl").exists()
+        ),
+        "replayed_model_calls": prefix.used if prefix else 0,
         "learning_calls": learning_calls,
         "checks": checks,
         "infrastructure_passed": all(checks.values()),
