@@ -6,6 +6,7 @@ from pathlib import Path
 import psycopg
 import pytest
 from psycopg import Connection
+from pydantic import ValidationError
 
 from fyralis.app.source_trial import (
     TrialImportLimitsV1,
@@ -15,6 +16,8 @@ from fyralis.app.source_trial import (
     TrialSourceImporterV1,
     TrialThinkControlsV1,
     TrialThinkPlannerV1,
+    TrialThinkPreflightV1,
+    TrialThinkPreflightV2,
 )
 from fyralis.foundation import FrozenClock
 from fyralis.providers import CodexCliConfig
@@ -95,7 +98,11 @@ def test_think_preflight_is_content_free_exact_and_does_not_claim_routes(
     )
 
     assert len(plan.batches) == 3
+    assert plan.schema_version == "trial-think-preflight-v2"
     assert tuple(len(batch.evidence_ids) for batch in plan.batches) == (2, 2, 2)
+    assert all(
+        batch.mandatory_context_characters > batch.trigger_characters for batch in plan.batches
+    )
     assert len({item for batch in plan.batches for item in batch.evidence_ids}) == 6
     assert plan.maximum_physical_calls_per_batch == 5
     assert plan.physical_call_ceiling == 15
@@ -106,6 +113,45 @@ def test_think_preflight_is_content_free_exact_and_does_not_claim_routes(
     text = (tmp_path / "think-preflight.json").read_text(encoding="utf-8")
     assert "Synthetic message" not in text
     assert json.loads(text)["corpus_digest"] == imported.corpus_digest
+
+    historical = plan.model_dump(mode="json")
+    historical["schema_version"] = "trial-think-preflight-v1"
+    for batch in historical["batches"]:
+        batch.pop("mandatory_context_characters")
+    historical_bytes = json.dumps(historical)
+    assert TrialThinkPreflightV1.model_validate_json(historical_bytes).schema_version.endswith("v1")
+    with pytest.raises(ValidationError):
+        TrialThinkPreflightV2.model_validate_json(historical_bytes)
+
+
+def test_think_preflight_rejects_a_batch_that_cannot_fit_bootstrap_context(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant,
+    tmp_path: Path,
+) -> None:
+    observations = tuple(
+        value.model_copy(update={"payload": value.payload.model_copy(update={"text": "x" * 8000})})
+        for value in (_slack_observation(i) for i in range(3))
+    )
+    spool = _spool(tmp_path / "spool", observations)
+    TrialSourceImporterV1(connection_factory, clock=FrozenClock(instant)).run(
+        (spool,),
+        tmp_path / "import.json",
+        limits=TrialImportLimitsV1(
+            max_observations=3,
+            max_evidence=3,
+            cohort_size=3,
+            assimilation_batch_size=3,
+        ),
+    )
+    with pytest.raises(TrialSourceImportError, match="mandatory bootstrap context"):
+        TrialThinkPlannerV1(connection_factory).freeze(
+            tmp_path / "import.json",
+            _sha256(tmp_path / "import.json"),
+            TrialThinkControlsV1(assimilation_batch_size=3),
+            tmp_path / "think-preflight.json",
+        )
+    assert not (tmp_path / "think-preflight.json").exists()
 
 
 def test_scripted_think_drain_pauses_resumes_and_accounts_for_every_batch(

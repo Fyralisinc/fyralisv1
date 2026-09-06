@@ -7462,3 +7462,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Preserve all prior migrations, existing Evidence digest/revision semantics, NULL-policy routes,
   fixed-count downstream batching, donor exclusion, disabled roles and historical proof artifacts.
   Delete or retire nothing.
+
+## DEC-20260906-259 — Preflight exact mandatory context before trial Think
+
+- Status: accepted for the provider-free Slack/Notion scale boundary; company data, paid continuation
+  and production activation remain separately gated.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized the provider-free large
+  Slack/Notion rehearsal and the smallest fixes needed for a smooth company trial on 2026-09-06.
+- Decision: the active trial preflight calculates the same mandatory character components as
+  Retrieval—Evidence content and locator, each distinct source descriptor, and each distinct bound
+  Object with aliases. It records that content-free cost per fixed batch and rejects before writing
+  a receipt or claiming work when any batch exceeds the configured bootstrap limit. Batch size is
+  selected before canonical import and remains the existing fixed-count downstream Think setting;
+  this change adds no adaptive runtime batching or Evidence summarization.
+- Contract decision: preserve `trial-think-preflight-v1` as historical evidence, but execute only
+  the new `trial-think-preflight-v2`. V2 adds mandatory-context cost and both scripted/live trial
+  controllers reject V1. Never rewrite historical V1 receipts in place.
+- Lifecycle: add V2 plan contracts and focused overflow/compatibility tests; modify only the trial
+  planner, runbook, expedited plan and learning records. Supersede V1 for execution, retire/delete
+  no receipt or runtime path, and preserve canonical Evidence, Object bindings, Retrieval budgeting,
+  Semantic prompts, State behavior, fixed-count batching and every production gate unchanged.

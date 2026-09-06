@@ -73,8 +73,10 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_source_trial.py import \
   --import-workers 4
 ```
 
-Repeat the exact command and require the same receipt bytes and no duplicate Evidence, binding or
-route. A changed input or output collision fails closed.
+Repeat the exact command before any Think stage and require the same receipt bytes and no duplicate
+Evidence, binding or route. A changed input or output collision fails closed. Once Think publishes
+a route, the importer's exact-pending audit deliberately rejects another import replay; preserve the
+earlier replay receipt instead of trying to reset route state.
 
 ## Think preflight and scripted drain
 
@@ -94,9 +96,12 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_source_trial.py think-preflight \
   --maximum-stage-batches 25
 ```
 
-The preflight performs no route claim and no semantic run. Inspect its content-free counts, exact
-Evidence/route batch membership, corpus digest, trigger sizes, maximum search/repair configuration,
-physical-call ceiling, rendered-prompt ceiling and estimated input-token ceiling.
+The active `trial-think-preflight-v2` performs no route claim and no semantic run. It measures the same mandatory Retrieval
+cost enforced at runtime: Evidence content and locators, each distinct source descriptor and each
+distinct bound Object with aliases. It writes no receipt if a fixed batch exceeds the configured
+bootstrap budget. Inspect its content-free counts, exact Evidence/route batch membership, corpus
+digest, trigger and mandatory-context sizes, maximum search/repair configuration, physical-call
+ceiling, rendered-prompt ceiling and estimated input-token ceiling.
 
 Then run a bounded provider-free stage:
 
@@ -153,6 +158,25 @@ proved exact capture and canonical-import replay.
 These timings are local component evidence, not provider throughput or production SLOs. The large
 preflight allowed a 1,805-call/27,075,000-estimated-input-token worst case. Do not infer paid-drain
 cost from the 361-call no-change happy path.
+
+A purpose-built scale profile also passed with 10,000 Slack messages distributed across five
+channels and four years plus three Notion pages of 6,000 blocks/4.8 million source characters each.
+Capture produced 10,003 observations with zero skips/truncations. Final-candidate four-worker
+canonical import wrote 15,940 Evidence/bindings/routes in 358.38 seconds with 293,664 KiB maximum
+resident memory; reverse-order same-database replay reproduced its exact receipt in 244.55 seconds;
+each Notion page became 1,980 bounded sections, with no blank or over-8,000-character Evidence. A
+ten-item batch exposed the former content-only preflight underestimate and failed before any model
+call. After exact mandatory-context accounting, a fresh five-item plan peaked at 16,659 mandatory
+characters under the 20,000-character bootstrap cap. One provider-free batch completed in one local
+call with a 23,206-character rendered prompt and zero external calls, failures or State effects.
+The final code then resumed the next exact batch with a 42,132-character prompt and the same green
+local accounting.
+The complete plan still projected a deliberately conservative ceiling of 15,940 physical calls and
+239,100,000 input tokens. Use a bounded, owner-approved cross-source/time cohort for paid Think;
+never drain a company-scale plan merely because provider-free ingestion passed.
+
+Historical `trial-think-preflight-v1` receipts omit mandatory Retrieval cost. Preserve them as
+evidence, but do not pass them to either scripted or live Think; both controllers accept V2 only.
 
 ## Explicit stop before external Think
 

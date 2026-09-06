@@ -6,7 +6,9 @@
   composition are also implemented. The read-only OWNER-SANDBOX provider path and complete
   provider-free Think drain passed on 2026-09-06. The separately authorized one-batch OWNER-SANDBOX
   Notion and Slack Codex canaries also passed as two separately authorized one-batch runs on
-  2026-09-06; later model stages and company live access remain separately gated.
+  2026-09-06. A purpose-built 10,000-message/four-year Slack plus 18,000-block Notion scale run
+  subsequently passed capture, canonical import, exact mandatory-context preflight and one
+  provider-free Think batch; later model stages and company live access remain separately gated.
 - Timebox: approximately 20 hours to a controlled company-data trial.
 - Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
   complete V1 Evidence/Object/Think path on a staged cohort, and make the expensive model drain
@@ -251,9 +253,9 @@ Each boundary is tests-first, self-reviewed, documented and committed separately
 | TRIAL-1 durable acquisition | 4 h | Strict credential/config types; bounded stdlib HTTP; content-addressed raw store; durable cursor/receipt; Slack API/export and Notion read clients | Tests cover atomic object-before-cursor ordering, restart, auth rejection, pagination, 429, timeout/5xx retry, malformed JSON, allowlists, Slack threads and nested Notion blocks | Evidence, donor import, OAuth, webhooks or Think |
 | TRIAL-2 normalization/spool | 3 h | Strict `NormalizedObservationV1`; Slack message and structural Notion-page normalizers; deterministic append-only spool and final manifest | Golden/replay tests prove Unicode/time normalization, deterministic order, exact raw linkage, empty/unsupported handling, stable repeated normalization and tamper rejection | Provider access, canonical DB writes or Think |
 | TRIAL-3 canonical bulk import | 4 h | Slack Evidence and Notion document adapters; source registration; Object registration/binding; document route release; cohort selection; preflight/cost receipt | Disposable-Postgres tests prove replay, exact binding coverage, no unbound claims, document sectioning, large synthetic import throughput and identical corpus digest after restart | PR 2D readiness promotion, deployed workers, serving or live access |
-| TRIAL-4-local provider-free control | implemented | Frozen exact batch/spend plan; environment-only database reference; scripted no-change drain; hard prompt/call caps; pause/resume and content-free receipts | Disposable PostgreSQL proves exact byte-digest handoff, no-claim preflight, complete scripted accounting, fixed membership, restart and zero State effects/external calls | External model, paid call, data egress or model-quality claim |
+| TRIAL-4-local provider-free control | implemented | Frozen exact batch/spend plan; exact Retrieval mandatory-context accounting; environment-only database reference; scripted no-change drain; hard prompt/call caps; pause/resume and content-free receipts | Disposable PostgreSQL proves exact byte-digest handoff, no-claim preflight, rejection before claim when a batch exceeds bootstrap capacity, complete scripted accounting, fixed membership, restart and zero State effects/external calls | External model, paid call, data egress or model-quality claim |
 | TRIAL-4-live model canaries | one Notion and one Slack owner-sandbox batch passed; later stages pending | Explicit model/provider and egress acknowledgments; pricing; one/five/25 staged canaries and result review | Each isolated 10-Evidence source batch completed in two successful `gpt-5.6-sol`/medium calls, published exactly ten routes and created three supported Object-local State effects; each later stage still requires review and fresh authorization | Automatic continuation, production activation or full drain without review |
-| TRIAL-5 simulator E2E | implemented | Reproducible runbook and opt-in loopback-only gate against `/home/sarthak/spammer`; large synthetic corpus rehearsal | Complete capture/normalize/import/scripted-Think/replay is green; acquisition/import throughput and projected model calls are measured before live use | Company data, external model or production claim |
+| TRIAL-5 simulator E2E | implemented | Reproducible runbook and opt-in loopback-only gate against `/home/sarthak/spammer`; deterministic ingestion-scale corpus and large synthetic rehearsal | Complete capture/normalize/import/preflight/scripted-Think is green; replay is required before Think claims; acquisition/import throughput and projected model calls are measured before live use | Company data, external model or production claim |
 | OPTIONAL-TRANSPORT-SHADOW | <=2 h, buffer only | Local MinIO/Kafka containers and byte/count round-trip of the frozen raw/normalized manifests | Shadow output exactly matches frozen manifest; failures do not block Think | Production adapters, offsets, deployed workers or canonical writes |
 | OWNER-SANDBOX | provider path plus isolated Notion and Slack live-model batches passed | Owner's real tokens and a moderate allowlisted sample | Read-only auth/inventory, capture, normalize, sealed replay, canonical import, provider-free Think and one explicitly acknowledged live-model batch per source pass | Company data, automatic paid continuation or full backfill |
 | COMPANY-TRIAL | separately elapsed | Consenting company's credentials/export and sealed scope | Full selected capture/normalization completes; canonical preflight accepted; staged Think canary then capped/full drain | Production activation, serving or Phase 5 claim |
@@ -292,8 +294,12 @@ CLI, model call, Think activation, live provider access, migration or production
 TRIAL-4-local now adds a separate operator command for read-only Think preflight and provider-free
 scripted drain. Each handoff requires the exact SHA-256 of the preceding content-free receipt. The
 preflight claims no route: it freezes deterministic pending-route/Evidence membership, fixed-count
-batches, trigger sizes, current semantic budgets, worst-case physical calls, enforced rendered-
-prompt characters and estimated input tokens. The drain uses the existing runtime composition,
+batches, trigger sizes, the exact mandatory Retrieval cost of Evidence plus locators, distinct
+source descriptors and bound Objects, current semantic budgets, worst-case physical calls, enforced
+rendered-prompt characters and estimated input tokens. It rejects the plan before writing a receipt
+when any batch exceeds the configured Retrieval bootstrap budget. The corrected active receipt is
+`trial-think-preflight-v2`; V1 remains parseable only as historical evidence and no controller
+executes it. The drain uses the existing runtime composition,
 fixed-count worker, Codex prompt renderer and evaluation hard-cap adapter, but delegates every turn
 to a local `no_change` fake. It can pause and resume only at complete frozen batch boundaries;
 published batches must be an exact prefix. Its receipts include only IDs, digests, counts and call
@@ -340,6 +346,28 @@ full paid drain. A separate 12-observation opt-in E2E rerun proved sealed captur
 canonical-import replay and one scripted batch in 5.38 seconds. Simulator preparation itself was
 non-green because an unrelated Mercury seed collided after the requested Slack/Notion corpus had
 already replayed; that sibling-repository defect is a recorded limitation, not a green claim.
+
+A second purpose-built scale profile then generated exactly 10,000 Slack messages across five
+channels and four years, plus three Notion pages containing 6,000 blocks/4.8 million source
+characters each. Capture sealed all 10,000 Slack observations and all three Notion observations
+with zero skips or truncations. The final-candidate four-worker canonical import completed in
+358.38 seconds at a 293,664 KiB maximum resident set and wrote exactly 15,940 Evidence, bindings and
+pending routes:
+10,000 Slack Evidence plus 1,980 bounded sections for each Notion page. No Evidence was blank or
+over 8,000 characters. The first ten-item Think plan exposed a previously underestimated mandatory
+Retrieval context and failed closed before a model call; the corrected preflight now includes every
+cost Retrieval enforces. Reverse-order same-database import replay reproduced the exact receipt in
+244.55 seconds. A fresh V2 five-item plan measured a maximum 16,659 mandatory characters under the
+20,000-character cap, and one real provider-free assimilation batch completed with one local call,
+zero external calls/failures/State effects and a 23,206-character rendered prompt.
+After the V1/V2 compatibility refactor, the final code resumed the exact same plan at its next
+complete batch and rendered 42,132 characters under the 60,000-character cap, again with one local
+call and zero external calls/failures/State effects. Ten routes were published in total and 15,930
+remained pending.
+Import replay was intentionally attempted after that route publication and rejected because the
+import audit requires every imported route still pending. Therefore deterministic import replay
+must run before any Think stage; the earlier byte-identical replay proof remains valid, while this
+post-claim rejection is fail-closed ordering evidence rather than replay success.
 
 The 2026-09-06 owner-sandbox qualification used one rotated Slack bot token and one Notion internal
 connection token from a protected file outside the repository. Exact read-only identity and access
@@ -432,10 +460,12 @@ The architecture check must reject `fyraliscore`, `services.*`, `lib.shared.*` a
 6. Generate the corpus preflight: source/time distribution, raw/normalized/Evidence counts, skips,
    truncations, duplicate/conflict counts, pending routes, batch plan, prompt-character estimate and
    configured physical-call ceiling.
-7. Run a no-write scripted provider over every planned batch to prove route selection, fixed batch
-   membership, restart and terminal accounting without external model cost.
-8. Replay capture, normalization and import and verify no duplicate raw object, observation,
-   Evidence, Object, binding, route or State effect.
+7. Replay capture, normalization and import before any Think claim and verify no duplicate raw
+   object, observation, Evidence, Object, binding or route. Once Think publishes a route, the strict
+   import audit is expected to reject a later import replay.
+8. Run the scripted provider first over one planned batch, then over any separately accepted larger
+   provider-free drain, to prove route selection, fixed batch membership, restart and terminal
+   accounting without external model cost.
 9. Arm 429, revoke a token, return malformed JSON, tamper with one raw object/spool record, exhaust
    disk-space preflight and interrupt after one append; verify bounded fail-closed/resume behavior.
 10. Run opt-in Codex-CLI Think canaries of one, then five, then 25 batches on representative
@@ -462,7 +492,8 @@ The full corpus stays frozen, so increasing the model cohort never requires anot
 ### Spend-protection gate
 
 Immediately before each paid stage, record the exact pending Evidence IDs, fixed batch membership,
-rendered bootstrap-character upper bound, maximum search rounds, physical-call ceiling and
+mandatory Retrieval-context characters, rendered-prompt upper bound, maximum search rounds,
+physical-call ceiling and
 estimated token range. The estimate is planning evidence, not provider billing truth. After each
 stage compare attempted/successful/repaired/failed calls, State effects and elapsed time with the
 ceiling. Any non-green batch pauses the next stage while preserving the exact resumable workflow
@@ -497,6 +528,8 @@ Must be green before company data:
 - oversized pages/messages are deterministically truncated or skipped with a receipt before model
   input limits are reached;
 - no Evidence reaches Think without its exact source-reference binding;
+- preflight accounts for Evidence content, locators, source descriptors and bound Objects, and
+  rejects any fixed batch that cannot fit the configured Retrieval bootstrap budget;
 - an interrupted ingest can resume without repulling already durable Evidence into another State
   effect;
 - capture, normalize, import-only and Think-enabled modes cannot be confused;
@@ -563,7 +596,9 @@ after the accepted receipts and required diagnostics are exported.
   exact contracts. Existing Evidence, document, Object, workflow and model semantics are not
   changed.
 - Superseded: the first thin direct-poller version of this expedited plan. The revised path captures
-  and seals the full selected corpus before canonical import or paid Think.
+  and seals the full selected corpus before canonical import or paid Think. The content-only
+  `trial-think-preflight-v1` plan is also superseded for execution by V2 mandatory-context
+  accounting; V1 receipts remain historical evidence and are never upgraded in place.
 - Preserved: every historical migration/artifact, PR 0B–2D contract, the fail-closed
   `source_ingestion_v1` route, donor-import exclusion, direct synthetic/document behavior, existing
   fixed-count Think batching and every production gate.

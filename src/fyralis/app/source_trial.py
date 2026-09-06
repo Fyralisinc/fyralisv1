@@ -670,8 +670,11 @@ class TrialThinkBatchPlanV1(Contract):
         return self
 
 
-class TrialThinkPreflightV1(Contract):
-    schema_version: Literal["trial-think-preflight-v1"] = "trial-think-preflight-v1"
+class TrialThinkBatchPlanV2(TrialThinkBatchPlanV1):
+    mandatory_context_characters: Annotated[int, Field(ge=1)]
+
+
+class _TrialThinkPreflightBase(Contract):
     tenant_id: TenantId
     corpus_digest: Sha256Hex
     import_receipt_digest: Sha256Hex
@@ -687,7 +690,7 @@ class TrialThinkPreflightV1(Contract):
     membership_digest: Sha256Hex
 
     @model_validator(mode="after")
-    def complete_plan(self) -> "TrialThinkPreflightV1":
+    def complete_plan(self) -> "_TrialThinkPreflightBase":
         members = tuple(item for batch in self.batches for item in batch.evidence_ids)
         routes = tuple(item for batch in self.batches for item in batch.route_event_ids)
         if not self.batches or len(members) != self.evidence_count:
@@ -704,6 +707,15 @@ class TrialThinkPreflightV1(Contract):
         if self.physical_call_ceiling != len(self.batches) * self.maximum_physical_calls_per_batch:
             raise ValueError("trial Think physical-call ceiling does not match the batch plan")
         return self
+
+
+class TrialThinkPreflightV1(_TrialThinkPreflightBase):
+    schema_version: Literal["trial-think-preflight-v1"] = "trial-think-preflight-v1"
+
+
+class TrialThinkPreflightV2(_TrialThinkPreflightBase):
+    schema_version: Literal["trial-think-preflight-v2"] = "trial-think-preflight-v2"
+    batches: tuple[TrialThinkBatchPlanV2, ...]
 
 
 class TrialThinkCallReceiptV1(Contract):
@@ -800,7 +812,7 @@ class TrialThinkPlannerV1:
         import_receipt_digest: str,
         controls: TrialThinkControlsV1,
         receipt_path: Path,
-    ) -> TrialThinkPreflightV1:
+    ) -> TrialThinkPreflightV2:
         imported = TrialCanonicalImportReceiptV1.model_validate_json(
             _exact_receipt_bytes(
                 import_receipt_path,
@@ -813,11 +825,31 @@ class TrialThinkPlannerV1:
         with self._connect() as connection:
             rows = connection.execute(
                 """
-                SELECT route.event_id, route.evidence_id, item.content
+                SELECT route.event_id,
+                       route.evidence_id,
+                       item.content,
+                       item.source_locator,
+                       item.source_instance_id,
+                       item.source_descriptor_version,
+                       descriptor.source_type,
+                       descriptor.semantic_role,
+                       descriptor.authority_notes,
+                       descriptor.freshness_notes,
+                       ARRAY(
+                           SELECT binding_object.object_id
+                           FROM objects.evidence_binding_objects AS binding_object
+                           WHERE binding_object.tenant_id = binding.tenant_id
+                             AND binding_object.binding_id = binding.binding_id
+                           ORDER BY binding_object.ordinal
+                       ) AS object_ids
                 FROM evidence.route_outbox AS route
                 JOIN evidence.items AS item
                   ON item.tenant_id = route.tenant_id
                  AND item.evidence_id = route.evidence_id
+                JOIN evidence.source_descriptors AS descriptor
+                  ON descriptor.tenant_id = item.tenant_id
+                 AND descriptor.source_instance_id = item.source_instance_id
+                 AND descriptor.descriptor_version = item.source_descriptor_version
                 JOIN objects.current_evidence_bindings AS binding
                   ON binding.tenant_id = route.tenant_id
                  AND binding.evidence_id = route.evidence_id
@@ -833,19 +865,53 @@ class TrialThinkPlannerV1:
                 """,
                 (str(imported.tenant_id),),
             ).fetchall()
+            object_rows = connection.execute(
+                """
+                SELECT object.object_id,
+                       length(object.canonical_name)
+                         + length(object.object_kind)
+                         + COALESCE(sum(length(alias.alias)), 0) AS character_cost
+                FROM objects.objects AS object
+                LEFT JOIN objects.object_aliases AS alias
+                  ON alias.tenant_id = object.tenant_id
+                 AND alias.object_id = object.object_id
+                WHERE object.tenant_id = %s
+                GROUP BY object.object_id, object.canonical_name, object.object_kind
+                """,
+                (str(imported.tenant_id),),
+            ).fetchall()
         if len(rows) != imported.evidence_count:
             raise TrialSourceImportError("Think preflight does not cover the imported Evidence")
-        batches: list[TrialThinkBatchPlanV1] = []
+        batches: list[TrialThinkBatchPlanV2] = []
+        object_costs = {str(row[0]): int(row[1]) for row in object_rows}
         size = controls.assimilation_batch_size
         for offset in range(0, len(rows), size):
             selected = rows[offset : offset + size]
+            source_costs = {
+                (str(row[4]), int(row[5])): sum(len(str(row[index])) for index in range(6, 10))
+                for row in selected
+            }
+            selected_object_ids = {str(object_id) for row in selected for object_id in row[10]}
+            mandatory_context_characters = (
+                sum(len(str(row[2])) + len(str(row[3])) for row in selected)
+                + sum(source_costs.values())
+                + sum(object_costs[object_id] for object_id in selected_object_ids)
+            )
+            if mandatory_context_characters > controls.semantic_config.bootstrap_max_characters:
+                raise TrialSourceImportError(
+                    "trial Think batch mandatory bootstrap context exceeds its configured "
+                    f"limit: batch {len(batches) + 1} requires "
+                    f"{mandatory_context_characters}, configured "
+                    f"{controls.semantic_config.bootstrap_max_characters}"
+                )
             batches.append(
-                TrialThinkBatchPlanV1(
+                TrialThinkBatchPlanV2(
                     ordinal=len(batches) + 1,
                     route_event_ids=tuple(str(row[0]) for row in selected),
                     evidence_ids=tuple(EvidenceId(str(row[1])) for row in selected),
                     trigger_characters=sum(len(str(row[2])) for row in selected),
                     trigger_utf8_bytes=sum(len(str(row[2]).encode()) for row in selected),
+                    mandatory_context_characters=mandatory_context_characters,
                 )
             )
         per_batch = (
@@ -859,7 +925,7 @@ class TrialThinkPlannerV1:
             [batch.ordinal, list(batch.route_event_ids), list(map(str, batch.evidence_ids))]
             for batch in batches
         ]
-        receipt = TrialThinkPreflightV1(
+        receipt = TrialThinkPreflightV2(
             tenant_id=imported.tenant_id,
             corpus_digest=imported.corpus_digest,
             import_receipt_digest=import_receipt_digest,
@@ -897,8 +963,8 @@ class _ProviderFreeNoChangeModel:
 
 
 def _pending_think_batches(
-    connect: ConnectionFactory, plan: TrialThinkPreflightV1
-) -> tuple[TrialThinkBatchPlanV1, ...]:
+    connect: ConnectionFactory, plan: TrialThinkPreflightV2
+) -> tuple[TrialThinkBatchPlanV2, ...]:
     event_ids = tuple(item for batch in plan.batches for item in batch.route_event_ids)
     with connect() as connection:
         rows = connection.execute(
@@ -912,7 +978,7 @@ def _pending_think_batches(
     statuses = {str(row[0]): str(row[1]) for row in rows}
     if set(statuses) != set(event_ids):
         raise TrialSourceImportError("trial Think preflight routes are missing")
-    pending: list[TrialThinkBatchPlanV1] = []
+    pending: list[TrialThinkBatchPlanV2] = []
     published_seen = True
     for batch in plan.batches:
         batch_statuses = {statuses[item] for item in batch.route_event_ids}
@@ -943,7 +1009,7 @@ class TrialScriptedThinkControllerV1:
         *,
         batch_limit: int,
     ) -> TrialScriptedThinkReceiptV1:
-        plan = TrialThinkPreflightV1.model_validate_json(
+        plan = TrialThinkPreflightV2.model_validate_json(
             _exact_receipt_bytes(
                 preflight_receipt_path,
                 preflight_receipt_digest,
@@ -1080,7 +1146,7 @@ class TrialLiveThinkControllerV1:
     ) -> TrialLiveThinkReceiptV1:
         if not data_egress_acknowledged:
             raise TrialSourceImportError("external model data egress was not acknowledged")
-        plan = TrialThinkPreflightV1.model_validate_json(
+        plan = TrialThinkPreflightV2.model_validate_json(
             _exact_receipt_bytes(
                 preflight_receipt_path,
                 preflight_receipt_digest,

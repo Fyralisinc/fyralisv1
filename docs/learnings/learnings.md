@@ -4800,3 +4800,17 @@ requests, custody resource IDs and equality checks. Collapse equivalent spelling
 entry, while preserving exact non-UUID identifiers when a provider contract permits them. Rotate
 the installation generation and use fresh custody after changing authority normalization; never
 reinterpret a partially captured generation in place.
+
+## LRN-20260906-327 — Preflight the complete mandatory Retrieval cost, not Evidence text alone
+
+A fixed batch of large document sections can fit a content-only estimate while exceeding
+Retrieval's mandatory bootstrap budget after source locators, source descriptors and bound Objects
+are included. The worker then terminalizes the batch before a model call even though the earlier
+cost receipt appeared green.
+
+Future guardrail: calculate the same mandatory cost components that Retrieval enforces for every
+frozen batch and reject the plan before writing a preflight receipt or claiming a route. Record that
+exact content-free cost per batch. Prove deterministic import replay before Think publishes any
+route, because a strict importer should not pretend that a post-Think corpus is still wholly
+pending. Keep paid execution on an explicitly bounded cohort even when ingestion-scale correctness
+passes; a successful local no-change call says nothing about the affordability of a full drain.

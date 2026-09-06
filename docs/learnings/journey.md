@@ -123,9 +123,14 @@ dated journey entries are append-only and preserve what happened, including mist
   turn remained unproved at that point. A separately authorized fresh Slack-only batch then passed
   in two calls, publishing ten Slack routes and creating three supported effects, thirteen active
   entries and two relevant Investigations across three channel Objects. Both source-specific live
-  handoffs now pass in the owner sandbox. Their disposable databases were destroyed with undrained
-  routes, and no company data, broader drain, production activation or later live stage is
-  authorized.
+  handoffs now pass in the owner sandbox. A purpose-built provider-free scale profile now also
+  proves 10,000 Slack messages spanning four years and three 6,000-block Notion pages through
+  sealed capture, 15,940 canonical Evidence/bindings/routes, exact mandatory-context preflight and
+  one successful local Think batch. That assay exposed and repaired a content-only preflight
+  underestimate; paid Think must use a bounded accepted cohort because the complete scale plan's
+  conservative ceiling is 15,940 physical calls and 239,100,000 input tokens. The owner-sandbox
+  databases were destroyed with undrained routes, and no company data, broader paid drain,
+  production activation or later live stage is authorized.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11759,3 +11764,55 @@ batches. Receipt and handoff files are mode 0600. No repository file contains th
 Slack/provider write occurred, and no broader test was rerun because this boundary changed
 documentation and external proof artifacts only. The previously recorded broader
 evaluation-inclusive suite remains explicitly non-green due to absent historical artifacts.
+
+## 2026-09-06 — Purpose-built Slack/Notion scale rehearsal repairs Think preflight
+
+Tests were written first in the sibling spammer for an isolated idempotent scale run, exact counts,
+hard shape bounds, provider-visible Notion identity and genuine multi-year Slack history. The first
+tests failed because the scale module did not exist; later assertions exposed that the first draft
+reported Notion's internal database workspace ID and placed all Slack messages within hours of a
+single four-year-old instant. Spammer commit `8f6b014` now provides a bounded CLI profile with five
+Slack channels/10,000 messages distributed across four years and three Notion pages/18,000 blocks,
+plus its exact content-free manifest. The user-owned untracked spammer handover file was preserved.
+
+The loopback capture sealed all 10,000 Slack observations and all three 6,000-block Notion pages
+with zero skips or truncations; credential-free replay reproduced the exact spool digests. The
+final-candidate four-worker canonical import wrote exactly 15,940 Evidence, bindings and pending
+routes in 358.38 seconds at 293,664 KiB maximum RSS. Reverse source-order replay before Think
+reproduced the exact receipt in 244.55 seconds. Every Notion page became 1,980 bounded sections,
+uniquely accounted for all 5,940 paragraph block IDs, and retained all 60 distinct headings as
+heading context. No Evidence was blank or exceeded 8,000 characters.
+
+The first provider-free Think attempt was non-green: a ten-item batch passed the old content-only
+preflight but terminalized as `mandatory_trigger_set_too_large` before any model call. Tests then
+required exact mandatory-context accounting and fail-before-receipt behavior. The active
+`trial-think-preflight-v2` now mirrors Retrieval's Evidence/locator/source/Object cost and leaves V1
+parseable only as historical evidence; both controllers execute V2 only. The final V2 five-item
+plan covered 3,188 batches in 1.76 seconds, with a maximum mandatory context of 16,659 under the
+20,000-character cap. One real provider-free assimilation batch completed in 22.42 seconds with
+one local call, a 23,206-character rendered prompt, zero failures/retries/external calls/State
+effects, and exactly five published routes. Its deliberately conservative full-plan ceiling is
+15,940 physical calls and 239,100,000 estimated input tokens, so paid company Think must remain an
+explicitly selected cross-source/time cohort rather than a full automatic drain.
+After preserving V1 and moving active execution to V2, the final code resumed the same frozen plan
+at its second complete batch. It completed in one local call with a 42,132-character prompt, zero
+failures/retries/external calls/State effects and another five published routes; 15,930 routes
+remained pending before the disposable tmpfs database was destroyed.
+
+Lifecycle accounting: add only the V2 trial preflight contract/cost gate, overflow and historical-
+compatibility regressions, a Notion character-bound regression, spammer scale generator, and
+records. Supersede V1 for execution and the earlier generic spammer corpus as the principal volume
+assay; preserve every V1 receipt, failed preflight receipt, canonical schema/migration, Evidence
+digest, Object binding, Retrieval budget, Semantic prompt, State behavior, fixed-count downstream
+batching, deployed-role default and production gate. Retire or delete no repository path. The
+synthetic scale capture/receipts remain outside the repository for the imminent trial rehearsal;
+TODO-20260906-076 still owns eventual temporary-lane cleanup.
+
+The focused source-trial, Slack/Notion, document, assimilation, architecture and contract suite
+passes against disposable PostgreSQL with its one expected loopback-environment skip. Full Ruff,
+affected-file formatting, strict mypy across 172 source files and diff hygiene pass. One spammer
+fidelity run was non-green because sweep mode disables the 429 expected by that test; the correct
+fidelity-mode rerun passed all 26 selected tests. A post-Think import replay was also non-green by
+design because exact import audit requires all routes pending, which corrected the runbook order.
+The previously recorded broader repository suite remains explicitly non-green for its baseline
+artifact/environment failures and was not relabeled green.
