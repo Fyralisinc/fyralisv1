@@ -5313,3 +5313,12 @@ correct target update separately from preservation of supported meaning and just
 Handle withdrawal legitimately changes citation enums: compare schemas modulo that exact change,
 without weakening runtime validation. A successful small-context ablation cannot establish that
 restoring Evidence fixes an accumulated-history failure.
+
+## 2026-09-06 — Do not generalize a source benefit from one ambiguous case
+
+Across eight distinct clear updates, matching prior State with versus without its verbatim original
+sources produced8/8 semantically adequate proposals in each arm. The prior Orbit preservation
+difference is case-specific evidence, not a general requirement to replay original sources. Source
+repetition plus citation authority remains a combined intervention. Count different scenarios
+separately from repeated samples, assess full retained meaning, and do not equate small synthetic
+coverage with production generality or original-failure repair.

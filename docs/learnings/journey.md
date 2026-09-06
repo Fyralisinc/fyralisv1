@@ -6,6 +6,9 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Eight distinct matched scenarios: all8 semantic checks pass with original Evidence and all8
+  without it (16 calls, proposals only). The earlier Orbit advantage does not generalize to these
+  clearer situations. No runtime change; see docs/reports/evidence-preservation-varied-20260906.md.
 - Four-call matched original-Evidence test: no stale KEEP in either arm. Both present responses
   revise and retain named Lyra dependency; absent responses omit Lyra or close the question.
   Evidence affects observed preservation, but original B6 cause/fix remains unqualified. See
@@ -13140,3 +13143,13 @@ proposals lose the vendor name or retire the question based on date supersession
 the missing-source hypothesis without qualifying a full-story repair. Preserved zero-call schema
 preflight failure; corrected check allows only expected removed-handle enum difference. Frozen
 runtime/source hashes and required entry coverage pass. No runtime edit, write, review or extra call.
+
+## 2026-09-06 — Varied cases do not reproduce original-Evidence advantage
+
+User corrected same-case replication to different scenarios before any live dispatch. Eight new
+synthetic cases cover roles, dates, supplier obligations, approvals, policy exceptions, recovery,
+history and cancellation. All16 proposals parse and pass frozen semantic/coverage criteria:8/8
+with original sources and8/8 without. Original sources exactly repeat State facts. This does not
+support a general source-necessity thesis; ambiguous Orbit scope and full-history failure remain
+unqualified. Preserve canceled zero-call plan, setup syntax error and all new immutable receipts.
+No runtime/prompt changes, writes, review or extra live calls.
