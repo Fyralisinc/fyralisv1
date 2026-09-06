@@ -9,6 +9,10 @@ continuous sync, delete/edit reconciliation, multi-tenant database, hosted secre
 automatic data deletion. Company consent, workspace access, model-data-egress permission and the
 credentials described below are inputs the repository cannot manufacture.
 
+For the short human-only credential procedure, give the tester
+`docs/runbooks/tester-slack-notion-credentials-v1.md`. The remainder of this runbook is for the
+operator or automation agent.
+
 ## 1. What the tester must obtain
 
 The tester needs all of the following before capture:
