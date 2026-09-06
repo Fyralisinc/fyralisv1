@@ -19278,6 +19278,546 @@
       "mode"
     ]
   },
+  "fyralis.retrieval.types.SearchReplayPayload": {
+    "$defs": {
+      "BudgetReport": {
+        "additionalProperties": false,
+        "properties": {
+          "consumed_characters": {
+            "minimum": 0,
+            "title": "Consumed Characters",
+            "type": "integer"
+          },
+          "consumed_results": {
+            "minimum": 0,
+            "title": "Consumed Results",
+            "type": "integer"
+          },
+          "lane_reports": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RetrievalLaneReport"
+            },
+            "title": "Lane Reports",
+            "type": "array"
+          },
+          "mandatory_closure_results": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Mandatory Closure Results",
+            "type": "integer"
+          },
+          "max_characters": {
+            "minimum": 256,
+            "title": "Max Characters",
+            "type": "integer"
+          },
+          "max_results": {
+            "minimum": 1,
+            "title": "Max Results",
+            "type": "integer"
+          },
+          "omitted_results": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Omitted Results",
+            "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "max_results",
+          "max_characters",
+          "consumed_results",
+          "consumed_characters"
+        ],
+        "title": "BudgetReport",
+        "type": "object"
+      },
+      "CoverageLimitations": {
+        "additionalProperties": false,
+        "properties": {
+          "access_policy_version": {
+            "minimum": 1,
+            "title": "Access Policy Version",
+            "type": "integer"
+          },
+          "access_scope_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Access Scope Digest",
+            "type": "string"
+          },
+          "binding_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Binding Cutoff Sequence",
+            "type": "integer"
+          },
+          "document_catalog_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Catalog Version",
+            "type": "integer"
+          },
+          "document_entitlement_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Entitlement Version",
+            "type": "integer"
+          },
+          "evidence_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Evidence Cutoff Sequence",
+            "type": "integer"
+          },
+          "object_cutoff_version": {
+            "minimum": 0,
+            "title": "Object Cutoff Version",
+            "type": "integer"
+          },
+          "omissions": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Omissions",
+            "type": "array"
+          },
+          "searched_sources": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Searched Sources",
+            "type": "array"
+          },
+          "semantic_cutoff_version": {
+            "minimum": 0,
+            "title": "Semantic Cutoff Version",
+            "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "searched_sources",
+          "evidence_cutoff_sequence",
+          "semantic_cutoff_version",
+          "object_cutoff_version",
+          "binding_cutoff_sequence",
+          "access_policy_version",
+          "access_scope_digest"
+        ],
+        "title": "CoverageLimitations",
+        "type": "object"
+      },
+      "HandleKind": {
+        "enum": [
+          "evidence",
+          "object",
+          "proposition",
+          "source_instance"
+        ],
+        "title": "HandleKind",
+        "type": "string"
+      },
+      "InformationNeedCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "omissions": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Omissions",
+            "type": "array"
+          },
+          "programs_attempted": {
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Programs Attempted",
+            "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "unavailable_pathways": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Unavailable Pathways",
+            "type": "array"
+          }
+        },
+        "required": [
+          "programs_attempted"
+        ],
+        "title": "InformationNeedCoverage",
+        "type": "object"
+      },
+      "InformationNeedResult": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "$ref": "#/$defs/InformationNeedCoverage"
+          },
+          "need_id": {
+            "pattern": "^need-[1-4]$",
+            "title": "Need Id",
+            "type": "string"
+          },
+          "ordinal": {
+            "maximum": 4,
+            "minimum": 1,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "program_receipts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ProgramReceiptSummary"
+            },
+            "title": "Program Receipts",
+            "type": "array"
+          },
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "relevant_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Relevant Handles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "need_id",
+          "ordinal",
+          "question",
+          "coverage"
+        ],
+        "title": "InformationNeedResult",
+        "type": "object"
+      },
+      "ProgramReceiptSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_count": {
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Candidate Count",
+            "type": "integer"
+          },
+          "pathway": {
+            "minLength": 1,
+            "title": "Pathway",
+            "type": "string"
+          },
+          "program_id": {
+            "minLength": 1,
+            "title": "Program Id",
+            "type": "string"
+          },
+          "unavailable": {
+            "default": false,
+            "title": "Unavailable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "program_id",
+          "pathway",
+          "candidate_count"
+        ],
+        "title": "ProgramReceiptSummary",
+        "type": "object"
+      },
+      "ReconciliationCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "complete": {
+            "default": true,
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "note": {
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "pending_target_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Pending Target Handles",
+            "type": "array"
+          },
+          "scope_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scope Id"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "ReconciliationCoverage",
+        "type": "object"
+      },
+      "RetrievalLane": {
+        "enum": [
+          "proposition",
+          "evidence"
+        ],
+        "title": "RetrievalLane",
+        "type": "string"
+      },
+      "RetrievalLaneReport": {
+        "additionalProperties": false,
+        "properties": {
+          "lane": {
+            "$ref": "#/$defs/RetrievalLane"
+          },
+          "offered_results": {
+            "minimum": 0,
+            "title": "Offered Results",
+            "type": "integer"
+          },
+          "omitted_results": {
+            "minimum": 0,
+            "title": "Omitted Results",
+            "type": "integer"
+          },
+          "selected_results": {
+            "minimum": 0,
+            "title": "Selected Results",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lane",
+          "offered_results",
+          "selected_results",
+          "omitted_results"
+        ],
+        "title": "RetrievalLaneReport",
+        "type": "object"
+      },
+      "RetrievalReason": {
+        "enum": [
+          "trigger",
+          "previous_revision",
+          "direct_target",
+          "provenance",
+          "object_intersection",
+          "lexical",
+          "source_local",
+          "recent_evidence",
+          "successor_history",
+          "counterevidence_candidate",
+          "optional_acceleration",
+          "exact_reference",
+          "semantic",
+          "source",
+          "actor",
+          "temporal",
+          "revision",
+          "lifecycle",
+          "document_neighbor",
+          "fused"
+        ],
+        "title": "RetrievalReason",
+        "type": "string"
+      },
+      "RunHandle": {
+        "additionalProperties": false,
+        "description": "An opaque run-local reference issued to the semantic model.",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/HandleKind"
+          },
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "title": "RunHandle",
+        "type": "object"
+      },
+      "WhyRetrieved": {
+        "additionalProperties": false,
+        "properties": {
+          "handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/$defs/RetrievalReason"
+            },
+            "minItems": 1,
+            "title": "Reasons",
+            "type": "array"
+          },
+          "score": {
+            "minimum": 0,
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "handle",
+          "reasons",
+          "score"
+        ],
+        "title": "WhyRetrieved",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "budget_report": {
+        "$ref": "#/$defs/BudgetReport"
+      },
+      "counterevidence_candidate_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Counterevidence Candidate Ids",
+        "type": "array"
+      },
+      "current_proposition_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Current Proposition Ids",
+        "type": "array"
+      },
+      "directly_affected_proposition_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Directly Affected Proposition Ids",
+        "type": "array"
+      },
+      "evidence_candidate_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Evidence Candidate Ids",
+        "type": "array"
+      },
+      "evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "historical_proposition_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Historical Proposition Ids",
+        "type": "array"
+      },
+      "information_needs": {
+        "items": {
+          "$ref": "#/$defs/InformationNeedResult"
+        },
+        "title": "Information Needs",
+        "type": "array"
+      },
+      "object_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Object Ids",
+        "type": "array"
+      },
+      "plan_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Plan Digest",
+        "type": "string"
+      },
+      "result_count": {
+        "minimum": 0,
+        "title": "Result Count",
+        "type": "integer"
+      },
+      "retrieval_coverage": {
+        "$ref": "#/$defs/CoverageLimitations"
+      },
+      "source_handles": {
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "title": "Source Handles",
+        "type": "array"
+      },
+      "unsettled_reconciliation_coverage": {
+        "$ref": "#/$defs/ReconciliationCoverage"
+      },
+      "version": {
+        "const": 1,
+        "default": 1,
+        "title": "Version",
+        "type": "integer"
+      },
+      "why_retrieved": {
+        "items": {
+          "$ref": "#/$defs/WhyRetrieved"
+        },
+        "title": "Why Retrieved",
+        "type": "array"
+      }
+    },
+    "required": [
+      "evidence_ids",
+      "object_ids",
+      "current_proposition_ids",
+      "historical_proposition_ids",
+      "directly_affected_proposition_ids",
+      "source_handles",
+      "evidence_candidate_ids",
+      "counterevidence_candidate_ids",
+      "unsettled_reconciliation_coverage",
+      "retrieval_coverage",
+      "budget_report",
+      "why_retrieved",
+      "information_needs",
+      "plan_digest",
+      "result_count"
+    ]
+  },
   "fyralis.retrieval.types.SearchRequest": {
     "$defs": {
       "BootstrapMode": {
@@ -21800,6 +22340,716 @@
       "object_ids",
       "basis_evidence_ids",
       "is_current"
+    ]
+  },
+  "fyralis.semantic_loop.api.InlineSearchQuestions": {
+    "additionalProperties": false,
+    "properties": {
+      "questions": {
+        "items": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "title": "Questions",
+        "type": "array"
+      }
+    },
+    "required": [
+      "questions"
+    ]
+  },
+  "fyralis.semantic_loop.api.InlineSearchResult": {
+    "$defs": {
+      "ContextEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "author_locator": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Author Locator"
+          },
+          "bound_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Bound Object Handles",
+            "type": "array"
+          },
+          "content": {
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "document_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Key"
+          },
+          "document_revision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Revision Key"
+          },
+          "document_title": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Title"
+          },
+          "handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "heading_path": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Heading Path",
+            "type": "array"
+          },
+          "predecessor_revision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Predecessor Revision Key"
+          },
+          "quality_flags": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Quality Flags",
+            "type": "array"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "revision_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Key"
+          },
+          "section_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Key"
+          },
+          "section_kind": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Kind"
+          },
+          "section_ordinal": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section Ordinal"
+          },
+          "signal_type": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Signal Type"
+          },
+          "source_created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Created At"
+          },
+          "source_handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "source_item_key": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Item Key"
+          },
+          "source_locator": {
+            "minLength": 1,
+            "title": "Source Locator",
+            "type": "string"
+          },
+          "source_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Updated At"
+          }
+        },
+        "required": [
+          "handle",
+          "content",
+          "source_handle",
+          "source_locator",
+          "recorded_at"
+        ],
+        "title": "ContextEvidence",
+        "type": "object"
+      },
+      "ContextObject": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "canonical_name": {
+            "minLength": 1,
+            "title": "Canonical Name",
+            "type": "string"
+          },
+          "handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "kind": {
+            "minLength": 1,
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle",
+          "kind",
+          "canonical_name"
+        ],
+        "title": "ContextObject",
+        "type": "object"
+      },
+      "ContextProposition": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "minItems": 1,
+            "title": "Basis Evidence Handles",
+            "type": "array"
+          },
+          "handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "meaning": {
+            "minLength": 1,
+            "title": "Meaning",
+            "type": "string"
+          },
+          "object_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "proposition_version": {
+            "minimum": 1,
+            "title": "Proposition Version",
+            "type": "integer"
+          },
+          "retirement_evidence_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Retirement Evidence Handles",
+            "type": "array"
+          },
+          "retirement_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Retirement Reason"
+          },
+          "superseded_by_handle": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunHandle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "visible_corroborating_evidence_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Visible Corroborating Evidence Handles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "handle",
+          "meaning",
+          "object_handles",
+          "basis_evidence_handles",
+          "proposition_version",
+          "is_current"
+        ],
+        "title": "ContextProposition",
+        "type": "object"
+      },
+      "ContextSource": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_notes": {
+            "minLength": 1,
+            "title": "Authority Notes",
+            "type": "string"
+          },
+          "descriptor_version": {
+            "minimum": 1,
+            "title": "Descriptor Version",
+            "type": "integer"
+          },
+          "freshness_notes": {
+            "minLength": 1,
+            "title": "Freshness Notes",
+            "type": "string"
+          },
+          "handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "semantic_role": {
+            "minLength": 1,
+            "title": "Semantic Role",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "title": "Source Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle",
+          "source_type",
+          "semantic_role",
+          "authority_notes",
+          "freshness_notes",
+          "descriptor_version"
+        ],
+        "title": "ContextSource",
+        "type": "object"
+      },
+      "HandleKind": {
+        "enum": [
+          "evidence",
+          "object",
+          "proposition",
+          "source_instance"
+        ],
+        "title": "HandleKind",
+        "type": "string"
+      },
+      "RunHandle": {
+        "additionalProperties": false,
+        "description": "An opaque run-local reference issued to the semantic model.",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/HandleKind"
+          },
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "title": "RunHandle",
+        "type": "object"
+      },
+      "SemanticInformationNeed": {
+        "additionalProperties": false,
+        "properties": {
+          "omissions": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Omissions",
+            "type": "array"
+          },
+          "ordinal": {
+            "maximum": 4,
+            "minimum": 1,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "programs_attempted": {
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Programs Attempted",
+            "type": "integer"
+          },
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "relevant_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Relevant Handles",
+            "type": "array"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "unavailable_pathways": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Unavailable Pathways",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ordinal",
+          "question",
+          "programs_attempted"
+        ],
+        "title": "SemanticInformationNeed",
+        "type": "object"
+      },
+      "SemanticSearchContext": {
+        "additionalProperties": false,
+        "description": "New canonical records issued by one Search, excluding already visible records.",
+        "properties": {
+          "counterevidence_candidates": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Counterevidence Candidates",
+            "type": "array"
+          },
+          "current_propositions": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextProposition"
+            },
+            "title": "Current Propositions",
+            "type": "array"
+          },
+          "directly_affected_propositions": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextProposition"
+            },
+            "title": "Directly Affected Propositions",
+            "type": "array"
+          },
+          "evidence_candidates": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Evidence Candidates",
+            "type": "array"
+          },
+          "historical_predecessors": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextProposition"
+            },
+            "title": "Historical Predecessors",
+            "type": "array"
+          },
+          "resolved_objects": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextObject"
+            },
+            "title": "Resolved Objects",
+            "type": "array"
+          },
+          "source_context": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextSource"
+            },
+            "title": "Source Context",
+            "type": "array"
+          },
+          "visible_evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextEvidence"
+            },
+            "title": "Visible Evidence",
+            "type": "array"
+          }
+        },
+        "title": "SemanticSearchContext",
+        "type": "object"
+      },
+      "SemanticSearchRequest": {
+        "additionalProperties": false,
+        "description": "The natural-language Search request without trusted execution metadata.",
+        "properties": {
+          "questions": {
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "title": "SemanticSearchRequest",
+        "type": "object"
+      },
+      "SemanticSearchResult": {
+        "additionalProperties": false,
+        "description": "Compact, cumulative-safe provider view of one trusted canonical Search result.",
+        "properties": {
+          "information_needs": {
+            "items": {
+              "$ref": "#/$defs/SemanticInformationNeed"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Information Needs",
+            "type": "array"
+          },
+          "new_result_count": {
+            "minimum": 0,
+            "title": "New Result Count",
+            "type": "integer"
+          },
+          "omissions": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Omissions",
+            "type": "array"
+          },
+          "ordinal": {
+            "maximum": 4,
+            "minimum": 1,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "request": {
+            "$ref": "#/$defs/SemanticSearchRequest"
+          },
+          "result_count": {
+            "minimum": 0,
+            "title": "Result Count",
+            "type": "integer"
+          },
+          "results": {
+            "$ref": "#/$defs/SemanticSearchContext"
+          },
+          "searched_source_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Searched Source Handles",
+            "type": "array"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ordinal",
+          "request",
+          "results",
+          "information_needs",
+          "result_count",
+          "new_result_count"
+        ],
+        "title": "SemanticSearchResult",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "elapsed_milliseconds": {
+        "minimum": 0,
+        "title": "Elapsed Milliseconds",
+        "type": "integer"
+      },
+      "remaining_search_rounds": {
+        "maximum": 4,
+        "minimum": 0,
+        "title": "Remaining Search Rounds",
+        "type": "integer"
+      },
+      "request_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Request Digest",
+        "type": "string"
+      },
+      "result_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Result Digest",
+        "type": "string"
+      },
+      "search": {
+        "$ref": "#/$defs/SemanticSearchResult"
+      },
+      "tool_result_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Tool Result Digest",
+        "type": "string"
+      }
+    },
+    "required": [
+      "search",
+      "remaining_search_rounds",
+      "request_digest",
+      "result_digest",
+      "tool_result_digest",
+      "elapsed_milliseconds"
     ]
   },
   "fyralis.semantic_loop.belief_reconciliation.BeliefReconciliationOutput": {
@@ -40386,6 +41636,25 @@
         },
         "title": "Protocol Issues",
         "type": "array"
+      },
+      "protocol_version": {
+        "default": "capability-calls-v20",
+        "minLength": 1,
+        "title": "Protocol Version",
+        "type": "string"
+      },
+      "provider_attempt_number": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Provider Attempt Number"
       },
       "remaining_search_rounds": {
         "maximum": 4,

@@ -5,6 +5,7 @@ from fyralis.retrieval.api import (
     EvidenceHydrator,
     ExposureResolver,
     Retriever,
+    SearchReplayResolver,
 )
 from fyralis.retrieval.errors import (
     RetrievalBudgetExceeded,
@@ -13,6 +14,7 @@ from fyralis.retrieval.errors import (
     RetrievalNotFound,
     RetrievalStaleSnapshot,
 )
+from fyralis.retrieval.fusion import rank_fusion_score
 from fyralis.retrieval.optional_vectors import (
     EMBEDDING_DIMENSIONS,
     EmbeddingProjectionResult,
@@ -50,6 +52,7 @@ from fyralis.retrieval.types import (
     RetrievalReason,
     RetrievalSnapshot,
     SearchAnchorSet,
+    SearchReplayPayload,
     SearchRequest,
     SearchResultBundle,
     WhyRetrieved,
@@ -101,9 +104,12 @@ __all__ = [
     "RetrievalStaleSnapshot",
     "Retriever",
     "SearchAnchorSet",
+    "SearchReplayPayload",
+    "SearchReplayResolver",
     "SearchRequest",
     "SearchResultBundle",
     "WhyRetrieved",
     "anchors_from_contexts",
     "make_run_handle",
+    "rank_fusion_score",
 ]

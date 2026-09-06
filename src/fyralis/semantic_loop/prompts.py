@@ -19,6 +19,8 @@ PROMPT_VERSION = "semantic-state-backed-answering-v47"
 PROTOCOL_VERSION = "capability-calls-v20"
 STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v50"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v33"
+INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v51"
+INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v34"
 
 
 class _HandledRecord(Protocol):
@@ -361,6 +363,15 @@ _SEARCH = (
     "absence.\n"
 )
 
+_INLINE_SEARCH = (
+    "SEARCH\n\n"
+    "When material Evidence needed for a reliable decision is missing, call the private "
+    "`search_memory` tool with focused semantic questions. Review the returned grounded Evidence, "
+    "call it again only while a material gap remains and the Search budget allows, then return "
+    "the final semantic result. Never return Search as the final result. Do not Search for meaning "
+    "already visible, inactive rules, generic confirmation, or mere absence.\n"
+)
+
 _HISTORICAL_STATE = (
     "HISTORICAL STATE\n\n"
     "Historical State is superseded orientation only. It may suggest a hypothesis, precedent, "
@@ -457,7 +468,14 @@ def trusted_instructions(
             )
         ]
         if SemanticToolName.SEARCH_MEMORY in tools:
-            sections.append(_SEARCH.rstrip())
+            sections.append(
+                (
+                    _INLINE_SEARCH
+                    if config is not None
+                    and config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+                    else _SEARCH
+                ).rstrip()
+            )
         if historical_state_present:
             sections.append(_HISTORICAL_STATE.rstrip())
         if SemanticToolName.OPEN_INVESTIGATION in tools:
@@ -615,8 +633,7 @@ def _repair_guidance(code: str) -> str:
         )
     dimension_diagnostic = "object_state_basis_does_not_address_dimension"
     if code == dimension_diagnostic or (
-        len(code) >= len("object_state_basis_does_not_")
-        and dimension_diagnostic.startswith(code)
+        len(code) >= len("object_state_basis_does_not_") and dimension_diagnostic.startswith(code)
     ):
         return (
             "The current Evidence does not answer the issued entry's exact question. Replace the "

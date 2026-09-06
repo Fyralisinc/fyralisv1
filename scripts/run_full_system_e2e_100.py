@@ -124,6 +124,7 @@ _RUNTIME_PATHS = (
     "migrations/semantic_runs/023_scientific_learning_v10.sql",
     "migrations/semantic_runs/024_scientific_learning_v11.sql",
     "migrations/semantic_runs/025_investigation_question_capacity.sql",
+    "migrations/semantic_runs/026_inline_search_replay.sql",
     "src/fyralis/app/companyyear.py",
     "src/fyralis/app/companyyear_bundle.py",
     "src/fyralis/app/compose.py",

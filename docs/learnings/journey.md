@@ -5,7 +5,23 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-05
+- Last updated: 2026-09-06
+- State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
+  attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
+  process may call the existing bounded Fyralis Search repeatedly before returning a final-only
+  response. Search continues to own authority, ACL, snapshot, anchors and budget. Versioned
+  content-free replay references allow an interrupted completed attempt to reconstruct issued
+  Search exposure without another provider or ranking/Search call. Generic v47/v20, State-only
+  v50/v33, terminal `SearchCall`, reconciliation-native Search and historical receipts remain
+  unchanged. The gateway now has optional structured lifecycle/call and exact tool-result debug
+  sinks; normal operation retains no tool bodies. PostgreSQL migrations and replay pass. Final
+  preliminary run `preliminary-20260906T113540Z` passed all five loops with exactly five provider
+  sessions, Search counts 0/1/2/1/1, zero repairs, five clean MCP shutdowns and no credential leak.
+  Loop 3's second Search exposed new Nimbus approval Evidence in the same provider session. Loop 5
+  received and revised Loop 2's stable Atlas State entry, then replayed with zero provider calls and
+  zero MCP events. The focused provider-free gate, repeated PostgreSQL fixture lifecycles, public
+  contracts, architecture boundaries, Ruff and strict mypy pass. This is preliminary uncommitted
+  engineering evidence, not production or scale qualification.
 - A fresh current-`main` provider-free longitudinal run exposed its first real end-to-end coherence
   failure at the 1,000-signal checkpoint and stopped immediately. State remained compact and
   temporally coherent through 1,030 ingested records: 376 immutable entry versions, 17 active
@@ -12715,3 +12731,188 @@ Lifecycle accounting:
 - Preserved: historical migration 004, all failed and successful run receipts/databases, raw model
   responses, source corpus, prompts, scientific gates, access controls and frozen evaluations.
 - Deferred: learned-belief write qualification on this demo corpus, deployment and production.
+
+## 2026-09-06 — Codex CLI native in-session Search implemented provider-free
+
+Implementation started from exact baseline `80d980597569ecfc321fd303ab7d787f401539c9` in isolated
+worktree `fyralisv1-mcp-native-search`; the dirty `fix/llm-call` worktree was not modified. The new
+State-only v51/v34 path keeps one Codex process alive while it calls one temporary private
+`search_memory` MCP tool zero or more times within the existing budget. The provider process owns
+the loopback server thread and closes it with the invocation. Each invocation receives its own OS
+port, random bearer token and child-only environment variable.
+
+The existing Search core still enforces questions, duplicates, no-progress, snapshot, anchors,
+retrieval limits, ACL-safe exposure, journaling and handle registration. Final admission rebuilds
+from post-Search state. Search-expandable handles are structural in v34 and remain subject to
+trusted issued-handle admission. Migration 026 records versioned canonical replay references rather
+than raw Evidence; recovery hydrates exact recorded members and verifies Search/tool digests.
+Terminal `SearchCall` and v50/v33 behavior remain available to every unselected lane.
+
+Direct MCP and fake-process integration tests pass without a real model, as do provider, prompt,
+wrapper, reconciliation, public-contract, Ruff and strict source-mypy checks. PostgreSQL was not
+running, so focused migration and end-to-end replay tests were skipped rather than starting a
+service. No live call, global Codex configuration, retrieval/ranking change or production
+activation occurred. Separately authorize the forced-Search, no-Search and bounded mixed live gates
+before making any live qualification claim.
+
+## 2026-09-06 — Preliminary MCP observability added; database gate stopped execution
+
+The authorized preliminary run began in the isolated MCP worktree without touching the user-owned
+`fix/llm-call` worktree. A narrow optional event sink now reports temporary server start, readiness,
+tool start/completion/rejection and terminal shutdown, correlated by MCP session, semantic run and
+provider attempt. A separate opt-in result sink can retain the exact structured model-visible tool
+response for a local preliminary artifact; normal operation remains summary/digest-only. Direct MCP
+and fake-provider tests cover success, invalid arguments, authentication rejection, callback
+failure, default-disabled result capture, and shutdown after success, provider failure and timeout
+without retaining the bearer token.
+
+The PostgreSQL socket accepted connections, but the repository connection
+`postgresql:///postgres` failed because role `prajwal-adhikari` does not exist. Connecting as
+`postgres` also failed peer/password authentication. The mandatory stop condition therefore
+prevented creation of a disposable database, completion/execution of the five-scenario runner,
+artifacts, or live Codex calls. No role, service or credential was created or changed.
+
+The user then supplied a password-authenticated `fyralis_test` connection. That role connected and
+has `CREATEDB`, but all focused migration fixtures failed at `CREATE EXTENSION vector` because the
+role is not a superuser. Although the source `postgres` database already has `vector`, the role is
+also not permitted to clone that database as a template. The failed pytest databases were cleaned
+up. This is the brief's explicit migration-failure stop condition, so no live allowance was
+consumed.
+
+After the database administrator corrected the extension boundary, the full migration chain and
+focused PostgreSQL replay/runtime tests ran. They exposed that migration 026 existed on disk but was
+absent from the active migration manifest; adding the manifest entry fixed both the migration count
+and v34 replay test. A separate legacy terminal-Search regression revealed that compact inline
+projection had been applied eagerly to v33 Search; projection is now limited to inline Search and
+the legacy test passes again.
+
+The dedicated dirty-worktree preliminary runner then passed provider-free topology with expected
+Search counts 0/1/2/1/1 and began its one authorized live execution. Loop 1 used one Codex provider
+session, no Search, and one temporary MCP session. The model returned the expected governing-fact
+State ADD, but trusted admission rejected it because the synthetic fixture had no native signal
+type. With repairs configured to zero, the outcome was `semantic_repair_exhausted`; no State or
+Investigation effect was written. The server stopped normally and the runner halted. The retained
+run is `preliminary-20260906T104635Z`, database
+`fyralis_mcp_preliminary_113561e2a81c`. Per the no-tuning/no-rerun rule, the fixture was not changed
+and Loops 2–5 were not executed.
+
+Lifecycle accounting:
+
+- Added: optional safe MCP event and explicit debug-result sinks plus provider-free regressions.
+- Modified: v34 provider/runtime correlation metadata and current MCP records.
+- Superseded: unobservable temporary MCP lifetime during local preliminary diagnostics.
+- Retired or deleted: nothing.
+- Preserved: MCP ownership/auth/Search/replay, v50/v33, migrations, the existing uncommitted work,
+  and all five live-call allowances.
+- Deferred: correction of the preliminary fixture's missing native signal type and a separately
+  authorized fresh five-scenario run. The four unconsumed sessions cannot be used to replace the
+stopped run after changing scenario data.
+
+## 2026-09-06 — Fresh preliminary run passed direct State and stopped before Search
+
+The user authorized the immediate fixture repair and one fresh five-session preliminary run. Each
+synthetic record now carries a real accepted native signal type, and a PostgreSQL regression proves
+the exact Loop 1 governing-fact response writes one State entry with one attempt, no Search and no
+repair. The complete 185-test focused gate, Ruff, strict mypy, lock, contract and diff checks passed
+before live execution.
+
+Fresh run `preliminary-20260906T110057Z` used database
+`fyralis_mcp_preliminary_310626e45a95`. Loop 1 passed: one provider/MCP session, zero Search calls,
+one admitted governing-fact ADD and clean shutdown. Loop 2 then chose not to Search. It retained the
+visible team-chat uncertainty as an attributed State entry and proposed an Investigation for the
+missing governing record. The runner had enabled one Investigation in configuration but omitted the
+`investigation` capability, so trusted processing returned `investigation_capability_missing` and
+wrote neither part of the combined response. Independently, the required one-Search assertion
+failed. The runner stopped after two provider sessions; both servers shut down, no Search/tool body
+was logged, and the secret scan passed. Loops 3–5 were not run. No prompt, fixture or capability was
+changed afterward and no replacement run occurred.
+
+## 2026-09-06 — Forced-Search preliminary run exercised all five sessions
+
+With separate user authorization, the runner gained explicit runner-local trusted Search-count
+instructions and a real PostgreSQL Investigation store. Provider-free regressions prove Loop 2's
+one-call Search returns its hidden governing record and that an Investigation can persist. The
+relevant MCP/migration/runtime/runner assertions passed; an unrelated shared PostgreSQL fixture
+occasionally failed only while force-dropping a completed test database because another-role
+backend briefly connected, and each inactive leftover was removed explicitly.
+
+Run `preliminary-20260906T110931Z` retained database
+`fyralis_mcp_preliminary_ead2bcdd35e4` and used exactly five provider sessions. Search counts were
+0/1/2/1/1. All five MCP servers stopped normally, exact tool results were retained and the secret
+scan passed. Loops 1–4 reached admitted outcomes. Loop 3 proved two calls in one Codex PID/MCP
+session, but its second call returned zero new handles and the final outcome conservatively opened
+an Investigation alongside State rather than establishing the Nimbus approval chain. Loop 5
+searched once but failed retryably with `object_state_changed`; its provider view contained no
+prior Atlas State, so it attempted two ADDs instead of revising the Loop 2 entry. Forensic inspection
+shows the runner's fixed State-store clock was later than the live retrieval snapshot time, making
+the prior State invisible at bootstrap while still present at write precondition. No Loop 5 write
+or replay occurred. The run was not retried and no fixture/runtime change followed it.
+
+## 2026-09-06 — Preliminary lifecycle prerequisites completed provider-free
+
+The preliminary runner now captures one clock at run start and uses it for its journal and State
+stores. Initial and later synthetic source timestamps are at or before that instant, so a State
+effect written by Loop 2 cannot be hidden from Loop 5 by a fixture timestamp later than the real
+retrieval snapshot. No product clock, retrieval rule, prompt or protocol changed.
+
+A PostgreSQL scripted regression executes the exact lifecycle: Loop 2 searches for the hidden
+governing approval and writes Atlas State; Loop 5 then receives that entry as required review,
+searches for the governing correction, revises the same entry with replacement support, and replays
+the identical terminal request with no second model or Search call. A separate acceptance regression
+now rejects Loop 3 when its second completed Search reports either zero new results or no new
+handles; merely making two calls is no longer sufficient.
+
+The shared PostgreSQL test fixture now retries a normal database drop while transient backends
+leave, using `WITH (FORCE)` only as the bounded final fallback. The preliminary test module passed
+five consecutive create/migrate/test/drop cycles, and the 188-test focused MCP/provider/runtime/
+migration gate passed once. Ruff and diff checks pass. This was entirely provider-free: no Codex CLI
+process or new preliminary artifact/database was created. TODO-076 remains blocked only on separate
+authorization for a fresh live five-loop run.
+
+Lifecycle accounting:
+
+- Added: the Loops 2-to-5 State revision/replay proof and Loop 3 new-context acceptance regression.
+- Modified: only the preliminary fixture clock/timestamps, its acceptance checks, shared test
+  database teardown, and current learning records.
+- Superseded: the future fixed fixture clock, count-only Loop 3 acceptance, and immediate forced
+  database teardown.
+- Retired or deleted: nothing.
+- Preserved: product runtime semantics, prompts/protocols, migration 026, all retained failed/live
+  runs and databases, and the requirement for separate live authorization.
+- Deferred: a fresh live five-loop preliminary execution and any tuning based on its output.
+
+## 2026-09-06 — Final five-loop MCP preliminary gate passed
+
+The first authorized follow-up run, `preliminary-20260906T113211Z`, correctly stopped after Loop 3.
+Its two MCP calls used one live Codex process and one MCP session, but the second question named both
+Chain Project and Nimbus Service. Deterministic compilation treated both names as hard Object
+constraints, selected the already exposed bridge Evidence again and returned zero new handles. The
+failed run and database `fyralis_mcp_preliminary_3a3eac648d22` remain intact.
+
+The runner-local synthetic assay now specifies its two exact hops: first retrieve the Chain Project
+dependency, then query only the newly revealed Nimbus Service. A provider-free PostgreSQL regression
+proves those questions expose one new result each. This changes neither the product prompt nor the
+retrieval compiler. The two architecture violations already present at baseline were also closed by
+using existing public semantic-loop exports and publicly exporting the shared retrieval fusion
+function; architecture and the regenerated public contract now pass.
+
+Final run `preliminary-20260906T113540Z` passed all five scenarios in retained database
+`fyralis_mcp_preliminary_18dee85a7b35`. It used exactly five provider sessions and five Search calls
+distributed 0/1/2/1/1, with zero protocol corrections, semantic repairs or retries. Loop 3's second
+call returned the Nimbus approval record with one new Evidence result and two new handles. Loop 5
+received Loop 2's approval entry, returned a REVISE with replacement support from the governing
+correction, persisted version 2 on the same entry lineage and replayed with zero additional provider
+calls or MCP events. All five temporary servers stopped normally. Exact tool/model bodies and the
+receipt are owner-only; the artifact credential scan is clean.
+
+Lifecycle accounting:
+
+- Added: an executable two-hop retrieval regression and two retained preliminary run bundles.
+- Modified: the runner-local Loop 3 assay instruction, public import routing, public API snapshot
+  and current records.
+- Superseded: ambiguous Loop 3 wording that allowed an unintended hard-Object intersection.
+- Retired or deleted: the two baseline architecture violations; no runtime path or historical
+  evidence was deleted.
+- Preserved: every prior failed run/database, product Search semantics, v50/v33 compatibility,
+  migration history, security boundaries and the uncommitted worktree.
+- Deferred: commit/push, production activation, scale and broader MCP-native lanes in TODO-074.

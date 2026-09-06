@@ -46,6 +46,7 @@ def _configure_runner() -> None:
                 "migrations/semantic_runs/023_scientific_learning_v10.sql",
                 "migrations/semantic_runs/024_scientific_learning_v11.sql",
                 "migrations/semantic_runs/025_investigation_question_capacity.sql",
+                "migrations/semantic_runs/026_inline_search_replay.sql",
                 "scripts/migrate.py",
                 "scripts/run_multisource_automatic_learning_scale_1000.py",
             )

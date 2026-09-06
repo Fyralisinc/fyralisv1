@@ -711,6 +711,8 @@ class SemanticSignalType(Contract):
 class SemanticTurnRequest(Contract):
     mode: RunMode
     phase: SemanticPhase
+    protocol_version: NonEmpty = Field(default="capability-calls-v20", exclude=True)
+    provider_attempt_number: Annotated[int, Field(ge=1)] | None = Field(default=None, exclude=True)
     capabilities: frozenset[RunCapability]
     instructions: NonEmpty
     context: ContextBundle

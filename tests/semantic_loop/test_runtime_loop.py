@@ -36,9 +36,13 @@ from fyralis.retrieval import (
     anchors_from_contexts,
 )
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     Abstain,
     AnswerOutcome,
     AnswerSegment,
+    InlineSearchExecutor,
+    InlineSearchQuestions,
     InvestigateCall,
     InvestigationActivation,
     NoChange,
@@ -104,7 +108,6 @@ def _add_state_entry(
         object=object_handle,
         add=(
             StateEntryAdd(
-
                 dimension="current status",
                 statement=statement,
                 basis_evidence_handles=basis_evidence_handles,
@@ -300,7 +303,108 @@ def _loop(
         TrustedAdmission(evidence_ledger, object_registry),
         memory_ledger,
         journal,
+        search_replay_resolver=retrieval,
     )
+
+
+def test_inline_search_uses_one_provider_attempt_and_replays_without_search_or_provider(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    memory_ledger: MemoryLedger,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    context, viewer, _ = _seed_assimilation(
+        retrieval,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        run_id="inline-search-replay",
+    )
+    config = SemanticExecutionConfig(
+        prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+        protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+        max_search_rounds=2,
+        max_protocol_corrections=0,
+        max_semantic_repairs=0,
+    )
+    request = _run_request(tenant, viewer, context, config=config).model_copy(
+        update={"capabilities": frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})}
+    )
+    state_store = PostgresObjectLocalStateStore(
+        connection_factory,
+        clock=FrozenClock(instant),
+    )
+
+    class InlineProvider:
+        calls = 0
+
+        def supports_inline_search(self, turn: SemanticTurnRequest) -> bool:
+            return turn.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+
+        def deliberate_with_search(
+            self,
+            turn: SemanticTurnRequest,
+            execute_search: InlineSearchExecutor,
+        ) -> SemanticTurnResponse:
+            self.calls += 1
+            result = execute_search(
+                InlineSearchQuestions(questions=("What establishes Atlas approval?",))
+            )
+            assert result.search.ordinal == 1
+            assert result.remaining_search_rounds == 1
+            return _no_change("Search did not reveal a distinct durable change.")
+
+        def deliberate(self, turn: SemanticTurnRequest) -> SemanticTurnResponse:
+            raise AssertionError("v34 must use deliberate_with_search")
+
+    provider = InlineProvider()
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    first = SemanticLoop(
+        provider,  # type: ignore[arg-type]
+        retrieval,
+        retrieval,
+        TrustedAdmission(evidence_ledger, object_registry),
+        None,
+        journal,
+        object_state_store=state_store,
+        search_replay_resolver=retrieval,
+    ).run(request)
+    assert (first.semantic_calls, first.searches) == (1, 1)
+    assert provider.calls == 1
+
+    with connection_factory() as connection:
+        connection.execute(
+            """
+            UPDATE semantic_runs.runs
+            SET status = 'active', terminal_outcome = NULL
+            WHERE tenant_id = %s AND semantic_run_id = %s
+            """,
+            (str(tenant), str(request.semantic_run_id)),
+        )
+        connection.commit()
+
+    class SearchMustNotRun:
+        def search(self, *args: object) -> SearchResultBundle:
+            raise AssertionError("ranking/Search must not run during same-attempt replay")
+
+    class ProviderMustNotRun:
+        def deliberate(self, turn: SemanticTurnRequest) -> SemanticTurnResponse:
+            raise AssertionError("provider must not run during same-attempt replay")
+
+    replayed = SemanticLoop(
+        ProviderMustNotRun(),  # type: ignore[arg-type]
+        SearchMustNotRun(),  # type: ignore[arg-type]
+        retrieval,
+        TrustedAdmission(evidence_ledger, object_registry),
+        memory_ledger,
+        journal,
+        object_state_store=state_store,
+        search_replay_resolver=retrieval,
+    ).run(request)
+    assert replayed == first
 
 
 def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
@@ -343,15 +447,17 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
                 calls=(
                     UpdateObjectStateCall(
                         object=request.object_state_target_handles[0],
-                        add=(StateEntryAdd(
-                            dimension="deployment review",
-                            statement=(
-                                "The Jira issue reports Atlas deployment stalled "
-                                "during legal review."
+                        add=(
+                            StateEntryAdd(
+                                dimension="deployment review",
+                                statement=(
+                                    "The Jira issue reports Atlas deployment stalled "
+                                    "during legal review."
+                                ),
+                                epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
+                                basis_evidence_handles=request.model_evidence_handles,
                             ),
-                            epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
-                            basis_evidence_handles=request.model_evidence_handles,
-                        ),),
+                        ),
                     ),
                 )
             )
@@ -3065,7 +3171,6 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
                         object=state_context.resolved_objects[0].handle,
                         add=(
                             StateEntryAdd(
-
                                 dimension="availability incident cause attribution",
                                 statement=(
                                     "Product 01D98D's availability incident is provisionally "
@@ -4308,7 +4413,6 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
                         object=first_context.resolved_objects[0].handle,
                         add=(
                             StateEntryAdd(
-
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 dimension="service health",
                                 statement="Atlas service health is degraded.",
@@ -4477,7 +4581,6 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
             self.requests.append(request)
             addition = StateEntryAdd(
-
                 dimension="operating mode",
                 statement="Atlas operating mode is controlled.",
                 basis_evidence_handles=(request.context.trigger.evidence_handles[0],),
@@ -4552,7 +4655,6 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
                         object=request.object_state_target_handles[0],
                         add=(
                             StateEntryAdd(
-
                                 dimension="delivery mode",
                                 statement="Atlas delivery mode is staged.",
                                 basis_evidence_handles=(
@@ -4655,7 +4757,6 @@ def test_runtime_carries_active_state_identities_across_same_name_batches(
                             object=prior_handles["Atlas"],
                             add=(
                                 StateEntryAdd(
-
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     dimension="execution status",
                                     statement="Sam Nguyen 105 reports Atlas is blocked.",
@@ -4741,7 +4842,6 @@ def test_runtime_carries_active_state_identities_across_same_name_batches(
                         object=handles["Beta"],
                         add=(
                             StateEntryAdd(
-
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 dimension="execution status",
                                 statement="Sam Nguyen 068 reports Beta is queued.",
@@ -4830,7 +4930,6 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
                             object=atlas_handle,
                             add=(
                                 StateEntryAdd(
-
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     dimension="source-scoped status perspectives",
                                     statement="Atlas has unresolved source-scoped status reports.",
@@ -4942,7 +5041,6 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
                     object=handle_by_name[f"Sibling Project {ordinal}"],
                     add=(
                         StateEntryAdd(
-
                             dimension="execution status",
                             statement=f"Sibling Project {ordinal} is queued.",
                             basis_evidence_handles=(
@@ -5095,7 +5193,6 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
                             object=handles["Reference Project 1"],
                             add=(
                                 StateEntryAdd(
-
                                     dimension=repair_dimension,
                                     statement="Reference Project 1 is queued.",
                                     basis_evidence_handles=(
@@ -5112,7 +5209,6 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
                         object=handles[f"Reference Project {ordinal}"],
                         add=(
                             StateEntryAdd(
-
                                 dimension="execution status",
                                 statement=(
                                     "It is queued."
@@ -5241,7 +5337,6 @@ def test_state_extension_repair_can_only_change_support_mode_or_reject(
                             object=atlas_handle,
                             add=(
                                 StateEntryAdd(
-
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     dimension="rollout status",
                                     statement="Maya Patel reports Atlas is in Security review.",
@@ -5433,7 +5528,6 @@ def test_referenced_state_closure_and_repair_preserve_required_review(
                             object=omar_handle,
                             add=(
                                 StateEntryAdd(
-
                                     dimension="Atlas service-health assessment",
                                     statement=(
                                         "Omar Reyes reports that Atlas service health is degraded."
@@ -5734,9 +5828,7 @@ def test_runtime_exposes_referenced_active_state_for_cross_owner_close(
     )
     assert len(indirect) == len(owners)
     assert sum(len(state.entries) for state in indirect) == len(owners) * entries_per_owner
-    assert all(
-        entry.lifecycle == stored_lifecycle for state in indirect for entry in state.entries
-    )
+    assert all(entry.lifecycle == stored_lifecycle for state in indirect for entry in state.entries)
     for owner in owners:
         closed = state_store.load_version(tenant, viewer, owner.object_id, 2)
         assert closed is not None
@@ -5786,7 +5878,6 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
                             object=atlas_handle,
                             add=(
                                 StateEntryAdd(
-
                                     dimension="required Nimbus approval state",
                                     statement=(
                                         "Atlas rollout's required Nimbus approval is pending."

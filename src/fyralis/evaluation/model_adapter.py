@@ -5,6 +5,9 @@ from dataclasses import dataclass
 
 from fyralis.evaluation.qualification import UsageAccounting
 from fyralis.semantic_loop import (
+    InlineSearchExecutor,
+    InlineSearchQuestions,
+    InlineSearchResult,
     SemanticModel,
     SemanticModelPreflightError,
     SemanticTurnRequest,
@@ -75,6 +78,22 @@ class EvaluationCallRecord:
     failure_category: str | None = None
     prompt_component_sizes: PromptComponentSizes | None = None
     semantic_run_id: str | None = None
+    inline_search_calls: int = 0
+    inline_search_questions: int = 0
+    inline_search_request_digests: tuple[str, ...] = ()
+    inline_search_result_digests: tuple[str, ...] = ()
+    inline_search_tool_result_digests: tuple[str, ...] = ()
+    inline_search_elapsed_milliseconds: int = 0
+
+
+@dataclass(frozen=True)
+class _InlineSearchAccounting:
+    calls: int
+    questions: int
+    request_digests: tuple[str, ...]
+    result_digests: tuple[str, ...]
+    tool_result_digests: tuple[str, ...]
+    elapsed_milliseconds: int
 
 
 class EvaluationOnlyModelAdapter:
@@ -126,6 +145,43 @@ class EvaluationOnlyModelAdapter:
         return total
 
     def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+        return self._recorded_deliberation(
+            request,
+            lambda: self._delegate.deliberate(request),
+            [],
+        )
+
+    def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
+        supports = getattr(self._delegate, "supports_inline_search", None)
+        return bool(callable(supports) and supports(request))
+
+    def deliberate_with_search(
+        self,
+        request: SemanticTurnRequest,
+        execute_search: InlineSearchExecutor,
+    ) -> SemanticTurnResponse:
+        deliberate = getattr(self._delegate, "deliberate_with_search", None)
+        if not callable(deliberate):
+            raise SemanticModelPreflightError("inline_search_provider_unsupported")
+        searches: list[InlineSearchResult] = []
+
+        def recorded_search(value: InlineSearchQuestions) -> InlineSearchResult:
+            result = execute_search(value)
+            searches.append(result)
+            return result
+
+        return self._recorded_deliberation(
+            request,
+            lambda: deliberate(request, recorded_search),
+            searches,
+        )
+
+    def _recorded_deliberation(
+        self,
+        request: SemanticTurnRequest,
+        invoke: Callable[[], SemanticTurnResponse],
+        searches: list[InlineSearchResult],
+    ) -> SemanticTurnResponse:
         if self.remaining_calls <= 0:
             raise PhysicalCallLimitExceeded("evaluation physical-call limit exhausted")
         semantic_request_characters = len(request.model_dump_json())
@@ -147,8 +203,9 @@ class EvaluationOnlyModelAdapter:
         semantic_run_id = _semantic_run_id(request)
         started = time.perf_counter_ns()
         try:
-            response = self._delegate.deliberate(request)
+            response = invoke()
         except Exception as error:
+            search_accounting = _inline_search_accounting(searches)
             self._record(
                 EvaluationCallRecord(
                     ordinal=len(self._records) + 1,
@@ -169,11 +226,18 @@ class EvaluationOnlyModelAdapter:
                     failure_category=_failure_category(error),
                     prompt_component_sizes=prompt_component_sizes,
                     semantic_run_id=semantic_run_id,
+                    inline_search_calls=search_accounting.calls,
+                    inline_search_questions=search_accounting.questions,
+                    inline_search_request_digests=search_accounting.request_digests,
+                    inline_search_result_digests=search_accounting.result_digests,
+                    inline_search_tool_result_digests=search_accounting.tool_result_digests,
+                    inline_search_elapsed_milliseconds=search_accounting.elapsed_milliseconds,
                 )
             )
             raise
         output_characters = len(response.model_dump_json())
         output_tokens = _estimated_tokens(output_characters)
+        search_accounting = _inline_search_accounting(searches)
         self._record(
             EvaluationCallRecord(
                 ordinal=len(self._records) + 1,
@@ -193,6 +257,12 @@ class EvaluationOnlyModelAdapter:
                 response_kind="search" if response.search is not None else "finalization",
                 prompt_component_sizes=prompt_component_sizes,
                 semantic_run_id=semantic_run_id,
+                inline_search_calls=search_accounting.calls,
+                inline_search_questions=search_accounting.questions,
+                inline_search_request_digests=search_accounting.request_digests,
+                inline_search_result_digests=search_accounting.result_digests,
+                inline_search_tool_result_digests=search_accounting.tool_result_digests,
+                inline_search_elapsed_milliseconds=search_accounting.elapsed_milliseconds,
             )
         )
         return response
@@ -215,6 +285,17 @@ class EvaluationOnlyModelAdapter:
         self._records.append(record)
         if self._record_sink is not None:
             self._record_sink(record)
+
+
+def _inline_search_accounting(searches: list[InlineSearchResult]) -> _InlineSearchAccounting:
+    return _InlineSearchAccounting(
+        calls=len(searches),
+        questions=sum(len(item.search.request.questions) for item in searches),
+        request_digests=tuple(item.request_digest for item in searches),
+        result_digests=tuple(item.result_digest for item in searches),
+        tool_result_digests=tuple(item.tool_result_digest for item in searches),
+        elapsed_milliseconds=sum(item.elapsed_milliseconds for item in searches),
+    )
 
 
 def _rendered_prompt_details(

@@ -1,4 +1,6 @@
 from fyralis.semantic_loop.prompts import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     PROMPT_VERSION,
     PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
@@ -102,6 +104,27 @@ def test_state_only_contract_versions_advance_for_lifecycle_neutral_direct_state
     assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v33"
 
 
+def test_v51_preserves_state_purpose_and_uses_in_session_search_guidance() -> None:
+    config = SemanticExecutionConfig(
+        prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+        protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    )
+    prompt = trusted_instructions(
+        RunMode.ASSIMILATE,
+        config=config,
+        state_only=True,
+        allowed_tools=(SemanticToolName.SEARCH_MEMORY, SemanticToolName.UPDATE_OBJECT_STATE),
+    )
+
+    assert INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v51"
+    assert INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v34"
+    assert prompt.startswith("Maintain Fyralis's current Object State")
+    assert "call the private `search_memory` tool" in prompt
+    assert "Review the returned grounded Evidence" in prompt
+    assert "Never return Search as the final result" in prompt
+    assert "emit only `search_memory`" not in prompt
+
+
 def test_claim_fidelity_policy_reaches_all_state_writing_paths() -> None:
     """Wiring assertions, not an automated semantic-quality judgment."""
     for mode in (RunMode.ASSIMILATE, RunMode.RECONCILE):
@@ -164,8 +187,7 @@ def test_state_claim_meaning_precedes_permission_in_every_state_writing_prompt()
             assert "Merely adding an attributed prefix" in normalized
             assert (
                 "Never add an assignment, designation, approval or decision "
-                "that the source did not establish"
-                in normalized
+                "that the source did not establish" in normalized
             )
             assert "not an action keyword" in normalized
             assert "authoritative operative record can establish an act" in normalized

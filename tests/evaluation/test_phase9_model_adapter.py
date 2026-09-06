@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 import pytest
 
@@ -12,6 +13,8 @@ from fyralis.foundation import HandleKind, RunHandle
 from fyralis.providers import ScriptedProvider
 from fyralis.semantic_loop import (
     ActivatedInvestigation,
+    InlineSearchQuestions,
+    InlineSearchResult,
     InvestigationActivationRoute,
     InvestigationHandle,
     NoChange,
@@ -19,6 +22,45 @@ from fyralis.semantic_loop import (
     SemanticTurnRequest,
     SemanticTurnResponse,
 )
+
+
+def test_evaluation_adapter_forwards_inline_search_and_separates_its_accounting() -> None:
+    response = SemanticTurnResponse(
+        finalization=SemanticFinalization(no_change=NoChange(reason="control response"))
+    )
+
+    class InlineProvider:
+        def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
+            del request
+            return True
+
+        def deliberate_with_search(self, request, execute_search):
+            del request
+            execute_search(InlineSearchQuestions(questions=("Atlas status?", "Atlas owner?")))
+            return response
+
+    def execute_search(value: InlineSearchQuestions) -> InlineSearchResult:
+        return InlineSearchResult.model_construct(
+            search=SimpleNamespace(request=SimpleNamespace(questions=value.questions)),
+            remaining_search_rounds=1,
+            request_digest="1" * 64,
+            result_digest="2" * 64,
+            tool_result_digest="3" * 64,
+            elapsed_milliseconds=17,
+        )
+
+    request = SemanticTurnRequest.model_construct()
+    adapter = EvaluationOnlyModelAdapter(InlineProvider(), physical_call_limit=1)
+
+    assert adapter.supports_inline_search(request)
+    assert adapter.deliberate_with_search(request, execute_search) == response
+    record = adapter.records[0]
+    assert adapter.usage.physical_model_calls == 1
+    assert (record.inline_search_calls, record.inline_search_questions) == (1, 2)
+    assert record.inline_search_request_digests == ("1" * 64,)
+    assert record.inline_search_result_digests == ("2" * 64,)
+    assert record.inline_search_tool_result_digests == ("3" * 64,)
+    assert record.inline_search_elapsed_milliseconds == 17
 
 
 def test_evaluation_adapter_hard_caps_and_accounts_without_selecting_a_provider() -> None:

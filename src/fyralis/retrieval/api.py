@@ -9,6 +9,7 @@ from fyralis.retrieval.types import (
     ContextBundle,
     EvidenceHydration,
     RetrievalSnapshot,
+    SearchReplayPayload,
     SearchRequest,
     SearchResultBundle,
 )
@@ -36,6 +37,23 @@ class ExposureResolver(Protocol):
         principal: PrincipalContext,
         context: ContextBundle,
     ) -> CanonicalExposure: ...
+
+
+class SearchReplayResolver(Protocol):
+    def make_search_replay_payload(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        result: SearchResultBundle,
+    ) -> SearchReplayPayload: ...
+
+    def hydrate_search_replay(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        request: SearchRequest,
+        payload: SearchReplayPayload,
+    ) -> SearchResultBundle: ...
 
 
 class EvidenceHydrator(Protocol):

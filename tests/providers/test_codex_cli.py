@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import subprocess
@@ -5,8 +6,12 @@ import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
+import httpx2
 import pytest
+from mcp.client.session import ClientSession
+from mcp.client.streamable_http import streamable_http_client
 from pydantic import ValidationError
 
 from fyralis.evaluation import EvaluationOnlyModelAdapter
@@ -19,7 +24,12 @@ from fyralis.providers import (
     CodexCliTimeout,
     CodexCliUnavailable,
 )
-from fyralis.providers.codex_cli import _parse_transport_call, _run_process
+from fyralis.providers.codex_cli import (
+    _parse_transport_call,
+    _parse_transport_response,
+    _run_process,
+    _strict_output_schema,
+)
 from fyralis.retrieval import (
     BootstrapMode,
     BudgetReport,
@@ -33,8 +43,10 @@ from fyralis.retrieval import (
     RetrievalSnapshot,
 )
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     ActivatedInvestigation,
     HistoricalObjectStateContext,
+    InlineSearchQuestions,
     InvestigateCall,
     InvestigationActivationRoute,
     InvestigationDurability,
@@ -164,6 +176,183 @@ def _request() -> SemanticTurnRequest:
         ),
         remaining_search_rounds=2,
     )
+
+
+def _inline_request() -> SemanticTurnRequest:
+    return _request().model_copy(
+        update={
+            "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+            "capabilities": frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
+            "allowed_tools": (
+                SemanticToolName.SEARCH_MEMORY,
+                SemanticToolName.UPDATE_OBJECT_STATE,
+                SemanticToolName.OPEN_INVESTIGATION,
+                SemanticToolName.NO_CHANGE,
+                SemanticToolName.ABSTAIN,
+            ),
+        }
+    )
+
+
+def test_v34_schema_and_parser_forbid_terminal_search() -> None:
+    request = _inline_request()
+    schema = _strict_output_schema(request)
+    assert "search_memory" not in json.dumps(schema)
+    with pytest.raises(ValueError, match="not allowed"):
+        _parse_transport_response(
+            request,
+            b'{"calls":[{"tool":"search_memory","questions":["missing fact"]}]}',
+        )
+
+
+def test_v34_structurally_accepts_dynamic_evidence_but_parser_keeps_it_untrusted() -> None:
+    request = _inline_request()
+    discovered = "h_0123456789abcdef01234567"
+    call = _parse_transport_call(
+        request,
+        SemanticToolName.OPEN_INVESTIGATION,
+        {
+            "tool": "open_investigation",
+            "focus_objects": ["h_abcdef0123456789abcdef01"],
+            "question": "Who owns the dependency?",
+            "materiality": "Ownership controls delivery.",
+            "resolution_need": "An authoritative ownership record.",
+            "seed_evidence_handles": [discovered],
+        },
+    )
+    assert isinstance(call, InvestigateCall)
+    assert call.seed_evidence_handles[0] == RunHandle(kind=HandleKind.EVIDENCE, token=discovered)
+
+
+def test_inline_provider_uses_invocation_local_private_mcp_without_leaking_token() -> None:
+    observed: dict[str, object] = {}
+
+    def tool_runner(
+        command: tuple[str, ...],
+        prompt: str,
+        workspace: Path,
+        timeout: float,
+        environment: dict[str, str],
+    ) -> subprocess.CompletedProcess[str]:
+        del workspace, timeout
+        observed.update(command=command, prompt=prompt, environment=environment)
+        _output_path(command).write_text(
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            encoding="utf-8",
+        )
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    provider = CodexCliProvider(CodexCliConfig(), tool_runner=tool_runner)
+    request = _inline_request()
+    response = provider.deliberate_with_search(
+        request,
+        lambda _: pytest.fail("the fake final response must not Search"),
+    )
+
+    assert isinstance(response.calls[0], NoChangeCall)
+    command = observed["command"]
+    prompt = observed["prompt"]
+    environment = observed["environment"]
+    assert isinstance(command, tuple)
+    assert isinstance(prompt, str)
+    assert isinstance(environment, dict)
+    assert "--ignore-user-config" in command
+    assert any("enabled_tools" in item and "search_memory" in item for item in command)
+    assert any("required=true" in item for item in command)
+    assert any("approval_mode" in item and "approve" in item for item in command)
+    token = next(iter(environment.values()))
+    assert token not in prompt
+    assert all(token not in item for item in command)
+    assert "private read-only `search_memory`" in prompt
+
+
+def test_inline_provider_keeps_one_private_server_alive_for_repeated_search_calls() -> None:
+    callback_questions: list[tuple[str, ...]] = []
+
+    def execute_search(value: InlineSearchQuestions) -> object:
+        questions = value.questions
+        callback_questions.append(questions)
+        return SimpleNamespace(
+            model_dump=lambda **_: {
+                "ordinal": len(callback_questions),
+                "questions": list(questions),
+                "remaining_search_rounds": 2 - len(callback_questions),
+            }
+        )
+
+    async def call_twice(url: str, token: str) -> None:
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {token}"}) as client,
+            streamable_http_client(url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            for question in ("What establishes Atlas?", "Who governs Atlas approval?"):
+                result = await session.call_tool("search_memory", {"questions": [question]})
+                assert not result.is_error
+
+    def tool_runner(
+        command: tuple[str, ...],
+        prompt: str,
+        workspace: Path,
+        timeout: float,
+        environment: dict[str, str],
+    ) -> subprocess.CompletedProcess[str]:
+        del prompt, timeout
+        url_setting = next(
+            item for item in command if item.startswith("mcp_servers.fyralis_search.url=")
+        )
+        url = url_setting.split("=", 1)[1].strip('"')
+        asyncio.run(call_twice(url, next(iter(environment.values()))))
+        _output_path(command).write_text(
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            encoding="utf-8",
+        )
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    response = CodexCliProvider(CodexCliConfig(), tool_runner=tool_runner).deliberate_with_search(
+        _inline_request(),
+        execute_search,  # type: ignore[arg-type]
+    )
+
+    assert isinstance(response.calls[0], NoChangeCall)
+    assert callback_questions == [
+        ("What establishes Atlas?",),
+        ("Who governs Atlas approval?",),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("error", "shutdown_reason"),
+    [
+        (RuntimeError("provider failed"), "provider_failure"),
+        (CodexCliTimeout("provider timed out"), "provider_timeout"),
+    ],
+)
+def test_inline_provider_records_mcp_shutdown_on_failure_and_timeout(
+    error: Exception, shutdown_reason: str
+) -> None:
+    events: list[dict[str, object]] = []
+
+    def tool_runner(
+        command: tuple[str, ...],
+        prompt: str,
+        workspace: Path,
+        timeout: float,
+        environment: dict[str, str],
+    ) -> subprocess.CompletedProcess[str]:
+        del command, prompt, workspace, timeout, environment
+        raise error
+
+    provider = CodexCliProvider(
+        CodexCliConfig(), tool_runner=tool_runner, mcp_event_sink=events.append
+    )
+    with pytest.raises(type(error)):
+        provider.deliberate_with_search(_inline_request(), lambda _: None)  # type: ignore[arg-type]
+
+    assert events[-2]["event"] == "server_stopping"
+    assert events[-1]["event"] == "server_stopped"
+    assert events[-1]["shutdown_reason"] == shutdown_reason
 
 
 def test_codex_cli_provider_renders_capabilities_in_stable_wire_order() -> None:
@@ -445,7 +634,6 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
                             "object": atlas.token,
                             "add": [
                                 {
-
                                     "dimension": "deployment review status",
                                     "epistemic_form": "governing_fact",
                                     "statement": "Atlas deployment is approved.",
@@ -818,7 +1006,6 @@ def test_codex_cli_projects_exact_signal_semantics_and_authority_ceiling() -> No
                         "retain attribution and meeting context."
                     ),
                     epistemic_ceiling="attributed_report",
-
                 ),
             ),
         }
@@ -840,7 +1027,6 @@ def test_codex_cli_projects_exact_signal_semantics_and_authority_ceiling() -> No
                     "retain attribution and meeting context."
                 ),
                 "epistemic_ceiling": "attributed_report",
-
             }
         ],
     }
@@ -855,7 +1041,6 @@ def test_codex_cli_projects_claim_ceiling_without_origin_permission() -> None:
                     signal_type="executive_email.graph.message.body.content",
                     description="An attributed executive communication and its explicit acts.",
                     epistemic_ceiling="attributed_report",
-
                 ),
             ),
         }
@@ -1458,9 +1643,7 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
                 ]
                 == 3
             )
-            focus_schema = schema["properties"]["seeds"]["items"]["properties"][
-                "focus_object_ids"
-            ]
+            focus_schema = schema["properties"]["seeds"]["items"]["properties"]["focus_object_ids"]
             assert "companyyear" in focus_schema["items"]["enum"]
             payload = {
                 "seeds": [
