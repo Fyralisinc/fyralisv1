@@ -75,8 +75,9 @@ user cannot expose DMs between other employees.
 
 ## 4. Create the Notion connection and obtain the Notion token
 
-1. Open the Notion Creator/Developer dashboard, choose **Build → Internal connections → Create a new
-   connection**, name it `Fyralis Company Trial`, and select the target workspace.
+1. In the target Notion workspace, press **Ctrl+K** (or **Cmd+K** on macOS), search for
+   **Connections**, open it, and choose **New connection**. Name it `Fyralis Company Trial` and
+   select the target workspace when prompted.
 2. In **Configuration**, enable only **Read content** and the minimum approved user-information
    capability. Copy the **Installation access token**.
 3. In the connection's **Content access** tab choose **Edit access**, then add the approved root
