@@ -5338,3 +5338,12 @@ not only the closure helper in isolation. The new variants fail with the live er
 query and pass after complete-row loading, including a REPLACE boundary and Learning crash/replay.
 Exact support checks remain strict; accepting inherited Evidence must not permit unrelated or
 incomplete Evidence. All other closure consumers inspected already load full entry rows.
+
+## 2026-09-06 — Distinguish repair recovery from later pipeline failures
+
+A failed Learning write with a durable transition can resume on an immutable-dump clone without
+re-generating the model proposal. Compare observed State before/after to prove no ingestion replay.
+A subsequent stale-State finding can fail closed because earlier identity admission consumed the
+shared semantic repair allowance; inspect call order and terminal receipt before blaming the
+reviewer's judgment. An answered question can still quote obsolete source status even while current
+State is correct. Answered-only mechanical checks must not hide an unanswered required question.

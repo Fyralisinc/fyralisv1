@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Live recovery of both failed Learning writes succeeds on repaired7bd57bc4 with zero new Learning
+  calls. Continuation uses20 new calls: baseline stops Q7-discovery abstention; candidate stops B5
+  shared semantic-repair exhaustion after detecting stale dependency. Candidate B4 preserves target
+  acceptance better than baseline, but full-story/prompt superiority remain unqualified. See
+  docs/reports/learning-extend-live-continuation-20260906.md.
 - Shared Learning EXTEND validation repaired: synthesized-State validation now loads complete
   observed rows and follows inherited support. 57 focused PostgreSQL/State/Learning checks pass;
   both failed live story runs remain untouched and unqualified. See
@@ -13183,3 +13188,12 @@ links and an intervening REPLACE are covered, along with missing/unrelated Evide
 All 57 focused State, Learning runtime and Scientific Learning checks pass; Ruff and runtime mypy
 pass. The test module retains six verified pre-existing mypy errors. No live calls or retained
 database writes were made. Prompt comparison and full-story qualification remain open.
+
+## 2026-09-06 — Paired live continuation after EXTEND repair
+
+Restored separate failed-dump clones, proved both saved Learning transitions commit without provider
+calls, then continued under inherited64-call arm ceilings. Candidate completed B2–B4 questions but
+B5 exhausted semantic repair after an unauthorized Person attribution and correctly detected stale
+KEEP. No B5 State writes. Baseline recovered B7 weakening, then Q7-discovery abstained after empty
+Searches; Q7-pattern also included stale January pending status.20 new calls,71 cumulative. Retained
+all originals and both live clones; no additional repair/run. Full story remains unqualified.

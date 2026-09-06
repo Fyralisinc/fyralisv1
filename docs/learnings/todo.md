@@ -540,3 +540,9 @@ Existing full-story, final Learning comparison, registry and production deferral
 failed live runs and their checkpoints remain preserved; no continuation was launched. Full-story
 qualification, old/new final Learning comparison, registry and production remain open. The repair
 restores the existing contract and introduces no temporary compatibility path or cleanup debt.
+
+2026-09-06 authorized paired live continuation consumed: both saved EXTEND Learning writes recover;
+20 new calls. Candidate stops B5 shared semantic-repair exhaustion; baseline stops Q7-discovery
+abstention and has a stale January-status answer concern. Preserve new failed clones and candidate
+passed B4 checkpoint. No further repair/retry authorized by this consumed run. Full-story, later
+candidate Learning, prompt promotion, registry and production qualification remain open.
