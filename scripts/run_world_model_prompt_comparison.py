@@ -53,7 +53,7 @@ def load_module(path: Path, name: str) -> ModuleType:
 def requests(saved_calls: Path) -> list[tuple[str, SemanticTurnRequest]]:
     rows = [json.loads(line) for line in saved_calls.read_text().splitlines()]
     row = next(row for row in rows if row.get("event") == "started" and row["ordinal"] == 2)
-    b6 = SemanticTurnRequest.model_validate(row["request"])
+    b6 = SemanticTurnRequest.model_validate_json(json.dumps(row["request"]), strict=False)
     historical = b6.model_dump(mode="json")
     for target in historical["object_local_states"]:
         for entry in target["entries"]:
@@ -67,7 +67,10 @@ def requests(saved_calls: Path) -> list[tuple[str, SemanticTurnRequest]]:
                 )
     result = [
         ("B6-original", b6),
-        ("B6-explicit-history", SemanticTurnRequest.model_validate(historical)),
+        (
+            "B6-explicit-history",
+            SemanticTurnRequest.model_validate_json(json.dumps(historical), strict=False),
+        ),
     ]
     fixtures = {fixture.case["case_id"]: fixture for fixture in compiler.build_case_fixtures()}
     return [*result, *((case_id, fixtures[case_id].request) for case_id in CASE_IDS)]
@@ -163,7 +166,9 @@ def run(root: Path) -> None:
     for ordinal, spec in enumerate(freeze["calls"], 1):
         directory = results_dir / f"{ordinal:02d}-{spec['case']}-{spec['arm']}"
         directory.mkdir()
-        request = SemanticTurnRequest.model_validate_json((root / spec["request"]).read_text())
+        request = SemanticTurnRequest.model_validate_json(
+            (root / spec["request"]).read_text(), strict=False
+        )
         provider_module = baseline if spec["arm"] == "baseline" else codex_cli
 
         def recorded_runner(
