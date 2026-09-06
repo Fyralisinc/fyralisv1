@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Three-way dependency diagnostic on unchanged revised prompt: explicit-current REVISE, explicit-
+  historical KEEP, original ambiguous KEEP with a historical explanation. Three calls, no writes.
+  This supports scope-interpretation sensitivity, not full qualification; separate question-scope
+  drift persists. See docs/reports/dependency-scope-three-way-20260906.md.
 - Isolated world-model prompt revision implemented on codex/assimilation-world-model-prompt.
   Shared result-first State policy, accurate temporal interpretation and explicit applicability
   replace duplicated projection/anti-restatement prose. State-only v54/general v53; protocols and
@@ -13099,3 +13103,13 @@ receipt and frozen files remain unchanged;152-file manifest and separate manual 
 156 local checks, scoped lint/type checks and public snapshot pass; three unavailable historical
 receipt tests excluded explicitly. Keep this candidate isolated and unqualified. See
 docs/reports/world-model-prompt-comparison-20260906.md for artifacts and exact proof boundary.
+
+## 2026-09-06 — Dependency scope contrast without prompt changes
+
+User authorized three cases after the closed16-call comparison. Same revised prompt, evidence and
+schema; only dependency label/statement differ. Explicit current applicability produces REVISE with
+EXTEND; explicit historical and original ambiguous entries produce KEEP. Original KEEP reason calls
+the dependency historical. Three no-retry calls parsed; all ten required entry dispositions covered.
+Full outputs still show duplicated acceptance and one independently historical notification question
+expanded with later information. No runtime/prompt changes or live writes. Preserve the distinction
+between successful target contrast and unresolved full B6 semantic qualification.

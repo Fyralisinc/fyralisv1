@@ -5284,3 +5284,13 @@ clarity, model discrimination and end-to-end State effects. Mechanical scoring a
 resolved-vs-closed choices and missing SUPPORT with false world meaning; preserve raw scores and
 record separate semantic interpretations. Never call prose simplification a fix before its targeted
 failure passes. Verify saved-JSON decoding and rendered baseline equality before paying for calls.
+
+## 2026-09-06 — Explicit applicability changes the model's decision in a controlled input
+
+In three matched B6 calls, an explicit current-target assertion was revised while an explicit
+historical approval and the original dated modifier were kept. The latter's reason expressly treats
+it as historical. This is evidence of sensitivity to State interpretation, not evidence that
+missing original sources make updating impossible. Label and statement changed jointly; explicit
+current wording strengthens a proposition, so do not call this a meaning-neutral paraphrase test
+or exclusive root-cause proof. Inspect full outputs: a correct target disposition can coexist with
+duplication or unwanted expansion of another question's scope.
