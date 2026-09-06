@@ -80,6 +80,7 @@ class SemanticToolName(StrEnum):
     SAME_AS = "same_as"
     RETIRE = "retire"
     UPDATE_OBJECT_STATE = "update_object_state"
+    REVIEW_STATE_COHERENCE = "review_state_coherence"
     OPEN_INVESTIGATION = "open_investigation"
     CONTINUE_INVESTIGATION = "continue_investigation"
     RESOLVE_INVESTIGATION = "resolve_investigation"
@@ -387,6 +388,18 @@ class AnswerCall(Contract):
         )
 
 
+class StateCoherenceFinding(Contract):
+    entry: ObjectLocalStateEntryHandle
+    verdict: Literal["compatible", "stale", "uncertain"]
+    reason: Annotated[str, Field(min_length=1, max_length=1000)]
+    evidence_handles: Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=8)]
+
+
+class StateCoherenceReviewCall(Contract):
+    tool: Literal["review_state_coherence"] = "review_state_coherence"
+    findings: Annotated[tuple[StateCoherenceFinding, ...], Field(min_length=1)]
+
+
 SemanticCall = Annotated[
     SearchCall
     | RememberCall
@@ -400,9 +413,15 @@ SemanticCall = Annotated[
     | RejectInvestigationCall
     | NoChangeCall
     | AbstainCall
-    | AnswerCall,
+    | AnswerCall
+    | StateCoherenceReviewCall,
     Field(discriminator="tool"),
 ]
+
+
+class StateCoherenceReview(Contract):
+    proposed_calls: Annotated[tuple[SemanticCall, ...], Field(min_length=1)]
+    required_entries: Annotated[tuple[ObjectLocalStateEntryHandle, ...], Field(min_length=1)]
 
 
 class ProtocolIssue(Contract):
@@ -429,6 +448,9 @@ class SemanticRepairScope(Contract):
     original_ordinals: Annotated[tuple[Annotated[int, Field(ge=1)], ...], Field(min_length=1)]
     invalid_calls: Annotated[tuple[SemanticCall, ...], Field(min_length=1)]
     issues: Annotated[tuple[SemanticIssue, ...], Field(min_length=1, max_length=4)]
+    coherence_findings: tuple[StateCoherenceFinding, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
     frozen_siblings: tuple[FrozenSemanticCall, ...] = ()
     allowed_replacement_tools: Annotated[tuple[SemanticToolName, ...], Field(min_length=1)]
     answer_support_repairs: tuple[AnswerSupportRepair, ...] = Field(
@@ -754,6 +776,9 @@ class SemanticTurnRequest(Contract):
     )
     allowed_tools: Annotated[tuple[SemanticToolName, ...], Field(min_length=1)]
     protocol_issues: tuple[ProtocolIssue, ...] = ()
+    coherence_review: StateCoherenceReview | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     repair_scope: SemanticRepairScope | None = None
     object_dossiers: tuple[ObjectDossier, ...] = ()
     unresolved_evidence_handles: tuple[RunHandle, ...] = ()
@@ -771,6 +796,13 @@ class SemanticTurnRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_turn(self) -> "SemanticTurnRequest":
+        if self.coherence_review is not None:
+            if self.mode == RunMode.QUESTION or self.allowed_tools != (
+                SemanticToolName.REVIEW_STATE_COHERENCE,
+            ):
+                raise ValueError("coherence review is read-only State assessment")
+        elif SemanticToolName.REVIEW_STATE_COHERENCE in self.allowed_tools:
+            raise ValueError("coherence tool requires a frozen proposal")
         expected = {
             RunMode.ASSIMILATE: BootstrapMode.ASSIMILATION,
             RunMode.RECONCILE: BootstrapMode.RECONCILIATION,
@@ -1172,6 +1204,7 @@ class SemanticTurnResponse(Contract):
                 if isinstance(
                     item,
                     (
+                        StateCoherenceReviewCall,
                         SearchCall,
                         RememberCall,
                         ReplaceCall,
@@ -1257,7 +1290,9 @@ class SemanticTurnResponse(Contract):
         if search_calls and (len(search_calls) != 1 or len(self.calls) != 1):
             raise ValueError("Search must be the only call in one response")
         terminal = [
-            call for call in self.calls if isinstance(call, (NoChangeCall, AbstainCall, AnswerCall))
+            call
+            for call in self.calls
+            if isinstance(call, (NoChangeCall, AbstainCall, AnswerCall, StateCoherenceReviewCall))
         ]
         if terminal and (len(terminal) != 1 or len(self.calls) != 1):
             raise ValueError("terminal calls cannot be mixed with semantic effects")

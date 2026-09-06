@@ -494,3 +494,10 @@ Single authorized continuation ended after five new calls, reusing25 saved calls
 B6 cross-Object dependency currency fails; Learning discovery additionally timed out. These remain
 for targeted follow-up, with passed B5 dump/cursor and later failure state preserved. No retry here.
 See inquiry-access-resume report. Full story/B7–B8, registry, transfer and production stay deferred.
+
+2026-09-06 user resumed and completed the bounded stale retained-State runtime repair. Cross-Object
+precommit audit, repair/re-review and replay control gates pass; exact B6 failed dependency is selected
+from saved inputs. Live audit quality is still pending: no new provider calls in this repair. Preserve
+B5/failure dumps and use a separately authorized bounded continuation; do not force old saved outputs
+through prompt52/protocol34. Earlier Learning timeout, B7–B8/full story, registry and production remain
+deferred. See `docs/reports/state-coherence-gate-20260906.md`.

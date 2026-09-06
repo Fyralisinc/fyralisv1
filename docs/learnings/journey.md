@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Precommit cross-Object State coherence gate implemented: risky retained observed entries require
+  a complete read-only audit before writes; stale/uncertain findings trigger bounded repair and
+  re-review. State-only prompt52/protocol34; control tests and exact saved B6 candidate selection
+  pass. No live rerun; model judgment and full story remain unqualified. See
+  `docs/reports/state-coherence-gate-20260906.md`.
 - Inquiry access repair passed fresh live Q5 public/private isolation after verified25-call
   reconstruction, avoiding repeated live calls. Five new calls ran (four complete, one Learning
   timeout). B6 still retains the old Project dependency after Orbit rescheduling; run stopped.
@@ -13014,3 +13019,13 @@ or review. Five new calls total (four completed); no retry/B7. Six width20 batch
 121 records; original failed bundle unchanged. Final and passed-checkpoint dumps verified, live DB
 retained, all three preparation DBs verified and cleaned. Separate adjudication preserves both the
 semantic failure and timeout. No post-stop runtime edit. Full report records hashes/proof boundary.
+
+## 2026-09-06 — Reject stale retained State before commit
+
+User authorized the stale-knowledge repair. Added a bounded separate audit over structurally admitted
+cross-Object proposals, exact finding coverage and Evidence visibility checks, full-proposal repair
+with findings, re-review, protocol correction and journal reconstruction. Successful control tests
+prove no writes before compatible review and preserve valid historical/enduring facts. The gate
+selects the exact saved B6 dependency; all45 original bundle files remain unchanged. No live calls
+or registry/schema changes. State-only prompt52/protocol34 supersede current51/33 defaults; original
+receipts remain immutable. See the State coherence report for tests, lifecycle and limits.

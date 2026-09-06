@@ -7735,3 +7735,19 @@ Reconstruction is not fresh live quality. Keep inherited33 physical calls in the
 allowing95 new calls maximum, sol medium/180 seconds/zero retries. Save real checkpoint dumps going
 forward, inspect evidence before releasing each checkpoint, and stop on the first new decisive
 failure. Original failed database/receipts remain unchanged; no general product resume mechanism.
+
+## DEC-20260906-283 — Independent precommit review of risky retained State
+
+An explicit KEEP disposition proves review coverage, not semantic compatibility. When an observed
+retained entry references another Object receiving a proposed State change, require a separate
+read-only assessment of the combined proposal before finalization writes. Every candidate needs
+one compatible/stale/uncertain finding with issued Evidence. Only complete compatibility permits
+that exact proposal to commit. Stale/uncertain findings repair the full proposal within the existing
+budget; repair cannot bypass review by revising/closing the flagged entry or dropping all updates.
+The audit must preserve historical outcomes and enduring relationships when legitimately scoped.
+
+Use the existing model interface and journal attempts; add no model selector, new persistence or
+retrieval pass. Structural admission remains necessary; audit output creates no Evidence authority.
+Fail closed on missing context, invalid review, provider failure, exhaustion or a partially rejected
+proposal. State-only prompt52/protocol34 identify this contract. The same model may still judge
+incorrectly; control tests do not qualify live semantic quality or whole-company completeness.

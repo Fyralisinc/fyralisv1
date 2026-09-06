@@ -22937,6 +22937,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -32841,6 +32842,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -34621,6 +34623,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -34631,6 +34634,70 @@
         ],
         "title": "SemanticToolName",
         "type": "string"
+      },
+      "StateCoherenceFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "evidence_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Evidence Handles",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "compatible",
+              "stale",
+              "uncertain"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "verdict",
+          "reason",
+          "evidence_handles"
+        ],
+        "title": "StateCoherenceFinding",
+        "type": "object"
+      },
+      "StateCoherenceReviewCall": {
+        "additionalProperties": false,
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/StateCoherenceFinding"
+            },
+            "minItems": 1,
+            "title": "Findings",
+            "type": "array"
+          },
+          "tool": {
+            "const": "review_state_coherence",
+            "default": "review_state_coherence",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "findings"
+        ],
+        "title": "StateCoherenceReviewCall",
+        "type": "object"
       },
       "StateEntryAdd": {
         "additionalProperties": false,
@@ -34888,6 +34955,14 @@
         "title": "Answer Support Repairs",
         "type": "array"
       },
+      "coherence_findings": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StateCoherenceFinding"
+        },
+        "title": "Coherence Findings",
+        "type": "array"
+      },
       "frozen_siblings": {
         "default": [],
         "items": {
@@ -34910,6 +34985,7 @@
               "replace": "#/$defs/ReplaceCall",
               "resolve_investigation": "#/$defs/ResolveInvestigationCall",
               "retire": "#/$defs/RetireCall",
+              "review_state_coherence": "#/$defs/StateCoherenceReviewCall",
               "same_as": "#/$defs/SameAsCall",
               "search_memory": "#/$defs/SearchCall",
               "update_object_state": "#/$defs/UpdateObjectStateCall"
@@ -34955,6 +35031,9 @@
             },
             {
               "$ref": "#/$defs/AnswerCall"
+            },
+            {
+              "$ref": "#/$defs/StateCoherenceReviewCall"
             }
           ]
         },
@@ -35488,6 +35567,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -40359,6 +40439,14 @@
             "title": "Answer Support Repairs",
             "type": "array"
           },
+          "coherence_findings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateCoherenceFinding"
+            },
+            "title": "Coherence Findings",
+            "type": "array"
+          },
           "frozen_siblings": {
             "default": [],
             "items": {
@@ -40381,6 +40469,7 @@
                   "replace": "#/$defs/ReplaceCall",
                   "resolve_investigation": "#/$defs/ResolveInvestigationCall",
                   "retire": "#/$defs/RetireCall",
+                  "review_state_coherence": "#/$defs/StateCoherenceReviewCall",
                   "same_as": "#/$defs/SameAsCall",
                   "search_memory": "#/$defs/SearchCall",
                   "update_object_state": "#/$defs/UpdateObjectStateCall"
@@ -40426,6 +40515,9 @@
                 },
                 {
                   "$ref": "#/$defs/AnswerCall"
+                },
+                {
+                  "$ref": "#/$defs/StateCoherenceReviewCall"
                 }
               ]
             },
@@ -40663,6 +40755,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -40673,6 +40766,159 @@
         ],
         "title": "SemanticToolName",
         "type": "string"
+      },
+      "StateCoherenceFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "evidence_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Evidence Handles",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "compatible",
+              "stale",
+              "uncertain"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "verdict",
+          "reason",
+          "evidence_handles"
+        ],
+        "title": "StateCoherenceFinding",
+        "type": "object"
+      },
+      "StateCoherenceReview": {
+        "additionalProperties": false,
+        "properties": {
+          "proposed_calls": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "abstain": "#/$defs/AbstainCall",
+                  "answer": "#/$defs/AnswerCall",
+                  "continue_investigation": "#/$defs/ContinueInvestigationCall",
+                  "no_change": "#/$defs/NoChangeCall",
+                  "open_investigation": "#/$defs/InvestigateCall",
+                  "reject_investigation": "#/$defs/RejectInvestigationCall",
+                  "remember": "#/$defs/RememberCall",
+                  "replace": "#/$defs/ReplaceCall",
+                  "resolve_investigation": "#/$defs/ResolveInvestigationCall",
+                  "retire": "#/$defs/RetireCall",
+                  "review_state_coherence": "#/$defs/StateCoherenceReviewCall",
+                  "same_as": "#/$defs/SameAsCall",
+                  "search_memory": "#/$defs/SearchCall",
+                  "update_object_state": "#/$defs/UpdateObjectStateCall"
+                },
+                "propertyName": "tool"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/SearchCall"
+                },
+                {
+                  "$ref": "#/$defs/RememberCall"
+                },
+                {
+                  "$ref": "#/$defs/ReplaceCall"
+                },
+                {
+                  "$ref": "#/$defs/SameAsCall"
+                },
+                {
+                  "$ref": "#/$defs/RetireCall"
+                },
+                {
+                  "$ref": "#/$defs/UpdateObjectStateCall"
+                },
+                {
+                  "$ref": "#/$defs/InvestigateCall"
+                },
+                {
+                  "$ref": "#/$defs/ContinueInvestigationCall"
+                },
+                {
+                  "$ref": "#/$defs/ResolveInvestigationCall"
+                },
+                {
+                  "$ref": "#/$defs/RejectInvestigationCall"
+                },
+                {
+                  "$ref": "#/$defs/NoChangeCall"
+                },
+                {
+                  "$ref": "#/$defs/AbstainCall"
+                },
+                {
+                  "$ref": "#/$defs/AnswerCall"
+                },
+                {
+                  "$ref": "#/$defs/StateCoherenceReviewCall"
+                }
+              ]
+            },
+            "minItems": 1,
+            "title": "Proposed Calls",
+            "type": "array"
+          },
+          "required_entries": {
+            "items": {
+              "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+            },
+            "minItems": 1,
+            "title": "Required Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "proposed_calls",
+          "required_entries"
+        ],
+        "title": "StateCoherenceReview",
+        "type": "object"
+      },
+      "StateCoherenceReviewCall": {
+        "additionalProperties": false,
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/StateCoherenceFinding"
+            },
+            "minItems": 1,
+            "title": "Findings",
+            "type": "array"
+          },
+          "tool": {
+            "const": "review_state_coherence",
+            "default": "review_state_coherence",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "findings"
+        ],
+        "title": "StateCoherenceReviewCall",
+        "type": "object"
       },
       "StateEntryAdd": {
         "additionalProperties": false,
@@ -40965,6 +41211,17 @@
         "title": "Capabilities",
         "type": "array",
         "uniqueItems": true
+      },
+      "coherence_review": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/StateCoherenceReview"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "context": {
         "$ref": "#/$defs/ContextBundle"
@@ -41664,6 +41921,70 @@
         "title": "SearchCall",
         "type": "object"
       },
+      "StateCoherenceFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "evidence_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Evidence Handles",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "compatible",
+              "stale",
+              "uncertain"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "verdict",
+          "reason",
+          "evidence_handles"
+        ],
+        "title": "StateCoherenceFinding",
+        "type": "object"
+      },
+      "StateCoherenceReviewCall": {
+        "additionalProperties": false,
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/StateCoherenceFinding"
+            },
+            "minItems": 1,
+            "title": "Findings",
+            "type": "array"
+          },
+          "tool": {
+            "const": "review_state_coherence",
+            "default": "review_state_coherence",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "findings"
+        ],
+        "title": "StateCoherenceReviewCall",
+        "type": "object"
+      },
       "StateEntryAdd": {
         "additionalProperties": false,
         "properties": {
@@ -41919,6 +42240,7 @@
               "replace": "#/$defs/ReplaceCall",
               "resolve_investigation": "#/$defs/ResolveInvestigationCall",
               "retire": "#/$defs/RetireCall",
+              "review_state_coherence": "#/$defs/StateCoherenceReviewCall",
               "same_as": "#/$defs/SameAsCall",
               "search_memory": "#/$defs/SearchCall",
               "update_object_state": "#/$defs/UpdateObjectStateCall"
@@ -41964,6 +42286,9 @@
             },
             {
               "$ref": "#/$defs/AnswerCall"
+            },
+            {
+              "$ref": "#/$defs/StateCoherenceReviewCall"
             }
           ]
         },
@@ -41972,6 +42297,1119 @@
       }
     },
     "required": []
+  },
+  "fyralis.semantic_loop.types.StateCoherenceFinding": {
+    "$defs": {
+      "HandleKind": {
+        "enum": [
+          "evidence",
+          "object",
+          "proposition",
+          "source_instance"
+        ],
+        "title": "HandleKind",
+        "type": "string"
+      },
+      "ObjectLocalStateEntryHandle": {
+        "additionalProperties": false,
+        "description": "Opaque stable reference to one active Object-local State entry.",
+        "properties": {
+          "token": {
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ObjectLocalStateEntryHandle",
+        "type": "object"
+      },
+      "RunHandle": {
+        "additionalProperties": false,
+        "description": "An opaque run-local reference issued to the semantic model.",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/HandleKind"
+          },
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "title": "RunHandle",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "entry": {
+        "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+      },
+      "evidence_handles": {
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Evidence Handles",
+        "type": "array"
+      },
+      "reason": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      },
+      "verdict": {
+        "enum": [
+          "compatible",
+          "stale",
+          "uncertain"
+        ],
+        "title": "Verdict",
+        "type": "string"
+      }
+    },
+    "required": [
+      "entry",
+      "verdict",
+      "reason",
+      "evidence_handles"
+    ]
+  },
+  "fyralis.semantic_loop.types.StateCoherenceReview": {
+    "$defs": {
+      "AbstainCall": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "tool": {
+            "const": "abstain",
+            "default": "abstain",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "AbstainCall",
+        "type": "object"
+      },
+      "AnswerCall": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage_statement": {
+            "minLength": 1,
+            "title": "Coverage Statement",
+            "type": "string"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/$defs/AnswerSegment"
+            },
+            "minItems": 1,
+            "title": "Segments",
+            "type": "array"
+          },
+          "tool": {
+            "const": "answer",
+            "default": "answer",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "segments",
+          "coverage_statement"
+        ],
+        "title": "AnswerCall",
+        "type": "object"
+      },
+      "AnswerSegment": {
+        "additionalProperties": false,
+        "properties": {
+          "citation_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Citation Handles",
+            "type": "array"
+          },
+          "factual": {
+            "title": "Factual",
+            "type": "boolean"
+          },
+          "state_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "State Entry Version Ids",
+            "type": "array"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "factual"
+        ],
+        "title": "AnswerSegment",
+        "type": "object"
+      },
+      "ContinueInvestigationCall": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Evidence Handles",
+            "type": "array"
+          },
+          "investigation": {
+            "$ref": "#/$defs/InvestigationHandle"
+          },
+          "next_needed": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Next Needed",
+            "type": "string"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "tool": {
+            "const": "continue_investigation",
+            "default": "continue_investigation",
+            "title": "Tool",
+            "type": "string"
+          },
+          "working_state": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Working State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "investigation",
+          "reason",
+          "working_state",
+          "next_needed"
+        ],
+        "title": "ContinueInvestigationCall",
+        "type": "object"
+      },
+      "HandleKind": {
+        "enum": [
+          "evidence",
+          "object",
+          "proposition",
+          "source_instance"
+        ],
+        "title": "HandleKind",
+        "type": "string"
+      },
+      "InvestigateCall": {
+        "additionalProperties": false,
+        "description": "Open one bounded, noncanonical question from issued trigger Evidence.",
+        "properties": {
+          "focus_objects": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Objects",
+            "type": "array"
+          },
+          "materiality": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Materiality",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "resolution_need": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Resolution Need",
+            "type": "string"
+          },
+          "seed_evidence_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Seed Evidence Handles",
+            "type": "array"
+          },
+          "tool": {
+            "const": "open_investigation",
+            "default": "open_investigation",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "focus_objects",
+          "question",
+          "materiality",
+          "resolution_need",
+          "seed_evidence_handles"
+        ],
+        "title": "InvestigateCall",
+        "type": "object"
+      },
+      "InvestigationDurability": {
+        "enum": [
+          "local_only",
+          "reusable_structure"
+        ],
+        "title": "InvestigationDurability",
+        "type": "string"
+      },
+      "InvestigationHandle": {
+        "additionalProperties": false,
+        "description": "Opaque run-local handle for noncanonical investigation state.",
+        "properties": {
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "InvestigationHandle",
+        "type": "object"
+      },
+      "NoChangeCall": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "tool": {
+            "const": "no_change",
+            "default": "no_change",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "NoChangeCall",
+        "type": "object"
+      },
+      "ObjectLocalStateCloseDisposition": {
+        "enum": [
+          "resolved",
+          "retracted",
+          "no_longer_current"
+        ],
+        "title": "ObjectLocalStateCloseDisposition",
+        "type": "string"
+      },
+      "ObjectLocalStateEntryHandle": {
+        "additionalProperties": false,
+        "description": "Opaque stable reference to one active Object-local State entry.",
+        "properties": {
+          "token": {
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ObjectLocalStateEntryHandle",
+        "type": "object"
+      },
+      "ObjectLocalStateLifecycle": {
+        "description": "Whether a belief persists until revised or represents a closable episode.",
+        "enum": [
+          "continuous",
+          "episodic"
+        ],
+        "title": "ObjectLocalStateLifecycle",
+        "type": "string"
+      },
+      "ObjectLocalStateRevisionSupportMode": {
+        "description": "How one revision's current belief relates to its predecessor support.",
+        "enum": [
+          "replace",
+          "extend"
+        ],
+        "title": "ObjectLocalStateRevisionSupportMode",
+        "type": "string"
+      },
+      "RejectInvestigationCall": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Evidence Handles",
+            "type": "array"
+          },
+          "investigation": {
+            "$ref": "#/$defs/InvestigationHandle"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "tool": {
+            "const": "reject_investigation",
+            "default": "reject_investigation",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "investigation",
+          "reason"
+        ],
+        "title": "RejectInvestigationCall",
+        "type": "object"
+      },
+      "RememberCall": {
+        "additionalProperties": false,
+        "properties": {
+          "statement": {
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "tool": {
+            "const": "remember",
+            "default": "remember",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement"
+        ],
+        "title": "RememberCall",
+        "type": "object"
+      },
+      "ReplaceCall": {
+        "additionalProperties": false,
+        "properties": {
+          "statement": {
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "tool": {
+            "const": "replace",
+            "default": "replace",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "statement"
+        ],
+        "title": "ReplaceCall",
+        "type": "object"
+      },
+      "ResolveInvestigationCall": {
+        "additionalProperties": false,
+        "properties": {
+          "durability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/InvestigationDurability"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "evidence_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Evidence Handles",
+            "type": "array"
+          },
+          "investigation": {
+            "$ref": "#/$defs/InvestigationHandle"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "represented_by": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunHandle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "tool": {
+            "const": "resolve_investigation",
+            "default": "resolve_investigation",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "investigation",
+          "reason"
+        ],
+        "title": "ResolveInvestigationCall",
+        "type": "object"
+      },
+      "RetireCall": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "tool": {
+            "const": "retire",
+            "default": "retire",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "reason"
+        ],
+        "title": "RetireCall",
+        "type": "object"
+      },
+      "RunHandle": {
+        "additionalProperties": false,
+        "description": "An opaque run-local reference issued to the semantic model.",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/HandleKind"
+          },
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "title": "RunHandle",
+        "type": "object"
+      },
+      "SameAsCall": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Evidence Handles",
+            "type": "array"
+          },
+          "target": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "tool": {
+            "const": "same_as",
+            "default": "same_as",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "title": "SameAsCall",
+        "type": "object"
+      },
+      "SearchCall": {
+        "additionalProperties": false,
+        "properties": {
+          "questions": {
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "tool": {
+            "const": "search_memory",
+            "default": "search_memory",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "title": "SearchCall",
+        "type": "object"
+      },
+      "StateCoherenceFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "evidence_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Evidence Handles",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "compatible",
+              "stale",
+              "uncertain"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "verdict",
+          "reason",
+          "evidence_handles"
+        ],
+        "title": "StateCoherenceFinding",
+        "type": "object"
+      },
+      "StateCoherenceReviewCall": {
+        "additionalProperties": false,
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/StateCoherenceFinding"
+            },
+            "minItems": 1,
+            "title": "Findings",
+            "type": "array"
+          },
+          "tool": {
+            "const": "review_state_coherence",
+            "default": "review_state_coherence",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "findings"
+        ],
+        "title": "StateCoherenceReviewCall",
+        "type": "object"
+      },
+      "StateEntryAdd": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Basis Evidence Handles",
+            "type": "array"
+          },
+          "dimension": {
+            "description": "A compact natural-language label for the independently changing Object-local question answered by this entry.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Dimension",
+            "type": "string"
+          },
+          "epistemic_form": {
+            "$ref": "#/$defs/StateEntryEpistemicForm",
+            "default": "governing_fact"
+          },
+          "lifecycle": {
+            "$ref": "#/$defs/ObjectLocalStateLifecycle",
+            "default": "continuous"
+          },
+          "statement": {
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "maxLength": 1980,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "statement",
+          "basis_evidence_handles"
+        ],
+        "title": "StateEntryAdd",
+        "type": "object"
+      },
+      "StateEntryClosure": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Basis Evidence Handles",
+            "type": "array"
+          },
+          "disposition": {
+            "$ref": "#/$defs/ObjectLocalStateCloseDisposition"
+          },
+          "entry": {
+            "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "disposition",
+          "reason",
+          "basis_evidence_handles"
+        ],
+        "title": "StateEntryClosure",
+        "type": "object"
+      },
+      "StateEntryEpistemicForm": {
+        "description": "How strongly the cited Evidence is allowed to answer the State question.",
+        "enum": [
+          "governing_fact",
+          "attributed_report",
+          "qualified_synthesis"
+        ],
+        "title": "StateEntryEpistemicForm",
+        "type": "string"
+      },
+      "StateEntryKeep": {
+        "additionalProperties": false,
+        "description": "Explicit review assertion that an active State answer remains current.",
+        "properties": {
+          "entry": {
+            "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "reason": {
+            "description": "Why this exact issued question still needs its unchanged current answer after applying the visible Evidence.",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "reason"
+        ],
+        "title": "StateEntryKeep",
+        "type": "object"
+      },
+      "StateEntryRevision": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_evidence_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Basis Evidence Handles",
+            "type": "array"
+          },
+          "entry": {
+            "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "epistemic_form": {
+            "$ref": "#/$defs/StateEntryEpistemicForm",
+            "default": "governing_fact"
+          },
+          "statement": {
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "maxLength": 1980,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "support_mode": {
+            "$ref": "#/$defs/ObjectLocalStateRevisionSupportMode"
+          }
+        },
+        "required": [
+          "entry",
+          "support_mode",
+          "statement",
+          "basis_evidence_handles"
+        ],
+        "title": "StateEntryRevision",
+        "type": "object"
+      },
+      "StateEntrySupport": {
+        "additionalProperties": false,
+        "description": "Independent corroboration that does not change the active State belief.",
+        "properties": {
+          "entry": {
+            "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "evidence_handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "reason": {
+            "description": "Why Evidence supports the whole answer, including temporal scope.",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "evidence_handle",
+          "reason"
+        ],
+        "title": "StateEntrySupport",
+        "type": "object"
+      },
+      "UpdateObjectStateCall": {
+        "additionalProperties": false,
+        "properties": {
+          "add": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateEntryAdd"
+            },
+            "maxItems": 16,
+            "title": "Add",
+            "type": "array"
+          },
+          "close": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateEntryClosure"
+            },
+            "maxItems": 16,
+            "title": "Close",
+            "type": "array"
+          },
+          "keep": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateEntryKeep"
+            },
+            "title": "Keep",
+            "type": "array"
+          },
+          "object": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "revise": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateEntryRevision"
+            },
+            "maxItems": 16,
+            "title": "Revise",
+            "type": "array"
+          },
+          "support": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateEntrySupport"
+            },
+            "maxItems": 16,
+            "title": "Support",
+            "type": "array"
+          },
+          "tool": {
+            "const": "update_object_state",
+            "default": "update_object_state",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object"
+        ],
+        "title": "UpdateObjectStateCall",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "proposed_calls": {
+        "items": {
+          "discriminator": {
+            "mapping": {
+              "abstain": "#/$defs/AbstainCall",
+              "answer": "#/$defs/AnswerCall",
+              "continue_investigation": "#/$defs/ContinueInvestigationCall",
+              "no_change": "#/$defs/NoChangeCall",
+              "open_investigation": "#/$defs/InvestigateCall",
+              "reject_investigation": "#/$defs/RejectInvestigationCall",
+              "remember": "#/$defs/RememberCall",
+              "replace": "#/$defs/ReplaceCall",
+              "resolve_investigation": "#/$defs/ResolveInvestigationCall",
+              "retire": "#/$defs/RetireCall",
+              "review_state_coherence": "#/$defs/StateCoherenceReviewCall",
+              "same_as": "#/$defs/SameAsCall",
+              "search_memory": "#/$defs/SearchCall",
+              "update_object_state": "#/$defs/UpdateObjectStateCall"
+            },
+            "propertyName": "tool"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SearchCall"
+            },
+            {
+              "$ref": "#/$defs/RememberCall"
+            },
+            {
+              "$ref": "#/$defs/ReplaceCall"
+            },
+            {
+              "$ref": "#/$defs/SameAsCall"
+            },
+            {
+              "$ref": "#/$defs/RetireCall"
+            },
+            {
+              "$ref": "#/$defs/UpdateObjectStateCall"
+            },
+            {
+              "$ref": "#/$defs/InvestigateCall"
+            },
+            {
+              "$ref": "#/$defs/ContinueInvestigationCall"
+            },
+            {
+              "$ref": "#/$defs/ResolveInvestigationCall"
+            },
+            {
+              "$ref": "#/$defs/RejectInvestigationCall"
+            },
+            {
+              "$ref": "#/$defs/NoChangeCall"
+            },
+            {
+              "$ref": "#/$defs/AbstainCall"
+            },
+            {
+              "$ref": "#/$defs/AnswerCall"
+            },
+            {
+              "$ref": "#/$defs/StateCoherenceReviewCall"
+            }
+          ]
+        },
+        "minItems": 1,
+        "title": "Proposed Calls",
+        "type": "array"
+      },
+      "required_entries": {
+        "items": {
+          "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+        },
+        "minItems": 1,
+        "title": "Required Entries",
+        "type": "array"
+      }
+    },
+    "required": [
+      "proposed_calls",
+      "required_entries"
+    ]
+  },
+  "fyralis.semantic_loop.types.StateCoherenceReviewCall": {
+    "$defs": {
+      "HandleKind": {
+        "enum": [
+          "evidence",
+          "object",
+          "proposition",
+          "source_instance"
+        ],
+        "title": "HandleKind",
+        "type": "string"
+      },
+      "ObjectLocalStateEntryHandle": {
+        "additionalProperties": false,
+        "description": "Opaque stable reference to one active Object-local State entry.",
+        "properties": {
+          "token": {
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ObjectLocalStateEntryHandle",
+        "type": "object"
+      },
+      "RunHandle": {
+        "additionalProperties": false,
+        "description": "An opaque run-local reference issued to the semantic model.",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/HandleKind"
+          },
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "title": "RunHandle",
+        "type": "object"
+      },
+      "StateCoherenceFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "evidence_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Evidence Handles",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "compatible",
+              "stale",
+              "uncertain"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "verdict",
+          "reason",
+          "evidence_handles"
+        ],
+        "title": "StateCoherenceFinding",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "findings": {
+        "items": {
+          "$ref": "#/$defs/StateCoherenceFinding"
+        },
+        "minItems": 1,
+        "title": "Findings",
+        "type": "array"
+      },
+      "tool": {
+        "const": "review_state_coherence",
+        "default": "review_state_coherence",
+        "title": "Tool",
+        "type": "string"
+      }
+    },
+    "required": [
+      "findings"
+    ]
   },
   "fyralis.semantic_loop.types.TriggerAccounting": {
     "$defs": {
@@ -42862,6 +44300,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -43925,6 +45364,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -45205,6 +46645,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -46182,6 +47623,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -47358,6 +48800,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -48258,6 +49701,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -49178,6 +50622,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -50039,6 +51484,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",
@@ -51159,6 +52605,7 @@
           "same_as",
           "retire",
           "update_object_state",
+          "review_state_coherence",
           "open_investigation",
           "continue_investigation",
           "resolve_investigation",

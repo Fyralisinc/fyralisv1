@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Protocol, cast
 
 from fyralis.evidence import (
@@ -49,6 +49,7 @@ from fyralis.semantic_loop.admission import (
     TrustedAdmission,
 )
 from fyralis.semantic_loop.api import SemanticModel
+from fyralis.semantic_loop.coherence import COHERENCE_INSTRUCTIONS, coherence_candidates
 from fyralis.semantic_loop.errors import (
     EquivalentCurrentPropositionAdmissionError,
     GroundingAdmissionError,
@@ -160,6 +161,8 @@ from fyralis.semantic_loop.types import (
     SemanticToolName,
     SemanticTurnRequest,
     SemanticTurnResponse,
+    StateCoherenceReview,
+    StateCoherenceReviewCall,
     TriggerAccounting,
     TriggerSemanticDisposition,
 )
@@ -189,6 +192,11 @@ class _SemanticRepairNeeded(ValueError):
         super().__init__(pending.error_code)
 
 
+class _CoherenceNeeded(Exception):
+    def __init__(self, review: StateCoherenceReview) -> None:
+        self.review = review
+
+
 @dataclass(frozen=True)
 class _PendingRepair:
     original_calls: tuple[SemanticCall, ...]
@@ -211,6 +219,9 @@ class _ExecutionState:
     semantic_repairs: int = 0
     protocol_issues: tuple[ProtocolIssue, ...] = ()
     pending_repair: _PendingRepair | None = None
+    pending_coherence: StateCoherenceReview | None = None
+    coherence_entries: tuple[ObjectLocalStateEntryHandle, ...] = ()
+    approved_coherence_calls: tuple[SemanticCall, ...] | None = None
 
     @property
     def repairs(self) -> int:
@@ -498,7 +509,7 @@ class SemanticLoop:
                 )
                 self._journal.mark_terminal(request, lease, outcome)
                 return outcome
-            if attempt.error_code is not None:
+            if attempt.error_code is not None and state.pending_coherence is None:
                 try:
                     state.pending_repair = _pending_from_error(
                         attempt.response.calls,
@@ -537,6 +548,11 @@ class SemanticLoop:
             + 1
             + request.config.max_protocol_corrections
             + request.config.max_semantic_repairs
+            + (
+                1 + request.config.max_semantic_repairs
+                if state.object_state_snapshot is not None
+                else 0
+            )
         )
         while journal.semantic_calls < max_provider_calls:
             turn = self._turn_request(request, state)
@@ -642,6 +658,10 @@ class SemanticLoop:
                 response,
                 searches_by_ordinal,
             )
+        except _CoherenceNeeded as error:
+            state.pending_coherence = error.review
+            state.coherence_entries = error.review.required_entries
+            return None
         except _RetryableResponse as error:
             outcome = self._failed(
                 request,
@@ -925,6 +945,24 @@ class SemanticLoop:
             max_questions_per_search=request.config.max_questions_per_search,
             remaining_search_rounds=remaining_search_rounds,
         )
+        if state.pending_coherence is not None:
+            turn = SemanticTurnRequest.model_validate(
+                turn.model_copy(
+                    update={
+                        "phase": (
+                            SemanticPhase.PROTOCOL_CORRECTION
+                            if state.protocol_issues
+                            else SemanticPhase.FINALIZATION
+                        ),
+                        "instructions": COHERENCE_INSTRUCTIONS,
+                        "allowed_tools": (SemanticToolName.REVIEW_STATE_COHERENCE,),
+                        "protocol_issues": state.protocol_issues,
+                        "repair_scope": None,
+                        "coherence_review": state.pending_coherence,
+                    }
+                ).model_dump(mode="python")
+            )
+            return turn
         return _compact_object_state_repair_turn(turn)
 
     def _process_response(
@@ -937,6 +975,45 @@ class SemanticLoop:
         response: SemanticTurnResponse,
         searches_by_ordinal: dict[int, JournalSearch],
     ) -> SemanticRunOutcome | None:
+        if state.pending_coherence is not None:
+            review = state.pending_coherence
+            if len(response.calls) != 1 or not isinstance(
+                response.calls[0], StateCoherenceReviewCall
+            ):
+                raise _UnresolvedResponse("state_coherence_review_invalid")
+            findings = response.calls[0].findings
+            found = [f.entry for f in findings]
+            evidence = set(turn.model_evidence_handles)
+            if (
+                len(found) != len(set(found))
+                or set(found) != set(review.required_entries)
+                or any(not set(f.evidence_handles) <= evidence for f in findings)
+            ):
+                raise _UnresolvedResponse("state_coherence_review_incomplete")
+            state.pending_coherence = None
+            if any(f.verdict != "compatible" for f in findings):
+                coherence_error = _repair_needed(
+                    review.proposed_calls,
+                    tuple(range(1, len(review.proposed_calls) + 1)),
+                    "state_coherence_conflict",
+                    _repair_tools(request, state),
+                )
+                coherence_error.pending = replace(
+                    coherence_error.pending,
+                    scope=coherence_error.pending.scope.model_copy(
+                        update={"coherence_findings": findings}
+                    ),
+                )
+                raise coherence_error
+            state.approved_coherence_calls = review.proposed_calls
+            return self._finalize(
+                request,
+                lease,
+                state,
+                self._turn_request(request, state),
+                attempt_number,
+                review.proposed_calls,
+            )
         illegal = tuple(
             ordinal
             for ordinal, call in enumerate(response.calls, start=1)
@@ -1010,6 +1087,10 @@ class SemanticLoop:
             # before recombination is admitted so frozen siblings retain their original authority
             # and every write remains atomic.
             finalization_turn = self._turn_request(request, state)
+            if state.coherence_entries and not any(
+                isinstance(c, UpdateObjectStateCall) for c in calls
+            ):
+                raise _UnresolvedResponse("state_coherence_repair_abandoned")
             return self._finalize(
                 request,
                 lease,
@@ -1514,6 +1595,31 @@ class SemanticLoop:
         ]
         if settlement_issues:
             raise _repair_needed_for_issues(calls, settlement_issues, repair_tools)
+        if state.object_state_snapshot is not None and indexed_object_states:
+            candidates = tuple(
+                sorted(
+                    set(state.coherence_entries)
+                    | set(
+                        coherence_candidates(
+                            calls,
+                            state.object_state_snapshot,
+                            {item.handle.token: item.object_id for item in context.objects},
+                        )
+                    ),
+                    key=lambda h: h.token,
+                )
+            )
+            # A partially rejected finalization is not a complete proposal to audit.
+            # Preserve the existing fail-closed repair outcome instead of losing its receipt.
+            if candidates and rejected_noncanonical_calls:
+                raise _StructuralResponse("state_coherence_requires_complete_proposal")
+            if candidates and state.approved_coherence_calls != calls:
+                visible = {entry.entry for obj in turn.object_local_states for entry in obj.entries}
+                if not set(candidates) <= visible:
+                    raise _UnresolvedResponse("state_coherence_context_incomplete")
+                raise _CoherenceNeeded(
+                    StateCoherenceReview(proposed_calls=calls, required_entries=candidates)
+                )
         commit = None
         if bound is not None:
             assert self._memory_writer is not None

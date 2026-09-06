@@ -5239,3 +5239,13 @@ Prove access restrictions across continuation and every consumer, not only inqui
 Checkpoint releases must happen after inspecting their evidence, in a separate dependent step.
 Combining a read/check and an unconditional continue write caused one unintended post-failure batch
 in this run. Preserve that operator error alongside the original decision and the corrected stop.
+
+## 2026-09-06 — Coverage is not compatibility
+
+Requiring an explicit KEEP for every affected entry closes omission but cannot prove that a retained
+answer is still current after another Object changes. An authentic source may establish historical
+truth while its plan is superseded. Audit the combined proposed result before writes, distinguish
+history and enduring dependencies from current dated plans, and re-audit repair rather than treating
+repair as intrinsically improving quality. Journal reconstruction must carry the original proposal
+and rejected findings, not mistake the audit response for the mutation draft. Scripted refusal tests
+prove the commit boundary; only live qualification tests the auditor's semantic judgment.
