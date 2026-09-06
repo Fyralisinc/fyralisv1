@@ -309,6 +309,7 @@ def build_semantic_reconciliation_fixture(
             ReconciliationSignalType(
                 signal_type=item.signal_type,
                 description=item.description,
+
             )
             for item in definitions
         ),
@@ -355,6 +356,7 @@ def build_semantic_reconciliation_fixture(
 def ideal_semantic_output(
     fixture: SemanticReconciliationFixture,
 ) -> BeliefReconciliationOutput:
+    """Represent frozen intended facts without requalifying them under current authority."""
     expectation = fixture.case.semantic_expectation
     if expectation.no_change:
         return BeliefReconciliationOutput(no_change_evidence_handles=(fixture.trigger_handle,))
@@ -363,6 +365,7 @@ def ideal_semantic_output(
     for expected_object in expectation.objects:
         beliefs = tuple(
             ReconciledBelief(
+
                 belief=(
                     None
                     if item.existing_topic is None

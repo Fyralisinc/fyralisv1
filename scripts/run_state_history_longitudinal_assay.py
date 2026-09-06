@@ -26,7 +26,12 @@ from fyralis.evaluation import (
     SemanticObligations,
     evaluate_semantic_obligations,
 )
-from fyralis.evidence import Evidence, EvidenceCandidate, EvidenceKind, RevisionCapability
+from fyralis.evidence import (
+    Evidence,
+    EvidenceCandidate,
+    EvidenceKind,
+    RevisionCapability,
+)
 from fyralis.foundation import (
     AccessLabel,
     EvidenceId,
@@ -491,6 +496,7 @@ class ProviderFreeH7Model:
                 object=object_handles["Atlas"],
                 add=(
                     StateEntryAdd(
+
                         dimension="assay current state",
                         statement=expectation.state,
                         basis_evidence_handles=_state_basis_handles(request),

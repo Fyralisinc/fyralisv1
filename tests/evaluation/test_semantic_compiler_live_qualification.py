@@ -1,3 +1,5 @@
+import hashlib
+
 from fyralis.foundation import HandleKind, RunHandle
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
@@ -119,6 +121,7 @@ def test_scorer_rejects_wrong_owner_and_wrong_add_dimension() -> None:
                 object=harbor,
                 add=(
                     StateEntryAdd(
+
                         lifecycle=ObjectLocalStateLifecycle.EPISODIC,
                         dimension="release status",
                         statement="Harbor is ready for release.",
@@ -146,6 +149,7 @@ def test_scorer_accepts_bounded_semantic_alias_but_rejects_generic_fusion() -> N
                 object=harbor,
                 add=(
                     StateEntryAdd(
+
                         dimension="launch prerequisite",
                         statement="Harbor launch requires available Quill capacity.",
                         basis_evidence_handles=(fixture.trigger_handle,),
@@ -160,6 +164,7 @@ def test_scorer_accepts_bounded_semantic_alias_but_rejects_generic_fusion() -> N
                 object=harbor,
                 add=(
                     StateEntryAdd(
+
                         dimension="execution status",
                         statement="Harbor cannot launch until Quill capacity is available.",
                         basis_evidence_handles=(fixture.trigger_handle,),
@@ -215,6 +220,7 @@ def test_scorer_accepts_only_declared_material_optional_actions() -> None:
         object=harbor,
         add=(
             StateEntryAdd(
+
                 dimension="current release status",
                 statement="Harbor is released successfully.",
                 basis_evidence_handles=(fixture.trigger_handle,),
@@ -228,6 +234,7 @@ def test_scorer_accepts_only_declared_material_optional_actions() -> None:
                 update={
                     "add": (
                         StateEntryAdd(
+
                             dimension="marketing plan",
                             statement="Harbor needs a marketing plan.",
                             basis_evidence_handles=(fixture.trigger_handle,),
@@ -382,6 +389,7 @@ def test_canonical_locus_deduplicates_one_relation_but_keeps_two_predicates() ->
         object=arbor,
         add=(
             StateEntryAdd(
+
                 dimension="promised migration window",
                 statement="Arbor has been promised a Friday migration window by Customer Success.",
                 basis_evidence_handles=(one_relation.trigger_handle,),
@@ -399,84 +407,67 @@ def test_canonical_locus_deduplicates_one_relation_but_keeps_two_predicates() ->
     assert score_case(two_predicates, _ideal_response(two_predicates))["passed"] is True
 
 
-def test_v3_live_responses_replay_as_29_semantic_passes_for_the_right_failures() -> None:
+def test_v3_historical_adds_are_not_upgraded_without_origin() -> None:
     source = (
         ROOT
         / "artifacts/evaluation/semantic-compiler-live-v3/runs"
         / "20260830Tstable-question-v3/live-receipt-v1.json"
     )
 
+    original_digest = hashlib.sha256(source.read_bytes()).hexdigest()
     receipt = build_replay_receipt(source)
 
     assert receipt["executed_provider_calls"] == 0
-    assert receipt["replay_completed"] is True
+    assert receipt["replay_completed"] is False
     assert receipt["source_attempt_count"] == 32
-    assert receipt["passed_attempts"] == 29
-    assert receipt["failed_attempts"] == 3
-    assert receipt["new_cases_not_replayed"] == [
-        "SC17_REVISION_RETAINS_UNCHANGED_FACTOR",
-        "SC18_DISTINCT_RELATIONS_FOR_TWO_PARTICIPANTS",
-        *sorted(FIXED_POINT_CASE_IDS),
-    ]
-    failed = [
-        (item["case_id"], item["repetition"])
+    assert receipt["current_live_gate_passed"] is False
+    assert any(
+        item["score"] is None and "stored_response_contract_incompatible" in (item["error"] or "")
         for item in receipt["outcomes"]
-        if item["score"]["passed"] is False
-    ]
-    assert sorted(failed) == [
-        ("SC01_MULTI_DIMENSION_ONE_OWNER", 1),
-        ("SC01_MULTI_DIMENSION_ONE_OWNER", 2),
-        ("SC04_COMMITMENT_OWNER", 1),
-    ]
+    )
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == original_digest
 
 
-def test_v4_live_responses_replay_as_35_passes_with_only_semantic_delta_failure() -> None:
+def test_v4_historical_adds_are_not_upgraded_without_origin() -> None:
     source = (
         ROOT
         / "artifacts/evaluation/semantic-compiler-live-v4/runs"
         / "20260830Tatomic-state-v4/live-receipt-v1.json"
     )
 
+    original_digest = hashlib.sha256(source.read_bytes()).hexdigest()
     receipt = build_replay_receipt(source)
 
     assert receipt["executed_provider_calls"] == 0
-    assert receipt["replay_completed"] is True
+    assert receipt["replay_completed"] is False
     assert receipt["source_attempt_count"] == 36
-    assert receipt["passed_attempts"] == 35
-    assert receipt["failed_attempts"] == 1
-    assert receipt["new_cases_not_replayed"] == sorted(FIXED_POINT_CASE_IDS)
-    failed = [
-        (item["case_id"], item["repetition"])
+    assert receipt["current_live_gate_passed"] is False
+    assert any(
+        item["score"] is None and "stored_response_contract_incompatible" in (item["error"] or "")
         for item in receipt["outcomes"]
-        if item["score"]["passed"] is False
-    ]
-    assert failed == [("SC16_STAGE_REVISE_DEPENDENCY_SUPPORT", 1)]
+    )
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == original_digest
 
 
-def test_v5_live_responses_replay_without_claiming_new_fixed_point_cases() -> None:
+def test_v5_historical_adds_are_not_upgraded_without_origin() -> None:
     source = (
         ROOT
         / "artifacts/evaluation/semantic-compiler-live-v5/runs"
         / "20260830Tsemantic-delta-v5/live-receipt-v1.json"
     )
 
+    original_digest = hashlib.sha256(source.read_bytes()).hexdigest()
     receipt = build_replay_receipt(source)
 
     assert receipt["executed_provider_calls"] == 0
-    assert receipt["replay_completed"] is True
+    assert receipt["replay_completed"] is False
     assert receipt["source_attempt_count"] == 36
-    assert receipt["passed_attempts"] == 34
-    assert receipt["failed_attempts"] == 2
-    assert receipt["new_cases_not_replayed"] == sorted(FIXED_POINT_CASE_IDS)
-    failed = [
-        (item["case_id"], item["repetition"])
+    assert receipt["current_live_gate_passed"] is False
+    assert any(
+        item["score"] is None and "stored_response_contract_incompatible" in (item["error"] or "")
         for item in receipt["outcomes"]
-        if item["score"]["passed"] is False
-    ]
-    assert failed == [
-        ("SC01_MULTI_DIMENSION_ONE_OWNER", 1),
-        ("SC01_MULTI_DIMENSION_ONE_OWNER", 2),
-    ]
+    )
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == original_digest
 
 
 def test_scorer_rejects_duplicate_update_calls_for_one_owner() -> None:
@@ -511,6 +502,7 @@ def test_scorer_rejects_support_using_any_evidence_other_than_trigger() -> None:
     bad_support = StateEntrySupport(
         entry=update.support[0].entry,
         evidence_handle=RunHandle(kind=HandleKind.EVIDENCE, token="unrelated-evidence"),
+        reason="Attempted unrelated support; evaluation must reject it.",
     )
     wrong = SemanticTurnResponse(calls=(update.model_copy(update={"support": (bad_support,)}),))
 
@@ -533,6 +525,7 @@ def test_no_change_cases_reject_abstention_or_state_updates() -> None:
                 object=cedar,
                 add=(
                     StateEntryAdd(
+
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         dimension="execution status",
                         statement="Cedar was queued last month.",

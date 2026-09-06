@@ -1,0 +1,125 @@
+{
+  "corpus_version": "scientific-learning-world-model-v2",
+  "fallback_owner_key": "companyyear",
+  "objects": [
+    {
+      "object_key": "companyyear",
+      "kind": "organization",
+      "canonical_name": "Northstar Systems 2026"
+    },
+    {
+      "object_key": "atlas",
+      "kind": "project",
+      "canonical_name": "Project Atlas"
+    },
+    {
+      "object_key": "beacon",
+      "kind": "project",
+      "canonical_name": "Project Beacon"
+    },
+    {
+      "object_key": "comet",
+      "kind": "project",
+      "canonical_name": "Project Comet"
+    },
+    {
+      "object_key": "delta",
+      "kind": "project",
+      "canonical_name": "Project Delta"
+    },
+    {
+      "object_key": "ember",
+      "kind": "project",
+      "canonical_name": "Project Ember"
+    },
+    {
+      "object_key": "forge",
+      "kind": "project",
+      "canonical_name": "Project Forge"
+    }
+  ],
+  "phases": [
+    {
+      "phase_id": "initial_pattern",
+      "state_versions": [
+        {
+          "object_key": "atlas",
+          "entry_key": "atlas-review-outcome",
+          "entry_version": 1,
+          "dimension": "latest release review outcome",
+          "statement": "Project Atlas used the standard final release checklist, was classified as medium operational risk, had no assigned rollback owner, and required four days to receive final approval.",
+          "effective_at": "2026-01-08T16:00:00Z"
+        },
+        {
+          "object_key": "beacon",
+          "entry_key": "beacon-review-outcome",
+          "entry_version": 1,
+          "dimension": "latest release review outcome",
+          "statement": "Project Beacon used the standard final release checklist, was classified as medium operational risk, had no assigned rollback owner, and required three days to receive final approval.",
+          "effective_at": "2026-01-09T16:00:00Z"
+        },
+        {
+          "object_key": "comet",
+          "entry_key": "comet-review-outcome",
+          "entry_version": 1,
+          "dimension": "latest release review outcome",
+          "statement": "Project Comet used the standard final release checklist, was classified as medium operational risk, had no assigned rollback owner, and required five days to receive final approval.",
+          "effective_at": "2026-01-10T16:00:00Z"
+        },
+        {
+          "object_key": "delta",
+          "entry_key": "delta-review-outcome",
+          "entry_version": 1,
+          "dimension": "latest release review outcome",
+          "statement": "Project Delta used the standard final release checklist, was classified as medium operational risk, had an assigned rollback owner before review, and received final approval on the same day.",
+          "effective_at": "2026-01-11T16:00:00Z"
+        },
+        {
+          "object_key": "ember",
+          "entry_key": "ember-review-outcome",
+          "entry_version": 1,
+          "dimension": "latest release review outcome",
+          "statement": "Project Ember used the standard final release checklist, was classified as medium operational risk, had an assigned rollback owner before review, and received final approval on the same day.",
+          "effective_at": "2026-01-12T16:00:00Z"
+        },
+        {
+          "object_key": "forge",
+          "entry_key": "forge-review-outcome",
+          "entry_version": 1,
+          "dimension": "latest release review outcome",
+          "statement": "Project Forge used the standard final release checklist, was classified as medium operational risk, had an assigned rollback owner before review, and received final approval on the same day.",
+          "effective_at": "2026-01-13T16:00:00Z"
+        }
+      ]
+    },
+    {
+      "phase_id": "counterexamples",
+      "state_versions": [
+        {
+          "object_key": "atlas",
+          "entry_key": "atlas-review-outcome",
+          "entry_version": 2,
+          "dimension": "latest release review outcome",
+          "statement": "Project Atlas's later review again used the standard final release checklist at medium operational risk, still had no assigned rollback owner, but received final approval on the same day.",
+          "effective_at": "2026-02-08T16:00:00Z"
+        },
+        {
+          "object_key": "beacon",
+          "entry_key": "beacon-review-outcome",
+          "entry_version": 2,
+          "dimension": "latest release review outcome",
+          "statement": "Project Beacon's later review again used the standard final release checklist at medium operational risk, still had no assigned rollback owner, but received final approval on the same day.",
+          "effective_at": "2026-02-09T16:00:00Z"
+        },
+        {
+          "object_key": "comet",
+          "entry_key": "comet-review-outcome",
+          "entry_version": 2,
+          "dimension": "latest release review outcome",
+          "statement": "Project Comet's later review again used the standard final release checklist at medium operational risk, still had no assigned rollback owner, but received final approval on the same day.",
+          "effective_at": "2026-02-10T16:00:00Z"
+        }
+      ]
+    }
+  ]
+}

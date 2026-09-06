@@ -1,5 +1,6 @@
 import hashlib
 import json
+import warnings
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from itertools import pairwise
@@ -101,7 +102,7 @@ def observe_repair_drift(
 def observations_from_persisted_attempts(
     attempts: Sequence[Mapping[str, Any]],
 ) -> tuple[RepairDriftObservation, ...]:
-    """Recover effective rejected/repair comparisons from persisted attempt receipts."""
+    """Compare current-contract receipts; warn when older schemas require their pinned runtime."""
 
     observations: list[RepairDriftObservation] = []
     attempts_by_run: dict[str | None, list[Mapping[str, Any]]] = {}
@@ -122,6 +123,11 @@ def observations_from_persisted_attempts(
                 before = _persisted_response(before_json)
                 raw_after = _persisted_response(after_json)
             except ValueError:
+                warnings.warn(
+                    "Skipping incompatible repair receipts; inspect with their pinned runtime.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
                 continue
             after = _effective_repair(before, raw_after, error_code)
             observations.append(observe_repair_drift(before, after, error_code=error_code))
@@ -129,31 +135,11 @@ def observations_from_persisted_attempts(
 
 
 def _persisted_response(payload: Mapping[str, Any]) -> SemanticTurnResponse:
-    """Read frozen summary-era State calls without restoring their writable contract."""
+    """Never synthesize an origin or Evidence basis for an incompatible historical call."""
 
-    adapted = dict(payload)
-    calls = adapted.get("calls")
-    if isinstance(calls, list):
-        adapted["calls"] = [
-            _legacy_state_call(call) if isinstance(call, Mapping) else call for call in calls
-        ]
-    return SemanticTurnResponse.model_validate_json(json.dumps(adapted, separators=(",", ":")))
-
-
-def _legacy_state_call(call: Mapping[str, Any]) -> dict[str, Any]:
-    if call.get("tool") != "update_object_state" or "summary" not in call:
-        return dict(call)
-    adapted = {key: value for key, value in call.items() if key != "summary"}
-    summary = call.get("summary")
-    statement = summary[:1_000] if isinstance(summary, str) and summary else "Legacy State entry."
-    adapted["add"] = [
-        {
-            "dimension": "legacy evaluation state",
-            "statement": statement,
-            "basis_evidence_handles": [{"kind": "evidence", "token": "legacy_evaluation_basis"}],
-        }
-    ]
-    return adapted
+    return SemanticTurnResponse.model_validate_json(
+        json.dumps(dict(payload), separators=(",", ":"))
+    )
 
 
 def _effective_repair(

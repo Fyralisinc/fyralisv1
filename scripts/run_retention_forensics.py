@@ -161,7 +161,6 @@ def _adapt_preserved_response(
     calls = payload.get("calls")
     if not isinstance(calls, list):
         return payload
-    basis = [item.model_dump(mode="json") for item in request.model_evidence_handles[-8:]]
     adapted: list[object] = []
     for raw in calls:
         if not isinstance(raw, dict) or raw.get("tool") != "update_object_state":
@@ -170,17 +169,8 @@ def _adapt_preserved_response(
         call = dict(raw)
         summary = call.pop("summary", None)
         if isinstance(summary, str):
-            call.update(
-                {
-                    "add": [
-                        {
-                            "statement": summary,
-                            "basis_evidence_handles": basis,
-                        }
-                    ],
-                    "revise": [],
-                    "close": [],
-                }
+            raise ValueError(
+                "legacy State summaries have no declared origin; replay with their pinned runtime"
             )
         adapted.append(call)
     payload["calls"] = adapted

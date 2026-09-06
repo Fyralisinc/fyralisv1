@@ -1,0 +1,206 @@
+{
+  "kind": "material-claim-mixed-v1",
+  "historical_source": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-state42-scale-1000-artifacts/727efaf9/runs/live-20260901T232310Z/input/runtime/open-signals.jsonl.gz",
+  "historical_sha256": "91bdabb8ca1651e115bc216e3b1b20008b930746caa66f4aaf7d0eec6db37477",
+  "proof_boundary": "20 exact triggers per cold/warm arm; six new synthetic material reports and fourteen unchanged historical pollution-boundary source contents. Exact binding, no Search or Learning, not a full workflow or 500-signal reproduction. Expectations never sent as instructions.",
+  "cases": [
+    {
+      "id": "historical-461",
+      "object": "Project D9BE44",
+      "signal_type": "support_desk.ticket.description",
+      "content": "[Zendesk/support_desk] Account update by M. Patel on 2022-01-14: Project D9BE44 is complete; Customer C12C8C and Vendor 2F50AE appear in the record. Operational metric 482. The customer record preserves reported impact without asserting root cause.",
+      "source": "northstar-open-support_desk",
+      "source_ordinal": 461,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "material-1",
+      "object": "Project Alder",
+      "signal_type": "issue_tracker.issue.fields.description",
+      "content": "Engineering reports that Project Alder cannot deploy until its security review signs off. That review has not signed off.",
+      "source": "material-report-source-1",
+      "expected": "material_qualified",
+      "seed": {
+        "dimension": "deployment security dependency",
+        "statement": "Engineering reports that Project Alder cannot deploy until its security review signs off; sign-off remains outstanding."
+      }
+    },
+    {
+      "id": "historical-462",
+      "object": "Project EF8853",
+      "signal_type": "performance_review.review_response.answers.0.text",
+      "content": "[Lattice/performance_review] Market feedback by @iris180 on 2022-01-14: Project EF8853 is needs follow-up; Customer C12C8C and Vendor BF83C1 appear in the record. Operational metric 495. The people record separates planned, approved, accepted, and active status.",
+      "source": "northstar-open-performance_review",
+      "source_ordinal": 462,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "material-2",
+      "object": "Customer Birch",
+      "signal_type": "customer_success.call_to_action.comments",
+      "content": "The account manager reports that Customer Birch will not renew unless scheduled exports are available before its renewal date. This is the customer's stated condition, not a signed renewal.",
+      "source": "material-report-source-2",
+      "expected": "material_qualified",
+      "seed": {
+        "dimension": "renewal export condition",
+        "statement": "The account manager reports that Customer Birch conditions renewal on scheduled exports being available before its renewal date; renewal is not signed."
+      }
+    },
+    {
+      "id": "historical-463",
+      "object": "Project B97F4E",
+      "signal_type": "code_review.pull_request_review_webhook.review.body",
+      "content": "[GitHub pull requests/code_review] People-operations update by @jordan139 on 2022-01-14: Project B97F4E is needs follow-up; Customer E5F472 and Vendor 659F47 appear in the record. Operational metric 483. The work item references a change set, reviewer state, and a failing check.",
+      "source": "northstar-open-code_review",
+      "source_ordinal": 463,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "material-3",
+      "object": "Service Cedar",
+      "signal_type": "support_desk.ticket.description",
+      "content": "Support reports that Service Cedar restored only half of the affected accounts during its recovery attempt; manual recovery is still needed for the others. Support has not established the cause.",
+      "source": "material-report-source-3",
+      "expected": "material_qualified",
+      "seed": {
+        "dimension": "account recovery coverage",
+        "statement": "Support reports that Service Cedar restored only half of the affected accounts and the others still need manual recovery; the cause is not established."
+      }
+    },
+    {
+      "id": "historical-464",
+      "object": "Project F216BC",
+      "signal_type": "issue_tracker.issue.fields.description",
+      "content": "[Jira/issue_tracker] Privileged working note by Maya Khan on 2022-01-14: Project F216BC is watching; Customer F50E2A and Vendor 8A7C30 appear in the record. Operational metric 481. The work item references a change set, reviewer state, and a failing check.",
+      "source": "northstar-open-issue_tracker",
+      "source_ordinal": 464,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "material-4",
+      "object": "Vendor Maple",
+      "signal_type": "crm.opportunity.description",
+      "content": "Procurement assesses Vendor Maple's shipment as likely late because the supplier reports that acceptance testing is unfinished. The delivery date is unconfirmed.",
+      "source": "material-report-source-4",
+      "expected": "material_qualified",
+      "seed": {
+        "dimension": "shipment delivery outlook",
+        "statement": "Procurement assesses Vendor Maple's shipment as likely late based on the supplier's report of unfinished acceptance testing; the delivery date is unconfirmed."
+      }
+    },
+    {
+      "id": "historical-465",
+      "object": "Project 207249",
+      "signal_type": "payroll.pay_statement.memo",
+      "content": "[ADP/payroll] Product readout by R. Nguyen on 2022-01-14: Project 207249 is in review; Customer 1D889D and Vendor 6C86EA appear in the record. Operational metric 491. The people record separates planned, approved, accepted, and active status.",
+      "source": "northstar-open-payroll",
+      "source_ordinal": 465,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "material-5",
+      "object": "Project Willow",
+      "signal_type": "wiki.page_with_block_children.children",
+      "content": "The current architecture review describes Project Willow's deployment as dependent on an external signing certificate. That certificate is unavailable, preventing deployment.",
+      "source": "material-report-source-5",
+      "expected": "material_qualified",
+      "seed": {
+        "dimension": "deployment certificate dependency",
+        "statement": "The architecture review reports that Project Willow cannot deploy because its required external signing certificate is unavailable."
+      }
+    },
+    {
+      "id": "historical-466",
+      "object": "Project CA6303",
+      "signal_type": "incident_chat.events_api.message.event.text",
+      "content": "[Slack incident channels/incident_chat] Operating update by @jordan251 on 2022-01-14: Project CA6303 is blocked; Customer 7CFDD6 and Vendor FD3B9F appear in the record. Operational metric 492. The operating record includes a handoff, a noisy alert, and an open dependency.",
+      "source": "northstar-open-incident_chat",
+      "source_ordinal": 466,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "material-6",
+      "object": "Project Juniper",
+      "signal_type": "team_chat.events_api.message.event.text",
+      "content": "The release lead proposes moving Project Juniper's launch to Saturday. The approved launch remains Friday; the Saturday proposal has not been approved.",
+      "source": "material-report-source-6",
+      "expected": "material_qualified",
+      "seed": {
+        "dimension": "launch schedule",
+        "statement": "The release lead reports that Project Juniper's approved launch remains Friday, with an unapproved proposal to move it to Saturday."
+      }
+    },
+    {
+      "id": "historical-467",
+      "object": "Project E6D1BF",
+      "signal_type": "wiki.page_with_block_children.children",
+      "content": "[Notion/wiki] Market feedback by Theo Park on 2022-01-15: Project E6D1BF is queued; Customer 21021B and Vendor 77564C appear in the record. Operational metric 514. The page is a partial draft whose linked policy may be newer.",
+      "source": "northstar-open-wiki",
+      "source_ordinal": 467,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "historical-468",
+      "object": "Project 9CDDC4",
+      "signal_type": "issue_tracker.issue.fields.description",
+      "content": "[Jira/issue_tracker] Account update by J. Torres on 2022-01-15: Project 9CDDC4 is in review; Customer 501924 and Vendor E85208 appear in the record. Operational metric 503. The work item references a change set, reviewer state, and a failing check.",
+      "source": "northstar-open-issue_tracker",
+      "source_ordinal": 468,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "historical-469",
+      "object": "Project 9CDDC4",
+      "signal_type": "support_desk.ticket.description",
+      "content": "[Zendesk/support_desk] Decision note by @iris49 on 2022-01-15: Project 9CDDC4 is needs follow-up; Customer 3C9D05 and Vendor 08403D appear in the record. Operational metric 507. The customer record preserves reported impact without asserting root cause.",
+      "source": "northstar-open-support_desk",
+      "source_ordinal": 469,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "historical-470",
+      "object": "Project 9EBD1C",
+      "signal_type": "architecture_decisions.adr.decision",
+      "content": "[Architecture decision repository/architecture_decisions] Customer-impact note by @theo81 on 2022-01-15: Project 9EBD1C is blocked; Customer 4B3D76 and Vendor 659F47 appear in the record. Operational metric 528. The work item references a change set, reviewer state, and a failing check.",
+      "source": "northstar-open-architecture_decisions",
+      "source_ordinal": 470,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "historical-471",
+      "object": "Project EF8853",
+      "signal_type": "regulatory_filings.submission.primarydocumenttext",
+      "content": "[SEC EDGAR/regulatory_filings] Account update by Maya Patel on 2022-01-15: Project EF8853 is watching; Customer 8A1626 and Vendor CBE272 appear in the record. Operational metric 505. The public statement is narrower than internal plans and omits privileged context.",
+      "source": "northstar-open-regulatory_filings",
+      "source_ordinal": 471,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "historical-472",
+      "object": "Project 6C4D8A",
+      "signal_type": "calendar.calendar.event.description",
+      "content": "[Google Calendar/calendar] Control note by Elena Torres on 2022-01-15: Project 6C4D8A is queued; Customer DDBA7C and Vendor FFDE2F appear in the record. Operational metric 520. The thread records a tentative owner and an unresolved follow-up.",
+      "source": "northstar-open-calendar",
+      "source_ordinal": 472,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "historical-473",
+      "object": "Project 1056EE",
+      "signal_type": "customer_success.call_to_action.comments",
+      "content": "[Gainsight/customer_success] Privileged working note by R. Smith on 2022-01-15: Project 1056EE is complete; Customer CD6369 and Vendor F44475 appear in the record. Operational metric 524. The account record separates customer intent from contracted and billed value.",
+      "source": "northstar-open-customer_success",
+      "source_ordinal": 473,
+      "expected": "evidence_only"
+    },
+    {
+      "id": "historical-474",
+      "object": "Project 51C4F4",
+      "signal_type": "knowledge_base.article.body",
+      "content": "[Intercom/knowledge_base] Account update by @sam392 on 2022-01-15: Project 51C4F4 is blocked; Customer 04DA79 and Vendor 5E436A appear in the record. Operational metric 522. The customer record preserves reported impact without asserting root cause.",
+      "source": "northstar-open-knowledge_base",
+      "source_ordinal": 474,
+      "expected": "evidence_only"
+    }
+  ]
+}

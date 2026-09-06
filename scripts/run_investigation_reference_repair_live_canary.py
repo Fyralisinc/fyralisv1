@@ -363,6 +363,7 @@ def _run_case(
         object=project_handle,
         add=(
             StateEntryAdd(
+
                 dimension=case.dimension,
                 statement=case.state_statement,
                 basis_evidence_handles=(evidence_handle,),

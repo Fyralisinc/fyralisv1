@@ -70,6 +70,7 @@ from fyralis.semantic_loop import (
     SemanticTurnResponse,
     StateEntryAdd,
     StateEntryClosure,
+    StateEntryEpistemicForm,
     StateEntryKeep,
     StateEntryRevision,
     StateEntrySupport,
@@ -103,6 +104,7 @@ def _add_state_entry(
         object=object_handle,
         add=(
             StateEntryAdd(
+
                 dimension="current status",
                 statement=statement,
                 basis_evidence_handles=basis_evidence_handles,
@@ -116,6 +118,7 @@ def _revise_only_state_entry(
     object_handle: RunHandle,
     statement: str,
     basis_evidence_handles: tuple[RunHandle, ...],
+    epistemic_form: StateEntryEpistemicForm = StateEntryEpistemicForm.GOVERNING_FACT,
 ) -> UpdateObjectStateCall:
     state = next(
         item for item in request.object_local_states if item.object_handle == object_handle
@@ -127,6 +130,7 @@ def _revise_only_state_entry(
             StateEntryRevision(
                 entry=state.entries[0].entry,
                 support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
+                epistemic_form=epistemic_form,
                 statement=statement,
                 basis_evidence_handles=basis_evidence_handles,
             ),
@@ -148,6 +152,7 @@ def _seed_assimilation(
     trigger = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source=f"{run_id}-signals",
         item="approval",
         content=content,
@@ -315,9 +320,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         source="state-search-old",
         item="stall",
         content="Atlas deployment stalled during legal review.",
-        attributes=(
-            ("native_signal_type", "issue_tracker.issue.fields.description"),
-        ),
+        attributes=(("native_signal_type", "issue_tracker.issue.fields.description"),),
     )
     bind_objects(object_registry, old, (atlas,), viewer)
     first_context = retrieval.bootstrap(
@@ -338,10 +341,17 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
             self.requests.append(request)
             return SemanticTurnResponse(
                 calls=(
-                    _add_state_entry(
-                        request.object_state_target_handles[0],
-                        "Atlas deployment most recently stalled during legal review.",
-                        request.model_evidence_handles,
+                    UpdateObjectStateCall(
+                        object=request.object_state_target_handles[0],
+                        add=(StateEntryAdd(
+                            dimension="deployment review",
+                            statement=(
+                                "The Jira issue reports Atlas deployment stalled "
+                                "during legal review."
+                            ),
+                            epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
+                            basis_evidence_handles=request.model_evidence_handles,
+                        ),),
                     ),
                 )
             )
@@ -361,11 +371,11 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         object_state_store=state_store,
     ).run(_run_request(tenant, viewer, first_context))
 
-    assert first_outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+    assert first_outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, first_outcome
     assert first_outcome.memory_commit is None
     assert first_outcome.object_state_receipt is not None
     assert first_provider.requests[0].object_local_states == ()
-    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v2"
+    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v5"
     assert first_provider.requests[0].signal_types[0].model_dump(mode="json") == {
         "signal_type": "issue_tracker.issue.fields.description",
         "description": (
@@ -376,7 +386,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v40"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v47"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -388,6 +398,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         filler = commit_evidence(
             evidence_ledger,
             tenant,
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
             source=f"state-search-filler-{index}",
             item="check",
             content=f"Atlas daily delivery check {index} completed normally.",
@@ -396,6 +407,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
     new = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-search-new",
         item="stall",
         content="Atlas release stalled during finance review.",
@@ -457,6 +469,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
                         target,
                         ("Atlas delivery has now stalled during both legal and finance review."),
                         (old_context.handle, current),
+                        epistemic_form=StateEntryEpistemicForm.QUALIFIED_SYNTHESIS,
                     ),
                 )
             )
@@ -525,6 +538,7 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
         evidence = commit_evidence(
             evidence_ledger,
             tenant,
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
             source=f"state-history-runtime-{ordinal}",
             item="status",
             content=summary,
@@ -575,6 +589,7 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
     trigger = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-history-runtime-trigger",
         item="planning",
         content="Atlas expansion planning asks why the earlier launch slipped.",
@@ -702,6 +717,7 @@ def test_state_history_accepts_a_current_state_target_outside_canonical_exposure
     atlas_evidence = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="history-outside-exposure-state",
         item="atlas",
         content="Atlas is preparing for launch.",
@@ -753,6 +769,7 @@ def test_state_history_accepts_a_current_state_target_outside_canonical_exposure
     beacon_evidence = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="history-outside-exposure-trigger",
         item="beacon",
         content="Beacon completed a routine coordination check.",
@@ -876,6 +893,7 @@ No Helios approval work remains unresolved for this launch."""
     first = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-evolution-program-review",
         item="initial",
         content=(
@@ -925,6 +943,7 @@ No Helios approval work remains unresolved for this launch."""
     second = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-evolution-program-review",
         item="approval",
         content=(
@@ -999,6 +1018,7 @@ No Helios approval work remains unresolved for this launch."""
     routine = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-evolution-program-review",
         item="routine",
         content="Atlas and Helios completed a routine coordination check with no material change.",
@@ -1029,8 +1049,7 @@ No Helios approval work remains unresolved for this launch."""
                             StateEntryKeep(
                                 entry=entry.entry,
                                 reason=(
-                                    "The routine check leaves this exact current answer "
-                                    "unchanged."
+                                    "The routine check leaves this exact current answer unchanged."
                                 ),
                             )
                             for entry in state.entries
@@ -1196,6 +1215,7 @@ def test_one_local_repair_covers_all_independently_invalid_state_siblings(
     trigger = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="multi-repair-status",
         item="daily",
         content="Atlas is approved and Beacon is blocked.",
@@ -1294,6 +1314,7 @@ def test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_pr
     trigger = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="mixed-repair-plan",
         item="plan-and-incident",
         content=(
@@ -2626,6 +2647,7 @@ def test_object_state_source_revision_creates_a_corrected_head_with_old_new_line
     old = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-revision-contract",
         item="value",
         revision="r1",
@@ -2670,6 +2692,7 @@ def test_object_state_source_revision_creates_a_corrected_head_with_old_new_line
     corrected = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-revision-contract",
         item="value",
         revision="r2",
@@ -3018,6 +3041,7 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
     support = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-answer-operations",
         item="initial-attribution",
         content="Product 01D98D was initially attributed to network saturation.",
@@ -3041,6 +3065,7 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
                         object=state_context.resolved_objects[0].handle,
                         add=(
                             StateEntryAdd(
+
                                 dimension="availability incident cause attribution",
                                 statement=(
                                     "Product 01D98D's availability incident is provisionally "
@@ -3071,6 +3096,7 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
     corroboration = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-answer-review",
         item="initial-attribution-confirmation",
         content="Product 01D98D's network-saturation attribution remains provisional.",
@@ -3125,6 +3151,7 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
     distractor = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-answer-checklist",
         item="root-cause-checklist",
         content="Beacon incident root cause checklist is still open.",
@@ -3231,9 +3258,7 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
 
         def deliberate(self, turn: SemanticTurnRequest) -> SemanticTurnResponse:
             self.requests.append(turn)
-            state_support = set(
-                turn.object_local_states[0].entries[0].supporting_evidence_handles
-            )
+            state_support = set(turn.object_local_states[0].entries[0].supporting_evidence_handles)
             directly_visible_support = tuple(
                 handle for handle in turn.model_evidence_handles if handle in state_support
             )
@@ -3356,6 +3381,7 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
     target = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="deployment-registry",
         item="dr-742",
         content="Deployment Registry entry DR-742: Atlas uses the cobalt lane.",
@@ -3363,6 +3389,7 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
     clue = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="release-notes",
         item="atlas-lane-pointer",
         content=(
@@ -3420,6 +3447,7 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
     helios_evidence = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="release-notes",
         item="helios-lane-pointer",
         content="Helios's current rollout lane color is documented in its release registry.",
@@ -4256,6 +4284,7 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
     first = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="runtime-support-operations",
         item="health",
         content="Atlas service health is degraded.",
@@ -4279,6 +4308,7 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
                         object=first_context.resolved_objects[0].handle,
                         add=(
                             StateEntryAdd(
+
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 dimension="service health",
                                 statement="Atlas service health is degraded.",
@@ -4305,6 +4335,7 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
     second = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="runtime-support-monitoring",
         item="health",
         content="Independent monitoring also reports Atlas service health as degraded.",
@@ -4333,6 +4364,7 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
                             StateEntrySupport(
                                 entry=request.object_local_states[0].entries[0].entry,
                                 evidence_handle=request.model_evidence_handles[0],
+                                reason="Trigger confirms the whole unchanged answer.",
                             ),
                         ),
                     ),
@@ -4356,6 +4388,7 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
     third = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="runtime-support-operations",
         item="unrelated-note",
         content="Atlas's maintenance contact changed, without changing service health.",
@@ -4421,6 +4454,7 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
     fourth = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="runtime-support-operations",
         item="operating-mode",
         content="Atlas operating mode is controlled.",
@@ -4443,6 +4477,7 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
             self.requests.append(request)
             addition = StateEntryAdd(
+
                 dimension="operating mode",
                 statement="Atlas operating mode is controlled.",
                 basis_evidence_handles=(request.context.trigger.evidence_handles[0],),
@@ -4493,6 +4528,7 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
     fifth = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="runtime-support-operations",
         item="delivery-mode",
         content="Atlas delivery mode is staged.",
@@ -4516,6 +4552,7 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
                         object=request.object_state_target_handles[0],
                         add=(
                             StateEntryAdd(
+
                                 dimension="delivery mode",
                                 statement="Atlas delivery mode is staged.",
                                 basis_evidence_handles=(
@@ -4593,6 +4630,7 @@ def test_runtime_carries_active_state_identities_across_same_name_batches(
     prior = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-identity-prior",
         item="atlas",
         content="Sam Nguyen 105 reports Atlas is blocked.",
@@ -4617,6 +4655,7 @@ def test_runtime_carries_active_state_identities_across_same_name_batches(
                             object=prior_handles["Atlas"],
                             add=(
                                 StateEntryAdd(
+
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     dimension="execution status",
                                     statement="Sam Nguyen 105 reports Atlas is blocked.",
@@ -4640,6 +4679,7 @@ def test_runtime_carries_active_state_identities_across_same_name_batches(
     atlas_update = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-identity-current",
         item="atlas",
         content="Maya Patel reports Atlas is watching.",
@@ -4647,6 +4687,7 @@ def test_runtime_carries_active_state_identities_across_same_name_batches(
     unrelated = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="state-identity-current",
         item="beta",
         content="Sam Nguyen 068 reports Beta is queued.",
@@ -4700,6 +4741,7 @@ def test_runtime_carries_active_state_identities_across_same_name_batches(
                         object=handles["Beta"],
                         add=(
                             StateEntryAdd(
+
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 dimension="execution status",
                                 statement="Sam Nguyen 068 reports Beta is queued.",
@@ -4758,6 +4800,7 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
         commit_evidence(
             evidence_ledger,
             tenant,
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
             source=f"saturated-establishing-{ordinal}",
             item="atlas",
             content=f"Atlas status basis report {ordinal}.",
@@ -4787,6 +4830,7 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
                             object=atlas_handle,
                             add=(
                                 StateEntryAdd(
+
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     dimension="source-scoped status perspectives",
                                     statement="Atlas has unresolved source-scoped status reports.",
@@ -4824,6 +4868,7 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
     atlas_confirmation = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="independent-atlas-confirmation",
         item="atlas",
         content=atlas_confirmation_content,
@@ -4833,6 +4878,7 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
         commit_evidence(
             evidence_ledger,
             tenant,
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
             source=f"saturated-sibling-source-{ordinal}",
             item="status",
             content=f"Sibling Project {ordinal} is queued.",
@@ -4885,6 +4931,7 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
                                 StateEntrySupport(
                                     entry=atlas_state.entries[0].entry,
                                     evidence_handle=atlas_evidence,
+                                    reason="Trigger confirms the whole unchanged answer.",
                                 ),
                             ),
                         ),
@@ -4895,6 +4942,7 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
                     object=handle_by_name[f"Sibling Project {ordinal}"],
                     add=(
                         StateEntryAdd(
+
                             dimension="execution status",
                             statement=f"Sibling Project {ordinal} is queued.",
                             basis_evidence_handles=(
@@ -5009,6 +5057,7 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
         commit_evidence(
             evidence_ledger,
             tenant,
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
             source=f"reference-repair-{suffix}-{ordinal}",
             item="status",
             content=f"Reference Project {ordinal} is queued.",
@@ -5046,6 +5095,7 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
                             object=handles["Reference Project 1"],
                             add=(
                                 StateEntryAdd(
+
                                     dimension=repair_dimension,
                                     statement="Reference Project 1 is queued.",
                                     basis_evidence_handles=(
@@ -5062,6 +5112,7 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
                         object=handles[f"Reference Project {ordinal}"],
                         add=(
                             StateEntryAdd(
+
                                 dimension="execution status",
                                 statement=(
                                     "It is queued."
@@ -5163,6 +5214,7 @@ def test_state_extension_repair_can_only_change_support_mode_or_reject(
     prior = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source=f"constrained-extension-{suffix}-prior",
         item="review",
         content="Maya Patel reports Atlas is in Security review.",
@@ -5189,6 +5241,7 @@ def test_state_extension_repair_can_only_change_support_mode_or_reject(
                             object=atlas_handle,
                             add=(
                                 StateEntryAdd(
+
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     dimension="rollout status",
                                     statement="Maya Patel reports Atlas is in Security review.",
@@ -5212,6 +5265,7 @@ def test_state_extension_repair_can_only_change_support_mode_or_reject(
     current = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source=f"constrained-extension-{suffix}-current",
         item="blocker",
         content="Atlas rollout is blocked pending Security approval.",
@@ -5349,6 +5403,7 @@ def test_referenced_state_closure_and_repair_preserve_required_review(
     assessment = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source=f"repair-keep-assessment-{invalid_action}",
         item="assessment",
         content="Omar Reyes reports that Atlas service health is degraded.",
@@ -5378,6 +5433,7 @@ def test_referenced_state_closure_and_repair_preserve_required_review(
                             object=omar_handle,
                             add=(
                                 StateEntryAdd(
+
                                     dimension="Atlas service-health assessment",
                                     statement=(
                                         "Omar Reyes reports that Atlas service health is degraded."
@@ -5404,6 +5460,7 @@ def test_referenced_state_closure_and_repair_preserve_required_review(
     recovery = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source=f"repair-keep-recovery-{invalid_action}",
         item="recovery",
         content="Atlas service health is recovering.",
@@ -5458,7 +5515,8 @@ def test_referenced_state_closure_and_repair_preserve_required_review(
                             support=(
                                 StateEntrySupport(
                                     entry=state.entries[0].entry,
-                                evidence_handle=state.entries[0].supporting_evidence_handles[0],
+                                    evidence_handle=state.entries[0].supporting_evidence_handles[0],
+                                    reason="Historical support must be rejected.",
                                 ),
                             ),
                         ),
@@ -5515,6 +5573,7 @@ def test_referenced_state_closure_and_repair_preserve_required_review(
     "stored_lifecycle",
     [ObjectLocalStateLifecycle.CONTINUOUS, ObjectLocalStateLifecycle.EPISODIC],
 )
+@pytest.mark.parametrize("entries_per_owner", [1, 9])
 def test_runtime_exposes_referenced_active_state_for_cross_owner_close(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
@@ -5523,6 +5582,7 @@ def test_runtime_exposes_referenced_active_state_for_cross_owner_close(
     memory_ledger: MemoryLedger,
     tenant: TenantId,
     stored_lifecycle: ObjectLocalStateLifecycle,
+    entries_per_owner: int,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     viewer = principal(tenant)
@@ -5533,15 +5593,28 @@ def test_runtime_exposes_referenced_active_state_for_cross_owner_close(
         "cross-close-council",
         kind=ObjectKind.ORGANIZATION,
     )
+    committee = register_object(
+        object_registry,
+        tenant,
+        "Release Committee",
+        "cross-close-committee",
+        kind=ObjectKind.ORGANIZATION,
+    )
+    owners = (council, committee)
     harbor = register_object(object_registry, tenant, "Harbor", "cross-close-harbor")
     assessment = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="cross-close-council-notes",
         item="assessment",
-        content="The Executive Council believes Harbor is ready for release.",
+        content=" ".join(
+            f"{owner.canonical_name} believes Harbor release condition {i} is satisfied."
+            for owner in owners
+            for i in range(entries_per_owner)
+        ),
     )
-    bind_objects(object_registry, assessment, (council, harbor), viewer)
+    bind_objects(object_registry, assessment, (*owners, harbor), viewer)
     assessment_context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -5551,29 +5624,31 @@ def test_runtime_exposes_referenced_active_state_for_cross_owner_close(
             trigger_evidence_id=assessment.evidence_id,
         ),
     )
-    council_handle = next(
-        item.handle
+    owner_handles = tuple(
+        (item.handle, item.canonical_name)
         for item in assessment_context.resolved_objects
-        if item.canonical_name == "Executive Council"
+        if item.canonical_name in {owner.canonical_name for owner in owners}
     )
     state_store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
     seed = ScriptedProvider(
         (
             SemanticTurnResponse(
-                calls=(
+                calls=tuple(
                     UpdateObjectStateCall(
-                        object=council_handle,
-                        add=(
+                        object=handle,
+                        add=tuple(
                             StateEntryAdd(
                                 lifecycle=stored_lifecycle,
-                                dimension="Harbor release assessment",
+                                dimension=f"Harbor release condition {i}",
                                 statement=(
-                                    "The Executive Council believes Harbor is ready for release."
+                                    f"{name} believes Harbor release condition {i} is satisfied."
                                 ),
                                 basis_evidence_handles=assessment_context.trigger.evidence_handles,
-                            ),
+                            )
+                            for i in range(entries_per_owner)
                         ),
-                    ),
+                    )
+                    for handle, name in owner_handles
                 )
             ),
         )
@@ -5592,6 +5667,7 @@ def test_runtime_exposes_referenced_active_state_for_cross_owner_close(
     release = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="cross-close-release",
         item="release",
         content="Harbor is now released successfully.",
@@ -5606,32 +5682,35 @@ def test_runtime_exposes_referenced_active_state_for_cross_owner_close(
             trigger_evidence_id=release.evidence_id,
         ),
     )
+
     class CloseProvider:
         def __init__(self) -> None:
             self.request: SemanticTurnRequest | None = None
 
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
             self.request = request
-            state = next(
+            states = tuple(
                 item
                 for item in request.object_local_states
                 if item.write_scope == "affected_existing"
             )
             return SemanticTurnResponse(
-                calls=(
+                calls=tuple(
                     UpdateObjectStateCall(
                         object=state.object_handle,
-                        close=(
+                        close=tuple(
                             StateEntryClosure(
-                                entry=state.entries[0].entry,
+                                entry=entry.entry,
                                 disposition=ObjectLocalStateCloseDisposition.RESOLVED,
                                 reason=(
-                                    "Harbor release ended the Executive Council release assessment."
+                                    "Harbor release ended the assessment of this release condition."
                                 ),
                                 basis_evidence_handles=request.model_evidence_handles,
-                            ),
+                            )
+                            for entry in state.entries
                         ),
-                    ),
+                    )
+                    for state in states
                 )
             )
 
@@ -5648,15 +5727,20 @@ def test_runtime_exposes_referenced_active_state_for_cross_owner_close(
 
     assert close_outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
     assert provider.request is not None
-    indirect = next(
+    indirect = tuple(
         item
         for item in provider.request.object_local_states
         if item.write_scope == "affected_existing"
     )
-    assert indirect.entries[0].lifecycle == stored_lifecycle
-    closed = state_store.load_version(tenant, viewer, council.object_id, 2)
-    assert closed is not None
-    assert closed.active_entries == ()
+    assert len(indirect) == len(owners)
+    assert sum(len(state.entries) for state in indirect) == len(owners) * entries_per_owner
+    assert all(
+        entry.lifecycle == stored_lifecycle for state in indirect for entry in state.entries
+    )
+    for owner in owners:
+        closed = state_store.load_version(tenant, viewer, owner.object_id, 2)
+        assert closed is not None
+        assert closed.active_entries == ()
 
 
 def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
@@ -5674,6 +5758,7 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
     pending = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="cross-revise-atlas-plan",
         item="approval",
         content="Atlas rollout's required Nimbus approval is pending.",
@@ -5689,9 +5774,7 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
         ),
     )
     atlas_handle = next(
-        item.handle
-        for item in pending_context.resolved_objects
-        if item.canonical_name == "Atlas"
+        item.handle for item in pending_context.resolved_objects if item.canonical_name == "Atlas"
     )
     state_store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
     seed_outcome = SemanticLoop(
@@ -5703,6 +5786,7 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
                             object=atlas_handle,
                             add=(
                                 StateEntryAdd(
+
                                     dimension="required Nimbus approval state",
                                     statement=(
                                         "Atlas rollout's required Nimbus approval is pending."
@@ -5727,6 +5811,7 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
     granted = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="cross-revise-nimbus-approval",
         item="approval",
         content="Nimbus approval is granted.",
@@ -5761,9 +5846,7 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
                             StateEntryRevision(
                                 entry=affected.entries[0].entry,
                                 support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
-                                statement=(
-                                    "Atlas rollout's required Nimbus approval is granted."
-                                ),
+                                statement=("Atlas rollout's required Nimbus approval is granted."),
                                 basis_evidence_handles=request.context.trigger.evidence_handles,
                             ),
                         ),
@@ -5844,9 +5927,7 @@ def test_admission_context_uses_objects_added_by_exact_evidence_hydration(
     narrowed = context.model_copy(
         update={
             "resolved_objects": tuple(
-                item
-                for item in context.resolved_objects
-                if item.handle in trigger_object_handles
+                item for item in context.resolved_objects if item.handle in trigger_object_handles
             ),
             "source_context": tuple(
                 item for item in context.source_context if item.handle in trigger_source_handles
@@ -5881,9 +5962,7 @@ def test_admission_context_uses_objects_added_by_exact_evidence_hydration(
         (basis.evidence_id,),
     )
     hydrated_context = _merge_evidence_hydration(trigger_context, hydration)
-    assert "Maya Patel" in {
-        item.canonical_name for item in hydrated_context.resolved_objects
-    }
+    assert "Maya Patel" in {item.canonical_name for item in hydrated_context.resolved_objects}
     exposure = retrieval.expose(tenant, viewer, hydrated_context)
     request = _run_request(tenant, viewer, trigger_context)
     admission = _admission_context(

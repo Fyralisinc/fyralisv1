@@ -11,3 +11,4 @@ dist/
 .fyralis-trial/
 fyralis-company-trial/
 credentials.gpg
+.demo-runs/

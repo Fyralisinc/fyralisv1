@@ -165,7 +165,6 @@ def compose_runtime(
         else PostgresScientificLearningLoop(
             connect,
             scientific_learning_model,
-            retrieval,
             object_states,
             learning,
             investigations,

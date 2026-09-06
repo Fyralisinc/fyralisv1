@@ -61,6 +61,7 @@ class _DualDownstreamStateModel(_ReferenceModel):
                         object=objects["Launch Delta"],
                         add=(
                             StateEntryAdd(
+
                                 dimension="manual approval wait",
                                 statement=(
                                     "Launch Delta is currently waiting for manual approval in "
@@ -74,6 +75,7 @@ class _DualDownstreamStateModel(_ReferenceModel):
                         object=objects["Security Review Process"],
                         add=(
                             StateEntryAdd(
+
                                 dimension="Launch Delta approval",
                                 statement=(
                                     "Security Review Process currently has manual approval "

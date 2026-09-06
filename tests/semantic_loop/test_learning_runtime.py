@@ -562,6 +562,7 @@ def test_learned_state_is_read_only_context_with_exact_downstream_lineage(
     evidence = commit_evidence(
         evidence_ledger,
         tenant,
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
         source="learning-delivery-future",
         item="readiness",
         content=(
@@ -607,6 +608,7 @@ def test_learned_state_is_read_only_context_with_exact_downstream_lineage(
                         object=delta_handle,
                         add=(
                             StateEntryAdd(
+
                                 dimension="rollback ownership wait",
                                 statement=(
                                     "Delta is waiting in the Release Readiness Workflow for "

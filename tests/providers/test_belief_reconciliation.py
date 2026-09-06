@@ -7,6 +7,7 @@ import pytest
 
 from fyralis.foundation import HandleKind, RunHandle
 from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
+from fyralis.providers.codex_cli import _parse_belief_reconciliation_response
 from fyralis.semantic_loop.belief_reconciliation import (
     BeliefReconciliationRequest,
     ReconciliationBeliefContext,
@@ -44,6 +45,7 @@ def _request() -> BeliefReconciliationRequest:
             ReconciliationSignalType(
                 signal_type=SIGNAL_TYPE,
                 description="A Jira issue description; not an unseen structured status field.",
+
             ),
         ),
         sources=(
@@ -111,6 +113,7 @@ def _output_path(command: tuple[str, ...]) -> Path:
 def _unaffected_belief() -> dict[str, object]:
     return {
         "belief": "belief-1",
+
         "decision": "unaffected",
         "stable_question": None,
         "current_answer": None,
@@ -140,6 +143,7 @@ def test_reconciliation_prompt_is_compact_semantic_and_handle_only() -> None:
     assert "ADD" not in prompt
     assert "REVISE" not in prompt
     assert "For a new belief set `belief` to null" in prompt
+    assert "require `origin`" not in prompt
     assert "TOTAL ISSUED-BELIEF COVERAGE" in prompt
     assert "decide every issued `current_beliefs` row exactly once" in prompt
     assert "Return an Object row even when all of its issued beliefs are" in prompt
@@ -193,6 +197,7 @@ def test_reconciliation_prompt_is_compact_semantic_and_handle_only() -> None:
         {
             "signal_type": SIGNAL_TYPE,
             "description": "A Jira issue description; not an unseen structured status field.",
+
         }
     ]
     assert payload["evidence"][0]["signal_type"] == SIGNAL_TYPE  # type: ignore[index]
@@ -233,6 +238,7 @@ def test_reconciliation_prompt_includes_every_visible_source_and_signal_descript
                 *base.signal_types,
                 ReconciliationSignalType(
                     signal_type=press_signal_type,
+
                     description=(
                         "A corporate newsroom article records the published statement, not "
                         "privileged internal execution truth."
@@ -365,6 +371,7 @@ def test_reconciliation_transport_round_trips_strict_response() -> None:
                                 "beliefs": [
                                     {
                                         "belief": "belief-1",
+
                                         "decision": "current",
                                         "stable_question": None,
                                         "current_answer": "Atlas is currently blocked.",
@@ -414,6 +421,7 @@ def test_reconciliation_transport_round_trips_strict_response() -> None:
         ]
     }
     assert "lifecycle" not in belief_schema["properties"]
+    assert "origin" not in belief_schema["properties"]
     assert belief_schema["properties"]["decision"] == {
         "type": "string",
         "enum": ["current", "unaffected"],
@@ -430,6 +438,12 @@ def test_reconciliation_transport_round_trips_strict_response() -> None:
     assert belief_schema["properties"]["consequence"]["anyOf"][-1] == {"type": "null"}
     removal_schema = finalization["properties"]["objects"]["items"]["properties"]["remove"]["items"]
     assert removal_schema["properties"]["reason"]["maxLength"] == 1_000
+    assert (
+        finalization["properties"]["open_investigations"]["items"]["properties"]["question"][
+            "maxLength"
+        ]
+        == 1_000
+    )
 
 
 def test_reconciliation_transport_drops_explicit_unaffected_decision() -> None:
@@ -577,6 +591,7 @@ def test_reconciliation_transport_accepts_new_belief_without_lifecycle() -> None
                                 "beliefs": [
                                     {
                                         "belief": None,
+
                                         "decision": "current",
                                         "stable_question": "deployment blocker",
                                         "current_answer": (
@@ -611,7 +626,25 @@ def test_reconciliation_transport_accepts_new_belief_without_lifecycle() -> None
     assert belief.belief is None
     assert belief.topic == "deployment blocker"
     assert belief.lifecycle is None
+
     assert belief.statement == "Atlas deployment is blocked by its workflow state."
+
+
+@pytest.mark.parametrize("origin", ("native_fact", "unrestricted"))
+def test_reconciliation_transport_rejects_origin_on_existing_belief(origin: str) -> None:
+    raw_belief = _unaffected_belief()
+    raw_belief["origin"] = origin
+    payload = {
+        "response": {
+            "kind": "finalize",
+            "objects": [{"object": "atlas", "beliefs": [raw_belief], "remove": []}],
+            "open_investigations": [],
+            "investigation_decisions": [],
+            "no_change_evidence_handles": ["e2"],
+        }
+    }
+    with pytest.raises(ValueError):
+        _parse_belief_reconciliation_response(_request(), json.dumps(payload).encode())
 
 
 def test_reconciliation_transport_rejects_null_answer_for_new_belief() -> None:
@@ -630,6 +663,7 @@ def test_reconciliation_transport_rejects_null_answer_for_new_belief() -> None:
                                 "beliefs": [
                                     {
                                         "belief": None,
+
                                         "decision": "current",
                                         "stable_question": "What currently blocks Atlas?",
                                         "current_answer": None,
@@ -675,6 +709,7 @@ def test_reconciliation_transport_derives_unchanged_existing_answer_from_null() 
                                 "beliefs": [
                                     {
                                         "belief": "belief-1",
+
                                         "decision": "current",
                                         "stable_question": None,
                                         "current_answer": None,
@@ -712,7 +747,7 @@ def test_reconciliation_transport_derives_unchanged_existing_answer_from_null() 
 def test_reconciliation_prompt_derives_existing_question_and_omits_lifecycle() -> None:
     prompt = CodexCliProvider(CodexCliConfig()).render_belief_reconciliation_prompt(_request())
 
-    assert "set `decision` to `current` and `stable_question` to null" in prompt
+    assert "set `decision` to `current` and `stable_question` to null" in " ".join(prompt.split())
     assert "trusted code obtains\nthe stable question" in prompt
     assert "`lifecycle`" not in prompt
 
@@ -812,6 +847,7 @@ def test_stable_question_catalog_constrains_new_belief_identity_and_owner_kind()
                                     _unaffected_belief(),
                                     {
                                         "belief": None,
+
                                         "decision": "current",
                                         "stable_question": "person_availability",
                                         "current_answer": "Alice is currently available.",

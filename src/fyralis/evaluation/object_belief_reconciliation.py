@@ -218,7 +218,11 @@ class ObjectBeliefReconciliationBenchmark:
 
 
 class ContractPerfectReconciliationModel:
-    """Gold-aware provider-free control; never a live semantic producer."""
+    """Gold-aware structural control, not current signal-origin admission proof.
+
+    Frozen gold declares intended facts. Its synthetic signal types have no catalog
+    origination permission and must still fail current trusted admission.
+    """
 
     def __init__(self, benchmark: ObjectBeliefReconciliationBenchmark) -> None:
         self._case_by_id = {item.evidence_id: item for item in benchmark.cases}
@@ -252,6 +256,7 @@ class ContractPerfectReconciliationModel:
                 beliefs_by_object[target.object].append(
                     ReconciledBelief(
                         belief=None,
+
                         topic=effect.topic,
                         lifecycle=effect.lifecycle,
                         statement=statement,
@@ -779,6 +784,7 @@ def _run_shadow(
             signal_types=tuple(
                 ReconciliationSignalType(
                     signal_type=_benchmark_signal_type(source_id),
+
                     description=(
                         f"{source_by_id[source_id].name}: "
                         f"{source_by_id[source_id].semantics} "

@@ -708,13 +708,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v40",
+            "default": "semantic-state-backed-answering-v47",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v17",
+            "default": "capability-calls-v20",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -771,8 +771,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v40",
-          "protocol_version": "capability-calls-v17",
+          "prompt_version": "semantic-state-backed-answering-v47",
+          "protocol_version": "capability-calls-v20",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -27213,7 +27213,7 @@
             "type": "string"
           },
           "question": {
-            "maxLength": 500,
+            "maxLength": 1000,
             "minLength": 1,
             "title": "Question",
             "type": "string"
@@ -27777,7 +27777,7 @@
             "type": "integer"
           },
           "question": {
-            "maxLength": 500,
+            "maxLength": 1000,
             "minLength": 1,
             "title": "Question",
             "type": "string"
@@ -29666,7 +29666,7 @@
             "type": "integer"
           },
           "question": {
-            "maxLength": 500,
+            "maxLength": 1000,
             "minLength": 1,
             "title": "Question",
             "type": "string"
@@ -29881,7 +29881,7 @@
         "type": "integer"
       },
       "question": {
-        "maxLength": 500,
+        "maxLength": 1000,
         "minLength": 1,
         "title": "Question",
         "type": "string"
@@ -30071,7 +30071,7 @@
         "type": "string"
       },
       "question": {
-        "maxLength": 500,
+        "maxLength": 1000,
         "minLength": 1,
         "title": "Question",
         "type": "string"
@@ -32559,28 +32559,6 @@
   },
   "fyralis.semantic_loop.scientific_learning.LearningDiscoveryOutput": {
     "$defs": {
-      "LearningFrontierDismissal": {
-        "additionalProperties": false,
-        "properties": {
-          "entry_version_id": {
-            "minLength": 1,
-            "title": "Entry Version Id",
-            "type": "string"
-          },
-          "reason": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "entry_version_id",
-          "reason"
-        ],
-        "title": "LearningFrontierDismissal",
-        "type": "object"
-      },
       "LearningSeedProposal": {
         "additionalProperties": false,
         "description": "One potentially reusable hypothesis discovered from a frontier.",
@@ -32606,12 +32584,6 @@
             "title": "Ordinal",
             "type": "integer"
           },
-          "population_scope": {
-            "maxLength": 1000,
-            "minLength": 1,
-            "title": "Population Scope",
-            "type": "string"
-          },
           "source_entry_version_ids": {
             "items": {
               "minLength": 1,
@@ -32621,6 +32593,19 @@
             "minItems": 1,
             "title": "Source Entry Version Ids",
             "type": "array"
+          },
+          "target_entry_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Entry Version Id"
           },
           "why_useful": {
             "maxLength": 1000,
@@ -32632,7 +32617,6 @@
         "required": [
           "ordinal",
           "hypothesis",
-          "population_scope",
           "why_useful",
           "focus_object_ids",
           "source_entry_version_ids"
@@ -32643,14 +32627,6 @@
     },
     "additionalProperties": false,
     "properties": {
-      "dismissed": {
-        "default": [],
-        "items": {
-          "$ref": "#/$defs/LearningFrontierDismissal"
-        },
-        "title": "Dismissed",
-        "type": "array"
-      },
       "seeds": {
         "default": [],
         "items": {
@@ -32665,6 +32641,48 @@
   },
   "fyralis.semantic_loop.scientific_learning.LearningDiscoveryRequest": {
     "$defs": {
+      "ActiveSynthesizedEntry": {
+        "additionalProperties": false,
+        "description": "One active synthesized meaning exposed only for duplicate checks.",
+        "properties": {
+          "dimension": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Dimension"
+          },
+          "entry_version_id": {
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "owner_object_id": {
+            "title": "Owner Object Id",
+            "type": "string"
+          },
+          "statement": {
+            "maxLength": 1980,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner_object_id",
+          "entry_version_id",
+          "statement"
+        ],
+        "title": "ActiveSynthesizedEntry",
+        "type": "object"
+      },
       "LearningFrontierEntry": {
         "additionalProperties": false,
         "description": "One observed State-entry version in the fixed discovery frontier.",
@@ -32729,6 +32747,15 @@
     },
     "additionalProperties": false,
     "properties": {
+      "active_synthesized_entries": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ActiveSynthesizedEntry"
+        },
+        "maxItems": 16,
+        "title": "Active Synthesized Entries",
+        "type": "array"
+      },
       "frontier_entries": {
         "items": {
           "$ref": "#/$defs/LearningFrontierEntry"
@@ -32741,63 +32768,21 @@
       "learning_run_id": {
         "title": "Learning Run Id",
         "type": "string"
+      },
+      "open_investigation_questions": {
+        "default": [],
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "Open Investigation Questions",
+        "type": "array"
       }
     },
     "required": [
       "learning_run_id",
       "frontier_entries"
-    ]
-  },
-  "fyralis.semantic_loop.scientific_learning.LearningEvidenceObservation": {
-    "additionalProperties": false,
-    "properties": {
-      "content": {
-        "maxLength": 4000,
-        "minLength": 1,
-        "title": "Content",
-        "type": "string"
-      },
-      "evidence_handle": {
-        "minLength": 1,
-        "title": "Evidence Handle",
-        "type": "string"
-      },
-      "recorded_at": {
-        "format": "date-time",
-        "title": "Recorded At",
-        "type": "string"
-      },
-      "source_locator": {
-        "minLength": 1,
-        "title": "Source Locator",
-        "type": "string"
-      }
-    },
-    "required": [
-      "evidence_handle",
-      "content",
-      "source_locator",
-      "recorded_at"
-    ]
-  },
-  "fyralis.semantic_loop.scientific_learning.LearningFrontierDismissal": {
-    "additionalProperties": false,
-    "properties": {
-      "entry_version_id": {
-        "minLength": 1,
-        "title": "Entry Version Id",
-        "type": "string"
-      },
-      "reason": {
-        "maxLength": 500,
-        "minLength": 1,
-        "title": "Reason",
-        "type": "string"
-      }
-    },
-    "required": [
-      "entry_version_id",
-      "reason"
     ]
   },
   "fyralis.semantic_loop.scientific_learning.LearningFrontierEntry": {
@@ -32858,16 +32843,114 @@
       "statement"
     ]
   },
-  "fyralis.semantic_loop.scientific_learning.LearningHypothesisOutput": {
+  "fyralis.semantic_loop.scientific_learning.LearningHypothesisBatchOutput": {
     "$defs": {
-      "LearningTrajectoryAssessment": {
+      "LearningHypothesisBatchResult": {
         "additionalProperties": false,
-        "description": "Population membership and evidentiary contribution for one issued trajectory.",
         "properties": {
-          "out_of_scope_reason": {
+          "output": {
+            "$ref": "#/$defs/LearningHypothesisOutput"
+          },
+          "seed_id": {
+            "minLength": 1,
+            "title": "Seed Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seed_id",
+          "output"
+        ],
+        "title": "LearningHypothesisBatchResult",
+        "type": "object"
+      },
+      "LearningHypothesisOutput": {
+        "additionalProperties": false,
+        "description": "One compact scientific judgment over issued Object-State histories.",
+        "properties": {
+          "counterexample_trajectory_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Counterexample Trajectory Ids",
+            "type": "array"
+          },
+          "decision": {
+            "enum": [
+              "search",
+              "no_candidate",
+              "investigation",
+              "learned_belief"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "falsification_trajectory_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Falsification Trajectory Ids",
+            "type": "array"
+          },
+          "grounding_trajectory_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Grounding Trajectory Ids",
+            "type": "array"
+          },
+          "proposal": {
             "anyOf": [
               {
-                "maxLength": 500,
+                "$ref": "#/$defs/LearningProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "search_questions": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Search Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "decision",
+          "reason"
+        ],
+        "title": "LearningHypothesisOutput",
+        "type": "object"
+      },
+      "LearningProposal": {
+        "additionalProperties": false,
+        "description": "Small natural-language proposal; trusted code derives persistence mechanics.",
+        "properties": {
+          "dimension": {
+            "anyOf": [
+              {
+                "maxLength": 200,
                 "minLength": 1,
                 "type": "string"
               },
@@ -32876,31 +32959,341 @@
               }
             ],
             "default": null,
-            "title": "Out Of Scope Reason"
+            "title": "Dimension"
           },
-          "population": {
-            "enum": [
-              "in_scope",
-              "out_of_scope"
+          "resolution_test": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Population",
+            "default": null,
+            "title": "Resolution Test"
+          },
+          "retire": {
+            "default": false,
+            "title": "Retire",
+            "type": "boolean"
+          },
+          "target_entry_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Entry Version Id"
+          },
+          "text": {
+            "maxLength": 1980,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "LearningProposal",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "results": {
+        "items": {
+          "$ref": "#/$defs/LearningHypothesisBatchResult"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "title": "Results",
+        "type": "array"
+      }
+    },
+    "required": [
+      "results"
+    ]
+  },
+  "fyralis.semantic_loop.scientific_learning.LearningHypothesisBatchRequest": {
+    "$defs": {
+      "ActiveSynthesizedEntry": {
+        "additionalProperties": false,
+        "description": "One active synthesized meaning exposed only for duplicate checks.",
+        "properties": {
+          "dimension": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Dimension"
+          },
+          "entry_version_id": {
+            "minLength": 1,
+            "title": "Entry Version Id",
             "type": "string"
           },
-          "roles": {
-            "default": [],
+          "owner_object_id": {
+            "title": "Owner Object Id",
+            "type": "string"
+          },
+          "statement": {
+            "maxLength": 1980,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner_object_id",
+          "entry_version_id",
+          "statement"
+        ],
+        "title": "ActiveSynthesizedEntry",
+        "type": "object"
+      },
+      "LearningHypothesisBatchSearchRound": {
+        "additionalProperties": false,
+        "description": "One seed's view of a Search round, referencing the shared trajectory catalog.",
+        "properties": {
+          "ordinal": {
+            "const": 1,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "questions": {
             "items": {
-              "enum": [
-                "basis",
-                "comparison",
-                "falsification_test",
-                "counterexample",
-                "context"
-              ],
+              "minLength": 1,
               "type": "string"
             },
-            "maxItems": 4,
-            "title": "Roles",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Questions",
             "type": "array"
+          },
+          "result_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Result Digest",
+            "type": "string"
+          },
+          "trajectory_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Trajectory Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ordinal",
+          "questions",
+          "result_digest"
+        ],
+        "title": "LearningHypothesisBatchSearchRound",
+        "type": "object"
+      },
+      "LearningHypothesisBatchSeed": {
+        "additionalProperties": false,
+        "description": "One existing single-seed request projected onto a shared trajectory catalog.",
+        "properties": {
+          "active_synthesized_entries": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ActiveSynthesizedEntry"
+            },
+            "maxItems": 16,
+            "title": "Active Synthesized Entries",
+            "type": "array"
+          },
+          "hypothesis": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "owner_candidates": {
+            "items": {
+              "$ref": "#/$defs/LearningOwnerCandidate"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Owner Candidates",
+            "type": "array"
+          },
+          "search_rounds": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/LearningHypothesisBatchSearchRound"
+            },
+            "maxItems": 1,
+            "title": "Search Rounds",
+            "type": "array"
+          },
+          "seed_id": {
+            "minLength": 1,
+            "title": "Seed Id",
+            "type": "string"
+          },
+          "target_entry_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Entry Version Id"
+          },
+          "trajectory_ids": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Trajectory Ids",
+            "type": "array"
+          },
+          "why_useful": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Why Useful",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seed_id",
+          "hypothesis",
+          "why_useful",
+          "trajectory_ids",
+          "owner_candidates"
+        ],
+        "title": "LearningHypothesisBatchSeed",
+        "type": "object"
+      },
+      "LearningOwnerCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "object_kind": {
+            "minLength": 1,
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "object_name": {
+            "minLength": 1,
+            "title": "Object Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_id",
+          "object_name",
+          "object_kind"
+        ],
+        "title": "LearningOwnerCandidate",
+        "type": "object"
+      },
+      "LearningStateEntryVersion": {
+        "additionalProperties": false,
+        "description": "One immutable State-entry version inside a selected trajectory.",
+        "properties": {
+          "dimension": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Dimension"
+          },
+          "entry_version_id": {
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "state_effect_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "State Effect Digest",
+            "type": "string"
+          },
+          "state_version": {
+            "minimum": 1,
+            "title": "State Version",
+            "type": "integer"
+          },
+          "statement": {
+            "maxLength": 1980,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_id",
+          "state_version",
+          "state_effect_digest",
+          "entry_version_id",
+          "statement"
+        ],
+        "title": "LearningStateEntryVersion",
+        "type": "object"
+      },
+      "LearningTrajectory": {
+        "additionalProperties": false,
+        "description": "A bounded episode trajectory frozen by trusted selection, not named by the model.",
+        "properties": {
+          "access_scope_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Access Scope Digest",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/$defs/LearningStateEntryVersion"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Entries",
+            "type": "array"
+          },
+          "episode_id": {
+            "minLength": 1,
+            "title": "Episode Id",
+            "type": "string"
           },
           "trajectory_id": {
             "minLength": 1,
@@ -32910,75 +33303,278 @@
         },
         "required": [
           "trajectory_id",
-          "population"
+          "episode_id",
+          "access_scope_digest",
+          "entries"
         ],
-        "title": "LearningTrajectoryAssessment",
+        "title": "LearningTrajectory",
         "type": "object"
-      },
-      "ObjectLocalStateCloseDisposition": {
-        "enum": [
-          "resolved",
-          "retracted",
-          "no_longer_current"
-        ],
-        "title": "ObjectLocalStateCloseDisposition",
-        "type": "string"
       }
     },
     "additionalProperties": false,
     "properties": {
-      "close_disposition": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/ObjectLocalStateCloseDisposition"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null
+      "seeds": {
+        "items": {
+          "$ref": "#/$defs/LearningHypothesisBatchSeed"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "title": "Seeds",
+        "type": "array"
       },
-      "close_reason": {
-        "anyOf": [
-          {
-            "maxLength": 1000,
-            "minLength": 1,
+      "trajectory_catalog": {
+        "items": {
+          "$ref": "#/$defs/LearningTrajectory"
+        },
+        "maxItems": 144,
+        "minItems": 1,
+        "title": "Trajectory Catalog",
+        "type": "array"
+      }
+    },
+    "required": [
+      "trajectory_catalog",
+      "seeds"
+    ]
+  },
+  "fyralis.semantic_loop.scientific_learning.LearningHypothesisBatchResult": {
+    "$defs": {
+      "LearningHypothesisOutput": {
+        "additionalProperties": false,
+        "description": "One compact scientific judgment over issued Object-State histories.",
+        "properties": {
+          "counterexample_trajectory_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Counterexample Trajectory Ids",
+            "type": "array"
+          },
+          "decision": {
+            "enum": [
+              "search",
+              "no_candidate",
+              "investigation",
+              "learned_belief"
+            ],
+            "title": "Decision",
             "type": "string"
           },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Close Reason"
-      },
-      "comparison": {
-        "anyOf": [
-          {
+          "falsification_trajectory_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Falsification Trajectory Ids",
+            "type": "array"
+          },
+          "grounding_trajectory_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Grounding Trajectory Ids",
+            "type": "array"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LearningProposal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "reason": {
             "maxLength": 1000,
             "minLength": 1,
+            "title": "Reason",
             "type": "string"
           },
-          {
-            "type": "null"
+          "search_questions": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Search Questions",
+            "type": "array"
           }
+        },
+        "required": [
+          "decision",
+          "reason"
         ],
-        "default": null,
-        "title": "Comparison"
+        "title": "LearningHypothesisOutput",
+        "type": "object"
       },
-      "condition": {
-        "anyOf": [
-          {
-            "maxLength": 1000,
-            "minLength": 1,
-            "type": "string"
+      "LearningProposal": {
+        "additionalProperties": false,
+        "description": "Small natural-language proposal; trusted code derives persistence mechanics.",
+        "properties": {
+          "dimension": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Dimension"
           },
-          {
-            "type": "null"
+          "resolution_test": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resolution Test"
+          },
+          "retire": {
+            "default": false,
+            "title": "Retire",
+            "type": "boolean"
+          },
+          "target_entry_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Entry Version Id"
+          },
+          "text": {
+            "maxLength": 1980,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
           }
+        },
+        "required": [
+          "text"
         ],
-        "default": null,
-        "title": "Condition"
+        "title": "LearningProposal",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "output": {
+        "$ref": "#/$defs/LearningHypothesisOutput"
+      },
+      "seed_id": {
+        "minLength": 1,
+        "title": "Seed Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "seed_id",
+      "output"
+    ]
+  },
+  "fyralis.semantic_loop.scientific_learning.LearningHypothesisOutput": {
+    "$defs": {
+      "LearningProposal": {
+        "additionalProperties": false,
+        "description": "Small natural-language proposal; trusted code derives persistence mechanics.",
+        "properties": {
+          "dimension": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Dimension"
+          },
+          "resolution_test": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resolution Test"
+          },
+          "retire": {
+            "default": false,
+            "title": "Retire",
+            "type": "boolean"
+          },
+          "target_entry_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Entry Version Id"
+          },
+          "text": {
+            "maxLength": 1980,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "LearningProposal",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "counterexample_trajectory_ids": {
+        "default": [],
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 12,
+        "title": "Counterexample Trajectory Ids",
+        "type": "array"
       },
       "decision": {
         "enum": [
@@ -32990,145 +33586,36 @@
         "title": "Decision",
         "type": "string"
       },
-      "dimension": {
-        "anyOf": [
-          {
-            "maxLength": 200,
-            "minLength": 1,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Dimension"
-      },
-      "falsification_result": {
-        "anyOf": [
-          {
-            "enum": [
-              "survived",
-              "weakened",
-              "falsified",
-              "insufficient"
-            ],
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Falsification Result"
-      },
-      "falsification_target": {
-        "anyOf": [
-          {
-            "maxLength": 1000,
-            "minLength": 1,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Falsification Target"
-      },
-      "focus_object_ids": {
+      "falsification_trajectory_ids": {
         "default": [],
         "items": {
+          "minLength": 1,
           "type": "string"
         },
-        "maxItems": 8,
-        "title": "Focus Object Ids",
+        "maxItems": 12,
+        "title": "Falsification Trajectory Ids",
         "type": "array"
       },
-      "operation": {
-        "anyOf": [
-          {
-            "enum": [
-              "add",
-              "revise",
-              "close"
-            ],
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Operation"
+      "grounding_trajectory_ids": {
+        "default": [],
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 12,
+        "title": "Grounding Trajectory Ids",
+        "type": "array"
       },
-      "outcome": {
+      "proposal": {
         "anyOf": [
           {
-            "maxLength": 1000,
-            "minLength": 1,
-            "type": "string"
+            "$ref": "#/$defs/LearningProposal"
           },
           {
             "type": "null"
           }
         ],
-        "default": null,
-        "title": "Outcome"
-      },
-      "owner_object_id": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Owner Object Id"
-      },
-      "population_scope": {
-        "anyOf": [
-          {
-            "maxLength": 1000,
-            "minLength": 1,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Population Scope"
-      },
-      "predictive_or_interpretive_value": {
-        "anyOf": [
-          {
-            "maxLength": 1000,
-            "minLength": 1,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Predictive Or Interpretive Value"
-      },
-      "question": {
-        "anyOf": [
-          {
-            "maxLength": 500,
-            "minLength": 1,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Question"
+        "default": null
       },
       "reason": {
         "maxLength": 1000,
@@ -33136,109 +33623,15 @@
         "title": "Reason",
         "type": "string"
       },
-      "resolving_criterion": {
-        "anyOf": [
-          {
-            "maxLength": 2000,
-            "minLength": 1,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Resolving Criterion"
-      },
       "search_questions": {
         "default": [],
         "items": {
           "minLength": 1,
           "type": "string"
         },
-        "maxItems": 4,
+        "maxItems": 3,
         "title": "Search Questions",
         "type": "array"
-      },
-      "statement": {
-        "anyOf": [
-          {
-            "maxLength": 1980,
-            "minLength": 1,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Statement"
-      },
-      "strength": {
-        "anyOf": [
-          {
-            "enum": [
-              "correlation",
-              "conditional_association",
-              "causal"
-            ],
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Strength"
-      },
-      "target_entry_version_id": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Target Entry Version Id"
-      },
-      "time_or_condition_scope": {
-        "anyOf": [
-          {
-            "maxLength": 1000,
-            "minLength": 1,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Time Or Condition Scope"
-      },
-      "trajectory_assessments": {
-        "default": [],
-        "items": {
-          "$ref": "#/$defs/LearningTrajectoryAssessment"
-        },
-        "maxItems": 12,
-        "title": "Trajectory Assessments",
-        "type": "array"
-      },
-      "why_it_matters": {
-        "anyOf": [
-          {
-            "maxLength": 1000,
-            "minLength": 1,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Why It Matters"
       }
     },
     "required": [
@@ -33290,40 +33683,6 @@
         "title": "ActiveSynthesizedEntry",
         "type": "object"
       },
-      "LearningEvidenceObservation": {
-        "additionalProperties": false,
-        "properties": {
-          "content": {
-            "maxLength": 4000,
-            "minLength": 1,
-            "title": "Content",
-            "type": "string"
-          },
-          "evidence_handle": {
-            "minLength": 1,
-            "title": "Evidence Handle",
-            "type": "string"
-          },
-          "recorded_at": {
-            "format": "date-time",
-            "title": "Recorded At",
-            "type": "string"
-          },
-          "source_locator": {
-            "minLength": 1,
-            "title": "Source Locator",
-            "type": "string"
-          }
-        },
-        "required": [
-          "evidence_handle",
-          "content",
-          "source_locator",
-          "recorded_at"
-        ],
-        "title": "LearningEvidenceObservation",
-        "type": "object"
-      },
       "LearningOwnerCandidate": {
         "additionalProperties": false,
         "properties": {
@@ -33353,18 +33712,8 @@
       "LearningSearchRound": {
         "additionalProperties": false,
         "properties": {
-          "evidence": {
-            "default": [],
-            "items": {
-              "$ref": "#/$defs/LearningEvidenceObservation"
-            },
-            "maxItems": 16,
-            "title": "Evidence",
-            "type": "array"
-          },
           "ordinal": {
-            "maximum": 2,
-            "minimum": 1,
+            "const": 1,
             "title": "Ordinal",
             "type": "integer"
           },
@@ -33373,7 +33722,7 @@
               "minLength": 1,
               "type": "string"
             },
-            "maxItems": 4,
+            "maxItems": 3,
             "minItems": 1,
             "title": "Questions",
             "type": "array"
@@ -33520,18 +33869,12 @@
         "title": "Owner Candidates",
         "type": "array"
       },
-      "population_scope": {
-        "maxLength": 1000,
-        "minLength": 1,
-        "title": "Population Scope",
-        "type": "string"
-      },
       "search_rounds": {
         "default": [],
         "items": {
           "$ref": "#/$defs/LearningSearchRound"
         },
-        "maxItems": 2,
+        "maxItems": 1,
         "title": "Search Rounds",
         "type": "array"
       },
@@ -33539,6 +33882,19 @@
         "minLength": 1,
         "title": "Seed Id",
         "type": "string"
+      },
+      "target_entry_version_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Target Entry Version Id"
       },
       "trajectories": {
         "items": {
@@ -33559,7 +33915,6 @@
     "required": [
       "seed_id",
       "hypothesis",
-      "population_scope",
       "why_useful",
       "trajectories",
       "owner_candidates"
@@ -33589,42 +33944,68 @@
       "object_kind"
     ]
   },
+  "fyralis.semantic_loop.scientific_learning.LearningProposal": {
+    "additionalProperties": false,
+    "properties": {
+      "dimension": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Dimension"
+      },
+      "resolution_test": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Resolution Test"
+      },
+      "retire": {
+        "default": false,
+        "title": "Retire",
+        "type": "boolean"
+      },
+      "target_entry_version_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Target Entry Version Id"
+      },
+      "text": {
+        "maxLength": 1980,
+        "minLength": 1,
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
   "fyralis.semantic_loop.scientific_learning.LearningSearchRound": {
     "$defs": {
-      "LearningEvidenceObservation": {
-        "additionalProperties": false,
-        "properties": {
-          "content": {
-            "maxLength": 4000,
-            "minLength": 1,
-            "title": "Content",
-            "type": "string"
-          },
-          "evidence_handle": {
-            "minLength": 1,
-            "title": "Evidence Handle",
-            "type": "string"
-          },
-          "recorded_at": {
-            "format": "date-time",
-            "title": "Recorded At",
-            "type": "string"
-          },
-          "source_locator": {
-            "minLength": 1,
-            "title": "Source Locator",
-            "type": "string"
-          }
-        },
-        "required": [
-          "evidence_handle",
-          "content",
-          "source_locator",
-          "recorded_at"
-        ],
-        "title": "LearningEvidenceObservation",
-        "type": "object"
-      },
       "LearningStateEntryVersion": {
         "additionalProperties": false,
         "description": "One immutable State-entry version inside a selected trajectory.",
@@ -33720,18 +34101,8 @@
     },
     "additionalProperties": false,
     "properties": {
-      "evidence": {
-        "default": [],
-        "items": {
-          "$ref": "#/$defs/LearningEvidenceObservation"
-        },
-        "maxItems": 16,
-        "title": "Evidence",
-        "type": "array"
-      },
       "ordinal": {
-        "maximum": 2,
-        "minimum": 1,
+        "const": 1,
         "title": "Ordinal",
         "type": "integer"
       },
@@ -33740,7 +34111,7 @@
           "minLength": 1,
           "type": "string"
         },
-        "maxItems": 4,
+        "maxItems": 3,
         "minItems": 1,
         "title": "Questions",
         "type": "array"
@@ -33790,12 +34161,6 @@
         "title": "Ordinal",
         "type": "integer"
       },
-      "population_scope": {
-        "maxLength": 1000,
-        "minLength": 1,
-        "title": "Population Scope",
-        "type": "string"
-      },
       "source_entry_version_ids": {
         "items": {
           "minLength": 1,
@@ -33805,6 +34170,19 @@
         "minItems": 1,
         "title": "Source Entry Version Ids",
         "type": "array"
+      },
+      "target_entry_version_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Target Entry Version Id"
       },
       "why_useful": {
         "maxLength": 1000,
@@ -33816,62 +34194,9 @@
     "required": [
       "ordinal",
       "hypothesis",
-      "population_scope",
       "why_useful",
       "focus_object_ids",
       "source_entry_version_ids"
-    ]
-  },
-  "fyralis.semantic_loop.scientific_learning.LearningTrajectoryAssessment": {
-    "additionalProperties": false,
-    "properties": {
-      "out_of_scope_reason": {
-        "anyOf": [
-          {
-            "maxLength": 500,
-            "minLength": 1,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Out Of Scope Reason"
-      },
-      "population": {
-        "enum": [
-          "in_scope",
-          "out_of_scope"
-        ],
-        "title": "Population",
-        "type": "string"
-      },
-      "roles": {
-        "default": [],
-        "items": {
-          "enum": [
-            "basis",
-            "comparison",
-            "falsification_test",
-            "counterexample",
-            "context"
-          ],
-          "type": "string"
-        },
-        "maxItems": 4,
-        "title": "Roles",
-        "type": "array"
-      },
-      "trajectory_id": {
-        "minLength": 1,
-        "title": "Trajectory Id",
-        "type": "string"
-      }
-    },
-    "required": [
-      "trajectory_id",
-      "population"
     ]
   },
   "fyralis.semantic_loop.scientific_learning.ScientificLearningFrontierOutcome": {
@@ -34309,7 +34634,8 @@
         "enum": [
           "no_candidate",
           "investigation",
-          "learned_belief"
+          "learned_belief",
+          "admission_rejected"
         ],
         "title": "Disposition",
         "type": "string"
@@ -34324,7 +34650,7 @@
         "type": "array"
       },
       "provider_calls": {
-        "maximum": 3,
+        "maximum": 2,
         "minimum": 1,
         "title": "Provider Calls",
         "type": "integer"
@@ -34340,7 +34666,7 @@
         "type": "boolean"
       },
       "search_count": {
-        "maximum": 2,
+        "maximum": 1,
         "minimum": 0,
         "title": "Search Count",
         "type": "integer"
@@ -34570,6 +34896,18 @@
     },
     "additionalProperties": false,
     "properties": {
+      "fallback_owner_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Fallback Owner Object Id"
+      },
       "learning_scope": {
         "minLength": 1,
         "title": "Learning Scope",
@@ -34657,7 +34995,7 @@
         "type": "string"
       },
       "question": {
-        "maxLength": 500,
+        "maxLength": 1000,
         "minLength": 1,
         "title": "Question",
         "type": "string"
@@ -34986,7 +35324,7 @@
         "default": "continuous"
       },
       "statement": {
-        "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+        "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
         "maxLength": 1980,
         "minLength": 1,
         "title": "Statement",
@@ -35214,7 +35552,7 @@
         "default": "governing_fact"
       },
       "statement": {
-        "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+        "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
         "maxLength": 1980,
         "minLength": 1,
         "title": "Statement",
@@ -35288,11 +35626,19 @@
       },
       "evidence_handle": {
         "$ref": "#/$defs/RunHandle"
+      },
+      "reason": {
+        "description": "Why Evidence supports the whole answer, including temporal scope.",
+        "maxLength": 500,
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
       }
     },
     "required": [
       "entry",
-      "evidence_handle"
+      "evidence_handle",
+      "reason"
     ]
   },
   "fyralis.semantic_loop.tools.UpdateObjectStateCall": {
@@ -35399,7 +35745,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -35500,7 +35846,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -35528,11 +35874,19 @@
           },
           "evidence_handle": {
             "$ref": "#/$defs/RunHandle"
+          },
+          "reason": {
+            "description": "Why Evidence supports the whole answer, including temporal scope.",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
           }
         },
         "required": [
           "entry",
-          "evidence_handle"
+          "evidence_handle",
+          "reason"
         ],
         "title": "StateEntrySupport",
         "type": "object"
@@ -35768,7 +36122,7 @@
         "type": "integer"
       },
       "question": {
-        "maxLength": 500,
+        "maxLength": 1000,
         "minLength": 1,
         "title": "Question",
         "type": "string"
@@ -36899,6 +37253,15 @@
             "$ref": "#/$defs/ObjectLocalStateLifecycle",
             "default": "continuous"
           },
+          "presentation": {
+            "default": "detailed",
+            "enum": [
+              "detailed",
+              "catalog"
+            ],
+            "title": "Presentation",
+            "type": "string"
+          },
           "statement": {
             "maxLength": 1980,
             "minLength": 1,
@@ -37173,6 +37536,15 @@
       "lifecycle": {
         "$ref": "#/$defs/ObjectLocalStateLifecycle",
         "default": "continuous"
+      },
+      "presentation": {
+        "default": "detailed",
+        "enum": [
+          "detailed",
+          "catalog"
+        ],
+        "title": "Presentation",
+        "type": "string"
       },
       "statement": {
         "maxLength": 1980,
@@ -37568,13 +37940,13 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v40",
+        "default": "semantic-state-backed-answering-v47",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
       },
       "protocol_version": {
-        "default": "capability-calls-v17",
+        "default": "capability-calls-v20",
         "minLength": 1,
         "title": "Protocol Version",
         "type": "string"
@@ -37707,7 +38079,7 @@
             "type": "string"
           },
           "question": {
-            "maxLength": 500,
+            "maxLength": 1000,
             "minLength": 1,
             "title": "Question",
             "type": "string"
@@ -38064,7 +38436,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -38165,7 +38537,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -38193,11 +38565,19 @@
           },
           "evidence_handle": {
             "$ref": "#/$defs/RunHandle"
+          },
+          "reason": {
+            "description": "Why Evidence supports the whole answer, including temporal scope.",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
           }
         },
         "required": [
           "entry",
-          "evidence_handle"
+          "evidence_handle",
+          "reason"
         ],
         "title": "StateEntrySupport",
         "type": "object"
@@ -38647,7 +39027,7 @@
             "type": "string"
           },
           "question": {
-            "maxLength": 500,
+            "maxLength": 1000,
             "minLength": 1,
             "title": "Question",
             "type": "string"
@@ -39071,7 +39451,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -39172,7 +39552,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -39200,11 +39580,19 @@
           },
           "evidence_handle": {
             "$ref": "#/$defs/RunHandle"
+          },
+          "reason": {
+            "description": "Why Evidence supports the whole answer, including temporal scope.",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
           }
         },
         "required": [
           "entry",
-          "evidence_handle"
+          "evidence_handle",
+          "reason"
         ],
         "title": "StateEntrySupport",
         "type": "object"
@@ -41247,13 +41635,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v40",
+            "default": "semantic-state-backed-answering-v47",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v17",
+            "default": "capability-calls-v20",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -41346,8 +41734,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v40",
-          "protocol_version": "capability-calls-v17",
+          "prompt_version": "semantic-state-backed-answering-v47",
+          "protocol_version": "capability-calls-v20",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -42673,7 +43061,7 @@
             "type": "integer"
           },
           "question": {
-            "maxLength": 500,
+            "maxLength": 1000,
             "minLength": 1,
             "title": "Question",
             "type": "string"
@@ -43669,7 +44057,7 @@
             "type": "string"
           },
           "question": {
-            "maxLength": 500,
+            "maxLength": 1000,
             "minLength": 1,
             "title": "Question",
             "type": "string"
@@ -43984,6 +44372,15 @@
           "lifecycle": {
             "$ref": "#/$defs/ObjectLocalStateLifecycle",
             "default": "continuous"
+          },
+          "presentation": {
+            "default": "detailed",
+            "enum": [
+              "detailed",
+              "catalog"
+            ],
+            "title": "Presentation",
+            "type": "string"
           },
           "statement": {
             "maxLength": 1980,
@@ -44974,7 +45371,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -45075,7 +45472,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -45103,11 +45500,19 @@
           },
           "evidence_handle": {
             "$ref": "#/$defs/RunHandle"
+          },
+          "reason": {
+            "description": "Why Evidence supports the whole answer, including temporal scope.",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
           }
         },
         "required": [
           "entry",
-          "evidence_handle"
+          "evidence_handle",
+          "reason"
         ],
         "title": "StateEntrySupport",
         "type": "object"
@@ -45546,7 +45951,7 @@
             "type": "string"
           },
           "question": {
-            "maxLength": 500,
+            "maxLength": 1000,
             "minLength": 1,
             "title": "Question",
             "type": "string"
@@ -45934,7 +46339,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -46035,7 +46440,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names.",
+            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -46063,11 +46468,19 @@
           },
           "evidence_handle": {
             "$ref": "#/$defs/RunHandle"
+          },
+          "reason": {
+            "description": "Why Evidence supports the whole answer, including temporal scope.",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
           }
         },
         "required": [
           "entry",
-          "evidence_handle"
+          "evidence_handle",
+          "reason"
         ],
         "title": "StateEntrySupport",
         "type": "object"

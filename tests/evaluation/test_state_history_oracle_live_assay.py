@@ -30,6 +30,7 @@ def _update(case_id: str, summary: str) -> SemanticTurnResponse:
                 object=RunHandle(kind=HandleKind.OBJECT, token=f"object-{case_id}"),
                 add=(
                     StateEntryAdd(
+
                         dimension="assay current state",
                         statement=summary,
                         basis_evidence_handles=(evidence,),

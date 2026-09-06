@@ -135,6 +135,7 @@ class _ProviderFreeProbeModel:
                         object=orion,
                         add=(
                             StateEntryAdd(
+
                                 dimension="provider-free clock visibility probe",
                                 statement="Orion has a provider-free State visibility probe.",
                                 basis_evidence_handles=request.context.trigger.evidence_handles,

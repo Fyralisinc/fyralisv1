@@ -75,7 +75,12 @@
         "semantic_runs/017_scientific_learning_v4.sql",
         "semantic_runs/018_scientific_learning_v5.sql",
         "semantic_runs/019_scientific_learning_v6.sql",
-        "semantic_runs/020_scientific_learning_v7.sql"
+        "semantic_runs/020_scientific_learning_v7.sql",
+        "semantic_runs/021_scientific_learning_v8.sql",
+        "semantic_runs/022_scientific_learning_v9.sql",
+        "semantic_runs/023_scientific_learning_v10.sql",
+        "semantic_runs/024_scientific_learning_v11.sql",
+        "semantic_runs/025_investigation_question_capacity.sql"
       ]
     },
     {

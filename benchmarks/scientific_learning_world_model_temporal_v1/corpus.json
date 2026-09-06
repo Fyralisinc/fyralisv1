@@ -1,0 +1,34 @@
+{
+  "corpus_version": "scientific-learning-world-model-temporal-v1",
+  "fallback_owner_key": "companyyear",
+  "objects": [
+    {"object_key": "companyyear", "kind": "organization", "canonical_name": "Northstar Systems 2026"},
+    {"object_key": "atlas", "kind": "project", "canonical_name": "Project Atlas"},
+    {"object_key": "beacon", "kind": "project", "canonical_name": "Project Beacon"},
+    {"object_key": "comet", "kind": "project", "canonical_name": "Project Comet"},
+    {"object_key": "delta", "kind": "project", "canonical_name": "Project Delta"},
+    {"object_key": "ember", "kind": "project", "canonical_name": "Project Ember"},
+    {"object_key": "forge", "kind": "project", "canonical_name": "Project Forge"}
+  ],
+  "phases": [
+    {
+      "phase_id": "initial_pattern",
+      "state_versions": [
+        {"object_key": "atlas", "entry_key": "atlas-integration-outcome", "entry_version": 1, "dimension": "latest integration outcome", "statement": "Project Atlas used the standard integration process, finalized its interface contract before implementation began, and delivered integration on schedule without rework.", "effective_at": "2026-01-08T16:00:00Z"},
+        {"object_key": "beacon", "entry_key": "beacon-integration-outcome", "entry_version": 1, "dimension": "latest integration outcome", "statement": "Project Beacon used the standard integration process, finalized its interface contract before implementation began, and delivered integration on schedule without rework.", "effective_at": "2026-01-09T16:00:00Z"},
+        {"object_key": "comet", "entry_key": "comet-integration-outcome", "entry_version": 1, "dimension": "latest integration outcome", "statement": "Project Comet used the standard integration process, finalized its interface contract before implementation began, and delivered integration on schedule without rework.", "effective_at": "2026-01-10T16:00:00Z"},
+        {"object_key": "delta", "entry_key": "delta-integration-outcome", "entry_version": 1, "dimension": "latest integration outcome", "statement": "Project Delta used the standard integration process, finalized its interface contract after implementation began, required four days of rework, and missed its scheduled integration date.", "effective_at": "2026-01-11T16:00:00Z"},
+        {"object_key": "ember", "entry_key": "ember-integration-outcome", "entry_version": 1, "dimension": "latest integration outcome", "statement": "Project Ember used the standard integration process, finalized its interface contract after implementation began, required five days of rework, and missed its scheduled integration date.", "effective_at": "2026-01-12T16:00:00Z"},
+        {"object_key": "forge", "entry_key": "forge-integration-outcome", "entry_version": 1, "dimension": "latest integration outcome", "statement": "Project Forge used the standard integration process, finalized its interface contract after implementation began, required six days of rework, and missed its scheduled integration date.", "effective_at": "2026-01-13T16:00:00Z"}
+      ]
+    },
+    {
+      "phase_id": "counterexamples",
+      "state_versions": [
+        {"object_key": "atlas", "entry_key": "atlas-integration-outcome", "entry_version": 2, "dimension": "latest integration outcome", "statement": "Project Atlas's later integration used the standard process and finalized its interface contract before implementation began, but required four days of rework and missed its scheduled integration date.", "effective_at": "2026-02-08T16:00:00Z"},
+        {"object_key": "beacon", "entry_key": "beacon-integration-outcome", "entry_version": 2, "dimension": "latest integration outcome", "statement": "Project Beacon's later integration used the standard process and finalized its interface contract before implementation began, but required five days of rework and missed its scheduled integration date.", "effective_at": "2026-02-09T16:00:00Z"},
+        {"object_key": "comet", "entry_key": "comet-integration-outcome", "entry_version": 2, "dimension": "latest integration outcome", "statement": "Project Comet's later integration used the standard process and finalized its interface contract before implementation began, but required three days of rework and missed its scheduled integration date.", "effective_at": "2026-02-10T16:00:00Z"}
+      ]
+    }
+  ]
+}

@@ -16,7 +16,9 @@ from typing import Any
 import psycopg
 from psycopg import Connection, sql
 
+from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import EvidenceId, PrincipalContext, PrincipalId, RunId, TenantId
+from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
@@ -43,7 +45,7 @@ SOURCE_DUMP = SOURCE_ROOT / "database.dump"
 SOURCE_STATE = SOURCE_ROOT / "execution-state.json"
 EXPECTED_SOURCE_DUMP_SHA256 = "1bbb0ec539c6d3e260c56d614c0e1dddf8c4830ea42eeb302a107ebfa6cd48ff"
 ARTIFACT_ROOT = ROOT / "artifacts" / "evaluation" / "scientific-learning-retained-10k-shadow-v1"
-PREFLIGHT = ARTIFACT_ROOT / "provider-free-preflight-v3.json"
+PREFLIGHT = ARTIFACT_ROOT / "provider-free-preflight-v7.json"
 ASSAY_VERSION = "scientific-learning-retained-10k-shadow-v1"
 DEFAULT_MAX_TRANSITIONS = 32
 DEFAULT_MAX_SEEDS = 2
@@ -52,6 +54,17 @@ DEFAULT_CALL_LIMIT = 7
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _repository_path(path: Path) -> Path:
+    return path.resolve() if path.is_absolute() else (ROOT / path).resolve()
+
+
+def _receipt_preflight_reference(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
 
 
 def _git(*args: str) -> str:
@@ -69,6 +82,14 @@ def _runtime_manifest() -> dict[str, object]:
         "migrations/manifest.json",
         "migrations/semantic_runs/016_scientific_learning.sql",
         "migrations/semantic_runs/017_scientific_learning_v4.sql",
+        "migrations/semantic_runs/018_scientific_learning_v5.sql",
+        "migrations/semantic_runs/019_scientific_learning_v6.sql",
+        "migrations/semantic_runs/020_scientific_learning_v7.sql",
+        "migrations/semantic_runs/021_scientific_learning_v8.sql",
+        "migrations/semantic_runs/022_scientific_learning_v9.sql",
+        "migrations/semantic_runs/023_scientific_learning_v10.sql",
+        "migrations/semantic_runs/024_scientific_learning_v11.sql",
+        "migrations/semantic_runs/025_investigation_question_capacity.sql",
     )
     return {
         "commit": _git("rev-parse", "HEAD"),
@@ -360,6 +381,18 @@ def _run_live(args: argparse.Namespace) -> int:
             ).fetchone()
         if trigger_row is None:
             raise RuntimeError("retained corpus has no Evidence for a frozen snapshot")
+        companyyear_object_id = (
+            ObjectRegistry(connect, EvidenceLedger(connect))
+            .register(
+                RegisterObjectRequest(
+                    tenant_id=tenant_id,
+                    kind=ObjectKind.ORGANIZATION,
+                    canonical_name=f"CompanyYear {source_state['company_id']}",
+                ),
+                f"companyyear-register-root-{source_state['company_id']}",
+            )
+            .object.object_id
+        )
         retrieval = PostgresRetrieval(connect)
         scope_id = RunId(f"scientific-retained-shadow-snapshot-{uuid.uuid4().hex[:16]}")
         snapshot = retrieval.bootstrap(
@@ -375,7 +408,6 @@ def _run_live(args: argparse.Namespace) -> int:
         loop = PostgresScientificLearningLoop(
             connect,
             model,
-            retrieval,
             states,
             PostgresLearningStateWriter(connect, states),
             PostgresInvestigationStore(connect),
@@ -403,6 +435,7 @@ def _run_live(args: argparse.Namespace) -> int:
                 principal=principal,
                 snapshot=snapshot,
                 seed_id=seed_id,
+                fallback_owner_object_id=companyyear_object_id,
             )
             outcome = loop.run_next_seed(seed_request)
             if outcome is None:
@@ -448,7 +481,7 @@ def _run_live(args: argparse.Namespace) -> int:
             "created_at": started_at.isoformat(),
             "completed_at": datetime.now(UTC).isoformat(),
             "runtime": _runtime_manifest(),
-            "preflight": str(args.preflight.relative_to(ROOT)),
+            "preflight": _receipt_preflight_reference(args.preflight),
             "preflight_sha256": _sha256(args.preflight),
             "source_dump_sha256_before": EXPECTED_SOURCE_DUMP_SHA256,
             "source_dump_sha256_after": source_dump_after,
@@ -510,6 +543,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
     )
     parser.add_argument("--timeout-seconds", type=float, default=240.0)
     args = parser.parse_args(argv)
+    args.preflight = _repository_path(args.preflight)
     if not 3 <= args.max_transitions <= 64:
         parser.error("max transitions must be between 3 and 64")
     if not 0 <= args.max_seeds <= 4:

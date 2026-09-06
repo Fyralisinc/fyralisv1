@@ -90,7 +90,7 @@ class InvestigationActivationRecord(Contract):
     investigation_id: NonEmpty
     handle: InvestigationHandle
     focus_object_ids: Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]
-    question: Annotated[str, Field(min_length=1, max_length=500)]
+    question: Annotated[str, Field(min_length=1, max_length=1_000)]
     materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
     working_state: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
@@ -136,7 +136,7 @@ class InvestigationActivation(Contract):
 
 class InvestigationOpenEffect(Contract):
     effect_ordinal: Annotated[int, Field(ge=1)]
-    question: Annotated[str, Field(min_length=1, max_length=500)]
+    question: Annotated[str, Field(min_length=1, max_length=1_000)]
     normalized_question: NonEmpty
     materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]

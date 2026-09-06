@@ -45,9 +45,12 @@ from fyralis.semantic_loop import (
     SemanticRunRequest,
     SemanticTurnRequest,
     SemanticTurnResponse,
-    StateEntryAdd,
     TrustedAdmission,
-    UpdateObjectStateCall,
+)
+from fyralis.semantic_loop.object_states import (
+    ObjectLocalStateFormationContext,
+    make_object_local_state_entry_effect,
+    make_object_local_state_entry_mutation,
 )
 from tests.retrieval.conftest import (
     bind_objects,
@@ -681,35 +684,9 @@ def test_state_support_citation_is_rechecked_after_final_snapshot_validation(
         ),
     )
 
-    class StateWriter:
-        def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
-            return SemanticTurnResponse(
-                calls=(
-                    UpdateObjectStateCall(
-                        object=request.object_state_target_handles[0],
-                        add=(
-                            StateEntryAdd(
-                                dimension="operating budget",
-                                statement=(
-                                    "Quasar's current operating budget is forty two million "
-                                    "dollars."
-                                ),
-                                basis_evidence_handles=request.model_evidence_handles,
-                            ),
-                        ),
-                    ),
-                )
-            )
-
-    seed = SemanticLoop(
-        StateWriter(),
-        retrieval,
-        retrieval,
-        TrustedAdmission(evidence_ledger, objects),
-        memory,
-        PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
-        object_state_store=state_store,
-    ).run(
+    # Seed preserved historical State directly: this test covers citation revocation,
+    # not fresh ADD authority from an untyped document section.
+    PostgresRunJournal(connection_factory, clock=FrozenClock(instant)).begin_or_load(
         SemanticRunRequest(
             tenant_id=tenant,
             semantic_run_id=state_context.snapshot.scope_id,
@@ -719,7 +696,38 @@ def test_state_support_citation_is_rechecked_after_final_snapshot_validation(
             context=state_context,
         )
     )
-    assert seed.object_state_receipt is not None
+    mutation = make_object_local_state_entry_mutation(
+        operation_ordinal=1,
+        operation="add",
+        dimension="operating budget",
+        entry_id="quasar-historical-budget",
+        entry_version=1,
+        entry_version_id="quasar-historical-budget-v1",
+        statement="Quasar's current operating budget is forty two million dollars.",
+        basis_evidence_ids=(support.evidence_id,),
+        grounded_object_ids=(quasar.object_id,),
+        predecessor_version_id=None,
+        close_disposition=None,
+        close_reason=None,
+    )
+    effect = make_object_local_state_entry_effect(
+        effect_ordinal=1,
+        object_id=quasar.object_id,
+        expected_object_version=quasar.object_version,
+        expected_state_version=0,
+        expected_prior_effect_digest=None,
+        supporting_evidence_ids=(support.evidence_id,),
+        grounded_object_ids=(quasar.object_id,),
+        entry_mutations=(mutation,),
+        active_entry_version_ids=(mutation.entry_version_id,),
+        access_scope_digest=state_context.snapshot.access_scope_digest,
+        formation_context=ObjectLocalStateFormationContext(
+            turn_request_digest="1" * 64,
+            model_evidence_ids=(support.evidence_id,),
+            trigger_evidence_ids=(support.evidence_id,),
+        ),
+    )
+    state_store.apply_effects(tenant, state_context.snapshot.scope_id, viewer, (effect,))
 
     class StateAnswerProvider:
         def __init__(self) -> None:

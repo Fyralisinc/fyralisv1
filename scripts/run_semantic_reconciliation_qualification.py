@@ -114,6 +114,7 @@ def _semantic_transport_payload(
             {
                 "belief": belief.belief.token,
                 "decision": "unaffected",
+
                 "stable_question": None,
                 "current_answer": None,
                 "retains_existing_meaning": False,

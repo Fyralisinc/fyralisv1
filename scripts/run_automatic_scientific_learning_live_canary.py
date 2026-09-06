@@ -14,10 +14,9 @@ from fyralis.evaluation import NativeSourceRecord
 from fyralis.evaluation.native_sources import emit_native_record
 from fyralis.semantic_loop import (
     LearningDiscoveryOutput,
-    LearningFrontierDismissal,
     LearningHypothesisOutput,
+    LearningProposal,
     LearningSeedProposal,
-    LearningTrajectoryAssessment,
     SemanticTurnRequest,
     SemanticTurnResponse,
     StateEntryAdd,
@@ -80,18 +79,28 @@ def _is_context_trajectory(trajectory: Any) -> bool:
 
 
 class _ProviderFreeSemanticModel(base._CanonicalProviderFreeSemanticModel):
-    """Project only the eight explicitly completed episodes onto their Project owners."""
+    """Project completed episodes only when the exact native projection permits facts.
+
+    Earlier fixtures retained arbitrary source types when replacing episode content.
+    Their eight-entry discovery counts are not current-origin qualification.
+    """
 
     def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
         response = super().deliberate(request)
         if request.mode.value == "question":
             return response
         names = {item.handle: item.canonical_name for item in request.context.resolved_objects}
+        native_fact_types = {
+            item.signal_type
+            for item in request.signal_types
+            if item.epistemic_ceiling == "governing_fact"
+        }
         additions: dict[Any, list[StateEntryAdd]] = defaultdict(list)
         for evidence in request.context.visible_evidence:
             if (
                 evidence.handle not in request.context.trigger.evidence_handles
                 or "completed standard release-readiness review" not in evidence.content
+                or evidence.signal_type not in native_fact_types
             ):
                 continue
             project = next(
@@ -106,6 +115,7 @@ class _ProviderFreeSemanticModel(base._CanonicalProviderFreeSemanticModel):
                 continue
             additions[project].append(
                 StateEntryAdd(
+
                     dimension=EPISODE_DIMENSION,
                     statement=evidence.content,
                     basis_evidence_handles=(evidence.handle,),
@@ -144,43 +154,25 @@ class _ProviderFreeScientificModel(full._ProviderFreeScientificLearningModel):
                         "Missing rollback ownership may be associated with longer readiness "
                         "approval waits in the standard review."
                     ),
-                    population_scope="Completed standard release-readiness reviews.",
                     why_useful="The relationship could improve interpretation of release risk.",
                     focus_object_ids=tuple(common_ground),
                     source_entry_version_ids=source_ids,
                 ),
             ),
-            dismissed=tuple(
-                LearningFrontierDismissal(
-                    entry_version_id=item.entry_version_id,
-                    reason="This entry is outside the frozen readiness-episode comparison.",
-                )
-                for item in request.frontier_entries
-                if item not in relevant
-            ),
         )
 
     def test_learning_hypothesis(self, request: Any) -> LearningHypothesisOutput:
         self.hypothesis_requests.append(request)
-        assessments: list[LearningTrajectoryAssessment] = []
+        grounding_ids: list[str] = []
+        falsification_ids: list[str] = []
+        counterexample_ids: list[str] = []
         for trajectory in request.trajectories:
             text = " ".join(entry.statement.casefold() for entry in trajectory.entries)
             if _is_context_trajectory(trajectory):
-                assessments.append(
-                    LearningTrajectoryAssessment(
-                        trajectory_id=trajectory.trajectory_id,
-                        population="out_of_scope",
-                        roles=("context",),
-                        out_of_scope_reason=(
-                            "This Vendor trajectory defines the shared review workflow but is "
-                            "not a Project episode."
-                        ),
-                    )
-                )
                 continue
-            roles: list[str] = ["basis"]
+            grounding_ids.append(trajectory.trajectory_id)
             if "with an assigned rollback owner" in text:
-                roles.extend(("comparison", "falsification_test"))
+                falsification_ids.append(trajectory.trajectory_id)
             is_counterexample = (
                 "without an assigned rollback owner" in text
                 and "approval immediately" in text
@@ -188,42 +180,20 @@ class _ProviderFreeScientificModel(full._ProviderFreeScientificLearningModel):
                 "with an assigned rollback owner" in text and "waited four days" in text
             )
             if is_counterexample:
-                if "falsification_test" not in roles:
-                    roles.append("falsification_test")
-                roles.append("counterexample")
-            assessments.append(
-                LearningTrajectoryAssessment.model_validate(
-                    {
-                        "trajectory_id": trajectory.trajectory_id,
-                        "population": "in_scope",
-                        "roles": roles,
-                    }
-                )
-            )
+                falsification_ids.append(trajectory.trajectory_id)
+                counterexample_ids.append(trajectory.trajectory_id)
         return LearningHypothesisOutput(
             decision="learned_belief",
-            operation="add",
-            owner_object_id=request.owner_candidates[0].object_id,
-            dimension="rollback ownership association with readiness approval duration",
-            statement=(
-                "Across the reviewed standard release episodes, missing rollback ownership was "
-                "associated with longer readiness approval waits, with observed exceptions; "
-                "causality is not established."
-            ),
-            population_scope="Completed standard release-readiness reviews.",
-            condition="The release entered review without an assigned rollback owner.",
-            comparison="Comparable reviews with an assigned rollback owner.",
-            outcome="Readiness approval took multiple days rather than completing promptly.",
-            time_or_condition_scope="While the standard readiness workflow remains comparable.",
-            strength="conditional_association",
-            trajectory_assessments=tuple(assessments),
-            falsification_target=(
-                "Comparable ownerless reviews approved promptly or owner-assigned reviews that "
-                "still waited."
-            ),
-            falsification_result="weakened",
-            predictive_or_interpretive_value=(
-                "Missing ownership should raise, but not determine, expected readiness-wait risk."
+            grounding_trajectory_ids=tuple(sorted(set(grounding_ids))),
+            falsification_trajectory_ids=tuple(sorted(set(falsification_ids))),
+            counterexample_trajectory_ids=tuple(sorted(set(counterexample_ids))),
+            proposal=LearningProposal(
+                dimension="rollback ownership association with readiness approval duration",
+                text=(
+                    "Across the reviewed standard release episodes, missing rollback ownership "
+                    "was associated with longer readiness approval waits, with observed "
+                    "exceptions; causality is not established."
+                ),
             ),
             reason="Multiple independent episodes support a narrow noncausal association.",
         )

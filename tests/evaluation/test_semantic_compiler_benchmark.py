@@ -49,6 +49,7 @@ def test_contract_perfect_actions_are_representable_by_the_runtime_tool_schema()
                     object=_handle(HandleKind.OBJECT, owner),
                     add=tuple(
                         StateEntryAdd(
+
                             lifecycle=ObjectLocalStateLifecycle(
                                 item.get("lifecycle_mode", "continuous")
                             ),
@@ -73,6 +74,7 @@ def test_contract_perfect_actions_are_representable_by_the_runtime_tool_schema()
                         StateEntrySupport(
                             entry=ObjectLocalStateEntryHandle(token=f"{owner}-{item['dimension']}"),
                             evidence_handle=evidence,
+                            reason="The trigger corroborates the complete unchanged answer.",
                         )
                         for item in owned
                         if item["action"] == "SUPPORT"

@@ -12,7 +12,7 @@ from typing import Any
 
 from fyralis.app.companyyear_bundle import json_digest, write_immutable_json
 from fyralis.evaluation import NativeSourceRecord
-from fyralis.semantic_loop import LearningDiscoveryOutput, LearningFrontierDismissal
+from fyralis.semantic_loop import LearningDiscoveryOutput
 from scripts import run_chronological_automatic_learning_live_canary as chronological
 from scripts import run_full_system_e2e_100 as full
 
@@ -44,21 +44,7 @@ class _ProviderFreeScientificModel(chronological._ProviderFreeScientificModel):
         ):
             return super().discover_learning(request)
         self.discovery_requests.append(request)
-        return LearningDiscoveryOutput(
-            seeds=(),
-            dismissed=tuple(
-                LearningFrontierDismissal(
-                    entry_version_id=item.entry_version_id,
-                    reason=(
-                        "Provider-free control preserves semantic abstention outside the cohort."
-                    ),
-                )
-                for item in sorted(
-                    request.frontier_entries,
-                    key=lambda entry: entry.entry_version_id,
-                )
-            ),
-        )
+        return LearningDiscoveryOutput()
 
 
 def _quality_review(run_dir: Path) -> bool:
@@ -116,7 +102,7 @@ def _quality_review(run_dir: Path) -> bool:
     ]
     checks = {
         "base_full_system_gate_passed": receipt.get("passed") is True,
-        "ten_true_width_20_batches": (
+        f"exactly_{EXPECTED_BATCH_COUNT}_true_width_{BATCH_SIZE}_batches": (
             len(receipt.get("batches", [])) == EXPECTED_BATCH_COUNT
             and all(item.get("member_count") == BATCH_SIZE for item in receipt.get("batches", []))
         ),
@@ -127,10 +113,16 @@ def _quality_review(run_dir: Path) -> bool:
         ),
         "observed_state_created": formation_counts["observed"] >= 16,
         "state_history_revised_or_closed": revised_lineages >= 8 or closed_lineages >= 1,
-        "automatic_learning_checkpointed_every_boundary": len(frontiers) == 11,
+        "automatic_learning_checkpointed_every_boundary": (
+            len(frontiers) == EXPECTED_BATCH_COUNT + 1
+        ),
         "learning_frontier_never_saturated": max(frontier_widths, default=0) < 64,
         "automatic_learning_discovered_work": learning.get("discovery_request_count", 0) >= 1,
         "at_least_one_hypothesis_tested": learning.get("hypothesis_request_count", 0) >= 1,
+        "hypothesis_calls_are_batched": receipt.get("invariants", {}).get(
+            "automatic_learning_hypotheses_batched"
+        )
+        is True,
         "every_seed_has_terminal_outcome": seed_count == len(outcomes),
         "all_learning_outcomes_valid": valid_outcomes,
         "automatic_replay_zero_calls": receipt.get("invariants", {}).get(
@@ -146,7 +138,7 @@ def _quality_review(run_dir: Path) -> bool:
         "schema_version": 1,
         "kind": KIND,
         "execution_id": receipt.get("execution_id"),
-        "receipt_digest": receipt.get("receipt_digest"),
+        "base_receipt_digest": receipt.get("receipt_digest"),
         "source_system_counts": dict(sorted(source_counts.items())),
         "state": {
             "formation_counts": dict(sorted(formation_counts.items())),
@@ -165,13 +157,14 @@ def _quality_review(run_dir: Path) -> bool:
         "checks": checks,
         "passed": all(checks.values()),
         "proof_boundary": (
-            "Provider-free structural proof of 200 assimilations plus one revision probe, with "
-            "an engineered 16-record Learning cohort; live semantic quality is not proven."
-            if receipt.get("lane") == "provider_free"
-            else "One bounded live synthetic multi-source pilot of 200 assimilations plus one "
-            "revision probe, with an engineered 16-record Learning cohort; production "
-            "connectors, broad semantic recall, deployment and production reliability are not "
+            f"Provider-free structural proof of {SIGNAL_COUNT} assimilations plus one revision "
+            "probe, with an engineered 16-record Learning cohort; live semantic quality is not "
             "proven."
+            if receipt.get("lane") == "provider_free"
+            else f"One bounded live synthetic multi-source pilot of {SIGNAL_COUNT} "
+            "assimilations plus one revision probe, with an engineered 16-record Learning "
+            "cohort; production connectors, broad semantic recall, deployment and production "
+            "reliability are not proven."
         ),
     }
     write_immutable_json(run_dir / QUALITY_REVIEW, review, json_digest(review))
