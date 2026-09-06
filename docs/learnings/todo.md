@@ -535,3 +535,8 @@ B7/40calls and revised B2/11calls. Neither qualifies the full story or prompt pr
 performed no runtime repair or continuation after these failures. Preserve both databases/dumps
 and exact Learning proposals; subsequent repair/testing must retain the original rejection proof.
 Existing full-story, final Learning comparison, registry and production deferrals remain open.
+
+2026-09-06 shared EXTEND validator repair completed with 57 focused provider-free checks. Both
+failed live runs and their checkpoints remain preserved; no continuation was launched. Full-story
+qualification, old/new final Learning comparison, registry and production remain open. The repair
+restores the existing contract and introduces no temporary compatibility path or cleanup debt.

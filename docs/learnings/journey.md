@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Shared Learning EXTEND validation repaired: synthesized-State validation now loads complete
+  observed rows and follows inherited support. 57 focused PostgreSQL/State/Learning checks pass;
+  both failed live story runs remain untouched and unqualified. See
+  docs/reports/learning-extend-validation-repair-20260906.md.
 - Full-story diagnostic comparison: old policy stops in B7 Learning after40 calls; revised policy
   stops in B2 Learning after11. Both hit the same verified partial-row support-lineage validation
   bug (old10vs6 Evidence; revised12vs6). Observed State committed; failed learned writes did not.
@@ -13169,3 +13173,13 @@ Candidate early fused State preserves the intended review facts; no end-to-end q
 can be concluded. Baseline B4 acceptance loss is recorded despite correct source-backed answers.
 Diagnostic continuation never bypassed trusted/runtime/access gates. Preserve all failed DBs/dumps,
 proposals and checkpoints. No runtime repair, extra run or promotion; later Learning/story gates open.
+
+## 2026-09-06 — Repair Learning validation of inherited observed support
+
+Replaced the partial observed-row projection in synthesized-State validation with full rows,
+matching the existing support-closure contract. New real-store variants reproduced the exact
+rejection before the fix, then passed ADD/REVISE/CLOSE and crash/replay after it. Multiple EXTEND
+links and an intervening REPLACE are covered, along with missing/unrelated Evidence rejection.
+All 57 focused State, Learning runtime and Scientific Learning checks pass; Ruff and runtime mypy
+pass. The test module retains six verified pre-existing mypy errors. No live calls or retained
+database writes were made. Prompt comparison and full-story qualification remain open.

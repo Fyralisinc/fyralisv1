@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 import pytest
 from psycopg import Connection
+from psycopg.rows import dict_row
 
 from fyralis.evidence import Evidence, EvidenceLedger, RevisionCapability
 from fyralis.foundation import FrozenClock, PrincipalContext, RunId, TenantId
@@ -39,6 +40,7 @@ from fyralis.semantic_loop.object_states import (
     ObjectLocalStateRecord,
     ObjectLocalStateRevisionSupportMode,
     ObjectLocalStateTarget,
+    _validate_synthesized_entry_basis,
     make_object_local_state_effect,
     make_object_local_state_entry_effect,
     make_object_local_state_entry_mutation,
@@ -279,9 +281,9 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
             (referenced.object_id,),
         )
     earlier = context.snapshot.model_copy(update={"frozen_at": instant - timedelta(seconds=1)})
-    assert store.load_referenced_active(
-        tenant, viewer, earlier, (referenced.object_id,)
-    ).targets == ()
+    assert (
+        store.load_referenced_active(tenant, viewer, earlier, (referenced.object_id,)).targets == ()
+    )
 
     excluded = store.load_referenced_active(
         tenant,
@@ -1640,12 +1642,16 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
 
 
 @pytest.mark.postgres
+@pytest.mark.parametrize(
+    "revision_modes", [(), ("extend", "extend"), ("extend", "replace", "extend")]
+)
 def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    revision_modes: tuple[str, ...],
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -1731,6 +1737,54 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
         )
         record = store.load_version(tenant, viewer, project.object_id, 1)
         assert record is not None
+        for version, mode in enumerate(revision_modes, start=2):
+            update = commit_evidence(
+                evidence_ledger,
+                tenant,
+                source=f"synth-observed-{index}",
+                item=f"cutover-{version}",
+                content=f"{project.canonical_name} recorded cutover detail {version}.",
+            )
+            bind_objects(object_registry, update, (project,), viewer)
+            update_run = f"synth-observed-{index}-v{version}"
+            update_context = _start_run(retrieval, journal, tenant, viewer, update, update_run)
+            predecessor = record.active_entries[0]
+            revised = make_object_local_state_entry_mutation(
+                operation_ordinal=1,
+                operation="revise",
+                dimension=predecessor.dimension,
+                entry_id=predecessor.entry_id,
+                entry_version=version,
+                entry_version_id=f"observed-entry-{index}-v{version}",
+                statement=f"{project.canonical_name} has reviewed cutover detail {version}.",
+                support_mode=ObjectLocalStateRevisionSupportMode(mode),
+                basis_evidence_ids=(update.evidence_id,),
+                grounded_object_ids=(project.object_id,),
+                predecessor_version_id=predecessor.entry_version_id,
+                close_disposition=None,
+                close_reason=None,
+            )
+            revised_effect = make_object_local_state_entry_effect(
+                effect_ordinal=1,
+                object_id=project.object_id,
+                expected_object_version=project.object_version,
+                expected_state_version=record.state_version,
+                expected_prior_effect_digest=record.effect_digest,
+                supporting_evidence_ids=(update.evidence_id,),
+                grounded_object_ids=(project.object_id,),
+                entry_mutations=(revised,),
+                active_entry_version_ids=(revised.entry_version_id,),
+                access_scope_digest=update_context.snapshot.access_scope_digest,
+                formation_context=ObjectLocalStateFormationContext(
+                    turn_request_digest="a" * 64,
+                    model_evidence_ids=(update.evidence_id,),
+                    trigger_evidence_ids=(update.evidence_id,),
+                ),
+            )
+            store.apply_effects(tenant, RunId(update_run), viewer, (revised_effect,))
+            updated_record = store.load_version(tenant, viewer, project.object_id, version)
+            assert updated_record is not None
+            record = updated_record
         observed.append((evidence, record))
 
     assert access_scope_digest is not None
@@ -1788,7 +1842,17 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
         assert receipt.disposition == "candidate"
         return context, proposal, receipt
 
-    basis_evidence_ids = tuple(sorted(item.evidence_id for item, _ in observed[:2]))
+    basis_evidence_ids = tuple(
+        sorted(
+            {
+                evidence_id
+                for _, record in observed[:2]
+                for evidence_id in record.active_entries[0].full_support_evidence_ids
+            }
+        )
+    )
+    expected_per_entry = 1 if not revision_modes else (2 if "replace" in revision_modes else 3)
+    assert len(basis_evidence_ids) == 2 * expected_per_entry
     grounded_object_ids = tuple(
         sorted((company.object_id, projects[0].object_id, projects[1].object_id))
     )
@@ -1834,6 +1898,24 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
         close_disposition=None,
         close_reason=None,
     )
+    # Exact-support validation must still reject both missing and unrelated Evidence.
+    for invalid_basis in (
+        basis_evidence_ids[1:],
+        tuple(sorted((*basis_evidence_ids, observed[2][0].evidence_id))),
+    ):
+        with (
+            connection_factory() as connection,
+            connection.cursor(row_factory=dict_row) as cursor,
+            pytest.raises(ObjectLocalStateConflict, match="Evidence does not match"),
+        ):
+            _validate_synthesized_entry_basis(
+                cursor,
+                tenant,
+                viewer,
+                company.object_id,
+                scope_digest,
+                add_mutation.model_copy(update={"basis_evidence_ids": invalid_basis}),
+            )
     add_effect = make_object_local_state_entry_effect(
         effect_ordinal=1,
         object_id=company.object_id,

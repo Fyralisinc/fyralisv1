@@ -1207,3 +1207,14 @@ three discovered hypotheses each searched once and opened one durable Investigat
 the complete visual checkpoint and all receipt/source checks pass. No learned belief was written
 because the frontier did not contain the outcome cohorts required to support one. The demo
 Investigation path is qualified; learned-belief quality, deployment and production remain separate.
+
+## 2026-09-06 — Repair synthesized support validation
+
+Restore the existing EXTEND support contract by loading complete observed entry rows in the
+synthesized-State validator. Add real PostgreSQL regression coverage for inherited support across
+multiple revisions, REPLACE boundaries, exact Evidence rejection, and Learning write/replay.
+Modify only this shared validator query and focused tests; no new abstraction or compatibility
+path. Preserve closure semantics, visibility/identity checks, support limits, prompts, contracts,
+schemas, migrations, configuration, and all failed live databases/receipts. No runtime path is
+retired; the incomplete projection is superseded. Update journey, reusable lessons and TODO
+status at closeout. This repair does not authorize new live calls or qualify the complete story.

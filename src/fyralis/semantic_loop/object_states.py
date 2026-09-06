@@ -2656,8 +2656,7 @@ def _validate_synthesized_entry_basis(
     basis_ids = list(mutation.basis_state_entry_version_ids)
     cursor.execute(
         """
-        SELECT entry_version_id, object_id, access_scope_digest, operation,
-               formation_mode, basis_evidence_ids, grounded_object_ids
+        SELECT *
         FROM semantic_runs.object_local_state_entry_versions
         WHERE tenant_id = %s
           AND entry_version_id = ANY(%s)

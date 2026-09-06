@@ -5332,3 +5332,9 @@ support sets on the same stored bases before blaming model citations. Both old a
 can expose the defect; compact fused State merely reaches it earlier. Scripted full-story rehearsal
 did not exercise this combination. A learned-write failure can leave observed State advanced while
 the previous learned belief remains active; do not claim atomic source-to-Learning convergence.
+
+2026-09-06 repair qualification: exercise synthesized persistence against observed EXTEND chains,
+not only the closure helper in isolation. The new variants fail with the live error on the old
+query and pass after complete-row loading, including a REPLACE boundary and Learning crash/replay.
+Exact support checks remain strict; accepting inherited Evidence must not permit unrelated or
+incomplete Evidence. All other closure consumers inspected already load full entry rows.
