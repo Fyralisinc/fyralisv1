@@ -14,6 +14,8 @@ from fyralis.evidence import (
 )
 from fyralis.foundation import Contract, HandleKind, RunHandle
 from fyralis.retrieval import ContextEvidence
+from fyralis.semantic_loop.api import InlineSearchExecutor
+from fyralis.semantic_loop.errors import SemanticModelPreflightError
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
@@ -451,6 +453,24 @@ class ReconciliationSemanticModel:
             complete_trigger_accounting=request.phase != SemanticPhase.SEMANTIC_REPAIR,
         )
 
+    def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
+        if _is_reconciliation_turn(request):
+            return False
+        supports = getattr(self._fallback, "supports_inline_search", None)
+        return bool(callable(supports) and supports(request))
+
+    def deliberate_with_search(
+        self,
+        request: SemanticTurnRequest,
+        execute_search: InlineSearchExecutor,
+    ) -> SemanticTurnResponse:
+        if _is_reconciliation_turn(request):
+            raise SemanticModelPreflightError("reconciliation_inline_search_unsupported")
+        deliberate = getattr(self._fallback, "deliberate_with_search", None)
+        if not callable(deliberate):
+            raise SemanticModelPreflightError("inline_search_provider_unsupported")
+        return cast(SemanticTurnResponse, deliberate(request, execute_search))
+
     def render_prompt(self, request: SemanticTurnRequest) -> str:
         """Expose the exact selected prompt to existing evaluation call accounting."""
 
@@ -564,7 +584,6 @@ def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationReq
             ReconciliationSignalType(
                 signal_type=item.signal_type,
                 description=item.description,
-
             )
             for item in signal_type_definitions(value.signal_type for value in evidence)
         ),
@@ -699,7 +718,6 @@ def compile_reconciliation(
                 active_statements.add(statement)
                 additions.append(
                     StateEntryAdd(
-
                         dimension=belief.topic,
                         lifecycle=(
                             belief.lifecycle

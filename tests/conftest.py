@@ -1,3 +1,4 @@
+import time
 import uuid
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
@@ -70,9 +71,20 @@ def postgres_database_url() -> Iterator[str]:
         yield url
     finally:
         with psycopg.connect("postgresql:///postgres", autocommit=True) as cleanup:
-            cleanup.execute(
-                sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database))
-            )
+            for attempt in range(200):
+                try:
+                    cleanup.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(database)))
+                except psycopg.errors.ObjectInUse:
+                    if attempt == 199:
+                        cleanup.execute(
+                            sql.SQL("DROP DATABASE {} WITH (FORCE)").format(
+                                sql.Identifier(database)
+                            )
+                        )
+                        break
+                    time.sleep(0.01)
+                else:
+                    break
 
 
 @pytest.fixture

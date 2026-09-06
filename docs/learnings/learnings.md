@@ -5103,3 +5103,39 @@ cardinality and temporal lifecycle. When a question is formed from current State
 must remain protected against older semantic lookalikes. Also keep evaluator drift separate: a
 regex that omits the required `Attributed report:` prefix is stale evaluation, whereas citing the
 wrong basis record is a real product failure.
+
+## LRN-20260906-MCP-01 — Dynamic tool results need structural transport and trusted membership
+
+An in-session tool can issue opaque handles after a provider response schema is fixed, so a static
+enum cannot be both complete and safe. Validate the token shape at the transport boundary, rebuild
+the final turn from post-tool state, and let trusted exposure/admission prove that each handle was
+actually issued under the active tenant, principal and snapshot. This preserves fail-closed
+authority without restarting the reasoning process.
+
+Deterministic recovery has the same separation: journal ordered canonical identities and result
+metadata, then hydrate immutable content under the original authority. Re-running ranking is not
+replay, while duplicating raw Evidence in an operational journal needlessly widens its security
+boundary.
+
+## LRN-20260906-MCP-02 — Live fixtures must not place durable effects after their retrieval snapshot
+
+A fixed synthetic clock can be deterministic yet invalid for a live harness. When that clock is
+later than the real retrieval snapshot, an earlier loop's durable State is invisible to a later
+bootstrap even though the write-precondition query can observe it, producing a misleading
+concurrency conflict.
+
+Capture one run-start instant and keep all fixture source times and durable-store times at or before
+that boundary. Then prove the intended cross-loop lifecycle provider-free: observe the prior entry,
+revise its stable identity, and replay without model or retrieval work. Call-count assertions alone
+are also insufficient for chained Search; each later call must expose genuinely new handles.
+
+## LRN-20260906-MCP-03 — A chained query must not accidentally intersect both hop Objects
+
+The deterministic compiler treats every resolved Object name in a question as a hard constraint.
+After a bridge record reveals a dependency Object, repeating both the origin and dependency names in
+the next question can legitimately retrieve only the bridge again. That is zero chained progress,
+even when the prose asks for the dependency's governing record.
+
+For an explicit two-hop assay, make each call test one hop: query the origin for its dependency,
+then query only the newly revealed Object for its governing fact. Require a positive new-result
+count and new handles on the second call; a second invocation alone proves lifetime, not expansion.

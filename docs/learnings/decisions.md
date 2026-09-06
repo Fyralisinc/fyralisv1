@@ -7584,3 +7584,36 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   calls with zero retries. All three hypotheses searched once and opened three durable
   Investigations; the visual checkpoint was published. This qualifies the doubled contract and
   complete demo Investigation path, not learned-belief persistence, deployment or production.
+
+## DEC-20260906-275 — Scope native in-session Search to one provider-owned MCP session
+
+- Status: accepted
+- Context: terminal `SearchCall` ends one Codex process and starts another after Retrieval, losing
+  one continuous reasoning session. Search results can also introduce opaque handles after the
+  provider's response schema has already been fixed.
+- Decision: State-only v51/v34 uses one provider-owned loopback Streamable HTTP MCP server per Codex
+  invocation. It exposes only `search_memory`, authenticates with a child-environment bearer token,
+  remains alive for that invocation, serializes calls and closes with the child process. The MCP
+  gateway receives only a bounded question callback; trusted runtime code retains tenant,
+  principal, snapshot, ACL, anchors, limits, exposure and persistence authority.
+- Dynamic handles: v34 validates Search-expandable Evidence/Object handles structurally; trusted
+  post-Search admission remains the authoritative issued-membership check. Non-expandable handles
+  retain exact request-relative enums. v33 is unchanged.
+- Replay: migration 026 adds nullable versioned, content-free canonical references, a compact tool
+  result digest and elapsed time to new inline Search receipts. Recovery hydrates those exact
+  references under the original authority and snapshot and fails closed on missing or changed
+  data; it does not rerun ranking/Search. Historical rows remain null and use legacy recovery.
+- Consequences: provider sessions and Search calls are separate accounting units. Corrections and
+  retries create a fresh process, server, port and token. The Search-round budget limits successful
+  executions, not server lifetime. No shared server or generic tool registry is introduced.
+- Observability: an optional sink receives bounded lifecycle/call summaries. Exact structured tool
+  results require a separate explicit local-debug sink and are disabled by default because they may
+  contain Evidence. Neither sink receives the bearer token, authorization header, child environment,
+  credentials, raw SQL, private reasoning or unrestricted provider output; access logging remains
+  disabled.
+- Evidence: focused direct MCP client tests, fake Codex process tests, PostgreSQL runtime/replay and
+  two-hop regressions, v51/v34 prompt/schema tests, public-contract snapshot, architecture, Ruff and
+  strict source mypy pass. Preliminary run `preliminary-20260906T113540Z` passed five provider
+  sessions with Search counts 0/1/2/1/1, new second-hop context, one stable cross-loop State
+  revision, call-free replay, clean server shutdowns and no credential leak. This remains
+  preliminary uncommitted evidence, not production or scale qualification.

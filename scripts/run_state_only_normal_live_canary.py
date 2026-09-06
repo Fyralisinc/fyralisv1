@@ -59,8 +59,11 @@ from fyralis.objects import (
 from fyralis.providers import CodexCliConfig, CodexCliProvider, CodexCliTimeout
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
+    InlineSearchExecutor,
     NoChangeCall,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateRevisionSupportMode,
@@ -138,7 +141,6 @@ class _ReferenceModel:
                         object=objects["Project D9BE44"],
                         add=(
                             StateEntryAdd(
-
                                 dimension="execution status",
                                 statement="Project D9BE44 is currently in review.",
                                 basis_evidence_handles=request.context.trigger.evidence_handles,
@@ -192,7 +194,6 @@ class _ReferenceModel:
                         object=objects["CP-9 Requirement"],
                         add=(
                             StateEntryAdd(
-
                                 dimension="recovery certification dependency",
                                 statement=(
                                     "CP-9 Requirement currently requires Aster recovery "
@@ -246,6 +247,26 @@ class _ResponseRecorder:
         self._ordinal = 0
 
     def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+        return self._record(request, lambda: self._delegate.deliberate(request))
+
+    def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
+        return self._delegate.supports_inline_search(request)
+
+    def deliberate_with_search(
+        self,
+        request: SemanticTurnRequest,
+        execute_search: InlineSearchExecutor,
+    ) -> SemanticTurnResponse:
+        return self._record(
+            request,
+            lambda: self._delegate.deliberate_with_search(request, execute_search),
+        )
+
+    def _record(
+        self,
+        request: SemanticTurnRequest,
+        invoke: Callable[[], SemanticTurnResponse],
+    ) -> SemanticTurnResponse:
         self._ordinal += 1
         record: dict[str, object] = {
             "ordinal": self._ordinal,
@@ -256,7 +277,7 @@ class _ResponseRecorder:
             "provider_payload": self._delegate.render_payload(request),
         }
         try:
-            response = self._delegate.deliberate(request)
+            response = invoke()
         except Exception as error:
             record.update(
                 {
@@ -318,8 +339,12 @@ def main(argv: tuple[str, ...] | None = None) -> int:
         config = SemanticExecutionConfig(
             provider_id="codex-cli-state-only-normal-live-v2" if live else "reference-state-only",
             model_version=args.model if live else "reference-state-only-v2",
-            prompt_version=STATE_ONLY_PROMPT_VERSION,
-            protocol_version=STATE_ONLY_PROTOCOL_VERSION,
+            prompt_version=(
+                INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION if live else STATE_ONLY_PROMPT_VERSION
+            ),
+            protocol_version=(
+                INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION if live else STATE_ONLY_PROTOCOL_VERSION
+            ),
             max_search_rounds=0,
             max_protocol_corrections=0,
             max_semantic_repairs=0,
@@ -489,6 +514,7 @@ def _execute(
         None,
         PostgresRunJournal(connect, clock=clock),
         object_state_store=PostgresObjectLocalStateStore(connect, clock=clock),
+        search_replay_resolver=retrieval,
     )
     definitions = (
         (

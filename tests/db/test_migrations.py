@@ -60,7 +60,26 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 51
+        assert count is not None and count[0] == 52
+        search_replay_columns = connection.execute(
+            """
+            SELECT column_name, is_nullable
+            FROM information_schema.columns
+            WHERE table_schema = 'semantic_runs'
+              AND table_name = 'searches'
+              AND column_name IN (
+                  'replay_payload_version', 'replay_payload', 'tool_result_digest',
+                  'elapsed_milliseconds'
+              )
+            ORDER BY column_name
+            """
+        ).fetchall()
+        assert search_replay_columns == [
+            ("elapsed_milliseconds", "YES"),
+            ("replay_payload", "YES"),
+            ("replay_payload_version", "YES"),
+            ("tool_result_digest", "YES"),
+        ]
         investigation_question = connection.execute(
             """
             SELECT pg_get_constraintdef(oid)

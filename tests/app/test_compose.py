@@ -1,11 +1,15 @@
 from datetime import UTC, datetime
 
+import pytest
+
 from fyralis.answering import QuestionAnsweringService
 from fyralis.app import compose_phase0, compose_runtime
 from fyralis.connectors import PostgresDocumentCheckpoints
 from fyralis.foundation import FrozenClock
 from fyralis.providers import CodexCliConfig, CodexCliProvider, ScriptedProvider
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
     PostgresLearningLoop,
@@ -69,6 +73,32 @@ def test_runtime_composition_defaults_to_the_current_state_only_path() -> None:
     assert application.assimilation._config.protocol_version == STATE_ONLY_PROTOCOL_VERSION
     assert application.reconciliation._config == application.assimilation._config
     assert application.semantic_loop._evidence_hydrator is None
+    assert application.semantic_loop._search_replay_resolver is application.retrieval
+
+
+def test_runtime_composition_preserves_only_the_explicit_inline_version_pair() -> None:
+    def unused_connection():
+        raise AssertionError("composition must not open PostgreSQL or call a provider")
+
+    inline = SemanticExecutionConfig(
+        prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+        protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    )
+    application = compose_runtime(
+        unused_connection,
+        CodexCliProvider(CodexCliConfig()),
+        semantic_config=inline,
+    )
+
+    assert application.assimilation._config == inline
+    with pytest.raises(ValueError, match="must be selected together"):
+        compose_runtime(
+            unused_connection,
+            ScriptedProvider(()),
+            semantic_config=inline.model_copy(
+                update={"protocol_version": STATE_ONLY_PROTOCOL_VERSION}
+            ),
+        )
 
 
 def test_runtime_composition_selects_one_declarative_reconciler_without_contacting_it() -> None:

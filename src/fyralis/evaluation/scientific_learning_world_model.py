@@ -41,6 +41,7 @@ from fyralis.semantic_loop import (
     LearningHypothesisRequest,
     LearningProposal,
     LearningSeedProposal,
+    LearningTrajectory,
     ObjectLocalStateFormationContext,
     RunCapability,
     RunMode,
@@ -50,7 +51,6 @@ from fyralis.semantic_loop import (
     make_object_local_state_entry_effect,
     make_object_local_state_entry_mutation,
 )
-from fyralis.semantic_loop.learning import LearningTrajectory
 
 NonEmpty = Annotated[str, Field(min_length=1)]
 PhaseId = Literal["initial_pattern", "counterexamples"]

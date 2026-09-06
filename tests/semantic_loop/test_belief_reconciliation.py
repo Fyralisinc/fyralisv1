@@ -39,6 +39,7 @@ from fyralis.semantic_loop.belief_reconciliation import (
     compile_reconciliation,
     reconciliation_request,
 )
+from fyralis.semantic_loop.errors import SemanticModelPreflightError
 from fyralis.semantic_loop.object_states import (
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateEntryHandle,
@@ -70,6 +71,27 @@ from fyralis.semantic_loop.types import (
 )
 
 NOW = datetime(2026, 9, 2, tzinfo=UTC)
+
+
+def test_reconciliation_selected_turn_does_not_claim_inline_search_support() -> None:
+    class UnexpectedFallback:
+        def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
+            del request
+            return True
+
+    model = ReconciliationSemanticModel(object(), UnexpectedFallback())  # type: ignore[arg-type]
+    request = SemanticTurnRequest.model_construct(
+        mode=RunMode.ASSIMILATE,
+        capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
+        required_state_review_entry_handles=(),
+    )
+
+    assert not model.supports_inline_search(request)
+    with pytest.raises(
+        SemanticModelPreflightError,
+        match="reconciliation_inline_search_unsupported",
+    ):
+        model.deliberate_with_search(request, lambda _: pytest.fail("must not Search"))
 
 
 def _handle(kind: HandleKind, token: str) -> RunHandle:
@@ -112,7 +134,6 @@ def _request(
             ReconciliationSignalType(
                 signal_type=SIGNAL_TYPE,
                 description="A Jira issue description.",
-
             ),
         ),
         sources=(
@@ -182,7 +203,6 @@ def test_compile_new_belief_to_add() -> None:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
-
                         topic="execution status",
                         statement="Atlas is currently blocked.",
                         basis_evidence_handles=(E2,),
@@ -199,12 +219,6 @@ def test_compile_new_belief_to_add() -> None:
     assert call.object == ATLAS  # type: ignore[union-attr]
     assert call.add[0].dimension == "execution status"  # type: ignore[union-attr]
     assert call.add[0].lifecycle == ObjectLocalStateLifecycle.CONTINUOUS  # type: ignore[union-attr]
-
-
-
-
-
-
 
 
 def test_compile_changed_existing_belief_to_revision() -> None:
@@ -513,7 +527,6 @@ def test_compile_orders_state_opening_and_activated_decision_deterministically()
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
-
                         topic="execution status",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement="Atlas is blocked by an unresolved security dependency.",
@@ -583,7 +596,6 @@ def test_compile_rejects_duplicate_new_topic() -> None:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
-
                         topic=" Execution   Status ",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement="Atlas remains queued.",

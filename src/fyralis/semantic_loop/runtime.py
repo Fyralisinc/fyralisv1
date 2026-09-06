@@ -1,4 +1,6 @@
 from dataclasses import dataclass, field
+from threading import Lock
+from time import monotonic
 from typing import Protocol, cast
 
 from fyralis.evidence import (
@@ -34,6 +36,7 @@ from fyralis.retrieval import (
     RetrievalError,
     RetrievalHandleError,
     Retriever,
+    SearchReplayResolver,
     SearchRequest,
     SearchResultBundle,
     anchors_from_contexts,
@@ -47,7 +50,11 @@ from fyralis.semantic_loop.admission import (
     IssuedProposition,
     TrustedAdmission,
 )
-from fyralis.semantic_loop.api import SemanticModel
+from fyralis.semantic_loop.api import (
+    InlineSearchQuestions,
+    InlineSearchResult,
+    SemanticModel,
+)
 from fyralis.semantic_loop.errors import (
     EquivalentCurrentPropositionAdmissionError,
     GroundingAdmissionError,
@@ -93,6 +100,8 @@ from fyralis.semantic_loop.object_states import (
 )
 from fyralis.semantic_loop.payload import digest, search_result_digest, turn_request_digest
 from fyralis.semantic_loop.prompts import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
     compact_search_results,
@@ -228,6 +237,7 @@ class SemanticLoop:
         investigation_store: InvestigationStore | None = None,
         object_state_store: ObjectLocalStateStore | None = None,
         evidence_hydrator: EvidenceHydrator | None = None,
+        search_replay_resolver: SearchReplayResolver | None = None,
     ) -> None:
         self._model = model
         self._retriever = retriever
@@ -238,17 +248,32 @@ class SemanticLoop:
         self._investigation_store = investigation_store
         self._object_state_store = object_state_store
         self._evidence_hydrator = evidence_hydrator
+        self._search_replay_resolver = search_replay_resolver
 
     def run(self, request: SemanticRunRequest) -> SemanticRunOutcome:
         if RunCapability.MEMORY_EDIT in request.capabilities and self._memory_writer is None:
             raise SemanticModelPreflightError("memory_writer_unavailable")
         if RunCapability.OBJECT_STATE in request.capabilities and self._object_state_store is None:
             raise SemanticModelPreflightError("object_state_store_unavailable")
-        if _state_only_request(request) and (
-            request.config.prompt_version != STATE_ONLY_PROMPT_VERSION
-            or request.config.protocol_version != STATE_ONLY_PROTOCOL_VERSION
-        ):
-            raise SemanticModelPreflightError("state_only_contract_version_mismatch")
+        inline_version_selected = (
+            request.config.prompt_version == INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION
+            or request.config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+        )
+        if inline_version_selected and not _state_only_request(request):
+            raise SemanticModelPreflightError("inline_search_scope_mismatch")
+        if _state_only_request(request):
+            state_only_versions = (
+                request.config.prompt_version,
+                request.config.protocol_version,
+            )
+            if state_only_versions not in {
+                (STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION),
+                (
+                    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+                ),
+            }:
+                raise SemanticModelPreflightError("state_only_contract_version_mismatch")
         journal = self._journal.begin_or_load(request)
         if journal.terminal_outcome is not None:
             return journal.terminal_outcome.model_copy(update={"replayed": True})
@@ -498,6 +523,25 @@ class SemanticLoop:
                 state.semantic_repairs += 1
                 continue
             state.protocol_issues = ()
+            if _inline_search_protocol(request):
+                try:
+                    self._restore_inline_searches(
+                        request,
+                        state,
+                        attempt.attempt_number,
+                        journal.searches,
+                    )
+                except (RetrievalError, ValueError, SemanticRunConflict):
+                    outcome = self._failed(
+                        request,
+                        journal.semantic_calls,
+                        len(state.searches),
+                        state.repairs,
+                        SemanticDisposition.FAILED_TERMINAL,
+                        "journal_inline_search_replay_invalid",
+                    )
+                    self._journal.mark_terminal(request, lease, outcome)
+                    return outcome
             processed = self._apply_response(
                 request,
                 lease,
@@ -510,7 +554,7 @@ class SemanticLoop:
                 return processed
 
         max_provider_calls = (
-            request.config.max_search_rounds
+            (0 if _inline_search_protocol(request) else request.config.max_search_rounds)
             + 1
             + request.config.max_protocol_corrections
             + request.config.max_semantic_repairs
@@ -532,10 +576,70 @@ class SemanticLoop:
                     )
                     self._journal.mark_terminal(request, lease, outcome)
                     raise
+            supports = getattr(self._model, "supports_inline_search", None)
+            deliberate_inline = getattr(self._model, "deliberate_with_search", None)
+            if _inline_search_protocol(request) and (
+                not callable(supports) or not supports(turn) or not callable(deliberate_inline)
+            ):
+                outcome = self._failed(
+                    request,
+                    journal.semantic_calls,
+                    len(state.searches),
+                    state.repairs,
+                    SemanticDisposition.FAILED_TERMINAL,
+                    "inline_search_provider_unsupported",
+                )
+                self._journal.mark_terminal(request, lease, outcome)
+                raise SemanticModelPreflightError("inline_search_provider_unsupported")
             attempt = self._journal.begin_attempt(request, lease, turn)
             journal = journal.model_copy(update={"semantic_calls": attempt.attempt_number})
             try:
-                response = self._model.deliberate(turn)
+                if _inline_search_protocol(request):
+                    assert callable(deliberate_inline)
+                    search_lock = Lock()
+
+                    def execute_search(
+                        value: InlineSearchQuestions,
+                    ) -> InlineSearchResult:
+                        with search_lock:  # noqa: B023
+                            started = monotonic()
+                            result = self._search(
+                                request,
+                                lease,
+                                state,
+                                attempt.attempt_number,  # noqa: B023
+                                value.questions,
+                                searches_by_ordinal,
+                                inline=True,
+                            )
+                            assert result is not None
+                            elapsed = max(0, round((monotonic() - started) * 1_000))
+                            request_hash = digest(value)
+                            result_hash = search_result_digest(state.searches[-1])
+                            remaining = request.config.max_search_rounds - len(state.searches)
+                            tool_digest = _inline_search_tool_result_digest(
+                                result,
+                                remaining,
+                                request_hash,
+                                result_hash,
+                            )
+                            return InlineSearchResult(
+                                search=result,
+                                remaining_search_rounds=remaining,
+                                request_digest=request_hash,
+                                result_digest=result_hash,
+                                tool_result_digest=tool_digest,
+                                elapsed_milliseconds=elapsed,
+                            )
+
+                    provider_turn = turn.model_copy(
+                        update={"provider_attempt_number": attempt.attempt_number}
+                    )
+                    response = deliberate_inline(provider_turn, execute_search)
+                    if any(isinstance(call, SearchCall) for call in response.calls):
+                        raise SemanticModelProtocolError(("terminal_search_forbidden",))
+                else:
+                    response = self._model.deliberate(turn)
             except SemanticModelProtocolError as error:
                 state.protocol_corrections += 1
                 error_code = _protocol_error_code(error.issues)
@@ -825,11 +929,7 @@ class SemanticLoop:
         )
         visible_evidence = (
             *safe_context.visible_evidence,
-            *(
-                item
-                for result in compact_results
-                for item in result.results.visible_evidence
-            ),
+            *(item for result in compact_results for item in result.results.visible_evidence),
         )
         evidence_by_handle = {item.handle: item for item in visible_evidence}
         governed_signal_types: list[SignalTypeDefinition] = []
@@ -848,6 +948,7 @@ class SemanticLoop:
         turn = SemanticTurnRequest(
             mode=request.mode,
             phase=phase,
+            protocol_version=request.config.protocol_version,
             capabilities=request.capabilities,
             instructions=trusted_instructions(
                 request.mode,
@@ -869,7 +970,6 @@ class SemanticLoop:
                     signal_type=item.signal_type,
                     description=item.description,
                     epistemic_ceiling=item.epistemic_ceiling.value,
-
                 )
                 for item in governed_signal_types
             ),
@@ -1722,11 +1822,16 @@ class SemanticLoop:
         attempt_number: int,
         questions: tuple[str, ...],
         searches_by_ordinal: dict[int, JournalSearch],
-    ) -> None:
+        *,
+        inline: bool = False,
+    ) -> SemanticSearchResult | None:
+        started = monotonic()
         if state.pending_repair is not None or RunCapability.SEARCH not in request.capabilities:
             raise _UnresolvedResponse("search_not_allowed")
         if len(state.searches) >= request.config.max_search_rounds:
             raise _UnresolvedResponse("search_budget_exhausted")
+        if len(questions) > request.config.max_questions_per_search:
+            raise _UnresolvedResponse("search_question_budget_exhausted")
         question_digests = tuple(
             digest(" ".join(question.casefold().split())) for question in questions
         )
@@ -1778,25 +1883,124 @@ class SemanticLoop:
             or existing.result_digest != search_result_digest(result)
         ):
             raise SemanticRunConflict("replayed Search receipt changed")
-        self._journal.record_search(
-            request,
-            lease,
-            attempt_number,
-            ordinal,
-            search_request,
-            result,
-        )
         progress_fingerprint = _search_progress_fingerprint(result)
         no_progress = bool(
             state.search_progress_fingerprints
             and progress_fingerprint == state.search_progress_fingerprints[-1]
         )
+        projected = None
+        elapsed_milliseconds = max(0, round((monotonic() - started) * 1_000))
+        replay_payload = None
+        tool_result_digest = None
+        if inline:
+            if self._search_replay_resolver is None:
+                raise _RetryableResponse("search_replay_resolver_unavailable")
+            projected = compact_search_results(
+                state.context,
+                (*state.searches, result),
+                initially_visible_evidence_handles=_initial_model_evidence_handles(
+                    request,
+                    sanitize_context(state.context),
+                ),
+            )[-1]
+            replay_payload = self._search_replay_resolver.make_search_replay_payload(
+                request.tenant_id,
+                request.principal,
+                result,
+            )
+            tool_result_digest = _inline_search_tool_result_digest(
+                projected,
+                request.config.max_search_rounds - ordinal,
+                digest(InlineSearchQuestions(questions=questions)),
+                search_result_digest(result),
+            )
+        if inline:
+            self._journal.record_search(
+                request,
+                lease,
+                attempt_number,
+                ordinal,
+                search_request,
+                result,
+                replay_payload=replay_payload,
+                tool_result_digest=tool_result_digest,
+                elapsed_milliseconds=elapsed_milliseconds,
+            )
+        else:
+            self._journal.record_search(
+                request,
+                lease,
+                attempt_number,
+                ordinal,
+                search_request,
+                result,
+            )
         state.search_digests.update(question_digests)
         state.search_progress_fingerprints.append(progress_fingerprint)
         state.searches.append(result)
         state.exposure = _merge_exposure(state.exposure, exposure)
         if no_progress:
             raise _UnresolvedResponse("search_made_no_progress")
+        return projected
+
+    def _restore_inline_searches(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+        attempt_number: int,
+        receipts: tuple[JournalSearch, ...],
+    ) -> None:
+        pending = tuple(item for item in receipts if item.attempt_number == attempt_number)
+        if not pending:
+            return
+        if self._search_replay_resolver is None:
+            raise ValueError("inline Search replay resolver is unavailable")
+        for receipt in pending:
+            if (
+                receipt.replay_payload is None
+                or receipt.tool_result_digest is None
+                or receipt.elapsed_milliseconds is None
+                or receipt.search_ordinal != len(state.searches) + 1
+            ):
+                raise ValueError("inline Search replay receipt is incomplete")
+            result = self._search_replay_resolver.hydrate_search_replay(
+                request.tenant_id,
+                request.principal,
+                receipt.request,
+                receipt.replay_payload,
+            )
+            if search_result_digest(result) != receipt.result_digest:
+                raise SemanticRunConflict("replayed Search result changed")
+            projected = compact_search_results(
+                state.context,
+                (*state.searches, result),
+                initially_visible_evidence_handles=_initial_model_evidence_handles(
+                    request,
+                    sanitize_context(state.context),
+                ),
+            )[-1]
+            if (
+                _inline_search_tool_result_digest(
+                    projected,
+                    request.config.max_search_rounds - receipt.search_ordinal,
+                    digest(InlineSearchQuestions(questions=receipt.request.questions)),
+                    receipt.result_digest,
+                )
+                != receipt.tool_result_digest
+            ):
+                raise SemanticRunConflict("replayed inline Search tool result changed")
+            exposure = self._exposure_resolver.expose(
+                request.tenant_id,
+                request.principal,
+                result.results,
+            )
+            state.search_digests.update(
+                digest(" ".join(question.casefold().split()))
+                for question in receipt.request.questions
+            )
+            state.search_progress_fingerprints.append(_search_progress_fingerprint(result))
+            state.searches.append(result)
+            state.exposure = _merge_exposure(state.exposure, exposure)
 
     @staticmethod
     def _failed(
@@ -2775,11 +2979,7 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
         item.handle: item
         for item in (
             *turn.context.visible_evidence,
-            *(
-                item
-                for result in turn.search_results
-                for item in result.results.visible_evidence
-            ),
+            *(item for result in turn.search_results for item in result.results.visible_evidence),
         )
     }
     all_sources = {
@@ -2808,9 +3008,7 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
             and set(all_evidence[handle].bound_object_handles) & set(target_handles)
         )
     trigger_handles = tuple(
-        handle
-        for handle in turn.context.trigger.evidence_handles
-        if handle in evidence_handles
+        handle for handle in turn.context.trigger.evidence_handles if handle in evidence_handles
     )
     if not trigger_handles:
         trigger_handles = (turn.context.trigger.evidence_handles[0],)
@@ -2876,9 +3074,7 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
             }
         ).model_dump(mode="python")
     )
-    state_entry_handles = {
-        entry.entry for item in object_local_states for entry in item.entries
-    }
+    state_entry_handles = {entry.entry for item in object_local_states for entry in item.entries}
     selected_signal_type_keys = {
         item.signal_type for item in selected_evidence if item.signal_type is not None
     }
@@ -3097,9 +3293,7 @@ def _requires_constrained_state_extension(pending: _PendingRepair) -> bool:
 
 def _requires_constrained_state_dimension_repair(pending: _PendingRepair) -> bool:
     diagnostics = tuple(
-        diagnostic
-        for code in _scoped_repair_diagnostics(pending)
-        for diagnostic in code.split("|")
+        diagnostic for code in _scoped_repair_diagnostics(pending) for diagnostic in code.split("|")
     )
     expected = "object_state_basis_does_not_address_dimension"
     return (
@@ -3117,12 +3311,9 @@ def _requires_constrained_state_dimension_repair(pending: _PendingRepair) -> boo
     )
 
 
-
 def _requires_constrained_state_synthesis_repair(pending: _PendingRepair) -> bool:
     diagnostics = tuple(
-        diagnostic
-        for code in _scoped_repair_diagnostics(pending)
-        for diagnostic in code.split("|")
+        diagnostic for code in _scoped_repair_diagnostics(pending) for diagnostic in code.split("|")
     )
     expected = "object_state_synthesis_requires_independent_sources"
     return (
@@ -3275,11 +3466,9 @@ def _validate_constrained_state_dimension_repair(
         ):
             raise _StructuralResponse("state_dimension_repair_changed_frozen_semantics")
         if len(replacement.add) == len(original.add) + 1 and (
-            replacement.add[-1].basis_evidence_handles
-            != invalid_revision.basis_evidence_handles
+            replacement.add[-1].basis_evidence_handles != invalid_revision.basis_evidence_handles
         ):
             raise _StructuralResponse("state_dimension_repair_changed_basis_evidence")
-
 
 
 def _validate_synthesis_operation_repair(
@@ -3294,12 +3483,15 @@ def _validate_synthesis_operation_repair(
         return
     if after.epistemic_form != StateEntryEpistemicForm.ATTRIBUTED_REPORT:
         raise _StructuralResponse("state_synthesis_repair_requires_attributed_report")
-    if before.model_copy(
-        update={
-            "statement": after.statement,
-            "epistemic_form": after.epistemic_form,
-        }
-    ) != after:
+    if (
+        before.model_copy(
+            update={
+                "statement": after.statement,
+                "epistemic_form": after.epistemic_form,
+            }
+        )
+        != after
+    ):
         raise _StructuralResponse("state_synthesis_repair_changed_frozen_semantics")
 
 
@@ -3384,10 +3576,7 @@ def _validate_constrained_state_extension_repair(
             replacement_call, UpdateObjectStateCall
         ):
             raise _StructuralResponse("state_extension_repair_changed_tool")
-        if (
-            original_call.model_copy(update={"revise": replacement_call.revise})
-            != replacement_call
-        ):
+        if original_call.model_copy(update={"revise": replacement_call.revise}) != replacement_call:
             raise _StructuralResponse("state_extension_repair_changed_frozen_semantics")
         if len(original_call.revise) != len(replacement_call.revise):
             raise _StructuralResponse("state_extension_repair_changed_frozen_semantics")
@@ -3783,3 +3972,27 @@ def _admission_error_code(error: SemanticAdmissionError) -> str:
         "CitationAdmissionError": "citation_admission_failed",
         "HandleAdmissionError": "handle_admission_failed",
     }.get(type(error).__name__, "semantic_admission_failed")
+
+
+def _inline_search_protocol(request: SemanticRunRequest) -> bool:
+    return (
+        _state_only_request(request)
+        and request.config.prompt_version == INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION
+        and request.config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+    )
+
+
+def _inline_search_tool_result_digest(
+    search: SemanticSearchResult,
+    remaining_search_rounds: int,
+    request_digest: str,
+    result_digest: str,
+) -> str:
+    return digest(
+        {
+            "search": search.model_dump(mode="json"),
+            "remaining_search_rounds": remaining_search_rounds,
+            "request_digest": request_digest,
+            "result_digest": result_digest,
+        }
+    )
