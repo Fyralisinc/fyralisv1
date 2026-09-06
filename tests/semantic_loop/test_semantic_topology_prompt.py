@@ -98,7 +98,7 @@ def test_semantic_v46_requires_material_claim_and_epistemic_state_writes() -> No
 
 
 def test_state_only_contract_versions_advance_for_lifecycle_neutral_direct_state() -> None:
-    assert STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v50"
+    assert STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v51"
     assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v33"
 
 

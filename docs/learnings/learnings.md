@@ -5147,3 +5147,16 @@ needed by an activated cohort Investigation. That inquiry retained a request for
 already had. Direct-State Learning assays provide more complete cases than the real decomposed
 Assimilation output. Qualify assembly of complete comparable cases through the existing read paths,
 and their actual use in inquiry settlement, before adding more Learning families or persistence.
+
+## 2026-09-06 — Case completeness and write-to-inquiry recovery
+
+A context limit applied to entry lineages before Objects can omit the same decisive variable from
+every case, even while complete cases fit the character budget. Preserve the current dimensions of
+a bounded case before adding historical versions. Search must merge into already-known cases;
+showing extra facts only in a transcript leaves final admission using a different evidence map.
+
+Persist an admitted Learning transition before its write and inquiry settlement. A crash between
+those operations otherwise causes recovery to classify its own successful write as a duplicate.
+Test interruption on both sides of settlement, exact receipt replay, original-seed replay and the
+older snapshot's Evidence cutoff. Serialize the same exclude-unset transition shape used by the
+existing writer; serializing additional default formation fields changes its digest on reload.

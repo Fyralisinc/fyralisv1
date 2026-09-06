@@ -579,15 +579,11 @@ class TrustedAdmission:
                 for token in _semantic_tokens(state_evidence(item.evidence_id).candidate.content)
             )
             if anchors.isdisjoint(basis_tokens):
-                raise GroundingAdmissionError(
-                    "object_state_basis_does_not_address_dimension"
-                )
+                raise GroundingAdmissionError("object_state_basis_does_not_address_dimension")
 
         def native_signal_type(item: Evidence) -> str | None:
             values = tuple(
-                value
-                for key, value in item.candidate.attributes
-                if key == "native_signal_type"
+                value for key, value in item.candidate.attributes if key == "native_signal_type"
             )
             if len(values) > 1:
                 raise GroundingAdmissionError("object_state_duplicate_signal_type")
@@ -625,8 +621,7 @@ class TrustedAdmission:
                 raise GroundingAdmissionError("object_state_signal_type_unknown") from None
             if form == StateEntryEpistemicForm.GOVERNING_FACT:
                 if any(
-                    ceiling != SignalTypeEpistemicCeiling.GOVERNING_FACT
-                    for ceiling in ceilings
+                    ceiling != SignalTypeEpistemicCeiling.GOVERNING_FACT for ceiling in ceilings
                 ):
                     raise GroundingAdmissionError("object_state_epistemic_overclaim")
                 return statement
@@ -729,9 +724,8 @@ class TrustedAdmission:
             trigger_object_ids = {
                 object_id for item in trigger_evidence for object_id in item.bound_object_ids
             }
-            has_state_mutation = bool(call.add or call.revise or call.close or call.support)
             if (
-                has_state_mutation
+                call.add
                 and target.write_scope == "direct"
                 and target.object_id not in trigger_object_ids
             ):
@@ -859,9 +853,7 @@ class TrustedAdmission:
                 )
                 normalized_dimension = normalize_object_local_state_dimension(dimension)
                 duplicate_dimension_id = active_dimensions.get(normalized_dimension)
-                if (
-                    duplicate_dimension_id is not None
-                ):
+                if duplicate_dimension_id is not None:
                     raise ValueError("State dimension already has an active entry")
                 statement, basis, entry_grounded = admit_language(
                     addition.statement,
@@ -932,9 +924,10 @@ class TrustedAdmission:
                 )
                 if target.write_scope == "affected_existing" and not affected_basis_ids:
                     raise GroundingAdmissionError("object_state_affected_entry_not_authorized")
-                if target.write_scope == "affected_existing" and not (
-                    set(revision.basis_evidence_handles) & trigger_handles
-                ):
+                if (
+                    target.write_scope == "affected_existing"
+                    or target.object_id not in trigger_object_ids
+                ) and not (set(revision.basis_evidence_handles) & trigger_handles):
                     raise GroundingAdmissionError("object_state_affected_basis_requires_trigger")
                 statement, basis, entry_grounded = admit_language(
                     revision.statement,
@@ -943,9 +936,9 @@ class TrustedAdmission:
                     target_object_id=target.object_id,
                     issued_evidence_by_handle=evidence_by_handle,
                     basis_bound_object_ids=(
-                        affected_basis_ids
-                        if target.write_scope == "affected_existing"
-                        else None
+                        affected_basis_ids | {target.object_id}
+                        if target.write_scope == "direct"
+                        else affected_basis_ids
                     ),
                     retained_authorized_object_ids=(
                         predecessor.full_support_grounded_object_ids
@@ -1019,14 +1012,19 @@ class TrustedAdmission:
                 referenced_basis_ids = frozenset(
                     set(predecessor.full_support_grounded_object_ids) & trigger_object_ids
                 )
-                if target.write_scope in {
-                    "affected_existing",
-                    "referenced_close_only",
-                } and not referenced_basis_ids:
-                    raise GroundingAdmissionError("object_state_referenced_closure_not_authorized")
-                if target.write_scope == "affected_existing" and not (
-                    set(closure.basis_evidence_handles) & trigger_handles
+                if (
+                    target.write_scope
+                    in {
+                        "affected_existing",
+                        "referenced_close_only",
+                    }
+                    and not referenced_basis_ids
                 ):
+                    raise GroundingAdmissionError("object_state_referenced_closure_not_authorized")
+                if (
+                    target.write_scope == "affected_existing"
+                    or target.object_id not in trigger_object_ids
+                ) and not (set(closure.basis_evidence_handles) & trigger_handles):
                     raise GroundingAdmissionError("object_state_affected_basis_requires_trigger")
                 reason, basis, reason_grounded = admit_language(
                     closure.reason,
@@ -1035,17 +1033,18 @@ class TrustedAdmission:
                     target_object_id=target.object_id,
                     issued_evidence_by_handle=evidence_by_handle,
                     basis_bound_object_ids=(
-                        None if target.write_scope == "direct" else referenced_basis_ids
+                        referenced_basis_ids | {target.object_id}
+                        if target.write_scope == "direct"
+                        else referenced_basis_ids
                     ),
-                    retained_authorized_object_ids=(
-                        predecessor.full_support_grounded_object_ids
-                    ),
+                    retained_authorized_object_ids=(predecessor.full_support_grounded_object_ids),
                 )
                 validate_current_basis(basis, predecessor.full_support_evidence_ids)
                 closure_grounded = {
                     *(
                         set()
-                        if target.write_scope in {
+                        if target.write_scope
+                        in {
                             "affected_existing",
                             "referenced_close_only",
                         }
@@ -1381,9 +1380,7 @@ def _normalize_meaning(value: str) -> str:
 
 
 def _semantic_tokens(value: str) -> frozenset[str]:
-    return frozenset(
-        re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", value).casefold())
-    )
+    return frozenset(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", value).casefold()))
 
 
 def _is(handle: RunHandle, expected: HandleKind, label: str) -> None:

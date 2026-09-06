@@ -109,13 +109,20 @@ def commit_evidence(
     source = "memory-test-source"
     ledger.register_source(source_descriptor(tenant, source, RevisionCapability.IMMUTABLE_EVENT))
     candidate = evidence_candidate(
-        tenant, source, item, "r1", content=content, compartments=compartments,
-    ).model_copy(update={
-        "attributes": (
-            ("revision", "r1"),
-            ("native_signal_type", "architecture_decisions.adr.decision"),
-        )
-    })
+        tenant,
+        source,
+        item,
+        "r1",
+        content=content,
+        compartments=compartments,
+    ).model_copy(
+        update={
+            "attributes": (
+                ("revision", "r1"),
+                ("native_signal_type", "architecture_decisions.adr.decision"),
+            )
+        }
+    )
     return ledger.append(candidate, f"evidence-{item}").evidence
 
 
@@ -137,9 +144,8 @@ def _commit_native_evidence(
         content=content,
     ).model_copy(
         update={
-            "attributes": (("revision", "r1"),) + (
-                () if signal_type is None else (("native_signal_type", signal_type),)
-            )
+            "attributes": (("revision", "r1"),)
+            + (() if signal_type is None else (("native_signal_type", signal_type),))
         }
     )
     return ledger.append(candidate, f"native-{source}-{item}").evidence
@@ -381,7 +387,6 @@ def test_object_state_derives_formation_evidence_and_requires_target_bound_trigg
                 object=_object_handle("atlas"),
                 add=(
                     StateEntryAdd(
-
                         dimension="delivery review status",
                         statement=(
                             "Atlas delivery has stalled during both legal and finance review."
@@ -418,7 +423,6 @@ def test_object_state_derives_formation_evidence_and_requires_target_bound_trigg
                     object=_object_handle("atlas"),
                     add=(
                         StateEntryAdd(
-
                             dimension="delivery review status",
                             statement="Atlas delivery remains stalled during finance review.",
                             basis_evidence_handles=(_evidence_handle("trigger"),),
@@ -482,7 +486,6 @@ def test_object_state_derives_formation_evidence_and_requires_target_bound_trigg
                 object=_object_handle("atlas"),
                 add=(
                     StateEntryAdd(
-
                         dimension="delivery review status",
                         statement="Atlas delivery remains stalled during finance review.",
                         basis_evidence_handles=(_evidence_handle("trigger"),),
@@ -520,7 +523,6 @@ def test_object_state_derives_formation_evidence_and_requires_target_bound_trigg
                     object=_object_handle("atlas"),
                     add=(
                         StateEntryAdd(
-
                             dimension="delivery review status",
                             statement="Atlas delivery remains stalled during finance review.",
                             basis_evidence_handles=(_evidence_handle("trigger"),),
@@ -549,7 +551,6 @@ def test_object_state_derives_formation_evidence_and_requires_target_bound_trigg
                     object=_object_handle("atlas"),
                     add=(
                         StateEntryAdd(
-
                             dimension="deployment review status",
                             statement="Atlas deployment stalled during legal review.",
                             basis_evidence_handles=(_evidence_handle("old"),),
@@ -630,7 +631,6 @@ def test_object_state_add_allows_a_distinct_dimension_above_the_old_six_entry_li
         trigger_evidence_ids=(trigger.evidence_id,),
     )
     addition = StateEntryAdd(
-
         dimension="regulatory blocker",
         statement="Atlas has a material regulatory blocker.",
         basis_evidence_handles=(_evidence_handle("trigger"),),
@@ -676,7 +676,6 @@ def test_object_state_add_allows_a_distinct_dimension_above_the_old_six_entry_li
                     object=_object_handle("atlas"),
                     add=(
                         StateEntryAdd(
-
                             dimension=entries[0].dimension,
                             statement="Atlas has a replacement value for material condition 0.",
                             basis_evidence_handles=(_evidence_handle("trigger"),),
@@ -745,7 +744,6 @@ def test_object_state_grounds_an_ambiguous_alias_only_when_basis_binding_is_uniq
         trigger_evidence_ids=(evidence.evidence_id,),
     )
     addition = StateEntryAdd(
-
         dimension="execution assessment",
         statement="Elena Okafor described Atlas as in review.",
         basis_evidence_handles=(_evidence_handle("trigger"),),
@@ -862,9 +860,7 @@ def test_native_signal_authority_bounds_state_epistemic_form(
             run,
             evidence=evidence,
             objects=(("atlas", atlas.object_id),),
-            bound_objects_by_evidence_token={
-                token: (atlas.object_id,) for token in handles
-            },
+            bound_objects_by_evidence_token={token: (atlas.object_id,) for token in handles},
             trigger_evidence_tokens=handles,
         )
         formation = ObjectLocalStateFormationContext(
@@ -884,7 +880,6 @@ def test_native_signal_authority_bounds_state_epistemic_form(
             "meeting-overclaim",
             (("meeting", meeting_one),),
             StateEntryAdd(
-
                 epistemic_form=StateEntryEpistemicForm.GOVERNING_FACT,
                 dimension="delivery condition",
                 statement="Atlas will be approved on Friday.",
@@ -896,7 +891,6 @@ def test_native_signal_authority_bounds_state_epistemic_form(
         "meeting-attributed",
         (("meeting", meeting_one),),
         StateEntryAdd(
-
             epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
             dimension="delivery condition",
             statement="The meeting records a commitment to approve Atlas on Friday.",
@@ -915,7 +909,6 @@ def test_native_signal_authority_bounds_state_epistemic_form(
             "same-source-synthesis",
             (("first", meeting_one), ("second", meeting_two_same_source)),
             StateEntryAdd(
-
                 epistemic_form=StateEntryEpistemicForm.QUALIFIED_SYNTHESIS,
                 dimension="delivery condition",
                 statement="Available records agree on the commitment to approve Atlas on Friday.",
@@ -930,7 +923,6 @@ def test_native_signal_authority_bounds_state_epistemic_form(
         "independent-synthesis",
         (("meeting", meeting_one), ("chat", independent_report)),
         StateEntryAdd(
-
             epistemic_form=StateEntryEpistemicForm.QUALIFIED_SYNTHESIS,
             dimension="delivery condition",
             statement="Available records agree on the commitment to approve Atlas on Friday.",
@@ -948,7 +940,6 @@ def test_native_signal_authority_bounds_state_epistemic_form(
         "monitoring-governed",
         (("monitoring", monitoring),),
         StateEntryAdd(
-
             epistemic_form=StateEntryEpistemicForm.GOVERNING_FACT,
             dimension="observed error rate",
             statement="Atlas currently has an elevated monitored error rate.",
@@ -1101,7 +1092,8 @@ def test_object_state_admission_repairs_weak_temporal_updates_before_persistence
                 "source_created_at": occurred_at,
                 "source_updated_at": occurred_at,
                 "attributes": (
-                    ("native_signal_type", "architecture_decisions.adr.decision"), *attributes,
+                    ("native_signal_type", "architecture_decisions.adr.decision"),
+                    *attributes,
                 ),
             }
         )
@@ -1351,9 +1343,7 @@ def test_extend_revision_may_retain_a_person_only_from_predecessor_support(
     assert rejected.value.spans == ("elena",)
 
 
-@pytest.mark.parametrize(
-    "write_scope", ["direct", "affected_existing", "referenced_close_only"]
-)
+@pytest.mark.parametrize("write_scope", ["direct", "affected_existing", "referenced_close_only"])
 def test_state_closure_effect_aggregates_every_mutation_grounded_object(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
@@ -1411,11 +1401,7 @@ def test_state_closure_effect_aggregates_every_mutation_grounded_object(
         effect_digest="b" * 64,
         created_at=now,
     )
-    trigger_objects = (
-        (atlas.object_id, nimbus.object_id)
-        if write_scope == "direct"
-        else (nimbus.object_id,)
-    )
+    trigger_objects = (nimbus.object_id,)
     context = _context(
         tenant,
         object_registry,
@@ -1470,10 +1456,12 @@ def test_state_closure_effect_aggregates_every_mutation_grounded_object(
     assert nimbus.object_id in effect.grounded_object_ids
 
 
+@pytest.mark.parametrize("write_scope", ["direct", "affected_existing"])
 def test_affected_existing_state_revises_through_predecessor_relationship_but_cannot_add(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    write_scope: str,
 ) -> None:
     security = register_object(
         object_registry,
@@ -1547,7 +1535,7 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
             ObjectLocalStateTarget(
                 object_id=security.object_id,
                 object_version=security.object_version,
-                write_scope="affected_existing",
+                write_scope=write_scope,
                 current=current,
             ),
         ),
@@ -1592,7 +1580,6 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
                     object=_object_handle("security"),
                     add=(
                         StateEntryAdd(
-
                             dimension="new indirect belief",
                             statement="Security Team has a new indirect belief about Nimbus.",
                             basis_evidence_handles=(_evidence_handle("trigger"),),
@@ -1604,7 +1591,50 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
             snapshot,
             formation,
         )
-    assert rejected_add.value.code == "object_state_affected_target_existing_only"
+    assert rejected_add.value.code == (
+        "object_state_affected_target_existing_only"
+        if write_scope == "affected_existing"
+        else "object_state_target_not_bound_to_trigger"
+    )
+
+    unrelated_entry = entry.model_copy(
+        update={
+            "grounded_object_ids": (security.object_id, atlas.object_id),
+            "support_grounded_object_ids": (security.object_id, atlas.object_id),
+        }
+    )
+    unrelated_snapshot = snapshot.model_copy(
+        update={
+            "targets": (
+                snapshot.targets[0].model_copy(
+                    update={
+                        "current": current.model_copy(update={"active_entries": (unrelated_entry,)})
+                    }
+                ),
+            )
+        }
+    )
+    with pytest.raises(GroundingAdmissionError):
+        admission.bind_object_states(
+            (
+                UpdateObjectStateCall(
+                    object=_object_handle("security"),
+                    revise=(
+                        StateEntryRevision(
+                            entry=entry.handle,
+                            support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
+                            statement=("Security Team reports Atlas rollout is "
+                                   "conditionally blocked "
+                                   "by Nimbus approval."),
+                            basis_evidence_handles=(_evidence_handle("trigger"),),
+                        ),
+                    ),
+                ),
+            ),
+            context,
+            unrelated_snapshot,
+            formation,
+        )
 
 
 def test_keep_only_review_does_not_require_mutation_trigger_grounding(
@@ -1818,7 +1848,6 @@ def test_normal_state_reads_synthesized_entry_but_only_adds_independent_observed
                 object=_object_handle("atlas"),
                 add=(
                     StateEntryAdd(
-
                         dimension="compliance review status",
                         statement="Atlas has a separately observed compliance review.",
                         basis_evidence_handles=(_evidence_handle("trigger"),),
@@ -2734,8 +2763,11 @@ def _bind_named_dimension_add(
         (
             f"evidence-{index}",
             _commit_native_evidence(
-                evidence_ledger, tenant, source=f"{slug}-source-{index}",
-                item=f"{slug}-evidence-{index}", content=evidence_content,
+                evidence_ledger,
+                tenant,
+                source=f"{slug}-source-{index}",
+                item=f"{slug}-evidence-{index}",
+                content=evidence_content,
                 signal_type=signal_type,
             ),
         )
@@ -2747,7 +2779,6 @@ def _bind_named_dimension_add(
                 object=_object_handle("atlas"),
                 add=(
                     StateEntryAdd(
-
                         epistemic_form=epistemic_form,
                         dimension=dimension,
                         statement=statement,
@@ -2764,9 +2795,7 @@ def _bind_named_dimension_add(
             f"{slug}-run",
             evidence=evidence,
             objects=(("atlas", atlas.object_id),),
-            bound_objects_by_evidence_token={
-                token: (atlas.object_id,) for token, _ in evidence
-            },
+            bound_objects_by_evidence_token={token: (atlas.object_id,) for token, _ in evidence},
             trigger_evidence_tokens=tuple(token for token, _ in evidence),
         ),
         ObjectLocalStateSnapshot(
@@ -2786,20 +2815,30 @@ def _bind_named_dimension_add(
     )
 
 
-@pytest.mark.parametrize("signal_type", (
-    "issue_tracker.issue.fields.description",
-    "customer_success.call_to_action.comments",
-    "team_chat.events_api.message.event.text",
-))
+@pytest.mark.parametrize(
+    "signal_type",
+    (
+        "issue_tracker.issue.fields.description",
+        "customer_success.call_to_action.comments",
+        "team_chat.events_api.message.event.text",
+    ),
+)
 def test_material_report_can_add_without_an_enacted_act(
-    evidence_ledger: EvidenceLedger, object_registry: ObjectRegistry, tenant: TenantId,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
     signal_type: str,
 ) -> None:
     statement = "Engineering reports Atlas delivery is blocked by its security review."
     effects = _bind_named_dimension_add(
-        evidence_ledger, object_registry, tenant,
-        slug="material-report", dimension="delivery security dependency",
-        evidence_content=statement, statement=statement, signal_types=(signal_type,),
+        evidence_ledger,
+        object_registry,
+        tenant,
+        slug="material-report",
+        dimension="delivery security dependency",
+        evidence_content=statement,
+        statement=statement,
+        signal_types=(signal_type,),
         epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
     )
     assert effects[0].entry_mutations[0].statement == "Attributed report: " + statement
@@ -2829,9 +2868,13 @@ def test_add_origin_allows_governed_fact_with_generic_dimension(
     tenant: TenantId,
 ) -> None:
     effects = _bind_named_dimension_add(
-        evidence_ledger, object_registry, tenant,
-        slug="add-governed-generic-dimension", dimension="project status",
-        evidence_content="Atlas is complete.", statement="Atlas is complete.",
+        evidence_ledger,
+        object_registry,
+        tenant,
+        slug="add-governed-generic-dimension",
+        dimension="project status",
+        evidence_content="Atlas is complete.",
+        statement="Atlas is complete.",
     )
     assert effects[0].entry_mutations[0].operation == "add"
 
@@ -2857,21 +2900,26 @@ def test_qualified_add_rejects_missing_and_unknown_types(
         )
 
     assert raised.value.code in {
-        "object_state_signal_type_missing", "object_state_signal_type_unknown",
+        "object_state_signal_type_missing",
+        "object_state_signal_type_unknown",
     }
     assert raised.value.spans == ()
 
 
 def test_add_origin_allows_attributed_explicit_commitment(
-    evidence_ledger: EvidenceLedger, object_registry: ObjectRegistry, tenant: TenantId,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
 ) -> None:
     effects = _bind_named_dimension_add(
-        evidence_ledger, object_registry, tenant,
-        slug="add-commitment", dimension="delivery commitment",
+        evidence_ledger,
+        object_registry,
+        tenant,
+        slug="add-commitment",
+        dimension="delivery commitment",
         evidence_content="The Atlas team commits to shipping on Friday.",
         statement="The Atlas team committed to shipping on Friday.",
         signal_types=("team_chat.events_api.message.event.text",),
-
         epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
     )
     assert effects[0].entry_mutations[0].statement == (
@@ -2879,20 +2927,29 @@ def test_add_origin_allows_attributed_explicit_commitment(
     )
 
 
-@pytest.mark.parametrize("signal_types", [
-    ("architecture_decisions.adr.decision", "issue_tracker.issue.fields.description"),
-    ("issue_tracker.issue.fields.description", "architecture_decisions.adr.decision"),
-])
+@pytest.mark.parametrize(
+    "signal_types",
+    [
+        ("architecture_decisions.adr.decision", "issue_tracker.issue.fields.description"),
+        ("issue_tracker.issue.fields.description", "architecture_decisions.adr.decision"),
+    ],
+)
 def test_governing_add_respects_every_basis_items_ceiling(
-    evidence_ledger: EvidenceLedger, object_registry: ObjectRegistry, tenant: TenantId,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    tenant: TenantId,
     signal_types: tuple[str, ...],
 ) -> None:
     with pytest.raises(GroundingAdmissionError, match="object_state_epistemic_overclaim"):
         _bind_named_dimension_add(
-            evidence_ledger, object_registry, tenant,
-            slug="add-mixed-origin", dimension="release readiness",
+            evidence_ledger,
+            object_registry,
+            tenant,
+            slug="add-mixed-origin",
+            dimension="release readiness",
             evidence_content="Atlas release readiness is approved.",
-            statement="Atlas release readiness is approved.", signal_types=signal_types,
+            statement="Atlas release readiness is approved.",
+            signal_types=signal_types,
             epistemic_form=StateEntryEpistemicForm.GOVERNING_FACT,
         )
 

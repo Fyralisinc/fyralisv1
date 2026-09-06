@@ -17,7 +17,13 @@ from typing import Annotated, Any, Literal, Protocol, cast
 
 from psycopg import Connection
 from psycopg.rows import dict_row
-from pydantic import Field, field_validator, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from fyralis.foundation import (
     Clock,
@@ -76,7 +82,17 @@ class LearningTrajectory(Contract):
     trajectory_id: NonEmpty
     episode_id: NonEmpty
     access_scope_digest: Digest
+    context_truncated: bool = False
     entries: Annotated[tuple[LearningStateEntryVersion, ...], Field(min_length=1, max_length=8)]
+
+    @model_serializer(mode="wrap")
+    def preserve_untruncated_wire_bytes(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        result = cast(dict[str, Any], handler(self))
+        if not self.context_truncated:
+            result.pop("context_truncated", None)
+        return result
 
     @model_validator(mode="after")
     def ordered_unique_entries(self) -> LearningTrajectory:

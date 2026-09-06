@@ -25102,6 +25102,11 @@
             "title": "Access Scope Digest",
             "type": "string"
           },
+          "context_truncated": {
+            "default": false,
+            "title": "Context Truncated",
+            "type": "boolean"
+          },
           "entries": {
             "items": {
               "$ref": "#/$defs/LearningStateEntryVersion"
@@ -25683,6 +25688,11 @@
         "pattern": "^[0-9a-f]{64}$",
         "title": "Access Scope Digest",
         "type": "string"
+      },
+      "context_truncated": {
+        "default": false,
+        "title": "Context Truncated",
+        "type": "boolean"
       },
       "entries": {
         "items": {
@@ -27319,6 +27329,19 @@
             "title": "Ordinal",
             "type": "integer"
           },
+          "resume_investigation_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resume Investigation Id"
+          },
           "source_entry_version_ids": {
             "items": {
               "minLength": 1,
@@ -27478,6 +27501,81 @@
         ],
         "title": "LearningFrontierEntry",
         "type": "object"
+      },
+      "LearningInvestigationContext": {
+        "additionalProperties": false,
+        "description": "An issued scientific inquiry whose population is preserved on a fresh attempt.",
+        "properties": {
+          "focus_object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Object Ids",
+            "type": "array"
+          },
+          "investigation_id": {
+            "minLength": 1,
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "next_needed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Needed"
+          },
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "resolution_need": {
+            "minLength": 1,
+            "title": "Resolution Need",
+            "type": "string"
+          },
+          "target_entry_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Entry Version Id"
+          },
+          "working_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Working State"
+          }
+        },
+        "required": [
+          "investigation_id",
+          "question",
+          "resolution_need",
+          "focus_object_ids"
+        ],
+        "title": "LearningInvestigationContext",
+        "type": "object"
       }
     },
     "additionalProperties": false,
@@ -27512,6 +27610,15 @@
         },
         "maxItems": 100,
         "title": "Open Investigation Questions",
+        "type": "array"
+      },
+      "resumable_investigations": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/LearningInvestigationContext"
+        },
+        "maxItems": 16,
+        "title": "Resumable Investigations",
         "type": "array"
       }
     },
@@ -27864,6 +27971,17 @@
             "title": "Hypothesis",
             "type": "string"
           },
+          "investigation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LearningInvestigationContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "owner_candidates": {
             "items": {
               "$ref": "#/$defs/LearningOwnerCandidate"
@@ -27925,6 +28043,81 @@
           "owner_candidates"
         ],
         "title": "LearningHypothesisBatchSeed",
+        "type": "object"
+      },
+      "LearningInvestigationContext": {
+        "additionalProperties": false,
+        "description": "An issued scientific inquiry whose population is preserved on a fresh attempt.",
+        "properties": {
+          "focus_object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Object Ids",
+            "type": "array"
+          },
+          "investigation_id": {
+            "minLength": 1,
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "next_needed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Needed"
+          },
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "resolution_need": {
+            "minLength": 1,
+            "title": "Resolution Need",
+            "type": "string"
+          },
+          "target_entry_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Entry Version Id"
+          },
+          "working_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Working State"
+          }
+        },
+        "required": [
+          "investigation_id",
+          "question",
+          "resolution_need",
+          "focus_object_ids"
+        ],
+        "title": "LearningInvestigationContext",
         "type": "object"
       },
       "LearningOwnerCandidate": {
@@ -28015,6 +28208,11 @@
             "pattern": "^[0-9a-f]{64}$",
             "title": "Access Scope Digest",
             "type": "string"
+          },
+          "context_truncated": {
+            "default": false,
+            "title": "Context Truncated",
+            "type": "boolean"
           },
           "entries": {
             "items": {
@@ -28418,6 +28616,81 @@
         "title": "ActiveSynthesizedEntry",
         "type": "object"
       },
+      "LearningInvestigationContext": {
+        "additionalProperties": false,
+        "description": "An issued scientific inquiry whose population is preserved on a fresh attempt.",
+        "properties": {
+          "focus_object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Object Ids",
+            "type": "array"
+          },
+          "investigation_id": {
+            "minLength": 1,
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "next_needed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Next Needed"
+          },
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "resolution_need": {
+            "minLength": 1,
+            "title": "Resolution Need",
+            "type": "string"
+          },
+          "target_entry_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Entry Version Id"
+          },
+          "working_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Working State"
+          }
+        },
+        "required": [
+          "investigation_id",
+          "question",
+          "resolution_need",
+          "focus_object_ids"
+        ],
+        "title": "LearningInvestigationContext",
+        "type": "object"
+      },
       "LearningOwnerCandidate": {
         "additionalProperties": false,
         "properties": {
@@ -28548,6 +28821,11 @@
             "title": "Access Scope Digest",
             "type": "string"
           },
+          "context_truncated": {
+            "default": false,
+            "title": "Context Truncated",
+            "type": "boolean"
+          },
           "entries": {
             "items": {
               "$ref": "#/$defs/LearningStateEntryVersion"
@@ -28594,6 +28872,17 @@
         "minLength": 1,
         "title": "Hypothesis",
         "type": "string"
+      },
+      "investigation": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/LearningInvestigationContext"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "owner_candidates": {
         "items": {
@@ -28804,6 +29093,11 @@
             "title": "Access Scope Digest",
             "type": "string"
           },
+          "context_truncated": {
+            "default": false,
+            "title": "Context Truncated",
+            "type": "boolean"
+          },
           "entries": {
             "items": {
               "$ref": "#/$defs/LearningStateEntryVersion"
@@ -28895,6 +29189,19 @@
         "minimum": 1,
         "title": "Ordinal",
         "type": "integer"
+      },
+      "resume_investigation_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Resume Investigation Id"
       },
       "source_entry_version_ids": {
         "items": {

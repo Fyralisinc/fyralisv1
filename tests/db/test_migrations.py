@@ -60,7 +60,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 51
+        assert count is not None and count[0] == 52
         investigation_question = connection.execute(
             """
             SELECT pg_get_constraintdef(oid)
@@ -193,6 +193,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
                 "scientific-learning-v9",
                 "scientific-learning-v10",
                 "scientific-learning-v11",
+                "scientific-learning-v12",
             )
         )
         state_entry_columns = connection.execute(

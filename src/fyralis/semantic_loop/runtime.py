@@ -2143,7 +2143,7 @@ def _historical_state_inputs(
     )
 
 
-_OBJECT_STATE_DETAILED_ENTRY_BUDGET = 24
+_OBJECT_STATE_DETAILED_ENTRY_BUDGET = 64
 _OBJECT_STATE_TEXT_CHARACTER_BUDGET = 12_000
 
 
@@ -2209,6 +2209,14 @@ def _object_local_state_contexts(
                 )
                 for item in state.context.visible_evidence
                 if item.handle in trigger_handles
+            ) + tuple(
+                StateEntryRoutingSignal(
+                    signal_id=f"inquiry:{record.investigation_id}",
+                    text=" ".join(filter(None, (record.question, record.resolution_need,
+                                                 record.working_state, record.next_needed))),
+                    object_ids=record.focus_object_ids,
+                )
+                for record in state.investigation_activation.records
             ),
             object_metadata=tuple(metadata.values()),
             hard_required_entries=hard_required,

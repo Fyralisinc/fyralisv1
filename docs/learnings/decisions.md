@@ -7621,3 +7621,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Preserve the entire 6507457a/v48 live run. This is a provider-free guardrail after the one authorized
   baseline, not evidence that a live model now follows the comparison instruction. No second live
   call is authorized or made by this repair.
+
+## DEC-20260906-277 — Coherent case context and resumable scientific inquiries
+
+- Authority: the user authorized implementing and qualifying the accepted coherent-company plan;
+  Object registry remains explicitly deferred. The v1 baseline is immutable.
+- Existing relationships, not a batch's direct/affected label, define the Evidence authority for
+  revision/closure/support. Direct grounding remains required for new entries. Preserve access,
+  native freshness, exact predecessor and trigger-basis validation.
+- Bound scientific selection by twelve Object cases, then up to sixteen candidate lineages and
+  eight exposed versions per case. Latest dimensions precede history; omitted material is explicit.
+  Search merges exact versions within a known case and runs independent questions separately.
+  This is temporary State-history context, not persisted episode identity or a global world summary.
+- Expose access-checked Learning-origin inquiries when meaningful new State overlaps their original
+  population. The model may resume an issued identity; trusted code preserves the original question,
+  population and issued target. Fresh seed and frozen snapshot replace reusing completed attempts.
+  Successful learned decisions settle that inquiry; unresolved decisions update its next need.
+- Journal the admitted transition in learning_seeds before writing it, using the existing transition
+  contract and writer. A reproduced interrupted settlement otherwise rejects its own prior write.
+  Migration 026 adds a nullable transition/digest pair and admits v12; all previous receipts remain.
+  False truncation metadata is omitted to preserve shared legacy trajectory wire digests.
+- Retire inconsistent direct-only mutation admission and the ignore-known-case Search branch. No
+  background worker, registry mutation, duplicate runtime selector, full-company model call or
+  generic semantic judge is added. Native story v2 is the semantic gate; transfer remains conditional.

@@ -25,7 +25,7 @@ from fyralis.evaluation.long_horizon import (
 from fyralis.evaluation.native_sources import emit_native_record, native_source_profile
 from fyralis.evidence import EvidenceKind, RevisionCapability
 
-ROOT = Path(__file__).resolve().parents[1] / "benchmarks/changing_company_story_v1"
+ROOT = Path(__file__).resolve().parents[1] / "benchmarks/changing_company_story_v2"
 TOKENS = ("AAAAAA", "BBBBBB", "CCCCCC", "DDDDDD", "EEEEEE", "FFFFFF")
 SOURCE_KEYS = ("monitoring", "wiki", "issue_tracker", "team_chat", "executive_email")
 
@@ -120,13 +120,13 @@ def build(root=ROOT):
         at = start + timedelta(days=(batch - 1) * 7, minutes=ordinal)
         signal = LongHorizonSignal(
             partition=CorpusPartition.OPEN,
-            company_id="changing-company-v1",
+            company_id="changing-company-v2",
             ordinal=ordinal,
             signal_id=f"S{ordinal:03}",
             occurred_at=at - timedelta(days=35) if old else at,
             arrived_at=at,
             source_key=source,
-            source_instance_id=f"changing-company-v1-{source}",
+            source_instance_id=f"changing-company-v2-{source}",
             source_item_key=revise.source_item_key if revise else f"record-{ordinal:03}",
             source_locator=f"https://story.example/{source}/{ordinal}",
             revision_key="r2" if revise else "r1",
@@ -179,28 +179,24 @@ def build(root=ROOT):
         source="wiki",
     )
     reference = (
-        "Approved review measurement guide: January and February are separate final "
-        "approval "
-        "review episodes. Measure elapsed calendar days from review entry to "
-        "recorded approval. "
-        "Same-day approval is zero days. Record rollback ownership at entry "
-        "independently from "
-        "later assignments. A repeated audit of an episode is corroboration, not "
-        "another case. "
-        "Native source timestamps identify when a report was written; arrival time "
-        "only identifies "
-        "when the report became available to the company. Customer targets remain "
-        "conditional until "
-        "the stated acceptance criteria are met. For each review keep the entry "
-        "date, ownership "
-        "condition, approval date and measurement units available for audit. Do not "
-        "infer causation "
-        "from a small observational cohort. Compare like periods before "
-        "extrapolating a difference. "
-        "Document corrections must name the old measurement and the reason for "
-        "replacement. "
-        "A delivery forecast and an accepted customer commitment have different authority. "
-        "Routine acknowledgements do not change the underlying review decision."
+        "Approved review measurement guide: the review register records final approval reviews. "
+        "Measure elapsed calendar days from the recorded review entry to the recorded approval. "
+        "Same-day approval is zero days. Record rollback ownership at entry independently from "
+        "later assignments. Each review record includes its review month, entry date, ownership "
+        "at entry, approval date and duration in calendar days. Source revisions include the "
+        "corrected field, previous value and the reason for correction. "
+        "Register field definitions: project identifies the delivery project being reviewed. "
+        "Review month identifies the reporting period on the review record. Entry date is the "
+        "calendar date when the approval review opened. Approval date is the recorded date when "
+        "that review was approved; leave it empty while the review is pending. Duration is the "
+        "number of calendar days between those two dates, with a zero for same-day approval. "
+        "Owner at entry records whether a rollback owner was assigned when the review opened. "
+        "A later assignment has its own recorded date in the project log. Review status records "
+        "whether the approval is pending or granted. Record locator identifies the source item "
+        "used by the audit team. Source revision identifies the published version of that item. "
+        "The correction log preserves the previous recorded field, corrected field, publication "
+        "date and explanation. The register export keeps these fields together for each review "
+        "so that the audit team can trace a displayed duration back to its recorded timestamps."
     )
     add(1, reference, source="wiki", role=LongHorizonSignalRole.LONG_DOCUMENT)
     fill(1)
@@ -307,8 +303,7 @@ def build(root=ROOT):
             (
                 f"February review outcome: {project.canonical_name} entered a new final "
                 f"approval review with rollback owner unassigned and received same-day "
-                f"approval, duration 0 days. The February assigned-owner comparison "
-                f"cohort has not reported outcomes yet."
+                f"approval, duration 0 days."
             ),
             (project.entity_id,),
             source="monitoring",
@@ -320,9 +315,7 @@ def build(root=ROOT):
             (
                 f"February comparison outcome: {project.canonical_name} entered "
                 f"February review with rollback owner assigned and received same-day "
-                f"approval, duration 0 days. January's ownership-related duration "
-                f"difference did not recur in February; these measurements do not "
-                f"establish causation."
+                f"approval, duration 0 days."
             ),
             (project.entity_id,),
             source="monitoring",
@@ -356,7 +349,7 @@ def build(root=ROOT):
         }.items()
     }
     metadata = {
-        "company_id": "changing-company-v1",
+        "company_id": "changing-company-v2",
         "partition": "open",
         "signal_count": 161,
         "native_record_count": 161,
@@ -366,7 +359,7 @@ def build(root=ROOT):
         "narrative_arc_count": 1,
         "semantic_event_count": sum(x.role != LongHorizonSignalRole.ROUTINE for x in signals),
         "checkpoint_count": 8,
-        "question_count": 12,
+        "question_count": 13,
         "duplicate_count": 0,
         "revision_count": 1,
         "delayed_count": 1,
@@ -403,7 +396,7 @@ def build(root=ROOT):
         company=LongHorizonCompanySpec(
             partition=CorpusPartition.OPEN,
             seed=1,
-            company_id="changing-company-v1",
+            company_id="changing-company-v2",
             company_name="Northstar Systems",
         ),
         metrics=metrics,
@@ -415,7 +408,7 @@ def build(root=ROOT):
         b"".join(bytes.fromhex(x.sha256) for x in (*files.values(), qfile, ofile, profiles))
     )
     corpus = LongHorizonMaterializedCorpus(
-        generator_version="changing-company-story-v1",
+        generator_version="changing-company-story-v2",
         manifest_digest=digest,
         corpus_digest=digest,
         native_profiles=profiles,

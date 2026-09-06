@@ -1,0 +1,397 @@
+"""Regressions for the actual broken boundaries, using disposable PostgreSQL State."""
+
+from datetime import datetime
+
+import pytest
+
+from fyralis.foundation import EvidenceId, FrozenClock, ObjectId, RunId
+from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
+from fyralis.semantic_loop import (
+    PostgresInvestigationStore,
+    PostgresRunJournal,
+    RunCapability,
+    RunMode,
+    SemanticRunRequest,
+)
+from fyralis.semantic_loop.errors import SemanticRunConflict
+from fyralis.semantic_loop.learning import (
+    LearningStateEntryVersion,
+    LearningTrajectory,
+    PostgresLearningStateWriter,
+)
+from fyralis.semantic_loop.object_states import (
+    ObjectLocalStateFormationContext,
+    make_object_local_state_entry_effect,
+    make_object_local_state_entry_mutation,
+)
+from fyralis.semantic_loop.scientific_learning import (
+    LearningDiscoveryOutput,
+    LearningHypothesisRequest,
+    LearningOwnerCandidate,
+    LearningSearchRound,
+    LearningSeedProposal,
+    PostgresScientificLearningLoop,
+    ScientificLearningFrontierRequest,
+    ScientificLearningSeedRequest,
+    _bounded_case_entries,
+    validate_learning_discovery,
+)
+from tests.retrieval.conftest import bind_objects, commit_evidence
+from tests.semantic_loop.test_learning_runtime import _seed_connected_observed_states
+from tests.semantic_loop.test_scientific_learning import ScientificModel
+
+
+def _entry(dimension, version, *, statement=None):
+    return LearningStateEntryVersion(
+        object_id=ObjectId("project-a"),
+        state_version=version,
+        state_effect_digest="1" * 64,
+        entry_version_id=f"{dimension}-{version}",
+        dimension=dimension,
+        statement=statement or f"{dimension} at revision {version}",
+    )
+
+
+def _case(entries):
+    return LearningTrajectory(
+        trajectory_id="case:a", episode_id="object:a", access_scope_digest="0" * 64, entries=entries
+    )
+
+
+def test_case_selection_preserves_old_ownership_alongside_repeated_outcome_updates():
+    entries = [_entry("ownership", 1), _entry("duration", 2)]
+    entries += [_entry("outcome", version) for version in range(3, 15)]
+    selected = _bounded_case_entries(entries)
+    assert len(selected) == 8
+    assert {"ownership", "duration", "outcome"} == {entry.dimension for entry in selected}
+    assert _entry("outcome", 14) in selected
+
+
+def test_search_merges_known_case_and_rejects_changed_authority_or_immutable_bytes():
+    initial = _case((_entry("ownership", 1),))
+    request = LearningHypothesisRequest(
+        seed_id="merge",
+        hypothesis="Does ownership relate to duration?",
+        why_useful="Compare.",
+        trajectories=(initial,),
+        owner_candidates=(
+            LearningOwnerCandidate(
+                object_id=ObjectId("project-a"), object_name="A", object_kind="project"
+            ),
+        ),
+    )
+    search = LearningSearchRound(
+        ordinal=1,
+        questions=("What was the measured duration?",),
+        trajectories=(_case((_entry("duration", 2),)),),
+        result_digest="2" * 64,
+    )
+    loop = object.__new__(PostgresScientificLearningLoop)
+    merged = loop._merge_search_trajectories(request, search)
+    assert {entry.dimension for entry in merged.trajectories[0].entries} == {
+        "ownership",
+        "duration",
+    }
+    assert loop._merge_search_trajectories(merged, search) == merged
+    for invalid in (
+        search.trajectories[0].model_copy(update={"access_scope_digest": "3" * 64}),
+        _case((_entry("ownership", 1, statement="Changed immutable bytes"),)),
+        search.trajectories[0].model_copy(update={"episode_id": "different-object"}),
+    ):
+        with pytest.raises(SemanticRunConflict):
+            loop._merge_search_trajectories(
+                request, search.model_copy(update={"trajectories": (invalid,)})
+            )
+
+
+def _append_completed_cases(connect, instant, ledger, registry, tenant, viewer, projects, store):
+    retrieval = PostgresRetrieval(connect)
+    journal = PostgresRunJournal(connect, clock=FrozenClock(instant))
+    latest = None
+    for index, project in enumerate(projects):
+        evidence = commit_evidence(
+            ledger,
+            tenant,
+            source=f"completion-{index}",
+            item="outcome",
+            content=f"{project.canonical_name} approval took {index} days.",
+        )
+        latest = evidence.evidence_id
+        bind_objects(registry, evidence, (project,), viewer)
+        run_id = RunId(f"completed-case-{index}")
+        context = retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=run_id,
+                trigger_evidence_id=evidence.evidence_id,
+            ),
+        )
+        journal.begin_or_load(
+            SemanticRunRequest(
+                tenant_id=tenant,
+                semantic_run_id=run_id,
+                principal=viewer,
+                mode=RunMode.ASSIMILATE,
+                capabilities=frozenset({RunCapability.OBJECT_STATE}),
+                context=context,
+            )
+        )
+        target = store.load(tenant, viewer, context.snapshot, (project.object_id,)).targets[0]
+        current = target.current
+        assert current is not None
+        mutations = tuple(
+            make_object_local_state_entry_mutation(
+                operation_ordinal=ordinal,
+                operation="add",
+                dimension=dimension,
+                entry_id=f"completed-{index}-{dimension}",
+                entry_version=1,
+                entry_version_id=f"completed-{index}-{dimension}-v1",
+                statement=statement,
+                basis_evidence_ids=(evidence.evidence_id,),
+                grounded_object_ids=(project.object_id,),
+                predecessor_version_id=None,
+                close_disposition=None,
+                close_reason=None,
+            )
+            for ordinal, (dimension, statement) in enumerate(
+                (
+                    ("approval outcome", f"{project.canonical_name} was approved."),
+                    ("approval duration", f"{project.canonical_name} approval took {index} days."),
+                ),
+                1,
+            )
+        )
+        store.apply_effects(
+            tenant,
+            run_id,
+            viewer,
+            (
+                make_object_local_state_entry_effect(
+                    effect_ordinal=1,
+                    object_id=project.object_id,
+                    expected_object_version=target.object_version,
+                    expected_state_version=current.state_version,
+                    expected_prior_effect_digest=current.effect_digest,
+                    supporting_evidence_ids=(evidence.evidence_id,),
+                    grounded_object_ids=(project.object_id,),
+                    entry_mutations=mutations,
+                    active_entry_version_ids=(
+                        *current.active_entry_version_ids,
+                        *(mutation.entry_version_id for mutation in mutations),
+                    ),
+                    access_scope_digest=context.snapshot.access_scope_digest,
+                    formation_context=ObjectLocalStateFormationContext(
+                        turn_request_digest="1" * 64,
+                        model_evidence_ids=(evidence.evidence_id,),
+                        trigger_evidence_ids=(evidence.evidence_id,),
+                    ),
+                ),
+            ),
+        )
+    return latest
+
+
+@pytest.mark.parametrize("hide_inquiry", [False, True])
+@pytest.mark.parametrize("crash_stage", [None, "before_settlement", "after_settlement"])
+def test_inquiry_resumes_complete_six_cases_settles_and_replays(
+    connection_factory,
+    instant: datetime,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    hide_inquiry,
+    crash_stage,
+    monkeypatch,
+):
+    viewer, _, projects, store = _seed_connected_observed_states(
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        owner_count=6,
+        paired=False,
+    )
+
+    class ContinuingModel(ScientificModel):
+        def discover_learning(self, request):
+            self.discovery_requests.append(request)
+            inquiry = next(iter(request.resumable_investigations), None)
+            return LearningDiscoveryOutput(
+                seeds=(
+                    LearningSeedProposal(
+                        ordinal=1,
+                        hypothesis=(
+                            inquiry.question
+                            if inquiry
+                            else "Does rollback ownership predict "
+                            "approval duration?"
+                        ),
+                        why_useful="Completed outcomes make the pending comparison testable.",
+                        focus_object_ids=tuple(sorted(project.object_id for project in projects)),
+                        source_entry_version_ids=tuple(
+                            entry.entry_version_id for entry in request.frontier_entries
+                        )[:12],
+                        resume_investigation_id=None
+                        if inquiry is None
+                        else inquiry.investigation_id,
+                    ),
+                )
+            )
+
+    model = ContinuingModel(investigate=True)
+    loop = PostgresScientificLearningLoop(
+        connection_factory,
+        model,
+        store,
+        PostgresLearningStateWriter(connection_factory, store, clock=FrozenClock(instant)),
+        PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)),
+        clock=FrozenClock(instant),
+    )
+    retrieval = PostgresRetrieval(connection_factory)
+
+    def snapshot(name):
+        with connection_factory() as connection:
+            row = connection.execute(
+                "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s "
+                "ORDER BY evidence_sequence DESC LIMIT 1",
+                (str(tenant),),
+            ).fetchone()
+        return retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=RunId(name),
+                trigger_evidence_id=EvidenceId(row[0]),
+            ),
+        ).snapshot
+
+    first_snapshot = snapshot("pending-snapshot")
+    frontier_request = ScientificLearningFrontierRequest(
+        tenant_id=tenant,
+        principal=viewer,
+        learning_scope="company",
+        learning_run_id=RunId("pending-frontier"),
+    )
+    original_complete = loop._complete_frontier
+    def interrupted_frontier(*args, **kwargs):
+        raise RuntimeError("simulated discovery acknowledgement loss")
+    monkeypatch.setattr(loop, "_complete_frontier", interrupted_frontier)
+    with pytest.raises(RuntimeError, match="discovery acknowledgement loss"):
+        loop.run_frontier_once(frontier_request)
+    monkeypatch.setattr(loop, "_complete_frontier", original_complete)
+    first = loop.run_frontier_once(frontier_request)
+    assert len(model.discovery_requests) == 1
+    original_request = ScientificLearningSeedRequest(
+        tenant_id=tenant,
+        principal=viewer,
+        learning_scope="company",
+        snapshot=first_snapshot,
+        seed_id=first.seed_ids[0],
+    )
+    pending = loop.run_next_seed(original_request)
+    assert pending.disposition == "investigation"
+    inquiry_id = pending.investigation_ids[0]
+    no_change = loop.run_frontier_once(
+        frontier_request.model_copy(update={"learning_run_id": RunId("unchanged-frontier")})
+    )
+    assert no_change.disposition == "no_work" and no_change.provider_calls == 0
+
+    _append_completed_cases(
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        viewer,
+        projects,
+        store,
+    )
+    second_snapshot = snapshot("completed-snapshot")
+    if hide_inquiry:
+        with connection_factory() as connection:
+            connection.execute("UPDATE semantic_runs.investigations SET access_compartments=%s "
+                               "WHERE tenant_id=%s AND investigation_id=%s",
+                               (["leadership"], str(tenant), inquiry_id))
+    second = loop.run_frontier_once(
+        frontier_request.model_copy(update={"learning_run_id": RunId("completed-frontier")})
+    )
+    issued = model.discovery_requests[-1]
+    if hide_inquiry:
+        assert issued.resumable_investigations == ()
+        assert issued.open_investigation_questions == ()
+        return
+    assert issued.resumable_investigations[0].investigation_id == inquiry_id
+    from fyralis.providers.codex_cli import _learning_discovery_schema
+    schema = _learning_discovery_schema(issued)
+    seed_properties = schema["properties"]["seeds"]["items"]["properties"]
+    assert seed_properties["resume_investigation_id"]["anyOf"][0]["enum"] == [inquiry_id]
+    assert set(seed_properties["focus_object_ids"]["items"]["enum"]) >= {
+        str(project.object_id) for project in projects}
+    assert issued.resumable_investigations[0].focus_object_ids == tuple(
+        sorted(project.object_id for project in projects)
+    )
+    second_request = original_request.model_copy(
+        update={"seed_id": second.seed_ids[0], "snapshot": second_snapshot}
+    )
+    model.investigate = False
+    model.write = True
+    if crash_stage:
+        original_decide = loop._decide_inquiry
+        def interrupted_decision(*args, **kwargs):
+            if crash_stage == "after_settlement":
+                original_decide(*args, **kwargs)
+            raise RuntimeError("simulated acknowledgement loss")
+        monkeypatch.setattr(loop, "_decide_inquiry", interrupted_decision)
+        with pytest.raises(RuntimeError, match="acknowledgement loss"):
+            loop.run_next_seed(second_request)
+        monkeypatch.setattr(loop, "_decide_inquiry", original_decide)
+    learned = loop.run_next_seed(second_request)
+    assert learned.disposition == "learned_belief", learned.reason
+    actual = model.hypothesis_requests[-1]
+    assert actual.investigation.investigation_id == inquiry_id
+    for project in projects:
+        case = next(
+            item for item in actual.trajectories if item.entries[0].object_id == project.object_id
+        )
+        assert {"rollback ownership", "approval outcome", "approval duration"} <= {
+            entry.dimension for entry in case.entries
+        }
+    with connection_factory() as connection:
+        rows = connection.execute(
+            "SELECT investigation_id,status FROM semantic_runs.investigations WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchall()
+    assert rows == [(inquiry_id, "resolved")]
+    calls_before = len(model.hypothesis_requests)
+    assert loop.run_next_seed(second_request).replayed
+    assert loop.run_next_seed(original_request).disposition == "investigation"
+    assert len(model.hypothesis_requests) == calls_before
+    # A request against the old frozen snapshot cannot see the new measurements.
+    old_cases = loop._load_trajectories(
+        original_request,
+        tuple(e.entry_version_id for e in model.discovery_requests[0].frontier_entries),
+        tuple(project.object_id for project in projects),
+    )
+    assert all(
+        entry.dimension == "rollback ownership" for case in old_cases for entry in case.entries
+    )
+    # The model cannot turn an arbitrary ID into authority to settle an inquiry.
+    proposed = model.discover_learning(issued)
+    with pytest.raises(ValueError, match="unissued"):
+        validate_learning_discovery(
+            issued,
+            proposed.model_copy(
+                update={
+                    "seeds": (
+                        proposed.seeds[0].model_copy(
+                            update={"resume_investigation_id": "not-issued"}
+                        ),
+                    )
+                }
+            ),
+        )

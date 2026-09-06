@@ -54,12 +54,14 @@ from tests.retrieval.conftest import (
 )
 
 
+@pytest.mark.parametrize("all_relevant", [False, True])
 def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    all_relevant: bool,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     viewer = principal(tenant)
@@ -77,9 +79,10 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
         tenant,
         source="runtime-routing-signal",
         item="status",
-        content="Project 00 status changed.",
+        content=("Status changed for " + ", ".join(item.canonical_name for item in objects)
+                 if all_relevant else "Project 00 status changed."),
     )
-    bind_objects(object_registry, trigger, (objects[0],), viewer)
+    bind_objects(object_registry, trigger, objects if all_relevant else (objects[0],), viewer)
     context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -138,16 +141,18 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
     expected_required = {entry.entry for entry in detailed if entry.formation_mode == "observed"}
 
     assert routed == replayed
-    assert len(entries) == 2
-    assert len(detailed) == 2
+    assert len(entries) == (30 if all_relevant else 2)
+    assert len(detailed) == (30 if all_relevant else 2)
     assert catalog == ()
     assert targets[27].current is not None
     assert targets[28].current is not None
     assert targets[29].current is not None
     hard_required = {targets[27].current.active_entries[0].handle}
     assert hard_required <= {entry.entry for entry in detailed}
-    assert targets[28].current.active_entries[0].handle not in {entry.entry for entry in entries}
-    assert targets[29].current.active_entries[0].handle not in {entry.entry for entry in entries}
+    if not all_relevant:
+        visible_handles = {entry.entry for entry in entries}
+        assert targets[28].current.active_entries[0].handle not in visible_handles
+        assert targets[29].current.active_entries[0].handle not in visible_handles
     assert set(required) == expected_required
     assert not {entry.entry for entry in catalog} & set(required)
     assert {entry.entry for entry in catalog} <= {entry.entry for entry in entries}

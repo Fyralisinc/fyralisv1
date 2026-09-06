@@ -49,8 +49,8 @@ from scripts.evaluate_changing_company_story import evaluate
 from scripts.migrate import apply_migrations
 
 ROOT = Path(__file__).resolve().parents[1]
-CORPUS = ROOT / "benchmarks/changing_company_story_v1"
-RUNS = ROOT / "artifacts/evaluation/changing-company-story-v1"
+CORPUS = ROOT / "benchmarks/changing_company_story_v2"
+RUNS = ROOT / "artifacts/evaluation/changing-company-story-v2"
 LIMIT = 128
 
 
@@ -70,7 +70,7 @@ def source_digest():
                 "src",
                 "scripts",
                 "migrations",
-                "benchmarks/changing_company_story_v1",
+                "benchmarks/changing_company_story_v2",
             ],
             cwd=ROOT,
         )
@@ -512,7 +512,7 @@ def main():
     config = CorpusExecutionConfig(
         assimilation_batch_size=20,
         search_before_finalization=True,
-        provider_id="changing-company-story-v1",
+        provider_id="changing-company-story-v2",
         model_version="gpt-5.6-sol" if live else "scripted-v1",
         live_model_enabled=live,
         reasoning_effort="medium" if live else None,
@@ -634,7 +634,9 @@ def main():
         "automatic_learning_called": learning_calls > 0,
         "actual_search_followups": bool(searched),
         "call_free_replay": replay_free,
-        "all_questions_answered": len(answers) == 12 and all(x["answered"] for x in answers),
+        "all_questions_answered": (
+            len(answers) == len(questions) and all(x["answered"] for x in answers)
+        ),
         "no_runtime_failure": failure is None,
         "source_invariance": source_digest() == digest,
     }

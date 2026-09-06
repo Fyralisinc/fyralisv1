@@ -5,7 +5,14 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-05
+- Last updated: 2026-09-06
+- In isolated `codex/changing-company-story`, the authorized coherent-loop repairs are implemented:
+  relationship-based existing-entry admission, complete bounded Object cases, same-case Search
+  merging, fresh Learning-inquiry continuation, and journaled write/settlement recovery. Scientific
+  v12/prompt v14, Assimilation prompt v51 and migration 026 are aligned. The core qualification has
+  195 focused provider-free tests and strict mypy over five changed core/provider modules. Native
+  story v2 removes analytical source hints and adds acceptance preservation. Full current-byte
+  provider-free/live story qualification is the next gate; no live quality claim follows yet.
 - In isolated `codex/changing-company-story`, read-only question uncertainty context is implemented.
   The one authorized native company-story baseline completed 161 records in eight width-20 batches
   plus a correction, twelve questions and call-free replay, using 72 successful physical calls.
@@ -12789,3 +12796,30 @@ separate Search needs. Question v49 adds that instruction and original-record ro
 tests and strict mypy pass without another live call. Source analytical commentary is disclosed as a
 fixture limitation. Journey, DEC-20260905-276, learning, TODO, plan and report record the result;
 Object creation, transfer and larger live experiments remain deferred. No migration or registry change.
+
+## 2026-09-06 — Coherent company loop implementation, before live qualification
+
+The user authorized execution of the staged repair plan with full autonomy. Work remains isolated;
+Object registry, main, the original v1 source data and failed baseline receipts are preserved.
+Existing-entry updates now admit current Evidence through the exact predecessor relationship in
+both direct and affected scopes; unrelated Evidence and indirect ADD still fail. Assimilation can
+expose up to 64 relevant entries within its existing 12,000-character text budget, and inquiry needs
+participate in selection. Whole-answer instructions cover stale time qualifiers and retained acts.
+
+Scientific Learning selects Object cases before entry lineages, preserves latest dimensions before
+history, and explicitly marks truncation. Search executes independent needs and merges newly found
+versions into known cases with scope/identity/immutable-byte checks. Frozen reads now also enforce
+Evidence sequence cutoffs. Discovery receives access-checked Learning-origin inquiry resolution
+needs and notes; an issued resumption retains its original question/population and receives a fresh
+seed at a new meaningful frontier. Learned results resolve that same inquiry; unresolved results
+continue it. A generic no-candidate decision does not silently settle a consequential inquiry.
+
+The six-case PostgreSQL regression exposed a write-to-settlement crash: retry rejected its own
+already-written belief as a duplicate. Migration 026 journals the admitted transition per seed
+before applying it. Recovery now reuses exact transition bytes and completes the existing inquiry
+receipt before terminalizing. Earlier receipts and migration versions remain intact. False
+truncation metadata is omitted from shared Learning trajectory wire bytes to preserve old digests.
+
+Records changed: this journey, DEC-20260906-277, the coherent-loop plan, reusable lessons and the
+qualification TODO. Public contract snapshot, provider schema, migration manifest and active v2
+runner were updated together. Two pre-existing architecture-check violations remain unrelated.

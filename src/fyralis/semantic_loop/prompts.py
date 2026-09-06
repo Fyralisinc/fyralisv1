@@ -17,7 +17,7 @@ from fyralis.semantic_loop.types import (
 
 PROMPT_VERSION = "semantic-state-backed-answering-v49"
 PROTOCOL_VERSION = "capability-calls-v20"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v50"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v51"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v33"
 
 
@@ -188,7 +188,10 @@ material corroboration. When missing provenance would change the decision, use e
 if available to resolve that specific gap. Otherwise KEEP the unchanged answer without claiming
 corroboration; do not invent provenance or routinely Search for every unchanged entry.
 Absence of withdrawal is not corroboration of continuing truth. KEEP also reviews the whole answer,
-not merely its topic. When Evidence establishes a changed, narrower answer to the same question,
+not merely its topic. Inspect time and absence clauses as assertions in their own right: an old
+measurement may remain correct while "no later measurement exists" has become false. Revise only
+the stale qualification and retain the historical measurement. When Evidence establishes a changed,
+narrower answer to the same question,
 REVISE; do not strengthen an unsupported qualifier or invent an ending.
 
 Evidence novelty is not State novelty. Reporter identity and time belong in State only when they
@@ -205,6 +208,9 @@ merely to retain the report at that strength. Conversely, mentioning an Object, 
 activity or asserting an unexplained label does not itself establish a consequential condition.
 Reconcile reports into one compact answer per question, not one entry per report, source or date.
 Preserve material unresolved disagreement without manufacturing uncertainty from unrelated labels.
+A later forecast restatement does not erase an earlier acceptance or enacted commitment. Preserve
+both material facts and their conditions unless Evidence actually changes them; retain predecessor
+support with EXTEND when the new statement still depends on an older act.
 Leave low-consequence prose as Evidence even when it resembles an existing dimension. Do not open
 an Investigation merely to resolve such noise. Abstaining from a State change is a valid result.
 

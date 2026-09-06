@@ -54,6 +54,7 @@ def test_state_dimensions_share_object_episode_identity_for_admission(monkeypatc
             snapshot=SimpleNamespace(
                 frozen_at=object(),
                 object_cutoff_version=12,
+                evidence_cutoff_sequence=100,
                 access_scope_digest="0" * 64,
             ),
         ),

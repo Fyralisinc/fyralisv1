@@ -419,3 +419,9 @@ calls but wrote zero synthesized beliefs and left 17 Investigations open. The co
 story and larger live runs therefore remain deferred. The next core gate is complete comparable-case
 context and settlement of an inquiry whose requested facts already exist. Object creation remains
 explicitly deferred; no second live attempt followed the v49 question guardrail.
+
+2026-09-06 coherent-loop resumption: the user authorized the repairs and bounded development-story
+qualification. The complete-case/inquiry-settlement core now passes provider-free regression,
+including interrupted settlement. Native story v2 is prepared without analytical source hints.
+Transfer qualification and scale remain gated on its complete semantic pass; Object creation remains
+deferred. No production promotion is included. See the coherent-company-loop plan for exact live caps.

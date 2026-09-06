@@ -2273,9 +2273,18 @@ def _learning_discovery_schema(request: LearningDiscoveryRequest) -> dict[str, o
             for item in request.active_synthesized_entries
         }
     )
+    object_ids = sorted(set(object_ids) | {
+        str(object_id) for inquiry in request.resumable_investigations
+        for object_id in inquiry.focus_object_ids
+    })
     target_ids = [item.entry_version_id for item in request.active_synthesized_entries]
+    inquiry_ids = [item.investigation_id for item in request.resumable_investigations]
     seed = _object_schema(
         {
+            "resume_investigation_id": (
+                {"anyOf": [{"type": "string", "enum": inquiry_ids}, {"type": "null"}]}
+                if inquiry_ids else {"type": "null"}
+            ),
             "ordinal": {"type": "integer", "minimum": 1, "maximum": 4},
             "hypothesis": {"type": "string", "minLength": 1, "maxLength": 1_000},
             "why_useful": {"type": "string", "minLength": 1, "maxLength": 1_000},
