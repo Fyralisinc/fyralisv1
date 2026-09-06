@@ -463,3 +463,10 @@ failure finalization. Historical broad provenance remains intentionally preserve
 evidence; it is not migrated in place. Complete live story, transfer and production qualification
 remain deferred; no new live run is included. Object creation remains deferred. See DEC-281 and
 `docs/reports/claim-support-repair-20260906.md`.
+
+2026-09-06 fresh claim-support live qualification authorized and attempted on 33e3baa8. Twelve-fact
+Learning provenance passed B2; Q2 failed because the final answer omitted C's available duration.
+The compact live State payload lacks the immutable entry-version IDs needed by the new answer
+contract. Fix this wiring and prove the complete serialized provider path before another live run.
+No post-stop source edit or retry is included. Full story, transfer, production and registry remain
+deferred. Preserve live-20260906T135836Z and database fyralis_changing_story_41d35cd773e0.

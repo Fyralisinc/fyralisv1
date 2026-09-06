@@ -5217,3 +5217,13 @@ factual flags in trusted code, with exact repair diagnostics reconstructed from 
 Test a broad learned aggregate beside independently supported facts, partial raw visibility,
 content degradation and lost terminal acknowledgement. A valid citation shape or operational
 coverage footer does not prove semantic completeness or entailment.
+
+## 2026-09-06 — Typed contracts do not prove the compact provider can use them
+
+The live Question schema enumerated new immutable State IDs, but the compact payload exposed only
+older entry handles, dropping the mapping from version ID to fact. Typed runtime fixtures saw
+those IDs and passed; a repair-payload presence assertion also failed to test initial State identity.
+When introducing a model-visible reference, test its complete prompt/schema/parser round trip and
+its association with the corresponding content, not just enum membership or typed request presence.
+A model can avoid an unusable optional basis list by choosing raw Evidence and still produce a
+citation-valid incomplete answer. Preserving repair content does not protect a flawed first draft.

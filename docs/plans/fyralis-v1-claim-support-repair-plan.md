@@ -50,3 +50,12 @@ actual finalization after explicit basis annotation; its degraded repair is reje
 broad support still requires its complete citations when explicitly used. Full record and lifecycle:
 `docs/reports/claim-support-repair-20260906.md`. No live calls, retained-database writes, full native
 story, transfer, production promotion or Object registry work were performed.
+
+## Fresh live authorization and result
+
+The subsequent “go for it” authorized one exact-commit preflight and reviewed live development run
+with the existing 128-call cap, sol medium, 180 seconds and zero retries. Preflight on 33e3baa8 passed.
+Live stopped at Q2 after forty records/eleven successful calls. Precise Learning support passed;
+Question compaction omitted the immutable IDs required by the new basis contract. No citation
+repair ran and no later batch began. Preserve the evidence; no automatic source repair or second
+attempt. See `docs/reports/claim-support-live-20260906.md` for the new wiring gap and cleanup.

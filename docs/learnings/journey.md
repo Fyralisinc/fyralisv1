@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Fresh claim-support live run on 33e3baa8 stopped at Q2: forty records, eleven successful calls.
+  Learning persisted twelve selected ownership/outcome versions with no unrelated deployment basis.
+  Q2 omitted C's five days. Actual provider compaction drops all State entry-version IDs required
+  by the new answer contract; typed/schema tests missed this wiring. No repair ran. Failed bundle
+  retained; no source change or automatic retry. See `docs/reports/claim-support-live-20260906.md`.
 - Claim support and answer preservation repairs pass 329 shared provider-free tests, six composed
   recovery tests, scoped Ruff, strict mypy and contract checks. Scientific v14/prompt v16 selects
   exact establishing versions; Question v52 declares segment State use and preserves text during
@@ -12937,3 +12942,16 @@ remain untouched; no new live/native-story run, registry change or production pr
 Records changed: this journey, DEC-281, reusable lessons, qualification TODO, claim-support plan
 and report. Migration 028 preserves prior versions. No historical provenance is rewritten and
 no compatibility flag or second runtime path was introduced.
+
+## 2026-09-06 — Live claim-support gate and compact-provider identity omission
+
+Fresh user authorization executed exact-33e3baa8 preflight and one reviewed live run. Preflight
+passed all 161 records and was dump-verified/cleaned. Live passed B1 and precise twelve-fact Learning
+at B2, then failed Q2 after two Search rounds: it omitted CCCCCC's five-day outcome despite visible
+State. Eleven calls completed; stopped at forty records before batch three with normal receipt/dump.
+
+The actual provider compactor omits entry_version_id from every State entry, while the new answer
+schema requires State-version references. This is a missed implementation wiring path; the model
+used only raw Evidence and emitted no State references. No citation repair was exercised. The
+identity mapping fix and new qualification remain outstanding. Original runtime/main and all
+older receipts remain untouched; no automatic second attempt. Report records exact proof limits.
