@@ -36,6 +36,33 @@ def source_reference_id_for(
     return f"oref_{_digest(identity)[:32]}"
 
 
+def source_reference_assignment_id_for(
+    tenant_id: str,
+    source_instance_id: str,
+    namespace: str,
+    value: str,
+    object_id: str,
+    command_id: str,
+) -> str:
+    identity = {
+        "tenant": tenant_id,
+        "source": source_instance_id,
+        "namespace": namespace,
+        "value": value,
+        "object": object_id,
+        "command": command_id,
+    }
+    return f"oref_{_digest(identity)[:32]}"
+
+
+def alias_decision_id_for(tenant_id: str, command_id: str) -> str:
+    return f"oad_{_digest({'tenant': tenant_id, 'command': command_id})[:32]}"
+
+
+def canonical_name_decision_id_for(tenant_id: str, command_id: str) -> str:
+    return f"ocn_{_digest({'tenant': tenant_id, 'command': command_id})[:32]}"
+
+
 def binding_id_for(tenant_id: str, command_id: str) -> str:
     return f"bind_{_digest({'tenant': tenant_id, 'command': command_id})[:32]}"
 

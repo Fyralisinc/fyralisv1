@@ -6859,3 +6859,420 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   twelve State questions across eight Projects project to eight independent episodes and pass the
   existing trusted admission gate. Focused tests, migration replay, Ruff, strict mypy, contract
   snapshot and diff checks pass. No broad suite, provider call, preflight or live run occurred.
+
+## DEC-20260902-245 — Evolve exact binding through measured candidate and provisional-identity gates
+
+- Status: accepted staged design; no implementation or activation implied.
+- Context: current Object binding is safe, append-only exact entity linking but depends on
+  caller-discovered spans and offers no bounded candidate assistance or contained cold-start
+  identity. The reviewed external ER proposal contributes source-aware extraction, explainable
+  candidates and provisional lifecycle ideas, while its fuzzy auto-linking, global graph and split
+  machinery cannot become canonical authority without Fyralis-specific gates.
+- Decision: preserve `ObjectRegistry` as the sole canonical identity writer and implement any ER
+  evolution in seven ordered gates: benchmark, source-aware extraction, explainable exact binding,
+  nonauthoritative candidate assistance, qualified contextual linking, noncanonical provisional
+  identity formation/promotion, then local alias/identifier lifecycle. Stages 1–5 earn automatic
+  provisional formation in Stage 6. A provisional identity is not an `ObjectId` and cannot enter
+  binding Object IDs, Retrieval, grounding, State, Memory, answering or Learning before promotion;
+  promotion uses deterministic Object registration and expected-predecessor binding correction.
+- Candidate boundary: the essential core is exact identifier/name/alias generation, trusted type
+  constraints, bounded stable union, hard conflicts, reason/provenance records, frozen snapshots and
+  a review bridge. Lexical distance, nickname, temporal, semantic and relation hints remain
+  supporting features gated by ablation. Candidate scores never directly grant authority before the
+  separately qualified contextual-link stage.
+- Evolution boundary: versioned candidate evidence, hard-conflict records and direct dependency
+  indexes may support later constraints or graph reasoning, but no relationship graph, cluster
+  worker, graph database or transitive merge policy is authorized now. Reversible canonical Object
+  split is separately deferred under TODO-20260902-068.
+- Lifecycle: add the plan, refine TODO-20260809-005 and add TODO-20260902-068. Modify no runtime,
+  contract, schema, migration, configuration, test, proof artifact or production selector. Preserve
+  exact source-reference precedence, ambiguity, current binding history, merge lineage, separate
+  clocks, historical migrations and every current consumer.
+- Evidence: `docs/plans/fyralis-v1-entity-resolution-evolution-plan.md`, current Object contracts,
+  PostgreSQL binding/merge implementation, Retrieval/admission consumers and the user-reviewed
+  annotations on 2026-09-02.
+
+## DEC-20260903-246 — Implement zero-seed ER behind sequential authority gates
+
+- Status: accepted implementation boundary; M0 documentation complete and M1 authorized next.
+- Context: the user approved implementation of the staged ER design on a dedicated feature branch
+  with no seed Objects or pre-existing source-ID-to-Object mappings. The external ingestion system
+  supplies the current `EvidenceCandidate`, while the current binder requires an already-persisted,
+  visible Evidence span and does not create unknown Objects.
+- Decision: preserve `EvidenceCandidate` as the immutable normalization input and append it before
+  ER. Interpret identity-bearing content, locators and attributes only through versioned source
+  identity profiles that contain no Object mappings or benchmark gold. Unknown mentions remain
+  unresolved or noncanonical until the sequential ER gates permit contextual linking and contained
+  provisional formation. One verified native identifier may qualify promotion only for an
+  explicitly approved namespace/Object-kind policy; a plain name alone cannot.
+- Authority: `ObjectRegistry` remains the sole canonical identity writer. Provisional identities
+  have no `ObjectId` and cannot enter bindings, postings, Retrieval, grounding, State, Memory,
+  answering, Investigations or Learning before deterministic promotion. Contextual scores remain
+  nonauthoritative until their source/type policy passes the ER5 gate.
+- Processing: target new-Evidence order is append, durable ER terminalization, then semantic
+  assimilation; later identity changes use ordinary reconciliation. M0 does not rewire the current
+  outbox. M12 owns composition, recovery and CompanyYear cutover after the earlier semantic gates.
+- Initial scope: provider-free Slack-style user, Jira-style project and GitHub-style user/repository
+  profiles; structural support for all existing Object kinds; automatic policy qualification first
+  for Person, Project and System; English-first generic extraction; typed CLI review before any UI;
+  and exact-only rollback per source profile and Object kind.
+- Dependencies: add no model or matching library before the benchmark. Deterministic parsing is the
+  control; GLiNER, trigram, edit-distance, embedding and reranking candidates remain replaceable
+  shadow adapters requiring measured ablation and version/digest pinning.
+- Lifecycle: M1-M12 follow
+  `docs/plans/fyralis-v1-zero-seed-entity-resolution-implementation-plan.md`. Preserve every current
+  and historical Evidence/Object contract and artifact. Supersede CompanyYear `_mentions` only at
+  M12 after equivalence; remove each temporary shadow/compatibility path at its named gate. Global
+  clustering, graph storage, Object split, automatic policy promotion and production stay outside
+  this implementation authority.
+
+## DEC-20260903-247 — Treat the ER1 corpus as an exact safety specification
+
+- Status: implemented for provider-free ER1; no runtime or production activation implied.
+- Context: ER1 needs type/source-specific costs before resolver work, but its first 28 cases are a
+  compact adjudicated safety corpus rather than a statistically representative production sample.
+  Averaged thresholds would permit one critical native-ID, access, false-link or provisional leak to
+  hide behind easier exact-name cases.
+- Decision: require 1,000,000 ppm for every adjudicated global correctness metric and each frozen
+  Slack-Person, Jira-Project, GitHub-Person/Project and generic-Person/Project/System slice. Measure
+  candidate recall at a fixed top five. Independently require zero unauthorized/cross-tenant
+  exposure, authoritative-ID contradiction, provisional canonical exposure, false canonical link
+  and false canonical merge, plus exact replay and order stability.
+- Isolation: construct a typed runtime projection that excludes expected mentions, kinds,
+  candidates, binding outcomes, dispositions and authority. The deterministic current control takes
+  only the benchmark version and that projection. Existing registry entity keys remain legitimate
+  runtime catalog input; empty-registry fixtures contain none. Pin the current control output digest
+  in the manifest so behavior changes require an explicit benchmark update.
+- Interpretation: the adjudicated control must pass exactly. The current exact baseline is expected
+  to fail and exists to name work, not to certify current production ER. Statistical/live quality
+  thresholds require a separately versioned extension corpus and review; they may not weaken these
+  safety fixtures.
+- Lifecycle: add only evaluation contracts, corpus, scorer, runner and tests. Do not export them as
+  canonical public contracts or wire them into composition. Preserve all runtime Object/Evidence
+  behavior and artifacts. M2-M6 are authorized only by their mapped failing/uncovered cases and
+  remain subject to their own gates.
+
+## DEC-20260903-248 — Make an immutable Evidence-anchored extraction receipt the ER foundation
+
+- Status: implemented and provider-free/PostgreSQL proven for M2; extraction and runtime activation
+  are not implied.
+- Context: zero-seed ER needs reconstructable mention observations before it can evaluate extraction
+  or resolution, but adding candidate, review, provisional, worker or current-profile machinery at
+  the foundation would create unearned architecture. Source interpretation must also remain stable
+  after a profile version is replaced.
+- Decision: store one immutable terminal extraction receipt per tenant command, anchored to already-
+  canonical Evidence. Persist ordered source-native or generic mention observations, including a
+  durable no-mention terminal outcome. Embed the exact versioned `SourceIdentityProfile` snapshot
+  and digest in the receipt instead of adding a mutable profile table or current-version pointer.
+  Profiles contain syntax and authority declarations only—never Object IDs, tenant mappings,
+  benchmark gold or score thresholds.
+- Integrity and access: validate the retained Evidence source type, exact content-relative span,
+  source instance, namespace, rule and allowed Object kinds before the transaction. Identical command
+  replay returns the stored receipt; a changed request conflicts; transaction faults leave neither
+  receipt nor observations. Reads reapply the Evidence reader's current tenant/compartment policy.
+- Authority: neither M2 table contains an `ObjectId`; no extraction observation is a binding or a
+  provisional identity. `ObjectRegistry`, Object bindings, resolved postings and all downstream
+  consumers are untouched.
+- Lifecycle: add `entity_resolution` after `objects`, one two-table forward-only migration, public
+  contracts and focused tests. Add no extractor, candidate/contextual/provisional table, outbox,
+  worker, compatibility path or active composition. Supersede, retire and delete nothing; preserve
+  all existing Evidence/Object bytes, migrations, receipts and exact-only runtime. M3 owns actual
+  parsing and generic extraction.
+
+## DEC-20260903-249 — Re-derive native mentions and version normalized span structure
+
+- Status: implemented and provider-free/PostgreSQL proven for ER2; no binding or runtime activation
+  is implied.
+- Context: Slack and Jira tokens expose both their canonical span and native value in content, but a
+  GitHub handle/opaque user ID and a Jira display name/project key cannot be associated safely from
+  the existing independent fields alone. Adding this normalization to frozen ER1 bytes or mutating a
+  source profile version would destroy the evidence needed to reproduce the prior gate.
+- Decision: define `identity_annotations.v1` as canonical JSON in the existing string-valued
+  `EvidenceCandidate.attributes`. Each item carries namespace, value, exact canonical surface and
+  start/end. Preserve ER1 byte-for-byte; add `entity_resolution_v2` for the three fixtures needing
+  that structure. Preserve Jira profile v1 and add v2 for the display-span rule. This changes no
+  `EvidenceCandidate` schema and contains no Object ID, seed mapping or benchmark gold.
+- Trust boundary: the application-selected extraction service reads canonical Evidence under the
+  Principal, deterministically derives native and generic observations, reconciles native spans
+  before generic overlaps and writes through the immutable receipt port. Persistence independently
+  re-parses canonical Evidence with the embedded profile and rejects a native reference or digest
+  not present in that reconstruction. Generic observations remain nonauthoritative.
+- Generic control: use the smallest deterministic English proper-surface extractor behind a public
+  replaceable port. It is the provider-free ER2 control, not a production NER-quality claim. Add no
+  GLiNER/model dependency until a versioned shadow ablation demonstrates incremental value.
+- Lifecycle: add one diagnostic column through migration 002, v2 corpus, extraction contracts,
+  service and tests. Modify no Object/binding schema, outbox, composition, semantic consumer or
+  production selector. Supersede, retire and delete nothing; preserve source profile v1, frozen ER1,
+  current CompanyYear `_mentions` and exact-only behavior until their named later gates.
+
+## DEC-20260903-250 — Append an explained correction when canonical resolver policy changes
+
+- Status: implemented and PostgreSQL-proven for ER3; active runtime cutover is not implied.
+- Context: exact binding previously stored only `resolver_version`. ER3 needs reconstructable match
+  facts, but rewriting existing rows is forbidden and silently returning an old binding after its
+  policy/configuration changes would preserve the canonical result while losing the evaluated basis.
+- Decision: an observation-backed exact decision stores its exact resolution basis, matched source-
+  reference/alias IDs, observation/extraction provenance, extractor/normalizer/profile identity,
+  resolver configuration digest, exact candidate-set digest and stable reason codes on the immutable
+  binding row. Identical explanation and result return unchanged. A changed resolver configuration
+  must use a new resolver version; the resulting correction must name the exact current predecessor,
+  even when its Object result is materially identical.
+- Trust: the ER service accepts only a persisted observation and reuses its verified native
+  reference. `ObjectRegistry` remains the sole binding writer and independently derives all exact
+  match facts and candidate identifiers in the binding transaction. No fuzzy or contextual input is
+  accepted by this path.
+- Compatibility: migration 007 adds nullable detail. Historical rows and receipts hydrate as
+  `legacy_exact_unknown_basis`. The current direct binding path may continue omitting explanation
+  only until M12, cannot claim ER provenance and is owned by TODO-20260903-069. No cross-component
+  foreign key is added from `objects` back to the later ER component; the service validates the
+  observation boundary before calling the Registry.
+- Lifecycle: preserve binding sequences, current pointers, correction chains, outbox semantics,
+  resolved-only postings, Objects, aliases, references, merges, migrations and old JSON. Add no
+  candidate table, worker, dual write or runtime selector. M5 owns nonauthoritative candidates.
+
+## DEC-20260903-251 — Freeze bounded candidate evidence outside canonical Object authority
+
+- Status: implemented and provider-free/PostgreSQL proven for ER4; review, contextual linking and
+  runtime activation are not implied.
+- Context: candidate generation needs current canonical names, aliases, namespaced references and
+  merge representatives, but allowing ER to query Object tables directly or write a high-scoring
+  match would create a second identity authority. Candidate computation also depends on mutable
+  Registry state, so recomputing before checking an idempotent command could return different bytes
+  after an unrelated Object change.
+- Decision: expose one read-only `ObjectRegistry.identity_snapshot` port. Under a repeatable database
+  snapshot and shared Registry lock it freezes Object registry/binding cutoffs and a bounded,
+  deterministically ordered set of Objects, aliases and source references. Stable exact text matches
+  are included outside the ordinary typed scan window within explicit per-category bounds; native
+  references are included even when their kind conflicts, so the ER layer can fail closed. Merge
+  lineage is represented by the selected representative Object ID.
+- Candidate policy: use integer-scored exact source-reference, exact canonical-name, exact approved-
+  alias, initial-surname and initials generators only. Filter by tenant and declared Object kinds,
+  deduplicate representatives and order by score, kind and Object ID. Exact native identity ranks
+  first. Identifier/type mismatch produces no candidate; identifier/display disagreement is retained
+  as a hard diagnostic conflict, while a display that also matches the authoritative Object
+  suppresses weaker same-surface alternatives. Trigram, edit distance, embeddings and model
+  reranking require a later versioned benchmark ablation.
+- Persistence and replay: store immutable Evidence/observation-anchored candidate snapshots with
+  matched identity IDs/values, raw features, passed filters, hard conflicts, cutoffs and exact
+  configuration/input/content digests. Candidate rows are noncanonical and have no path to Object
+  or binding commands. A visible retry returns its already-recorded result before reading newer
+  Registry state; a changed observation, bound, configuration or Principal under that command ID
+  conflicts.
+- Temporal boundary: the provider-free benchmark adapter filters its already-frozen identity
+  intervals at the Evidence event time and qualifies the same candidate core. The production Object
+  Registry currently exposes its append-only current identities; adding durable alias/reference
+  validity and reassignment remains M11 and is not smuggled into M5 persistence.
+- Lifecycle: add the Object snapshot port, candidate contracts/service/store, one forward ER
+  migration, benchmark control and focused tests. Modify no current Object/binding command,
+  application composition, semantic route or production selector. Supersede, retire and delete
+  nothing; preserve frozen ER1/ER2 artifacts, exact-only active behavior, historical data and
+  `ObjectRegistry` as sole canonical identity writer. M6 owns review and expected-predecessor
+  correction.
+
+## DEC-20260903-252 — Persist review intent before deterministic canonical effects
+
+- Status: implemented and provider-free/PostgreSQL proven for ER4; contextual or runtime activation
+  is not implied.
+- Context: a reviewer must be able to choose a generated candidate or another typed existing Object,
+  but candidate storage cannot become a second binding authority. A process can also stop between
+  durable reviewer acceptance and the Object mutation, while a binding may independently change
+  after the review case opens.
+- Decision: open one immutable review case over the visible candidate-set snapshot and capture its
+  exact current binding predecessor. Append one typed reviewer decision before invoking any side
+  effect. Candidate selection must be present and free of hard conflicts; alternate selection must
+  name an existing Object of an allowed kind. Selection invokes only `ObjectRegistry.bind` with
+  `resolution_basis=reviewed_contextual`, the captured predecessor and complete observation,
+  candidate-set, review-case and review-decision provenance. Alias approval invokes only the public
+  Object alias command. Unresolved, rejected and provisional-recommendation decisions receive an
+  explicit no-canonical-effect receipt.
+- Replay and concurrency: derive the Object command identity from the immutable review decision.
+  Replaying a persisted decision resumes a missing effect and Object command idempotency prevents a
+  duplicate mutation. If the current binding changed after case opening, expected-predecessor
+  validation fails before canonical mutation; the reviewer intent remains auditable and a refreshed
+  candidate set/case is required. M12/TODO-20260903-070 owns automatic draining and stale-case
+  operational handling.
+- Trust and lifecycle: every review read reapplies current supporting-Evidence visibility. The review
+  store never writes Object, alias, binding, posting or reconciliation rows. Add forward-only ER
+  review and nullable reviewed-binding provenance migrations; preserve historical bindings and JSON,
+  exact resolution, Object representatives, correction history and `ObjectRegistry` as sole
+  canonical writer. Add no UI, worker, scorer, provisional identity or active runtime path in M6.
+
+## DEC-20260903-253 — Keep contextual estimates versioned, interpretable and noncanonical
+
+- Status: implemented and provider-free/PostgreSQL proven as an M7 shadow boundary; ER5 quality and
+  canonical activation remain unqualified.
+- Context: a candidate rank is not a calibrated identity probability, and folding source/type
+  thresholds into a scorer would make later activation and rollback impossible to audit. Model or
+  embedding dependencies would also obscure failure attribution before a simple pair baseline is
+  measured.
+- Decision: compute one bounded integer pair score from explicit contributions for candidate-
+  generator strength/agreement, normalized canonical-token coverage, native extraction, declared
+  type specificity and hard conflict. Fit offline empirical score bands with deterministic
+  pool-adjacent-violators calibration. Keep link/review/margin thresholds in a separately versioned
+  policy keyed by exact source profile and Object kind. Pin scorer configuration, calibration and
+  policy digests into every immutable Evidence/candidate-anchored shadow receipt.
+- Comparison and safety: each receipt records exact-only, candidate-only and contextual-policy
+  outcomes. A possible contextual selection is named `contextual_link_recommended` and cannot invoke
+  an Object command. Authoritative conflicts reject candidate/contextual output while leaving the
+  exact-control result inspectable; ambiguity, missing policy and incomplete snapshots fail to
+  review or unresolved. Candidate and shadow stores reject arbitrary Object IDs outside their frozen
+  inputs.
+- Qualification boundary: the hash-frozen contextual-v1 fixture uses synthetic aggregate labels to
+  prove fitting, monotonicity, stable digests and replay only. It is not evidence for automatic
+  linking. M8 must freeze and pass separately adjudicated positive, homonym, identifier-conflict and
+  no-match pair metrics by source/type before adding any trusted contextual binding command.
+- Lifecycle: add one forward shadow migration and no external dependency, worker, runtime selector,
+  Object schema change or semantic consumer. Preserve all shadow receipts even if their policy is
+  later rejected; exact-only remains the rollback path and `ObjectRegistry` remains the sole
+  canonical writer.
+
+## DEC-20260903-254 — Admit contextual links through exact activation and atomic snapshot fences
+
+- Status: implemented and provider-free/PostgreSQL proven for ER5 in the single
+  `generic-document` / `person` scope; active runtime and production traffic remain unauthorized.
+- Context: an M7 recommendation is noncanonical and its synthetic aggregate calibration fixture is
+  insufficient authority. A commit can become stale if Object identity or any binding changes after
+  candidate generation, and repeated revisions of one source item cannot count as independent
+  corroboration.
+- Evidence rule: scorer v2 obtains bounded prior canonical binding context only through a public
+  Object snapshot at the candidate binding cutoff. It reapplies Evidence access, excludes the
+  current Evidence and measures non-mention token overlap. Supporting observations deduplicate by
+  source-instance/source-item root. The initial rule requires two visible independent roots and at
+  least 500,000 ppm overlap in addition to the pinned 990,000 probability and 200,000 winner margin.
+- Qualification: contextual-v2 is a separately hash-frozen, gold-blind, 13-case held-out corpus; it
+  is not used to fit calibration. Its exact scorer/configuration, calibration and policy digests
+  qualify only `generic-document` / `person`. The activation embeds its qualification digest.
+- Canonical boundary: the commit service rechecks Evidence visibility and mention coordinates,
+  extraction/candidate/shadow lineage, selected-candidate membership, pair provenance, independent
+  support and all hard conflicts. `ObjectRegistry.bind` remains the only canonical writer and
+  atomically requires the exact candidate Registry version, tenant-wide binding watermark and
+  current predecessor before appending a `qualified_contextual` binding. The row retains all
+  candidate, shadow, scorer, calibration, policy and qualification provenance.
+- Conservative fence: any intervening Object or binding mutation invalidates the global snapshot
+  and requires regeneration. A narrower per-candidate fence may be considered only after measured
+  scale pressure proves this safe design inadequate; it is not prebuilt.
+- Rollback and lifecycle: removing a source/type rule disables new qualified commits and leaves
+  `ExactBindingService` unchanged. The M7 structural fixture and receipts remain immutable/readable
+  but cannot pass M8 activation. Add one forward Object migration and no direct ER Object-table
+  write, worker, runtime selector, external package or production activation.
+
+## DEC-20260903-255 — Contain cold-start identity before granting Object authority
+
+- Status: implemented and provider-free/PostgreSQL proven for M9 in the qualified
+  `generic-document` / `person` scope; promotion, active runtime and production remain unauthorized.
+- Context: an empty Registry needs durable identity continuity, but inserting an uncertain mention
+  into `objects.objects` would immediately grant authority to binding postings, Retrieval, State,
+  Memory, answering, Investigations and Learning. A normalized name also cannot prove that two
+  mentions denote one person.
+- Formation rule: create a provisional only from one visible immutable
+  extraction/candidate/contextual-shadow chain whose exact and contextual outcomes are unresolved,
+  Object-kind distribution is singular, snapshot is complete, conflicts are absent and every
+  candidate probability is below 200,000 ppm. The first rule accepts only generic English person-
+  name shapes for the exact M8 scorer/calibration/contextual-policy/qualification artifacts.
+  Unsupported source/type pairs and free-form phrases fail closed.
+- Identity and history: derive the provisional ID from tenant, originating shadow receipt and
+  formation-policy digest. Store identity roots, append-only decisions, Evidence-anchored
+  observations and command receipts only in `entity_resolution`. Rejection and expiration are
+  terminal current decisions; replay of the same shadow/policy returns the preserved identity
+  instead of recreating it. Supporting observations retain source-item roots for later independent-
+  Evidence evaluation.
+- Candidate and duplicate boundary: local provisional lookup is exact-name, typed, bounded,
+  deterministic and current-Evidence-access-filtered. Raw scan truncation remains explicit after
+  access filtering and forbids uniqueness inference. Concurrent or cross-principal attempts over
+  the same visible formation facts converge to one ID, while different same-name origins remain
+  separate candidates and never consolidate by name alone.
+- Containment and lifecycle: provisional contracts have no `ObjectId` or Object run handle and no
+  canonical consumer imports them. The store has no Object write port. M10 alone may promote or
+  consolidate through deterministic public `ObjectRegistry` commands and expected-predecessor
+  binding correction. M12 owns active workflow sequencing and production remains separately gated.
+
+## DEC-20260903-256 — Promote through a durable ER-to-Object saga, not a second writer
+
+- Status: implemented and provider-free/PostgreSQL proven for M10; alias/identifier lifecycle,
+  runtime activation and production traffic remain unauthorized.
+- Authority: a provisional may reach canonical state only through reviewed approval or one exact
+  native reference whose frozen source-profile rule declares its namespace identity-bearing and
+  single-identifier promotion eligible. Independent plain names are counted but remain review-only;
+  name equality cannot consolidate identities, and conflicting or partially unverified native
+  observations block automatic promotion.
+- Transaction boundary: persist one immutable resolution intent with the exact open provisional
+  decision, policy/review identity, registration reference and all current binding predecessors
+  before any canonical command. Invoke deterministic public `ObjectRegistry.register`/`bind`
+  commands, append their exact result receipts, and append the terminal provisional decision only
+  when every planned binding resolves to the same Object. Do not give the ER store an Object-table
+  connection or duplicate Object invariants.
+- Race and recovery: Object command receipts are the recovery bridge when a process fails between
+  databases transactions. A concurrently registered exact source reference returns the existing
+  Object and yields `CONSOLIDATED`; a newly created Object yields `PROMOTED`. Replay after intent,
+  registration, effect, binding or completion gaps reuses the same Object commands and cannot
+  create a second Object. A changed or second resolution command conflicts rather than acquiring an
+  unreceipted alias to the operation.
+- Consolidation: canonical consolidation is reviewed and creates no Object. Provisional-to-
+  provisional consolidation is reviewed, uses lexically ordered IDs for an order-stable survivor,
+  retains the losing identity as append-only `CONSOLIDATED` history and includes its observations
+  when the survivor is later promoted. The exact open target decision is rechecked at completion.
+- Access and lifecycle: promotion requires the caller to see every origin and supporting Evidence
+  item in the recursive consolidation family. M9's formation-v1 policy is preserved; source-native
+  formation-v2 and promotion-v1 remain explicit policy inputs until M12 composition. M11 owns
+  evidence-backed alias/identifier lifecycle and M12 owns scheduling, cutover and activation.
+
+## DEC-20260903-257 — Evolve identity through Object-owned temporal decisions and direct ER dependencies
+
+- Status: implemented and provider-free/PostgreSQL proven for M11; runtime activation and
+  production traffic remain unauthorized.
+- Canonical authority: stable alias and source-reference rows remain Object Registry facts. Alias
+  acceptance is an append-only approved/rejected/superseded decision, source reassignment is one
+  atomic close-and-create operation over optional half-open source-time intervals, and canonical
+  names retain an append-only provenance history plus a current projection. ER records the
+  Evidence/review intent but invokes only public deterministic Object commands.
+- Temporal policy: exact source identity for an Evidence item is evaluated at `source_updated_at`,
+  else `source_created_at`, else its recorded time. Current direct lookup uses the Registry clock.
+  A source reference may be reassigned only from a verified native observation with an explicitly
+  accepted `valid_from`; absent proof, the old assignment remains authoritative.
+- Review constraints: must-link and cannot-link inputs apply only to one observation/Object
+  candidate pair. Rejected or superseded canonical aliases become equivalent local candidate
+  exclusions for the matching normalized surface. These inputs filter bounded candidates and do
+  not materialize a relationship graph, imply transitive equality or write a binding by themselves.
+- Reconsideration: persist the exact identity IDs consumed by candidates and inspect Object binding
+  provenance directly. A correction targets only the newest candidate set for each directly
+  affected observation and current exact bindings, while identifying but not automatically
+  overruling reviewed cases, provisional identities or promotions. Re-execution uses deterministic
+  existing candidate/binding commands and records a receipt; historical dependency rows remain
+  audit evidence.
+- Lifecycle: raw permanent-alias lookup and all-time source-reference uniqueness are superseded;
+  their historical rows/IDs are preserved. Existing `add_alias` and `add_source_reference` APIs now
+  feed the lifecycle representation and remain supported, not temporary dual writers. Background
+  scheduling, active composition and operational recovery belong to M12. Type correction remains
+  absent because the frozen benchmark exposes no required case.
+
+## DEC-20260906-258 — Own ER work inside the parent semantic workflow lease
+
+- Status: implemented and provider-free/PostgreSQL proven for M12; production remains inactive.
+- An explicit versioned activation composes ER before assimilation and reconciliation. The ER job
+  has a deterministic Evidence/activation identity and durable terminal receipt, while execution
+  inherits the already-claimed parent workflow lease. A second ER queue would create competing
+  ownership and is not justified by current recovery proof.
+- Component subcommands and pinned binding predecessors make a crashed running job replayable.
+  Pending review recovery runs before extraction; stale reviewer selections terminalize without
+  overwriting a newer binding. Missing ER configuration preserves prior composition, and exact-only
+  is the rollback mode.
+
+## DEC-20260906-259 — Enforce extracted Object kinds before exact canonical binding
+
+- Status: implemented after scenario conflict testing exposed the missing runtime guard.
+- Explainable ER bindings carry the persisted observation's stably ordered candidate kinds. Exact
+  source-reference, canonical-name and alias matches outside those kinds are filtered before any
+  binding or posting write and retain an `object_kind_conflict` reason. Historical direct commands
+  omit the field and preserve old replay semantics.
+- Candidate generation remains a nonauthoritative second check; canonical safety cannot depend on
+  reaching that later stage.
+
+## DEC-20260906-260 — Score resolvable identity separately from coherent company activity
+
+- Status: implemented in frozen scenario-quality v1.
+- The runtime projection contains EvidenceCandidates and Principals but no gold. The separate oracle
+  scores mentions, candidates, automatic links, pairwise and B-cubed clustering, dispositions,
+  invariance and zero-tolerance safety failures.
+- Cross-source coactivity is not an identity bridge. Slack, Jira and GitHub native IDs stay distinct
+  unless trusted Evidence connects them; verified native identities may promote, generic person
+  names may reuse contained provisionals and unsupported project-name similarity stays unresolved.

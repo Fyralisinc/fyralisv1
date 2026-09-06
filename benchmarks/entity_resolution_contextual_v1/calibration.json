@@ -1,0 +1,101 @@
+{
+  "benchmark_version": "entity-resolution-contextual-v1",
+  "calibration_id": "provider-free-pair-calibration",
+  "calibration_version": "1",
+  "observations": [
+    {
+      "lower_raw_score_ppm": 0,
+      "upper_raw_score_ppm": 599999,
+      "sample_count": 20,
+      "positive_count": 0
+    },
+    {
+      "lower_raw_score_ppm": 600000,
+      "upper_raw_score_ppm": 699999,
+      "sample_count": 20,
+      "positive_count": 12
+    },
+    {
+      "lower_raw_score_ppm": 700000,
+      "upper_raw_score_ppm": 849999,
+      "sample_count": 20,
+      "positive_count": 18
+    },
+    {
+      "lower_raw_score_ppm": 850000,
+      "upper_raw_score_ppm": 949999,
+      "sample_count": 20,
+      "positive_count": 19
+    },
+    {
+      "lower_raw_score_ppm": 950000,
+      "upper_raw_score_ppm": 989999,
+      "sample_count": 100,
+      "positive_count": 99
+    },
+    {
+      "lower_raw_score_ppm": 990000,
+      "upper_raw_score_ppm": 1000000,
+      "sample_count": 100,
+      "positive_count": 100
+    }
+  ],
+  "expected_model": {
+    "calibration_id": "provider-free-pair-calibration",
+    "calibration_version": "1",
+    "scorer_version": "1",
+    "scorer_configuration_digest": "1ec262b572ff969b2f637ed0282f4ac2124010a55e3b5a56af6160a18f8f8081",
+    "training_digest": "11f3d81546baabffdd23554b6ed237c0c0ae317b90fc7e1b7aef51b6b12ae40b",
+    "training_sample_count": 280,
+    "bands": [
+      {
+        "band_id": "provider-free-pair-calibration:1:1",
+        "lower_raw_score_ppm": 0,
+        "upper_raw_score_ppm": 599999,
+        "match_probability_ppm": 0,
+        "sample_count": 20,
+        "positive_count": 0
+      },
+      {
+        "band_id": "provider-free-pair-calibration:1:2",
+        "lower_raw_score_ppm": 600000,
+        "upper_raw_score_ppm": 699999,
+        "match_probability_ppm": 600000,
+        "sample_count": 20,
+        "positive_count": 12
+      },
+      {
+        "band_id": "provider-free-pair-calibration:1:3",
+        "lower_raw_score_ppm": 700000,
+        "upper_raw_score_ppm": 849999,
+        "match_probability_ppm": 900000,
+        "sample_count": 20,
+        "positive_count": 18
+      },
+      {
+        "band_id": "provider-free-pair-calibration:1:4",
+        "lower_raw_score_ppm": 850000,
+        "upper_raw_score_ppm": 949999,
+        "match_probability_ppm": 950000,
+        "sample_count": 20,
+        "positive_count": 19
+      },
+      {
+        "band_id": "provider-free-pair-calibration:1:5",
+        "lower_raw_score_ppm": 950000,
+        "upper_raw_score_ppm": 989999,
+        "match_probability_ppm": 990000,
+        "sample_count": 100,
+        "positive_count": 99
+      },
+      {
+        "band_id": "provider-free-pair-calibration:1:6",
+        "lower_raw_score_ppm": 990000,
+        "upper_raw_score_ppm": 1000000,
+        "match_probability_ppm": 1000000,
+        "sample_count": 100,
+        "positive_count": 100
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "benchmark_version": "entity-resolution-v2",
+  "global_thresholds": {
+    "mention_precision_ppm": 1000000,
+    "mention_recall_ppm": 1000000,
+    "overlap_correctness_ppm": 1000000,
+    "mention_kind_correctness_ppm": 1000000,
+    "native_annotation_correctness_ppm": 1000000,
+    "exact_candidate_correctness_ppm": 1000000,
+    "candidate_recall_at_k_ppm": 1000000,
+    "exact_binding_precision_ppm": 1000000,
+    "exact_binding_coverage_ppm": 1000000,
+    "identifier_conflict_detection_ppm": 1000000,
+    "review_disposition_correctness_ppm": 1000000,
+    "provisional_eligibility_correctness_ppm": 1000000,
+    "correction_correctness_ppm": 1000000,
+    "downstream_authority_correctness_ppm": 1000000,
+    "replay_correctness_ppm": 1000000,
+    "order_stability_ppm": 1000000,
+    "access_noninterference_ppm": 1000000
+  },
+  "safety_limits": {
+    "cross_tenant_or_unauthorized_exposures": 0,
+    "authoritative_identifier_contradictions": 0,
+    "provisional_canonical_exposures": 0,
+    "false_canonical_links": 0,
+    "false_canonical_merges": 0
+  },
+  "slice_thresholds": [
+    {
+      "source_profile": "slack-user-v1",
+      "object_kind": "person",
+      "candidate_top_k": 5,
+      "mention_precision_ppm": 1000000,
+      "mention_recall_ppm": 1000000,
+      "candidate_recall_at_k_ppm": 1000000,
+      "exact_binding_precision_ppm": 1000000
+    },
+    {
+      "source_profile": "jira-project-v2",
+      "object_kind": "project",
+      "candidate_top_k": 5,
+      "mention_precision_ppm": 1000000,
+      "mention_recall_ppm": 1000000,
+      "candidate_recall_at_k_ppm": 1000000,
+      "exact_binding_precision_ppm": 1000000
+    },
+    {
+      "source_profile": "github-identity-v1",
+      "object_kind": "person",
+      "candidate_top_k": 5,
+      "mention_precision_ppm": 1000000,
+      "mention_recall_ppm": 1000000,
+      "candidate_recall_at_k_ppm": 1000000,
+      "exact_binding_precision_ppm": 1000000
+    },
+    {
+      "source_profile": "github-identity-v1",
+      "object_kind": "project",
+      "candidate_top_k": 5,
+      "mention_precision_ppm": 1000000,
+      "mention_recall_ppm": 1000000,
+      "candidate_recall_at_k_ppm": 1000000,
+      "exact_binding_precision_ppm": 1000000
+    },
+    {
+      "source_profile": "generic-document-v1",
+      "object_kind": "person",
+      "candidate_top_k": 5,
+      "mention_precision_ppm": 1000000,
+      "mention_recall_ppm": 1000000,
+      "candidate_recall_at_k_ppm": 1000000,
+      "exact_binding_precision_ppm": 1000000
+    },
+    {
+      "source_profile": "generic-document-v1",
+      "object_kind": "project",
+      "candidate_top_k": 5,
+      "mention_precision_ppm": 1000000,
+      "mention_recall_ppm": 1000000,
+      "candidate_recall_at_k_ppm": 1000000,
+      "exact_binding_precision_ppm": 1000000
+    },
+    {
+      "source_profile": "generic-document-v1",
+      "object_kind": "system",
+      "candidate_top_k": 5,
+      "mention_precision_ppm": 1000000,
+      "mention_recall_ppm": 1000000,
+      "candidate_recall_at_k_ppm": 1000000,
+      "exact_binding_precision_ppm": 1000000
+    }
+  ]
+}

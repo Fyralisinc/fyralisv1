@@ -20,7 +20,25 @@
         "objects/003_retrieval_cutoffs.sql",
         "objects/004_merges.sql",
         "objects/005_historical_cutoff_integrity.sql",
-        "objects/006_evidence_object_postings.sql"
+        "objects/006_evidence_object_postings.sql",
+        "objects/007_binding_explanations.sql",
+        "objects/008_reviewed_binding_provenance.sql",
+        "objects/009_qualified_contextual_binding.sql",
+        "objects/010_identity_lifecycle.sql"
+      ]
+    },
+    {
+      "name": "entity_resolution",
+      "migrations": [
+        "entity_resolution/001_extraction.sql",
+        "entity_resolution/002_extraction_diagnostics.sql",
+        "entity_resolution/003_candidate_sets.sql",
+        "entity_resolution/004_review.sql",
+        "entity_resolution/005_contextual_shadow.sql",
+        "entity_resolution/006_provisional_identities.sql",
+        "entity_resolution/007_provisional_resolution.sql",
+        "entity_resolution/008_identity_lifecycle.sql",
+        "entity_resolution/009_runtime_jobs.sql"
       ]
     },
     {

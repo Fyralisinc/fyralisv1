@@ -47,6 +47,7 @@ Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
 _RUNTIME_SCHEMAS = (
     "connector_runtime",
+    "entity_resolution",
     "evidence",
     "memory",
     "objects",

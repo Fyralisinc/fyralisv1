@@ -3,6 +3,10 @@ from datetime import UTC, datetime
 from fyralis.answering import QuestionAnsweringService
 from fyralis.app import compose_phase0, compose_runtime
 from fyralis.connectors import PostgresDocumentCheckpoints
+from fyralis.entity_resolution import (
+    EntityResolutionRuntimeActivation,
+    EntityResolutionRuntimeConfig,
+)
 from fyralis.foundation import FrozenClock
 from fyralis.providers import CodexCliConfig, CodexCliProvider, ScriptedProvider
 from fyralis.semantic_loop import (
@@ -69,6 +73,32 @@ def test_runtime_composition_defaults_to_the_current_state_only_path() -> None:
     assert application.assimilation._config.protocol_version == STATE_ONLY_PROTOCOL_VERSION
     assert application.reconciliation._config == application.assimilation._config
     assert application.semantic_loop._evidence_hydrator is None
+    assert application.entity_resolution is None
+
+
+def test_runtime_composition_wires_er_only_under_explicit_activation() -> None:
+    def unused_connection():
+        raise AssertionError("composition must not open PostgreSQL or call a provider")
+
+    application = compose_runtime(
+        unused_connection,
+        ScriptedProvider(()),
+        entity_resolution_config=EntityResolutionRuntimeConfig(
+            activation_id="provider-free-exact-only",
+            activation_version="1",
+            activation=EntityResolutionRuntimeActivation.EXACT_ONLY,
+        ),
+    )
+
+    assert application.entity_resolution is not None
+    assert (
+        application.assimilation._evidence_preprocessor
+        is application.entity_resolution.runtime
+    )
+    assert (
+        application.reconciliation._evidence_preprocessor
+        is application.entity_resolution.runtime
+    )
 
 
 def test_runtime_composition_selects_one_declarative_reconciler_without_contacting_it() -> None:

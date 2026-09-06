@@ -1,8 +1,18 @@
+import json
+from datetime import UTC, datetime
+
 import pytest
 from pydantic import ValidationError
 
-from fyralis.foundation import HandleKind, ObjectId, RunHandle
-from fyralis.objects import Mention, Resolution, ResolutionKind, normalize_alias
+from fyralis.foundation import EvidenceId, HandleKind, ObjectId, RunHandle, TenantId
+from fyralis.objects import (
+    BindingResolutionBasis,
+    EvidenceObjectBinding,
+    Mention,
+    Resolution,
+    ResolutionKind,
+    normalize_alias,
+)
 from fyralis.objects.resolution import GroundingCandidate, exact_grounding_matches
 
 
@@ -96,3 +106,28 @@ def test_longest_exact_name_wins_over_a_contained_shorter_alias() -> None:
     assert len(matches) == 1
     assert matches[0].text == "Project Atlas"
     assert matches[0].object_ids == (ObjectId("project"),)
+
+
+def test_historical_binding_json_defaults_to_explicit_legacy_basis() -> None:
+    historical = {
+        "binding_id": "binding-old",
+        "tenant_id": "tenant-a",
+        "evidence_id": "evidence-old",
+        "mention": {"text": "Atlas", "start": 0, "end": 5},
+        "resolution_kind": "resolved",
+        "object_ids": ["object-atlas"],
+        "resolver_version": "legacy-exact-v1",
+        "binding_sequence": 1,
+        "object_registry_version": 1,
+        "supersedes_binding_id": None,
+        "superseded_by_binding_id": None,
+        "created_at": datetime(2026, 1, 1, tzinfo=UTC).isoformat(),
+    }
+
+    binding = EvidenceObjectBinding.model_validate_json(json.dumps(historical))
+
+    assert binding.tenant_id == TenantId("tenant-a")
+    assert binding.evidence_id == EvidenceId("evidence-old")
+    assert binding.object_ids == (ObjectId("object-atlas"),)
+    assert binding.resolution_basis == BindingResolutionBasis.LEGACY_EXACT_UNKNOWN_BASIS
+    assert binding.decision_reason_codes == ()

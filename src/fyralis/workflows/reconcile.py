@@ -63,7 +63,7 @@ from fyralis.workflows.errors import (
     ReconciliationEventConflict,
     ReconciliationScopeConflict,
 )
-from fyralis.workflows.ingest import SemanticRunner
+from fyralis.workflows.ingest import EvidenceResolutionPreprocessor, SemanticRunner
 from fyralis.workflows.types import (
     ReconciliationAttempt,
     ReconciliationAttemptStatus,
@@ -1964,6 +1964,7 @@ class ReconciliationWorker:
         clock: Clock | None = None,
         lease_duration: timedelta = timedelta(minutes=5),
         max_attempts: int = 2,
+        evidence_preprocessor: EvidenceResolutionPreprocessor | None = None,
         fault_injector: ReconciliationFaultInjector | None = None,
     ) -> None:
         if lease_duration <= timedelta(0):
@@ -1987,6 +1988,7 @@ class ReconciliationWorker:
         self._clock = clock or SystemClock()
         self._lease_duration = lease_duration
         self._max_attempts = max_attempts
+        self._evidence_preprocessor = evidence_preprocessor
         self._fault_injector = fault_injector
 
     def route_evidence_once(
@@ -1996,6 +1998,8 @@ class ReconciliationWorker:
         worker_id: str,
     ) -> ReconciliationScope | None:
         self._same_tenant(tenant_id, principal)
+        if self._evidence_preprocessor is not None:
+            self._evidence_preprocessor.recover_pending(tenant_id, principal)
         claim_owner = f"{worker_id}:{uuid.uuid4().hex}"
         events = self._evidence_outbox.claim_outbox(
             tenant_id,
@@ -2007,6 +2011,12 @@ class ReconciliationWorker:
         if not events:
             return None
         event = events[0]
+        if self._evidence_preprocessor is not None:
+            self._evidence_preprocessor.prepare(
+                event.tenant_id,
+                event.evidence_id,
+                principal,
+            )
         transition = self._source_transition(event, principal)
         scope = self._store.schedule(
             transition,
@@ -2025,6 +2035,8 @@ class ReconciliationWorker:
         worker_id: str,
     ) -> ReconciliationScope | None:
         self._same_tenant(tenant_id, principal)
+        if self._evidence_preprocessor is not None:
+            self._evidence_preprocessor.recover_pending(tenant_id, principal)
         claim_owner = f"{worker_id}:{uuid.uuid4().hex}"
         events = self._object_outbox.claim_outbox(
             tenant_id,

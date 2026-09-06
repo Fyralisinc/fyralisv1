@@ -1,0 +1,55 @@
+{
+  "policy_id": "provider-free-shadow-policy",
+  "policy_version": "1",
+  "rules": [
+    {
+      "source_profile_id": "generic-document",
+      "object_kind": "person",
+      "link_threshold_ppm": 850000,
+      "minimum_margin_ppm": 200000,
+      "review_threshold_ppm": 500000
+    },
+    {
+      "source_profile_id": "generic-document",
+      "object_kind": "project",
+      "link_threshold_ppm": 900000,
+      "minimum_margin_ppm": 250000,
+      "review_threshold_ppm": 600000
+    },
+    {
+      "source_profile_id": "generic-document",
+      "object_kind": "system",
+      "link_threshold_ppm": 900000,
+      "minimum_margin_ppm": 250000,
+      "review_threshold_ppm": 600000
+    },
+    {
+      "source_profile_id": "github-identity",
+      "object_kind": "person",
+      "link_threshold_ppm": 900000,
+      "minimum_margin_ppm": 200000,
+      "review_threshold_ppm": 600000
+    },
+    {
+      "source_profile_id": "github-identity",
+      "object_kind": "project",
+      "link_threshold_ppm": 900000,
+      "minimum_margin_ppm": 200000,
+      "review_threshold_ppm": 600000
+    },
+    {
+      "source_profile_id": "jira-project",
+      "object_kind": "project",
+      "link_threshold_ppm": 900000,
+      "minimum_margin_ppm": 200000,
+      "review_threshold_ppm": 600000
+    },
+    {
+      "source_profile_id": "slack-user",
+      "object_kind": "person",
+      "link_threshold_ppm": 900000,
+      "minimum_margin_ppm": 200000,
+      "review_threshold_ppm": 600000
+    }
+  ]
+}

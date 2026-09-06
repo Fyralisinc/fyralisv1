@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from fyralis.evidence import EvidenceOutbox, EvidenceRouteEvent, SemanticRoute
 from fyralis.foundation import (
     Clock,
+    EvidenceId,
     PrincipalContext,
     RunId,
     SystemClock,
@@ -57,6 +58,23 @@ ConnectionFactory = Callable[[], Connection[Any]]
 
 class SemanticRunner(Protocol):
     def run(self, request: SemanticRunRequest) -> SemanticRunOutcome: ...
+
+
+class EvidenceResolutionPreprocessor(Protocol):
+    """Finish one Evidence item's ER work before semantic processing starts."""
+
+    def recover_pending(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+    ) -> None: ...
+
+    def prepare(
+        self,
+        tenant_id: TenantId,
+        evidence_id: EvidenceId,
+        principal: PrincipalContext,
+    ) -> None: ...
 
 
 class WorkflowFaultInjector(Protocol):
@@ -452,6 +470,7 @@ class AssimilationWorker:
         clock: Clock | None = None,
         lease_duration: timedelta = timedelta(minutes=5),
         max_attempts: int = 2,
+        evidence_preprocessor: EvidenceResolutionPreprocessor | None = None,
         fault_injector: WorkflowFaultInjector | None = None,
     ) -> None:
         if lease_duration <= timedelta(0):
@@ -475,6 +494,7 @@ class AssimilationWorker:
         self._clock = clock or SystemClock()
         self._lease_duration = lease_duration
         self._max_attempts = max_attempts
+        self._evidence_preprocessor = evidence_preprocessor
         self._fault_injector = fault_injector
 
     @property
@@ -500,6 +520,8 @@ class AssimilationWorker:
             raise ValueError("worker_id cannot be blank")
         if not 1 <= limit <= 100:
             raise ValueError("assimilation work limit must be between 1 and 100")
+        if self._evidence_preprocessor is not None:
+            self._evidence_preprocessor.recover_pending(tenant_id, principal)
         if self._batches is not None and self._batch_policy.policy_id != "fixed-count-v1:1":
             return self._run_batched(
                 tenant_id,
@@ -586,6 +608,13 @@ class AssimilationWorker:
             raise AssimilationEventConflict(
                 "assimilation worker may process only its claimed ASSIMILATE batch"
             )
+        if self._evidence_preprocessor is not None:
+            for event in events:
+                self._evidence_preprocessor.prepare(
+                    event.tenant_id,
+                    event.evidence_id,
+                    principal,
+                )
         batch = self._batches.begin_or_load(
             events,
             principal,
@@ -793,6 +822,12 @@ class AssimilationWorker:
         if event.claimed_by != worker_id or event.semantic_route != SemanticRoute.ASSIMILATE:
             raise AssimilationEventConflict(
                 "assimilation worker may process only its claimed ASSIMILATE event"
+            )
+        if self._evidence_preprocessor is not None:
+            self._evidence_preprocessor.prepare(
+                event.tenant_id,
+                event.evidence_id,
+                principal,
             )
         job = self._jobs.begin_or_load(
             event,

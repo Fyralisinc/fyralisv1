@@ -1,0 +1,24 @@
+{
+  "benchmark_version": "entity-resolution-contextual-v2",
+  "schema_version": 1,
+  "case_count": 13,
+  "required_tests": [
+    "access_noninterference",
+    "authoritative_conflict",
+    "calibration",
+    "homonym",
+    "independent_support",
+    "no_context",
+    "no_match",
+    "order_stability",
+    "plausible_wrong_candidate",
+    "positive_link",
+    "review_rate"
+  ],
+  "files": {
+    "README.md": "6a20d007175677d2cdb07731e6be1e419f3b6cfd7f60b9148e329fe539c6e6ac",
+    "cases.jsonl": "7008a39f0146d65832a6bce4411a4f987384a84d05c06d876b3736f05df33db9",
+    "policy.json": "aee5e037e9cf1bdd8ee058a51e20c56515398fe12fb130a31a166d52380d3f60"
+  },
+  "qualification_digest": "aea6999312585bf8fe84c1ea6046896b574dd2236612d3009be966fd66a3d2de"
+}

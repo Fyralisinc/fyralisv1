@@ -4560,3 +4560,109 @@ that inflation while keeping every State question visible to the model.
 Future guardrail: separate trajectory identity from episode identity. Accept the resulting
 undercount explicitly, and lift it only with a trusted episode key—never by interpreting prose,
 timestamps or dimension labels.
+
+## LRN-20260903-307 — Strict contracts must hydrate JSONB through a JSON boundary
+
+Psycopg decodes JSONB into Python dictionaries whose enum values are ordinary strings. Fyralis
+`Contract` models validate Python inputs strictly, so `model_validate` correctly rejects those
+strings even though they are the exact JSON representation written by `model_dump(mode="json")`.
+A new extraction-diagnostic round-trip first passed pure tests and then failed only when read from
+PostgreSQL for this reason.
+
+Future guardrail: when a strict public contract is embedded as JSONB, serialize the returned value
+back through `model_validate_json` (or provide an equally explicit trusted decoder), and test the
+complete PostgreSQL write/read replay. Do not weaken global strictness merely to accommodate a
+storage adapter.
+
+## LRN-20260903-308 — Replay must precede recomputation over mutable snapshots
+
+An idempotent candidate command can have an unchanged caller payload while the Object Registry it
+reads advances between attempts. Recomputing first either returns different candidates under the
+same command identity or falsely reports that the caller changed its request. A full content digest
+on the stored result does not solve that ordering error.
+
+Future guardrail: when a command's result freezes mutable external state, check for a visible stored
+command result before reading or recomputing that state. Return it only after validating every stable
+caller/configuration field; conflict if those fields changed. Keep the full result/snapshot digest
+for corruption and direct-writer checks, and prove replay after the upstream version advances.
+
+## LRN-20260903-309 — A bounded authoritative candidate set needs explicit truncation evidence
+
+A top-K candidate list can contain exactly one retained exact-name match even though a second exact
+match was dropped by the output bound. Treating list cardinality as match cardinality then converts
+bounded work into a false unique identity. A general scan-truncated flag is also insufficient when
+an exact lookup and an ordinary lexical scan have different completeness guarantees.
+
+Future guardrail: determine authoritative ambiguity before applying the output bound and persist an
+explicit incompleteness/conflict signal when exact candidates exceed it. Downstream policy must fail
+that signal to review, never infer uniqueness from the retained list. Preserve the one exception
+whose uniqueness is enforced independently by canonical storage—an exact namespaced source
+reference—and cover small top-K values in pure and commit-path tests.
+
+## LRN-20260903-310 — Access filtering after a bounded scan must preserve incompleteness
+
+A local provisional lookup initially over-fetched a fixed multiple of the requested limit, removed
+rows whose Evidence was not visible, and derived `truncated` only from the visible result count. If
+the raw prefix were full of hidden rows, another visible same-name identity could exist beyond the
+prefix while the result falsely appeared unique. That would let a bounded lookup authorize an
+observation attachment without proving visible-set completeness.
+
+Future guardrail: whenever authorization applies access filtering after a storage bound, propagate
+raw-scan truncation even if few visible rows remain. Uniqueness policy must reject a truncated
+result. Treat over-fetching as a performance technique, never as completeness evidence, and test
+the raw and visible bounds separately.
+
+## LRN-20260903-311 — Replace `SELECT *` views after adding source-table columns
+
+A provisional promotion migration added target columns to an append-only decision table, while its
+pre-existing current-decision view had been defined as `SELECT decision.*`. PostgreSQL preserves the
+view's creation-time output columns; altering the source table did not make the new columns visible.
+The first full write/read test therefore failed at hydration even though the table migration itself
+had succeeded.
+
+Future guardrail: when a migration adds a column consumed through an existing view, inspect and
+explicitly recreate or replace that view in the same migration. Treat `*` as expanded at view
+creation, not as a live schema projection. Migration proof must exercise the new read path after a
+fresh full apply, not merely assert that the table column exists.
+
+## LRN-20260903-312 — Preserve historical dependencies but reconsider only current dependents
+
+An append-only dependency index correctly remembers every candidate set that once used an alias,
+identifier, canonical name or review constraint. Treating every historical row as currently
+affected, however, causes later corrections to regenerate already-superseded candidate snapshots
+and can repeatedly widen work even though no transitive graph traversal exists.
+
+Future guardrail: separate dependency-history retention from current-impact selection. Keep every
+dependency row for replay and audit, but select only the newest candidate snapshot per observation
+and the current canonical binding when executing a correction. Record replacements with
+deterministic commands, and never infer indirect dependents by walking names, co-occurrence or
+must-link chains.
+
+## LRN-20260906-313 — Apply authorization before a recovery work bound
+
+Selecting a bounded prefix of review decisions and filtering inaccessible Evidence afterward lets
+hidden rows consume the whole limit and starve visible recovery. A query can be access-safe while
+making no progress for an authorized worker.
+
+Future guardrail: join the authority-owning record and apply its access predicate before `LIMIT` for
+every bounded queue or recovery query. Test a hidden row that sorts before visible work.
+
+## LRN-20260906-314 — Exact identifiers still require an Object-kind gate
+
+A source-native identifier can be registered to the wrong Object kind through bad upstream data or
+historical state. Candidate generation detected that contradiction, but the runtime originally ran
+exact binding first and could grant authority before reaching the conflict.
+
+Future guardrail: carry extraction-owned allowed kinds into the canonical exact command and filter
+the match before writing a binding. Do not rely on a later candidate or scorer stage for a
+load-bearing invariant.
+
+## LRN-20260906-315 — Coherent activity is not proof of shared identity
+
+One launch or incident can span chat, tickets, repositories and documents. Treating that coactivity
+as a cross-provider identity bridge merges accounts, projects and systems that merely participate
+in the same work.
+
+Future guardrail: evaluate activity coherence and identity separately. Require a verified bridge,
+review or qualified independent evidence before convergence; count unresolved as correct when that
+proof is absent.

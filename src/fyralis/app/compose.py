@@ -7,6 +7,30 @@ from psycopg import Connection
 
 from fyralis.answering import QuestionAnsweringService
 from fyralis.connectors import PostgresDocumentCheckpoints, SyntheticConnector
+from fyralis.entity_resolution import (
+    DEFAULT_SOURCE_IDENTITY_PROFILES,
+    QUALIFIED_CONTEXTUAL_ACTIVATION,
+    QUALIFIED_CONTEXTUAL_CALIBRATION,
+    QUALIFIED_CONTEXTUAL_POLICY,
+    QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY,
+    CandidateGenerationService,
+    ContextualShadowService,
+    EntityResolutionRuntimeConfig,
+    EntityResolutionRuntimeFaultInjector,
+    EntityResolutionRuntimeService,
+    EntityResolutionStore,
+    ExactBindingService,
+    IdentityLifecycleService,
+    MentionExtractionService,
+    PostgresEntityResolutionRuntimeStore,
+    PostgresIdentityLifecycleStore,
+    PostgresProvisionalIdentityStore,
+    ProvisionalIdentityService,
+    ProvisionalPromotionService,
+    QualifiedContextualLinkService,
+    ReviewService,
+    SourceIdentityProfileCatalog,
+)
 from fyralis.evaluation import CanonicalReaderFake, ReferenceMemory
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock
@@ -61,6 +85,17 @@ class Phase0Application:
 
 
 @dataclass(frozen=True)
+class EntityResolutionApplication:
+    store: EntityResolutionStore
+    runtime_store: PostgresEntityResolutionRuntimeStore
+    runtime: EntityResolutionRuntimeService
+    review: ReviewService
+    lifecycle: IdentityLifecycleService
+    provisionals: ProvisionalIdentityService
+    promotions: ProvisionalPromotionService
+
+
+@dataclass(frozen=True)
 class RuntimeApplication:
     """One authoritative composition of the implemented PostgreSQL runtime."""
 
@@ -75,6 +110,7 @@ class RuntimeApplication:
     learning_loop: PostgresLearningLoop | None
     scientific_learning_loop: PostgresScientificLearningLoop | None
     semantic_loop: SemanticLoop
+    entity_resolution: EntityResolutionApplication | None
     assimilation_jobs: PostgresAssimilationJobs
     assimilation_batches: PostgresAssimilationBatches
     assimilation: AssimilationWorker
@@ -120,6 +156,8 @@ def compose_runtime(
     learning_model: LearningModel | None = None,
     scientific_learning_model: ScientificLearningModel | None = None,
     belief_reconciliation_model: BeliefReconciliationModel | None = None,
+    entity_resolution_config: EntityResolutionRuntimeConfig | None = None,
+    entity_resolution_fault_injector: EntityResolutionRuntimeFaultInjector | None = None,
 ) -> RuntimeApplication:
     """Wire every implemented runtime component through its public contract.
 
@@ -143,7 +181,112 @@ def compose_runtime(
             }
         )
     evidence = EvidenceLedger(connect, clock=clock)
-    objects = ObjectRegistry(connect, evidence, clock=clock)
+    objects = ObjectRegistry(
+        connect,
+        evidence,
+        clock=clock,
+        require_binding_explanations=entity_resolution_config is not None,
+    )
+    entity_resolution: EntityResolutionApplication | None = None
+    entity_resolution_preprocessor: EntityResolutionRuntimeService | None = None
+    if entity_resolution_config is not None:
+        profiles = SourceIdentityProfileCatalog(
+            DEFAULT_SOURCE_IDENTITY_PROFILES.profiles,
+            allow_generic_source_types=True,
+        )
+        er_store = EntityResolutionStore(
+            connect,
+            evidence,
+            evidence,
+            profiles=profiles,
+            clock=clock,
+        )
+        lifecycle_store = PostgresIdentityLifecycleStore(connect, evidence, clock=clock)
+        extractor = MentionExtractionService(evidence, er_store, profiles=profiles)
+        exact_binder = ExactBindingService(er_store, objects)
+        candidates = CandidateGenerationService(
+            er_store,
+            objects,
+            er_store,
+            generator_version=entity_resolution_config.candidate_generator_version,
+            constraint_reader=lifecycle_store,
+            dependency_writer=lifecycle_store,
+        )
+        shadows = ContextualShadowService(
+            er_store,
+            calibration=QUALIFIED_CONTEXTUAL_CALIBRATION,
+            policy=QUALIFIED_CONTEXTUAL_POLICY,
+            context_reader=objects,
+            evidence_reader=evidence,
+            scorer_version="2",
+        )
+        contextual = QualifiedContextualLinkService(
+            er_store,
+            er_store,
+            er_store,
+            evidence,
+            objects,
+            QUALIFIED_CONTEXTUAL_ACTIVATION,
+        )
+        review = ReviewService(er_store, objects)
+        provisional_store = PostgresProvisionalIdentityStore(
+            connect,
+            evidence,
+            clock=clock,
+        )
+        provisionals = ProvisionalIdentityService(
+            er_store,
+            er_store,
+            er_store,
+            evidence,
+            provisional_store,
+            policy=QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY,
+        )
+        promotions = ProvisionalPromotionService(
+            provisional_store,
+            er_store,
+            er_store,
+            objects,
+            profiles=profiles,
+        )
+        runtime_store = PostgresEntityResolutionRuntimeStore(
+            connect,
+            evidence,
+            clock=clock,
+        )
+        entity_resolution_preprocessor = EntityResolutionRuntimeService(
+            evidence,
+            evidence,
+            profiles,
+            extractor,
+            exact_binder,
+            objects,
+            candidates,
+            shadows,
+            contextual,
+            review,
+            provisionals,
+            promotions,
+            runtime_store,
+            entity_resolution_config,
+            fault_injector=entity_resolution_fault_injector,
+        )
+        lifecycle = IdentityLifecycleService(
+            lifecycle_store,
+            er_store,
+            objects,
+            candidate_generator=candidates,
+            exact_binder=exact_binder,
+        )
+        entity_resolution = EntityResolutionApplication(
+            store=er_store,
+            runtime_store=runtime_store,
+            runtime=entity_resolution_preprocessor,
+            review=review,
+            lifecycle=lifecycle,
+            provisionals=provisionals,
+            promotions=promotions,
+        )
     memory = MemoryLedger(connect, clock=clock)
     retrieval = PostgresRetrieval(connect, candidate_backend=candidate_backend, clock=clock)
     journal = PostgresRunJournal(
@@ -208,6 +351,7 @@ def compose_runtime(
         clock=clock,
         lease_duration=workflow_lease_duration,
         max_attempts=workflow_max_attempts,
+        evidence_preprocessor=entity_resolution_preprocessor,
         fault_injector=assimilation_fault_injector,
     )
     document_checkpoints = PostgresDocumentCheckpoints(connect, clock=clock)
@@ -237,6 +381,7 @@ def compose_runtime(
         clock=clock,
         lease_duration=workflow_lease_duration,
         max_attempts=workflow_max_attempts,
+        evidence_preprocessor=entity_resolution_preprocessor,
         fault_injector=reconciliation_fault_injector,
     )
     answering = QuestionAnsweringService(
@@ -258,6 +403,7 @@ def compose_runtime(
         learning_loop=learning_loop,
         scientific_learning_loop=scientific_learning_loop,
         semantic_loop=semantic_loop,
+        entity_resolution=entity_resolution,
         assimilation_jobs=assimilation_jobs,
         assimilation_batches=assimilation_batches,
         assimilation=assimilation,

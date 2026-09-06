@@ -21,6 +21,10 @@ class ObjectSourceIdentityConflict(ObjectRegistryError):
     pass
 
 
+class ObjectIdentityLifecycleConflict(ObjectRegistryError):
+    pass
+
+
 class EvidenceNotAccessible(ObjectRegistryError):
     pass
 

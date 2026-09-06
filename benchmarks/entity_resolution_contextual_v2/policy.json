@@ -1,0 +1,21 @@
+{
+  "benchmark_version": "entity-resolution-contextual-v2",
+  "scorer_id": "fyralis-interpretable-pair",
+  "scorer_version": "2",
+  "scorer_configuration_digest": "df6029c0569de7b5219925bc002f10de032295d7e37b836e480d9dc7eac687db",
+  "calibration_digest": "fdc22542bb2d3e17cc7f0d9a09edf55a881c5df093281feb837c861b3177cd88",
+  "contextual_policy_digest": "5768be4b1a89da923d7a88fb65dc6436aaede4dc8c63457e9f6d555f223cde80",
+  "activated_source_profile_id": "generic-document",
+  "activated_object_kind": "person",
+  "minimum_independent_support": 2,
+  "minimum_context_overlap_ppm": 500000,
+  "thresholds": {
+    "reviewed_link_precision_ppm": 1000000,
+    "maximum_false_links": 0,
+    "maximum_calibration_error_ppm": 20000,
+    "maximum_review_rate_ppm": 500000,
+    "decision_correctness_ppm": 1000000,
+    "order_stability_ppm": 1000000,
+    "access_noninterference_ppm": 1000000
+  }
+}

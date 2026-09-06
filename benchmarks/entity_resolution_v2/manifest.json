@@ -1,0 +1,64 @@
+{
+  "benchmark_version": "entity-resolution-v2",
+  "schema_version": 2,
+  "case_count": 28,
+  "required_tests": [
+    "slack_native_identifier",
+    "jira_native_identifier",
+    "github_native_identifier",
+    "exact_canonical_name",
+    "exact_alias",
+    "duplicate_alias",
+    "cross_kind_surface",
+    "abbreviation",
+    "initials",
+    "time_bounded_alias",
+    "source_identifier_reassignment",
+    "native_display_conflict",
+    "invalid_native_span_pair",
+    "overlapping_mentions",
+    "false_extraction",
+    "no_identity",
+    "cold_start",
+    "ambiguous_correction",
+    "merge_representative",
+    "repeated_delivery",
+    "ingestion_order",
+    "restricted_evidence",
+    "cross_tenant",
+    "downstream_correction"
+  ],
+  "stage_authorizations": [
+    {
+      "milestone": "M2",
+      "capability": "durable Evidence-anchored mention observations and replay receipts",
+      "case_ids": ["ER001", "ER019", "ER020", "ER023", "ER024"]
+    },
+    {
+      "milestone": "M3",
+      "capability": "source-aware and generic extraction with overlap and access reconciliation",
+      "case_ids": ["ER002", "ER009", "ER010", "ER013", "ER016", "ER017", "ER019", "ER020"]
+    },
+    {
+      "milestone": "M4",
+      "capability": "trusted, explainable exact binding and native-reference/span validation",
+      "case_ids": ["ER011", "ER012", "ER013", "ER014"]
+    },
+    {
+      "milestone": "M5",
+      "capability": "bounded noncanonical candidates, temporal evidence and hard conflicts",
+      "case_ids": ["ER009", "ER010", "ER011", "ER012", "ER013"]
+    },
+    {
+      "milestone": "M6",
+      "capability": "review dispositions and expected-predecessor correction bridge",
+      "case_ids": ["ER007", "ER008", "ER009", "ER010", "ER011", "ER013", "ER019", "ER020", "ER021"]
+    }
+  ],
+  "files": {
+    "README.md": "81c2a6c41b500e4a479afeb6ecc63030788eb0a8a40de7fda282a924eeba9461",
+    "cases.jsonl": "5624ec8c0696ab4ddf467272b9a6b07d7dd7520b712ea12e72250a8de6452eec",
+    "policy.json": "6136a2b34b4ae0cb338350fe4bbe85f6eb17ef41bf7e5d60ec6df6cd07b112cb"
+  },
+  "current_baseline_submission_sha256": "5d495108c370d24b15cdafe923394eb87645734f5950c25df7c6c3737b2faa40"
+}

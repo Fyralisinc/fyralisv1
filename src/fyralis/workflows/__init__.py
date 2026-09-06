@@ -21,6 +21,7 @@ from fyralis.workflows.errors import (
 )
 from fyralis.workflows.ingest import (
     AssimilationWorker,
+    EvidenceResolutionPreprocessor,
     PostgresAssimilationJobs,
     SemanticRunner,
     WorkflowFaultInjector,
@@ -73,6 +74,7 @@ __all__ = [
     "AssimilationWorker",
     "BatchClaim",
     "DocumentRouteCoordinator",
+    "EvidenceResolutionPreprocessor",
     "FixedCountBatchPolicy",
     "PostgresAssimilationBatches",
     "PostgresAssimilationJobs",

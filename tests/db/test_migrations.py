@@ -50,6 +50,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         assert {
             "evidence",
             "objects",
+            "entity_resolution",
             "memory",
             "retrieval",
             "semantic_runs",
@@ -60,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 46
+        assert count is not None and count[0] == 59
         learning_mode = connection.execute(
             """
             SELECT pg_get_constraintdef(oid)
@@ -295,6 +296,93 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         ).fetchone()
         assert postings is not None
         assert postings[0] == "objects.evidence_object_postings"
+        object_identity_lifecycle_tables = connection.execute(
+            """
+            SELECT to_regclass('objects.object_alias_decisions'),
+                   to_regclass('objects.object_canonical_name_decisions'),
+                   to_regclass('objects.current_object_aliases')
+            """
+        ).fetchone()
+        assert object_identity_lifecycle_tables == (
+            "objects.object_alias_decisions",
+            "objects.object_canonical_name_decisions",
+            "objects.current_object_aliases",
+        )
+        er_tables = connection.execute(
+            """
+            SELECT to_regclass('entity_resolution.extraction_receipts'),
+                   to_regclass('entity_resolution.mention_observations'),
+                   to_regclass('entity_resolution.candidate_sets'),
+                   to_regclass('entity_resolution.review_cases'),
+                   to_regclass('entity_resolution.review_decisions'),
+                   to_regclass('entity_resolution.review_effects'),
+                   to_regclass('entity_resolution.contextual_shadow_receipts'),
+                   to_regclass('entity_resolution.provisional_identities'),
+                   to_regclass('entity_resolution.provisional_identity_decisions'),
+                   to_regclass('entity_resolution.provisional_identity_observations'),
+                   to_regclass('entity_resolution.provisional_resolution_operations'),
+                   to_regclass('entity_resolution.provisional_resolution_effects'),
+                   to_regclass('entity_resolution.alias_assertions'),
+                   to_regclass('entity_resolution.source_identifier_observations'),
+                   to_regclass('entity_resolution.identity_review_constraints'),
+                   to_regclass('entity_resolution.canonical_name_selections'),
+                   to_regclass('entity_resolution.direct_identity_dependencies'),
+                   to_regclass('entity_resolution.identity_reconsiderations'),
+                   to_regclass('entity_resolution.runtime_jobs'),
+                   to_regclass('entity_resolution.runtime_binding_predecessors')
+            """
+        ).fetchone()
+        assert er_tables == (
+            "entity_resolution.extraction_receipts",
+            "entity_resolution.mention_observations",
+            "entity_resolution.candidate_sets",
+            "entity_resolution.review_cases",
+            "entity_resolution.review_decisions",
+            "entity_resolution.review_effects",
+            "entity_resolution.contextual_shadow_receipts",
+            "entity_resolution.provisional_identities",
+            "entity_resolution.provisional_identity_decisions",
+            "entity_resolution.provisional_identity_observations",
+            "entity_resolution.provisional_resolution_operations",
+            "entity_resolution.provisional_resolution_effects",
+            "entity_resolution.alias_assertions",
+            "entity_resolution.source_identifier_observations",
+            "entity_resolution.identity_review_constraints",
+            "entity_resolution.canonical_name_selections",
+            "entity_resolution.direct_identity_dependencies",
+            "entity_resolution.identity_reconsiderations",
+            "entity_resolution.runtime_jobs",
+            "entity_resolution.runtime_binding_predecessors",
+        )
+        binding_explanation_columns = {
+            row[0]
+            for row in connection.execute(
+                """
+                SELECT column_name
+                FROM information_schema.columns
+                WHERE table_schema = 'objects'
+                  AND table_name = 'evidence_binding_decisions'
+                  AND column_name IN (
+                      'resolution_basis',
+                      'mention_observation_id',
+                      'resolver_configuration_digest',
+                      'candidate_set_digest',
+                      'review_case_id',
+                      'review_decision_id',
+                      'decision_reason_codes'
+                  )
+                """
+            ).fetchall()
+        }
+        assert binding_explanation_columns == {
+            "resolution_basis",
+            "mention_observation_id",
+            "resolver_configuration_digest",
+            "candidate_set_digest",
+            "decision_reason_codes",
+            "review_case_id",
+            "review_decision_id",
+        }
 
 
 def test_object_posting_migration_rebuilds_populated_binding_history(

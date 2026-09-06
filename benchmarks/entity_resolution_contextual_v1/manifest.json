@@ -1,0 +1,13 @@
+{
+  "benchmark_version": "entity-resolution-contextual-v1",
+  "schema_version": 1,
+  "scope": "synthetic provider-free M7 calibration and shadow-policy structure only",
+  "files": {
+    "README.md": "8c4ed24bccd25d01ef224af372abad6a50491701e22b0cabe1c6c5c945f0b7fb",
+    "calibration.json": "1b0a2d67e05157dcd7c8648fa44c66e42329ce7d6a9096a9a48fadb12e400466",
+    "policy.json": "34907cbe8f31d37216cca65571a6cb56cf00fcf0f4a3e94d7a42bbd19bd7fbfa"
+  },
+  "scorer_configuration_digest": "1ec262b572ff969b2f637ed0282f4ac2124010a55e3b5a56af6160a18f8f8081",
+  "calibration_digest": "3a0755c4a90e5cedf35a31cb3559138c734d889fea1599cdad2870bf29376a3b",
+  "policy_digest": "5c0e3690b9b66da17c10a894a45acdfaf2207882b4a1b7ee029b62a83cb5b4bf"
+}
