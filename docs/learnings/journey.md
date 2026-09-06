@@ -6,10 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
-- Inquiry content-access repair is implemented: separate monotonic basis restrictions, all four
-  principal-facing read paths and migration029 backfill. 53 focused tests and strict runtime mypy
-  pass. Saved25-call prefix reconstructs B5 writes with exact requests/State/batches and no live
-  calls; fresh provider-free public Q5 excludes the leak. Authorized resumed live gate follows.
+- Inquiry access repair passed fresh live Q5 public/private isolation after verified25-call
+  reconstruction, avoiding repeated live calls. Five new calls ran (four complete, one Learning
+  timeout). B6 still retains the old Project dependency after Orbit rescheduling; run stopped.
+  Passed B5 and final failure dumps/cursors are retained for continuation. 63 focused tests pass.
+  See `docs/reports/inquiry-access-resume-20260906.md`; full story remains unqualified.
 - Compact Question State identity repair passes 130 tests and fresh live Q2 with all twelve citations,
   no Search or repair. Live 48df passed B1–B4 but failed B5: public inquiry notes exposed a private
   reschedule in provider context. A premature review release allowed incidental B6; stopped cleanly
@@ -13001,3 +13002,15 @@ Saved-response reconstruction matches all25 calls through B5 writes, exact State
 width20 batches, without live calls. Fresh provider-free Q5 input excludes the private date.
 The older unchanged v1 corpus rebuild test fails against the current builder; frozen artifacts
 are preserved. No new live call yet; exact-commit rehearsal/live follows. See DEC-282 and plan.
+
+## 2026-09-06 — Saved-prefix live continuation passed access, failed B6 currency
+
+Exact2c11158b preflight reconstructed25 saved calls through B5 writes with matching requests and
+State/batch identities, zero live calls and fresh scripted Q5 isolation. Fresh live Q5 public and
+private both passed in two calls, replaying call-free; a real B5 dump/cursor was saved before release.
+B6 corrected approval duration and rescheduled Orbit but kept the active Project January31 dependency.
+A semantic stop was written. Learning discovery then timed out at180 seconds before B6 questions
+or review. Five new calls total (four completed); no retry/B7. Six width20 batches plus correction,
+121 records; original failed bundle unchanged. Final and passed-checkpoint dumps verified, live DB
+retained, all three preparation DBs verified and cleaned. Separate adjudication preserves both the
+semantic failure and timeout. No post-stop runtime edit. Full report records hashes/proof boundary.

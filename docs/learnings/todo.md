@@ -488,3 +488,9 @@ B7–B8, full story, registry, transfer and production remain deferred. See stat
 Use verified saved-response reconstruction in a new database to avoid repeating prior live calls;
 original failed database stays untouched. See inquiry-access-resume plan. Registry/transfer and
 production remain deferred.
+
+2026-09-06 inquiry-access implementation and targeted live Q5 qualification complete on2c11158b.
+Single authorized continuation ended after five new calls, reusing25 saved calls without providers.
+B6 cross-Object dependency currency fails; Learning discovery additionally timed out. These remain
+for targeted follow-up, with passed B5 dump/cursor and later failure state preserved. No retry here.
+See inquiry-access-resume report. Full story/B7–B8, registry, transfer and production stay deferred.

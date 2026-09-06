@@ -32,3 +32,13 @@ both runtime modules passes. Exact saved25-call reconstruction through B5 writes
 zero live calls and unchanged State/batch identities; provider-free fresh Q5 context excludes
 private date and marker. The old v1 corpus rebuild test fails on unchanged builder/fixture bytes;
 it is unrelated to this repair and its frozen historical artifact is not rewritten.
+
+## Closeout
+
+Exact2c11158b preflight and fresh live Q5 passed;63 focused checks and strict typing for all three
+runtime modules passed. Verified25-call prefix saved repeat live work. Five new calls ran: four
+complete, one180-second Learning timeout. B6 retained a superseded active Project dependency after
+Orbit rescheduling, so semantic stop was already set; timeout ended execution before review.
+No retry or B7. Passed B5 and failure dump/cursor hashes verified, original artifacts unchanged,
+three preparation DBs cleaned and live DB retained. See inquiry-access-resume report for exact
+proof, lifecycle and follow-up boundary. This attempt is closed; full-story gate remains failed.
