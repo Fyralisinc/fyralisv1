@@ -10,7 +10,9 @@
   subsequently passed capture, canonical import, exact mandatory-context preflight and one
   provider-free Think batch. A fresh V2 rerun then passed the same scale with source-scoped actor
   grounding and 10,000 independent curated Project bindings, exact reversed-input replay and one
-  bounded provider-free Think batch; later model stages and company live access remain separately
+  bounded provider-free Think batch. TRIAL-6A now adds provider-free Slack/Notion discovery and
+  secret-reference-only disabled configuration generation for the imminent non-owner trial;
+  OAuth, private-message capture, later model stages and company live access remain separately
   gated.
 - Timebox: approximately 20 hours to a controlled company-data trial.
 - Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
@@ -167,7 +169,8 @@ adapter.
 Implement only:
 
 - bearer-token `auth.test` preflight;
-- cursor-paginated `conversations.list`;
+- cursor-paginated `conversations.list`, with explicit public/private/IM/MPIM discovery modes;
+- a fail-closed user-token check whenever private-channel or direct-message discovery is requested;
 - an explicit channel-ID allowlist;
 - bounded `conversations.history` plus `conversations.replies` for selected thread parents;
 - an explicit oldest timestamp plus high but finite per-channel/page/message/request bounds;
@@ -175,9 +178,12 @@ Implement only:
 - current snapshots of ordinary nonblank messages, including edited timestamp when present;
 - stable channel/message/revision identity and safe skip receipts for unsupported/empty subtypes.
 
-Do not implement OAuth UI/callbacks, direct-message user tokens, files, reactions as separate
-signals, deletes, edit reconciliation, webhooks or continuous polling. Public/private channel
-history is allowed only when every channel ID is manifest-allowlisted and the token is authorized.
+TRIAL-6A does not implement OAuth UI/callbacks or direct-message capture. A later separately tested
+TRIAL-6 boundary may use a consenting user's OAuth token for explicitly selected private channels,
+DMs and group DMs. It must never claim workspace-administrator visibility into conversations that
+the authorizing user cannot see. Files, reactions as separate signals, deletes, edit reconciliation,
+webhooks and continuous polling remain excluded. History is allowed only when every conversation ID
+is manifest-allowlisted and the token is authorized.
 
 Slack's current documentation applies a one-request-per-minute and 15-message page limit to many
 non-Marketplace history/replies installations. At that rate, even ideal continuous acquisition is
@@ -247,9 +253,11 @@ The executable must be impossible to confuse with a deployed role:
 - data retention and database destruction are agreed before company credentials are used.
 
 This lane uses tenant-wide `AccessLabel` only inside the isolated one-company database. It does not
-have the Phase 5 mutable access overlay, RLS proof or revocation fences. Consequently it must not
-ingest private/direct Slack conversations, individually restricted Notion pages, multiple tenants,
-or data that is not approved for the selected model provider.
+have the Phase 5 mutable access overlay, RLS proof or revocation fences. Consequently it may ingest
+private/direct Slack conversations or restricted Notion pages only when the company has approved
+model processing, each private resource is explicitly selected, and Slack DM access is limited to
+separately consenting users. It must not ingest multiple tenants in one database or any data not
+approved for the selected model provider.
 
 ## 6. Implementation boundaries and gates
 
@@ -264,6 +272,9 @@ Each boundary is tests-first, self-reviewed, documented and committed separately
 | TRIAL-4-local provider-free control | implemented | Frozen exact batch/spend plan; exact Retrieval mandatory-context accounting; environment-only database reference; scripted no-change drain; hard prompt/call caps; pause/resume and content-free receipts | Disposable PostgreSQL proves exact byte-digest handoff, no-claim preflight, rejection before claim when a batch exceeds bootstrap capacity, complete scripted accounting, fixed membership, restart and zero State effects/external calls | External model, paid call, data egress or model-quality claim |
 | TRIAL-4-live model canaries | one Notion and one Slack owner-sandbox batch passed; later stages pending | Explicit model/provider and egress acknowledgments; pricing; one/five/25 staged canaries and result review | Each isolated 10-Evidence source batch completed in two successful `gpt-5.6-sol`/medium calls, published exactly ten routes and created three supported Object-local State effects; each later stage still requires review and fresh authorization | Automatic continuation, production activation or full drain without review |
 | TRIAL-5 simulator E2E | implemented | Reproducible runbook and opt-in loopback-only gate against `/home/sarthak/spammer`; deterministic ingestion-scale corpus and large synthetic rehearsal | Complete capture/normalize/import/preflight/scripted-Think is green; replay is required before Think claims; acquisition/import throughput and projected model calls are measured before live use | Company data, external model or production claim |
+| TRIAL-6A safe discovery | implemented locally | Bounded Slack public/private/IM/MPIM and Notion shared-page inventory; explicit human-user token check; canonical JSON POST; disabled configuration generation and mode-0600 collision-safe output | Sanitized HTTP tests prove pagination, stable ordering, workspace/user identity, token omission, undiscovered-resource rejection and private-output permissions; architecture/contracts/types remain green | OAuth, callbacks, tunnels, provider writes, DM capture, database or Think |
+| TRIAL-6B OAuth onboarding | next | Minimal V1-owned Slack/Notion start/callback service, one-time state, exact redirects, protected token references and resource-selection UI | Mock OAuth success/denial/replay/wrong-workspace/secret-redaction tests and non-owner dry run | Real company access, paid Think, donor imports or production deployment claim |
+| TRIAL-6C private capture | pending after 6B | Explicitly selected consenting-user Slack private-channel/DM/MPIM capture through the existing sealed trial path | Mock plus spammer capture/normalize/replay/import/preflight proves channel kinds, actor/container identity and overlap deduplication | Arbitrary employee DMs, implicit scope broadening, webhooks or production authorization |
 | OPTIONAL-TRANSPORT-SHADOW | <=2 h, buffer only | Local MinIO/Kafka containers and byte/count round-trip of the frozen raw/normalized manifests | Shadow output exactly matches frozen manifest; failures do not block Think | Production adapters, offsets, deployed workers or canonical writes |
 | OWNER-SANDBOX | provider path plus isolated Notion and Slack live-model batches passed | Owner's real tokens and a moderate allowlisted sample | Read-only auth/inventory, capture, normalize, sealed replay, canonical import, provider-free Think and one explicitly acknowledged live-model batch per source pass | Company data, automatic paid continuation or full backfill |
 | COMPANY-TRIAL | separately elapsed | Consenting company's credentials/export and sealed scope | Full selected capture/normalization completes; canonical preflight accepted; staged Think canary then capped/full drain | Production activation, serving or Phase 5 claim |

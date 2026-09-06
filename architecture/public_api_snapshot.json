@@ -1814,6 +1814,53 @@
     },
     "required": []
   },
+  "fyralis.connectors.http.EnvironmentSecretReferenceV1": {
+    "additionalProperties": false,
+    "properties": {
+      "variable_name": {
+        "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+        "title": "Variable Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "variable_name"
+    ]
+  },
+  "fyralis.connectors.http.SourceHttpLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_attempts": {
+        "default": 3,
+        "maximum": 5,
+        "minimum": 1,
+        "title": "Max Attempts",
+        "type": "integer"
+      },
+      "max_response_bytes": {
+        "default": 8388608,
+        "maximum": 67108864,
+        "minimum": 1024,
+        "title": "Max Response Bytes",
+        "type": "integer"
+      },
+      "max_retry_after_seconds": {
+        "default": 60,
+        "maximum": 300,
+        "minimum": 0,
+        "title": "Max Retry After Seconds",
+        "type": "integer"
+      },
+      "request_timeout_seconds": {
+        "default": 30,
+        "maximum": 120,
+        "minimum": 1,
+        "title": "Request Timeout Seconds",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
   "fyralis.connectors.normalization.SyntheticRawEvent": {
     "$defs": {
       "EvidenceKind": {
@@ -1959,6 +2006,322 @@
       "locator"
     ]
   },
+  "fyralis.connectors.notion.types.NotionDiscoveryResultV1": {
+    "$defs": {
+      "NotionDiscoveredPageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "page_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_id",
+          "display_name",
+          "url"
+        ],
+        "title": "NotionDiscoveredPageV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "pages": {
+        "items": {
+          "$ref": "#/$defs/NotionDiscoveredPageV1"
+        },
+        "title": "Pages",
+        "type": "array"
+      },
+      "workspace_identity": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Workspace Identity",
+        "type": "string"
+      },
+      "workspace_name": {
+        "anyOf": [
+          {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Workspace Name"
+      }
+    },
+    "required": [
+      "workspace_identity",
+      "workspace_name",
+      "pages"
+    ]
+  },
+  "fyralis.connectors.notion.types.NotionInstallationConfigV1": {
+    "$defs": {
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      },
+      "NotionTrialLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_block_pages": {
+            "default": 100000,
+            "maximum": 1000000,
+            "minimum": 1,
+            "title": "Max Block Pages",
+            "type": "integer"
+          },
+          "max_blocks": {
+            "default": 2000000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Blocks",
+            "type": "integer"
+          },
+          "max_characters_per_page": {
+            "default": 10000000,
+            "maximum": 100000000,
+            "minimum": 1,
+            "title": "Max Characters Per Page",
+            "type": "integer"
+          },
+          "max_depth": {
+            "default": 32,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Max Depth",
+            "type": "integer"
+          },
+          "max_pages": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_requests": {
+            "default": 1000000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Requests",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 100,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "title": "NotionTrialLimitsV1",
+        "type": "object"
+      },
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "allowed_page_ids": {
+        "items": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "type": "string"
+        },
+        "maxItems": 100000,
+        "minItems": 1,
+        "title": "Allowed Page Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "base_url": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Base Url",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "expected_workspace_identity": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Expected Workspace Identity",
+        "type": "string"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "limits": {
+        "$ref": "#/$defs/NotionTrialLimitsV1"
+      },
+      "notion_version": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "title": "Notion Version",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "base_url",
+      "expected_workspace_identity",
+      "credential_reference",
+      "allowed_page_ids",
+      "notion_version",
+      "http_limits",
+      "limits"
+    ]
+  },
+  "fyralis.connectors.notion.types.NotionTrialLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_block_pages": {
+        "default": 100000,
+        "maximum": 1000000,
+        "minimum": 1,
+        "title": "Max Block Pages",
+        "type": "integer"
+      },
+      "max_blocks": {
+        "default": 2000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Blocks",
+        "type": "integer"
+      },
+      "max_characters_per_page": {
+        "default": 10000000,
+        "maximum": 100000000,
+        "minimum": 1,
+        "title": "Max Characters Per Page",
+        "type": "integer"
+      },
+      "max_depth": {
+        "default": 32,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Max Depth",
+        "type": "integer"
+      },
+      "max_pages": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Pages",
+        "type": "integer"
+      },
+      "max_requests": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Requests",
+        "type": "integer"
+      },
+      "page_size": {
+        "default": 100,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Page Size",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
   "fyralis.connectors.runtime.trial_spool.TrialObservationSpoolManifestV1": {
     "$defs": {
       "TrialCaptureAuthorityV1": {
@@ -2088,6 +2451,342 @@
       "skips",
       "truncations"
     ]
+  },
+  "fyralis.connectors.slack.types.SlackDiscoveryResultV1": {
+    "$defs": {
+      "SlackDiscoveredConversationV1": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "is_member": {
+            "title": "Is Member",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "public_channel",
+              "private_channel",
+              "direct_message",
+              "group_direct_message"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "display_name",
+          "kind",
+          "is_member"
+        ],
+        "title": "SlackDiscoveredConversationV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authorizing_user_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Authorizing User Id",
+        "type": "string"
+      },
+      "conversations": {
+        "items": {
+          "$ref": "#/$defs/SlackDiscoveredConversationV1"
+        },
+        "title": "Conversations",
+        "type": "array"
+      },
+      "workspace_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Workspace Id",
+        "type": "string"
+      },
+      "workspace_name": {
+        "anyOf": [
+          {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Workspace Name"
+      }
+    },
+    "required": [
+      "workspace_id",
+      "workspace_name",
+      "authorizing_user_id",
+      "conversations"
+    ]
+  },
+  "fyralis.connectors.slack.types.SlackInstallationConfigV1": {
+    "$defs": {
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      },
+      "SlackTrialLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_export_file_bytes": {
+            "default": 67108864,
+            "maximum": 268435456,
+            "minimum": 1024,
+            "title": "Max Export File Bytes",
+            "type": "integer"
+          },
+          "max_inventory_pages": {
+            "default": 100,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Max Inventory Pages",
+            "type": "integer"
+          },
+          "max_message_characters": {
+            "default": 100000,
+            "maximum": 1000000,
+            "minimum": 1,
+            "title": "Max Message Characters",
+            "type": "integer"
+          },
+          "max_messages": {
+            "default": 1000000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Messages",
+            "type": "integer"
+          },
+          "max_pages_per_resource": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Pages Per Resource",
+            "type": "integer"
+          },
+          "max_requests": {
+            "default": 1000000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Requests",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 100,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "title": "SlackTrialLimitsV1",
+        "type": "object"
+      },
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "allowed_channel_ids": {
+        "items": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "maxItems": 10000,
+        "minItems": 1,
+        "title": "Allowed Channel Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "base_url": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Base Url",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "expected_workspace_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Expected Workspace Id",
+        "type": "string"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "limits": {
+        "$ref": "#/$defs/SlackTrialLimitsV1"
+      },
+      "oldest_timestamp": {
+        "pattern": "^[0-9]{1,20}\\.[0-9]{1,10}$",
+        "title": "Oldest Timestamp",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "base_url",
+      "expected_workspace_id",
+      "credential_reference",
+      "allowed_channel_ids",
+      "oldest_timestamp",
+      "http_limits",
+      "limits"
+    ]
+  },
+  "fyralis.connectors.slack.types.SlackTrialLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_export_file_bytes": {
+        "default": 67108864,
+        "maximum": 268435456,
+        "minimum": 1024,
+        "title": "Max Export File Bytes",
+        "type": "integer"
+      },
+      "max_inventory_pages": {
+        "default": 100,
+        "maximum": 10000,
+        "minimum": 1,
+        "title": "Max Inventory Pages",
+        "type": "integer"
+      },
+      "max_message_characters": {
+        "default": 100000,
+        "maximum": 1000000,
+        "minimum": 1,
+        "title": "Max Message Characters",
+        "type": "integer"
+      },
+      "max_messages": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Messages",
+        "type": "integer"
+      },
+      "max_pages_per_resource": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Pages Per Resource",
+        "type": "integer"
+      },
+      "max_requests": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Requests",
+        "type": "integer"
+      },
+      "page_size": {
+        "default": 100,
+        "maximum": 200,
+        "minimum": 1,
+        "title": "Page Size",
+        "type": "integer"
+      }
+    },
+    "required": []
   },
   "fyralis.evaluation.answerability.AnswerabilityBudget": {
     "additionalProperties": false,

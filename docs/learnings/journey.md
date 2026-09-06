@@ -11895,3 +11895,32 @@ strict mypy across 172 source files and diff hygiene pass. The focused source-tr
 tests and skips 11 default-socket PostgreSQL fixtures; the full disposable rehearsal exercised those
 database paths directly. The previously recorded broader repository suite remains explicitly
 non-green for baseline artifact/environment failures and was not relabeled green.
+
+## 2026-09-06 — Safe Slack/Notion discovery starts non-owner trial onboarding
+
+With the company trial imminent, the requesting project/change owner selected a customer-owned
+internal Slack app, explicitly requested DM coverage, and authorized a temporary HTTPS callback
+tunnel. The first tests were written for bounded Slack public/private/DM/group-DM inventory, Notion
+shared-page search, deterministic JSON POST, token-free results, undiscovered-resource rejection and
+private output permissions. They initially failed because no discovery or POST contracts existed.
+
+TRIAL-6A adds only read-only provider discovery and configuration generation. Slack discovery pins
+the exact workspace and authorizing user, rejects bot tokens whenever private conversations are
+requested, paginates the explicitly requested conversation types and returns stable typed resource
+metadata. Notion discovers only shared pages, canonicalizes UUID-shaped IDs and extracts bounded
+display titles. The app layer accepts only discovered selections and creates disabled existing
+trial configurations containing environment-variable references rather than tokens. Output is
+atomic, mode 0600, collision-safe and stored beneath a mode-0700 directory.
+
+Lifecycle accounting: add two provider discovery modules, strict discovery/configuration contracts,
+one app-layer builder, focused tests and public contract snapshots; modify the bounded HTTP client
+to support deterministic JSON POST and update records. Supersede and retire nothing. Preserve all
+existing capture, normalized spool, Evidence/Object import, fixed-count batching, State, Think and
+production readiness behavior. OAuth/callback/tunnel execution is TRIAL-6B, and selected private
+conversation capture is TRIAL-6C. Company consent, provider credentials and model egress remain
+external gates; TODO-20260906-076 owns eventual removal of the temporary onboarding lane.
+
+The complete connector-plus-architecture run passes with one existing environment-gated skip.
+Strict mypy across 175 source files, repository Ruff, architecture boundaries and regenerated public
+contract snapshots pass. No provider or model was contacted, no secret was used, and no database,
+migration, runtime dependency, deployed role or donor import changed.

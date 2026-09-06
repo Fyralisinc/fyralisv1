@@ -86,3 +86,28 @@ class NotionNormalizationSummaryV1(Contract):
     duplicates: Annotated[int, Field(ge=0)]
     skip_reasons: tuple[str, ...]
     truncation_reasons: tuple[str, ...]
+
+
+class NotionDiscoveryConfigV1(Contract):
+    base_url: NonBlank
+    notion_version: Annotated[str, Field(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")]
+    http_limits: SourceHttpLimitsV1
+    max_search_pages: Annotated[int, Field(ge=1, le=10_000)] = 100
+    page_size: Annotated[int, Field(ge=1, le=100)] = 100
+
+    @field_validator("base_url")
+    @classmethod
+    def base_url_is_safe(cls, value: str) -> str:
+        return validate_trial_base_url(value)
+
+
+class NotionDiscoveredPageV1(Contract):
+    page_id: NotionObjectId
+    display_name: NonBlank
+    url: NonBlank
+
+
+class NotionDiscoveryResultV1(Contract):
+    workspace_identity: NonBlank
+    workspace_name: NonBlank | None
+    pages: tuple[NotionDiscoveredPageV1, ...]

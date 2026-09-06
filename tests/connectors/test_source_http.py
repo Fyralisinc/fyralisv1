@@ -26,7 +26,7 @@ def mock_source(responses: list[tuple[int, dict[str, str], bytes]]) -> Iterator[
     requests: list[tuple[str, str | None]] = []
 
     class Handler(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:
+        def respond(self) -> None:
             requests.append((self.path, self.headers.get("Authorization")))
             status, headers, body = responses.pop(0)
             self.send_response(status)
@@ -34,6 +34,12 @@ def mock_source(responses: list[tuple[int, dict[str, str], bytes]]) -> Iterator[
                 self.send_header(name, value)
             self.end_headers()
             self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            self.respond()
+
+        def do_POST(self) -> None:
+            self.respond()
 
         def log_message(self, format: str, *args: object) -> None:
             return
@@ -70,6 +76,46 @@ def test_bounded_http_retries_429_and_5xx_without_leaking_secret() -> None:
     assert sleeps == [2.0, 2.0]
     assert requests == [("/v1/items", f"Bearer {token}")] * 3
     assert token not in repr(client)
+
+
+def test_json_post_uses_canonical_body_and_never_places_secret_in_url() -> None:
+    class Response:
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self, limit: int) -> bytes:
+            return b'{"ok":true}'
+
+    class CapturingOpener:
+        request: object | None = None
+
+        def open(self, request: object, timeout: int) -> Response:
+            self.request = request
+            return Response()
+
+    token = "synthetic-secret-never-log"
+    opener = CapturingOpener()
+    client = SourceHttpClient(
+        base_url="https://api.notion.com",
+        credential=SourceRuntimeCredentialV1(secret=SecretStr(token)),
+        limits=SourceHttpLimitsV1(),
+    )
+    client._opener = opener  # type: ignore[assignment]
+
+    response = client.post_json("/v1/search", {"z": 1, "a": "caf\u00e9"})
+
+    request = opener.request
+    assert request is not None
+    assert request.get_method() == "POST"  # type: ignore[union-attr]
+    assert request.full_url == "https://api.notion.com/v1/search"  # type: ignore[union-attr]
+    assert request.data == b'{"a":"caf\\u00e9","z":1}'  # type: ignore[union-attr]
+    assert request.headers["Authorization"] == f"Bearer {token}"  # type: ignore[union-attr]
+    assert request.headers["Content-type"] == "application/json"  # type: ignore[union-attr]
+    assert token not in request.full_url  # type: ignore[union-attr]
+    assert response.payload == {"ok": True}
 
 
 def test_auth_malformed_json_and_retry_after_fail_safely() -> None:

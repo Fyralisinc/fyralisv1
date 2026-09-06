@@ -7505,3 +7505,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   and historical artifacts. Preserve migrations, canonical Object/State semantics, provider reads,
   access behavior, fixed-count batching and every production gate. The requesting project/change
   owner retains cleanup responsibility under TODO-20260906-076.
+
+## DEC-20260906-261 — Discover private Slack scope through consenting user authority
+
+- Status: accepted for the temporary company-trial onboarding lane only; this is not production
+  Slack authorization or approval to process any company's data.
+- Authority: Sarthak Sharma, requesting project/change owner, selected a customer-owned internal
+  Slack app, requested DM coverage, and authorized a temporary HTTPS callback tunnel on 2026-09-06.
+  Actual company consent, each Slack user's authorization, provider credentials and model-data
+  egress remain external live gates.
+- Decision: use a human user OAuth token for private-channel, DM and group-DM discovery rather than
+  pretending a bot or workspace administrator can see every conversation. Discovery records the
+  exact workspace and authorizing user, returns only provider-visible resources, requires explicit
+  selection, and generates a disabled configuration containing an environment secret reference but
+  no token. A bot token is rejected whenever private-conversation discovery is requested.
+- Notion and output boundary: discover only pages returned by Notion's shared-content search;
+  canonicalize UUID spellings before selection. Inventory/configuration files are immutable on
+  collision and mode 0600 under a mode-0700 directory. OAuth exchange and token storage remain
+  TRIAL-6B; private-message acquisition/normalization remains TRIAL-6C.
+- Lifecycle: add provider discovery contracts/clients, bounded JSON POST, configuration builders,
+  public contract snapshots and focused tests. Preserve existing capture, Evidence, Object,
+  batching, State and Think behavior. Add no migration, runtime dependency, provider write, donor
+  import, OAuth callback, deployment role or production-readiness claim. Remove the temporary
+  onboarding lane under TODO-20260906-076 after the governed production path replaces it.

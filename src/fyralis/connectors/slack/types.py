@@ -1,5 +1,5 @@
 import unicodedata
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
 
@@ -86,3 +86,31 @@ class SlackNormalizationSummaryV1(Contract):
     duplicates: Annotated[int, Field(ge=0)]
     skip_reasons: tuple[str, ...]
     truncation_reasons: tuple[str, ...]
+
+
+class SlackDiscoveryConfigV1(Contract):
+    base_url: NonBlank
+    include_private_channels: bool = False
+    include_direct_messages: bool = False
+    http_limits: SourceHttpLimitsV1
+    max_inventory_pages: Annotated[int, Field(ge=1, le=10_000)] = 100
+    page_size: Annotated[int, Field(ge=1, le=200)] = 100
+
+    @field_validator("base_url")
+    @classmethod
+    def base_url_is_safe(cls, value: str) -> str:
+        return validate_trial_base_url(value)
+
+
+class SlackDiscoveredConversationV1(Contract):
+    conversation_id: NonBlank
+    display_name: NonBlank
+    kind: Literal["public_channel", "private_channel", "direct_message", "group_direct_message"]
+    is_member: bool
+
+
+class SlackDiscoveryResultV1(Contract):
+    workspace_id: NonBlank
+    workspace_name: NonBlank | None
+    authorizing_user_id: NonBlank
+    conversations: tuple[SlackDiscoveredConversationV1, ...]

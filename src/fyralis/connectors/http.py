@@ -126,6 +126,30 @@ class SourceHttpClient:
         *,
         query: Mapping[str, str | int] | None = None,
     ) -> SourceJsonResponseV1:
+        return self._request("GET", path, query=query)
+
+    def post_json(
+        self,
+        path: str,
+        payload: Mapping[str, object],
+    ) -> SourceJsonResponseV1:
+        body = json.dumps(dict(payload), sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return self._request(
+            "POST",
+            path,
+            body=body,
+            extra_headers={"Content-Type": "application/json"},
+        )
+
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        query: Mapping[str, str | int] | None = None,
+        body: bytes | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+    ) -> SourceJsonResponseV1:
         if not path.startswith("/") or "?" in path or "#" in path:
             raise ValueError("source path must be absolute and query-free")
         url = f"{self._base_url}{path}"
@@ -135,8 +159,9 @@ class SourceHttpClient:
             "Accept": "application/json",
             "Authorization": f"Bearer {self._credential.secret.get_secret_value()}",
             **self._default_headers,
+            **dict(extra_headers or {}),
         }
-        request = Request(url, method="GET", headers=headers)
+        request = Request(url, data=body, method=method, headers=headers)
         for attempt in range(1, self._limits.max_attempts + 1):
             if self._request_budget is not None and self._requests >= self._request_budget:
                 raise SourceHttpError("source request budget exhausted")
