@@ -437,3 +437,9 @@ creation and production promotion remain outside this work. See DEC-278 and the 
 provider-free rehearsal. Implementation/recovery gates are complete; the full live semantic gate
 remains failed/unqualified and transfer remains deferred. Rehearsal database cleanup is complete
 with verified retained dumps. The failed live database remains intentionally retained as evidence.
+
+2026-09-06 fresh live authorization executed: original six-case Learning follow-through now has
+checkpoint-level live evidence. Full gate remains failed at Q2: stored CCCCCC duration omitted
+from question context and not searched. Further implementation/requalification is deferred.
+Also retain the interrupted third batch and live database; the harness needs an explicit semantic
+stop boundary before another qualification. No transfer or production promotion is authorized here.

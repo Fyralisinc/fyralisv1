@@ -98,3 +98,11 @@ its single live attempt on 4f438a0f failed after forty records/twelve calls. Bot
 have bounded post-stop fixes but no live requalification. Transfer is not run. Both rehearsal
 databases were verified/dumped and removed; all failed evidence remains retained. See the dated
 coherent-company-loop report for artifacts, source digests, removed paths and remaining proof limits.
+
+## Fresh authorization, 2026-09-06
+
+The user's subsequent “go for the run” authorized one new development attempt on corrected bytes,
+superseding only the previous authorization's no-second-run boundary. Exact-current preflight
+passed. Live 051441Z passed the Learning handoff but failed Q2 coverage; stopped and preserved.
+No transfer, runtime edits, promotion or further retry followed. See the report for manual-stop
+accounting and the remaining answer-context/Search completeness gate.

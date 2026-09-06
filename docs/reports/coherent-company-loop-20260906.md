@@ -1,7 +1,7 @@
 # Coherent company loop — implementation and qualification, 2026-09-06
 
 The coherent-loop repairs are implemented in the isolated `codex/changing-company-story` worktree.
-The full live semantic gate has **not passed**. The single development run stopped after forty
+The full live semantic gate has **not passed**. A newly authorized requalification is recorded below; it passed the Learning handoff but failed Q2 context completeness. The following original closeout describes the earlier authorization. The single development run stopped after forty
 records/twelve physical calls. Its failures were diagnosed and repaired with provider-free tests;
 no second live or transfer run was made. Object registry and original main remain unchanged.
 
@@ -123,3 +123,52 @@ failure databases remain evidence. The native rehearsal database has a separate 
 The remaining product gate is a newly bounded live run of the complete story on corrected bytes,
 followed by transfer only if every semantic checkpoint passes. This authorization's development
 live attempt has ended; no automatic retry, failed-database replay, transfer or scale run follows.
+
+
+## Fresh authorization and live requalification — 2026-09-06 05:14 UTC
+
+The user explicitly requested “go for the run,” authorizing one fresh development run after the
+previous closeout. No runtime, schema, prompt, test, registry or selector changes were made.
+The exact-24b0e766 provider-free rehearsal passed all 161 records, eight width-20 batches,
+thirteen questions, actual Search and call-free replay. Its receipt is
+`artifacts/evaluation/changing-company-story-v2/provider-free-20260906T051416Z/receipt.json`.
+Its inactive disposable database was removed after dump hash and pg_restore catalog verification;
+`cleanup-v1.json` records cleanup without rewriting the receipt.
+
+Live run: `artifacts/evaluation/changing-company-story-v2/live-20260906T051441Z`.
+Runtime digest remained `dcaea4c17c345092e9cfd7d228238ca8af59a893f0dc960c3465f8697b3eb0d6`.
+Same native v2 corpus, sol medium, 180 seconds, zero transport retries, 128-call ceiling.
+
+**Learning handoff passed this checkpoint.** Discovery call 9 resumed the original six-Project
+ownership comparison; hypothesis call 10 persisted a narrow January association with explicit
+causal/generalization limits. State contains one synthesized version; the original inquiry is
+resolved. All issued case references were valid in the completed Learning responses.
+
+**Q2 failed.** The five-day CCCCCC duration is persisted in checkpoint 2 as
+`olstev_63ce9da46a17bb2ee933260d1756a6e4`. Requests 11 and 12 include its ownership and approval
+status but omit that duration. Search call 11 requests only AAAAAA and BBBBBB. Answer 12 therefore
+reports CCCCCC's duration unavailable and cannot give the complete requested comparison. This is
+an evidenced question-context/Search coverage failure; it does not show Learning missing the case.
+The exact selection/ranking cause needs further investigation before changing code.
+
+The frozen rubric stops on a decisive semantic failure. Operational stopping was imperfect:
+terminating the in-flight call 13 produced an operator-induced protocol error, but the harness
+continued Q3 calls 14/15 and started call 16. Interrupting the runner then stopped execution with
+exit 130; its finally block saved the database dump/export. KeyboardInterrupt bypassed normal
+receipt creation. `operator-stop-receipt-v1.json` explicitly records this intervention instead of
+misrepresenting it as a spontaneous runtime failure. No further run was attempted.
+
+Accounting: sixteen physical calls started, fourteen valid completed responses, two complete
+width-20 assimilation batches, 38 observed State versions and one synthesized version. Runner
+progress recorded sixty ingested records/next ordinal 61, but the third assimilation batch remained
+running. Ingestion progress is not semantic completion. Later correction/dependency changes,
+February learning revision, complete replay and transfer remain unqualified.
+
+Database `fyralis_changing_story_a4ff12aace47` remains preserved. Its catalog-verified dump SHA-256:
+`6b2d9c3c8677c10f0bebc463326294c6be05a7441466472324676023ed7fe7b6`.
+Separate semantic adjudication, post-stop database snapshot, runner output and a self-excluding
+artifact manifest preserve the evidence. All previous failed receipts/databases remain untouched.
+
+Records changed: journey current position and dated entry; plan and TODO qualification status;
+this report; reusable lesson about stop semantics. No design decision was made, so decisions.md
+requires no new entry. No implementation was added, retired or deleted during this qualification.

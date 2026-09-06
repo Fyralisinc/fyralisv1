@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Fresh user-authorized live requalification on 24b0e766 passed the original Learning handoff:
+  one bounded January association persisted and the inquiry resolved. Q2 failed because question
+  context omitted CCCCCC's stored five-day duration and Search only requested A/B. Stopped under
+  the semantic gate: sixteen calls started, two completed batches; third batch left running after
+  operator interruption. Database/dump and separate operator-stop receipt retained. Complete live
+  coherence and transfer remain unqualified. See the fresh-run section of the coherent-loop report.
 - In isolated `codex/changing-company-story`, coherent-loop repairs are implemented, with the live
   gate still failed. The v2 run on 4f438a0f processed forty records in two width-20 batches and stopped
   after twelve physical calls on a mistyped case ID. Six complete January cases were visible, but
@@ -12861,3 +12867,15 @@ bundle and database, original v1 receipts and main remain untouched. The two pre
 architecture violations remain explicitly reported. Implementation and authorized bounded
 qualification are closed; full live semantic proof and conditional transfer remain unqualified.
 No second live call, production promotion, Object registry change or further autonomous run follows.
+
+## 2026-09-06 — Fresh coherent-loop live qualification
+
+Fresh user-authorized live requalification on 24b0e766 passed the original Learning handoff:
+  one bounded January association persisted and the inquiry resolved. Q2 failed because question
+  context omitted CCCCCC's stored five-day duration and Search only requested A/B. Stopped under
+  the semantic gate: sixteen calls started, two completed batches; third batch left running after
+  operator interruption. Database/dump and separate operator-stop receipt retained. Complete live
+  coherence and transfer remain unqualified. See the fresh-run section of the coherent-loop report.
+
+Exact-current provider-free rehearsal passed and was dump-verified/cleaned. Runtime bytes and
+original main stayed unchanged. The failed live database remains evidence; no automatic retry.

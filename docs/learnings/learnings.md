@@ -5175,3 +5175,11 @@ retaining the same validator. Do not recover it by guessing which Object the mod
 Assert the actual fixture population. The initial new test requested six Projects from an older
 helper that returned at most three; its recovery checks passed but did not prove six-case capacity.
 The corrected fixture explicitly asserts six and exercises eighteen current lineages.
+
+## 2026-09-06 — Stop the harness, not just its provider child
+
+A failed semantic checkpoint needs an explicit runner-level stop. Terminating the in-flight
+provider can become a recorded protocol failure while the harness continues to later questions
+and ingestion. This run required runner SIGINT; finally saved dumps but KeyboardInterrupt bypassed
+normal receipt creation. Preserve an explicit operator-stop receipt and distinguish injected
+failures from model defects. Native-record progress alone does not prove completed assimilation.
