@@ -8,7 +8,10 @@
   Notion and Slack Codex canaries also passed as two separately authorized one-batch runs on
   2026-09-06. A purpose-built 10,000-message/four-year Slack plus 18,000-block Notion scale run
   subsequently passed capture, canonical import, exact mandatory-context preflight and one
-  provider-free Think batch; later model stages and company live access remain separately gated.
+  provider-free Think batch. A fresh V2 rerun then passed the same scale with source-scoped actor
+  grounding and 10,000 independent curated Project bindings, exact reversed-input replay and one
+  bounded provider-free Think batch; later model stages and company live access remain separately
+  gated.
 - Timebox: approximately 20 hours to a controlled company-data trial.
 - Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
   complete V1 Evidence/Object/Think path on a staged cohort, and make the expensive model drain
@@ -373,6 +376,25 @@ Import replay was intentionally attempted after that route publication and rejec
 import audit requires every imported route still pending. Therefore deterministic import replay
 must run before any Think stage; the earlier byte-identical replay proof remains valid, while this
 post-claim rejection is fail-closed ordering evidence rather than replay success.
+
+After the grounding amendment, a new fresh-database rehearsal reused the same sealed scale corpus
+with provider processes stopped and credential variables absent. The Slack and Notion spools again
+verified at 10,000 and three observations. The corrected synthetic catalog deliberately selected a
+Project phrase present once in every Slack message body rather than the source-container title:
+container-title spans are reserved, so the resolver correctly refused the first overlapping catalog
+choice. Fresh V2 import produced 15,940 Evidence, 11 Objects and exactly 41,880 resolved bindings:
+15,940 source containers, 15,940 source-scoped actors and 10,000 curated Project mentions. It took
+approximately 14.6 minutes locally; reversed-input replay took approximately 9.5 minutes and emitted
+byte-identical receipt SHA-256 `f02fed286cc64c4f49018e1b2129af9d0defa3092e8a79678fba477edf8c3057`.
+No Evidence was blank or exceeded 8,000 characters, and no current binding was ambiguous.
+
+Exact V2 preflight covered all 3,188 five-item batches in 2.92 seconds. The largest mandatory
+context was 16,962 characters under the 20,000-character bootstrap cap; the largest trigger was
+16,444 characters. One provider-free batch completed in 16.77 seconds with one scripted call, zero
+external calls/failures/State effects and exactly five published routes, leaving 15,935 pending.
+The unchanged conservative full-plan ceiling remains 15,940 physical calls and 239,100,000 estimated
+input tokens. This is local correctness and restart evidence, not provider throughput, paid-drain
+authorization, a production SLO or company-data qualification.
 
 The 2026-09-06 owner-sandbox qualification used one rotated Slack bot token and one Notion internal
 connection token from a protected file outside the repository. Exact read-only identity and access

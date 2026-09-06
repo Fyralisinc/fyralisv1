@@ -190,6 +190,22 @@ The complete plan still projected a deliberately conservative ceiling of 15,940 
 239,100,000 input tokens. Use a bounded, owner-approved cross-source/time cohort for paid Think;
 never drain a company-scale plan merely because provider-free ingestion passed.
 
+A later fresh-database V2 rehearsal reused those exact sealed spools with both mock providers
+stopped and credential variables absent. A catalog phrase placed only inside the trusted container
+title yielded zero entity bindings by design because container spans are reserved. After selecting
+an independent phrase present once in each synthetic Slack body, clean import produced 15,940
+Evidence, 11 Objects and 41,880 resolved bindings: 15,940 containers, 15,940 source-scoped actors and
+10,000 curated Project mentions. Import took approximately 14.6 minutes; reversed-input replay took
+approximately 9.5 minutes and reproduced exact receipt SHA-256
+`f02fed286cc64c4f49018e1b2129af9d0defa3092e8a79678fba477edf8c3057`. The database had zero blank or
+over-8,000-character Evidence, zero ambiguous current bindings and zero duplicate Evidence IDs.
+
+Exact preflight covered 3,188 five-item batches in 2.92 seconds, peaking at 16,962 mandatory-context
+characters and 16,444 trigger characters. One bounded provider-free batch completed in 16.77
+seconds with one local call, zero external calls/failures/State effects and exactly five published
+routes. The remaining 15,935 routes were deliberately not drained. These timings are local
+rehearsal evidence only; exact catalog grounding materially increases first-import and replay work.
+
 Historical `trial-think-preflight-v1` receipts omit mandatory Retrieval cost. Preserve them as
 evidence, but do not pass them to either scripted or live Think; both controllers accept V2 only.
 

@@ -133,8 +133,10 @@ dated journey entries are append-only and preserve what happened, including mist
   production activation or later live stage is authorized. A subsequent trial-only grounding
   amendment now creates source-scoped actor Objects, permits an explicit digest-bound entity
   catalog, aggregates multiple exact bindings into Think context, and emits a V2 canonical-import
-  receipt. No cross-source identity merge, inferred NER, batching change or production claim is
-  included.
+  receipt. A fresh grounded scale rehearsal now proves all 15,940 Evidence with container and actor
+  bindings plus 10,000 independent curated Project bindings, byte-identical reversed-input replay,
+  exact five-item Think preflight and one bounded provider-free batch. No cross-source identity
+  merge, inferred NER, batching change or production claim is included.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11849,3 +11851,47 @@ scale probes each imported 1,000 Slack Evidence: source-container plus actor gro
 2,000 exact bindings in 26.93 seconds, while every item also matching one curated Project produced
 3,000 exact bindings in 43.31 seconds. Both temporary databases were destroyed. These are local
 component timings, not a company-volume SLO or production claim.
+
+## 2026-09-06 — Grounded full-scale rehearsal passes sealed replay through bounded Think
+
+The final provider-free rehearsal regenerated the purpose-built sibling-spammer corpus in a
+disposable PostgreSQL database: 10,000 Slack messages across five channels and four years plus
+three Notion pages containing 18,000 blocks and 14.4 million source characters. The first seed
+attempts were explicitly non-green because no simulator database was running and then because the
+sibling `.env` selected an incompatible cached database user. Starting an authorized disposable
+database and supplying its synthetic URL explicitly resolved the environment mismatch. Loopback
+capture sealed 10,000 Slack and three Notion observations with zero skips/truncations. With both
+mock providers stopped and both credential variables absent, exact replay reproduced spool digests
+`be355f0a1bd6ff4961bcad5a56c62e05a4fde539357980ff846800f311623559` and
+`69972e52f16d97295360e8a840f053b4e5c993f8b3ebb813a23cffee59ddcc80`.
+
+The first fresh V2 import was correct but showed zero curated-entity bindings: the catalog label
+occurred only in the source-container title, whose span is intentionally reserved for the trusted
+provider reference. No runtime rule changed. The synthetic catalog was corrected to use one
+independent phrase in each Slack body, and the disposable V1 database was recreated and migrated.
+The final fresh import produced exactly 15,940 Evidence, 11 Objects and 41,880 resolved bindings:
+15,940 container, 15,940 source-scoped actor and 10,000 curated Project bindings. It took
+approximately 14.6 minutes. Reversed-input replay took approximately 9.5 minutes, created no
+duplicate Evidence and emitted byte-identical receipt SHA-256
+`f02fed286cc64c4f49018e1b2129af9d0defa3092e8a79678fba477edf8c3057`.
+
+Exact preflight covered all 3,188 five-item batches in 2.92 seconds. Mandatory context peaked at
+16,962 characters under the 20,000-character bootstrap cap; trigger content peaked at 16,444.
+One provider-free batch completed in 16.77 seconds with one scripted call, zero external calls,
+failures or State effects, publishing exactly five routes and leaving 15,935 pending. The database
+audit found one tenant, zero blank or over-8,000-character Evidence, zero ambiguous current
+bindings and zero duplicate Evidence IDs. The full-plan conservative ceiling remains 15,940
+physical calls and 239,100,000 estimated input tokens, so no company-wide paid drain is implied.
+
+Lifecycle accounting: modify only the expedited plan, runbook, journey and reusable learnings. Add
+no source code, runtime path, schema, migration, dependency, configuration template or test. Retire
+or supersede nothing; preserve the sealed local proof until cleanup, the fixed-count Think path and
+all company-data, external-model and production gates. `decisions.md` and `todo.md` require no
+change because the rehearsal made no new architectural decision and resumed or completed no
+existing deferral. After recording the content-free proof, both disposable databases were destroyed,
+all mock listeners were confirmed stopped and the synthetic artifacts were moved to local trash,
+where they remain recoverable until that trash is emptied. Architecture, contract snapshots, Ruff,
+strict mypy across 172 source files and diff hygiene pass. The focused source-trial suite passes 34
+tests and skips 11 default-socket PostgreSQL fixtures; the full disposable rehearsal exercised those
+database paths directly. The previously recorded broader repository suite remains explicitly
+non-green for baseline artifact/environment failures and was not relabeled green.

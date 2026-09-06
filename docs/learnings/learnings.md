@@ -4814,3 +4814,16 @@ exact content-free cost per batch. Prove deterministic import replay before Thin
 route, because a strict importer should not pretend that a post-Think corpus is still wholly
 pending. Keep paid execution on an explicitly bounded cohort even when ingestion-scale correctness
 passes; a successful local no-change call says nothing about the affordability of a full drain.
+
+## LRN-20260906-328 — Prove catalog grounding on a span independent of trusted source context
+
+A synthetic catalog Object used the same label as the trusted source-container title. Import
+correctly reserved that title span for the exact provider reference and produced zero catalog
+bindings, even though the Object itself existed. Object count alone therefore did not prove that
+curated entity grounding operated on Evidence body text.
+
+Future guardrail: include at least one unambiguous catalog phrase in an independent content span and
+assert the resolver-specific binding count, not merely registered Objects or total bindings. Keep
+source-container and actor context spans reserved so catalog matching cannot overwrite or
+double-claim trusted source authority. Measure first import and exact replay with representative
+binding multiplicity because safe idempotent revalidation still has material database cost.
