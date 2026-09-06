@@ -528,3 +528,10 @@ fails under both old and revised prompts. Explicit-history and several regressio
 this does not qualify committed coherence. Prior B6/full-story/production deferrals remain open.
 Do not treat this branch as a qualified replacement or infer another experiment from the existing
 authorization. See world-model-prompt-comparison-20260906 report; original B5 checkpoint preserved.
+
+2026-09-06 full-story qualification resumed as an old/new policy diagnostic on the isolated prompt
+branch. Both arms stopped at the shared synthesized-State EXTEND support-validation defect: old
+B7/40calls and revised B2/11calls. Neither qualifies the full story or prompt promotion. The run
+performed no runtime repair or continuation after these failures. Preserve both databases/dumps
+and exact Learning proposals; subsequent repair/testing must retain the original rejection proof.
+Existing full-story, final Learning comparison, registry and production deferrals remain open.

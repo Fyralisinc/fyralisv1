@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Full-story diagnostic comparison: old policy stops in B7 Learning after40 calls; revised policy
+  stops in B2 Learning after11. Both hit the same verified partial-row support-lineage validation
+  bug (old10vs6 Evidence; revised12vs6). Observed State committed; failed learned writes did not.
+  Prompt superiority/full story remain unqualified. See changing-story-prompt-comparison report.
 - Eight distinct matched scenarios: all8 semantic checks pass with original Evidence and all8
   without it (16 calls, proposals only). The earlier Orbit advantage does not generalize to these
   clearer situations. No runtime change; see docs/reports/evidence-preservation-varied-20260906.md.
@@ -13153,3 +13157,15 @@ with original sources and8/8 without. Original sources exactly repeat State fact
 support a general source-necessity thesis; ambiguous Orbit scope and full-history failure remain
 unqualified. Preserve canceled zero-call plan, setup syntax error and all new immutable receipts.
 No runtime/prompt changes, writes, review or extra live calls.
+
+## 2026-09-06 — Old/new story runs expose shared Learning support-validation defect
+
+Two fresh arms on identical current runtime, old e8cce5cf policy/wrapper overlay versus branch
+defaults. Both exact64-call-cap rehearsals pass.51 live calls total; baseline reaches B7 Assimilation
+with9 questions answered, candidate reaches B2 Assimilation withQ1. Both fail synthesized-State
+validation because its partial-row SELECT omits support_mode and predecessor lineage, unlike the
+Learning builder. Read-only actual-DB proof yields12vs6 Evidence for candidate and10vs6 for baseline.
+Candidate early fused State preserves the intended review facts; no end-to-end quality advantage
+can be concluded. Baseline B4 acceptance loss is recorded despite correct source-backed answers.
+Diagnostic continuation never bypassed trusted/runtime/access gates. Preserve all failed DBs/dumps,
+proposals and checkpoints. No runtime repair, extra run or promotion; later Learning/story gates open.

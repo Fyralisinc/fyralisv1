@@ -5322,3 +5322,13 @@ difference is case-specific evidence, not a general requirement to replay origin
 repetition plus citation authority remains a combined intervention. Count different scenarios
 separately from repeated samples, assess full retained meaning, and do not equate small synthetic
 coverage with production generality or original-failure repair.
+
+## 2026-09-06 — A partial-row query can silently change support semantics
+
+The Learning writer loads full observed rows and follows EXTEND predecessors, while synthesized
+State validation selected no support_mode/predecessor fields and therefore defaulted those same
+rows to REPLACE. Legitimate inherited Evidence was rejected as extra. Reproduce builder/validator
+support sets on the same stored bases before blaming model citations. Both old and revised prompts
+can expose the defect; compact fused State merely reaches it earlier. Scripted full-story rehearsal
+did not exercise this combination. A learned-write failure can leave observed State advanced while
+the previous learned belief remains active; do not claim atomic source-to-Learning convergence.
