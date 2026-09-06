@@ -2849,6 +2849,24 @@
         "title": "Connector Installation Id",
         "type": "string"
       },
+      "conversation_kinds": {
+        "default": [
+          "public_channel"
+        ],
+        "items": {
+          "enum": [
+            "public_channel",
+            "private_channel",
+            "direct_message",
+            "group_direct_message"
+          ],
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Conversation Kinds",
+        "type": "array",
+        "uniqueItems": true
+      },
       "credential_reference": {
         "$ref": "#/$defs/EnvironmentSecretReferenceV1"
       },

@@ -14,9 +14,16 @@ from fyralis.ingestion import (
     TrialSourceAuthorityAssertionV1,
 )
 
-from .client import SlackAcquisitionError, slack_configuration_digest_v1
+from .client import (
+    SlackAcquisitionError,
+    _conversation_display_name,
+    _conversation_kind,
+    slack_configuration_digest_v1,
+)
 from .export import slack_export_selection_digest_v1
 from .types import (
+    PUBLIC_SLACK_CONVERSATION_KINDS,
+    SlackConversationKind,
     SlackExportSelectionV1,
     SlackInstallationConfigV1,
     SlackNormalizationSummaryV1,
@@ -95,26 +102,28 @@ def normalize_slack_capture_v1(
     ):
         raise SlackAcquisitionError("Slack normalization configuration does not match capture")
 
-    channels: dict[str, str] = {}
+    conversations: dict[str, tuple[str, SlackConversationKind]] = {}
     for receipt, raw in custody.iter_all_pages("slack"):
         if receipt.resource_id not in sealed_resources:
             raise SlackAcquisitionError("captured Slack page is outside the sealed manifest")
-        if receipt.resource_id not in {"channel-inventory", "export-channel-inventory"}:
-            continue
         payload = _json(raw)
-        values = payload.get("channels") if type(payload) is dict else payload
+        if receipt.resource_id in {"channel-inventory", "export-channel-inventory"}:
+            values = payload.get("channels") if type(payload) is dict else payload
+        elif receipt.resource_id.startswith("conversation:"):
+            values = [payload.get("channel")] if type(payload) is dict else None
+        else:
+            continue
         if type(values) is not list:
             raise SlackAcquisitionError("captured Slack channel inventory is malformed")
         for item in values:
             if type(item) is not dict or type(item.get("id")) is not str:
                 raise SlackAcquisitionError("captured Slack channel is malformed")
             channel_id = item["id"]
-            name = item.get("name")
             if channel_id in configuration.allowed_channel_ids:
-                if type(name) is not str or not name.strip():
-                    raise SlackAcquisitionError("captured Slack channel name is malformed")
-                channels[channel_id] = unicodedata.normalize("NFC", name)
-    if set(channels) != configuration.allowed_channel_ids:
+                kind = _conversation_kind(item)
+                name = _conversation_display_name(item, kind)
+                conversations[channel_id] = (unicodedata.normalize("NFC", name), kind)
+    if set(conversations) != configuration.allowed_channel_ids:
         raise SlackAcquisitionError("captured Slack inventory is missing an allowlisted channel")
 
     skipped: Counter[str] = Counter()
@@ -170,6 +179,16 @@ def normalize_slack_capture_v1(
                 raise SlackAcquisitionError("captured Slack thread timestamp is malformed")
             user = message.get("user")
             author = f"slack:user:{user}" if type(user) is str and user else None
+            display_name, conversation_kind = conversations[channel_id]
+            attributes: tuple[tuple[str, str], ...] = (
+                ("slack_channel_id", channel_id),
+                ("slack_thread_timestamp", thread_timestamp or message_timestamp),
+            )
+            if (
+                isinstance(configuration, SlackInstallationConfigV1)
+                and configuration.conversation_kinds != PUBLIC_SLACK_CONVERSATION_KINDS
+            ):
+                attributes += (("slack_conversation_kind", conversation_kind),)
             value = NormalizedObservationV1(
                 source_type="slack",
                 authority_assertion=TrialSourceAuthorityAssertionV1(
@@ -195,13 +214,10 @@ def normalize_slack_capture_v1(
                 container_claim=SourceContainerClaimV1(
                     reference_namespace="slack.channel.id",
                     reference_value=channel_id,
-                    display_name=channels[channel_id],
+                    display_name=display_name,
                     object_kind="other",
                 ),
-                attributes=(
-                    ("slack_channel_id", channel_id),
-                    ("slack_thread_timestamp", thread_timestamp or message_timestamp),
-                ),
+                attributes=attributes,
                 raw_objects=(_lineage(receipt),),
                 normalizer_version=NORMALIZER_VERSION,
             )

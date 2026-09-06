@@ -109,6 +109,7 @@ def test_slack_callback_discovers_private_and_direct_resources_then_writes_disab
     saved = json.loads(result.slack_configuration_path.read_text())
     assert saved["enabled"] is False
     assert saved["allowed_channel_ids"] == ["D-DM", "G-PRIVATE"]
+    assert saved["conversation_kinds"] == ["direct_message", "private_channel"]
     assert saved["credential_reference"] == {"variable_name": "FYRALIS_COMPANY_SLACK_USER_TOKEN"}
 
 

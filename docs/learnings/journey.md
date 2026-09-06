@@ -139,7 +139,9 @@ dated journey entries are append-only and preserve what happened, including mist
   merge, inferred NER, batching change or production claim is included. TRIAL-6A/6B now add bounded
   Slack/Notion resource discovery, disabled allowlist generation and a loopback-only mocked OAuth
   onboarding surface for one consenting Slack user and one Notion connection. No real provider,
-  tunnel or company-data onboarding has run, and selected private-message capture remains TRIAL-6C.
+  tunnel or company-data onboarding has run. TRIAL-6C now provider-free qualifies explicitly
+  selected private-channel/DM/group-DM capture through sealed replay, V2 actor/container grounding,
+  exact preflight and one scripted Think batch; multi-user and real-provider DM capture remain gated.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11949,9 +11951,48 @@ one-time bootstrap, a Secure/HttpOnly/SameSite=Strict cookie, exact-Origin form 
 provider strings, bounded bodies and no request logging. Startup/health output contains no secrets.
 
 Self-review also found that JSON key sorting did not make serialized `frozenset` allowlists stable.
-The existing private-config writer now explicitly sorts only its two evidenced unordered allowlist
+The existing private-config writer now explicitly sorts only its evidenced unordered authority
 fields before atomic write. No migration, runtime dependency, provider write, donor import,
 capture behavior, Evidence/Object/State semantics, fixed-count batching, deployed role or Think
 path changed. Provider-free tests use only sanitized mock responses; no OAuth provider or tunnel was
 contacted. TRIAL-6C remains responsible for proving selected private-channel/DM/MPIM acquisition
 through the sealed ingestion lane, and real company consent/credentials/model egress remain gated.
+
+## 2026-09-06 — Selected Slack DMs pass provider-free sealed ingestion and scripted Think
+
+TRIAL-6C started with failing tests because the existing Slack installation contract and capture
+path knew only public channels. The smallest compatibility-preserving extension adds an exact set of
+conversation kinds. Public-only configurations that omit this field retain the prior digest and
+normalization bytes. Onboarding derives the field from selected typed inventory and serializes it in
+stable order. Any non-public selection rejects bot authority before inventory or history reads.
+
+Initial implementation reused `conversations.list` with private and DM types. Self-review rejected
+that approach because raw custody would have retained metadata for unselected private conversations.
+The final path calls `conversations.info` independently for each selected ID, validates its returned
+kind, then reads only that conversation's bounded history and replies. Normalization derives stable
+private/DM/group-DM container labels, records `slack_conversation_kind`, preserves source-scoped
+actor IDs and explicitly skips a thread parent repeated in replies. It retains the established
+`slack.channel.id` source-reference namespace so the temporary addition does not fork Object
+identity or existing adapters.
+
+Sanitized V1 tests prove selected-only requests, bot rejection, all three non-public kinds, typed
+container/actor output, thread-parent overlap deduplication, stable configuration serialization and
+the historical public digest. The sibling spammer's 21 conversation/two-token tests passed against
+an isolated PostgreSQL container. Its first attempted run was explicitly non-green because the
+cached test database at loopback port 5432 was absent; rerunning against the disposable port 55439
+passed. A fresh historical spammer seed logged unrelated Jira actor warnings but produced the Slack
+DM/MPIM corpus used by the gate.
+
+The final live-local, provider-free V1 run selected one consenting synthetic user and exactly two
+visible DM/MPIM conversations. It captured and sealed 373 normalized observations, replayed without
+credentials, imported 373 canonical Evidence and nine Objects with 746 current bindings, reproduced
+the import exactly, preflighted fixed five-item batches, and completed one scripted batch: five
+routes published and 368 remained pending. No external model call or real provider/data was used.
+The Slack mock listener and disposable database/container were stopped and removed afterward.
+
+Lifecycle accounting: add the one typed configuration field and private-capture regression; modify
+Slack acquisition/normalization, onboarding output, the opt-in spammer assertion, public snapshot
+and records. Supersede and retire nothing. Preserve public-only authority/digest semantics, raw and
+normalized custody, V2 import/grounding, fixed-count downstream batching, migrations, deployed-role
+defaults and all live/production gates. Multi-user token aggregation, real company access,
+authorization overlays, webhooks and production transport remain unimplemented.

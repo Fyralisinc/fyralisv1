@@ -16,7 +16,9 @@ from fyralis.connectors.runtime import (
     TrialFileCustody,
 )
 from fyralis.connectors.slack.types import (
+    PUBLIC_SLACK_CONVERSATION_KINDS,
     SlackCaptureSummaryV1,
+    SlackConversationKind,
     SlackInstallationConfigV1,
 )
 
@@ -47,6 +49,33 @@ def _validate_slack(payload: dict[str, object]) -> dict[str, object]:
     if payload.get("ok") is not True:
         raise SlackAcquisitionError("Slack rejected the read request")
     return payload
+
+
+def _conversation_kind(value: dict[str, object]) -> SlackConversationKind:
+    is_im = value.get("is_im", False)
+    is_mpim = value.get("is_mpim", False)
+    is_private = value.get("is_private", False)
+    if any(type(item) is not bool for item in (is_im, is_mpim, is_private)):
+        raise SlackAcquisitionError("Slack returned malformed conversation flags")
+    if is_im and is_mpim:
+        raise SlackAcquisitionError("Slack returned conflicting conversation flags")
+    if is_im:
+        return "direct_message"
+    if is_mpim:
+        return "group_direct_message"
+    if is_private:
+        return "private_channel"
+    return "public_channel"
+
+
+def _conversation_display_name(value: dict[str, object], kind: SlackConversationKind) -> str:
+    if kind in {"public_channel", "private_channel"}:
+        return _string(value.get("name"), "channel name")
+    conversation_id = _string(value.get("id"), "conversation ID")
+    if kind == "direct_message":
+        user_id = _string(value.get("user"), "direct-message user ID")
+        return f"Direct message with {user_id}"
+    return f"Group direct message {conversation_id}"
 
 
 def _next_cursor(payload: dict[str, object]) -> str | None:
@@ -162,6 +191,14 @@ class SlackClientV1:
     def capture(self, custody: TrialFileCustody) -> SlackCaptureSummaryV1:
         if not self._configuration.enabled:
             raise SlackAcquisitionError("Slack connector is disabled")
+        if (
+            self._configuration.conversation_kinds != PUBLIC_SLACK_CONVERSATION_KINDS
+            and len(self._configuration.allowed_channel_ids)
+            > self._configuration.limits.max_inventory_pages
+        ):
+            raise SlackAcquisitionError(
+                "Slack selected-conversation metadata request bound exceeded"
+            )
         try:
             custody.bind_authority(
                 TrialCaptureAuthorityV1(
@@ -182,6 +219,14 @@ class SlackClientV1:
         workspace_id = _string(identity.get("team_id"), "workspace identity")
         if workspace_id != self._configuration.expected_workspace_id:
             raise SlackAcquisitionError("Slack workspace identity does not match configuration")
+        if (
+            self._configuration.conversation_kinds != PUBLIC_SLACK_CONVERSATION_KINDS
+            and isinstance(identity.get("bot_id"), str)
+            and identity["bot_id"]
+        ):
+            raise SlackAcquisitionError(
+                "Slack private-conversation capture requires a user OAuth token"
+            )
         custody.commit_page(
             source_type="slack",
             resource_id="identity",
@@ -190,22 +235,54 @@ class SlackClientV1:
             complete=True,
             raw_response=auth.raw,
         )
-        sealed_resources = ["identity", "channel-inventory"]
-
-        inventory_pages = self._capture_paginated(
-            custody,
-            resource_id="channel-inventory",
-            path="/api/conversations.list",
-            query={"exclude_archived": "true", "limit": self._configuration.limits.page_size},
-            max_pages=self._configuration.limits.max_inventory_pages,
-        )
+        sealed_resources = ["identity"]
         found: set[str] = set()
-        for page in self._stored_pages(custody, "channel-inventory"):
-            for raw_channel in _list(page.get("channels"), "channel list"):
-                channel = _object(raw_channel, "channel")
-                channel_id = _string(channel.get("id"), "channel ID")
-                if channel_id in self._configuration.allowed_channel_ids:
-                    found.add(channel_id)
+        inventory_pages = 0
+        inventory: Iterator[dict[str, object]]
+        if self._configuration.conversation_kinds == PUBLIC_SLACK_CONVERSATION_KINDS:
+            sealed_resources.append("channel-inventory")
+            inventory_pages = self._capture_paginated(
+                custody,
+                resource_id="channel-inventory",
+                path="/api/conversations.list",
+                query={
+                    "exclude_archived": "true",
+                    "limit": self._configuration.limits.page_size,
+                },
+                max_pages=self._configuration.limits.max_inventory_pages,
+            )
+            inventory = (
+                _object(raw_channel, "channel")
+                for page in self._stored_pages(custody, "channel-inventory")
+                for raw_channel in _list(page.get("channels"), "channel list")
+            )
+        else:
+            selected: list[dict[str, object]] = []
+            for expected_channel_id in sorted(self._configuration.allowed_channel_ids):
+                resource_id = f"conversation:{expected_channel_id}"
+                sealed_resources.append(resource_id)
+                inventory_pages += self._capture_paginated(
+                    custody,
+                    resource_id=resource_id,
+                    path="/api/conversations.info",
+                    query={"channel": expected_channel_id},
+                    max_pages=1,
+                )
+                pages = tuple(self._stored_pages(custody, resource_id))
+                if len(pages) != 1:
+                    raise SlackAcquisitionError(
+                        "Slack selected-conversation metadata is incomplete"
+                    )
+                selected.append(_object(pages[0].get("channel"), "conversation"))
+            inventory = iter(selected)
+        for channel in inventory:
+            channel_id = _string(channel.get("id"), "channel ID")
+            if channel_id in self._configuration.allowed_channel_ids:
+                if _conversation_kind(channel) not in self._configuration.conversation_kinds:
+                    raise SlackAcquisitionError(
+                        "Slack returned an allowlisted conversation outside configured kinds"
+                    )
+                found.add(channel_id)
         missing = self._configuration.allowed_channel_ids - found
         if missing:
             raise SlackAcquisitionError("Slack did not return every allowlisted channel")
@@ -282,5 +359,9 @@ class SlackClientV1:
 def slack_configuration_digest_v1(configuration: SlackInstallationConfigV1) -> str:
     value = configuration.model_dump(mode="json", exclude={"enabled"})
     value["allowed_channel_ids"] = sorted(configuration.allowed_channel_ids)
+    if configuration.conversation_kinds == PUBLIC_SLACK_CONVERSATION_KINDS:
+        value.pop("conversation_kinds")
+    else:
+        value["conversation_kinds"] = sorted(configuration.conversation_kinds)
     raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(raw).hexdigest()

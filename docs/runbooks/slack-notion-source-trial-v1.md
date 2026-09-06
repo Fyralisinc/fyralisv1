@@ -92,6 +92,15 @@ spool manifests exist, it verifies their bytes and exact configuration authority
 provider request. A changed tenant, source, installation generation, allowlist, bound or provider
 origin requires a new capture root.
 
+Slack configurations generated from onboarding also carry the exact selected
+`conversation_kinds`. Public-only historical configurations omit the field and retain their prior
+configuration digest. For a private/DM selection, capture verifies human-user authority and calls
+`conversations.info` separately for each allowlisted ID; it does not durably store a broad private
+conversation inventory. Normalized DM and group-DM Evidence carries a typed
+`slack_conversation_kind`, a stable conversation display label and its exact source-scoped actor.
+The sealed spool deduplicates a thread parent returned by both history and replies. Do not manually
+add a conversation kind or ID that was not emitted by the onboarding selection.
+
 ```bash
 export FYRALIS_TRIAL_SLACK_TOKEN='set-outside-shell-history'
 export FYRALIS_TRIAL_NOTION_TOKEN='set-outside-shell-history'

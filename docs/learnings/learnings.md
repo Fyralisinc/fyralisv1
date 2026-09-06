@@ -4838,3 +4838,14 @@ collision fence.
 Future guardrail: canonical serialization must normalize every unordered collection before JSON
 encoding; `sort_keys` covers mappings only. Prefer field-owned normalization where list order has
 domain meaning elsewhere, and assert exact serialized order for authority allowlists.
+
+## LRN-20260906-330 — Discovery scope and durable custody scope are different
+
+An onboarding UI needs a provider-visible inventory so a human can choose resources. Reusing that
+broad inventory as a durable capture input would store metadata for unselected private channels and
+DMs even though message history remained allowlisted.
+
+Future guardrail: after selection, reacquire and persist metadata by exact selected resource ID when
+the discovery inventory contains sensitive unselected resources. Bind the selected resource kind
+into configuration authority, reject kind drift before content reads, and retain broad inventory
+only in the short-lived protected onboarding session.

@@ -7,7 +7,9 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from fyralis.connectors import TrialObservationSpool
 from fyralis.connectors.notion import NotionInstallationConfigV1
+from fyralis.connectors.runtime import TrialFileCustody
 from fyralis.connectors.slack import SlackInstallationConfigV1
 from scripts.run_source_trial import main
 
@@ -77,6 +79,19 @@ def test_spammer_slack_notion_to_scripted_think(tmp_path: Path) -> None:
         assert main(arguments) == 0
         # Exact sealed replay takes no new provider input.
         assert main(arguments) == 0
+
+    if slack.conversation_kinds != frozenset({"public_channel"}):
+        private_capture = TrialFileCustody(paths["slack_capture"])
+        private_spool = TrialObservationSpool(paths["slack_spool"], private_capture.verify_sealed())
+        private_observations = private_spool.read_verified()
+        observed_kinds = {
+            dict(item.attributes)["slack_conversation_kind"] for item in private_observations
+        }
+        assert observed_kinds == slack.conversation_kinds
+        assert all(item.author_locator is not None for item in private_observations)
+        assert {
+            item.container_claim.reference_value for item in private_observations
+        } == slack.allowed_channel_ids
 
     import_path = tmp_path / "import.json"
     import_arguments = [

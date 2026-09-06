@@ -7553,3 +7553,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   to sort unordered allowlists. Supersede or retire nothing; preserve capture, normalization,
   Evidence/Object import, fixed-count Think, migrations, deployed roles and production gates.
   TRIAL-6C must prove selected private-conversation capture; TODO-20260906-076 owns removal.
+
+## DEC-20260906-263 — Persist only selected private Slack conversation metadata
+
+- Status: accepted for the temporary provider-free Slack/Notion trial lane only; live company
+  access and production authorization remain separately gated.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized continued local/provider-
+  free implementation after selecting the customer-owned Slack user-OAuth path and DM inclusion on
+  2026-09-06.
+- Decision: a Slack installation records the exact set of selected conversation kinds. Public-only
+  configurations preserve the pre-TRIAL-6C digest and paginated public inventory behavior. Any
+  private-channel, DM or group-DM configuration requires human-user authority and captures metadata
+  through one bounded `conversations.info` read per selected ID. It must not persist the broad
+  private inventory used temporarily by the operator's discovery UI. Provider-returned kinds must
+  fit the configured set before history is read.
+- Normalization: private/DM/MPIM records reuse the established `slack.channel.id` container
+  namespace for compatibility, while adding `slack_conversation_kind` and deterministic DM/group-DM
+  display labels. Existing source-scoped actor grounding applies unchanged. Thread parents repeated
+  by `conversations.replies` remain explicit normalized skips, and semantic duplicate detection
+  remains independent of raw-page lineage.
+- Lifecycle: add one backward-compatible configuration field and focused sanitized/private tests;
+  modify Slack selected metadata acquisition, normalization, onboarding output, public snapshots,
+  the opt-in spammer gate and records. Supersede or retire nothing. Preserve public-only digest and
+  Evidence behavior, local raw/spool custody, V2 import/grounding, fixed-count Think, migrations,
+  deployed roles and all live/production gates. Multi-user DM aggregation remains unimplemented.

@@ -45,6 +45,11 @@ def build_slack_trial_configuration(
         expected_workspace_id=inventory.workspace_id,
         credential_reference=EnvironmentSecretReferenceV1(variable_name=credential_variable_name),
         allowed_channel_ids=selected_conversation_ids,
+        conversation_kinds=frozenset(
+            item.kind
+            for item in inventory.conversations
+            if item.conversation_id in selected_conversation_ids
+        ),
         oldest_timestamp=oldest_timestamp,
         http_limits=SourceHttpLimitsV1(),
         limits=SlackTrialLimitsV1(),
@@ -87,7 +92,11 @@ def build_notion_trial_configuration(
 
 def write_private_contract(path: Path, value: Contract) -> None:
     payload = value.model_dump(mode="json")
-    for unordered_field in ("allowed_channel_ids", "allowed_page_ids"):
+    for unordered_field in (
+        "allowed_channel_ids",
+        "allowed_page_ids",
+        "conversation_kinds",
+    ):
         unordered = payload.get(unordered_field)
         if isinstance(unordered, list):
             payload[unordered_field] = sorted(unordered)

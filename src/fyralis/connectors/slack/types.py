@@ -12,6 +12,10 @@ from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
 PositiveInteger = Annotated[int, Field(ge=1)]
+SlackConversationKind = Literal[
+    "public_channel", "private_channel", "direct_message", "group_direct_message"
+]
+PUBLIC_SLACK_CONVERSATION_KINDS: frozenset[SlackConversationKind] = frozenset({"public_channel"})
 
 
 class SlackTrialLimitsV1(Contract):
@@ -34,6 +38,9 @@ class SlackInstallationConfigV1(Contract):
     expected_workspace_id: NonBlank
     credential_reference: EnvironmentSecretReferenceV1
     allowed_channel_ids: Annotated[frozenset[NonBlank], Field(min_length=1, max_length=10_000)]
+    conversation_kinds: Annotated[frozenset[SlackConversationKind], Field(min_length=1)] = (
+        PUBLIC_SLACK_CONVERSATION_KINDS
+    )
     oldest_timestamp: Annotated[str, Field(pattern=r"^[0-9]{1,20}\.[0-9]{1,10}$")]
     http_limits: SourceHttpLimitsV1
     limits: SlackTrialLimitsV1
@@ -105,7 +112,7 @@ class SlackDiscoveryConfigV1(Contract):
 class SlackDiscoveredConversationV1(Contract):
     conversation_id: NonBlank
     display_name: NonBlank
-    kind: Literal["public_channel", "private_channel", "direct_message", "group_direct_message"]
+    kind: SlackConversationKind
     is_member: bool
 
 
