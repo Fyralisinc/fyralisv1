@@ -10,10 +10,11 @@
   subsequently passed capture, canonical import, exact mandatory-context preflight and one
   provider-free Think batch. A fresh V2 rerun then passed the same scale with source-scoped actor
   grounding and 10,000 independent curated Project bindings, exact reversed-input replay and one
-  bounded provider-free Think batch. TRIAL-6A now adds provider-free Slack/Notion discovery and
-  secret-reference-only disabled configuration generation for the imminent non-owner trial;
-  OAuth, private-message capture, later model stages and company live access remain separately
-  gated.
+  bounded provider-free Think batch. TRIAL-6A through TRIAL-6C add provider-free discovery,
+  secret-reference-only onboarding and selected private Slack capture. TRIAL-6D adds opt-in bounded
+  acquisition concurrency across independent Slack conversations and selected Notion roots while
+  preserving sequential pagination within each resource. Company live access and later model stages
+  remain separately gated.
 - Timebox: approximately 20 hours to a controlled company-data trial.
 - Purpose: acquire and normalize a large, multi-year Slack/Notion corpus reliably, prove the
   complete V1 Evidence/Object/Think path on a staged cohort, and make the expensive model drain
@@ -275,6 +276,7 @@ Each boundary is tests-first, self-reviewed, documented and committed separately
 | TRIAL-6A safe discovery | implemented locally | Bounded Slack public/private/IM/MPIM and Notion shared-page inventory; explicit human-user token check; canonical JSON POST; disabled configuration generation and mode-0600 collision-safe output | Sanitized HTTP tests prove pagination, stable ordering, workspace/user identity, token omission, undiscovered-resource rejection and private-output permissions; architecture/contracts/types remain green | OAuth, callbacks, tunnels, provider writes, DM capture, database or Think |
 | TRIAL-6B OAuth onboarding | implemented provider-free | Minimal V1-owned loopback Slack/Notion start/callback service, one-time provider-bound state, exact redirects, customer-owned Slack user-scope manifest, private temporary token storage and escaped resource-selection UI that emits disabled configs | Mock OAuth success/denial/replay/wrong-workspace/scope/secret-redaction, discovery/selection and loopback/session/origin tests pass; executable diagnostics reveal no credentials | Real provider or tunnel execution, multiple Slack consenting users, company data, paid Think, donor imports or production deployment claim |
 | TRIAL-6C private capture | implemented provider-free | Explicitly selected consenting-user Slack private-channel/DM/MPIM capture through the existing sealed trial path; public-only configuration/digest behavior remains compatible | Sanitized mocks prove user-token enforcement, selected-ID metadata custody, typed conversation containers and thread-parent deduplication; the sibling spammer's 21 two-token/conversation tests pass, and a disposable live-local run sealed/replayed/imported 373 DM/MPIM Evidence with 746 bindings before one five-route scripted Think batch | Arbitrary employee DMs, multi-user token aggregation, implicit scope broadening, webhooks, real provider access or production authorization |
+| TRIAL-6D bounded acquisition concurrency | implemented provider-free | Explicit one-to-16 acquisition-worker limit; concurrent independent Slack histories/replies and selected Notion roots; atomic shared HTTP/message/block budgets; deterministic sealed resource ordering | Barrier tests prove two roots overlap only when configured; existing pagination, private capture, normalization, onboarding and source-trial regressions remain green | Concurrent pagination within one resource, distributed workers/leases, provider-limit bypass, Kafka/S3 runtime, company data or production throughput claim |
 | OPTIONAL-TRANSPORT-SHADOW | <=2 h, buffer only | Local MinIO/Kafka containers and byte/count round-trip of the frozen raw/normalized manifests | Shadow output exactly matches frozen manifest; failures do not block Think | Production adapters, offsets, deployed workers or canonical writes |
 | OWNER-SANDBOX | provider path plus isolated Notion and Slack live-model batches passed | Owner's real tokens and a moderate allowlisted sample | Read-only auth/inventory, capture, normalize, sealed replay, canonical import, provider-free Think and one explicitly acknowledged live-model batch per source pass | Company data, automatic paid continuation or full backfill |
 | COMPANY-TRIAL | separately elapsed | Consenting company's credentials/export and sealed scope | Full selected capture/normalization completes; canonical preflight accepted; staged Think canary then capped/full drain | Production activation, serving or Phase 5 claim |
@@ -544,6 +546,16 @@ each source can use a fixed batch size whose worst-case normalized trigger conte
 bootstrap budget. If the projected call count or cost is unacceptable, reduce the owner-approved
 Think cohort or raise the explicit budget; do not silently summarize, drop or merge source Evidence
 to make the bill smaller.
+
+Acquisition concurrency is an explicit installation limit, defaults to one for compatibility and
+may be raised to four for the disposable large-corpus trial. Slack parallelizes complete histories
+and complete reply threads across different selected conversations. Notion parallelizes selected
+root page trees and claims each encountered block resource once when selected trees overlap. Cursor
+pagination and nested traversal inside one claimed resource remain sequential so durable checkpoint
+ordering is unchanged. All workers share exact atomic request and content-count bounds, and sealing
+sorts the completed resource set. This reduces elapsed provider wait where the provider permits it;
+it does not override `Retry-After`, provider quotas or the need for an authorized export when Slack's
+history tier is intrinsically restrictive.
 
 ## 9. Blocking edge cases for tomorrow
 

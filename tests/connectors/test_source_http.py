@@ -1,5 +1,6 @@
 import threading
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -180,6 +181,28 @@ def test_retry_attempts_cannot_exceed_total_request_budget() -> None:
         with pytest.raises(SourceHttpError, match="request budget"):
             client.get("/me")
     assert len(requests) == 2
+
+
+def test_concurrent_calls_share_one_exact_request_budget() -> None:
+    with mock_source([(200, {}, b'{"ok":true}')] * 5) as (base_url, requests):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+            limits=SourceHttpLimitsV1(max_attempts=1),
+            request_budget=5,
+        )
+
+        def get() -> bool:
+            try:
+                return client.get("/items").payload == {"ok": True}
+            except SourceHttpError:
+                return False
+
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            outcomes = tuple(pool.map(lambda _: get(), range(20)))
+
+    assert sum(outcomes) == 5
+    assert len(requests) == 5
 
 
 def test_config_is_closed_secret_reference_only_and_endpoints_are_unambiguous() -> None:

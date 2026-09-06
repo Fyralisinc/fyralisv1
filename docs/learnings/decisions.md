@@ -7577,3 +7577,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   the opt-in spammer gate and records. Supersede or retire nothing. Preserve public-only digest and
   Evidence behavior, local raw/spool custody, V2 import/grounding, fixed-count Think, migrations,
   deployed roles and all live/production gates. Multi-user DM aggregation remains unimplemented.
+
+## DEC-20260906-264 — Parallelize only independent trial acquisition resources
+
+- Status: accepted for the temporary provider-free Slack/Notion trial lane only; live provider
+  throughput and production operation remain separately gated.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized continuing the expedited
+  ingestion work and selected bounded acquisition concurrency on 2026-09-06.
+- Decision: add an explicit one-to-16 acquisition-worker limit that defaults to one. Slack may
+  acquire different selected conversation histories and different reply threads concurrently, and
+  Notion may acquire different selected root trees concurrently while claiming each overlapping
+  block resource once. Pagination/checkpoint progression inside one resource remains sequential.
+  Every worker shares atomic total request and provider-content bounds, honors existing retry and
+  `Retry-After` behavior, and contributes stable resource identities to canonical sealing.
+- Compatibility and operation: omit the worker field from configuration authority only at the
+  historical default of one. A non-default worker count changes the authority digest and therefore
+  requires a fresh capture root. Recommend four—not the maximum—for the disposable scale trial;
+  lower it when provider rate-limit evidence requires. Concurrency is not a quota bypass and makes
+  no production throughput claim.
+- Lifecycle: add two strict limit fields and focused barrier/compatibility tests; modify shared HTTP
+  attempt accounting and the two temporary acquisition loops. Supersede, retire or delete nothing.
+  Preserve raw custody ordering, normalization, canonical Evidence/Object semantics, fixed-count
+  downstream batching, deployed-role defaults and every live/production gate. Distributed leases,
+  Kafka/S3 runtime and continuous ingestion remain outside this boundary.

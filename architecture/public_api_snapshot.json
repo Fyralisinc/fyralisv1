@@ -2187,6 +2187,13 @@
       "NotionTrialLimitsV1": {
         "additionalProperties": false,
         "properties": {
+          "acquisition_workers": {
+            "default": 1,
+            "maximum": 16,
+            "minimum": 1,
+            "title": "Acquisition Workers",
+            "type": "integer"
+          },
           "max_block_pages": {
             "default": 100000,
             "maximum": 1000000,
@@ -2360,6 +2367,13 @@
   "fyralis.connectors.notion.types.NotionTrialLimitsV1": {
     "additionalProperties": false,
     "properties": {
+      "acquisition_workers": {
+        "default": 1,
+        "maximum": 16,
+        "minimum": 1,
+        "title": "Acquisition Workers",
+        "type": "integer"
+      },
       "max_block_pages": {
         "default": 100000,
         "maximum": 1000000,
@@ -2731,6 +2745,13 @@
       "SlackTrialLimitsV1": {
         "additionalProperties": false,
         "properties": {
+          "acquisition_workers": {
+            "default": 1,
+            "maximum": 16,
+            "minimum": 1,
+            "title": "Acquisition Workers",
+            "type": "integer"
+          },
           "max_export_file_bytes": {
             "default": 67108864,
             "maximum": 268435456,
@@ -2924,6 +2945,13 @@
   "fyralis.connectors.slack.types.SlackTrialLimitsV1": {
     "additionalProperties": false,
     "properties": {
+      "acquisition_workers": {
+        "default": 1,
+        "maximum": 16,
+        "minimum": 1,
+        "title": "Acquisition Workers",
+        "type": "integer"
+      },
       "max_export_file_bytes": {
         "default": 67108864,
         "maximum": 268435456,

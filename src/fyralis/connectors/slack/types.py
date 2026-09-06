@@ -19,6 +19,7 @@ PUBLIC_SLACK_CONVERSATION_KINDS: frozenset[SlackConversationKind] = frozenset({"
 
 
 class SlackTrialLimitsV1(Contract):
+    acquisition_workers: Annotated[int, Field(ge=1, le=16)] = 1
     page_size: Annotated[int, Field(ge=1, le=200)] = 100
     max_inventory_pages: Annotated[int, Field(ge=1, le=10_000)] = 100
     max_pages_per_resource: Annotated[int, Field(ge=1, le=100_000)] = 10_000

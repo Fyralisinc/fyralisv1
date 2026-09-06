@@ -1,7 +1,9 @@
 import hashlib
 import json
+import threading
 import time
 from collections.abc import Callable, Iterator, Mapping
+from concurrent.futures import ThreadPoolExecutor
 
 from fyralis.connectors.http import (
     SourceHttpClient,
@@ -25,6 +27,19 @@ from fyralis.connectors.slack.types import (
 
 class SlackAcquisitionError(Exception):
     """Safe Slack acquisition failure without credential or response content."""
+
+
+class _MessageBudget:
+    def __init__(self, maximum: int) -> None:
+        self._maximum = maximum
+        self._value = 0
+        self._lock = threading.Lock()
+
+    def add(self, amount: int) -> None:
+        with self._lock:
+            self._value += amount
+            if self._value > self._maximum:
+                raise SlackAcquisitionError("Slack message bound exceeded")
 
 
 def _object(value: object, label: str) -> dict[str, object]:
@@ -107,12 +122,8 @@ class SlackClientV1:
             request_budget=configuration.limits.max_requests,
             sleep=sleep,
         )
-        self._requests = 0
 
     def _get(self, path: str, query: Mapping[str, str | int] | None = None) -> SourceJsonResponseV1:
-        self._requests += 1
-        if self._requests > self._configuration.limits.max_requests:
-            raise SlackAcquisitionError("Slack request bound exceeded")
         try:
             return self._http.get(path, query=query)
         except (SourceHttpError, SourceMalformedResponse) as error:
@@ -290,12 +301,12 @@ class SlackClientV1:
         history_pages = 0
         thread_pages = 0
         messages_seen = 0
-        bounded_messages_seen = 0
+        message_budget = _MessageBudget(self._configuration.limits.max_messages)
         thread_parents: list[tuple[str, str]] = []
-        for channel_id in sorted(found):
+
+        def capture_history(channel_id: str) -> tuple[int, int, tuple[tuple[str, str], ...]]:
             history_resource = f"history:{channel_id}"
-            sealed_resources.append(history_resource)
-            history_pages += self._capture_paginated(
+            page_total = self._capture_paginated(
                 custody,
                 resource_id=history_resource,
                 path="/api/conversations.history",
@@ -307,26 +318,41 @@ class SlackClientV1:
                 },
                 max_pages=self._configuration.limits.max_pages_per_resource,
             )
-            for page in self._stored_pages(custody, history_resource):
-                messages = _list(page.get("messages"), "message list")
-                messages_seen += len(messages)
-                bounded_messages_seen += len(messages)
-                if bounded_messages_seen > self._configuration.limits.max_messages:
-                    raise SlackAcquisitionError("Slack message bound exceeded")
+            history_messages = 0
+            parents: list[tuple[str, str]] = []
+            for stored_page in self._stored_pages(custody, history_resource):
+                messages = _list(stored_page.get("messages"), "message list")
+                history_messages += len(messages)
+                message_budget.add(len(messages))
                 for raw_message in messages:
                     message = _object(raw_message, "message")
                     reply_count = message.get("reply_count", 0)
                     if type(reply_count) is not int or reply_count < 0:
                         raise SlackAcquisitionError("Slack returned malformed reply count")
                     if reply_count:
-                        thread_parents.append(
+                        parents.append(
                             (channel_id, _string(message.get("ts"), "message timestamp"))
                         )
+            return page_total, history_messages, tuple(parents)
 
-        for channel_id, parent_ts in sorted(set(thread_parents)):
+        channels = sorted(found)
+        with ThreadPoolExecutor(
+            max_workers=min(self._configuration.limits.acquisition_workers, len(channels)),
+            thread_name_prefix="slack-acquisition",
+        ) as pool:
+            history_results = tuple(pool.map(capture_history, channels))
+        for channel_id, (captured_pages, history_messages, parents) in zip(
+            channels, history_results, strict=True
+        ):
+            sealed_resources.append(f"history:{channel_id}")
+            history_pages += captured_pages
+            messages_seen += history_messages
+            thread_parents.extend(parents)
+
+        def capture_thread(item: tuple[str, str]) -> int:
+            channel_id, parent_ts = item
             thread_resource = f"thread:{channel_id}:{parent_ts}"
-            sealed_resources.append(thread_resource)
-            thread_pages += self._capture_paginated(
+            page_total = self._capture_paginated(
                 custody,
                 resource_id=thread_resource,
                 path="/api/conversations.replies",
@@ -339,10 +365,22 @@ class SlackClientV1:
                 },
                 max_pages=self._configuration.limits.max_pages_per_resource,
             )
-            for page in self._stored_pages(custody, thread_resource):
-                bounded_messages_seen += len(_list(page.get("messages"), "thread message list"))
-                if bounded_messages_seen > self._configuration.limits.max_messages:
-                    raise SlackAcquisitionError("Slack message bound exceeded")
+            for stored_page in self._stored_pages(custody, thread_resource):
+                message_budget.add(len(_list(stored_page.get("messages"), "thread message list")))
+            return page_total
+
+        threads = sorted(set(thread_parents))
+        if threads:
+            with ThreadPoolExecutor(
+                max_workers=min(self._configuration.limits.acquisition_workers, len(threads)),
+                thread_name_prefix="slack-thread-acquisition",
+            ) as pool:
+                thread_results = tuple(pool.map(capture_thread, threads))
+            for (channel_id, parent_ts), captured_pages in zip(
+                threads, thread_results, strict=True
+            ):
+                sealed_resources.append(f"thread:{channel_id}:{parent_ts}")
+                thread_pages += captured_pages
 
         summary = SlackCaptureSummaryV1(
             workspace_id=workspace_id,
@@ -358,6 +396,8 @@ class SlackClientV1:
 
 def slack_configuration_digest_v1(configuration: SlackInstallationConfigV1) -> str:
     value = configuration.model_dump(mode="json", exclude={"enabled"})
+    if configuration.limits.acquisition_workers == 1:
+        value["limits"].pop("acquisition_workers")
     value["allowed_channel_ids"] = sorted(configuration.allowed_channel_ids)
     if configuration.conversation_kinds == PUBLIC_SLACK_CONVERSATION_KINDS:
         value.pop("conversation_kinds")

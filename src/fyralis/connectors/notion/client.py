@@ -1,8 +1,10 @@
 import hashlib
 import json
 import re
+import threading
 import time
 from collections.abc import Callable, Iterator, Mapping
+from concurrent.futures import ThreadPoolExecutor
 
 from fyralis.connectors.http import (
     SourceAccessOrExistenceUnknown,
@@ -25,6 +27,20 @@ from fyralis.connectors.runtime import (
 
 class NotionAcquisitionError(Exception):
     """Safe Notion acquisition failure without credential or response content."""
+
+
+class _BoundedCounter:
+    def __init__(self, maximum: int, message: str) -> None:
+        self._maximum = maximum
+        self._message = message
+        self._value = 0
+        self._lock = threading.Lock()
+
+    def add(self, amount: int) -> None:
+        with self._lock:
+            self._value += amount
+            if self._value > self._maximum:
+                raise NotionAcquisitionError(self._message)
 
 
 _OBJECT_ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
@@ -102,12 +118,8 @@ class NotionClientV1:
             request_budget=configuration.limits.max_requests,
             sleep=sleep,
         )
-        self._requests = 0
 
     def _get(self, path: str, query: Mapping[str, str | int] | None = None) -> SourceJsonResponseV1:
-        self._requests += 1
-        if self._requests > self._configuration.limits.max_requests:
-            raise NotionAcquisitionError("Notion request bound exceeded")
         try:
             return self._http.get(path, query=query)
         except SourceAccessOrExistenceUnknown as error:
@@ -186,12 +198,21 @@ class NotionClientV1:
         )
         sealed_resources = ["identity"]
 
-        page_count = 0
-        block_page_count = 0
-        block_count = 0
-        for page_id in sorted(self._configuration.allowed_page_ids):
-            if page_count >= self._configuration.limits.max_pages:
-                raise NotionAcquisitionError("Notion page bound exceeded")
+        page_ids = sorted(self._configuration.allowed_page_ids)
+        if len(page_ids) > self._configuration.limits.max_pages:
+            raise NotionAcquisitionError("Notion page bound exceeded")
+        block_page_budget = _BoundedCounter(
+            self._configuration.limits.max_block_pages,
+            "Notion block-page bound exceeded",
+        )
+        block_budget = _BoundedCounter(
+            self._configuration.limits.max_blocks,
+            "Notion block bound exceeded",
+        )
+        claimed_blocks: set[str] = set()
+        claim_lock = threading.Lock()
+
+        def capture_page(page_id: str) -> tuple[int, int, tuple[str, ...]]:
             page_response = self._get(f"/v1/pages/{page_id}")
             returned_id = _object_id(page_response.payload.get("id"), "page ID")
             if returned_id != page_id:
@@ -204,8 +225,9 @@ class NotionClientV1:
                 complete=True,
                 raw_response=page_response.raw,
             )
-            sealed_resources.append(f"page:{page_id}")
-            page_count += 1
+            resources = [f"page:{page_id}"]
+            page_block_pages = 0
+            page_blocks = 0
 
             pending: list[tuple[str, int]] = [(page_id, 1)]
             visited: set[str] = set()
@@ -214,17 +236,19 @@ class NotionClientV1:
                 if block_id in visited:
                     raise NotionAcquisitionError("Notion block graph contains a cycle")
                 visited.add(block_id)
-                sealed_resources.append(f"blocks:{block_id}")
+                with claim_lock:
+                    if block_id in claimed_blocks:
+                        continue
+                    claimed_blocks.add(block_id)
+                resources.append(f"blocks:{block_id}")
                 page_total, pages = self._capture_blocks(custody, block_id=block_id)
-                block_page_count += page_total
-                if block_page_count > self._configuration.limits.max_block_pages:
-                    raise NotionAcquisitionError("Notion block-page bound exceeded")
+                block_page_budget.add(page_total)
+                page_block_pages += page_total
                 for page in pages:
                     for raw_block in _list(page.get("results"), "block results"):
                         block = _object(raw_block, "block")
-                        block_count += 1
-                        if block_count > self._configuration.limits.max_blocks:
-                            raise NotionAcquisitionError("Notion block bound exceeded")
+                        block_budget.add(1)
+                        page_blocks += 1
                         has_children = block.get("has_children")
                         if type(has_children) is not bool:
                             raise NotionAcquisitionError("Notion returned malformed child marker")
@@ -232,6 +256,18 @@ class NotionClientV1:
                             if depth >= self._configuration.limits.max_depth:
                                 raise NotionAcquisitionError("Notion block depth bound exceeded")
                             pending.append((_object_id(block.get("id"), "block ID"), depth + 1))
+            return page_block_pages, page_blocks, tuple(resources)
+
+        with ThreadPoolExecutor(
+            max_workers=min(self._configuration.limits.acquisition_workers, len(page_ids)),
+            thread_name_prefix="notion-acquisition",
+        ) as pool:
+            results = tuple(pool.map(capture_page, page_ids))
+        page_count = len(page_ids)
+        block_page_count = sum(item[0] for item in results)
+        block_count = sum(item[1] for item in results)
+        for _, _, resources in results:
+            sealed_resources.extend(resources)
 
         summary = NotionCaptureSummaryV1(
             workspace_identity=workspace_identity,
@@ -245,6 +281,8 @@ class NotionClientV1:
 
 def notion_configuration_digest_v1(configuration: NotionInstallationConfigV1) -> str:
     value = configuration.model_dump(mode="json", exclude={"enabled"})
+    if configuration.limits.acquisition_workers == 1:
+        value["limits"].pop("acquisition_workers")
     value["allowed_page_ids"] = sorted(configuration.allowed_page_ids)
     raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(raw).hexdigest()

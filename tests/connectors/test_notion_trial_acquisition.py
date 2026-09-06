@@ -1,3 +1,6 @@
+import hashlib
+import json
+import threading
 from pathlib import Path
 
 import pytest
@@ -6,6 +9,7 @@ from pydantic import SecretStr, ValidationError
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
     SourceHttpLimitsV1,
+    SourceJsonResponseV1,
     SourceRuntimeCredentialV1,
 )
 from fyralis.connectors.notion import (
@@ -120,6 +124,50 @@ def test_notion_contract_defaults_off_and_is_strict() -> None:
         config("http://127.0.0.1:7006", allowed_page_ids=frozenset())
     with pytest.raises(ValidationError):
         NotionTrialLimitsV1(max_depth=0)
+    assert NotionTrialLimitsV1().acquisition_workers == 1
+    with pytest.raises(ValidationError):
+        NotionTrialLimitsV1(acquisition_workers=17)
+
+
+def test_notion_capture_parallelizes_selected_roots_and_seals_in_canonical_order(
+    tmp_path,
+) -> None:
+    configuration = config(
+        "http://127.0.0.1:7006",
+        allowed_page_ids=frozenset({"page-one", "page-two"}),
+        limits=NotionTrialLimitsV1(acquisition_workers=2),
+    )
+    client = NotionClientV1(
+        configuration,
+        SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+    )
+    pages_started = threading.Barrier(2, timeout=2)
+
+    def response(value: object) -> SourceJsonResponseV1:
+        raw = json.dumps(value, sort_keys=True).encode()
+        return SourceJsonResponseV1(raw=raw, payload=json.loads(raw))
+
+    def get(path: str, query: object = None) -> SourceJsonResponseV1:
+        if path == "/v1/users/me":
+            return response({"bot": {"workspace_id": "notion-workspace-synthetic"}})
+        if path.startswith("/v1/pages/"):
+            pages_started.wait()
+            return response({"id": path.rsplit("/", 1)[1]})
+        assert path.startswith("/v1/blocks/")
+        return response({"results": [], "has_more": False, "next_cursor": None})
+
+    client._http.get = get  # type: ignore[method-assign]
+    custody = TrialFileCustody(tmp_path)
+    summary = client.capture(custody)
+
+    assert summary.pages == 2
+    assert custody.verify_sealed().resource_ids == (
+        "blocks:page-one",
+        "blocks:page-two",
+        "identity",
+        "page:page-one",
+        "page:page-two",
+    )
 
 
 def test_notion_contract_canonicalizes_equivalent_page_uuid_spellings() -> None:
@@ -139,3 +187,13 @@ def test_notion_contract_canonicalizes_equivalent_page_uuid_spellings() -> None:
     assert notion_configuration_digest_v1(selected) == notion_configuration_digest_v1(
         canonical_only
     )
+
+
+def test_notion_default_worker_count_keeps_existing_digest_semantics() -> None:
+    configuration = config("http://127.0.0.1:7006")
+    legacy = configuration.model_dump(mode="json", exclude={"enabled"})
+    legacy["limits"].pop("acquisition_workers")
+    legacy["allowed_page_ids"] = sorted(configuration.allowed_page_ids)
+    raw = json.dumps(legacy, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+
+    assert notion_configuration_digest_v1(configuration) == hashlib.sha256(raw).hexdigest()

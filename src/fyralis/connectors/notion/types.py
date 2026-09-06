@@ -17,6 +17,7 @@ PositiveInteger = Annotated[int, Field(ge=1)]
 
 
 class NotionTrialLimitsV1(Contract):
+    acquisition_workers: Annotated[int, Field(ge=1, le=16)] = 1
     page_size: Annotated[int, Field(ge=1, le=100)] = 100
     max_depth: Annotated[int, Field(ge=1, le=100)] = 32
     max_pages: Annotated[int, Field(ge=1, le=100_000)] = 10_000

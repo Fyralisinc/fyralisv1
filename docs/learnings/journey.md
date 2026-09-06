@@ -141,7 +141,10 @@ dated journey entries are append-only and preserve what happened, including mist
   onboarding surface for one consenting Slack user and one Notion connection. No real provider,
   tunnel or company-data onboarding has run. TRIAL-6C now provider-free qualifies explicitly
   selected private-channel/DM/group-DM capture through sealed replay, V2 actor/container grounding,
-  exact preflight and one scripted Think batch; multi-user and real-provider DM capture remain gated.
+  exact preflight and one scripted Think batch. TRIAL-6D adds opt-in one-to-16 worker acquisition
+  across independent Slack conversations and Notion roots with atomic shared bounds and canonical
+  sealing; the default remains one and multi-user, live-provider and production throughput remain
+  gated.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11996,3 +11999,36 @@ and records. Supersede and retire nothing. Preserve public-only authority/digest
 normalized custody, V2 import/grounding, fixed-count downstream batching, migrations, deployed-role
 defaults and all live/production gates. Multi-user token aggregation, real company access,
 authorization overlays, webhooks and production transport remain unimplemented.
+
+## 2026-09-06 — Independent Slack and Notion roots gain bounded acquisition concurrency
+
+TRIAL-6D began with failing barrier tests: neither connector accepted an acquisition-worker limit,
+and two independent resource reads could not overlap. The smallest implementation adds a strict
+one-to-16 worker field, defaulting to one. When explicitly raised, Slack captures different channel
+histories concurrently and then different discovered reply threads concurrently; each individual
+history/reply cursor chain stays sequential. Notion concurrently captures selected root trees,
+while a shared claim set ensures overlapping selected trees capture each block resource once and
+each claimed block's pagination and breadth-first traversal remain sequential.
+
+The shared source HTTP attempt budget is now lock-protected, as are Slack's total message bound and
+Notion's total block-page/block bounds. Completion order cannot affect the sealed manifest because
+resources and receipts retain their stable resource identities and custody seals them canonically.
+Default-one configurations omit the new operational field from the authority digest, preserving
+existing capture semantics; choosing more workers is an explicit new authority configuration and
+requires fresh custody. Four workers are recommended for the disposable large-corpus trial, subject
+to provider rate limits and `Retry-After`.
+
+Lifecycle accounting: add only the two bounded configuration fields and concurrency regressions;
+modify the shared HTTP budget, Slack/Notion acquisition loops and trial records. Supersede, retire
+or delete no runtime, contract, migration, fixture or proof artifact. Preserve sequential per-
+resource checkpoints, sealed raw custody, normalization, V2 canonical import/grounding, fixed-count
+Think batching, disabled deployed roles and every company-data/production gate. Kafka/S3 runtime,
+distributed acquisition, continuous sync and provider throughput qualification remain deferred.
+
+The focused 27-test HTTP/Slack/Notion gate passes. The expanded 124-test connector, onboarding and
+source-trial gate passes 116 tests and skips eight PostgreSQL-dependent cases because the default
+local server is unavailable. Repository Ruff checks, strict mypy across 178 source files,
+architecture boundaries, public contract snapshots and diff hygiene pass. The 1,511-test repository
+run remains explicitly non-green with the previously evidenced classes of unavailable checked-in
+evaluation artifacts, no default PostgreSQL server and a missing local wheel build backend; none of
+its failures are in the changed connector or trial paths, so it is not relabeled green.

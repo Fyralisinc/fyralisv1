@@ -1,5 +1,6 @@
 import ipaddress
 import json
+import threading
 import time
 from collections.abc import Callable, Mapping
 from typing import Annotated
@@ -114,6 +115,7 @@ class SourceHttpClient:
             raise ValueError("source request budget must be positive")
         self._request_budget = request_budget
         self._requests = 0
+        self._request_lock = threading.Lock()
         self._sleep = sleep
         self._opener = build_opener(ProxyHandler({}), _NoRedirects())
 
@@ -163,9 +165,10 @@ class SourceHttpClient:
         }
         request = Request(url, data=body, method=method, headers=headers)
         for attempt in range(1, self._limits.max_attempts + 1):
-            if self._request_budget is not None and self._requests >= self._request_budget:
-                raise SourceHttpError("source request budget exhausted")
-            self._requests += 1
+            with self._request_lock:
+                if self._request_budget is not None and self._requests >= self._request_budget:
+                    raise SourceHttpError("source request budget exhausted")
+                self._requests += 1
             try:
                 with self._opener.open(
                     request, timeout=self._limits.request_timeout_seconds
