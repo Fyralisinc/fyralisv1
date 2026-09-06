@@ -15,15 +15,24 @@ from fyralis.connectors.documents import (
     normalize_document,
 )
 from fyralis.connectors.fake import SyntheticConnector
-from fyralis.connectors.http import EnvironmentSecretReferenceV1, SourceHttpLimitsV1
+from fyralis.connectors.http import (
+    EnvironmentSecretReferenceV1,
+    SourceHttpLimitsV1,
+    SourceRuntimeCredentialV1,
+    validate_trial_base_url,
+)
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
 from fyralis.connectors.notion import (
+    NotionDiscoveryClientV1,
+    NotionDiscoveryConfigV1,
     NotionDiscoveryResultV1,
     NotionInstallationConfigV1,
     NotionTrialLimitsV1,
 )
 from fyralis.connectors.runtime import TrialObservationSpool, TrialObservationSpoolManifestV1
 from fyralis.connectors.slack import (
+    SlackDiscoveryClientV1,
+    SlackDiscoveryConfigV1,
     SlackDiscoveryResultV1,
     SlackInstallationConfigV1,
     SlackTrialLimitsV1,
@@ -39,15 +48,20 @@ __all__ = [
     "DocumentPollPage",
     "DocumentSyncResult",
     "EnvironmentSecretReferenceV1",
+    "NotionDiscoveryClientV1",
+    "NotionDiscoveryConfigV1",
     "NotionDiscoveryResultV1",
     "NotionInstallationConfigV1",
     "NotionTrialLimitsV1",
     "PostgresDocumentCheckpoints",
+    "SlackDiscoveryClientV1",
+    "SlackDiscoveryConfigV1",
     "SlackDiscoveryResultV1",
     "SlackInstallationConfigV1",
     "SlackTrialLimitsV1",
     "SourceConnector",
     "SourceHttpLimitsV1",
+    "SourceRuntimeCredentialV1",
     "SyntheticConnector",
     "SyntheticDocumentConnector",
     "SyntheticRawEvent",
@@ -55,4 +69,5 @@ __all__ = [
     "TrialObservationSpoolManifestV1",
     "normalize_document",
     "normalize_synthetic",
+    "validate_trial_base_url",
 ]

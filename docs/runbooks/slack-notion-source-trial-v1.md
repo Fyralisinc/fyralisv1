@@ -25,6 +25,66 @@ that always records `no_change`; it intentionally creates no Object-State effect
 - Calculate receipt SHA-256 values locally and pass the exact digest to the next stage.
 - Keep all receipts outside the source tree and on the same protected trial volume as the capture.
 
+## Disposable OAuth onboarding
+
+TRIAL-6B provides a loopback-only onboarding page so the company operator can authorize a
+customer-owned Slack app and Notion public integration without sending tokens through chat or
+putting them in configuration. Copy
+`docs/examples/slack-notion-trial-onboarding-config.json` to the protected disposable trial volume.
+Set its approved HTTPS tunnel origin, isolated tenant/output path and customer-owned client IDs.
+Keep both client secrets and the independently generated operator access token only in environment
+variables named by the file. Never put a client secret, provider token or operator token in JSON.
+
+Render the token-free provider setup values:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/render_trial_oauth_setup.py \
+  --configuration /protected/trial/onboarding.json \
+  > /protected/trial/oauth-provider-setup.json
+```
+
+Create the Slack app in the customer's Slack app-management site from the emitted manifest. It has
+user scopes only, creates no bot user, uses no Events API or Socket Mode, and therefore does not
+need to be invited to channels. The authorizing user token can enumerate public channels plus only
+the private channels, DMs and group DMs that this consenting user can access. It cannot read other
+employees' unrelated DMs. A second consenting user is a separate future onboarding/capture session;
+this temporary implementation stores exactly one Slack user token and rejects silent replacement.
+
+Create a customer-owned Notion public integration, enter the emitted exact redirect URI, and copy
+its OAuth client ID into the protected configuration. The Notion OAuth page picker controls which
+pages are shared; the later inventory cannot expand beyond pages visible to that connection.
+
+Start the local service only on loopback, then forward that loopback port through the separately
+approved temporary HTTPS tunnel. The tunnel URL must exactly match `public_base_url`; register the
+two exact callback URIs before clicking Connect. The service deliberately does not start or manage
+the tunnel itself.
+
+```bash
+export FYRALIS_SLACK_CLIENT_SECRET='set-outside-shell-history'
+export FYRALIS_NOTION_CLIENT_SECRET='set-outside-shell-history'
+export FYRALIS_TRIAL_OPERATOR_ACCESS_TOKEN='independently-generated-high-entropy-value'
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_trial_onboarding.py \
+  --configuration /protected/trial/onboarding.json \
+  --secret-store /protected/trial/secrets/oauth.json \
+  --host 127.0.0.1 \
+  --port 8765
+```
+
+Give the consenting operator the one-time URL
+`https://approved-tunnel.example/?access=<operator-access-token>` through the approved private
+channel. The query is immediately replaced by a Secure, HttpOnly, SameSite=Strict session cookie
+and cannot be reused. OAuth state is provider-bound, ten-minute, single-use and consumed before
+exchange. After both callbacks, explicitly select the allowed Slack conversations and Notion pages
+and save. The two emitted installation configurations remain `enabled: false`; review them, copy
+the stored tokens into the environment variables referenced by those configurations, and only then
+enable protected copies for the separately authorized capture command below.
+
+Stop the loopback service and tunnel after selection. The secret store and generated configurations
+are mode 0600 below mode-0700 directories and must be destroyed with the disposable trial after the
+retention gate. Health output and startup diagnostics contain no credentials. No company OAuth or
+tunnel execution is covered by provider-free tests.
+
 ## Capture and normalize
 
 The same command resumes an incomplete paginated capture from durable checkpoints. Once capture and

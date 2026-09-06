@@ -7528,3 +7528,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   batching, State and Think behavior. Add no migration, runtime dependency, provider write, donor
   import, OAuth callback, deployment role or production-readiness claim. Remove the temporary
   onboarding lane under TODO-20260906-076 after the governed production path replaces it.
+
+## DEC-20260906-262 — Keep trial OAuth local, user-scoped and fail-closed
+
+- Status: accepted for the temporary provider-free onboarding implementation only; real company
+  authorization, tunnel execution and production identity/security remain separately gated.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized the customer-owned internal
+  Slack app, DM inclusion and temporary HTTPS callback-tunnel implementation on 2026-09-06.
+- Decision: the V1-owned onboarding server binds only to literal loopback and relies on a separately
+  operated approved HTTPS tunnel. Slack requests only the exact human-user scopes needed for public,
+  private, DM and group-DM reads; its generated customer-owned manifest has no bot, event or Socket
+  Mode capability. Notion uses its OAuth page picker. Provider-bound OAuth state expires in ten
+  minutes and is consumed exactly once before a non-retried code exchange. An optional expected
+  workspace assertion rejects a wrong tenant before token storage.
+- Secret/UI boundary: client secrets are environment references, provider tokens are written only
+  to a mode-0600 disposable file below a mode-0700 directory, and all returned contracts and
+  diagnostics are token-free. A one-time operator bootstrap establishes a Secure, HttpOnly,
+  SameSite=Strict session; resource selection requires that session and the exact public origin.
+  Provider text is escaped. Selection emits existing disabled installation contracts and cannot
+  name an undiscovered resource. This boundary supports one consenting Slack user only and cannot
+  see unrelated employees' DMs.
+- Lifecycle: add OAuth/service/HTTP modules, two token-free operator scripts, one safe example,
+  focused mock tests and runbook/plan/learning records. Modify deterministic private-config output
+  to sort unordered allowlists. Supersede or retire nothing; preserve capture, normalization,
+  Evidence/Object import, fixed-count Think, migrations, deployed roles and production gates.
+  TRIAL-6C must prove selected private-conversation capture; TODO-20260906-076 owns removal.

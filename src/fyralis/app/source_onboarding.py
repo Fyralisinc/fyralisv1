@@ -86,9 +86,14 @@ def build_notion_trial_configuration(
 
 
 def write_private_contract(path: Path, value: Contract) -> None:
+    payload = value.model_dump(mode="json")
+    for unordered_field in ("allowed_channel_ids", "allowed_page_ids"):
+        unordered = payload.get(unordered_field)
+        if isinstance(unordered, list):
+            payload[unordered_field] = sorted(unordered)
     raw = (
         json.dumps(
-            value.model_dump(mode="json"),
+            payload,
             ensure_ascii=False,
             sort_keys=True,
             separators=(",", ":"),

@@ -136,7 +136,10 @@ dated journey entries are append-only and preserve what happened, including mist
   receipt. A fresh grounded scale rehearsal now proves all 15,940 Evidence with container and actor
   bindings plus 10,000 independent curated Project bindings, byte-identical reversed-input replay,
   exact five-item Think preflight and one bounded provider-free batch. No cross-source identity
-  merge, inferred NER, batching change or production claim is included.
+  merge, inferred NER, batching change or production claim is included. TRIAL-6A/6B now add bounded
+  Slack/Notion resource discovery, disabled allowlist generation and a loopback-only mocked OAuth
+  onboarding surface for one consenting Slack user and one Notion connection. No real provider,
+  tunnel or company-data onboarding has run, and selected private-message capture remains TRIAL-6C.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11924,3 +11927,31 @@ The complete connector-plus-architecture run passes with one existing environmen
 Strict mypy across 175 source files, repository Ruff, architecture boundaries and regenerated public
 contract snapshots pass. No provider or model was contacted, no secret was used, and no database,
 migration, runtime dependency, deployed role or donor import changed.
+
+## 2026-09-06 — Provider-free OAuth onboarding emits reviewed disabled selections
+
+TRIAL-6B began with failing contract tests for provider-bound one-time state, Slack user-only scopes,
+Notion exchange, wrong-workspace rejection, denial/replay behavior, private token storage, operator
+authentication, callback routing, escaped inventories and exact-origin selection. The implemented
+surface runs only on a literal loopback bind behind a separately operated approved HTTPS tunnel. It
+generates a customer-owned Slack manifest with no bot, events or Socket Mode, and it uses Notion's
+OAuth page picker. Slack authorization covers only the consenting user's visible private and direct
+conversations; the implementation neither claims administrator-wide DM access nor stores multiple
+users' tokens.
+
+OAuth state is provider-bound, expiring, lock-protected and consumed before the non-retried code
+exchange. Optional expected-workspace assertions reject the wrong tenant before storage. Client
+secrets remain environment references; user/provider tokens are placed only in a disposable atomic
+mode-0600 file under a mode-0700 directory. Token-free connection contracts feed existing bounded
+discovery, and explicit selected resources feed existing builders. Generated Slack and Notion
+installation contracts remain disabled and reject undiscovered IDs. The operator UI uses a
+one-time bootstrap, a Secure/HttpOnly/SameSite=Strict cookie, exact-Origin form submission, escaped
+provider strings, bounded bodies and no request logging. Startup/health output contains no secrets.
+
+Self-review also found that JSON key sorting did not make serialized `frozenset` allowlists stable.
+The existing private-config writer now explicitly sorts only its two evidenced unordered allowlist
+fields before atomic write. No migration, runtime dependency, provider write, donor import,
+capture behavior, Evidence/Object/State semantics, fixed-count batching, deployed role or Think
+path changed. Provider-free tests use only sanitized mock responses; no OAuth provider or tunnel was
+contacted. TRIAL-6C remains responsible for proving selected private-channel/DM/MPIM acquisition
+through the sealed ingestion lane, and real company consent/credentials/model egress remain gated.

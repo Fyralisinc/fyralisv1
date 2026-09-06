@@ -1,0 +1,224 @@
+import json
+import stat
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from pydantic import SecretStr, ValidationError
+
+from fyralis.app.trial_onboarding_oauth import (
+    NOTION_TOKEN_VARIABLE,
+    SLACK_REQUIRED_USER_SCOPES,
+    SLACK_TOKEN_VARIABLE,
+    TrialOAuthCoordinator,
+    TrialOAuthError,
+    TrialOAuthSettingsV1,
+    TrialOAuthStateStore,
+    TrialSecretStore,
+    slack_trial_manifest_v1,
+)
+from fyralis.connectors import EnvironmentSecretReferenceV1
+from fyralis.foundation import FrozenClock
+from tests.connectors.test_source_http import mock_source
+
+
+def settings(base_url: str) -> TrialOAuthSettingsV1:
+    return TrialOAuthSettingsV1(
+        public_base_url="https://trial.example",
+        slack_authorize_origin="https://slack.com",
+        slack_api_origin=base_url,
+        slack_client_id="slack-client-id",
+        slack_client_secret_reference=EnvironmentSecretReferenceV1(
+            variable_name="FYRALIS_SLACK_CLIENT_SECRET"
+        ),
+        notion_authorize_origin="https://api.notion.com",
+        notion_api_origin=base_url,
+        notion_client_id="notion-client-id",
+        notion_client_secret_reference=EnvironmentSecretReferenceV1(
+            variable_name="FYRALIS_NOTION_CLIENT_SECRET"
+        ),
+        state_ttl_seconds=600,
+    )
+
+
+def test_oauth_state_is_provider_bound_expiring_and_single_use() -> None:
+    now = datetime(2026, 9, 6, tzinfo=UTC)
+    clock = FrozenClock(now)
+    states = TrialOAuthStateStore(clock=clock, token_factory=lambda: "state-one")
+
+    state = states.issue("slack", ttl=timedelta(minutes=10))
+    with pytest.raises(TrialOAuthError, match="provider"):
+        states.consume("notion", state)
+    states.consume("slack", state)
+    with pytest.raises(TrialOAuthError, match="invalid or already used"):
+        states.consume("slack", state)
+    with pytest.raises(TrialOAuthError, match="unique"):
+        states.issue("slack", ttl=timedelta(minutes=10))
+
+    expired = TrialOAuthStateStore(clock=clock, token_factory=lambda: "state-expired")
+    token = expired.issue("notion", ttl=timedelta(seconds=-1))
+    with pytest.raises(TrialOAuthError, match="expired"):
+        expired.consume("notion", token)
+
+
+def test_slack_oauth_requests_user_scopes_and_stores_only_user_token(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    response = json.dumps(
+        {
+            "ok": True,
+            "team": {"id": "T-ACME", "name": "Acme"},
+            "authed_user": {
+                "id": "U-CONSENTING",
+                "scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
+                "access_token": "xoxp-synthetic-user-token",
+            },
+            "access_token": "xoxb-synthetic-bot-token",
+        }
+    ).encode()
+    monkeypatch.setenv("FYRALIS_SLACK_CLIENT_SECRET", "synthetic-client-secret")
+    with mock_source([(200, {}, response)]) as (base_url, requests):
+        coordinator = TrialOAuthCoordinator(
+            settings(base_url),
+            TrialOAuthStateStore(token_factory=lambda: "slack-state"),
+            TrialSecretStore(tmp_path / "secrets.json"),
+        )
+        authorization = coordinator.begin("slack")
+        result = coordinator.complete("slack", state="slack-state", code="temporary-code")
+
+    assert authorization.startswith("https://slack.com/oauth/v2/authorize?")
+    assert "user_scope=" in authorization
+    assert "scope=" not in authorization.replace("user_scope=", "")
+    assert result.external_installation_id == "T-ACME"
+    assert result.external_user_id == "U-CONSENTING"
+    assert result.token_variable_name == SLACK_TOKEN_VARIABLE
+    assert result.granted_scopes == tuple(sorted(SLACK_REQUIRED_USER_SCOPES))
+    assert requests == [("/api/oauth.v2.access", None)]
+    stored = json.loads((tmp_path / "secrets.json").read_text())
+    assert stored["tokens"][SLACK_TOKEN_VARIABLE] == "xoxp-synthetic-user-token"
+    assert "xoxb-synthetic-bot-token" not in (tmp_path / "secrets.json").read_text()
+    assert "synthetic-client-secret" not in result.model_dump_json()
+
+
+def test_notion_oauth_exchanges_code_and_private_store_is_collision_safe(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    response = json.dumps(
+        {
+            "access_token": "ntn_synthetic_access_token",
+            "token_type": "bearer",
+            "workspace_id": "workspace-1",
+            "workspace_name": "Acme",
+            "bot_id": "bot-1",
+        }
+    ).encode()
+    monkeypatch.setenv("FYRALIS_NOTION_CLIENT_SECRET", "synthetic-notion-secret")
+    path = tmp_path / "protected" / "secrets.json"
+    with mock_source([(200, {}, response)]) as (base_url, _):
+        coordinator = TrialOAuthCoordinator(
+            settings(base_url),
+            TrialOAuthStateStore(token_factory=lambda: "notion-state"),
+            TrialSecretStore(path),
+        )
+        authorization = coordinator.begin("notion")
+        result = coordinator.complete("notion", state="notion-state", code="temporary-code")
+
+    assert authorization.startswith("https://api.notion.com/v1/oauth/authorize?")
+    assert result.external_installation_id == "workspace-1"
+    assert result.external_user_id is None
+    assert result.token_variable_name == NOTION_TOKEN_VARIABLE
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    assert stat.S_IMODE(path.parent.stat().st_mode) == 0o700
+    store = TrialSecretStore(path)
+    assert store.resolve(NOTION_TOKEN_VARIABLE).get_secret_value() == "ntn_synthetic_access_token"
+    store.put(NOTION_TOKEN_VARIABLE, SecretStr("ntn_synthetic_access_token"))
+    with pytest.raises(TrialOAuthError, match="different token"):
+        store.put(NOTION_TOKEN_VARIABLE, SecretStr("different"))
+
+
+def test_oauth_rejects_missing_scope_and_denial_without_storing_provider_body(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FYRALIS_SLACK_CLIENT_SECRET", "synthetic-client-secret")
+    insufficient = json.dumps(
+        {
+            "ok": True,
+            "team": {"id": "T-ACME"},
+            "authed_user": {
+                "id": "U-1",
+                "scope": "channels:read",
+                "access_token": "xoxp-do-not-store",
+            },
+        }
+    ).encode()
+    path = tmp_path / "secrets.json"
+    with mock_source([(200, {}, insufficient)]) as (base_url, _):
+        coordinator = TrialOAuthCoordinator(
+            settings(base_url),
+            TrialOAuthStateStore(token_factory=lambda: "state"),
+            TrialSecretStore(path),
+        )
+        coordinator.begin("slack")
+        with pytest.raises(TrialOAuthError, match="required user scopes") as caught:
+            coordinator.complete("slack", state="state", code="code")
+    assert not path.exists()
+    assert "xoxp-do-not-store" not in str(caught.value)
+
+    denied = TrialOAuthCoordinator(
+        settings("http://127.0.0.1:7001"),
+        TrialOAuthStateStore(token_factory=lambda: "denied-state"),
+        TrialSecretStore(path),
+    )
+    denied.begin("notion")
+    with pytest.raises(TrialOAuthError, match="denied"):
+        denied.deny("notion", state="denied-state", error="access_denied")
+
+
+def test_oauth_rejects_wrong_workspace_before_storing_token(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FYRALIS_SLACK_CLIENT_SECRET", "synthetic-client-secret")
+    configured = settings("http://127.0.0.1:7001").model_copy(
+        update={"expected_slack_workspace_id": "T-EXPECTED"}
+    )
+    response = json.dumps(
+        {
+            "ok": True,
+            "team": {"id": "T-OTHER"},
+            "authed_user": {
+                "id": "U-1",
+                "scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
+                "access_token": "xoxp-do-not-store",
+            },
+        }
+    ).encode()
+    path = tmp_path / "secrets.json"
+    with mock_source([(200, {}, response)]) as (base_url, _):
+        coordinator = TrialOAuthCoordinator(
+            configured.model_copy(update={"slack_api_origin": base_url}),
+            TrialOAuthStateStore(token_factory=lambda: "state"),
+            TrialSecretStore(path),
+        )
+        coordinator.begin("slack")
+        with pytest.raises(TrialOAuthError, match="unexpected workspace"):
+            coordinator.complete("slack", state="state", code="code")
+    assert not path.exists()
+
+
+def test_slack_customer_owned_manifest_has_only_required_user_scopes() -> None:
+    manifest = slack_trial_manifest_v1("https://trial.example")
+
+    oauth = manifest["oauth_config"]
+    assert oauth == {
+        "redirect_urls": ["https://trial.example/oauth/slack/callback"],
+        "scopes": {"user": list(SLACK_REQUIRED_USER_SCOPES)},
+    }
+    assert "bot" not in oauth["scopes"]
+    assert manifest["settings"]["socket_mode_enabled"] is False
+
+
+def test_oauth_client_ids_reject_credential_delimiters() -> None:
+    payload = settings("http://127.0.0.1:7001").model_dump()
+    payload["notion_client_id"] = "client:injected-secret"
+    with pytest.raises(ValidationError):
+        TrialOAuthSettingsV1.model_validate(payload)

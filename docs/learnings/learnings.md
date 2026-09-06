@@ -4827,3 +4827,14 @@ assert the resolver-specific binding count, not merely registered Objects or tot
 source-container and actor context spans reserved so catalog matching cannot overwrite or
 double-claim trusted source authority. Measure first import and exact replay with representative
 binding multiplicity because safe idempotent revalidation still has material database cost.
+
+## LRN-20260906-329 — JSON key sorting does not canonicalize unordered field values
+
+The private trial writer sorted JSON object keys but serialized a `frozenset` allowlist through
+Pydantic as a list whose order followed the process's set iteration. Equal source authority could
+therefore produce different protected-file bytes across processes and trip the intentional
+collision fence.
+
+Future guardrail: canonical serialization must normalize every unordered collection before JSON
+encoding; `sort_keys` covers mappings only. Prefer field-owned normalization where list order has
+domain meaning elsewhere, and assert exact serialized order for authority allowlists.
