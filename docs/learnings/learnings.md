@@ -5304,3 +5304,12 @@ in a tiny corpus, write scopes may differ, and intermediate questions may be abs
 Evidence retrieval from scope-based supporting-handle presentation. A correct revision can skip
 the current coherence selector entirely because revised entries are excluded; it is not reviewer
 proof. Preserve semantic uncertainty in the result when reporting a targeted stale-wording pass.
+
+## 2026-09-06 — Evidence ablation must assess preservation, not only stale-text removal
+
+With the same generated State and reschedule, removing original Evidence did not reproduce stale
+KEEP, but proposals lost a named relationship participant or closed the whole question. Count a
+correct target update separately from preservation of supported meaning and justified retirement.
+Handle withdrawal legitimately changes citation enums: compare schemas modulo that exact change,
+without weakening runtime validation. A successful small-context ablation cannot establish that
+restoring Evidence fixes an accumulated-history failure.

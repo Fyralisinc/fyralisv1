@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Four-call matched original-Evidence test: no stale KEEP in either arm. Both present responses
+  revise and retain named Lyra dependency; absent responses omit Lyra or close the question.
+  Evidence affects observed preservation, but original B6 cause/fix remains unqualified. See
+  docs/reports/dependency-evidence-matched-20260906.md. No runtime changes or writes.
 - Two-source formation/evolution integration on unchanged e1006dff: two live calls create then
   revise both committed entries, explicitly superseding January31 in dependency State. Original
   support is retrieved in this small corpus; richer-history failure remains unqualified. No reviewer
@@ -13127,3 +13131,12 @@ explicitly qualifying the superseded dependency. No manual State wording, runtim
 call. Small-corpus bootstrap also supplies original support absent in failed B6, so this does not
 isolate initial formation as root cause. Preserve full receipts/dumps and the preliminary retrieval-
 cause adjudication with a corrected v2. Original story qualification remains open.
+
+## 2026-09-06 — Matched Evidence availability isolates preservation differences
+
+Four frozen calls on identical generated State, two with original support and two without. All
+update Orbit; none repeat stale KEEP. Present proposals revise and retain named dependency; absent
+proposals lose the vendor name or retire the question based on date supersession. This narrows
+the missing-source hypothesis without qualifying a full-story repair. Preserved zero-call schema
+preflight failure; corrected check allows only expected removed-handle enum difference. Frozen
+runtime/source hashes and required entry coverage pass. No runtime edit, write, review or extra call.
