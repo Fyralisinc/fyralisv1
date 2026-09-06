@@ -2503,6 +2503,10 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
                     "entry": _object_schema({"token": {"type": "string", "enum": entries}}),
                     "verdict": {"type": "string", "enum": ["compatible", "stale", "uncertain"]},
                     "reason": {"type": "string", "minLength": 1, "maxLength": 1000},
+                    **{
+                        name: {"type": "string", "minLength": 1, "maxLength": 1000}
+                        for name in ("change_required", "preserve_supported", "uncertainty")
+                    },
                     "evidence_handles": {
                         "type": "array",
                         "minItems": 1,

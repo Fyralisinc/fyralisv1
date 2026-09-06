@@ -34638,6 +34638,20 @@
       "StateCoherenceFinding": {
         "additionalProperties": false,
         "properties": {
+          "change_required": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Change Required"
+          },
           "entry": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
           },
@@ -34650,11 +34664,39 @@
             "title": "Evidence Handles",
             "type": "array"
           },
+          "preserve_supported": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preserve Supported"
+          },
           "reason": {
             "maxLength": 1000,
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "uncertainty": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Uncertainty"
           },
           "verdict": {
             "enum": [
@@ -40770,6 +40812,20 @@
       "StateCoherenceFinding": {
         "additionalProperties": false,
         "properties": {
+          "change_required": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Change Required"
+          },
           "entry": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
           },
@@ -40782,11 +40838,39 @@
             "title": "Evidence Handles",
             "type": "array"
           },
+          "preserve_supported": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preserve Supported"
+          },
           "reason": {
             "maxLength": 1000,
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "uncertainty": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Uncertainty"
           },
           "verdict": {
             "enum": [
@@ -40810,6 +40894,14 @@
       "StateCoherenceReview": {
         "additionalProperties": false,
         "properties": {
+          "prior_findings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateCoherenceFinding"
+            },
+            "title": "Prior Findings",
+            "type": "array"
+          },
           "proposed_calls": {
             "items": {
               "discriminator": {
@@ -41924,6 +42016,20 @@
       "StateCoherenceFinding": {
         "additionalProperties": false,
         "properties": {
+          "change_required": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Change Required"
+          },
           "entry": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
           },
@@ -41936,11 +42042,39 @@
             "title": "Evidence Handles",
             "type": "array"
           },
+          "preserve_supported": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preserve Supported"
+          },
           "reason": {
             "maxLength": 1000,
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "uncertainty": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Uncertainty"
           },
           "verdict": {
             "enum": [
@@ -42350,6 +42484,20 @@
     },
     "additionalProperties": false,
     "properties": {
+      "change_required": {
+        "anyOf": [
+          {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Change Required"
+      },
       "entry": {
         "$ref": "#/$defs/ObjectLocalStateEntryHandle"
       },
@@ -42362,11 +42510,39 @@
         "title": "Evidence Handles",
         "type": "array"
       },
+      "preserve_supported": {
+        "anyOf": [
+          {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Preserve Supported"
+      },
       "reason": {
         "maxLength": 1000,
         "minLength": 1,
         "title": "Reason",
         "type": "string"
+      },
+      "uncertainty": {
+        "anyOf": [
+          {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Uncertainty"
       },
       "verdict": {
         "enum": [
@@ -42915,6 +43091,20 @@
       "StateCoherenceFinding": {
         "additionalProperties": false,
         "properties": {
+          "change_required": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Change Required"
+          },
           "entry": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
           },
@@ -42927,11 +43117,39 @@
             "title": "Evidence Handles",
             "type": "array"
           },
+          "preserve_supported": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preserve Supported"
+          },
           "reason": {
             "maxLength": 1000,
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "uncertainty": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Uncertainty"
           },
           "verdict": {
             "enum": [
@@ -43216,6 +43434,14 @@
     },
     "additionalProperties": false,
     "properties": {
+      "prior_findings": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StateCoherenceFinding"
+        },
+        "title": "Prior Findings",
+        "type": "array"
+      },
       "proposed_calls": {
         "items": {
           "discriminator": {
@@ -43352,6 +43578,20 @@
       "StateCoherenceFinding": {
         "additionalProperties": false,
         "properties": {
+          "change_required": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Change Required"
+          },
           "entry": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
           },
@@ -43364,11 +43604,39 @@
             "title": "Evidence Handles",
             "type": "array"
           },
+          "preserve_supported": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preserve Supported"
+          },
           "reason": {
             "maxLength": 1000,
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "uncertainty": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Uncertainty"
           },
           "verdict": {
             "enum": [

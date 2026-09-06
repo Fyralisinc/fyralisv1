@@ -389,6 +389,16 @@ class AnswerCall(Contract):
 
 
 class StateCoherenceFinding(Contract):
+    # Absent fields remain readable in historical receipts; current admission requires all three.
+    change_required: Annotated[str, Field(min_length=1, max_length=1000)] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    preserve_supported: Annotated[str, Field(min_length=1, max_length=1000)] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    uncertainty: Annotated[str, Field(min_length=1, max_length=1000)] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     entry: ObjectLocalStateEntryHandle
     verdict: Literal["compatible", "stale", "uncertain"]
     reason: Annotated[str, Field(min_length=1, max_length=1000)]
@@ -420,6 +430,9 @@ SemanticCall = Annotated[
 
 
 class StateCoherenceReview(Contract):
+    prior_findings: tuple[StateCoherenceFinding, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
     proposed_calls: Annotated[tuple[SemanticCall, ...], Field(min_length=1)]
     required_entries: Annotated[tuple[ObjectLocalStateEntryHandle, ...], Field(min_length=1)]
 

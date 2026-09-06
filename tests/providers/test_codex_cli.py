@@ -1583,6 +1583,9 @@ def test_coherence_audit_uses_read_only_schema_and_round_trips() -> None:
                         entry=entry,
                         verdict="stale",
                         reason="The date was superseded.",
+                        change_required="Replace the superseded target date.",
+                        preserve_supported="Preserve the supported dependency.",
+                        uncertainty="No evidence of dependency completion.",
                         evidence_handles=base.context.trigger.evidence_handles,
                     ),
                 )
@@ -1599,6 +1602,9 @@ def test_coherence_audit_uses_read_only_schema_and_round_trips() -> None:
         variant = calls["items"]
         assert variant["properties"]["tool"]["const"] == "review_state_coherence"
         assert variant["properties"]["findings"]["minItems"] == 1
+        assert {"change_required", "preserve_supported", "uncertainty"} <= set(
+            variant["properties"]["findings"]["items"]["required"]
+        )
         assert "retained-dependency" in prompt
         _output_path(command).write_text(response.model_dump_json())
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -1608,3 +1614,27 @@ def test_coherence_audit_uses_read_only_schema_and_round_trips() -> None:
     assert payload["coherence_review"] == request.coherence_review.model_dump(mode="json")
     assert provider.deliberate(request) == response
     assert SemanticTurnResponse.model_validate_json(response.model_dump_json()) == response
+    repeated = request.model_copy(
+        update={
+            "coherence_review": request.coherence_review.model_copy(
+                update={"prior_findings": response.calls[0].findings}
+            )
+        }
+    )
+    assert provider.render_payload(repeated)["coherence_review"]["prior_findings"] == [
+        finding.model_dump(mode="json") for finding in response.calls[0].findings
+    ]
+
+
+def test_historical_coherence_findings_decode_without_invented_requirements():
+    from fyralis.semantic_loop import StateCoherenceFinding
+
+    raw = {
+        "entry": {"token": "old-entry"},
+        "verdict": "stale",
+        "reason": "Old review.",
+        "evidence_handles": [{"kind": "evidence", "token": "e1"}],
+    }
+    finding = StateCoherenceFinding.model_validate_json(json.dumps(raw))
+    assert finding.change_required is None
+    assert finding.model_dump(mode="json") == raw

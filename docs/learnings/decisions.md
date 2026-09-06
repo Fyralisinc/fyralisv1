@@ -7762,3 +7762,15 @@ of production resume checks or adaptation of saved responses across protocols. A
 pre-dispatch restore gate precedes live. Preserve inherited38 calls in the128 ceiling, and pause
 before B6 Learning to assess State before further work. The one live attempt stopped at B6
 semantic_repair_exhausted; failed native cursor122 is not a passed B6 checkpoint.
+
+## DEC-20260906-285 — Explicit, evidence-subordinate coherence requirements
+
+Require change_required, preserve_supported and uncertainty in current audit findings, and provide
+original rejected findings unchanged to re-review. They are assessments, not new Evidence or trusted
+authority. A later review may correct mistaken requirements or reject newly unsupported repair but
+must explain the evidence-based correction instead of silently switching criteria. Claim meaning
+and temporal scope govern preservation/removal; no relationship-type-specific permanence rule.
+
+State-only prompt53/protocol35 supersede52/34. Default-absent fields remain only for immutable
+historical receipt decoding; current admission rejects missing requirements. No database migration
+or flag. Live continuation inherits43/128 calls by verifying the prior attempt, leaving85.

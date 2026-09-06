@@ -58,13 +58,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--authorize-live", action="store_true")
+    parser.add_argument("--previous-attempt", type=Path, required=True)
     parser.add_argument("--preflight", type=Path)
     args = parser.parse_args()
     source = args.source.resolve()
     manifest = verify_source(source)
     previous = json.loads((source / "receipt.json").read_text())
     inherited = previous["inherited_physical_calls"] + previous["physical_provider_calls"]
-    assert inherited == 38 and LIMIT == 128, "This gate is specific to the saved B5 continuation"
+    prior = args.previous_attempt.resolve()
+    prior_manifest = json.loads((prior / "file-manifest-v1.json").read_text())
+    for name, item in prior_manifest.items():
+        data = (prior / name).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == item["sha256"], name
+    prior_receipt = json.loads((prior / "receipt.json").read_text())
+    assert prior_receipt["source"] == str(source)
+    assert prior_receipt["inherited_physical_calls"] == inherited
+    assert prior_receipt["source_dump_sha256"] == manifest["checkpoint-5.dump"]["sha256"]
+    inherited += prior_receipt["new_physical_calls"]
+    assert inherited == prior_receipt["total_physical_calls"] == 43 and LIMIT == 128
+    prior_receipt_sha256 = hashlib.sha256((prior / "receipt.json").read_bytes()).hexdigest()
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip()
     assert not subprocess.check_output(
         ["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT
@@ -76,6 +88,7 @@ def main():
         assert proof["preflight_passed"] and proof["new_physical_calls"] == 0
         assert proof["commit"] == commit and proof["runtime_digest"] == digest
         assert proof["source"] == str(source)
+        assert proof["previous_attempt_receipt_sha256"] == prior_receipt_sha256
         assert proof["source_dump_sha256"] == manifest["checkpoint-5.dump"]["sha256"]
     corpus = LongHorizonMaterializedCorpus.model_validate_json(
         (CORPUS / "manifest.json").read_text()
@@ -117,6 +130,8 @@ def main():
         commit=commit,
         runtime_digest=digest,
         source=str(source),
+        previous_attempt=str(prior),
+        previous_attempt_receipt_sha256=prior_receipt_sha256,
         database=database,
         source_dump_sha256=manifest["checkpoint-5.dump"]["sha256"],
         inherited_physical_calls=inherited,

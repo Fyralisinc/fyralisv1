@@ -5258,3 +5258,10 @@ A compound State answer can mix an enduring relationship with a superseded targe
 Review should distinguish the meaning to preserve from the meaning to change, and re-review should
 apply that same criterion. A safe refusal is not successful world-model convergence. Preserve both
 audits and the frozen rubric rather than treating the final model verdict as unquestionable gold.
+
+## 2026-09-06 — Preservation rules need counter-controls
+
+A coherence repair should preserve only independently supported meaning, not every relationship by
+default. Pair preservation tests with cancellation, fulfillment, reassignment and corrected false
+relations. Structural tests should prove the same requirements reach repair and re-review without
+turning the first reviewer into authority; semantic correctness remains a separate live gate.

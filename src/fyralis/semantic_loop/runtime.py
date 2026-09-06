@@ -161,6 +161,7 @@ from fyralis.semantic_loop.types import (
     SemanticToolName,
     SemanticTurnRequest,
     SemanticTurnResponse,
+    StateCoherenceFinding,
     StateCoherenceReview,
     StateCoherenceReviewCall,
     TriggerAccounting,
@@ -221,6 +222,7 @@ class _ExecutionState:
     pending_repair: _PendingRepair | None = None
     pending_coherence: StateCoherenceReview | None = None
     coherence_entries: tuple[ObjectLocalStateEntryHandle, ...] = ()
+    coherence_findings: tuple[StateCoherenceFinding, ...] = ()
     approved_coherence_calls: tuple[SemanticCall, ...] | None = None
 
     @property
@@ -988,10 +990,17 @@ class SemanticLoop:
                 len(found) != len(set(found))
                 or set(found) != set(review.required_entries)
                 or any(not set(f.evidence_handles) <= evidence for f in findings)
+                or any(
+                    not value or not value.strip()
+                    for f in findings
+                    for value in (f.change_required, f.preserve_supported, f.uncertainty)
+                )
             ):
                 raise _UnresolvedResponse("state_coherence_review_incomplete")
             state.pending_coherence = None
             if any(f.verdict != "compatible" for f in findings):
+                if not state.coherence_findings:
+                    state.coherence_findings = findings
                 coherence_error = _repair_needed(
                     review.proposed_calls,
                     tuple(range(1, len(review.proposed_calls) + 1)),
@@ -1618,7 +1627,11 @@ class SemanticLoop:
                 if not set(candidates) <= visible:
                     raise _UnresolvedResponse("state_coherence_context_incomplete")
                 raise _CoherenceNeeded(
-                    StateCoherenceReview(proposed_calls=calls, required_entries=candidates)
+                    StateCoherenceReview(
+                        proposed_calls=calls,
+                        required_entries=candidates,
+                        prior_findings=state.coherence_findings,
+                    )
                 )
         commit = None
         if bound is not None:

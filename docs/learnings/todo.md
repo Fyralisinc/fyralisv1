@@ -508,3 +508,9 @@ convergence. Preserve the continuing gateway relationship while superseding its 
 a future targeted repair; use one consistent audit criterion. No automatic second attempt. Saved
 B5 dump remains the safe retry origin; failed cursor122 must not skip B6. Learning, B7/B8/full story,
 registry and production remain deferred. See coherence-live-checkpoint report.
+
+2026-09-06 user resumed review/repair handoff implementation and bounded live validation. Explicit
+change/preserve/uncertainty requirements and original re-review handoff are implemented and pass
+201 focused checks, including legitimate relationship removal. One live B5 continuation is now
+authorized under43 inherited/128 total calls; stop at first decisive failure. Full-story/Learning
+qualification, registry and production remain pending. See coherence-handoff report.

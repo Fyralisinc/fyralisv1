@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Explicit coherence handoff implemented: current findings name required change, supported meaning
+  to preserve and uncertainty; original findings accompany re-review unchanged. Generalized
+  instructions permit evidenced removal as well as preservation. Prompt53/protocol35;201 focused
+  checks pass. User authorized bounded live continuation; see `docs/reports/coherence-handoff-20260906.md`.
 - Live coherence continuation on6a7042df restored B5 without repeating earlier calls. The gate
   caught the exact stale KEEP, but repair historicized the whole dependency and re-review rejected
   loss of continuing relationship meaning. B6 failed closed with no State/inquiry writes; only
@@ -13044,3 +13048,11 @@ repair applied it; re-review rejected losing continuing dependency meaning. B6 e
 budget without any State/inquiry effects. Five calls completed, no timeout or subsequent Learning.
 Original manifests unchanged; preflight clone removed, failed live clone/dump retained. No runtime
 repair or second attempt. Report records the inconsistent criterion and split-meaning repair need.
+
+## 2026-09-06 — Explicit review requirements across repair and re-review
+
+Added change/preserve/uncertainty fields and original prior-findings handoff. Current output must
+include requirements; old receipt decoding stays readable without current-admission bypass.
+General claim/scope instructions replace gateway/date-specific advice; evidence can justify removal.
+201 tests cover positive/negative controls and handoff replay. No new tables, registry changes or
+retry budget. Evaluation runner now accounts43 inherited calls; bounded live validation authorized.
