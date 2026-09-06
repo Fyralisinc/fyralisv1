@@ -7774,3 +7774,20 @@ and temporal scope govern preservation/removal; no relationship-type-specific pe
 State-only prompt53/protocol35 supersede52/34. Default-absent fields remain only for immutable
 historical receipt decoding; current admission rejects missing requirements. No database migration
 or flag. Live continuation inherits43/128 calls by verifying the prior attempt, leaving85.
+
+## DEC-20260906-286 — Result-first Assimilation with explicit applicability
+
+User approved replacing the prompt rather than adding another subsystem. Determine the warranted
+resulting understanding before selecting entry operations. Applicability, temporal scope and
+certainty changes are semantic changes; pure restatement is not. Preserve material historical truth
+without silently reinterpreting an operative answer as historical. KEEP reasons cannot provide
+qualifications absent from retained State. Scope changes neither automatically erase relationships
+nor automatically make all unmentioned facts uncertain. Represent genuine disagreement explicitly.
+
+Use one shared State semantic contract across ordinary and State-only writing paths; capability-
+selected Search/inquiry guidance and provider wrapper must agree. Preserve existing handle/scope/
+epistemic/schema admission and the reviewer; no database, retrieval or registry change. General
+prompt53 and State-only54 supersede current52/53; protocol identities and historical decoding remain
+unchanged. DEC226's no-cosmetic-revision objective survives with the applicability distinction.
+This changes instruction policy, not the trusted source-timestamp regression guard. Qualification
+is a separate bounded live component comparison, not permission to bypass failed semantic gates.

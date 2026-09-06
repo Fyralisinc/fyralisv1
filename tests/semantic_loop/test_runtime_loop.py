@@ -388,11 +388,11 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v52"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v53"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
-    assert "CURRENT-STATE PROJECTION" in first_provider.requests[0].instructions
+    assert "CONSTRUCT THE RESULTING UNDERSTANDING" in first_provider.requests[0].instructions
     assert "CONDITIONAL SCOPE" in first_provider.requests[0].instructions
     assert "SEARCH" in first_provider.requests[0].instructions
 

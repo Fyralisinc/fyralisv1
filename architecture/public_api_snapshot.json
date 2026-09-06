@@ -708,7 +708,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v52",
+            "default": "semantic-state-backed-answering-v53",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -771,7 +771,7 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v52",
+          "prompt_version": "semantic-state-backed-answering-v53",
           "protocol_version": "capability-calls-v20",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
@@ -33104,7 +33104,7 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v52",
+        "default": "semantic-state-backed-answering-v53",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
@@ -36983,7 +36983,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v52",
+            "default": "semantic-state-backed-answering-v53",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -37082,7 +37082,7 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v52",
+          "prompt_version": "semantic-state-backed-answering-v53",
           "protocol_version": "capability-calls-v20",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",

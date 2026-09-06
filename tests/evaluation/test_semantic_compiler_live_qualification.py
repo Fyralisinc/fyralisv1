@@ -277,7 +277,7 @@ def test_fixed_point_extension_covers_closure_and_independent_currentness() -> N
     assert set(fixtures) == FIXED_POINT_CASE_IDS
     assert all(score_case(item, _ideal_response(item))["passed"] for item in fixtures.values())
     assert all(
-        "CURRENT-WORLD CHECK" in CodexCliProvider(CodexCliConfig()).render_prompt(item.request)
+        "CONSTRUCT THE RESULTING UNDERSTANDING" in CodexCliProvider(CodexCliConfig()).render_prompt(item.request)
         for item in fixtures.values()
     )
 

@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Isolated world-model prompt revision implemented on codex/assimilation-world-model-prompt.
+  Shared result-first State policy, accurate temporal interpretation and explicit applicability
+  replace duplicated projection/anti-restatement prose. State-only v54/general v53; protocols and
+  authority unchanged. 155 focused checks pass; live component comparison pending under a fixed
+  16-call cap. See docs/plans/fyralis-v1-world-model-prompt-plan.md.
 - Live handoff qualification on62e1541a failed B6 earlier than repair: review marked the unchanged
   January31 dependency compatible by interpreting it as historical. B6 committed the stale version;
   correct Q6 answers did not cure it. Six calls,49/128 total; no repair, Learning call or B7.
@@ -13069,3 +13074,16 @@ because the target was dated. B6 committed without repair; Q6 correction/current
 while the old dependency version remained. Operator stop consumed at B6; no B7/B8 or Learning model
 call. Source/previous/current manifests verified; failed clone/dumps retained, preflight clone removed.
 Full-story and live handoff convergence remain unqualified. No automatic second attempt.
+
+## 2026-09-06 — World-model prompt implementation before qualification
+
+User authorized an isolated branch and testing. Replaced shared State instructions, aligned both
+State-writing paths, clarified capability-selected Search/inquiry guidance and corrected the provider
+wrapper. Preserved Question policy, legacy Proposition tools, source ceilings, admission, storage,
+registry and the existing reviewer. Removed the duplicate general-only projection block and obsolete
+prompt-byte assertions; no compatibility path or schema added. Initial editing selected an ambiguous
+substring and removed the core; focused checks exposed the NameError before any provider call.
+Restored Question Search verbatim and used exact top-level boundaries. 153 focused tests plus two
+actual-wire checks pass; three historical-receipt tests require artifacts absent from this worktree
+and were explicitly excluded. Scoped Ruff/mypy and public contract check pass. Live semantic quality
+remains pending; no full-story/production claim.

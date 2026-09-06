@@ -287,7 +287,8 @@ def test_codex_cli_provider_uses_isolated_schema_constrained_exec() -> None:
     assert command[-1] == "-"
     assert observed["timeout"] == 45
     prompt = str(observed["prompt"])
-    assert "Do not use tools" in prompt
+    assert "Do not execute external tools" in prompt
+    assert "or private reasoning" not in prompt
     assert "plural-trigger run does not require one action per trigger" in prompt
     assert "one flat `calls` list" in prompt
     assert '"remaining_search_rounds":2' in prompt
