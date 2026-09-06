@@ -56,11 +56,12 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
             "workflow_assimilation",
             "workflow_reconciliation",
             "connector_runtime",
+            "ingestion",
         } <= schemas
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 52
+        assert count is not None and count[0] == 54
         search_replay_columns = connection.execute(
             """
             SELECT column_name, is_nullable

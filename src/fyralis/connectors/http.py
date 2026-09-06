@@ -1,0 +1,220 @@
+import ipaddress
+import json
+import threading
+import time
+from collections.abc import Callable, Mapping
+from typing import Annotated
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+from pydantic import Field, SecretStr
+
+from fyralis.foundation import Contract
+
+
+class SourceHttpError(Exception):
+    """Safe source failure; messages never contain credentials or response bodies."""
+
+
+class SourceAuthenticationError(SourceHttpError):
+    pass
+
+
+class SourceAccessOrExistenceUnknown(SourceHttpError):
+    def __init__(self, status_code: int) -> None:
+        self.status_code = status_code
+        super().__init__(f"source access or existence unknown (HTTP {status_code})")
+
+
+class SourceMalformedResponse(SourceHttpError):
+    pass
+
+
+class _NoRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        return None
+
+
+class EnvironmentSecretReferenceV1(Contract):
+    variable_name: Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9_]{2,127}$")]
+
+
+class SourceRuntimeCredentialV1(Contract):
+    secret: SecretStr
+
+
+class SourceHttpLimitsV1(Contract):
+    request_timeout_seconds: Annotated[int, Field(ge=1, le=120)] = 30
+    max_attempts: Annotated[int, Field(ge=1, le=5)] = 3
+    max_retry_after_seconds: Annotated[int, Field(ge=0, le=300)] = 60
+    max_response_bytes: Annotated[int, Field(ge=1024, le=67_108_864)] = 8_388_608
+    minimum_request_interval_milliseconds: Annotated[int, Field(ge=0, le=60_000)] = 0
+
+
+class SourceJsonResponseV1(Contract):
+    raw: bytes
+    payload: dict[str, object]
+
+
+def validate_trial_base_url(value: str) -> str:
+    parsed = urlsplit(value)
+    if (
+        parsed.scheme not in {"http", "https"}
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.query
+        or parsed.fragment
+        or parsed.path not in {"", "/"}
+    ):
+        raise ValueError("source base URL must be an unambiguous HTTP(S) origin")
+    if parsed.scheme == "http":
+        try:
+            address = ipaddress.ip_address(parsed.hostname)
+        except ValueError as error:
+            raise ValueError("plain HTTP source base URL must use a literal loopback IP") from error
+        if not address.is_loopback or parsed.port is None:
+            raise ValueError("plain HTTP source base URL must use a literal loopback IP and port")
+    return value.rstrip("/")
+
+
+def _closed_json_object(raw: bytes) -> dict[str, object]:
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON field")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(raw, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise SourceMalformedResponse("source returned malformed JSON") from error
+    if type(value) is not dict:
+        raise SourceMalformedResponse("source returned a non-object JSON response")
+    return value
+
+
+class SourceHttpClient:
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        credential: SourceRuntimeCredentialV1,
+        limits: SourceHttpLimitsV1,
+        default_headers: Mapping[str, str] | None = None,
+        request_budget: int | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        monotonic: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._base_url = validate_trial_base_url(base_url)
+        self._credential = credential
+        self._limits = limits
+        self._default_headers = dict(default_headers or {})
+        if request_budget is not None and request_budget < 1:
+            raise ValueError("source request budget must be positive")
+        self._request_budget = request_budget
+        self._requests = 0
+        self._request_lock = threading.Lock()
+        self._sleep = sleep
+        self._monotonic = monotonic
+        self._next_request_at: float | None = None
+        self._opener = build_opener(ProxyHandler({}), _NoRedirects())
+
+    def __repr__(self) -> str:
+        return f"SourceHttpClient(base_url={self._base_url!r}, credential=**********)"
+
+    def get(
+        self,
+        path: str,
+        *,
+        query: Mapping[str, str | int] | None = None,
+    ) -> SourceJsonResponseV1:
+        return self._request("GET", path, query=query)
+
+    def post_json(
+        self,
+        path: str,
+        payload: Mapping[str, object],
+    ) -> SourceJsonResponseV1:
+        body = json.dumps(dict(payload), sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return self._request(
+            "POST",
+            path,
+            body=body,
+            extra_headers={"Content-Type": "application/json"},
+        )
+
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        query: Mapping[str, str | int] | None = None,
+        body: bytes | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+    ) -> SourceJsonResponseV1:
+        if not path.startswith("/") or "?" in path or "#" in path:
+            raise ValueError("source path must be absolute and query-free")
+        url = f"{self._base_url}{path}"
+        if query:
+            url = f"{url}?{urlencode(query)}"
+        headers = {
+            "Accept": "application/json",
+            "Authorization": f"Bearer {self._credential.secret.get_secret_value()}",
+            **self._default_headers,
+            **dict(extra_headers or {}),
+        }
+        request = Request(url, data=body, method=method, headers=headers)
+        for attempt in range(1, self._limits.max_attempts + 1):
+            with self._request_lock:
+                if self._request_budget is not None and self._requests >= self._request_budget:
+                    raise SourceHttpError("source request budget exhausted")
+                self._requests += 1
+                interval = self._limits.minimum_request_interval_milliseconds / 1000
+                if interval:
+                    now = self._monotonic()
+                    if self._next_request_at is not None and now < self._next_request_at:
+                        self._sleep(self._next_request_at - now)
+                    self._next_request_at = self._monotonic() + interval
+            try:
+                with self._opener.open(
+                    request, timeout=self._limits.request_timeout_seconds
+                ) as response:
+                    raw = response.read(self._limits.max_response_bytes + 1)
+                    if len(raw) > self._limits.max_response_bytes:
+                        raise SourceMalformedResponse(
+                            "source response exceeded the configured byte bound"
+                        )
+                    return SourceJsonResponseV1(raw=raw, payload=_closed_json_object(raw))
+            except HTTPError as error:
+                if error.code == 401:
+                    raise SourceAuthenticationError("source authentication failed") from error
+                if error.code in {403, 404}:
+                    raise SourceAccessOrExistenceUnknown(error.code) from error
+                if error.code == 429:
+                    retry_after = error.headers.get("Retry-After")
+                    if (
+                        retry_after is None
+                        or not retry_after.isascii()
+                        or not retry_after.isdigit()
+                        or int(retry_after) > self._limits.max_retry_after_seconds
+                    ):
+                        raise SourceHttpError(
+                            "source Retry-After is invalid or exceeds bound"
+                        ) from error
+                    delay = float(int(retry_after))
+                elif 500 <= error.code <= 599:
+                    delay = float(min(2 ** (attempt - 1), self._limits.max_retry_after_seconds))
+                else:
+                    raise SourceHttpError(f"source request failed (HTTP {error.code})") from error
+            except (TimeoutError, URLError) as error:
+                if attempt == self._limits.max_attempts:
+                    raise SourceHttpError("source transport retry limit exhausted") from error
+                delay = float(min(2 ** (attempt - 1), self._limits.max_retry_after_seconds))
+            if attempt == self._limits.max_attempts:
+                raise SourceHttpError("source HTTP retry limit exhausted")
+            self._sleep(delay)
+        raise AssertionError("unreachable")

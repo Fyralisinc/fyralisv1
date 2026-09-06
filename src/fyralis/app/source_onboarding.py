@@ -1,0 +1,142 @@
+import json
+import os
+import tempfile
+from pathlib import Path
+
+from fyralis.connectors import (
+    EnvironmentSecretReferenceV1,
+    NotionDiscoveryResultV1,
+    NotionInstallationConfigV1,
+    NotionTrialLimitsV1,
+    SlackDiscoveryResultV1,
+    SlackInstallationConfigV1,
+    SlackTrialLimitsV1,
+    SourceHttpLimitsV1,
+)
+from fyralis.foundation import Contract, SourceInstanceId, TenantId
+
+
+class TrialOnboardingError(Exception):
+    """Safe trial-onboarding failure without provider credentials."""
+
+
+def build_slack_trial_configuration(
+    inventory: SlackDiscoveryResultV1,
+    *,
+    selected_conversation_ids: frozenset[str],
+    tenant_id: str,
+    source_instance_id: str,
+    connector_installation_id: str,
+    installation_generation: int,
+    credential_variable_name: str,
+    oldest_timestamp: str,
+    base_url: str,
+) -> SlackInstallationConfigV1:
+    discovered = {item.conversation_id for item in inventory.conversations}
+    if not selected_conversation_ids or not selected_conversation_ids <= discovered:
+        raise TrialOnboardingError("selected resource is outside Slack discovery")
+    return SlackInstallationConfigV1(
+        tenant_id=TenantId(tenant_id),
+        source_instance_id=SourceInstanceId(source_instance_id),
+        connector_installation_id=connector_installation_id,
+        installation_generation=installation_generation,
+        enabled=False,
+        base_url=base_url,
+        expected_workspace_id=inventory.workspace_id,
+        credential_reference=EnvironmentSecretReferenceV1(variable_name=credential_variable_name),
+        allowed_channel_ids=selected_conversation_ids,
+        conversation_kinds=frozenset(
+            item.kind
+            for item in inventory.conversations
+            if item.conversation_id in selected_conversation_ids
+        ),
+        oldest_timestamp=oldest_timestamp,
+        http_limits=SourceHttpLimitsV1(),
+        limits=SlackTrialLimitsV1(),
+    )
+
+
+def build_notion_trial_configuration(
+    inventory: NotionDiscoveryResultV1,
+    *,
+    selected_page_ids: frozenset[str],
+    tenant_id: str,
+    source_instance_id: str,
+    connector_installation_id: str,
+    installation_generation: int,
+    credential_variable_name: str,
+    base_url: str,
+    notion_version: str,
+) -> NotionInstallationConfigV1:
+    if not selected_page_ids:
+        raise TrialOnboardingError("at least one Notion page must be selected")
+    configuration = NotionInstallationConfigV1(
+        tenant_id=TenantId(tenant_id),
+        source_instance_id=SourceInstanceId(source_instance_id),
+        connector_installation_id=connector_installation_id,
+        installation_generation=installation_generation,
+        enabled=False,
+        base_url=base_url,
+        expected_workspace_identity=inventory.workspace_identity,
+        credential_reference=EnvironmentSecretReferenceV1(variable_name=credential_variable_name),
+        allowed_page_ids=selected_page_ids,
+        notion_version=notion_version,
+        http_limits=SourceHttpLimitsV1(),
+        limits=NotionTrialLimitsV1(),
+    )
+    discovered = {item.page_id for item in inventory.pages}
+    if not configuration.allowed_page_ids <= discovered:
+        raise TrialOnboardingError("selected resource is outside Notion discovery")
+    return configuration
+
+
+def write_private_contract(path: Path, value: Contract) -> None:
+    payload = value.model_dump(mode="json")
+    for unordered_field in (
+        "allowed_channel_ids",
+        "allowed_page_ids",
+        "conversation_kinds",
+    ):
+        unordered = payload.get(unordered_field)
+        if isinstance(unordered, list):
+            payload[unordered_field] = sorted(unordered)
+    raw = (
+        json.dumps(
+            payload,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        + "\n"
+    ).encode("utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.chmod(0o700)
+    if path.exists():
+        if path.read_bytes() != raw:
+            raise TrialOnboardingError("private output path contains different bytes")
+        path.chmod(0o600)
+        return
+    descriptor, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        path.chmod(0o600)
+        directory = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+__all__ = [
+    "TrialOnboardingError",
+    "build_notion_trial_configuration",
+    "build_slack_trial_configuration",
+    "write_private_contract",
+]

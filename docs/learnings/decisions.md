@@ -6869,6 +6869,802 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   existing trusted admission gate. Focused tests, migration replay, Ruff, strict mypy, contract
   snapshot and diff checks pass. No broad suite, provider call, preflight or live run occurred.
 
+## DEC-20260902-245 — Separate normalized wire, Evidence payload and trusted command identities
+
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
+  production data, Think activation, or a later phase.
+- Context: the ingestion-readiness plan requires a versioned `NormalizedEnvelope`, deterministic
+  Evidence and a stable command. Treating one serialization or digest as all three would make raw
+  delivery volatility change canonical Evidence or let event-supplied tenant/source fields select
+  an append command.
+- Decision: `fyralis.ingestion` owns deterministic envelope wire bytes/digest for custody and
+  compatibility. `fyralis.evidence` remains sole owner of stable `EvidenceCandidate` canonical
+  bytes/digest. After reloading active installation authority, ingestion derives an append command
+  from trusted tenant/source plus validated item/revision identity and verifies the envelope's
+  non-authoritative command assertion. Raw lineage, processing telemetry, content, access and
+  installation generation do not enter the append command basis. Stale generation is rejected
+  before derivation; a true reinstall or capability change receives a new source instance.
+- Collision rule: future coordinator receipts retain the exact typed command basis, its digest, and
+  the candidate digest. The digest cannot detect a collision in its own hash function, so equal
+  command IDs are compared by exact basis fields first. Another basis is `COMMAND_ID_COLLISION`;
+  the same basis with changed candidate is a command/payload conflict. Neither can append another
+  Evidence or route. A separate append-only delivery-lineage receipt lets different raw/wire
+  deliveries converge on that one canonical command outcome without making wire volatility a
+  conflict.
+- Compatibility: v1 has no prior V1 envelope. The decision specifies strict v1 codecs/fixtures;
+  before v2 emission, dual-read v2/v1 and retain v1 writer mode for rolling deployment. Never
+  mutate v1 in place.
+- PR 0B wire specification: the public model is a closed union of four complete envelope variants
+  discriminated by the top-level `record_kind`. Writers emit sorted, compact, NFC UTF-8 JSON with
+  UTC-microsecond timestamps and explicit nullable keys. Readers reject unknown versions, fields,
+  duplicate keys and invalid types, while accepting structurally valid equivalent JSON spelling and
+  ordering that reserializes to the one canonical form; the custody digest always covers the exact
+  delivered bytes. `command_domain` and `command_id_assertion` remain nonblank producer assertions
+  in this codec—the trusted derivation, domain check and assertion verification belong to PR 0C.
+- PR 0C implementation: the five-field `EvidenceAppendCommandBasisV1` has its own deterministic
+  bytes and `evappend_v1_` SHA-256 namespace. Tenant/source identifiers must match trusted authority
+  exactly and remain opaque; source item/revision text receives the existing NFC identity
+  treatment. Inactive or mismatched authority cannot derive a command. Unicode producer assertions
+  produce typed mismatches rather than exceptions. Assertion verification requires trusted
+  authority and the candidate and re-derives the command before comparison; forged derived
+  commands/fingerprints are rejected. The pure fingerprint comparator retains exact bases solely as
+  Phase 2 design proof and claims no durable receipt.
+- Lifecycle: PR 0B exposes existing Evidence canonical bytes without changing their definition.
+  PR 0C adds only pure command/adapter contracts and tests. Neither adds a migration, transport,
+  worker, compatibility writer, runtime consumer, or persistence path.
+
+## DEC-20260902-246 — Represent the required primary Project as a typed source-grounded claim
+
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
+  production data, Think activation, or a later phase.
+- Context: the owning Jira Project is trusted installation-scoped metadata even when its name is
+  absent from `fields.description`. Existing `EvidenceObjectBinding` requires a real text mention
+  and span, so using it would fabricate provenance.
+- Decision: a Jira snapshot carries a typed `source_grounded_primary_object` claim with relationship
+  `issue_belongs_to_project`, Object kind `project`, namespace `jira.project.id`, and immutable
+  native ID. It carries no V1 Object ID, display name, span, resolution or wire-controlled
+  requiredness. Trusted source-grounding policy determines requiredness; the installation allowlist
+  validates the reference.
+- Persistence: later Object migrations add append-only source-claim decisions plus current
+  selection, sharing the existing grounding/binding watermark. Resolution uses only the preloaded
+  exact `ObjectSourceReference`; miss/conflict parks identity and ingestion never creates an Object.
+  Literal bindings stay separate. Canonical exposure and issued Evidence retain the relationship as
+  a separate typed field rather than hiding it in literal bound IDs.
+- Readiness: exact resolution may advance Phase 3–4 work only to
+  `GROUNDING_COMPLETE_PENDING_AUTHORIZATION`. Phase 5 is the sole proposed writer of
+  `READY_FOR_THINK`, and only when the required claim and pinned Object Registry, installation,
+  current head, authorization, lifecycle, and principal versions remain current. Claim, pre-model
+  and final-admission checks all apply. Issue moves/corrections preserve old claim history and drive
+  reconciliation/affected-State cleanup.
+- Integrity: the adapter mirrors the verified native claim fields into reserved stable candidate
+  attributes so a same-revision project change conflicts. Resolution consumes the typed claim, not
+  those attributes.
+- PR 0C implementation: every NFC-normalized source attribute key beginning `source_primary_` is
+  rejected, then the adapter appends exactly the five trusted claim commitments. Source attributes
+  also cannot set `native_signal_type`; only trusted policy may supply the existing catalog key or
+  explicit omission. The adapter persists or resolves neither representation.
+
+## DEC-20260902-247 — Preserve immutable Evidence and deny current use through an authorization overlay
+
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not implement this decision's future overlay or select Jira, and it
+  authorizes no provider access, runtime ingestion, production data, Think activation, or later
+  phase.
+- Context: ordinary Evidence has immutable arrival `AccessLabel` but lacks the document path's
+  mutable entitlement overlay. Rewriting Evidence on permission revocation, deletion, project
+  removal or issue movement would destroy audit history; leaving its original label effective would
+  expose data after authority narrows.
+- Decision: a future Evidence-owned, append-only authorization/lifecycle overlay records
+  installation, project and item transitions plus current heads and watermarks. Current visibility
+  requires arrival access, active installation/generation, active/in-scope item, and authorization
+  to both the current and revision-captured project. Unknown, equal-order conflict or unsupported
+  policy denies. Older grants cannot reopen newer revocation; widening needs explicit authorization
+  and resync.
+- Enforcement: every read, Retrieval/hydration, Object context, route claim, prompt, State/Memory
+  exposure, citation and final admission applies the overlay. Revocation supersedes readiness and
+  discards an in-flight model result before mutation. Immutable Evidence and provenance remain for
+  authorized audit. Semantic cleanup is durable follow-up consistency work and never the security
+  boundary.
+- Custody independence: an already-issued `EVIDENCE_STORED_PENDING_GROUNDING` normalized-delivery
+  receipt remains valid after revocation. The access/control input writes its own overlay,
+  readiness/route invalidation, and recoverable cleanup receipt; its acknowledgement does not wait
+  for grounding, cleanup, or Think.
+- Lifecycle operations: authoritative delete/retract marks an item inactive without a fabricated
+  tombstone candidate; ambiguous absence/403/404 cannot assert deletion. An authorized move is a
+  newer revision with a new primary claim. Move outside scope and project removal deny immediately,
+  fence work and require explicit reauthorization/resync.
+- PR 0B wire specification: a snapshot access assertion carries one concrete asserted tenant and
+  asserted compartment set; it is structurally consistent with the envelope assertion but grants
+  no authority. Unknown/restricted/private/revoked source state is represented by a control record
+  or quarantine rather than silently becoming an empty tenant-visible set. A `moved` lifecycle
+  record is a no-candidate fence with an asserted destination; authorized in-scope moved content is
+  represented only by a newer snapshot and remains subject to later trusted verification.
+
+## DEC-20260902-248 — Add an ingestion adapter boundary and require Phase 1 before runtime intake
+
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
+  production data, Think activation, or a later phase.
+- Architecture: `ingestion` initially imports public `foundation` and `evidence`; its Phase 3 claim
+  resolver may add public `objects` only in that owning PR. `connectors` may import public
+  `foundation`, `evidence` and `ingestion`; production `connectors.jira` is more narrowly limited to
+  `foundation` and `ingestion`. Ingestion never imports connectors, and core components never import
+  adapters. App remains the only concrete composition root.
+- Enforcement: runtime-source checks reject exact donor prefixes `fyraliscore`, `services`,
+  `lib.shared` and `lib.observability`; a Jira-specific check rejects direct Evidence imports.
+  Release checks reject donor dependencies, wheel/image packages, chart references and SBOM
+  components. Historical documentation may continue to cite donor evidence.
+- Phase 0 closure choices: Phase 1's donor file/dependency port set is empty. Any later copy needs a
+  named per-file provenance, license, ownership, and port decision before copying. Company-specific
+  operational targets move to the pre-PR-2A gate after a real company/source is selected; Phase 1
+  supplies configurable mechanisms and test defaults without claiming company SLOs.
+- Sequence: after the authorized pure-contract PR 0B and a separately authorized adapter PR 0C,
+  Phase 1 builds and proves one locked artifact, packaged migrations, role commands, chart
+  isolation, credentials, kill switches, mixed-version rollout, backup/restore and rollback. No
+  runtime Jira, Kafka, S3, custody, normalized consumer or coordinator composition begins before
+  the Phase 1 exit gate.
+- PR 0C implementation: `ingestion` now contains only the trusted command contract and a pure
+  Jira-shaped adapter/protocol with typed rejections and sanitized fixtures. The approved dependency
+  graph is unchanged; no connector package, provider call, transport, persistence, migration,
+  worker, configuration, new dependency, or composition root was added.
+- Resolved after Phase 0: DEC-20260903-253 records the requesting owner's explicit choice to define
+  the current assimilation/reconciliation workers as the Think-bearing roles. A nominal chart-only
+  Think process remains prohibited, and the later authorization/activation gates remain unchanged.
+
+## DEC-20260902-249 — Keep Jira proposed and scope the batching exclusion to donor ingestion
+
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not select Jira or authorize provider access, runtime ingestion,
+  production data, Think activation, or a later phase.
+- Jira: issue-description snapshots over a read-only allowlisted poll/backfill are the proposed first
+  matrix row because V1 already governs `issue_tracker.issue.fields.description`. No pilot company,
+  site, project, history, authentication mode, tenant-visible access, revision, move/delete signal,
+  inventory completeness or freshness assumption is approved implicitly. The row remains disabled
+  until the named owners sign it.
+- Native-signal policy: the approved initial runtime choice is explicit omission. The adapter can
+  represent either omission or the existing `issue_tracker.issue.fields.description` key, and its
+  sanitized keyed fixture remains contract-capability proof only. No later adapter may emit a key
+  until Jira/source and model-behavior review establishes the catalog key and semantic ceiling;
+  source data can never choose the attribute.
+- Donor boundary: exclude donor Observation/source-evidence code, ingestion episode/batch flow,
+  legacy Think triggers and semantic/domain dependencies. The pinned donor's generic REST Jira path
+  is not qualified production code; historical Jira source is differential reference only after
+  provenance approval.
+- Phase 1 ports no donor files or dependencies. Any future donor code needs a specific per-file
+  provenance and port decision first; the reference concepts in the plan are not an allowlist.
+- V1 preservation: existing downstream fixed-count assimilation/Think batching, schemas, recovery
+  and tests remain unchanged. A shared Evidence claim-eligibility predicate filters unready or
+  revoked `source_ingestion_v1` routes before singular or batch formation; existing route policies
+  retain their current behavior and no replacement batching subsystem is added.
+- Proof boundary: Phase 0 is contract/decision evidence only. It proves no provider fidelity,
+  deployment, access safety, runtime delivery, model quality or production readiness.
+
+## DEC-20260902-250-INGESTION — Separate normalized-delivery custody from semantic readiness
+
+- Status: Phase 0 engineering design approved; PR 0B and bounded pure-contract PR 0C are locally
+  implemented. PR 1A is locally artifact-qualified under its recorded authorizations; external
+  signing and every later runtime gate remain pending.
+- Phase 0 engineering-design approval: Sarthak Sharma, requesting project/change owner,
+  2026-09-03; approved all nine section 12.1 recommendations. This closes engineering design only
+  and grants no production deployment, company-data, credential, Jira, or Think authority.
+- Architectural approval and PR 0B authorization: Sarthak Sharma, Fyralis project/change owner,
+  2026-09-02.
+- PR 0C implementation authorization: Sarthak Sharma, Fyralis project/change owner, 2026-09-03;
+  limited to trusted append-command derivation/verification and the sanitized pure Jira-shaped
+  adapter contract. It does not implement this decision's future custody/readiness persistence or
+  select Jira, and it authorizes no provider access, runtime ingestion, production data, Think
+  activation, or later phase.
+- Context: requiring normalized Kafka custody to remain open until Object grounding, mutable access
+  readiness, or Think would couple canonical ingestion to later semantic availability and could
+  block a partition. A ledger `DUPLICATE` alone is also insufficient because an earlier process may
+  have committed Evidence and crashed before creating recoverable readiness work.
+- Custody decision: for an accepted initial head or head advance with a semantic route,
+  Phase 2 records `EVIDENCE_STORED_PENDING_GROUNDING`. It permits normalized Kafka acknowledgement
+  only after canonical Evidence and append receipt, the exact normalized-input/raw-lineage receipt,
+  the expected unclaimable route, and one uniquely keyed, mutually digest-consistent recoverable
+  readiness work item are durable. That work stores or retention-guarantees every required input not
+  carried by Evidence, including the typed primary claim and trusted authority/policy pins.
+- Claimability prerequisite: each Phase 2 Jira route carries a permanent coordinator-owned
+  `source_ingestion_v1` readiness policy that no envelope/adapter can choose or omit. Its minimum
+  singular, exact-recovery, and batch claim predicate must land before the first such route. Missing
+  or current readiness other than `READY_FOR_THINK` denies for that policy. Phase 2 has no READY
+  writer, so scale/configuration mistakes cannot make its pending routes claimable; Phase 3 later
+  completes the transition and concurrency proof. Existing synthetic/document route policies and
+  downstream batching retain their current behavior; this scope distinction is not temporary.
+- Authority boundary: pending access readiness is not storage authority. Trusted tenant, source,
+  installation, generation, and allowed source scope are still reloaded before append. Missing or
+  mismatched storage authority produces a recoverable quarantine, never Evidence under
+  event-supplied identity.
+- Readiness decision: the immutable delivery receipt and append-only current readiness are
+  separate axes. Later work advances `PENDING_GROUNDING -> GROUNDING_IN_PROGRESS ->
+  GROUNDING_COMPLETE_PENDING_AUTHORIZATION`. Phase 3 and Phase 4 remain fail-closed. Only the Phase
+  5 authorization/security evaluator may promote current work to `READY_FOR_THINK`; otherwise the
+  current generation ends `IDENTITY_PARKED`, `ACCESS_PARKED`, or `QUARANTINED`. Missing readiness
+  denies, and no Jira route is claimable before the joint Phase 5 gate.
+- Duplicate/resume rule: redelivery revalidates trusted authority, rebuilds the candidate and typed
+  claim, recomputes the trusted command and digests, and reloads the original Evidence, route, and
+  work. It may idempotently complete only a missing mutually matching work/delivery receipt, append
+  new delivery lineage, and acknowledge while readiness remains pending. Later workers resume the
+  same work. Any basis, digest, Evidence, route, claim, or authority mismatch is a conflict
+  quarantine with no second Evidence, route, or work.
+- Access/lifecycle rule: revocation, narrowing, deletion, move-out, or project removal after the
+  content ACK never invalidates that custody receipt. Its own control receipt immediately updates
+  the fail-closed overlay, supersedes readiness, suppresses route/batch eligibility, and records
+  recoverable cleanup. Cleanup and Think remain asynchronous.
+- Lifecycle: PR 0B and PR 0C implement only their listed contract/test boundaries. The delivery
+  receipt/readiness work and claim gate remain reserved for later owning PRs. Preserve Evidence,
+  append receipts, literal bindings, downstream V1 Think batching, historical migrations, and
+  donor evidence. No runtime custody implementation, migration, configuration, worker, or route
+  wiring is implemented or authorized by the PR 0C boundary.
+
+## DEC-20260903-251 — Build PR 1A as one pinned, inspectable, fail-closed release candidate
+
+- Status: PR 1A release-artifact foundation implemented; its original Trixie candidate failed local
+  artifact-security qualification and its base pin is superseded by DEC-20260903-252. No external
+  signing, deployment, or production claim is made.
+- Authorization: Sarthak Sharma, requesting project/change owner, 2026-09-03. The authorization is
+  limited to PR 1A implementation, tests, self-review, documentation, validation, and one local
+  commit. It grants no registry authentication/push, real signature, deployment, production data,
+  credentials, Jira activation, runtime ingestion, worker-role implementation, or Think activation.
+  This describes the PR 1A-specific grant; separate standing local autonomy remains conditional on
+  each later boundary's documented prerequisites. The original non-green scan blocked PR 1B until
+  the separately authorized DEC-20260903-252 remediation passed its local artifact-security gate.
+- Version/runtime decision: `src/fyralis/__init__.py` is the sole `0.1.0` authority. Build metadata
+  reads it through Hatchling; `uv.lock` is frozen to Python 3.12. The one target is `linux/amd64`,
+  non-root UID/GID 65532, repository name `ghcr.io/fyralisinc/fyralis`, and official
+  `python:3.12.14-slim-trixie` platform image pinned to
+  `sha256:2fe5997d249a808b8eeea52c58a1dbffbba28754dc11699ef5c029f2d818ce79`.
+- Build/artifact decision: verify exact uv 0.12.9 and Hatchling 1.32.0, build one deterministic
+  wheel from the frozen lock, and install those exact bytes plus hashed locked requirements through
+  a generated wheel-only Docker context. Length-framed source-tree bytes, wheel digest, image
+  digest, lock digest, migration digest, SBOM, scan receipt, and pending signature state form one
+  strict release manifest. Concurrent source/input changes fail the build.
+- Command/migration decision: the image exposes only `fyralis version`, `fyralis release inspect`,
+  `fyralis migrations inspect`, and `fyralis migrations apply`. It packages all 46 historical SQL
+  migrations byte for byte and preserves `scripts/migrate.py` as a compatibility wrapper. The
+  release proof creates `vector` as a disposable administrator and applies twice as a separate
+  migrator. This deliberately uses the pinned PostgreSQL 16 + pgvector image because
+  `retrieval/001_embeddings.sql` requires `vector`; vanilla PostgreSQL 16 is not capability-complete.
+- Supply-chain decision: pinned Syft emits CycloneDX 1.6 JSON; pinned Grype requires a valid database
+  no older than 24 hours and blocks fixed or unfixed High/Critical findings with no approved
+  exception; pinned Cosign configuration permits only a digest reference and the repository's tag
+  workflow under GitHub OIDC. PR 1A manifests can record only `pending_external_oidc`; setting a
+  structural `verified` status is rejected until a later authorized cryptographic verifier exists.
+- Qualification truth: under the same valid 2026-09-03 Grype database, both maintained official
+  Python 3.12.14 Debian slim variants fail. Trixie reports 30 High/Critical matches (23 High, 7
+  Critical; 24 unique CVEs), versus Bookworm's 39 (29 High, 10 Critical). Trixie is the lower-count
+  immutable baseline, not a qualified artifact. The build passes wheel/image, non-root, exact
+  migration replay, database-capability, and SBOM stages, then fails closed and emits no valid
+  manifest. A clean release/security gate requires a different compliant constraint or explicit
+  owner-labelled, expiring, evidence-backed exceptions.
+- Lifecycle: add only release/build/migration contracts, tools, tests, and documentation; supersede
+  duplicate static version declarations, checkout-only migration loading, and the open-ended
+  `>=3.12` interpreter metadata/lock resolution with the approved Python 3.12-only target. Preserve
+  every SQL byte, existing migration caller, ingestion contract, Evidence semantic, runtime
+  composition path, downstream Think batch, and historical artifact. Retire/delete nothing and add
+  no donor file or dependency.
+
+## DEC-20260903-252 — Remediate the PR 1A runtime without vulnerability exceptions
+
+- Status: implemented and locally artifact-qualified; external signature, deployment, production,
+  Jira, runtime ingestion, and Think gates remain pending.
+- Authorization: Sarthak Sharma, requesting project/change owner, 2026-09-03. In response to the
+  reported Trixie failure, the owner authorized a separate PR 1A security-remediation boundary to
+  broaden the official Debian-slim constraint and evaluate/pin a security-focused public Python
+  3.12 runtime rather than create CVE exceptions. This grants no security sign-off for a deployment
+  and no credentials, registry write, signature, production data, Jira, ingestion runtime, or Think
+  authority.
+- Context: the original exact Trixie candidate failed the unchanged fresh-Grype policy on 30
+  High/Critical matches. Exact official Alpine 3.23 and 3.24 alternatives installed the locked
+  application successfully and reduced that result to three High CPython findings, but remained
+  non-green. At evaluation on 2026-09-03, versioned Chainguard Python 3.12 required account access
+  and the initially evaluated Google Distroless images did not provide Python 3.12. An interim
+  Azure Linux `base/python` runtime passed after offline removal of three unused packaging RPMs, but
+  retained a shell and package manager. Final review then found the matching public Azure Linux
+  distroless Python 3.12.14 image, providing the smaller policy-compliant credential-free runtime
+  without a policy exception or scanner bypass.
+- Runtime decision: retain Python 3.12.14, `linux/amd64`, UID/GID 65532, the frozen lock, wheel
+  semantics, command surface, migrations, every existing non-base tool pin, and the vulnerability
+  and signing policies. Use Azure Linux
+  `base/python:3.12.14-1-azl3.0.20260825-amd64` at immutable digest
+  `sha256:e78d836b08c26a523812686ca426c019a190d1d5c764aadf9e9fafffde5c72e9` only as the builder. Copy
+  the isolated `/opt/fyralis` environment installed exclusively from the hashed lock and wheel into
+  `distroless/python:3.12.14-1-nonroot-azl3.0.20260825-amd64` at immutable digest
+  `sha256:62e947ec7edfe308b97cebfab4e89e413c66a63ffcb3c021cb25ff3b70332639` for the final runtime.
+  The final stage has no shell or package manager, no installed pip, setuptools, or wheel package or
+  executable, and no build command.
+- Proof decision: the builder now parses its existing `fyralis release inspect` invocation and
+  rejects an actual Python, target Python, platform, repository, or command-surface mismatch. The
+  release policy v2 pins both base inputs; the manifest records the final base and the clean
+  source-tree digest covering that policy and Dockerfile. The Docker contract requires the exact
+  builder/runtime split, rejects every final-stage `RUN`, and rejects the enumerated `apk add`,
+  `apt-get`, and `tdnf install` package-manager forms. The migration readiness probe executes
+  `SELECT 1` over loopback TCP against the named disposable database rather than trusting
+  server/socket-only readiness. Because the pinned scanner must download current public database
+  metadata, the builder makes at most two additional attempts only while Grype emits no report.
+  Any emitted output is parsed and judged exactly once; invalid/stale reports, tool failures after a
+  report, and vulnerability findings remain immediate fail-closed results.
+- Qualification: from one clean source revision, the deterministic wheel installs, the non-root
+  image runs every approved command, and all 46 migrations apply twice under the dedicated migrator
+  against pinned PostgreSQL 16 + pgvector. Pinned Syft emits CycloneDX 1.6 containing Fyralis 0.1.0.
+  Pinned Grype 0.118.0, using a valid database built `2026-09-03T06:30:55Z`, reports zero matches and
+  therefore zero High/Critical findings. The strict local manifest remains
+  `pending_external_oidc`; this is component/release-artifact proof, not a signed or deployable
+  release. That zero-match proof first completed on a clean pre-final revision. Two attempts to
+  rebind it to amended revision `0e9a4af77e70b254270cbb5659888cfd2a05cf2c` reached the final SBOM
+  but emitted no Grype JSON because one timed out on Anchore DNS and the next could not reach its
+  resolved IPv6 endpoints; neither produced a report or manifest. Those failures remain evidence
+  and are not substituted for the final retry-bearing revision's own clean report and manifest.
+- Lifecycle: supersede only the blocked Trixie base pin, its unqualified candidate, the interim
+  general-purpose Azure Linux final-stage candidate, server/socket-only migration readiness probing,
+  and the shell-based final-stage smoke block. Post-build container command and runtime-inspection
+  checks replace that smoke block. The bounded no-report-only scanner retry replaces the
+  single-attempt external database fetch without changing report or vulnerability policy. Retire
+  final-image shell, OS-package-manager, and installed
+  packaging-tool/executable availability by replacing the general-purpose base; delete no source or
+  package from the selected distroless final design. The builder stage is discarded and the final
+  image begins with the vendor's distroless package set. Replace the unqualified single-base local
+  release-policy v1 with v2 before first qualified publication; no signed/published artifact or
+  supported N-1 policy consumer exists. Preserve manifest v1, the recorded
+  Trixie/Alpine/general-purpose-base evidence, Python/version/lock/wheel semantics, every SQL byte
+  and historical migration, CLI, signing and vulnerability policy, all
+  Evidence/ingestion/Object/workflow/Think behavior, donor exclusion, and later phase gates. Add no
+  Python/application dependency, compatibility path, feature flag, provider, connector, transport,
+  persistence or database schema, worker, or runtime composition. The pinned Azure Linux builder
+  and distroless runtime are the explicit external base supply dependencies replacing the Trixie
+  image.
+  PR 1B health probes must use exec-form Fyralis/Python commands, and operator diagnostics must use
+  external or ephemeral tooling rather than assuming an in-container shell or OS package manager.
+
+## DEC-20260903-253 — Treat assimilation and reconciliation as the existing Think-bearing roles
+
+- Status: accepted for the PR 1B structural deployment contract; no Think activation or runnable
+  production composition is authorized.
+- Approval: Sarthak Sharma, requesting project/change owner, 2026-09-03. The owner explicitly chose
+  to document assimilation and reconciliation as the existing Think-bearing roles. This approval
+  resolves the Phase 1 role-model question only; it grants no model/provider selection, credential,
+  external service, company data, production deployment, Jira, route claim, or Think activation.
+- Evidence: the current application composition injects the same `SemanticLoop` into
+  `AssimilationWorker` and `ReconciliationWorker`; those workers call the model-bearing semantic
+  path directly. Creating a nominal standalone Think Deployment without a real dispatch boundary
+  would misdescribe the executable architecture and add an unused identity and scaling surface.
+- Decision: the closed deployment catalog contains `assimilation` and `reconciliation` as its only
+  Think-bearing roles. They alone may declare the model credential class and are fenced by the
+  global Think switch. There is no `think` command, Deployment, ServiceAccount, Secret reference,
+  or consumer group. PR 1B leaves reconciliation's current route and Object-reconciliation
+  responsibilities unchanged; any future topology split requires its own authorized decision and
+  proof.
+- PR 1B behavior: all role replica counts default to zero, and autoscaling, source intake, route
+  release, migration, and Think default off. Every role's readiness and run commands fail closed
+  because PR 1B defines only the
+  process contract, not runnable ingestion or semantic composition. The chart and settings read no
+  production credential and make no provider, transport, database, Object, access, or model call.
+- Lifecycle: the decision supersedes only the proposed nominal standalone Think role in the Phase 0
+  map. It preserves the existing assimilation/reconciliation workers, `compose_runtime`, semantic
+  loop, provider interface, fixed-count downstream Think batching, migrations, persistence, and
+  model behavior unchanged. Phase 2 owners replace the relevant non-semantic role placeholders only
+  with their own runtime gates; assimilation/reconciliation production composition remains blocked
+  until Phase 5 authorization/security proof and explicit Think authority. TODO-20260903-071 owns
+  that cleanup. PR 1C and the Phase 1 deployment/recovery exit remain independently required.
+
+## DEC-20260903-254 — Fence migration attempts and specify local recovery/access evidence
+
+- Status: accepted for local/provider-free engineering only; external production qualification
+  remains non-green.
+- Approval: Sarthak Sharma, requesting project/change owner, 2026-09-03, accepted commit
+  `fc2e675fcaa79aa3b3b303d3c64700126dfc899e` and its recorded tests and limitations as the local
+  Phase 1 engineering gate. Acting in that role, he approved the release/platform, database,
+  runtime/operations, and platform-security defaults for disposable local/provider-free
+  development. This is not approval by any unnamed external owner and grants no publication/OIDC,
+  cloud deployment, production security/recovery, real credential/data, registry push, Jira-live,
+  route-release, or Think authority.
+- Migration decision: require the exact installed migration-set digest plus a fresh 32-lowercase-hex
+  attempt ID before deployed database I/O. Take the transaction advisory lock before ledger DDL and
+  reject unknown identities, changed checksums, duplicates, and per-component non-prefix history.
+  Keep the normal release free of migration resources; extract a stable ServiceAccount plus
+  attempt-specific Job/Pod/NetworkPolicy only from an all-workloads-off render. The Job has a
+  600-second deadline, no retry, TTL, or Helm hook, and only one in-cluster namespace/pod-label
+  TCP/5432 egress shape. Cleanup/retry is explicit and a retry always receives a new attempt ID.
+- Access decision: specify one strict policy for nine existing schemas, 72 objects, two Evidence
+  functions, and six pre-created `LOGIN NOINHERIT` roles. The policy creates no role, credential,
+  schema, or object. It revokes PUBLIC and mapped-role
+  database/schema/relation/function/column ACLs, and rejects unexpected inventory/ownership, unsafe
+  role attributes, memberships, unlisted grantees (including remaining column ACLs), custom default
+  privileges in governed scope, and unapproved application schemas. Future ingestion roles remain
+  CONNECT-only; backup is read-only;
+  assimilation/reconciliation receive bounded existing-schema process privileges. Those broad
+  grants are database-wide and do not establish RLS, tenant isolation, access-overlay correctness,
+  or runnable-process compatibility.
+- Artifact/compatibility decision: preserve release manifest v1 as the exact PR 1B/current manifest
+  shape. Advance only runtime inspection to v2, directly validating/reporting migration,
+  release-policy, and access-policy digests; wheel/source-tree digests transitively bind the policy
+  bytes. PR 1B wheels without the policy remain readable. With no reviewed schema delta, accept only
+  byte-identical migration inventories and report `exact_no_schema_delta`; any future expansion
+  requires a separate reviewed compatibility record.
+- Recovery decision: provide library-only local primitives for PostgreSQL 16 + pgvector 0.8.6
+  exported-snapshot custom backup, strict exact-inventory/archive-TOC validation, fresh-target
+  single-transaction restore, exact database-state comparison, and an unsigned canonical
+  exclusively created mode-0600 observation receipt. The receipt derives TOC/tool identity from the
+  captured archive and deliberately contains no synthetic `passed` assertions or unrelated
+  migration-attempt identity. The module exposes no arbitrary production-target entry point or CLI;
+  its library primitives accept caller-supplied connection settings for the disposable proof.
+- Rollback decision: roll back the whole application/chart artifact while retaining forward schema
+  history. Never edit/delete ledger rows or use down migrations; a future schema delta must prove
+  explicit N-1 compatibility before this rule can admit it.
+- External approvals still pending: an authorized external release/platform owner must approve and execute exact-candidate
+  N/N-1 rollout/rollback and migration lifecycle; a named database/security owner must approve role
+  names, grants, administrator invocation/receipt, and later RLS; a named runtime/operations owner
+  must approve recovery custody/PITR/RPO/RTO and execute the runbook; a named platform/security owner
+  must prove cluster admission, DNS/CNI/IAM/Secret/topology behavior; and an authorized
+  publication/OIDC owner must produce and verify the exact signature. Until all applicable Phase 1
+  evidence exists, all roles remain unavailable and PR 2A-live or deployed ingestion is prohibited.
+- Lifecycle: add the access-policy/recovery modules, attempt fixture, runbook, and focused tests;
+  modify migration CLI/ledger verification, Helm attempt resources, release inspection/build checks,
+  deployment validation, and records. Supersede DB-URL-only deployed invocation, stable completed
+  Job reuse, permissive ledger replay, and runtime release inspection v1 before any supported
+  consumer. Retire or delete no production path or historical evidence. Preserve manifest v1, all 46 SQL bytes,
+  repository-only `scripts/migrate.py`, core dependency direction, Evidence/Object/workflow/Think
+  semantics, fixed-count downstream Think batching, disabled roles, donor exclusion, and every
+  later gate.
+
+## DEC-20260903-255 — Split Jira acquisition into provider-free and live qualification
+
+- Status: accepted for PR 2A-local implementation; PR 2A-live and every production gate remain
+  pending.
+- Approval: Sarthak Sharma, requesting project/change owner, 2026-09-03. The owner authorized public
+  image pulls, a disposable local cluster, synthetic credentials, sanitized/synthetic data, and one
+  local PR 2A-local commit. Every cluster, database, credential, volume, namespace, and test resource
+  must be disposable. No real Jira contact, cloud deployment, registry push, real signing identity,
+  production credential/data, or external write is authorized.
+- Decision: PR 2A-local implements only a disabled-by-default, read-only Jira acquisition library.
+  Its installation contract carries an external secret reference but no secret value; executable
+  qualification accepts only a literal loopback endpoint. The client builds only allowlisted,
+  bounded GET search requests, uses bounded pagination/backfill/retry/timeout/response-size limits,
+  respects a bounded numeric `Retry-After`, rejects redirects and environment proxies, treats
+  malformed responses fail-closed, and classifies `403`/`404` as access-or-existence-unknown rather
+  than deletion.
+- Cursor decision: generation-fenced ownership and checkpoint behavior is proved with process-local
+  state and an exact page-digest synthetic capture acknowledgement. This demonstrates ordering,
+  stale-generation denial, lease exclusion, crash-before-commit resume, and idempotent local commit.
+  It is explicitly not durable S3/Kafka custody and cannot authorize a live provider cursor advance.
+  PR 2B must replace this local acknowledgment with the approved durable raw-custody receipt before
+  provider runtime or real cursor advancement.
+- Live split: PR 2A-live later requires one consenting company's site, immutable project scope,
+  approved authentication/permissions, revision/move/delete behavior, rate-limit behavior, history
+  scope, inventory completeness, and freshness, plus the unchanged external deployment gate. Facts
+  proved only by the mock remain named live-qualification requirements, not compatibility claims.
+- Lifecycle: add `fyralis.connectors.jira` acquisition types/errors/client/poller/process-local state,
+  sanitized immutable fixtures, deterministic loopback mock tests, and governing records. Modify no
+  deployed role, chart, command, dependency, database schema, Evidence/Object/access/workflow/model
+  runtime, or existing connector. Supersede only the plan's unsplit PR 2A ordering and its claim that
+  no safe provider-free acquisition work could precede external gates. Preserve PR 0C's pure adapter,
+  all canonicalization/command semantics, donor exclusion, disabled roles, downstream Think batching,
+  and every production gate.
+
+## DEC-20260904-256 — Prove raw-custody ordering before selecting infrastructure products
+
+- Status: accepted for PR 2B-local under the requesting owner's standing local/provider-free split;
+  durable runtime custody remains pending.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized subsequent safe
+  local/provider-free boundaries on 2026-09-03; this decision was recorded on 2026-09-04. It grants
+  no infrastructure product selection, external access/write, production credential/data,
+  deployment, durable-custody, route-release, or Think authority.
+- Decision: bind one trusted capture ID to tenant, source instance, installation, and generation;
+  derive one opaque immutable object key and broker message key from that basis. Store exact raw
+  bytes conditionally, publish only their object reference/digest through a versioned message, and
+  accept a cursor commit only after both independently returned receipts validate. Same identity and
+  bytes replay idempotently; changed bytes under the same identity conflict.
+- Local limit: memory object/broker implementations and broker positions prove only component
+  ordering, crash points, receipt integrity, and idempotency. They are not S3, Kafka, persistence,
+  production custody, or provider compatibility. PR 2B-runtime owns product/library/topology,
+  credentials, persistent leases/cursors, and recovery qualification.
+- Lifecycle: add `connectors.runtime` contracts/core/fakes and custody tests; extend only the
+  provider-free Jira state with a raw-receipt commit. Preserve its synthetic acknowledgment as
+  PR 2A test support, but prohibit it from runtime composition under TODO-20260903-073. Change no
+  dependency, deployment, migration, Evidence, normalization, Object, access, route, or Think path.
+
+## DEC-20260904-257 — Prove raw normalization delivery before selecting broker products
+
+- Status: accepted for PR 2C-local under the requesting owner's standing local/provider-free split;
+  durable runtime delivery remains pending.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized subsequent safe
+  local/provider-free boundaries on 2026-09-03; this decision was recorded on 2026-09-04. It grants
+  no Kafka/S3 product selection, external access/write, production credential/data, deployment,
+  Evidence write, route release, or Think authority.
+- Decision: decode only the strict canonical raw-capture message, re-read and digest-check the
+  referenced object, then produce deterministic normalized-envelope or typed control bytes. Commit
+  a raw offset only after every output has a matching broker confirmation; malformed/corrupt input
+  commits only after a metadata-only DLQ confirmation. Replay uses stable output identities and a
+  broker position cannot acquire a different completed outcome.
+- Jira mapping: one nonblank sanitized ADF description becomes one ticket snapshot. Native issue ID
+  is the item key; the UTC-normalized Jira `updated` instant is the full-snapshot revision key and
+  exact integer-microsecond order; native project ID becomes the typed primary Project claim; access
+  comes only from trusted installation policy. Empty description emits `empty_description` control,
+  never blank Evidence or deletion. Equal revision identity with changed content retains one command
+  identity so the later coordinator can fail closed on candidate conflict.
+- Local limit: memory object, normalized/control/DLQ broker, and offset implementations prove only
+  deterministic mapping, receipt ordering, retry, and crash points. PR 2C-runtime owns actual broker
+  products, persistent offsets, topic policy, redrive operation, credentials, and recovery proof.
+  Jira ADF/provider shapes beyond the sanitized strict subset remain PR 2A-live qualification facts.
+- Lifecycle: add the Jira normalizer, provider-neutral delivery contracts/core/fakes, immutable
+  expected fixture, focused tests, and records. Extend trusted command derivation only with the same
+  five-field producer-assertion entry point; the EvidenceCandidate derivation delegates to it and
+  retains identical semantics. Modify no dependency, deployment, migration, database, Evidence,
+  Object, access, readiness, route, workflow, or Think path. Retire nothing; preserve raw custody,
+  PR 0C adaptation, donor exclusion, disabled roles, downstream Think batching, and all live gates.
+
+## DEC-20260904-258 — Keep normalized custody durable and route readiness fail-closed
+
+- Status: accepted for PR 2D-local under the requesting owner's standing local/provider-free split;
+  normalized-consumer runtime composition and every external gate remain pending.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized subsequent safe
+  local/provider-free boundaries on 2026-09-03. This decision grants no Kafka/S3/Jira live access,
+  production data/credentials, deployment, Object resolution, authorization release, or Think.
+- Decision: after strict decode, version pin, trusted Jira adaptation, local command derivation, and
+  canonical Evidence append, persist exact command basis, candidate digest, Evidence/route identity,
+  normalized broker coordinates and raw lineage. A routed append is acknowledgement-eligible only
+  after one immutable delivery receipt and one uniquely keyed recoverable
+  `PENDING_GROUNDING` work item agree. Historical/revision-conflict appends are durable
+  `NO_ROUTE_COMPLETE`; malformed, stale, conflicting, or alternate-command deliveries are durable
+  quarantine outcomes.
+- Claim fence: the coordinator alone attaches `source_ingestion_v1`. The Evidence package owns a
+  missing-row-deny route-decision projection, so Evidence has no reverse import/dependency on
+  ingestion. Singular and exact-ID claim paths require an explicit `READY_FOR_THINK` decision;
+  PR 2D-local creates no such decision or writer. Existing NULL-policy routes retain their behavior.
+- Resume and isolation: exact redelivery reconstructs and compares all immutable authority,
+  command, candidate, route, claim and lineage fields, while reading mutable grounding/readiness
+  separately. A different tenant cannot reuse one normalized broker position. Coordinator database
+  rights are explicit per table and exclude readiness promotion; production RLS remains Phase 5.
+- Local/runtime split: PR 2D-local uses only sanitized bytes and disposable PostgreSQL and returns
+  an acknowledgement-eligible result. PR 2D-runtime must select and qualify Kafka-compatible
+  consumption, durable offset commit, pools/RLS, deployed composition, and cross-process recovery.
+  No broker offset is advanced by this local library.
+- Lifecycle: add two forward-only migrations, coordinator/outcome contracts, the Evidence route
+  fence and focused PostgreSQL tests; update migration/release inventory and coordinator grants.
+  Preserve all prior migrations, existing Evidence digest/revision semantics, NULL-policy routes,
+  fixed-count downstream batching, donor exclusion, disabled roles and historical proof artifacts.
+  Delete or retire nothing.
+
+## DEC-20260906-259 — Preflight exact mandatory context before trial Think
+
+- Status: accepted for the provider-free Slack/Notion scale boundary; company data, paid continuation
+  and production activation remain separately gated.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized the provider-free large
+  Slack/Notion rehearsal and the smallest fixes needed for a smooth company trial on 2026-09-06.
+- Decision: the active trial preflight calculates the same mandatory character components as
+  Retrieval—Evidence content and locator, each distinct source descriptor, and each distinct bound
+  Object with aliases. It records that content-free cost per fixed batch and rejects before writing
+  a receipt or claiming work when any batch exceeds the configured bootstrap limit. Batch size is
+  selected before canonical import and remains the existing fixed-count downstream Think setting;
+  this change adds no adaptive runtime batching or Evidence summarization.
+- Contract decision: preserve `trial-think-preflight-v1` as historical evidence, but execute only
+  the new `trial-think-preflight-v2`. V2 adds mandatory-context cost and both scripted/live trial
+  controllers reject V1. Never rewrite historical V1 receipts in place.
+- Lifecycle: add V2 plan contracts and focused overflow/compatibility tests; modify only the trial
+  planner, runbook, expedited plan and learning records. Supersede V1 for execution, retire/delete
+  no receipt or runtime path, and preserve canonical Evidence, Object bindings, Retrieval budgeting,
+  Semantic prompts, State behavior, fixed-count batching and every production gate unchanged.
+
+## DEC-20260906-260 — Ground trial actors by source identity and entities by an explicit catalog
+
+- Status: accepted for the temporary Slack/Notion trial lane only; it is not the production Phase 3
+  grounding or Phase 5 authorization design.
+- Authority: Sarthak Sharma, requesting project/change owner, selected the recommended bounded
+  actor/entity grounding upgrade on 2026-09-06 before the company-data trial.
+- Decision: register one Person Object per tenant, source instance and provider actor ID, without
+  claiming cross-source identity. Bind each author-bearing Evidence to that exact source reference
+  in addition to its required container. An optional strict catalog may give actor Objects readable
+  labels and seed typed Objects/aliases. Only deterministic longest, non-overlapping, unambiguous
+  exact mentions bind; collisions abstain. Do not use fuzzy matching, unrestricted NER, model calls,
+  guessed email identity or automatic merges.
+- Receipt and readiness: new imports emit `trial-canonical-import-v2`, commit the catalog digest and
+  separately count required container, actor and curated-entity bindings. Think preflight requires
+  one trusted container binding per Evidence, aggregates all resolved Object IDs and budgets their
+  names/aliases. Historical V1 receipts stay readable; their databases are not compatible with the
+  new Evidence source header and must not be reused.
+- Lifecycle: add trial catalog/example/tests and V2 receipt; modify only trial adapters, importer,
+  preflight, CLI, runbook and records. Supersede V1 for new trial imports while preserving its parser
+  and historical artifacts. Preserve migrations, canonical Object/State semantics, provider reads,
+  access behavior, fixed-count batching and every production gate. The requesting project/change
+  owner retains cleanup responsibility under TODO-20260906-076.
+
+## DEC-20260906-261 — Discover private Slack scope through consenting user authority
+
+- Status: accepted for the temporary company-trial onboarding lane only; this is not production
+  Slack authorization or approval to process any company's data.
+- Authority: Sarthak Sharma, requesting project/change owner, selected a customer-owned internal
+  Slack app, requested DM coverage, and authorized a temporary HTTPS callback tunnel on 2026-09-06.
+  Actual company consent, each Slack user's authorization, provider credentials and model-data
+  egress remain external live gates.
+- Decision: use a human user OAuth token for private-channel, DM and group-DM discovery rather than
+  pretending a bot or workspace administrator can see every conversation. Discovery records the
+  exact workspace and authorizing user, returns only provider-visible resources, requires explicit
+  selection, and generates a disabled configuration containing an environment secret reference but
+  no token. A bot token is rejected whenever private-conversation discovery is requested.
+- Notion and output boundary: discover only pages returned by Notion's shared-content search;
+  canonicalize UUID spellings before selection. Inventory/configuration files are immutable on
+  collision and mode 0600 under a mode-0700 directory. OAuth exchange and token storage remain
+  TRIAL-6B; private-message acquisition/normalization remains TRIAL-6C.
+- Lifecycle: add provider discovery contracts/clients, bounded JSON POST, configuration builders,
+  public contract snapshots and focused tests. Preserve existing capture, Evidence, Object,
+  batching, State and Think behavior. Add no migration, runtime dependency, provider write, donor
+  import, OAuth callback, deployment role or production-readiness claim. Remove the temporary
+  onboarding lane under TODO-20260906-076 after the governed production path replaces it.
+
+## DEC-20260906-262 — Keep trial OAuth local, user-scoped and fail-closed
+
+- Status: accepted for the temporary provider-free onboarding implementation only; real company
+  authorization, tunnel execution and production identity/security remain separately gated.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized the customer-owned internal
+  Slack app, DM inclusion and temporary HTTPS callback-tunnel implementation on 2026-09-06.
+- Decision: the V1-owned onboarding server binds only to literal loopback and relies on a separately
+  operated approved HTTPS tunnel. Slack requests only the exact human-user scopes needed for public,
+  private, DM and group-DM reads; its generated customer-owned manifest has no bot, event or Socket
+  Mode capability. Notion uses its OAuth page picker. Provider-bound OAuth state expires in ten
+  minutes and is consumed exactly once before a non-retried code exchange. An optional expected
+  workspace assertion rejects a wrong tenant before token storage.
+- Historical Secret/UI boundary: client secrets are environment references; the original provider
+  tokens were written to a mode-0600 plaintext disposable file below a mode-0700 directory. DEC-20260906-266
+  supersedes that storage with an encrypted vault while preserving that all returned contracts and
+  diagnostics are token-free. A one-time operator bootstrap establishes a Secure, HttpOnly,
+  SameSite=Strict session; resource selection requires that session and the exact public origin.
+  Provider text is escaped. Selection emits existing disabled installation contracts and cannot
+  name an undiscovered resource. This boundary supports one consenting Slack user only and cannot
+  see unrelated employees' DMs.
+- Lifecycle: add OAuth/service/HTTP modules, two token-free operator scripts, one safe example,
+  focused mock tests and runbook/plan/learning records. Modify deterministic private-config output
+  to sort unordered allowlists. Supersede or retire nothing; preserve capture, normalization,
+  Evidence/Object import, fixed-count Think, migrations, deployed roles and production gates.
+  TRIAL-6C must prove selected private-conversation capture; TODO-20260906-076 owns removal.
+
+## DEC-20260906-263 — Persist only selected private Slack conversation metadata
+
+- Status: accepted for the temporary provider-free Slack/Notion trial lane only; live company
+  access and production authorization remain separately gated.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized continued local/provider-
+  free implementation after selecting the customer-owned Slack user-OAuth path and DM inclusion on
+  2026-09-06.
+- Decision: a Slack installation records the exact set of selected conversation kinds. Public-only
+  configurations preserve the pre-TRIAL-6C digest and paginated public inventory behavior. Any
+  private-channel, DM or group-DM configuration requires human-user authority and captures metadata
+  through one bounded `conversations.info` read per selected ID. It must not persist the broad
+  private inventory used temporarily by the operator's discovery UI. Provider-returned kinds must
+  fit the configured set before history is read.
+- Normalization: private/DM/MPIM records reuse the established `slack.channel.id` container
+  namespace for compatibility, while adding `slack_conversation_kind` and deterministic DM/group-DM
+  display labels. Existing source-scoped actor grounding applies unchanged. Thread parents repeated
+  by `conversations.replies` remain explicit normalized skips, and semantic duplicate detection
+  remains independent of raw-page lineage.
+- Lifecycle: add one backward-compatible configuration field and focused sanitized/private tests;
+  modify Slack selected metadata acquisition, normalization, onboarding output, public snapshots,
+  the opt-in spammer gate and records. Supersede or retire nothing. Preserve public-only digest and
+  Evidence behavior, local raw/spool custody, V2 import/grounding, fixed-count Think, migrations,
+  deployed roles and all live/production gates. Multi-user DM aggregation remains unimplemented.
+
+## DEC-20260906-264 — Parallelize only independent trial acquisition resources
+
+- Status: accepted for the temporary provider-free Slack/Notion trial lane only; live provider
+  throughput and production operation remain separately gated.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized continuing the expedited
+  ingestion work and selected bounded acquisition concurrency on 2026-09-06.
+- Decision: add an explicit one-to-16 acquisition-worker limit that defaults to one. Slack may
+  acquire different selected conversation histories and different reply threads concurrently, and
+  Notion may acquire different selected root trees concurrently while claiming each overlapping
+  block resource once. Pagination/checkpoint progression inside one resource remains sequential.
+  Every worker shares atomic total request and provider-content bounds, honors existing retry and
+  `Retry-After` behavior, and contributes stable resource identities to canonical sealing.
+- Compatibility and operation: omit the worker field from configuration authority only at the
+  historical default of one. A non-default worker count changes the authority digest and therefore
+  requires a fresh capture root. Recommend four—not the maximum—for the disposable scale trial;
+  lower it when provider rate-limit evidence requires. Concurrency is not a quota bypass and makes
+  no production throughput claim.
+- Lifecycle: add two strict limit fields and focused barrier/compatibility tests; modify shared HTTP
+  attempt accounting and the two temporary acquisition loops. Supersede, retire or delete nothing.
+  Preserve raw custody ordering, normalization, canonical Evidence/Object semantics, fixed-count
+  downstream batching, deployed-role defaults and every live/production gate. Distributed leases,
+  Kafka/S3 runtime and continuous ingestion remain outside this boundary.
+
+## DEC-20260906-265 — Pace concurrent source requests through one shared monotonic schedule
+
+- Status: accepted for the temporary provider-free Slack/Notion trial lane; real provider behavior
+  and production quota coordination remain separately gated.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized the Notion seeding and
+  pacing preparation on 2026-09-06.
+- Decision: `SourceHttpLimitsV1` may specify a zero-to-60-second minimum interval in milliseconds.
+  One source client serializes request-start reservations across all acquisition workers and retry
+  attempts using a monotonic clock. The request budget is reserved before pacing, `Retry-After`
+  remains authoritative, and credentials/body bytes never enter diagnostics.
+- Compatibility and operation: zero is the historical default and is omitted from Slack/Notion
+  authority digests. Any nonzero value changes capture authority and requires fresh custody. Use
+  350 ms with two workers for the real Notion rehearsal; treat observed `429` or latency evidence as
+  reason to slow down, never to bypass provider limits.
+- Lifecycle: add one strict shared HTTP field and focused concurrent pacing tests; modify provider
+  configuration digests, public snapshots, the expedited plan and runbook. Supersede, retire or
+  delete nothing. Preserve pagination, custody, normalization, canonical import, batching and Think.
+
+## DEC-20260906-266 — Handoff direct tokens through an encrypted vault and remove trial-only live volume caps
+
+- Status: accepted for the controlled Slack/Notion company-trial handoff only; it is not production
+  credential management, source authorization, deployment or Think activation.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized a complete tester handoff,
+  selected direct token entry instead of requiring the onboarding UI, and directed that artificial
+  trial-only model batch/call limits be removed on 2026-09-06. Company consent, actual provider/model
+  credentials and permission to process a specific company's data remain external inputs.
+- Credential decision: the primary handoff accepts one Slack human-user `xoxp` token and one Notion
+  internal-connection token only through hidden terminal prompts. GPG symmetric AES-256 encryption
+  stores them in one mode-0600 vault below protected local storage; the vault passphrase is never
+  written by Fyralis. Discovery, configuration and capture resolve the vault automatically. Plaintext
+  disposable OAuth token JSON is retired, and the primary handoff no longer requires manual
+  token-to-environment copying. The lower-level environment resolver remains only for compatibility
+  with existing local tests/tools until TODO-20260906-076 retires the trial lane. The loopback OAuth
+  UI remains optional, writes the same encrypted vault and is not required by the handoff.
+- Scope decision: provider-visible inventories are protected and token-free; only reviewed IDs can
+  generate disabled source configurations, and a separate acknowledged step activates immutable
+  copies. Slack uses a user-scoped, no-bot/no-write app for the consenting user's public/private/DM
+  visibility. Notion uses a read-only internal connection with explicit content access. A composed
+  allowlisted Slack-export command provides the already-designed large-history fallback.
+- Think decision: new preflights carry no default stage-batch ceiling. New live executions emit a V2
+  receipt, process every pending frozen fixed-count batch when no optional operator partial count is
+  supplied, and derive their physical-call maximum from the existing Semantic per-batch behavior.
+  Data egress and the frozen preflight's exact full-plan ceiling must both be acknowledged; that
+  acknowledgement remains stable across partial/resumed executions while each receipt records its
+  smaller run-specific maximum. Historical one-batch V1 receipts remain parseable; no existing
+  model prompt, State rule or fixed-count batching changes.
+- Lifecycle: add credential/handoff commands, one static Slack manifest, a concise company runbook,
+  encrypted-vault/direct-selection/export/full-drain tests and V2 receipt. Modify trial composition,
+  positive Slack history validation, safe large-corpus examples and records. Handoff generation uses
+  the contracts' existing 10,000,000-item safety ceilings rather than lower trial sample defaults;
+  exhaustion fails closed and does not silently truncate. Preserve all migrations and canonical
+  Evidence/Object/State behavior, production route fences and production gates. TODO-20260906-076
+  continues to own replacement by hosted OAuth, a managed secret store and the governed Phase 2–5
+  runtime.
 ## DEC-20260901-245 — Freeze one bounded 1,000-signal Scientific Learning scale lane
 
 - Status: runner and focused checks implemented; the first immutable provider-free execution failed

@@ -1,0 +1,8 @@
+{
+  "apiVersion": "v2",
+  "name": "fyralis",
+  "description": "Fail-closed Fyralis V1 role-isolation deployment contract",
+  "type": "application",
+  "version": "0.1.0",
+  "appVersion": "0.1.0"
+}

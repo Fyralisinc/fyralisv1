@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Current combined-integration position: `integration/slack-notion-mcp-search` composes current
+  `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
+  It retains both individual feature histories and introduces no production activation or provider
+  access by the merge itself.
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -281,7 +285,104 @@ dated journey entries are append-only and preserve what happened, including mist
   in `docs/plans/fyralis-v1-lifecycle-neutral-object-state-plan.md`; and the current restoration of
   the direct State architecture, lifecycle-neutral model contract and bitemporal runner is specified
   in `docs/plans/fyralis-v1-direct-state-lifecycle-neutral-recovery-plan.md`; and the implemented
-  ADD-origin authority replacement is specified in
+  PR 0B/PR 0C normalized-ingestion contract boundaries and separately gated production-readiness
+  sequence are specified in `docs/plans/fyralis-v1-ingestion-phase0-implementation-map.md` and
+  `docs/plans/fyralis-v1-ingestion-production-readiness-plan.md`.
+- Current ingestion-readiness position: local PR 0B commit `4db5b5c` implements the strict
+  `NormalizedEnvelopeV1` wire/candidate boundary and architecture rules. PR 0C implements trusted
+  five-field append-command derivation/verification and a sanitized, pure Jira-shaped snapshot
+  adapter with typed rejection, trusted project/access inputs, immutable fixtures, and a protected
+  `source_primary_*` namespace. Sarthak Sharma, requesting project/change owner, approved all nine
+  section 12.1 directions and closed Phase 0 engineering design on 2026-09-03, selecting explicit
+  `native_signal_type` omission, an empty Phase 1 donor port set, and a pre-PR-2A gate for company
+  targets. PR 1A adds only a versioned wheel/image, packaged migrations, narrow CLI, strict release
+  manifest and pinned SBOM/scan/signing-policy checks. The initial exact Trixie image remains a
+  recorded failed candidate at 30 High/Critical matches (24 unique CVEs). A separately authorized
+  remediation keeps exact Python 3.12.14 and uses pinned Azure Linux builder and distroless runtime
+  bases, validates actual runtime identity, and passed the complete
+  wheel/image/migration/CycloneDX/fresh-Grype path with an exact zero-match report for that exact
+  PR 1A-R source revision. Its proof run issued and validated a strict local manifest with
+  `pending_external_oidc`; it does not qualify changed PR 1B bytes. PR 1B now adds the seven-role
+  fail-closed command/settings contract and strict manifest-bound Helm structure.
+  Assimilation and reconciliation are the existing Think-bearing roles; there is no standalone
+  Think workload. PR 1C now locally adds attempt-fenced migration rendering/invocation and strict
+  ledger checks, a proposed closed existing-schema process-role policy, and actual disposable
+  PostgreSQL 16 + pgvector snapshot backup/fresh-restore state comparison with an unsigned local
+  observation receipt. Manifest v1 remains current; runtime inspection is v2. Sarthak Sharma,
+  requesting project/change owner, accepted commit
+  `fc2e675fcaa79aa3b3b303d3c64700126dfc899e` as the local/provider-free Phase 1 engineering gate
+  for its recorded defaults and limitations; external production qualification remains open.
+  PR 2A-local adds only a disabled, literal-loopback Jira acquisition library with external
+  secret references, bounded allowlisted GET polling/backfill, strict sanitized response parsing,
+  safe diagnostics, retries, pagination, installation-generation fencing, and process-local
+  lease/checkpoint proof. Every deployed role remains disabled, unready, and unrunnable. No real
+  Jira/provider access, durable custody/cursor, exact signed candidate, cloud/cluster rollout,
+  tenant/RLS proof, production access-policy operation/recovery/data, normalized delivery,
+  Evidence write, route release, or Think behavior is claimed. PR 2B-local now adds only a
+  provider-neutral memory-backed raw-custody core proving object-before-broker-before-cursor ordering;
+  actual S3/Kafka products, persistence, deployed roles, and durable custody remain unimplemented.
+  PR 2C-local now strictly decodes that raw handoff, verifies referenced bytes, deterministically
+  maps sanitized Jira ADF descriptions to the existing normalized-envelope contract, emits typed
+  controls for empty descriptions, and proves confirmed normalized/control/DLQ publication before a
+  memory offset commit. Actual Kafka topics/offsets/redrive, deployed workers, and every canonical or
+  semantic stage remain unimplemented. PR 2D-local now uses disposable PostgreSQL to persist the
+  trusted command, canonical Evidence, exact normalized/raw-lineage outcome, and one recoverable
+  pending-grounding work item. Its Evidence-owned `source_ingestion_v1` decision projection blocks
+  singular and exact claims unless a later phase records `READY_FOR_THINK`; this boundary has no
+  READY writer, broker offset commit, Object resolution, authorization release, or Think path.
+  The separately authorized expedited Slack/Notion trial has completed TRIAL-1 through TRIAL-5-local:
+  strict disabled-by-default source configuration, bounded read-only HTTP,
+  allowlisted Slack API/export
+  and Notion page/block acquisition, configuration-fenced content-addressed local raw custody,
+  completed-capture sealing, strict Slack/Notion normalized observations, a deterministic sealed
+  replay spool, pure canonical adapters, and a bounded local PostgreSQL importer with exact
+  source-reference Objects/bindings, post-binding document-route release, exact receipt-digest
+  handoffs, explicit capture/normalize/import operator stages, a loopback-only spammer E2E gate, a
+  frozen content-free Think plan, and a provider-free no-change drain through the real fixed-count
+  workflow. The owner-sandbox read-only provider gate now passes for three Slack channels and five
+  Notion pages through sealed capture, canonical replay and a complete provider-free Think drain.
+  A separately authorized one-batch live Codex canary then processed the first ten frozen Evidence
+  in two successful bounded calls, published exactly ten routes and created three supported
+  Object-local State effects. Frozen order made that batch Notion-only, so a live Slack semantic
+  turn remained unproved at that point. A separately authorized fresh Slack-only batch then passed
+  in two calls, publishing ten Slack routes and creating three supported effects, thirteen active
+  entries and two relevant Investigations across three channel Objects. Both source-specific live
+  handoffs now pass in the owner sandbox. A purpose-built provider-free scale profile now also
+  proves 10,000 Slack messages spanning four years and three 6,000-block Notion pages through
+  sealed capture, 15,940 canonical Evidence/bindings/routes, exact mandatory-context preflight and
+  one successful local Think batch. That assay exposed and repaired a content-only preflight
+  underestimate; paid Think must use a bounded accepted cohort because the complete scale plan's
+  conservative ceiling is 15,940 physical calls and 239,100,000 input tokens. The owner-sandbox
+  databases were destroyed with undrained routes, and no company data, broader paid drain,
+  production activation or later live stage is authorized. A subsequent trial-only grounding
+  amendment now creates source-scoped actor Objects, permits an explicit digest-bound entity
+  catalog, aggregates multiple exact bindings into Think context, and emits a V2 canonical-import
+  receipt. A fresh grounded scale rehearsal now proves all 15,940 Evidence with container and actor
+  bindings plus 10,000 independent curated Project bindings, byte-identical reversed-input replay,
+  exact five-item Think preflight and one bounded provider-free batch. No cross-source identity
+  merge, inferred NER, batching change or production claim is included. TRIAL-6A/6B now add bounded
+  Slack/Notion resource discovery, disabled allowlist generation and a loopback-only mocked OAuth
+  onboarding surface for one consenting Slack user and one Notion connection. No real provider,
+  tunnel or company-data onboarding has run. TRIAL-6C now provider-free qualifies explicitly
+  selected private-channel/DM/group-DM capture through sealed replay, V2 actor/container grounding,
+  exact preflight and one scripted Think batch. TRIAL-6D adds opt-in one-to-16 worker acquisition
+  across independent Slack conversations and Notion roots with atomic shared bounds and canonical
+  sealing; the default remains one and multi-user, live-provider and production throughput remain
+  gated. TRIAL-6E adds authority-bound shared request pacing across those workers and retries; live
+  provider behavior and production quota coordination remain gated. A subsequent owner-sandbox
+  synthetic Notion scale proof now covers 48,000 real-provider blocks through sealed capture,
+  canonical replay and one provider-free Think batch; customer data and production operation remain
+  gated. TRIAL-6F now makes the repository tester-handoff ready without requiring its onboarding UI:
+  hidden direct-token entry writes a GPG-encrypted local vault, protected discovery feeds reviewed
+  disabled then explicitly activated scope, the doctor checks credentials/storage/database/tooling,
+  and an operator Slack-export fallback reaches the same sealed spool. Generated handoff configs
+  use the existing 10,000,000-item source safety ceilings and import accepts up to 10,000,000
+  observations/20,000,000 Evidence. The new live V2 controller has no trial-only stage-batch
+  ceiling: after exact egress and frozen full-plan physical-call-ceiling acknowledgment it drains
+  all pending fixed-count batches by default, including clean partial/resume behavior. This supplies
+  the complete
+  local workflow but does not manufacture company consent, provider/model credentials, access or
+  production approval; and the ADD-origin authority replacement is specified in
   `docs/plans/fyralis-v1-state-origin-authority-plan.md`
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
@@ -11208,6 +11309,1230 @@ remain deferred. Focused tests, Ruff, strict mypy, migration replay, contract sn
 checks pass. No broad suite, live call, resume or preflight ran, and all failed-run evidence remains
 immutable.
 
+## 2026-09-02 — PR 0B adds the normalized-ingestion contract without runtime intake
+
+Contract tests were written and observed failing before the implementation. The smallest contract
+slice then added four closed `NormalizedEnvelopeV1` record variants under one top-level
+`record_kind` discriminator, deterministic v1 serialization/version dispatch, four sanitized
+positive fixtures, three rejection fixtures, and exact hashes for both canonical wire records and
+the checked-in fixture files. The writer normalizes Unicode, timestamps, object keys, sets, and
+map-like fields; the reader is strict about schema, types, duplicates, versions, and unknown fields
+while allowing equivalent JSON presentation to converge on the canonical writer form. Exact input
+bytes remain the custody-digest domain.
+
+Evidence now publicly exposes the exact byte preimage already used by
+`stable_payload_digest`; the definition and regression digest are unchanged. The dependency graph
+adds only `ingestion -> foundation,evidence` and
+`connectors -> foundation,evidence,ingestion`, with the narrower future Jira boundary. Architecture
+checks reject donor prefixes and direct Jira-to-Evidence imports through absolute, relative, split,
+root-module, and constant dynamic import forms. Review caught and closed two initial holes:
+NFC-equivalent set members could collapse across a round trip, and unchecked copied/constructed
+models could bypass validation at serialization.
+
+Lifecycle accounting: this PR adds the ingestion contract package, wire fixtures/tests,
+architecture fixtures/rules, and public schemas. It modifies only the Evidence API factoring,
+contract/architecture checks, and current-position documentation. It supersedes, retires, and
+deletes no runtime or persisted artifact. Jira/adapter/command behavior, I/O, Kafka/S3, custody,
+workers, databases, migrations, configuration, Object resolution, readiness/access overlays, and
+Think remain absent. Existing synthetic/document paths, immutable Evidence behavior, historical
+migrations/artifacts, and downstream V1 Think batching are deliberately preserved. No runtime
+dependency changed.
+
+The focused ingestion/Evidence-canonicalization/architecture lane passes 52 tests; the complete
+Evidence regression directory passes 21 tests and skips 58 PostgreSQL cases because no local
+server is available. Full Ruff, focused format, strict mypy over 133 source files, architecture,
+public-contract snapshot, I0, and diff checks pass. A broader repository run was also attempted: it
+passed 615 tests, skipped 429, and failed 109 tests whose required `artifacts/evaluation/**` inputs
+are absent from the checked-out baseline or whose PostgreSQL/environment prerequisites are
+unavailable. That run is not claimed as green and did not demonstrate a PR 0B regression. No
+provider call, production input, runtime composition, PR 0C work, or later-phase activation
+occurred.
+
+## 2026-09-03 — PR 0C adds trusted command identity and a pure Jira-shaped adapter
+
+Command and adapter tests were written and observed failing before implementation: the new public
+symbols did not exist. The smallest implementation adds a five-field trusted append-command basis
+and deterministic bytes/digest/ID, local assertion verification, exact-basis replay classification,
+trusted installation/project/access inputs, typed adapter rejection, and one pure Jira-shaped
+snapshot-to-`EvidenceCandidate` adapter. Sanitized digest-locked fixtures cover the exact candidate,
+command, claim, and proposed catalog-key policy while a separate test proves trusted policy may
+explicitly omit that key. The source cannot choose `native_signal_type` or any NFC-normalized
+`source_primary_*` key; the adapter appends exactly five trusted primary-project commitments.
+
+Security/self-review found and fixed four defects with failing regressions: non-ASCII producer
+command assertions raised instead of returning typed mismatches; Unicode-equivalent but byte-
+distinct tenant/source identities could cross the trusted-command check; and a fingerprint could
+pair an arbitrary command ID with an exact basis. Finally, the exported assertion verifier could
+accept a self-consistent command invented for untrusted authority even though the adapter did not
+misuse it. Command authority now requires exact opaque tenant/source equality, source item/revision
+retain their existing NFC identity behavior, assertion verification requires and re-derives from
+trusted authority plus the candidate, and fingerprints validate the local ID before exact-basis and
+candidate-digest classification. The composed adapter test proves same-revision/different-content
+becomes a command payload conflict. Permission revocation and all other control variants remain
+typed non-candidate inputs; issue moves, generation changes, forced command-ID collisions, and
+raw/processing volatility have focused proof.
+
+Lifecycle accounting: PR 0C adds only ingestion command/API/Jira modules, trusted/adapted contract
+types, two focused test modules, sanitized adapter fixtures, and eight public schemas. It modifies
+ingestion exports and the current documentation. It supersedes, retires, or deletes no executable
+path and introduces no compatibility mode or cleanup obligation. Wire fixtures and bytes, Evidence
+canonical fields/digests and ledger behavior, synthetic/document routes, literal bindings,
+downstream V1 Think batching, migrations, artifacts, and donor evidence are preserved. No connector
+package, donor import, new dependency, provider/API call, Kafka/S3/filesystem custody, database,
+migration, worker, Object resolution, readiness/access overlay, route, runtime composition, or Think
+behavior was added.
+
+The focused ingestion/Evidence-canonicalization/architecture/public-contract lane passes 90 tests;
+the complete Evidence directory passes 21 and skips 58 PostgreSQL cases because no local server is
+available. Full Ruff rule checking, scoped formatting, strict mypy over 136 source files,
+architecture, public-contract, I0, and diff checks pass. The public snapshot adds exactly eight
+ingestion models and changes no existing schema. The broad repository run remains explicitly
+non-green: 676 tests pass, 429 skip, and the same 109 baseline evaluation/script tests fail because
+required `artifacts/evaluation/**`, PostgreSQL/environment prerequisites, or unrelated immutable
+preflight bytes are unavailable/stale. Repository-wide formatting is also non-green on 36 unrelated
+pre-existing files; no PR 0C source or test file is among them. Neither aggregate is called green.
+The proposed native-signal key/ceiling or explicit omission still requires Jira/source and
+model-behavior owner approval before Phase 0 exit or remote PR 0C merge.
+
+## 2026-09-03 — PR 1A adds a fail-closed release-artifact foundation
+
+Sarthak Sharma, acting as the requesting project/change owner, approved all nine Phase 0 section
+12.1 recommendations and gave a PR 1A-specific authorization for implementation, tests,
+self-review, documentation, validation, and one local commit. The approved choices use one `0.1.0`
+version authority, exact
+Python 3.12.14 on the pinned official Debian Trixie slim image for `linux/amd64`, Hatchling with the
+frozen uv lock, CycloneDX from pinned Syft, a fresh pinned Grype database that blocks fixed and
+unfixed High/Critical findings, pending-only Cosign keyless configuration, and PostgreSQL 16 with a
+dedicated migrator. Phase 1 ports no donor file or dependency. That PR 1A-specific grant includes no
+registry write, signature, deployment, credentials, company data, Jira activation, runtime intake,
+worker-role implementation, or Think activation. Separate standing local autonomy is conditional
+on each later gate; the non-green security result currently blocks PR 1B/1C progression.
+
+Contract tests were written and observed failing before implementation because the installed CLI,
+packaged migration bundle, release policy, artifact guards, and candidate builder did not exist.
+The smallest implementation adds the four-command CLI, makes `src/fyralis/__init__.py` the sole
+version source, packages the exact existing migration and policy bytes, preserves
+`scripts/migrate.py` as a compatibility wrapper, builds one deterministic wheel and non-root image
+from a generated wheel-only context, and binds source, lock, wheel, image, migration, SBOM, scan,
+and pending-signature identity in a strict manifest. No SQL byte or runtime ingestion path changed.
+
+Self-review found and repaired fail-open or ambiguous edges before closeout: ambiguous source-tree
+digest framing, policy weakening, a mutable Dockerfile frontend, source leakage into the image
+context, migration hash-lock and execution-time change gaps, a second independent wheel build,
+anonymous database storage, a structurally forgeable verified-signature state, an overbroad OIDC
+identity expression, incomplete dependency/archive/SBOM donor checks, missing cross-artifact digest
+validation, source-snapshot races, unchecked host build-tool versions, wheel copy races, a
+temporary-context precondition error, a dirty-source manifest escape hatch, an ignored standalone
+scan-report argument, and artifact mutation after semantic validation. Focused regressions now
+cover those boundaries. The image executes only version/release/migration inspection plus migration
+apply; the release builder never authenticates, signs, pushes, publishes, deploys, or contacts a
+provider.
+
+Lifecycle accounting: this PR adds release/build/migration contracts, scripts, policy and hash-lock
+artifacts, deployment tests, and documentation. It modifies build metadata, one version declaration,
+lazy application exports, the migration wrapper, repository commands, and the lock. It supersedes
+the duplicate project-version declaration, checkout-only migration loading, and the open-ended
+`>=3.12` interpreter metadata/lock resolution with the approved Python 3.12-only release target. It
+retires and deletes nothing. All 46 historical SQL files, existing migration callers, Evidence and
+ingestion contracts, Object/route/runtime semantics, downstream Think batching, failed-run
+artifacts, and donor evidence remain unchanged. PR 1B/1C roles/chart/operations and every provider,
+Kafka, S3, custody, persistence, readiness, access-overlay, Object-resolution, and Think change
+remain gated.
+
+Validation is deliberately split. All 38 deployment contract cases pass; the relevant combined
+ingestion/Evidence/architecture/app/migration lane passes 149 and skips 65 local-PostgreSQL cases.
+Strict mypy passes 139 source files, full Ruff rule checking and scoped formatting pass, and the
+architecture, public-contract, I0, lock, release-input, and diff checks pass. A real disposable
+PostgreSQL 16 + vector database applies all 46 migrations twice under the dedicated migrator, and
+the candidate reaches deterministic wheel, non-root image, migration replay, and CycloneDX proof.
+It then correctly fails closed at Grype: 30 High/Critical matches represent 24 unique CVEs, so no
+valid release manifest or signed/deployable artifact exists. The full repository suite is also
+explicitly non-green at 109 failed, 714 passed, and 429 skipped; it preserves PR 0C's exact
+failure/skip baseline, with failures caused by absent historical evaluation artifacts and local
+PostgreSQL prerequisites rather than a changed PR 1A path. Repository-wide formatting remains the
+unchanged 36-file baseline failure. Neither non-green aggregate is called a pass.
+
+## 2026-09-03 — PR 1A runtime remediation clears the local artifact-security gate
+
+After the initial PR 1A candidate failed closed, Sarthak Sharma, requesting project/change owner,
+authorized one separate security-remediation boundary to broaden the Debian-slim constraint and
+evaluate a security-focused public Python 3.12 runtime without vulnerability exceptions. The
+boundary grants no production, deployment, registry-write, signature, credential, company-data,
+Jira, ingestion runtime, worker-role, or Think authority.
+
+Tests were changed first and observed failing on the Trixie and interim Alpine pins, absence of an
+actual-runtime inspection validator, and absence of an enforceable minimal-runtime contract.
+Research then tested exact public alternatives against the same pinned scanner. Alpine 3.23 and
+3.24 both supported the locked musllinux dependencies but retained three High CPython findings.
+At evaluation on 2026-09-03, versioned Chainguard 3.12 required account access, while the initially
+evaluated Google Distroless variants did not provide Python 3.12. A general-purpose Azure Linux
+runtime passed after three unused packaging RPMs were removed offline, but final review found the
+matching public Azure Linux distroless Python 3.12.14 image. Split builder/runtime contract tests
+were observed failing before that final image design was implemented.
+
+The smallest implementation uses the general Azure Linux Python image only to build the locked
+environment, then copies that environment into the matching digest-pinned distroless Python image.
+The final stage has no shell or package manager, no installed pip, setuptools, or wheel package or
+executable, and no `RUN` command. Release checks require the exact builder/runtime split, reject
+every final-stage `RUN` and the enumerated `apk add`, `apt-get`, and `tdnf install` forms, and parse
+the existing release-inspection command so actual Python, target Python, platform, repository, and
+command surface must match policy. Release policy v2 pins both bases; manifest v1 continues to
+record the final runtime base and binds the clean source tree containing the policy and Dockerfile.
+The vulnerability policy remains unchanged and has no exception.
+
+The first clean end-to-end attempt also exposed that `pg_isready` can accept a connection before
+the requested disposable database exists. That attempt stopped before migration or manifest
+creation. A failing focused regression preceded the repair: readiness now executes `SELECT 1`
+over loopback TCP against the exact database before bootstrap, without changing any migration or
+database runtime contract.
+
+The first zero-match distroless proof ran before later documentation and validation-count
+corrections changed the source revision. Two fresh attempts to bind the proof to amended revision
+`0e9a4af77e70b254270cbb5659888cfd2a05cf2c` rebuilt and inspected the image, replayed migrations,
+and emitted the final SBOM, but Grype emitted no JSON: the pinned tool timed out resolving or
+reaching Anchore's public database endpoints—first through a DNS timeout and then through
+unreachable resolved IPv6 endpoints. Both attempts failed closed and produced no scan
+report or manifest; the earlier report was not substituted as commit-bound proof. A no-report
+retry regression was then observed failing before implementation. The release builder now makes
+at most two additional attempts only while no report exists. A paired regression proves that once
+JSON exists, a High finding is judged immediately and is never retried. Database freshness,
+fixed/unfixed High/Critical blocking, the empty exception set, and manifest issuance rules are
+unchanged.
+
+Lifecycle accounting: this boundary supersedes only the blocked Trixie base pin and unqualified
+candidate, the interim general-purpose Azure Linux final-stage candidate, and server/socket-only
+migration readiness. Post-build command and runtime-inspection checks supersede the removed
+shell-based final-stage smoke block. The base replacement retires final-image shell,
+OS-package-manager, and installed packaging-tool/executable availability while deleting no source or
+package from the selected distroless final design. The discarded builder and distroless final stage
+keep build and runtime contents separate. The pinned Azure Linux builder and distroless runtime are
+explicit external base supply dependencies replacing Trixie. The single-base local release-policy
+v1 is superseded by v2 before any qualified publication or supported N-1 policy consumer exists;
+the manifest v1 schema and field set are unchanged. The boundary adds no Python/application
+dependency, database or persistence schema, migration, connector, provider, transport, persistence
+path, worker, role command, configuration surface, compatibility path, or feature flag. It preserves
+all 46 SQL bytes, the 0.1.0/Python-3.12/lock/wheel/manifest/CLI contracts, Evidence and ingestion
+semantics, Object and workflow behavior, existing Think batching, historical failed proof, and the
+empty donor port set.
+PR 1B must use exec-form Fyralis/Python health probes and external or ephemeral diagnostics because
+the final image intentionally offers no shell or OS package manager.
+
+The clean release-candidate path builds the deterministic wheel and non-root `linux/amd64` image,
+validates every approved command, applies all 46 migrations twice under the dedicated migrator,
+emits CycloneDX 1.6 containing Fyralis 0.1.0, and scans the final SBOM with pinned Grype 0.118.0 and
+a valid database built `2026-09-03T06:30:55Z`. That exact report contains zero matches, and the
+proof run issues and validates a strict manifest with `pending_external_oidc`. This clears the local
+PR 1A artifact gate only. External signature, PR 1B/1C deployment roles and operations, the Phase 1
+exit, Jira/source selection, runtime ingestion, production data, and Think remain unimplemented or
+separately gated.
+
+All 53 deployment contract tests pass. The relevant ingestion/Evidence/architecture/app/deployment
+lane passes 171 and skips 58 local-PostgreSQL cases. The frozen lock, release-input, architecture,
+public-contract, I0, Ruff-rule, scoped-format, strict-mypy, and diff checks pass. The full repository
+suite remains explicitly non-green at 109 failed, 729 passed, and 429 skipped: the failure and skip
+counts exactly match the prior baseline and still reflect unavailable historical evaluation
+artifacts and local PostgreSQL prerequisites, while no deployment test fails. Repository-wide Ruff
+format checking likewise remains non-green on the same 36 untouched baseline files. Neither broad
+aggregate is called green.
+
+## 2026-09-03 — PR 1B specifies fail-closed role isolation and deployment
+
+The authorized PR 1B boundary adds only the deployment contract needed before runtime intake. Tests
+were written first and observed failing for the absent role commands and policy-v3 inventory, then
+for adversarial image, gate, workload-version, release-name, cross-release Secret/ServiceAccount,
+CRD, manifest-mutation, selector, environment, scaling, resource, and probe cases. No PR 1C,
+provider, Jira, Kafka, S3, raw custody, database schema, ingestion persistence, Object resolution,
+access overlay, runnable worker, production data, route claim, or Think behavior was added.
+
+The implementation defines the exact seven-role catalog: `webhook-api`, `poll-backfill`,
+`raw-normalizer`, `evidence-coordinator`, `identity-repair-redrive`, `assimilation`, and
+`reconciliation`. DEC-20260903-253 records assimilation and reconciliation as the only existing
+Think-bearing roles; no nominal Think process exists. Strict settings bind a command to its role,
+installed version, canonical booleans, global switches, and declared database-connection ceiling
+without reading credentials. All replica counts and gates default off. Liveness proves only parsed
+configuration; readiness and run always fail closed because every PR 1B runtime remains unavailable.
+
+Release policy v3 and the image proof surface contain the exact inspection, migration, and role
+commands. The strict Helm schema renders one digest-pinned image into seven independently named
+Deployments and ServiceAccounts, default-deny NetworkPolicies, optional bounded HPAs/PDBs, and an
+optional no-retry migration Job. Credentials are only deterministic external Secret references and
+are absent from zero-replica workloads. Pod/container security, resource and connection ceilings,
+exec probes, release/version labels, global gates, and collision-resistant long names are validated
+from the rendered graph. Dotted release names fail closed. PyYAML is development-only validation
+tooling; runtime dependencies are unchanged. Source and artifact guards reject donor references,
+CRDs, mutable execution/override surfaces, and manifest mutation during validation.
+
+Final review corrected two plan ambiguities. The seven catalog roles now own the conceptual stages:
+route release is a trusted claim predicate rather than another Deployment, and a future topology
+split requires its own authorization. Phase 1/PR 1C is an install/upgrade/recovery foundation with
+role runtimes unavailable, not an impossible claim of live ingestion before Phase 2. PR 1C must
+define the migration Job invocation/name/cleanup lifecycle and prove disabled-workload rollout,
+schema compatibility, grants, backup/restore, and rollback. Runnable start/restart/scale, crash
+recovery, least privilege, and cross-role continuity remain with each later runtime owner.
+
+Lifecycle accounting: this PR adds the role catalog/settings/fail-closed process modules, strict
+chart/schema/templates/validation policy, rendered-deployment checker, immutable all-role fixture,
+role/chart tests, and DEC-253. It modifies the CLI, release policy/inspection/build/source guards,
+development lock, repository commands, release tests, architecture summary, governing plan/map, and
+learning records. It supersedes release-policy v2's four-command inventory and the proposed nominal
+standalone Think role before either had a supported deployment consumer. It retires or deletes no
+runtime, migration, receipt, artifact, or history. It deliberately preserves all SQL bytes,
+Evidence/ingestion contracts and digests, current workflow composition, fixed-count downstream
+Think batching, donor exclusion, and historical PR 1A/1A-R proof. TODO-20260903-071 owns removal of
+each temporary unavailable-role expectation at its named later gate.
+
+Validation on the final uncommitted source passes all 116 application/deployment tests with pinned
+Helm v3.21.4. The pinned binary SHA-256 is
+`cd27ec335b9c961a0a098cce870fded88429210edc898fd213da0b16e67333bd`; strict lint and two renders
+produce identical bytes, 38 resources, and zero validator violations. The relevant
+architecture/ingestion/Evidence/assimilation/reconciliation/composition lane passes 112 and skips 91
+local-PostgreSQL cases. The lock, release inputs, architecture graph, public contract snapshot, I0,
+full configured mypy over 142 source files, strict deployment-checker mypy, Ruff rule checking,
+13-file changed-code format check, and diff hygiene pass.
+
+The repository-wide suite remains explicitly non-green at 109 failed, 775 passed, and 429 skipped.
+The 109 failures and 429 skips match the prior baseline and arise from unavailable historical
+evaluation artifacts and local PostgreSQL prerequisites; the pass increase from 729 to 775 is the
+new coverage, not a repaired baseline. Repository-wide Ruff formatting also remains non-green on
+the same 36 untouched baseline files. Neither aggregate is called green. The historical PR 1A-R
+zero-match image/SBOM/scan/manifest qualifies only its recorded source revision. The release builder
+correctly requires a clean committed tree, so no exact PR 1B image or manifest is claimed in this
+entry; the exact post-commit candidate and deployment check must be reported separately.
+
+## 2026-09-03 — PR 1C implements the local upgrade/recovery contract
+
+This boundary implements only the local Phase 1 migration, database-access, backup/restore, and
+rollback contract. Tests were written first and observed failing for the absent attempt identity and
+migration-set assertion, migration resources leaking into the ordinary release, unsafe reuse and
+partial-output behavior, permissive ledger history, missing access inventory and deny cases, and an
+absent recovery receipt and fresh-restore comparison. No connector, provider API, Kafka, S3, raw
+custody, ingestion worker, database migration, Object resolution, readiness or access-overlay
+persistence, route release, production data, or Think behavior was added.
+
+Migration application now takes its transaction-scoped advisory lock before ledger DDL, verifies
+the exact installed migration-set digest, rejects duplicate/unknown/changed identities and
+per-component history holes, and binds every deployed execution to a fresh 32-lowercase-hex attempt
+ID. The normal render contains no migration resource. A separate all-workloads-off render produces
+one stable ServiceAccount and attempt-specific Job/Pod/NetworkPolicy identity, a ten-minute deadline,
+no retry or TTL, and one in-cluster namespace/pod-label TCP/5432 path with no DNS. This is a render
+contract only; managed/external database routing and target CNI/admission behavior are unproved.
+A final review regression showed that the CLI verified one load of the bundle but did not hand that
+same object to execution. The CLI now loads once, verifies that exact digest, passes the same bundle
+to the applier, and the applier rehashes every SQL file immediately before execution.
+
+The proposed database-access policy inventories the nine existing application schemas, 72 existing
+relations, and two approved Evidence functions. It requires six pre-created LOGIN/NOINHERIT roles,
+keeps the future coordinator and repair/redrive roles at CONNECT only, and grants the backup and
+existing assimilation/reconciliation roles only the recorded process-level access. PUBLIC and
+mapped-role database/schema/relation/function/column ACLs are revoked. Unlisted grantees (including
+remaining column ACLs), memberships, unsafe or missing roles, wrong owners, custom default ACLs, and
+unexpected schema/relation/function inventory fail closed.
+Review added explicit default-privilege, unreviewed-object, sequence-definition, both-direction
+membership, TEMP/DDL/write, and placeholder-login denials. These are coarse process ACLs, not RLS,
+tenant isolation, access-overlay correctness, real pool behavior, or application execution under the
+roles.
+
+The recovery module uses verified PostgreSQL 16 client tools, an exported repeatable-read/read-only
+snapshot, a schema-scoped custom archive written exclusively at mode 0600, a closed-world TOC, a
+verified-fresh restore target, and exact migration, schema, logical-table, sequence-state, Evidence,
+and route comparisons. Review removed misleading success booleans and an unrelated migration-attempt
+field from the canonical receipt, made all receipt types strict, bound tool identities and the TOC
+to captured archive bytes, and added sequence-definition and unexpected-view coverage. The local
+receipt records observations; it is not a production operator, custody record, PITR proof, or
+RPO/RTO claim. Current versus PR 1B is accepted only as `exact_no_schema_delta`; the manifest remains
+v1 for N-1 compatibility while runtime release inspection v2 reports the additional policy digest.
+
+Lifecycle accounting: this boundary adds the closed database policy, database-access and recovery
+modules, migration-attempt fixture, focused contract/live-PostgreSQL tests, and rollback runbook. It
+modifies migration invocation and ledger verification, CLI/release inspection, release construction,
+the Helm migration shape, deployment validation, and governing records. It supersedes stable-name
+completed-Job reuse, unchecked migration-ledger replay, and runtime inspection v1 before a supported
+consumer. It deletes no source, migration, artifact, receipt, or historical record. All 46 SQL files,
+the release-manifest-v1 wire shape, the seven disabled role compositions, Evidence and ingestion
+semantics, Object/workflow behavior, downstream Think batching, donor exclusion, and prior proof
+artifacts are deliberately preserved. There is no temporary dual runtime and no new dependency.
+
+With pinned Helm v3.21.4 and disposable PostgreSQL 16 + pgvector, all 115 deployment tests pass,
+including seven real access/recovery cases and an actual dump/fresh restore. The relevant existing
+Evidence/Object/assimilation/reconciliation lane passes 156. Architecture, public contracts,
+release-inputs, I0, full Ruff rule checking, the 16-file changed-code format check, strict mypy over
+143 source files, and diff hygiene pass. The repository-wide test run remains explicitly non-green
+at 109 failed, 788 passed, and 459 skipped. The failure count matches the prior baseline and remains
+caused by absent historical evaluation artifacts and unconfigured external/local services; the new
+passes and skips are PR 1C coverage. Repository-wide Ruff formatting remains non-green on the same
+36 untouched baseline files. Neither aggregate is called green.
+
+DEC-20260903-254 and this implementation remain proposed pending named-owner approval. Phase 1 is
+non-green: no exact committed PR 1C candidate/signature, cluster apply, whole-release N/N-1 rollout
+and rollback, controlled production access-policy operation, tenant/RLS proof, target
+admission/CNI/IAM/DNS/topology evidence, or production-grade recovery custody exists. All roles stay
+disabled and unavailable, and PR 2A remains prohibited until those external gates are closed; source
+selection and production authorization are separate later decisions.
+
+## 2026-09-03 — PR 2A-local qualifies provider-free Jira acquisition
+
+Sarthak Sharma, requesting project/change owner, accepted PR 1C commit
+`fc2e675fcaa79aa3b3b303d3c64700126dfc899e` as passing its recorded local Phase 1 engineering gate
+and approved those release/platform, database, runtime/operations, and platform-security defaults
+for disposable local/provider-free development. No unnamed external owner approval is recorded.
+The same owner split PR 2A into local/provider-free and later live qualification and authorized only
+the local boundary with public image pulls, synthetic credentials/data, and disposable resources.
+
+Tests were written first and failed because `fyralis.connectors.jira` did not exist. The new package
+defines strict immutable installation, secret-reference, runtime-secret, bounds, acquired-page,
+diagnostic, lease, checkpoint, and synthetic-capture contracts. An installation defaults disabled
+and executable local configuration accepts only literal loopback IP origins with an explicit port;
+userinfo, path, query, fragment, redirects, environment proxies, DNS names, and non-loopback targets
+are rejected. The read-only standard-library client emits only bounded GET searches whose JQL is
+constructed from numeric allowlisted project IDs and an optional timezone-normalized backfill bound.
+It applies response-size, page, issue, attempt, timeout, and `Retry-After` ceilings; redacts runtime
+credentials and response bodies from diagnostics/errors; rejects duplicate JSON keys, unexpected or
+malformed response shapes, out-of-scope issues, repeated cursors, and ambiguous pagination; and
+classifies `403`/`404` as access-or-existence-unknown rather than deletion.
+
+The process-local acquisition state proves one-owner leasing, stale installation-generation denial,
+exact cursor compare-and-set, crash-before-commit behavior, page-digest capture verification, and
+idempotent duplicate commit. This state and `JiraSyntheticCaptureAcknowledgementV1` are explicitly
+not durable custody. TODO-20260903-073 requires PR 2B to replace them with conditional raw storage
+plus broker receipt before any live provider cursor can advance. The acquired raw response digest
+changes when wire formatting changes while canonical issue JSON remains stable; no normalization,
+PR 0C adapter, `EvidenceCandidate`, command derivation, or Evidence write is invoked.
+
+Lifecycle accounting: add six Jira acquisition package files, two immutable sanitized fixtures plus
+their digest manifest, two focused test modules, DEC-255, and plan/current-position records. Modify
+no dependency, CLI/role command, Helm/deployed configuration, release policy, migration, database,
+Evidence/Object/access/workflow/semantic code, or existing connector. Supersede only the original
+unsplit PR 2A plan boundary. Retire/delete nothing. Preserve all canonical ingestion/Evidence
+semantics, donor exclusion, existing downstream Think batching, all disabled role behavior, and
+every external/live/production gate.
+
+The focused connector/architecture/public-contract lane passes 43 tests. The broader
+connector/ingestion/Evidence/architecture/deployment non-Postgres lane passes 224 and skips 83, with
+seven real-Postgres cases explicitly deselected because this boundary changes no database behavior.
+Release inputs, public contracts, architecture, I0, strict mypy over 149 source files, full Ruff rule
+checking, eight-file changed-code formatting, and diff hygiene pass. The repository-wide suite
+remains explicitly non-green at 109 failed, 818 passed, and 460 skipped: the 109 failures equal the
+PR 1C baseline and remain missing historical evaluation artifacts/environment prerequisites; the
+30 added passes and one added skip are this boundary's coverage. Repository-wide formatting remains
+non-green on the same 36 untouched baseline files. Neither aggregate is called green, and no live
+Jira compatibility or production-readiness claim follows from this provider-free proof.
+
+## 2026-09-04 — PR 2B-local proves provider-free raw-custody ordering
+
+Under the requesting owner's standing local/provider-free split, this boundary adds the smallest
+executable custody core without selecting infrastructure. Tests were written first and failed for
+the absent `connectors.runtime` package. Strict contracts now bind one capture ID to tenant, source,
+installation, generation, raw-object identity, stream, and broker message. The canonical raw message
+contains an immutable object reference, digest, length, and trusted capture metadata—not raw content,
+normalized content, Evidence, or semantic work.
+
+The custody core writes raw bytes conditionally before requesting broker publication and validates
+every returned object and broker receipt. The Jira process-local checkpoint accepts only a fully
+revalidated matching custody receipt under the current configuration digest, generation, and lease.
+Same capture identity/bytes replays one object and one broker position; changed bytes conflict.
+Object failure, broker failure, forged/cross-tenant receipts, stream tampering, changed raw bytes,
+expired leases, and stale generations cannot advance the cursor. Review removed a partial
+`model_construct` serialization shortcut and replaced it with direct canonical serialization from
+the complete typed basis.
+
+Lifecycle accounting: add four `connectors.runtime` files and one focused custody test; modify only
+the provider-free Jira state plus architecture/plan/decision/TODO/current-position records. No new
+dependency, deployment/role wiring, migration, database, real S3/Kafka endpoint, credential,
+normalizer, Evidence/Object/access/readiness/route, or Think path is added. The PR 2A synthetic
+acknowledgment remains test-only compatibility; TODO-20260903-073 requires actual products and
+persistent lease/cursor/custody before live use. Existing ingestion/Evidence semantics, donor
+exclusion, downstream Think batching, disabled workloads, and all external gates are preserved.
+
+The connector/ingestion/Evidence/architecture/deployment non-Postgres lane passes 231 and skips 83,
+with seven database cases deliberately deselected. Architecture, contracts, release inputs, I0,
+strict mypy over 153 source files, Ruff rules, six-file changed-code formatting, and diff hygiene
+pass. The full suite remains explicitly non-green at 109 failed, 825 passed, and 460 skipped. The
+109 failures match the pre-boundary baseline and remain missing historical evaluation artifacts or
+environment prerequisites; seven new passes are PR 2B-local coverage. Repository-wide formatting
+remains non-green on the same 36 untouched baseline files. No durable-custody, live-provider, or
+production-readiness claim is made.
+
+## 2026-09-04 — PR 2C-local proves provider-free normalization delivery
+
+Under the requesting owner's standing local/provider-free split, tests were added first and failed
+for the absent Jira normalizer and delivery contracts. The implementation now strictly decodes the
+canonical raw-capture message, re-reads and validates its referenced object, and maps the sanitized
+Jira ADF subset into the existing `NormalizedEnvelopeV1`. Trusted installation policy supplies
+tenant, source, generation, allowlisted Project access, and the typed primary Project claim. Jira
+native issue ID and UTC-normalized `updated` instant supply item/revision identity; exact integer
+microseconds supply total order. Empty descriptions produce a typed control record and malformed or
+corrupt inputs produce a metadata-only DLQ—not blank Evidence, deletion, or raw-payload disclosure.
+
+The provider-neutral delivery core accepts a raw broker delivery, publishes every normalized/control
+output with stable identities, validates each broker receipt, and commits the memory raw offset only
+after all confirmations. Partial multi-output publication replays idempotently; failed normal or DLQ
+publication does not commit; one raw broker position cannot later acquire a different outcome.
+Delivery coordinates and normalization time change wire bytes but not command identity, while equal
+Jira revision identity with changed stable content retains one command assertion for the PR 2D
+candidate-conflict fence.
+
+Lifecycle accounting: add one Jira normalizer, one provider-neutral normalization delivery core,
+strict message/output/receipt contracts, memory broker/offset fakes, one immutable expected fixture,
+focused tests, DEC-257, TODO-074, and plan/current-position records. Extend the existing five-field
+trusted command derivation with a producer-assertion entry point and make candidate derivation share
+it without changing the command basis. Modify no dependency, chart/role command, migration,
+database, Evidence write, Object/access/readiness/route/workflow/model code, or runtime composition.
+Retire/delete nothing. Preserve raw custody, PR 0C adaptation, donor exclusion, existing downstream
+Think batching, disabled roles, and every live/external/production gate.
+
+The connector/ingestion/Evidence/architecture/deployment non-Postgres lane passes 242, skips 83,
+and deselects seven database cases. Architecture, contracts, I0, strict mypy over 155 source files,
+full Ruff rule checking, changed-code formatting, fixture digests, and diff hygiene pass. The full
+suite remains explicitly non-green at 109 failed, 836 passed, and 460 skipped. The same 109 failures
+remain missing historical evaluation artifacts or local PostgreSQL/environment prerequisites;
+eleven new passes are PR 2C-local coverage. Repository-wide formatting remains non-green on the
+same 36 untouched baseline files. No real Jira, Kafka, S3, durable offset, deployed worker, Evidence
+write, grounding, authorization release, or Think behavior is claimed.
+
+## 2026-09-04 — PR 2D-local makes the Evidence custody handoff durable and unclaimable
+
+Tests were written first against disposable PostgreSQL for the missing coordinator. The smallest
+implementation now strictly decodes and pins the accepted normalizer version, reruns the approved
+trusted Jira adapter and command derivation, appends through the existing Evidence ledger, and
+persists exact command, delivery/raw-lineage, and pending-grounding records. Initial and head-advance
+Evidence receive a coordinator-owned `source_ingestion_v1` route policy and an Evidence-owned
+decision row with no READY decision. Both singular and exact-ID claims deny missing or non-READY
+rows, while legacy NULL-policy routes behave exactly as before.
+
+The durable outcome is `EVIDENCE_STORED_PENDING_GROUNDING`; it is safe for a later normalized
+consumer to acknowledge without waiting for Object grounding, mutable authorization, or Think.
+Matching duplicate deliveries restore a missing handoff after any tested crash and retain the same
+work across mutable grounding states. Historical and equal-order conflicting revisions produce
+`NO_ROUTE_COMPLETE`; malformed envelopes, stale generations, unpinned normalizer versions,
+same-revision content changes, alternate commands, and exact command/handoff mismatches are
+persisted as quarantine outcomes without a second canonical Evidence. Normalized broker positions
+are globally unique and cannot be reused under another tenant.
+
+Lifecycle accounting: add two forward-only migrations, coordinator/outcome modules and one focused
+PostgreSQL test module; modify the Evidence append/claim boundary, public snapshot, migration
+inventory/hash lock, database access policy/digest, release migration-count assertions, governing
+plan split, and learning records. Supersede the unsplit PR 2D plan row with explicit 2D-local and
+2D-runtime rows. Retire or delete nothing. Preserve canonical Evidence bytes/digests and revision
+classification, historical migrations and artifacts, existing NULL-policy routes, downstream
+fixed-count Think batching, donor exclusion, disabled workloads, and every external/production gate.
+
+Focused validation passes 247 selected tests and skips ten Helm-dependent cases, covering
+initial/reconcile/historical/conflict outcomes, duplicate and mutable-state resume, every coordinator
+crash point, concurrency, command/content/position/tenant collisions, normalizer/generation fences,
+route claim denial, existing Evidence regressions, migration replay, least-privilege policy, and
+release contracts. Architecture, public snapshots, release inputs, I0, strict mypy over 157 source
+files, Ruff rules, changed-file formatting, and diff hygiene pass. The repository-wide no-PostgreSQL
+run remains explicitly non-green at the unchanged 109 baseline failures, 836 passes, and 484 skips;
+the failures remain missing historical evaluation artifacts/preflights. Repository-wide formatting
+remains non-green on the same 36 untouched baseline files. No real Jira, Kafka, S3, broker offset,
+deployed worker, production pool/RLS, Object resolution, access overlay, route promotion, model call,
+or Think activation is claimed.
+
+## 2026-09-06 — TRIAL-1 adds durable Slack/Notion acquisition without composition
+
+The requesting owner temporarily reordered local work toward a controlled Slack/Notion company-data
+trial. Tests were written first and initially failed because the trial custody, shared HTTP client,
+and both provider packages did not exist. The smallest acquisition boundary now provides strict
+disabled-by-default configurations with environment-variable secret references, a no-proxy/no-
+redirect standard-library bearer client, bounded response/retry/`Retry-After` behavior, and safe
+errors that exclude credentials and response bodies.
+
+Slack acquisition verifies the expected workspace, discovers but never authorizes beyond an exact
+channel-ID allowlist, captures cursor-paginated history, reconstructs thread-parent work from durable
+pages one at a time on restart, and captures paginated replies without retaining the corpus in
+memory. A separate bounded reader accepts only an already-
+extracted, nonsymlinked Slack export and captures only allowlisted channel day files. Notion verifies
+the configured workspace identity, retrieves only explicit page IDs, recursively captures paginated
+block children, bounds depth/pages/blocks/requests, rejects graph cycles, and leaves `403`/`404` as
+access-or-existence unknown.
+
+Local custody pins one root to the exact tenant, source, installation, generation and canonical
+authority-bearing configuration digest. It writes restrictive-permission content-addressed raw
+bytes, then an atomic content-free receipt, then its checkpoint; restart reconciles an orphaned
+receipt without skipping a page. Duplicate identical delivery is idempotent, while changed bytes,
+cursor divergence, authority rotation, receipt-chain mismatch, digest collision and raw tampering
+fail closed. Retry attempts count against the provider request ceiling. Sanitized Slack/Notion
+fixtures are digest-locked, and scoped architecture checks reject canonical Evidence, Object,
+workflow, app and donor imports from both provider packages.
+
+Lifecycle accounting: add shared source HTTP and local-custody modules, Slack API/export and Notion
+read-only packages, sanitized fixtures and focused tests; modify only runtime exports, architecture
+rules and the expedited plan/current-position/lesson/TODO records. Supersede or retire no code.
+Preserve every Jira PR 0B–2D contract, production route fence, migration, Evidence/Object/Think
+semantic, downstream batching rule, deployed-role default and external gate. Leave TRIAL-2
+normalization/spooling, capture sealing, an operator command, databases, canonical import, Object
+binding, model calls, Think and all real provider access unimplemented. TODO-20260906-076 owns the
+temporary lane's later deletion after the governed production path replaces it.
+
+The complete connector plus architecture/public-contract lane passes 91 tests and skips one
+PostgreSQL-dependent case. Strict mypy passes all 166 source files; repository architecture, full
+Ruff rules, changed-file formatting, immutable fixture digests and diff hygiene pass. The complete
+repository suite remains explicitly non-green at the unchanged 109 baseline failures, 858 passes
+and 484 skips; the failures remain absent historical evaluation artifacts/environment inputs and
+are unrelated to this boundary. Repository-wide formatting also remains non-green on 39 untouched
+baseline files. No live-provider or end-to-end ingestion claim follows from the focused green lane.
+
+## 2026-09-06 — TRIAL-2 seals normalized Slack/Notion input before canonical work
+
+Tests were written first for a strict provider-neutral observation contract, deterministic spool,
+Slack messages and structural Notion pages. The first run failed at the intentionally absent
+modules. The smallest implementation adds exact capture sealing over authority, completed resource
+checkpoints, receipt chains and raw-object digests; normalization refuses an unsealed or mismatched
+capture. Source assertions, provider identity/revision, source-container grounding, source times,
+normalized payload and raw lineage are separate typed fields. Slack messages use exact channel and
+timestamp identity. Notion pages preserve common text blocks in depth-first document order and
+retain parent-block identity without treating archived/inaccessible data as deletion.
+
+Each observation is staged by its tenant/source/item/revision identity and then sealed into a
+deterministic length-delimited spool. Raw-object volatility does not change normalized semantic
+identity, while the same revision with different normalized content conflicts. The final manifest
+pins source authority, ordered identity and wire digests, skip/truncation accounting and the whole
+spool digest; replay verifies every frame before yielding it. Unicode NFC, equivalent timezones,
+canonical attribute/raw ordering, unknown versions/fields, authority and installation-generation
+fences, raw tampering and immutable golden bytes are covered provider-free.
+
+Lifecycle accounting: add the normalized-observation contract, two pure provider normalizers, the
+local sealed spool, one immutable wire fixture and focused tests; modify acquisition only to seal a
+successfully completed capture, expose the already authoritative configuration digests, add explicit
+normalization bounds/summaries, and refresh the public contract snapshot and current records.
+Supersede the former unsealed handoff. Retire or delete no code. Preserve provider HTTP behavior,
+raw object-before-receipt-before-checkpoint ordering, every Jira/production contract, Evidence
+canonicalization, database schemas, Object/route/Think semantics, downstream batching, disabled
+deployment roles and external gates. TRIAL-3 remains the sole future consumer of this spool.
+
+Focused connector/observation/architecture validation passes 101 tests and skips one
+PostgreSQL-dependent case. Public-contract snapshot, strict mypy, full Ruff rules, affected-file
+formatting, immutable fixture digests and diff hygiene pass. The broader non-PostgreSQL suite is
+explicitly non-green at 108 failures, 866 passes, 438 skips and 49 deselections. Those failures are
+the existing historical evaluation/preflight artifacts and local build-environment requirements;
+the focused changed lane and relevant Evidence/wire/command regressions are green. Repository-wide
+formatting remains non-green on 36 untouched baseline files. No provider request beyond sanitized
+mock fixtures, canonical Evidence write, database migration, Object resolution/binding, model call
+or Think activation occurred.
+
+## 2026-09-06 — TRIAL-3 imports sealed trial observations through canonical writers
+
+Tests were written first for pure Slack-Evidence and Notion-document adaptation, exact source-
+reference binding, post-binding document-route release, immutable replay receipts, no-write
+preflight failure, interruption recovery and a bounded 200-message PostgreSQL assay. The first run
+failed at the intentionally absent adapter and importer. Review also found that the TRIAL-2 spool
+committed only to source authority; it now stores and verifies the complete sealed capture manifest
+and its digest before normalization or replay.
+
+The smallest local importer verifies every sealed frame before writes, enforces one tenant and
+bounded observation/Evidence counts, registers existing source descriptors and exact source-
+container Objects, and invokes only the existing canonical Evidence, document and Object APIs.
+Slack produces immutable-event Evidence. Notion preserves document structure and sections through
+the existing normalizer. Every resulting Evidence receives one exact resolved source-reference
+binding; Notion aggregate routes are released only after all section bindings exist, while all
+generic routes remain pending for later controlled Think work. Deterministic commands make an
+interrupted or duplicate import converge, and a content-free receipt pins the inputs, corpus,
+coverage, source-balanced cohort, batch count and trigger-Evidence-only token upper bound.
+
+The initial sequential 200-message assay took 26.87 seconds. A bounded worker pool now retains the
+authoritative record writers and deterministic result order while limiting queued work to twice the
+configured workers; the eight-worker disposable-PostgreSQL assay completes below its 12-second
+gate. The default remains one worker so concurrency is explicit. No migration, durable run schema,
+operator CLI, source HTTP call, credential, Kafka/S3 path, authorization overlay, Object grounding,
+model call or Think activation was added.
+
+Lifecycle accounting: add the pure trial adapters, local importer and PostgreSQL proof; modify the
+spool provenance contract, normalizer handoff, public connector exports/snapshot and trial records.
+Supersede the authority-only spool input with exact capture-manifest commitment. Retire or delete no
+code. Preserve all production Jira/PR 0B–2D paths, historical migrations, canonical Evidence digest
+semantics, fail-closed production routes, downstream Think batching, disabled deployed roles and
+external gates. TODO-20260906-076 continues to own deletion of this temporary lane after the
+governed production path replaces it. TRIAL-4 owns operator composition, complete Retrieval/context
+spend preflight and any explicitly authorized capped Think drain.
+
+The disposable-PostgreSQL connector/importer, architecture, public-contract, Evidence/document and
+Object regression lane passes all 168 tests. Strict mypy passes all 172 source files; full Ruff
+rules, architecture boundaries, public snapshots, affected-file formatting and diff hygiene pass.
+The repository-wide no-PostgreSQL suite remains explicitly non-green at 108 failures, 869 passes,
+441 skips and 49 deselections. Those failures are the existing absent evaluation/preflight
+artifacts, unavailable local wheel build backend and default-socket PostgreSQL assumptions; no
+changed trial test fails. Repository-wide formatting remains non-green on the same 36 untouched
+baseline files. The test database and synthetic credentials were disposable, and no external write
+or provider/model call occurred.
+
+## 2026-09-06 — TRIAL-4-local freezes and rehearses Think without an external model
+
+Tests were written first for a no-claim Think preflight, exact batch membership, content-free
+receipts, one-batch pause, complete resume, actual prompt-size enforcement and operator invocation.
+They initially failed because neither the control contracts nor `run_source_trial.py` existed.
+Self-review then found that accepting a parsed prior receipt was weaker than the trial's sealed-stage
+contract; both handoffs now require and verify the exact prior file SHA-256 before parsing.
+
+The smallest control reuses the existing fixed-count assimilation worker, canonical runtime
+composition, Codex prompt renderer and evaluation hard-cap adapter. Preflight performs no database
+mutation and freezes every pending ASSIMILATE route/Evidence pair, deterministic batch membership,
+trigger sizes, semantic search/repair budgets, worst-case physical calls, a per-call rendered-prompt
+limit and an estimated input-token ceiling. Scripted execution returns only `no_change`, publishes
+complete batches through the real workflow, supports prefix-only pause/resume and records exact
+request/prompt/token sizes without content. It launches no subprocess, makes no external model call
+and creates no Object-State effect.
+
+Lifecycle accounting: add provider-free control contracts and composition to the existing local
+trial app, one explicitly selected script, PostgreSQL/operator tests and a runbook; modify the
+expedited plan/current position/TODO only. Supersede the parsed-contract-only handoff during this
+boundary before release. Retire or delete no repository code, schema, migration or artifact.
+Preserve provider clients, canonical import, production readiness fences, fixed-count batching,
+Semantic prompts/contracts, State behavior and every deployed-role default unchanged.
+TODO-20260906-076 still owns eventual deletion of this temporary lane. TRIAL-4-live remains
+unimplemented and requires explicit external-model/data-egress authority; TRIAL-5 still owns full
+capture/normalize/import command composition and the spammer rehearsal.
+
+The complete trial/control, architecture, Evidence/document, Object and evaluation-cap regression
+lane passes all 177 selected tests against disposable PostgreSQL. Existing fixed-count
+pause/recovery and Codex prompt-rendering tests also pass. Strict mypy passes all 172 source files;
+full Ruff rules, architecture boundaries, public snapshots, affected-file formatting and diff
+hygiene pass. The repository-wide no-PostgreSQL suite remains explicitly non-green at 108 failures,
+870 passes, 444 skips and 49 deselections. The failures remain the known absent historical
+evaluation/preflight artifacts, unavailable local wheel build backend and default-socket
+PostgreSQL assumptions; no changed trial test fails. Repository-wide formatting remains non-green
+on the same 36 untouched baseline files. The test database is tmpfs-backed and synthetic; it is
+destroyed after validation.
+
+## 2026-09-06 — TRIAL-5 composes and measures the complete provider-free source path
+
+Tests were written first for explicit capture/normalize and canonical-import commands, exact sealed
+resume with the provider offline, both source branches and a loopback-only external-process E2E
+gate. They initially failed because the operator script exposed only TRIAL-4 Think controls.
+Self-review found two security/correctness gaps before closeout: an already sealed path initially
+trusted its artifacts without comparing them to the newly supplied authority-bearing configuration,
+and raw Pydantic errors could echo an accidentally embedded secret. Exact tenant/source/install/
+generation/configuration-digest comparison and content-free validation errors now close both gaps.
+
+The smallest composition adds no runtime service. `run_source_trial.py` now invokes the existing
+bounded clients, durable custody, pure normalizers, sealed observation spool and canonical importer
+as four explicit stages. Credentials remain environment-only; strict disabled templates contain no
+secret values. The opt-in E2E test imports no sibling code and refuses a non-loopback provider,
+non-loopback database or tenant not explicitly named synthetic. It proves both captures, artifact-
+only replay, two byte-identical canonical imports, complete preflight and one provider-free Think
+batch through actual mock HTTP processes.
+
+The large synthetic rehearsal selected 14 readable public Slack channels and 1,362 Notion pages.
+Capture/normalization sealed 2,246 and 1,362 observations in 10.48 and 48.16 seconds. Four-worker
+canonical import produced exactly 3,608 Evidence, bindings and pending routes in 180.94 seconds;
+preflight covered 361 batches in 1.21 seconds. Fifteen capped invocations drained all 361 batches in
+1,100 seconds with 361 successful local calls, zero retries/failures/external calls/State effects
+and all 3,608 routes published. Its 1,805-call and 27,075,000-input-token worst-case ceilings remain
+a hard warning, not paid-model authorization. The spammer prepare command itself remained non-green:
+an unrelated Mercury seed collided after 24,848 source events had replayed. The Slack/Notion run was
+usable, but the sibling defect is retained as an explicit limitation.
+
+Lifecycle accounting: add two disabled documentation templates and an opt-in E2E test; modify the
+existing operator script, runbook and expedited plan/learning records. Supersede the Think-only
+operator surface with complete explicit trial-stage composition. Retire or delete no repository
+code, schema, migration, contract, proof artifact or runtime path. Preserve PR 0B–2D, fail-closed
+production routes, canonical Evidence semantics, existing fixed-count Think batching, provider
+clients/normalizers, deployed-role defaults and every live/external gate unchanged.
+TODO-20260906-076 still owns deletion of this temporary lane after the governed replacement passes.
+TRIAL-4-live, owner credentials, company data, external model calls, Kafka/S3, access overlays and
+production activation remain unimplemented and unauthorized.
+
+The focused connector/observation/import/Think/Evidence/Object/document lane passes 151 tests against
+disposable PostgreSQL with one separately gated E2E skip. The final 12-observation real-mock E2E
+passes independently in 5.38 seconds, and the earlier complete 3,608-observation real-mock run also
+passes. Full Ruff, strict mypy across 172 source files, architecture, public contracts, changed-file
+formatting and diff hygiene pass. Repository-wide formatting remains explicitly non-green on 39
+untouched baseline files. The repository-wide non-PostgreSQL suite also remains explicitly
+non-green at 108 failures, 874 passes, 445 skips and 50 deselections; failures are the same absent
+historical evaluation artifacts, missing wheel backend and default-socket PostgreSQL assumptions,
+with no changed trial test failure. All synthetic credentials stayed process-local. Both tmpfs
+databases and mock processes were destroyed; generated trial files were moved to local trash and are
+recoverable until that trash is emptied.
+
+## 2026-09-06 — Owner sandbox proves live Slack and Notion reads before paid Think
+
+The requesting project/change owner supplied replacement Slack and Notion credentials through a
+mode-0600 file outside the repository and approved read-only use against the owner's sandbox. Exact
+identity checks selected three public Slack channels where the bot was a member and five explicitly
+shared Notion child pages. No provider write, company corpus or external model call was authorized.
+
+Slack captured and normalized 28 observations. The first Notion capture stopped before committing a
+page response because the web URL's compact UUID and the API's equivalent hyphenated UUID compared
+as different strings. That non-green generation is preserved separately. A focused regression was
+written first and failed on the old behavior. The smallest repair canonicalizes UUID-shaped page
+allowlist values while preserving non-UUID provider IDs used by controlled mocks; equivalent input
+spellings now also produce the same configuration digest. A new installation generation and fresh
+capture then sealed five Notion observations.
+
+Both sealed sources replayed with credential variables absent and reproduced their exact spool
+digests. Two canonical imports produced the same receipt bytes and left exactly 54 Evidence, eight
+source-reference Objects, 54 current bindings and 54 pending routes. The content-free Think
+preflight froze six batches with a conservative ceiling of 30 physical calls, 1,800,000 rendered
+prompt characters and 450,000 estimated input tokens. The one-then-five provider-free ladder drained
+all six batches with six successful local calls, zero retries, failures, external calls or State
+effects, and no remaining planned batch.
+
+Lifecycle accounting: modify only Notion trial configuration normalization, its focused regression,
+the expedited plan and learning records. Add no dependency, schema, migration, runtime role,
+provider write, external-model selector or production transport. Supersede raw string equality for
+UUID-shaped Notion page configuration with canonical UUID equality; preserve arbitrary non-UUID test
+identifiers, the failed capture evidence, all sealed receipts, existing Evidence/Think semantics and
+every production gate. TODO-20260906-076 continues to own deletion of the temporary trial lane.
+TRIAL-4-live still requires explicit provider, data-egress and cost/call authorization; no live-model
+or company-data claim follows from this gate.
+
+The complete 86-case connector suite passes 85 tests with one existing environment-gated skip. All
+127 selected PostgreSQL source-trial, Evidence and Object regressions pass against disposable
+databases. Full Ruff rules, strict mypy across 172 source files, architecture boundaries, public
+contract snapshots, changed-file formatting and diff hygiene pass. Repository-wide formatting
+remains explicitly non-green on the same 39 untouched baseline files. One post-import diagnostic
+command was also non-green because it queried a nonexistent table name; the two imports and their
+receipt digest had already passed, and the corrected read-only query proved the exact canonical
+inventory. The immediate post-stop cleanup check observed Docker's asynchronous `--rm` still in
+progress; a bounded retry verified that the tmpfs database was destroyed. Secrets remain outside
+the repository and no changed file contains a credential.
+
+## 2026-09-06 — One owner-sandbox Think batch passes the bounded live Codex gate
+
+The requesting project/change owner explicitly authorized exactly one frozen owner-sandbox batch,
+at most five physical calls and at most 60,000 rendered prompt characters per call, using the
+existing Codex CLI provider configuration. Tests were written first for zero calls and zero route
+change without a positive data-egress acknowledgment, then for exact one-batch execution and
+content-free accounting. They initially failed because the live controller did not exist.
+
+The smallest implementation adds an explicit `think-live-codex` command, a strict live receipt and
+an operator-only controller. There is no model/fallback/batch-count argument: the command preserves
+the existing `gpt-5.6-sol`/medium State-only prompt and protocol, requires the exact preflight file
+digest and an explicit egress flag, selects exactly the first whole pending batch, and wraps the
+provider with the existing pre-call prompt and physical-call caps. It does not alter canonical
+Evidence, Object grounding, State semantics, deployed roles or production readiness.
+
+The sealed owner-sandbox Slack/Notion spools were imported into a fresh tmpfs PostgreSQL database
+and reproduced the exact 33-observation, 54-Evidence corpus digest. A fresh preflight froze six
+batches. Frozen ordering made all ten selected members Notion-derived; a live Slack semantic turn is
+therefore still unproved. One search turn rendered 29,175 characters and one finalization turn
+rendered 34,322 characters. Both calls succeeded, exactly ten routes were published, one semantic
+run completed and three digest-bearing State effects with Evidence support were recorded across
+three Objects. Those effects materialized fourteen active attributed entries; a content review
+found them coherent with the selected owner-sandbox Notion pages. Forty-four routes/five batches
+remain pending. Execution stopped without automatic continuation.
+
+Lifecycle accounting: add one live trial controller/receipt, one CLI command and focused tests;
+modify the shared frozen-route status helper plus this plan and journey. Supersede no canonical or
+production path and retire nothing. Preserve the source captures/spools, exact receipts, all
+Evidence/Object/State semantics, fixed-count batching, disabled deployed roles and every company or
+production gate. TODO-20260906-076 continues to own deletion of the temporary trial lane. Later
+owner-sandbox stages, company access, full drain and production activation remain unimplemented and
+unauthorized.
+
+All 175 focused source-trial, Evidence, Object, evaluation-cap and Codex-provider regressions pass
+against disposable PostgreSQL. Full Ruff, strict mypy across 172 source files, architecture,
+contract snapshots, changed-file formatting and diff hygiene pass. The broader evaluation-inclusive
+run remains explicitly non-green because checked-in historical evaluation artifacts are absent;
+none of the changed source-trial tests failed. The first system-Python and `uv` invocations were
+also non-green environment attempts (`psycopg` absent and `uv` unavailable); validation used the
+repository `.venv`. A metadata-only post-run query used a nonexistent `operation` column after its
+route/run/effect counts had succeeded; the corrected schema-aware audit proved three supported,
+digest-bearing effects across three Objects. No company data or source-provider write occurred.
+
+## 2026-09-06 — Fresh Slack-only owner-sandbox Think batch closes the source gap
+
+After reviewing the Notion-only first canary, the requesting project/change owner authorized the
+recommended fresh Slack-only boundary under the same exact limits: one ten-Evidence batch, at most
+five physical calls, at most 60,000 rendered prompt characters per call, and the existing
+`gpt-5.6-sol`/medium State-only provider configuration. The already implemented hard-cap and egress
+tests passed against fresh disposable PostgreSQL before external access. No source code, prompt,
+State contract, provider configuration or canonical schema changed in this boundary.
+
+The exact sealed Slack spool replayed without a source credential and imported 28 observations as
+28 canonical Evidence with 28 pending routes. Preflight froze three exact batches. The first batch
+contained ten Slack Evidence and completed with one search and one finalization call, rendering
+24,054 and 31,793 prompt characters. Both calls succeeded; exactly ten Slack routes published while
+eighteen routes/two batches remained pending. Three supported, digest-bearing effects across all
+three channel Objects materialized thirteen active attributed entries and two open Investigations.
+Content review found the entries coherent with the selected messages and the Investigations
+appropriately asked for the still-missing permission-test result and large-workspace benchmark
+scope. No unsupported closure or commitment was observed.
+
+Lifecycle accounting: add three mode-0600 proof receipts outside the repository and modify only the
+expedited plan and journey. Add, modify, supersede or retire no runtime path, contract, schema,
+migration, configuration, test or dependency. Preserve the sealed provider captures/spools, live
+hard caps, canonical semantics, disabled deployed roles and every company/production gate.
+TODO-20260906-076 remains unchanged and still owns eventual retirement of the trial lane. The
+tmpfs database was destroyed after review, so the receipt proves the isolated source handoff but is
+not a resumable State database or authorization for the remaining Slack corpus.
+
+The ten focused controller/operator tests pass against migrated disposable PostgreSQL. The live
+receipt records two successful calls, zero retries/failures, three State effects and two remaining
+batches. Receipt and handoff files are mode 0600. No repository file contains the source token, no
+Slack/provider write occurred, and no broader test was rerun because this boundary changed
+documentation and external proof artifacts only. The previously recorded broader
+evaluation-inclusive suite remains explicitly non-green due to absent historical artifacts.
+
+## 2026-09-06 — Purpose-built Slack/Notion scale rehearsal repairs Think preflight
+
+Tests were written first in the sibling spammer for an isolated idempotent scale run, exact counts,
+hard shape bounds, provider-visible Notion identity and genuine multi-year Slack history. The first
+tests failed because the scale module did not exist; later assertions exposed that the first draft
+reported Notion's internal database workspace ID and placed all Slack messages within hours of a
+single four-year-old instant. Spammer commit `8f6b014` now provides a bounded CLI profile with five
+Slack channels/10,000 messages distributed across four years and three Notion pages/18,000 blocks,
+plus its exact content-free manifest. The user-owned untracked spammer handover file was preserved.
+
+The loopback capture sealed all 10,000 Slack observations and all three 6,000-block Notion pages
+with zero skips or truncations; credential-free replay reproduced the exact spool digests. The
+final-candidate four-worker canonical import wrote exactly 15,940 Evidence, bindings and pending
+routes in 358.38 seconds at 293,664 KiB maximum RSS. Reverse source-order replay before Think
+reproduced the exact receipt in 244.55 seconds. Every Notion page became 1,980 bounded sections,
+uniquely accounted for all 5,940 paragraph block IDs, and retained all 60 distinct headings as
+heading context. No Evidence was blank or exceeded 8,000 characters.
+
+The first provider-free Think attempt was non-green: a ten-item batch passed the old content-only
+preflight but terminalized as `mandatory_trigger_set_too_large` before any model call. Tests then
+required exact mandatory-context accounting and fail-before-receipt behavior. The active
+`trial-think-preflight-v2` now mirrors Retrieval's Evidence/locator/source/Object cost and leaves V1
+parseable only as historical evidence; both controllers execute V2 only. The final V2 five-item
+plan covered 3,188 batches in 1.76 seconds, with a maximum mandatory context of 16,659 under the
+20,000-character cap. One real provider-free assimilation batch completed in 22.42 seconds with
+one local call, a 23,206-character rendered prompt, zero failures/retries/external calls/State
+effects, and exactly five published routes. Its deliberately conservative full-plan ceiling is
+15,940 physical calls and 239,100,000 estimated input tokens, so paid company Think must remain an
+explicitly selected cross-source/time cohort rather than a full automatic drain.
+After preserving V1 and moving active execution to V2, the final code resumed the same frozen plan
+at its second complete batch. It completed in one local call with a 42,132-character prompt, zero
+failures/retries/external calls/State effects and another five published routes; 15,930 routes
+remained pending before the disposable tmpfs database was destroyed.
+
+Lifecycle accounting: add only the V2 trial preflight contract/cost gate, overflow and historical-
+compatibility regressions, a Notion character-bound regression, spammer scale generator, and
+records. Supersede V1 for execution and the earlier generic spammer corpus as the principal volume
+assay; preserve every V1 receipt, failed preflight receipt, canonical schema/migration, Evidence
+digest, Object binding, Retrieval budget, Semantic prompt, State behavior, fixed-count downstream
+batching, deployed-role default and production gate. Retire or delete no repository path. The
+synthetic scale capture/receipts remain outside the repository for the imminent trial rehearsal;
+TODO-20260906-076 still owns eventual temporary-lane cleanup.
+
+The focused source-trial, Slack/Notion, document, assimilation, architecture and contract suite
+passes against disposable PostgreSQL with its one expected loopback-environment skip. Full Ruff,
+affected-file formatting, strict mypy across 172 source files and diff hygiene pass. One spammer
+fidelity run was non-green because sweep mode disables the 429 expected by that test; the correct
+fidelity-mode rerun passed all 26 selected tests. A post-Think import replay was also non-green by
+design because exact import audit requires all routes pending, which corrected the runbook order.
+The previously recorded broader repository suite remains explicitly non-green for its baseline
+artifact/environment failures and was not relabeled green.
+
+## 2026-09-06 — Trial grounding adds source-scoped actors and curated exact entities
+
+Before the company-data trial, the requesting project/change owner selected a bounded grounding
+upgrade so Think can maintain State on more meaningful Objects without requiring a complete staff
+directory. Tests were written first for actor-bearing source headers, two source installations with
+the same provider actor ID, curated Project matching, ambiguous-alias abstention, multi-binding
+receipt accounting and Think preflight aggregation.
+
+New canonical imports create one Person Object per tenant/source-instance/provider-user reference.
+Slack messages bind to their channel and actor; Notion sections bind to their page and explicitly
+labelled source-reported last editor. An optional strict catalog supplies readable actor labels and
+small typed entity/alias seeds. Matching is deterministic, longest/non-overlapping and exact;
+ambiguous names remain unbound. Think preflight still requires the trusted container binding and now
+collects every resolved Object on each Evidence while including all Object names and aliases in the
+existing mandatory-context limit.
+
+New execution emits `trial-canonical-import-v2` with the catalog digest and separate container,
+actor and entity binding counts. V1 remains readable historical evidence, but its database cannot
+be reused because the stable source-context rendering changed. No migration, provider acquisition,
+access policy, State semantic, model prompt or fixed-count batching behavior changed. The new path
+still requires a fresh disposable database and provider-free preflight before any paid call.
+
+Disposable PostgreSQL validation passed the focused trial/import/Think/CLI suite and the broader
+Object, Retrieval, assimilation, document and architecture regressions. Two additional four-worker
+scale probes each imported 1,000 Slack Evidence: source-container plus actor grounding produced
+2,000 exact bindings in 26.93 seconds, while every item also matching one curated Project produced
+3,000 exact bindings in 43.31 seconds. Both temporary databases were destroyed. These are local
+component timings, not a company-volume SLO or production claim.
+
+## 2026-09-06 — Grounded full-scale rehearsal passes sealed replay through bounded Think
+
+The final provider-free rehearsal regenerated the purpose-built sibling-spammer corpus in a
+disposable PostgreSQL database: 10,000 Slack messages across five channels and four years plus
+three Notion pages containing 18,000 blocks and 14.4 million source characters. The first seed
+attempts were explicitly non-green because no simulator database was running and then because the
+sibling `.env` selected an incompatible cached database user. Starting an authorized disposable
+database and supplying its synthetic URL explicitly resolved the environment mismatch. Loopback
+capture sealed 10,000 Slack and three Notion observations with zero skips/truncations. With both
+mock providers stopped and both credential variables absent, exact replay reproduced spool digests
+`be355f0a1bd6ff4961bcad5a56c62e05a4fde539357980ff846800f311623559` and
+`69972e52f16d97295360e8a840f053b4e5c993f8b3ebb813a23cffee59ddcc80`.
+
+The first fresh V2 import was correct but showed zero curated-entity bindings: the catalog label
+occurred only in the source-container title, whose span is intentionally reserved for the trusted
+provider reference. No runtime rule changed. The synthetic catalog was corrected to use one
+independent phrase in each Slack body, and the disposable V1 database was recreated and migrated.
+The final fresh import produced exactly 15,940 Evidence, 11 Objects and 41,880 resolved bindings:
+15,940 container, 15,940 source-scoped actor and 10,000 curated Project bindings. It took
+approximately 14.6 minutes. Reversed-input replay took approximately 9.5 minutes, created no
+duplicate Evidence and emitted byte-identical receipt SHA-256
+`f02fed286cc64c4f49018e1b2129af9d0defa3092e8a79678fba477edf8c3057`.
+
+Exact preflight covered all 3,188 five-item batches in 2.92 seconds. Mandatory context peaked at
+16,962 characters under the 20,000-character bootstrap cap; trigger content peaked at 16,444.
+One provider-free batch completed in 16.77 seconds with one scripted call, zero external calls,
+failures or State effects, publishing exactly five routes and leaving 15,935 pending. The database
+audit found one tenant, zero blank or over-8,000-character Evidence, zero ambiguous current
+bindings and zero duplicate Evidence IDs. The full-plan conservative ceiling remains 15,940
+physical calls and 239,100,000 estimated input tokens, so no company-wide paid drain is implied.
+
+Lifecycle accounting: modify only the expedited plan, runbook, journey and reusable learnings. Add
+no source code, runtime path, schema, migration, dependency, configuration template or test. Retire
+or supersede nothing; preserve the sealed local proof until cleanup, the fixed-count Think path and
+all company-data, external-model and production gates. `decisions.md` and `todo.md` require no
+change because the rehearsal made no new architectural decision and resumed or completed no
+existing deferral. After recording the content-free proof, both disposable databases were destroyed,
+all mock listeners were confirmed stopped and the synthetic artifacts were moved to local trash,
+where they remain recoverable until that trash is emptied. Architecture, contract snapshots, Ruff,
+strict mypy across 172 source files and diff hygiene pass. The focused source-trial suite passes 34
+tests and skips 11 default-socket PostgreSQL fixtures; the full disposable rehearsal exercised those
+database paths directly. The previously recorded broader repository suite remains explicitly
+non-green for baseline artifact/environment failures and was not relabeled green.
+
+## 2026-09-06 — Safe Slack/Notion discovery starts non-owner trial onboarding
+
+With the company trial imminent, the requesting project/change owner selected a customer-owned
+internal Slack app, explicitly requested DM coverage, and authorized a temporary HTTPS callback
+tunnel. The first tests were written for bounded Slack public/private/DM/group-DM inventory, Notion
+shared-page search, deterministic JSON POST, token-free results, undiscovered-resource rejection and
+private output permissions. They initially failed because no discovery or POST contracts existed.
+
+TRIAL-6A adds only read-only provider discovery and configuration generation. Slack discovery pins
+the exact workspace and authorizing user, rejects bot tokens whenever private conversations are
+requested, paginates the explicitly requested conversation types and returns stable typed resource
+metadata. Notion discovers only shared pages, canonicalizes UUID-shaped IDs and extracts bounded
+display titles. The app layer accepts only discovered selections and creates disabled existing
+trial configurations containing environment-variable references rather than tokens. Output is
+atomic, mode 0600, collision-safe and stored beneath a mode-0700 directory.
+
+Lifecycle accounting: add two provider discovery modules, strict discovery/configuration contracts,
+one app-layer builder, focused tests and public contract snapshots; modify the bounded HTTP client
+to support deterministic JSON POST and update records. Supersede and retire nothing. Preserve all
+existing capture, normalized spool, Evidence/Object import, fixed-count batching, State, Think and
+production readiness behavior. OAuth/callback/tunnel execution is TRIAL-6B, and selected private
+conversation capture is TRIAL-6C. Company consent, provider credentials and model egress remain
+external gates; TODO-20260906-076 owns eventual removal of the temporary onboarding lane.
+
+The complete connector-plus-architecture run passes with one existing environment-gated skip.
+Strict mypy across 175 source files, repository Ruff, architecture boundaries and regenerated public
+contract snapshots pass. No provider or model was contacted, no secret was used, and no database,
+migration, runtime dependency, deployed role or donor import changed.
+
+## 2026-09-06 — Provider-free OAuth onboarding emits reviewed disabled selections
+
+TRIAL-6B began with failing contract tests for provider-bound one-time state, Slack user-only scopes,
+Notion exchange, wrong-workspace rejection, denial/replay behavior, private token storage, operator
+authentication, callback routing, escaped inventories and exact-origin selection. The implemented
+surface runs only on a literal loopback bind behind a separately operated approved HTTPS tunnel. It
+generates a customer-owned Slack manifest with no bot, events or Socket Mode, and it uses Notion's
+OAuth page picker. Slack authorization covers only the consenting user's visible private and direct
+conversations; the implementation neither claims administrator-wide DM access nor stores multiple
+users' tokens.
+
+OAuth state is provider-bound, expiring, lock-protected and consumed before the non-retried code
+exchange. Optional expected-workspace assertions reject the wrong tenant before storage. Client
+secrets remain environment references; user/provider tokens are placed only in a disposable atomic
+mode-0600 file under a mode-0700 directory. Token-free connection contracts feed existing bounded
+discovery, and explicit selected resources feed existing builders. Generated Slack and Notion
+installation contracts remain disabled and reject undiscovered IDs. The operator UI uses a
+one-time bootstrap, a Secure/HttpOnly/SameSite=Strict cookie, exact-Origin form submission, escaped
+provider strings, bounded bodies and no request logging. Startup/health output contains no secrets.
+
+Self-review also found that JSON key sorting did not make serialized `frozenset` allowlists stable.
+The existing private-config writer now explicitly sorts only its evidenced unordered authority
+fields before atomic write. No migration, runtime dependency, provider write, donor import,
+capture behavior, Evidence/Object/State semantics, fixed-count batching, deployed role or Think
+path changed. Provider-free tests use only sanitized mock responses; no OAuth provider or tunnel was
+contacted. TRIAL-6C remains responsible for proving selected private-channel/DM/MPIM acquisition
+through the sealed ingestion lane, and real company consent/credentials/model egress remain gated.
+
+## 2026-09-06 — Selected Slack DMs pass provider-free sealed ingestion and scripted Think
+
+TRIAL-6C started with failing tests because the existing Slack installation contract and capture
+path knew only public channels. The smallest compatibility-preserving extension adds an exact set of
+conversation kinds. Public-only configurations that omit this field retain the prior digest and
+normalization bytes. Onboarding derives the field from selected typed inventory and serializes it in
+stable order. Any non-public selection rejects bot authority before inventory or history reads.
+
+Initial implementation reused `conversations.list` with private and DM types. Self-review rejected
+that approach because raw custody would have retained metadata for unselected private conversations.
+The final path calls `conversations.info` independently for each selected ID, validates its returned
+kind, then reads only that conversation's bounded history and replies. Normalization derives stable
+private/DM/group-DM container labels, records `slack_conversation_kind`, preserves source-scoped
+actor IDs and explicitly skips a thread parent repeated in replies. It retains the established
+`slack.channel.id` source-reference namespace so the temporary addition does not fork Object
+identity or existing adapters.
+
+Sanitized V1 tests prove selected-only requests, bot rejection, all three non-public kinds, typed
+container/actor output, thread-parent overlap deduplication, stable configuration serialization and
+the historical public digest. The sibling spammer's 21 conversation/two-token tests passed against
+an isolated PostgreSQL container. Its first attempted run was explicitly non-green because the
+cached test database at loopback port 5432 was absent; rerunning against the disposable port 55439
+passed. A fresh historical spammer seed logged unrelated Jira actor warnings but produced the Slack
+DM/MPIM corpus used by the gate.
+
+The final live-local, provider-free V1 run selected one consenting synthetic user and exactly two
+visible DM/MPIM conversations. It captured and sealed 373 normalized observations, replayed without
+credentials, imported 373 canonical Evidence and nine Objects with 746 current bindings, reproduced
+the import exactly, preflighted fixed five-item batches, and completed one scripted batch: five
+routes published and 368 remained pending. No external model call or real provider/data was used.
+The Slack mock listener and disposable database/container were stopped and removed afterward.
+
+Lifecycle accounting: add the one typed configuration field and private-capture regression; modify
+Slack acquisition/normalization, onboarding output, the opt-in spammer assertion, public snapshot
+and records. Supersede and retire nothing. Preserve public-only authority/digest semantics, raw and
+normalized custody, V2 import/grounding, fixed-count downstream batching, migrations, deployed-role
+defaults and all live/production gates. Multi-user token aggregation, real company access,
+authorization overlays, webhooks and production transport remain unimplemented.
+
+## 2026-09-06 — Independent Slack and Notion roots gain bounded acquisition concurrency
+
+TRIAL-6D began with failing barrier tests: neither connector accepted an acquisition-worker limit,
+and two independent resource reads could not overlap. The smallest implementation adds a strict
+one-to-16 worker field, defaulting to one. When explicitly raised, Slack captures different channel
+histories concurrently and then different discovered reply threads concurrently; each individual
+history/reply cursor chain stays sequential. Notion concurrently captures selected root trees,
+while a shared claim set ensures overlapping selected trees capture each block resource once and
+each claimed block's pagination and breadth-first traversal remain sequential.
+
+The shared source HTTP attempt budget is now lock-protected, as are Slack's total message bound and
+Notion's total block-page/block bounds. Completion order cannot affect the sealed manifest because
+resources and receipts retain their stable resource identities and custody seals them canonically.
+Default-one configurations omit the new operational field from the authority digest, preserving
+existing capture semantics; choosing more workers is an explicit new authority configuration and
+requires fresh custody. Four workers are recommended for the disposable large-corpus trial, subject
+to provider rate limits and `Retry-After`.
+
+Lifecycle accounting: add only the two bounded configuration fields and concurrency regressions;
+modify the shared HTTP budget, Slack/Notion acquisition loops and trial records. Supersede, retire
+or delete no runtime, contract, migration, fixture or proof artifact. Preserve sequential per-
+resource checkpoints, sealed raw custody, normalization, V2 canonical import/grounding, fixed-count
+Think batching, disabled deployed roles and every company-data/production gate. Kafka/S3 runtime,
+distributed acquisition, continuous sync and provider throughput qualification remain deferred.
+
+The focused 27-test HTTP/Slack/Notion gate passes. The expanded 124-test connector, onboarding and
+source-trial gate passes 116 tests and skips eight PostgreSQL-dependent cases because the default
+local server is unavailable. Repository Ruff checks, strict mypy across 178 source files,
+architecture boundaries, public contract snapshots and diff hygiene pass. The 1,511-test repository
+run remains explicitly non-green with the previously evidenced classes of unavailable checked-in
+evaluation artifacts, no default PostgreSQL server and a missing local wheel build backend; none of
+its failures are in the changed connector or trial paths, so it is not relabeled green.
+
+## 2026-09-06 — Shared request pacing protects concurrent live-source acquisition
+
+TRIAL-6E began with a failing concurrent fake-clock test because the shared HTTP helper had no
+minimum request-start interval. The smallest change adds a strict zero-to-60-second millisecond
+setting and one monotonic schedule protected by the existing request lock. Every worker and retry
+using that client now shares the same pace; provider `Retry-After`, retry ceilings, request budgets,
+timeouts and response bounds remain unchanged. Zero preserves historical digest semantics, while a
+nonzero interval is authority-bound and requires fresh custody.
+
+The live Notion rehearsal uses a 350 ms minimum interval and two acquisition workers. That targets
+about 2.86 request starts per second below Notion's documented average connection limit while still
+allowing independent page work to overlap during response latency. No provider was contacted and no
+credential, schema, migration, normalized contract, Evidence/Object path, access behavior or Think
+code changed. The connector suite, targeted Ruff/mypy, architecture and regenerated contract
+snapshot gate pass; live-provider rate behavior remains an explicit rehearsal observation rather
+than a production claim.
+
+## 2026-09-06 — Real Notion accepts and V1 ingests the 48,000-block synthetic rehearsal
+
+The sibling spammer's committed live-Notion seeder first passed six provider-free transport,
+pacing, checkpoint, drift and ambiguous-response tests. Its first real create request returned
+HTTP 403 while parent reads succeeded, proving page sharing alone was insufficient; enabling the
+connection's Insert content capability cleared the gate. The bounded canary then created five
+pages/200 blocks and exactly reconciled them. A parent-root V1 capture correctly aggregated those
+descendants into one observation and skipped five structural child-page markers. That sealed
+capture is preserved, but it was rejected for Think rehearsal because a Notion allowlisted root is
+also the normalized observation boundary. A fresh exact five-child allowlist produced five
+observations, 200 blocks, zero skips/truncations and credential-free sealed replay.
+
+The canary imported five observations into 25 bounded Evidence with 50 exact document/actor
+bindings. A batch-size-one preflight passed, but scripted Think used the workflow's legacy scalar
+result at that size, published one route, then failed its controller-level plural-result assertion
+without emitting a receipt. The database is preserved as a mode-0600 custom dump with SHA-256
+`02bd8c78e2c9794df685bf417d75f768da802df762ccc63e27e0fdd76c195287`; it must not be resumed.
+No external model ran. A fresh batch-size-two database then passed exact import replay, preflight
+and one provider-free batch with two published routes and 23 pending.
+
+After that gate, the seeder created 40 750-block documents and three 6,000-block documents beneath
+the owner-sandbox parent: exactly 43 pages/48,000 blocks. V1 independently read them as 43 roots
+using two workers and a shared 350 ms pace. Sealed capture and credential-free replay reproduced
+the exact spool digest, 48,000 blocks and 32,391,000 characters with zero skips/truncations; the
+largest normalized observation was 5,562,907 bytes. A fresh pinned PostgreSQL 16 + pgvector 0.8.6
+database imported 12,120 Evidence and 24,240 exact document/actor bindings, released 12,120 routes,
+registered 44 source-scoped Objects and reproduced the exact receipt on replay. First import and
+replay each required roughly twelve minutes, demonstrating that exact binding revalidation—not
+provider acquisition—is currently the dominant restart cost at this scale.
+
+The five-Evidence preflight covered 2,424 full batches. Its maximum mandatory context was 19,611
+characters under the 20,000-character bootstrap cap and its maximum trigger was 18,725 characters.
+The full-drain conservative ceiling is 12,120 physical calls and 181,800,000 input tokens, so no
+paid broad drain is authorized. One provider-free batch completed in one local fake call, published
+exactly five routes, left 12,115 pending and produced zero failures, retries, external calls or
+State effects. The Notion-only proof database remains running on loopback port 55443 for inspection;
+because five routes are now published, strict import correctly forbids adding a later Slack spool
+to it. The combined rehearsal must use a fresh database after both sealed source spools exist. The
+two smaller canary containers were removed after preserving required receipts and the failed-run
+dump.
+
+Lifecycle accounting: add protected synthetic Notion pages, capture/spool/import/preflight/scripted
+receipts and this proof record; modify no V1 source, contract, schema, migration, runtime role or
+Think behavior. Supersede the parent-root and batch-size-one operational configurations for this
+rehearsal only; preserve their sealed artifacts as diagnostic evidence. Keep the exact child-root
+configuration, fixed-count batch size five, canonical segmentation, source-scoped actor grounding,
+access/production gates and paid-Think stop. The customer trial, Slack half, model egress and
+production Kafka/S3 path remain separate.
+
+## 2026-09-06 — TRIAL-6F makes the company Slack/Notion handoff executable
+
+The handoff boundary began with failing tests for encrypted credential custody, direct-token CLI
+composition, Slack's invalid zero history timestamp and restartable full-plan Think execution. The
+smallest implementation accepts Slack/Notion tokens only through hidden prompts, stores them in a
+GPG/AES-256 mode-0600 vault, and resolves that vault directly during read-only discovery and sealed
+capture. Token-free protected inventories feed reviewed disabled configurations; a separate
+acknowledged step writes enabled immutable copies. One doctor fails closed unless both sources share
+one tenant, use official origins and exact credentials, and a fresh exact-migration pgvector 0.8.6
+database, protected disk, Python/GPG and the requested Codex executable are available.
+
+The handoff configures four independent Slack workers and two Notion-root workers with shared
+350 ms request pacing. It uses the existing maximum contract safety ceilings of 10,000,000 Slack
+messages and 10,000,000 Notion blocks/requests, and the documented import accepts up to 10,000,000
+observations/20,000,000 Evidence. These are explicit fail-closed resource bounds rather than sample
+or model-call throttles. Slack API and an authorized operator export now both reach the same sealed
+normalization handoff under distinct exact authority. The direct Slack app uses read-only user
+scopes, so no bot invitation is needed; it can see only public/private/DM conversations visible to
+the consenting user. The Notion internal connection remains read-only and sees only explicitly
+shared roots/descendants.
+
+New live execution removes the trial-only stage-batch default and drains every pending frozen
+fixed-count Think batch when no optional operator partial count is requested. It still requires
+explicit model-data-egress approval and exact repetition of the full frozen preflight physical-call
+ceiling. That acknowledgement remains stable across a partial/crashed resume, while each V2 receipt
+records its smaller invocation-specific maximum and exact calls/results. Historical capped controls
+and V1 receipts remain parseable evidence; existing prompts, five-attempt repair behavior, fixed-count
+batching, State semantics and model provider are unchanged.
+
+Lifecycle accounting: add the encrypted credential and direct handoff commands, static Slack app
+manifest, primary tester runbook, protected configuration/inventory contracts, Slack-export
+composition, V2 live receipt and focused tests. Modify source-trial composition, optional OAuth
+storage, positive Slack history validation, handoff-scale examples, plan and records. Supersede the
+plaintext trial OAuth token file and new-execution one-batch receipt path. The primary handoff no
+longer uses manual token-to-environment copying; preserve the lower-level environment resolver only
+for existing local test/tool compatibility until TODO-20260906-076 retires this trial lane, and
+preserve historical records/contracts for audit compatibility. Delete no
+migration, proof artifact, canonical contract or production role. Hosted OAuth/managed secrets,
+S3/Kafka runtime, continuous reconciliation, authorization overlays, production deployment and
+Think activation remain with the governed production plan and TODO-20260906-076.
+
+The 383-test connector/ingestion/Evidence/Object/assimilation/source-trial/onboarding/handoff gate
+passes against disposable PostgreSQL. Ruff lint, strict mypy over 178 source files, architecture,
+contract snapshots, changed-file formatting, credential scanning and diff hygiene pass. The full
+repository suite remains explicitly non-green: many historical evaluation tests lack their
+preserved local artifact bundles, and repository-wide formatting still identifies 36 untouched
+files. That run also inherited the sibling checkout's `VIRTUAL_ENV`, making two wheel tests report a
+missing build backend; unsetting the foreign reference and syncing this repository's locked groups
+makes all five migration/wheel tests pass. One changed Slack zero-timestamp fixture found by the
+full run was corrected and its focused regression passes; the full suite is not relabeled green.
 ## 2026-09-01 — The 1,000-signal Scientific Learning v7 scale lane is frozen
 
 The completed 200-signal live execution processed every assimilation and revision with all Learning
@@ -12866,8 +14191,8 @@ The shared PostgreSQL test fixture now retries a normal database drop while tran
 leave, using `WITH (FORCE)` only as the bounded final fallback. The preliminary test module passed
 five consecutive create/migrate/test/drop cycles, and the 188-test focused MCP/provider/runtime/
 migration gate passed once. Ruff and diff checks pass. This was entirely provider-free: no Codex CLI
-process or new preliminary artifact/database was created. TODO-076 remains blocked only on separate
-authorization for a fresh live five-loop run.
+process or new preliminary artifact/database was created. TODO-20260906-MCP-076 remained blocked
+only on separate authorization for a fresh live five-loop run.
 
 Lifecycle accounting:
 
@@ -12916,3 +14241,64 @@ Lifecycle accounting:
 - Preserved: every prior failed run/database, product Search semantics, v50/v33 compatibility,
   migration history, security boundaries and the uncommitted worktree.
 - Deferred: commit/push, production activation, scale and broader MCP-native lanes in TODO-074.
+
+## 2026-09-06 — Integrated updated main into the Slack/Notion handoff branch
+
+Fetched `origin/main` at `80d9805` and merged its three new Learning commits into the existing
+Slack/Notion company-handoff branch. The integration preserves both append-only implementation
+histories, both sets of plans and reports, the handoff credential exclusions, and upstream's
+`.demo-runs/` exclusion. The combined migration manifest contains 53 migrations and the migration
+regression retains upstream's 1,000-character Investigation constraint assertion. The colliding
+full ADR heading for ingestion DEC-250 is disambiguated as `DEC-20260902-250-INGESTION`; its
+owner-approved short name and substance are unchanged.
+
+The merged tree passes 384 ingestion/handoff regressions, 64 migration/release tests, Ruff, the
+architecture guard, the public-contract snapshot and strict mypy across 180 source files. The
+selected upstream Learning/scale set remains explicitly non-green: three tests require historical
+evaluation artifacts absent from both this checkout and `origin/main`; every other selected test
+passed. No missing artifact was fabricated and no failed suite is reported as green.
+
+Lifecycle accounting:
+
+- Added: the three upstream commits and this merge record.
+- Modified: conflict resolutions in ignore rules and append-only records; the combined migration
+  count/hash lock; and two new upstream cross-component imports to use existing public package
+  boundaries (including one public Retrieval export).
+- Superseded, retired or deleted: nothing.
+- Preserved: all branch handoff/runtime behavior, all upstream Learning behavior, historical
+  migrations, receipts, reports, fixtures and owner-approval boundaries.
+- Deferred: no new work; existing production, external-provider and model-layer gates remain as
+  recorded.
+
+## 2026-09-06 — Combined Slack/Notion handoff with MCP-native Search
+
+Created `integration/slack-notion-mcp-search` from the clean main-plus-MCP integration commit
+`7331e61`, then merged the independently preserved Slack/Notion handoff branch at `aabf792`. The
+combined dependency lock retains the release-pinned Python 3.12/build toolchain together with MCP
+2.1.1 and Uvicorn. Migration 026 is appended after the 53 migrations already carried by the
+handoff branch; the release hash lock, deployment fixtures and active count assertions now bind the
+exact 54-migration set. Both append-only journey histories are retained. The colliding completed
+MCP TODO identifier is disambiguated as `TODO-20260906-MCP-076`; the ingestion trial-cleanup
+`TODO-20260906-076` and all its references remain unchanged.
+
+Combined validation passes Ruff, architecture boundaries, the public contract snapshot, strict
+mypy over 181 source files, the release-input check, the deployment/migration suite, the focused
+MCP/semantic suite and all 384 Slack/Notion ingestion/handoff tests. The separately selected
+1,000-signal scale suite remains explicitly non-green in one case because its historical
+`artifacts/evaluation/phase9-long-horizon-v3/manifest.json` input is absent from every component
+branch; the other selected cases pass. No artifact was fabricated and this missing-input suite is
+not claimed green.
+
+Lifecycle accounting:
+
+- Added: one final integration branch and merge commit combining the two independently preserved
+  feature branches with current main.
+- Modified: conflict-only import routing, dependency lock composition, migration count/hash/fixture
+  bindings, and append-only repository records.
+- Superseded: the separate branches as deployment candidates only; they remain preserved as review
+  and rollback references.
+- Retired or deleted: nothing.
+- Preserved: `main`, `archive/2026-09-05/origin-main`, both individual feature branches, all
+  migrations, receipts, fixtures, owner gates and disabled-by-default production boundaries.
+- Deferred: existing production activation, provider access, scale and historical-artifact gates;
+  no new runtime scope is authorized by this integration.

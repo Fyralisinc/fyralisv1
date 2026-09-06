@@ -1,0 +1,125 @@
+{{- $roles := list
+  (dict "key" "webhookApi" "name" "webhook-api" "gate" "sourceIntake" "think" false "secrets" (list
+    (dict "env" "FYRALIS_SOURCE_CREDENTIAL" "suffix" "source" "key" "credential")
+    (dict "env" "FYRALIS_RAW_CUSTODY_CREDENTIAL" "suffix" "raw-custody" "key" "credential")
+    (dict "env" "FYRALIS_RAW_TRANSPORT_CREDENTIAL" "suffix" "raw-transport" "key" "credential")))
+  (dict "key" "pollBackfill" "name" "poll-backfill" "gate" "sourceIntake" "think" false "secrets" (list
+    (dict "env" "FYRALIS_SOURCE_CREDENTIAL" "suffix" "source" "key" "credential")
+    (dict "env" "FYRALIS_RAW_CUSTODY_CREDENTIAL" "suffix" "raw-custody" "key" "credential")
+    (dict "env" "FYRALIS_RAW_TRANSPORT_CREDENTIAL" "suffix" "raw-transport" "key" "credential")))
+  (dict "key" "rawNormalizer" "name" "raw-normalizer" "gate" "none" "think" false "secrets" (list
+    (dict "env" "FYRALIS_RAW_CUSTODY_CREDENTIAL" "suffix" "raw-custody" "key" "credential")
+    (dict "env" "FYRALIS_RAW_TRANSPORT_CREDENTIAL" "suffix" "raw-transport" "key" "credential")
+    (dict "env" "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL" "suffix" "normalized-transport" "key" "credential")))
+  (dict "key" "evidenceCoordinator" "name" "evidence-coordinator" "gate" "none" "think" false "secrets" (list
+    (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
+    (dict "env" "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL" "suffix" "normalized-transport" "key" "credential")))
+  (dict "key" "identityRepairRedrive" "name" "identity-repair-redrive" "gate" "none" "think" false "secrets" (list
+    (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")))
+  (dict "key" "assimilation" "name" "assimilation" "gate" "think" "think" true "secrets" (list
+    (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
+    (dict "env" "FYRALIS_MODEL_CREDENTIAL" "suffix" "model" "key" "credential")))
+  (dict "key" "reconciliation" "name" "reconciliation" "gate" "think" "think" true "secrets" (list
+    (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
+    (dict "env" "FYRALIS_MODEL_CREDENTIAL" "suffix" "model" "key" "credential")))
+-}}
+{{ range $role := $roles }}
+{{ $config := index $.Values.roles $role.key }}
+{{ $gateEnabled := true }}
+{{ if eq $role.gate "sourceIntake" }}
+{{ $gateEnabled = $.Values.gates.sourceIntake }}
+{{ else if eq $role.gate "think" }}
+{{ $gateEnabled = $.Values.gates.think }}
+{{ end }}
+{{ $active := and $config.enabled $gateEnabled (gt (int $config.replicas) 0) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "fyralis.resourceName" (dict "root" $ "suffix" $role.name) }}
+  labels:
+    {{- include "fyralis.labels" $ | nindent 4 }}
+    fyralis.io/role: {{ $role.name | quote }}
+    fyralis.io/think-bearing: {{ $role.think | quote }}
+spec:
+  replicas: {{ ternary $config.replicas 0 $active }}
+  selector:
+    matchLabels:
+      {{- include "fyralis.selectorLabels" $ | nindent 6 }}
+      fyralis.io/role: {{ $role.name | quote }}
+  template:
+    metadata:
+      labels:
+        {{- include "fyralis.selectorLabels" $ | nindent 8 }}
+        app.kubernetes.io/version: {{ $.Chart.AppVersion | quote }}
+        fyralis.io/role: {{ $role.name | quote }}
+        fyralis.io/think-bearing: {{ $role.think | quote }}
+    spec:
+      serviceAccountName: {{ include "fyralis.resourceName" (dict "root" $ "suffix" $role.name) }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ $role.name }}
+          image: {{ printf "%s@%s" $.Values.image.repository $.Values.image.digest | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["fyralis", "role", "run", {{ $role.name | quote }}]
+          env:
+            - name: FYRALIS_ROLE
+              value: {{ $role.name | quote }}
+            - name: FYRALIS_RELEASE_VERSION
+              value: {{ $.Chart.AppVersion | quote }}
+            - name: FYRALIS_ROLE_ENABLED
+              value: {{ $config.enabled | quote }}
+            - name: FYRALIS_SOURCE_INTAKE_ENABLED
+              value: {{ $.Values.gates.sourceIntake | quote }}
+            - name: FYRALIS_ROUTE_RELEASE_ENABLED
+              value: {{ $.Values.gates.routeRelease | quote }}
+            - name: FYRALIS_THINK_ENABLED
+              value: {{ $.Values.gates.think | quote }}
+            - name: FYRALIS_DATABASE_CONNECTIONS_PER_POD
+              value: {{ $config.databaseConnectionsPerPod | quote }}
+            {{- if $active }}
+            {{- range $secret := $role.secrets }}
+            - name: {{ $secret.env }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "fyralis.resourceName" (dict "root" $ "suffix" (printf "%s-%s" $role.name $secret.suffix)) }}
+                  key: {{ $secret.key }}
+            {{- end }}
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml $config.resources | nindent 12 }}
+          startupProbe:
+            exec:
+              command: ["fyralis", "role", "probe", {{ $role.name | quote }}, "live"]
+            initialDelaySeconds: {{ $config.probes.initialDelaySeconds }}
+            periodSeconds: {{ $config.probes.periodSeconds }}
+            timeoutSeconds: {{ $config.probes.timeoutSeconds }}
+            failureThreshold: {{ $config.probes.failureThreshold }}
+          livenessProbe:
+            exec:
+              command: ["fyralis", "role", "probe", {{ $role.name | quote }}, "live"]
+            initialDelaySeconds: {{ $config.probes.initialDelaySeconds }}
+            periodSeconds: {{ $config.probes.periodSeconds }}
+            timeoutSeconds: {{ $config.probes.timeoutSeconds }}
+            failureThreshold: {{ $config.probes.failureThreshold }}
+          readinessProbe:
+            exec:
+              command: ["fyralis", "role", "probe", {{ $role.name | quote }}, "ready"]
+            initialDelaySeconds: {{ $config.probes.initialDelaySeconds }}
+            periodSeconds: {{ $config.probes.periodSeconds }}
+            timeoutSeconds: {{ $config.probes.timeoutSeconds }}
+            failureThreshold: {{ $config.probes.failureThreshold }}
+{{ end }}

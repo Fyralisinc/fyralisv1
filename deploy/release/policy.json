@@ -1,0 +1,83 @@
+{
+  "schema_version": "fyralis-release-policy-v3",
+  "image": {
+    "repository": "ghcr.io/fyralisinc/fyralis",
+    "platform": "linux/amd64",
+    "python_version": "3.12.14",
+    "build_base": "mcr.microsoft.com/azurelinux/base/python:3.12.14-1-azl3.0.20260825-amd64@sha256:e78d836b08c26a523812686ca426c019a190d1d5c764aadf9e9fafffde5c72e9",
+    "base": "mcr.microsoft.com/azurelinux/distroless/python:3.12.14-1-nonroot-azl3.0.20260825-amd64@sha256:62e947ec7edfe308b97cebfab4e89e413c66a63ffcb3c021cb25ff3b70332639",
+    "runtime_uid": 65532,
+    "runtime_gid": 65532
+  },
+  "tools": {
+    "uv": {
+      "version": "0.12.9",
+      "image": "ghcr.io/astral-sh/uv:0.12.9@sha256:3f47db7d4a0e00a2323de663864d0b75cb53e5708121f44b8add6d598be667b9"
+    },
+    "syft": {
+      "version": "1.51.1",
+      "image": "ghcr.io/anchore/syft:v1.51.1-nonroot@sha256:5427a02e4e3305bc784c68cb2fb4a34c31d45f85001c16eda9e4c73621bb6953"
+    },
+    "grype": {
+      "version": "0.118.0",
+      "image": "ghcr.io/anchore/grype:v0.118.0-nonroot@sha256:7c47767f5331ca22106b99f4b2488a4cb9917a3100fe405012f6c98de204270b"
+    },
+    "cosign": {
+      "version": "3.1.3",
+      "image": "ghcr.io/sigstore/cosign/cosign:v3.1.3@sha256:6ca1127dc1e9ff19f3f2bfa214936813a86fbbf52919652eda49d393c888ad3c"
+    },
+    "migration_database": {
+      "version": "16.15-pgvector-0.8.6",
+      "image": "pgvector/pgvector:0.8.6-pg16-bookworm@sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067",
+      "major_version": 16,
+      "provides_extension": "vector"
+    }
+  },
+  "commands": [
+    "fyralis version",
+    "fyralis release inspect",
+    "fyralis migrations inspect",
+    "fyralis migrations apply",
+    "fyralis roles inspect",
+    "fyralis role run webhook-api",
+    "fyralis role probe webhook-api live",
+    "fyralis role probe webhook-api ready",
+    "fyralis role run poll-backfill",
+    "fyralis role probe poll-backfill live",
+    "fyralis role probe poll-backfill ready",
+    "fyralis role run raw-normalizer",
+    "fyralis role probe raw-normalizer live",
+    "fyralis role probe raw-normalizer ready",
+    "fyralis role run evidence-coordinator",
+    "fyralis role probe evidence-coordinator live",
+    "fyralis role probe evidence-coordinator ready",
+    "fyralis role run identity-repair-redrive",
+    "fyralis role probe identity-repair-redrive live",
+    "fyralis role probe identity-repair-redrive ready",
+    "fyralis role run assimilation",
+    "fyralis role probe assimilation live",
+    "fyralis role probe assimilation ready",
+    "fyralis role run reconciliation",
+    "fyralis role probe reconciliation live",
+    "fyralis role probe reconciliation ready"
+  ],
+  "sbom": {
+    "format": "cyclonedx-json"
+  },
+  "signing": {
+    "mode": "cosign-keyless-github-actions-oidc",
+    "issuer": "https://token.actions.githubusercontent.com",
+    "identity_regexp": "^https://github.com/Fyralisinc/fyralisv1/\\.github/workflows/release\\.yml@refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+$",
+    "require_digest_reference": true
+  },
+  "vulnerability": {
+    "maximum_database_age_hours": 24,
+    "fail_severities": [
+      "High",
+      "Critical"
+    ],
+    "include_fixed": true,
+    "include_unfixed": true,
+    "exceptions": []
+  }
+}

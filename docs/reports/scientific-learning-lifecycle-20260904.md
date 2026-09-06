@@ -1,8 +1,8 @@
 # Scientific Learning CompanyYear lifecycle qualification
 
-Date: 2026-09-04  
-Source commit: `0320819670689a79a513827046a52ed27d8961b4`  
-Model: `gpt-5.6-sol`, medium reasoning  
+Date: 2026-09-04
+Source commit: `0320819670689a79a513827046a52ed27d8961b4`
+Model: `gpt-5.6-sol`, medium reasoning
 Live ceiling: one frontier, one targeted seed, three physical calls
 
 ## Outcome

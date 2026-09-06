@@ -1,0 +1,87 @@
+{
+  "image": {
+    "repository": "ghcr.io/fyralisinc/fyralis",
+    "digest": ""
+  },
+  "gates": {
+    "sourceIntake": false,
+    "routeRelease": false,
+    "think": false
+  },
+  "roles": {
+    "webhookApi": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 0,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "pollBackfill": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 0,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "rawNormalizer": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 0,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "evidenceCoordinator": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "identityRepairRedrive": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "assimilation": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"cpu": "1", "memory": "1Gi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "reconciliation": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"cpu": "1", "memory": "1Gi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    }
+  },
+  "migration": {
+    "enabled": false,
+    "attemptId": "",
+    "migrationSetDigest": "",
+    "databaseNetwork": {
+      "namespace": "",
+      "podLabel": ""
+    },
+    "databaseConnectionsPerPod": 1,
+    "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}}
+  }
+}

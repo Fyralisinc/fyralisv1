@@ -1,0 +1,22 @@
+{
+  "schema_version": "trial-grounding-catalog-v1",
+  "actor_labels": [
+    {
+      "author_locator": "slack:user:U01234567",
+      "canonical_name": "Example Person",
+      "aliases": ["Example"]
+    },
+    {
+      "author_locator": "notion:user:00000000-0000-0000-0000-000000000000",
+      "canonical_name": "Example Person (Notion)",
+      "aliases": []
+    }
+  ],
+  "entities": [
+    {
+      "kind": "project",
+      "canonical_name": "Project Atlas",
+      "aliases": ["Atlas"]
+    }
+  ]
+}

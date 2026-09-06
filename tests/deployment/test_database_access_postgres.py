@@ -1,0 +1,411 @@
+from __future__ import annotations
+
+import os
+import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+
+import psycopg
+import pytest
+from psycopg import sql
+
+from fyralis.app.database_access import (
+    DATABASE_ROLE_NAMES,
+    apply_database_access_policy,
+    inspect_database_access_policy,
+)
+from fyralis.app.migrations import apply_migrations
+from fyralis.evidence import EvidenceLedger, RouteReadinessPolicy
+from fyralis.foundation import TenantId
+from tests.evidence.conftest import candidate, source_descriptor
+
+
+@contextmanager
+def _disposable_database() -> Iterator[tuple[str, dict[str, str], dict[str, str]]]:
+    admin_url = os.environ.get("FYRALIS_PR1C_ADMIN_URL")
+    if admin_url is None:
+        pytest.skip("set FYRALIS_PR1C_ADMIN_URL to a disposable PostgreSQL 16 administrator")
+    suffix = uuid.uuid4().hex[:12]
+    database = f"fyralis_pr1c_{suffix}"
+    roles = {role: f"fyralis_{role.replace('-', '_')}_{suffix}" for role in DATABASE_ROLE_NAMES}
+    passwords = {role: uuid.uuid4().hex for role in DATABASE_ROLE_NAMES}
+    with psycopg.connect(admin_url, autocommit=True) as admin:
+        for principal, role in roles.items():
+            admin.execute(
+                sql.SQL(
+                    "CREATE ROLE {} LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                    "NOREPLICATION NOBYPASSRLS PASSWORD {}"
+                ).format(sql.Identifier(role), sql.Literal(passwords[principal])),
+            )
+        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
+    database_url = f"{admin_url.rsplit('/', 1)[0]}/{database}"
+    try:
+        with psycopg.connect(database_url, autocommit=True) as admin:
+            admin.execute("CREATE EXTENSION vector")
+            admin.execute(
+                sql.SQL("GRANT CONNECT, CREATE ON DATABASE {} TO {}").format(
+                    sql.Identifier(database), sql.Identifier(roles["migrator"])
+                )
+            )
+            admin.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(roles["migrator"])))
+            apply_migrations(admin)
+            admin.execute("RESET ROLE")
+            admin.execute(
+                sql.SQL("GRANT SELECT (content) ON evidence.items TO {}").format(
+                    sql.Identifier(roles["evidence-coordinator"])
+                )
+            )
+            EvidenceLedger(lambda: psycopg.connect(database_url)).register_source(
+                source_descriptor(TenantId("tenant-policy"), "policy-source")
+            )
+            apply_database_access_policy(admin, roles)
+            apply_database_access_policy(admin, roles)
+        yield database_url, roles, passwords
+    finally:
+        with psycopg.connect(admin_url, autocommit=True) as admin:
+            admin.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database)))
+            for role in roles.values():
+                admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
+
+
+def _fails(connection: psycopg.Connection[tuple[object, ...]], statement: object) -> None:
+    with pytest.raises(psycopg.Error), connection.transaction():
+        connection.execute(statement)  # type: ignore[arg-type]
+
+
+@pytest.mark.postgres
+def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
+    with _disposable_database() as (database_url, roles, passwords):  # noqa: SIM117
+        with psycopg.connect(database_url, autocommit=True) as admin:
+            assert inspect_database_access_policy(admin, roles) == ()
+
+            owners = {
+                row[0]
+                for row in admin.execute(
+                    """
+                    SELECT DISTINCT pg_get_userbyid(c.relowner)
+                    FROM pg_class c
+                    JOIN pg_namespace n ON n.oid = c.relnamespace
+                    WHERE n.nspname IN (
+                        'connector_runtime', 'evidence', 'fyralis_migrations', 'memory',
+                        'ingestion', 'objects', 'retrieval', 'semantic_runs',
+                        'workflow_assimilation', 'workflow_reconciliation'
+                    ) AND c.relkind IN ('r', 'S')
+                    """
+                ).fetchall()
+            }
+            assert owners == {roles["migrator"]}
+
+            for role_name in roles.values():
+                attributes = admin.execute(
+                    """
+                    SELECT rolinherit, rolsuper, rolcreatedb, rolcreaterole,
+                           rolreplication, rolbypassrls
+                    FROM pg_roles WHERE rolname = %s
+                    """,
+                    (role_name,),
+                ).fetchone()
+                assert attributes == (False, False, False, False, False, False)
+
+            assert (
+                admin.execute(
+                    """
+                    SELECT count(*)
+                    FROM pg_attribute attribute
+                    JOIN pg_class relation ON relation.oid = attribute.attrelid
+                    JOIN pg_namespace namespace ON namespace.oid = relation.relnamespace
+                    WHERE namespace.nspname = 'evidence' AND attribute.attacl IS NOT NULL
+                    """
+                ).fetchone()[0]
+                == 0
+            )
+            assert (
+                admin.execute(
+                    """
+                    SELECT count(*)
+                    FROM pg_proc function
+                    JOIN pg_namespace namespace ON namespace.oid = function.pronamespace,
+                         LATERAL aclexplode(
+                             COALESCE(function.proacl, acldefault('f', function.proowner))
+                         ) acl
+                    WHERE namespace.nspname = 'evidence' AND acl.grantee = 0
+                    """
+                ).fetchone()[0]
+                == 0
+            )
+
+            with psycopg.connect(
+                database_url,
+                user=roles["evidence-coordinator"],
+                password=passwords["evidence-coordinator"],
+                autocommit=True,
+            ) as coordinator:
+                coordinator_ledger = EvidenceLedger(
+                    lambda: psycopg.connect(
+                        database_url,
+                        user=roles["evidence-coordinator"],
+                        password=passwords["evidence-coordinator"],
+                    )
+                )
+                coordinator_ledger.append(
+                    candidate(
+                        TenantId("tenant-policy"),
+                        "policy-source",
+                        "item-1",
+                        "revision-1",
+                        order=1,
+                    ),
+                    "policy-command",
+                    route_readiness_policy=RouteReadinessPolicy.SOURCE_INGESTION_V1,
+                )
+                coordinator.execute("SELECT count(*) FROM evidence.items").fetchone()
+                coordinator.execute("SELECT count(*) FROM evidence.route_readiness").fetchone()
+                coordinator.execute(
+                    "SELECT count(*) FROM ingestion.normalized_delivery_receipts"
+                ).fetchone()
+                _fails(coordinator, "UPDATE evidence.route_readiness SET current_decision = NULL")
+                _fails(coordinator, "SELECT * FROM memory.propositions")
+
+            for principal in ("identity-repair-redrive",):
+                with psycopg.connect(
+                    database_url,
+                    user=roles[principal],
+                    password=passwords[principal],
+                    autocommit=True,
+                ) as connection:
+                    assert (
+                        connection.execute("SELECT current_user").fetchone()[0] == roles[principal]
+                    )
+                    assert connection.execute("SHOW search_path").fetchone()[0] == "pg_catalog"
+                    _fails(connection, "SELECT * FROM evidence.items")
+                    _fails(
+                        connection,
+                        sql.SQL("SET ROLE {}").format(sql.Identifier(roles["migrator"])),
+                    )
+
+            with psycopg.connect(
+                database_url,
+                user=roles["backup"],
+                password=passwords["backup"],
+                autocommit=True,
+            ) as backup:
+                backup.execute("SELECT count(*) FROM evidence.items").fetchone()
+                backup.execute(
+                    "SELECT count(*) FROM fyralis_migrations.applied_migrations"
+                ).fetchone()
+                _fails(
+                    backup,
+                    "INSERT INTO evidence.tenant_sequences (tenant_id) VALUES ('forbidden')",
+                )
+                _fails(backup, "CREATE TEMP TABLE forbidden_backup(value integer)")
+                _fails(
+                    backup,
+                    sql.SQL("SET ROLE {}").format(sql.Identifier(roles["migrator"])),
+                )
+
+            for principal in ("assimilation", "reconciliation"):
+                with psycopg.connect(
+                    database_url,
+                    user=roles[principal],
+                    password=passwords[principal],
+                    autocommit=True,
+                ) as connection:
+                    connection.execute("SELECT count(*) FROM evidence.items").fetchone()
+                    function_oids = [
+                        row[0]
+                        for row in connection.execute(
+                            """
+                            SELECT function.oid
+                            FROM pg_proc function
+                            JOIN pg_namespace namespace ON namespace.oid = function.pronamespace
+                            WHERE namespace.nspname = 'evidence'
+                            ORDER BY function.proname
+                            """
+                        ).fetchall()
+                    ]
+                    assert function_oids
+                    assert all(
+                        connection.execute(
+                            "SELECT has_function_privilege(%s::oid, 'EXECUTE')", (function_oid,)
+                        ).fetchone()[0]
+                        for function_oid in function_oids
+                    )
+                    _fails(connection, "SELECT * FROM fyralis_migrations.applied_migrations")
+                    _fails(connection, "CREATE SCHEMA forbidden_runtime")
+                    _fails(connection, "CREATE TEMP TABLE forbidden_runtime(value integer)")
+                    _fails(connection, "ALTER TABLE evidence.items ADD COLUMN forbidden integer")
+                    _fails(connection, "CREATE EXTENSION IF NOT EXISTS hstore")
+                    _fails(
+                        connection,
+                        sql.SQL("SET ROLE {}").format(sql.Identifier(roles["migrator"])),
+                    )
+
+            outside_role = f"fyralis_outside_{uuid.uuid4().hex[:12]}"
+            admin.execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(sql.Identifier(outside_role)))
+            try:
+                admin.execute(
+                    sql.SQL("GRANT SELECT ON evidence.items TO {}").format(
+                        sql.Identifier(outside_role)
+                    )
+                )
+                assert any(
+                    "unapproved grantee" in violation
+                    for violation in inspect_database_access_policy(admin, roles)
+                )
+                with pytest.raises(RuntimeError, match="unapproved grantee"):
+                    apply_database_access_policy(admin, roles)
+                admin.execute(
+                    sql.SQL("REVOKE SELECT ON evidence.items FROM {}").format(
+                        sql.Identifier(outside_role)
+                    )
+                )
+
+                admin.execute(
+                    sql.SQL("GRANT {} TO {}").format(
+                        sql.Identifier(roles["backup"]), sql.Identifier(outside_role)
+                    )
+                )
+                assert any(
+                    "memberships" in violation
+                    for violation in inspect_database_access_policy(admin, roles)
+                )
+                with pytest.raises(RuntimeError, match="memberships"):
+                    apply_database_access_policy(admin, roles)
+                admin.execute(
+                    sql.SQL("REVOKE {} FROM {}").format(
+                        sql.Identifier(roles["backup"]), sql.Identifier(outside_role)
+                    )
+                )
+                admin.execute(
+                    sql.SQL("GRANT {} TO {}").format(
+                        sql.Identifier(outside_role), sql.Identifier(roles["backup"])
+                    )
+                )
+                assert any(
+                    "memberships" in violation
+                    for violation in inspect_database_access_policy(admin, roles)
+                )
+            finally:
+                admin.execute(
+                    sql.SQL("REVOKE {} FROM {}").format(
+                        sql.Identifier(outside_role), sql.Identifier(roles["backup"])
+                    )
+                )
+                admin.execute(sql.SQL("DROP OWNED BY {}").format(sql.Identifier(outside_role)))
+                admin.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(outside_role)))
+
+            default_grant = sql.SQL(
+                "ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA evidence "
+                "GRANT DELETE ON TABLES TO {}"
+            ).format(
+                sql.Identifier(roles["migrator"]),
+                sql.Identifier(roles["assimilation"]),
+            )
+            default_revoke = sql.SQL(
+                "ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA evidence "
+                "REVOKE DELETE ON TABLES FROM {}"
+            ).format(
+                sql.Identifier(roles["migrator"]),
+                sql.Identifier(roles["assimilation"]),
+            )
+            admin.execute(default_grant)
+            try:
+                assert any(
+                    "default privileges" in violation
+                    for violation in inspect_database_access_policy(admin, roles)
+                )
+                with pytest.raises(RuntimeError, match="default privileges"):
+                    apply_database_access_policy(admin, roles)
+            finally:
+                admin.execute(default_revoke)
+
+            legacy_schema = f"legacy_{uuid.uuid4().hex[:12]}"
+            admin.execute(
+                sql.SQL("CREATE SCHEMA {} AUTHORIZATION {}").format(
+                    sql.Identifier(legacy_schema),
+                    sql.Identifier(roles["migrator"]),
+                )
+            )
+            assert any(
+                "unapproved application schema" in violation
+                for violation in inspect_database_access_policy(admin, roles)
+            )
+            with pytest.raises(RuntimeError, match="unapproved application schema"):
+                apply_database_access_policy(admin, roles)
+
+
+@pytest.mark.postgres
+def test_database_access_inventory_rejects_unexpected_views_and_functions() -> None:
+    with _disposable_database() as (database_url, roles, _passwords):  # noqa: SIM117
+        with psycopg.connect(database_url, autocommit=True) as admin:
+            admin.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(roles["migrator"])))
+            admin.execute("CREATE VIEW evidence.unreviewed_view AS SELECT 1 AS value")
+            admin.execute(
+                "CREATE FUNCTION evidence.unreviewed_function() RETURNS integer "
+                "LANGUAGE sql IMMUTABLE AS 'SELECT 1'"
+            )
+            admin.execute("RESET ROLE")
+
+            violations = inspect_database_access_policy(admin, roles)
+
+            assert any("object inventory is unapproved" in value for value in violations)
+            assert any("function inventory is unapproved" in value for value in violations)
+            with pytest.raises(RuntimeError, match="inventory is unapproved"):
+                apply_database_access_policy(admin, roles)
+
+
+@pytest.mark.postgres
+def test_applied_migration_history_rejects_conflicts_unknown_rows_and_holes() -> None:
+    with _disposable_database() as (database_url, _roles, _passwords):  # noqa: SIM117
+        with psycopg.connect(database_url, autocommit=True) as admin:
+            original = admin.execute(
+                """
+                SELECT checksum, applied_at
+                FROM fyralis_migrations.applied_migrations
+                WHERE component = 'evidence' AND migration_id = 'evidence/001_schema.sql'
+                """
+            ).fetchone()
+            assert original is not None
+
+            admin.execute(
+                """
+                UPDATE fyralis_migrations.applied_migrations SET checksum = %s
+                WHERE component = 'evidence' AND migration_id = 'evidence/001_schema.sql'
+                """,
+                ("0" * 64,),
+            )
+            with pytest.raises(RuntimeError, match="changed applied migrations"):
+                apply_migrations(admin)
+            admin.execute(
+                """
+                UPDATE fyralis_migrations.applied_migrations SET checksum = %s
+                WHERE component = 'evidence' AND migration_id = 'evidence/001_schema.sql'
+                """,
+                (original[0],),
+            )
+
+            admin.execute(
+                """
+                INSERT INTO fyralis_migrations.applied_migrations
+                    (component, migration_id, checksum)
+                VALUES ('evidence', 'evidence/999_unknown.sql', %s)
+                """,
+                ("1" * 64,),
+            )
+            with pytest.raises(RuntimeError, match="unknown applied migrations"):
+                apply_migrations(admin)
+            admin.execute(
+                """
+                DELETE FROM fyralis_migrations.applied_migrations
+                WHERE component = 'evidence' AND migration_id = 'evidence/999_unknown.sql'
+                """
+            )
+
+            admin.execute(
+                """
+                DELETE FROM fyralis_migrations.applied_migrations
+                WHERE component = 'evidence' AND migration_id = 'evidence/001_schema.sql'
+                """
+            )
+            with pytest.raises(RuntimeError, match="artifact-order prefix"):
+                apply_migrations(admin)

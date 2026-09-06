@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from fyralis.app.database_access import (
+    DATABASE_ROLE_NAMES,
+    database_access_policy_digest,
+    load_database_access_policy,
+    validate_database_function_inventory,
+    validate_database_object_inventory,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+POLICY = ROOT / "deploy" / "release" / "database-access-v1.json"
+
+
+def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
+    policy = load_database_access_policy(POLICY)
+
+    assert policy["schema_version"] == "fyralis-database-access-policy-v1"
+    assert set(policy["principals"]) == set(DATABASE_ROLE_NAMES)
+    assert policy["principals"]["evidence-coordinator"]["tables"] == {}
+    assert policy["principals"]["evidence-coordinator"]["table_overrides"] == {
+        "evidence.append_receipts": ["SELECT", "INSERT"],
+        "evidence.items": ["SELECT", "INSERT"],
+        "evidence.revision_anomalies": ["INSERT"],
+        "evidence.route_outbox": ["SELECT", "INSERT"],
+        "evidence.route_readiness": ["SELECT", "INSERT"],
+        "evidence.source_descriptors": ["SELECT"],
+        "evidence.source_items": ["SELECT", "INSERT", "UPDATE"],
+        "evidence.tenant_sequences": ["SELECT", "INSERT", "UPDATE"],
+        "ingestion.command_receipts": ["SELECT", "INSERT"],
+        "ingestion.grounding_readiness_work": ["SELECT", "INSERT"],
+        "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
+    }
+    assert policy["principals"]["identity-repair-redrive"]["tables"] == {}
+    assert policy["principals"]["backup"]["tables"] == {"*": ["SELECT"]}
+    assert policy["principals"]["backup"]["sequences"] == {"*": ["SELECT"]}
+    assert policy["principals"]["assimilation"] == policy["principals"]["reconciliation"]
+    assert policy["principals"]["assimilation"]["tables"]["evidence"] == ["SELECT"]
+    assert policy["principals"]["assimilation"]["table_overrides"] == {
+        "evidence.route_outbox": ["SELECT", "UPDATE"]
+    }
+    assert policy["principals"]["assimilation"]["tables"]["memory"] == [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+    ]
+    assert policy["principals"]["assimilation"]["functions"] == {"evidence": ["EXECUTE"]}
+    assert policy["principals"]["assimilation"]["search_path"] == ["pg_catalog"]
+    assert policy["functions"] == [
+        {
+            "schema": "evidence",
+            "name": "current_document_evidence_visible",
+            "arguments": (
+                "requested_tenant text, requested_evidence text, requested_principal text, "
+                "requested_groups text[]"
+            ),
+        },
+        {
+            "schema": "evidence",
+            "name": "document_evidence_visible_at",
+            "arguments": (
+                "requested_tenant text, requested_evidence text, requested_principal text, "
+                "requested_groups text[], requested_catalog_version bigint, "
+                "requested_entitlement_version bigint"
+            ),
+        },
+    ]
+    assert len(database_access_policy_digest(POLICY)) == 64
+
+
+def test_database_access_policy_rejects_unknown_fields_and_privilege_widening(
+    tmp_path: Path,
+) -> None:
+    raw = json.loads(POLICY.read_text(encoding="utf-8"))
+    raw["principals"]["assimilation"]["tables"]["evidence"].append("DELETE")
+    path = tmp_path / "policy.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(
+        ValueError,
+        match=r"unsupported privileges|specified database access policy",
+    ):
+        load_database_access_policy(path)
+    with pytest.raises(
+        ValueError,
+        match=r"unsupported privileges|specified database access policy",
+    ):
+        database_access_policy_digest(path)
+
+    raw = json.loads(POLICY.read_text(encoding="utf-8"))
+    raw["unexpected"] = True
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ValueError, match="fields"):
+        load_database_access_policy(path)
+
+    raw = json.loads(POLICY.read_text(encoding="utf-8"))
+    raw["objects"][0]["name"] = "unreviewed_table"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ValueError, match=r"inventory|specified database access policy"):
+        load_database_access_policy(path)
+
+
+def test_database_access_policy_rejects_duplicate_json_keys(tmp_path: Path) -> None:
+    path = tmp_path / "policy.json"
+    path.write_text('{"schema_version":"one","schema_version":"two"}', encoding="utf-8")
+
+    with pytest.raises(ValueError, match="duplicate JSON field"):
+        load_database_access_policy(path)
+
+
+def test_database_object_inventory_rejects_missing_extra_or_wrong_kind() -> None:
+    policy = load_database_access_policy(POLICY)
+    inventory = tuple((item["schema"], item["name"], item["kind"]) for item in policy["objects"])
+
+    assert validate_database_object_inventory(policy, inventory) == ()
+    assert validate_database_object_inventory(policy, inventory[:-1])
+    assert validate_database_object_inventory(
+        policy, (*inventory, ("evidence", "unexpected", "table"))
+    )
+    changed = list(inventory)
+    schema, name, _kind = changed[0]
+    changed[0] = (schema, name, "sequence")
+    assert validate_database_object_inventory(policy, tuple(changed))
+
+    functions = tuple(
+        (item["schema"], item["name"], item["arguments"], False) for item in policy["functions"]
+    )
+    assert validate_database_function_inventory(policy, functions) == ()
+    assert validate_database_function_inventory(
+        policy,
+        (*functions, ("evidence", "unreviewed", "value text", True)),
+    )

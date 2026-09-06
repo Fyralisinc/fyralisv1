@@ -10,6 +10,12 @@ from fyralis.evidence.types import EvidenceCandidate, SourceDescriptor
 def stable_payload_digest(candidate: EvidenceCandidate) -> str:
     """Digest all source-stable immutable fields; exclude delivery/recording metadata."""
 
+    return hashlib.sha256(canonical_evidence_candidate_bytes(candidate)).hexdigest()
+
+
+def canonical_evidence_candidate_bytes(candidate: EvidenceCandidate) -> bytes:
+    """Expose the existing stable EvidenceCandidate digest preimage unchanged."""
+
     payload = {
         "access": {
             "required_compartments": sorted(candidate.access.required_compartments),
@@ -32,7 +38,7 @@ def stable_payload_digest(candidate: EvidenceCandidate) -> str:
         "source_updated_at": _datetime(candidate.source_updated_at),
         "tenant_id": str(candidate.tenant_id),
     }
-    return _digest(payload)
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
 
 
 def source_descriptor_digest(descriptor: SourceDescriptor) -> str:

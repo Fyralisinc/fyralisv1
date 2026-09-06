@@ -4561,6 +4561,356 @@ Future guardrail: separate trajectory identity from episode identity. Accept the
 undercount explicitly, and lift it only with a trusted episode key—never by interpreting prose,
 timestamps or dimension labels.
 
+## LRN-20260902-307 — Canonicalization must precede uniqueness and trusted serialization
+
+Container coercion can preserve canonically equivalent Unicode values until wire normalization,
+then collapse them and break serialize/decode/serialize identity. Copied or constructed Pydantic
+models can also bypass their initial validation.
+
+Future guardrail: normalize before uniqueness checks, reject post-normalization collisions,
+revalidate the exact public model at serialization, and test round-trip identity from immutable
+bytes.
+
+## LRN-20260902-308 — Import policy must resolve Python import semantics before enforcement
+
+A scanner over only literal AST module names misses relative imports, root re-exports, split
+`from` imports, constant dynamic imports, and forbidden imports in root modules.
+
+Future guardrail: resolve imports to effective modules, apply global donor checks before owner
+early exits, and keep negative fixtures for every supported import form.
+
+## LRN-20260903-309 — A digest cannot prove the absence of its own collision
+
+Comparing a command ID with a command-basis digest is not independent collision evidence when both
+are produced by the same hash. Equal hashes can still hide different structured inputs, while an
+unverified command ID can make one logical basis appear to be a distinct command.
+
+Future guardrail: retain and compare the exact typed command basis before comparing payload digests,
+and validate every stored fingerprint's command ID against that basis. Use the candidate digest only
+after exact command identity is established; durable storage of those values belongs to the owning
+receipt PR.
+
+## LRN-20260903-310 — A maintained immutable base-image pin is not a security qualification
+
+An exact current official image can still fail the release's declared vulnerability policy. Under
+one valid, fresh, pinned Grype database, both maintained Python 3.12.14 Debian slim variants carried
+fixed or unfixed High/Critical matches; Trixie reduced the count relative to Bookworm but did not
+make the gate green.
+
+Future guardrail: pin provenance and scan the actual final SBOM with the exact release policy. A
+lower-count base is a risk reduction, not a qualification. Fail closed until a compliant constraint
+exists or a named owner approves evidence-backed, labelled, expiring exceptions; never silently
+weaken the scanner or call a blocked candidate releasable.
+
+## LRN-20260903-311 — Migration qualification must prove capabilities, not only a server major
+
+The existing migration chain targets PostgreSQL 16 but also executes `CREATE EXTENSION vector`.
+A vanilla PostgreSQL 16 image therefore cannot prove the complete chain under a dedicated
+non-superuser migrator merely because its major version matches.
+
+Future guardrail: inventory required extensions and privilege transitions from the actual immutable
+migration bytes, provision privileged prerequisites separately, query the running server and
+extension versions, then replay the complete chain under the intended migration identity. Image
+tags and declared major versions are inputs, not proof of database capability.
+
+## LRN-20260903-312 — Probe the named database, not only the accepting server
+
+`pg_isready` can return success while PostgreSQL is accepting connections but an initialization
+script has not yet created the requested database. The first clean Azure Linux candidate therefore
+crossed the readiness loop and failed its next `psql` command with a missing database even though
+the database container itself was healthy.
+
+Future guardrail: readiness for database-scoped proof must execute a harmless query over the
+intended transport against the exact database and identity that the next step needs. Server/socket
+readiness alone cannot establish database, schema, extension, or privilege readiness.
+
+## LRN-20260903-313 — Prefer a purpose-built minimal runtime over pruning a general base
+
+Switching from Debian slim to Alpine removed most findings but left three High findings on CPython
+itself. A vendor-maintained general Azure Linux Python base represented the same 3.12.14 runtime
+with its backport metadata; its only final-like findings came from unused packaging tools. Removing
+those RPMs offline produced a zero-match SBOM, but retained a shell and package manager. Final
+review found a matching Azure Linux distroless Python image with the same runtime, no shell or
+package manager, and none of the three packaging tools.
+
+Future guardrail: compare exact final images, respect vendor package/advisory identity, and prefer a
+vendor-supported minimal runtime when it meets the exact interpreter and ABI contract. If package
+removal is still necessary, remove only demonstrably unused packages through the pinned base's
+package database. Scan the shipped SBOM; deleting metadata or files merely to blind a scanner is
+not remediation.
+
+## LRN-20260903-314 — Retry scanner transport absence without retrying security evidence
+
+A clean, otherwise complete release candidate can reach its pinned vulnerability scanner while a
+public database endpoint is temporarily unreachable. Two attempts for the same source revision
+failed before Grype emitted JSON: one timed out on Anchore DNS lookups and the next could not reach
+the resolved IPv6 endpoints. Treating
+that as a vulnerability result would be inaccurate, while accepting an older report or skipping
+the scan would make the release gate fail open.
+
+Future guardrail: permit only a small bounded retry when the scanner emits no report at all. The
+first emitted output—whether valid, invalid, stale, vulnerable, or accompanied by a nonzero tool
+status—must be parsed and judged once under the unchanged policy. Exhausted no-report attempts still
+fail the build and cannot produce a manifest.
+
+## LRN-20260903-315 — Helm lint is not a deployment-isolation proof
+
+Pinned Helm lint and a successful template render did not reject overlong/colliding names,
+cross-role selector substitution, cross-release Secret references, hidden CRDs, added Pod mutation
+annotations, duplicate environment entries, unsafe scaling controls, or a NetworkPolicy selector
+that no longer selected its workload. Several were valid YAML and some were accepted by Helm while
+silently changing identity or authority.
+
+Future guardrail: validate the complete rendered resource graph after schema/lint. Bind every
+resource, selector, workload identity, external Secret reference, command, probe, label and image to
+one release/role catalog; exercise adversarial long release names; reject unapproved resource kinds
+and shape extensions; and compare the clean source plus release artifacts again after rendering.
+Keep cluster admission, CNI, IAM and database enforcement as separate environment proofs rather than
+claiming them from a chart render.
+
+## LRN-20260903-316 — Migration attempts need one identity across execution and network scope
+
+A unique Job name alone does not fence a stale migration Pod, prove which migration bytes ran, or
+keep a normal release from accidentally adopting a completed one-shot Job. Likewise, an unsigned
+receipt with caller-supplied `passed` fields adds confidence language without adding evidence.
+
+Future guardrail: bind one fresh attempt ID and installed migration-set digest to the Job, Pod,
+NetworkPolicy, command assertions, deadline, and all-workloads-off predicate; keep one-shot resources
+outside normal release history and make cleanup/retry explicit. Recovery receipts should derive
+archive TOC and tool identities from captured bytes, record exact observations, and omit success
+assertions they cannot independently derive. Cluster enforcement and production attestation remain
+separate gates.
+
+## LRN-20260903-317 — A generation fence must bind the authority-bearing configuration
+
+Checking only an installation-generation integer allowed a caller to reuse the same generation with
+a different project allowlist, endpoint, identity, authentication mode, or secret reference. The
+old lease/cursor would then appear current even though its acquisition authority had changed.
+
+Future guardrail: persist and compare a canonical digest of every authority-bearing configuration
+field with the generation. Permit purely operational enable/disable changes without rotating the
+generation, but require a higher generation for any endpoint, identity, scope, authentication,
+credential-reference, or acquisition-bound change. Invalidate old leases on rotation and recheck
+the digest at both acquisition and checkpoint commit boundaries.
+
+## LRN-20260904-318 — Revalidate receipts returned by infrastructure ports
+
+A successful call is not proof that its receipt describes the requested write. An object adapter
+can return the wrong key, digest, or length; a broker adapter can return the wrong stream, key,
+digest, partition, or offset. Passing either receipt onward without comparison could advance a
+cursor while custody points somewhere else.
+
+Future guardrail: derive request identity locally, compare every authority and content field returned
+by each port, bind those receipts into a strict self-validating composite receipt, and revalidate that
+composite at the checkpoint boundary. Never use partially constructed contracts merely to obtain
+canonical bytes; serialize directly from a complete typed basis.
+
+## LRN-20260904-319 — Bind offset completion to the full confirmed outcome
+
+An offset integer alone cannot prove what was published before it advanced. Multi-output
+normalization can fail after its first broker confirmation, and a later retry must reuse that output
+while completing the rest. Likewise, accepting a different completed receipt for the same raw broker
+position would hide non-determinism or a collision.
+
+Future guardrail: make every output identity stable, validate each returned broker receipt, persist
+the complete ordered outcome with the source position, and reject a different outcome at an already
+completed position. Publish a recoverable DLQ before committing malformed input, and never place raw
+payload bytes or credentials in that DLQ.
+
+## LRN-20260904-320 — Put a cross-layer claim fence in the claiming core's ownership
+
+A first implementation made Evidence claim SQL read the ingestion work table directly. Although no
+Python import violated the architecture checker, the database edge reversed the specified
+`ingestion -> evidence` dependency and would have made every Evidence claimant depend on an adapter
+schema. It also confused immutable custody with mutable semantic progress.
+
+Future guardrail: keep the fail-closed eligibility projection beside the route and claim API that
+enforces it. Let the higher ingestion layer create a missing/denied decision while atomically
+completing its own handoff, and let later authorized phases promote or revoke that projection. A
+duplicate must compare immutable work identity while reading mutable readiness separately; it must
+not reset later progress to the initial pending state.
+
+## LRN-20260906-321 — Resume source traversal from durable raw pages, not process memory
+
+A source client can durably finish a history or block page and then stop before discovering or
+fetching its child threads/blocks. Resuming only from the provider cursor avoids re-fetching the
+page, but it also loses the in-memory child queue and silently skips descendants.
+
+Future guardrail: verify and stream completed raw pages one at a time to reconstruct child work on
+every restart; never materialize a corpus-sized page tuple merely to rebuild traversal state. Fence
+the capture root to the exact tenant, source, installation generation and authority-bearing
+configuration digest. Count HTTP retry attempts—not just logical reads—against the hard request
+budget, and advance a cursor only after both raw bytes and its content-free receipt are durable.
+
+## LRN-20260906-322 — Seal acquisition completeness before deterministic normalization
+
+Content-addressed raw objects and durable per-resource checkpoints prove individual writes, but they
+do not prove that the selected capture is complete. Letting a normalizer enumerate whatever receipts
+happen to exist can silently turn an interrupted acquisition into an apparently valid corpus.
+
+Future guardrail: seal the exact authority, expected completed resources, ordered receipt digests and
+raw-object digests before normalization. Make normalized semantic conflict detection independent of
+raw-lineage volatility, while the final replay manifest separately pins the exact wire bytes and raw
+provenance. Preserve provider document order explicitly; a complete set of blocks in breadth-first
+order is not the same document structure as depth-first source order.
+
+## LRN-20260906-323 — Measure canonical import connection cost before a large trial
+
+The correct first importer reused the sole Evidence and Object writers but invoked them sequentially.
+Its 200-message PostgreSQL assay took 26.87 seconds: safe and replayable, but too slow to call a
+multi-year company import smooth. The cost was exposed only because the gate measured a bounded
+corpus rather than extrapolating from unit tests.
+
+Future guardrail: retain authoritative per-record writers and deterministic commands, but use a
+small, explicit worker bound when records are independent. Keep task submission bounded in memory,
+consume results in deterministic input order, register shared source/container identities before
+parallel work, and prove interruption/replay plus exact post-import binding/route coverage. Report
+trigger-only token estimates as trigger-only; Retrieval/context overhead needs its own pre-model
+receipt before any paid call.
+
+## LRN-20260906-324 — A typed receipt is not a sealed stage handoff
+
+Parsing a strict, content-free receipt proves its shape but not that it is the exact output accepted
+from the preceding stage. A locally modified file can remain perfectly valid. For a resumable
+operator pipeline, require the operator to carry forward the prior file's SHA-256, verify the raw
+bytes before parsing, and commit that digest into the next receipt. Keep the preflight read-only so
+a rejected digest cannot claim or mutate work.
+
+## LRN-20260906-325 — A provider-free model fake does not make Think computationally free
+
+A local `no_change` response avoids token spend, but the real workflow still claims fixed batches,
+hydrates authorized Evidence, builds Retrieval context, renders prompts, journals semantic runs and
+publishes routes. On a multi-thousand-Evidence corpus, that database and prompt-construction work can
+take much longer than capture or preflight and can reveal a live cost ceiling far above the expected
+one-call-per-batch path.
+
+Future guardrail: run the complete provider-free workflow before paid Think, measure every stage,
+and treat the preflight's search/repair call ceiling—not the happy-path batch count—as the maximum
+financial exposure. Require an explicit data-egress acknowledgment and exact repetition of that
+derived ceiling before either a partial or complete frozen-plan drain; do not impose a hidden
+trial-only volume cap after the owner deliberately selects complete product-like execution.
+
+## LRN-20260906-326 — Canonicalize provider UUID spelling at the authority boundary
+
+A live Notion page read returned the same UUID selected from the web URL, but the URL used 32 compact
+hexadecimal characters while the API returned the canonical hyphenated spelling. Exact raw-string
+comparison rejected the authorized page even though the underlying identifier was equal.
+
+Future guardrail: canonicalize UUID-shaped allowlist values before configuration digests, provider
+requests, custody resource IDs and equality checks. Collapse equivalent spellings to one authority
+entry, while preserving exact non-UUID identifiers when a provider contract permits them. Rotate
+the installation generation and use fresh custody after changing authority normalization; never
+reinterpret a partially captured generation in place.
+
+## LRN-20260906-327 — Preflight the complete mandatory Retrieval cost, not Evidence text alone
+
+A fixed batch of large document sections can fit a content-only estimate while exceeding
+Retrieval's mandatory bootstrap budget after source locators, source descriptors and bound Objects
+are included. The worker then terminalizes the batch before a model call even though the earlier
+cost receipt appeared green.
+
+Future guardrail: calculate the same mandatory cost components that Retrieval enforces for every
+frozen batch and reject the plan before writing a preflight receipt or claiming a route. Record that
+exact content-free cost per batch. Prove deterministic import replay before Think publishes any
+route, because a strict importer should not pretend that a post-Think corpus is still wholly
+pending. Keep paid execution on an explicitly bounded cohort unless the owner explicitly accepts
+complete execution after reviewing the exact full-plan ceiling; a successful local no-change call
+says nothing about the affordability of a full drain.
+
+## LRN-20260906-328 — Prove catalog grounding on a span independent of trusted source context
+
+A synthetic catalog Object used the same label as the trusted source-container title. Import
+correctly reserved that title span for the exact provider reference and produced zero catalog
+bindings, even though the Object itself existed. Object count alone therefore did not prove that
+curated entity grounding operated on Evidence body text.
+
+Future guardrail: include at least one unambiguous catalog phrase in an independent content span and
+assert the resolver-specific binding count, not merely registered Objects or total bindings. Keep
+source-container and actor context spans reserved so catalog matching cannot overwrite or
+double-claim trusted source authority. Measure first import and exact replay with representative
+binding multiplicity because safe idempotent revalidation still has material database cost.
+
+## LRN-20260906-329 — JSON key sorting does not canonicalize unordered field values
+
+The private trial writer sorted JSON object keys but serialized a `frozenset` allowlist through
+Pydantic as a list whose order followed the process's set iteration. Equal source authority could
+therefore produce different protected-file bytes across processes and trip the intentional
+collision fence.
+
+Future guardrail: canonical serialization must normalize every unordered collection before JSON
+encoding; `sort_keys` covers mappings only. Prefer field-owned normalization where list order has
+domain meaning elsewhere, and assert exact serialized order for authority allowlists.
+
+## LRN-20260906-330 — Discovery scope and durable custody scope are different
+
+An onboarding UI needs a provider-visible inventory so a human can choose resources. Reusing that
+broad inventory as a durable capture input would store metadata for unselected private channels and
+DMs even though message history remained allowlisted.
+
+Future guardrail: after selection, reacquire and persist metadata by exact selected resource ID when
+the discovery inventory contains sensitive unselected resources. Bind the selected resource kind
+into configuration authority, reject kind drift before content reads, and retain broad inventory
+only in the short-lived protected onboarding session.
+
+## LRN-20260906-331 — Concurrency needs one shared request-start schedule
+
+Bounded worker counts control in-flight work but do not prevent every worker from starting a
+provider request at once. Reactive `429` handling alone can therefore create an avoidable burst and
+then make all workers retry together.
+
+Future guardrail: place one monotonic request-start schedule beneath all workers and retry attempts
+for a provider connection. Keep provider `Retry-After` authoritative, bind every nondefault pace to
+capture authority, and qualify the chosen interval against the live provider rather than treating a
+provider-free clock test as a throughput claim.
+
+## LRN-20260906-332 — A Notion allowlisted root is also an observation boundary
+
+Allowlisting a parent page does not produce one observation for each child page. The recursive
+normalizer correctly aggregates the complete descendant tree into the one approved root
+observation and treats child-page marker blocks as unsupported structure. That is useful hierarchy
+behavior but can create an oversized Evidence/Think unit when a load generator nests many large
+documents beneath one parent.
+
+Future guardrail: use the parent only as the human sharing boundary. Discover and capture each
+intended document page as an independent allowlisted root when downstream document identity and
+batching require independent observations. Prove the canary's observation count and prompt cost
+before generating a large corpus.
+
+## LRN-20260906-333 — Validate controller result shape before claiming a batch
+
+The trial preflight contract allowed assimilation batch size one, but the workflow intentionally
+uses its scalar compatibility result at that size while the scripted controller requires a plural
+fixed-count result. The controller detected the mismatch only after the worker had published one
+route, so it emitted no receipt for a real side effect.
+
+Future guardrail: a bounded controller must reject unsupported batch-policy/result combinations
+before composing or claiming work. Until that contract is repaired, trial source rehearsals must
+use a proven fixed-count size greater than one and preserve any size-one failure database rather
+than retrying it.
+
+## LRN-20260906-334 — File permissions are not encryption at rest
+
+A mode-0600 token file blocks other ordinary local users but still leaves bearer credentials in
+plaintext for backups, filesystem snapshots, operator mistakes and later file copying. Requiring the
+operator to copy those values into environment variables also creates an avoidable second handling
+step.
+
+Future guardrail: interactive/local handoffs must accept provider secrets only through hidden input,
+persist restart credentials only through an authenticated encryption tool or approved managed secret
+store, and let the runtime resolve references directly. Keep the encryption key/passphrase outside
+the persisted artifact and prove token absence, wrong-key failure, restrictive modes and redacted
+diagnostics.
+
+## LRN-20260906-335 — A tested export reader is not an operational fallback until it is composed
+
+The Slack export reader already enforced channel allowlists, symlink rejection and sealed raw
+custody, but no operator command connected it to normalized spool production. A company facing a
+restrictive Slack history tier would still have been blocked despite the component test.
+
+Future guardrail: every declared fallback in an operator plan needs an executable entry point and an
+end-to-end contract test through the same next-stage artifact. Keep export/API authority distinct,
+require fresh custody when switching, and report missing private/DM coverage rather than treating a
+standard export as complete workspace history.
 ## LRN-20260901-307 — Evidence discovery is the invariant; redundant Search is not
 
 The 200-signal live answer retrieved and cited the exact expected Evidence but failed a harness

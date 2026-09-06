@@ -1,0 +1,127 @@
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from collections.abc import Mapping, Sequence
+from typing import TextIO
+
+
+def _parser() -> argparse.ArgumentParser:
+    from fyralis.app.commands import RuntimeRole
+
+    parser = argparse.ArgumentParser(prog="fyralis")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("version")
+
+    release = commands.add_parser("release")
+    release_commands = release.add_subparsers(dest="release_command", required=True)
+    release_commands.add_parser("inspect")
+
+    migrations = commands.add_parser("migrations")
+    migration_commands = migrations.add_subparsers(dest="migration_command", required=True)
+    migration_commands.add_parser("inspect")
+    migration_commands.add_parser("apply")
+
+    roles = commands.add_parser("roles")
+    role_catalog_commands = roles.add_subparsers(dest="roles_command", required=True)
+    role_catalog_commands.add_parser("inspect")
+
+    role = commands.add_parser("role")
+    role_commands = role.add_subparsers(dest="role_command", required=True)
+    role_names = tuple(item.value for item in RuntimeRole)
+    run = role_commands.add_parser("run")
+    run.add_argument("role", choices=role_names)
+    probe = role_commands.add_parser("probe")
+    probe.add_argument("role", choices=role_names)
+    probe.add_argument("kind", choices=("live", "ready"))
+    return parser
+
+
+def _print_json(value: object, output: TextIO) -> None:
+    print(json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")), file=output)
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    stdout: TextIO | None = None,
+    stderr: TextIO | None = None,
+    environ: Mapping[str, str] | None = None,
+) -> int:
+    output = stdout or sys.stdout
+    error_output = stderr or sys.stderr
+    environment = os.environ if environ is None else environ
+    args = _parser().parse_args(argv)
+
+    if args.command == "version":
+        from fyralis import __version__
+
+        print(__version__, file=output)
+        return 0
+    if args.command == "release":
+        from fyralis.app.release import runtime_release_inspection
+
+        _print_json(runtime_release_inspection(), output)
+        return 0
+    if args.command == "roles":
+        from fyralis.app.commands import role_inspection
+
+        _print_json(role_inspection(), output)
+        return 0
+    if args.command == "role":
+        from fyralis.app.commands import RuntimeRole
+        from fyralis.app.worker import (
+            ProbeKind,
+            RoleDisabledError,
+            RoleRuntimeUnavailableError,
+            compose_role_process,
+        )
+
+        try:
+            process = compose_role_process(RuntimeRole(args.role), environment)
+            if args.role_command == "probe":
+                result = process.probe(ProbeKind(args.kind))
+                _print_json(result.as_dict(), output)
+                return 0 if result.ok else 1
+            process.run()
+        except (ValueError, RoleDisabledError, RoleRuntimeUnavailableError) as error:
+            error_output.write(f"{error}\n")
+            return 78
+        raise AssertionError("role process returned unexpectedly")
+    if args.command == "migrations" and args.migration_command == "inspect":
+        from fyralis.app.migrations import migration_inspection
+
+        _print_json(migration_inspection(), output)
+        return 0
+    if args.command == "migrations" and args.migration_command == "apply":
+        database_url = environment.get("FYRALIS_DATABASE_URL")
+        if not database_url:
+            error_output.write("set FYRALIS_DATABASE_URL before applying migrations\n")
+            raise SystemExit(2)
+        expected_migration_set_digest = environment.get("FYRALIS_EXPECTED_MIGRATION_SET_DIGEST")
+        migration_attempt_id = environment.get("FYRALIS_MIGRATION_ATTEMPT_ID")
+        if not expected_migration_set_digest or not migration_attempt_id:
+            error_output.write(
+                "set FYRALIS_EXPECTED_MIGRATION_SET_DIGEST and FYRALIS_MIGRATION_ATTEMPT_ID "
+                "before applying migrations\n"
+            )
+            raise SystemExit(2)
+        from fyralis.app.migrations import (
+            apply_migrations,
+            assert_expected_migration_set_digest,
+            assert_migration_attempt_id,
+            load_migration_bundle,
+        )
+
+        bundle = load_migration_bundle()
+        assert_expected_migration_set_digest(expected_migration_set_digest, bundle=bundle)
+        assert_migration_attempt_id(migration_attempt_id)
+        import psycopg
+
+        with psycopg.connect(database_url) as connection:
+            apply_migrations(connection, bundle)
+        print("migrations: PASS", file=output)
+        return 0
+    raise AssertionError("argparse accepted an unknown command")
