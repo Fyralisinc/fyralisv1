@@ -58,3 +58,15 @@ private metadata, old-wire replay, two Search rounds and empty-result partial an
 frozen Q2 selection recovers all six durations at 6,178 characters without providers or writes.
 No live qualification follows automatically. See the report for exact removed/preserved paths,
 failed-test lessons, artifacts and limits.
+
+## Fresh live authorization and checkpoint stopping
+
+The user subsequently requested “go for it” after implementation closeout. Execute one fresh
+128-call development run after exact-commit preflight, sol medium/180 seconds/zero retries.
+Before running, add a harness-only reviewed checkpoint boundary: no later batch starts until the
+operator records continue/stop and a reason. A stop raises through normal receipt/dump handling.
+Also require completed database batch receipts, not just native-record cursor advancement.
+Added: boundary helper and tests; modified: story runner and qualification records. No runtime,
+model contract/prompt, database schema/migration, registry or historical artifact changes. No
+compatibility selector; provider-free control does not need human/model semantic review. The
+operator review is evaluation-only and never enters Assimilation/Learning inputs.

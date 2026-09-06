@@ -8,6 +8,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import traceback
 import uuid
 from datetime import UTC, datetime
@@ -441,6 +442,23 @@ def ask_question(executor, state, question, config, *, snapshot=None):
     )
 
 
+def review_checkpoint(run: Path, batch: int, *, timeout_seconds: float = 900) -> None:
+    """Pause the harness outside model execution; a stop preserves normal failure receipts."""
+    decision_path = run / f"review-{batch}.json"
+    print(json.dumps({"awaiting_checkpoint_review": batch, "decision_path": str(decision_path)}),
+          flush=True)
+    deadline = time.monotonic() + timeout_seconds
+    while not decision_path.exists():
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"Checkpoint {batch} review timed out; no later batch authorized")
+        time.sleep(0.2)
+    decision = json.loads(decision_path.read_text())
+    if decision.get("decision") not in {"continue", "stop"} or not decision.get("reason"):
+        raise ValueError(f"Invalid checkpoint {batch} review")
+    if decision["decision"] == "stop":
+        raise RuntimeError(f"Semantic checkpoint {batch} failed: {decision['reason']}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--authorize-live", action="store_true")
@@ -490,6 +508,7 @@ def main():
         "reasoning_effort": "medium" if live else None,
         "timeout_seconds": 180,
         "transport_retries": 0,
+        "reviewed_checkpoints": live,
         "batch_size": 20,
         "started_at": datetime.now(UTC).isoformat(),
     }
@@ -561,6 +580,10 @@ def main():
                 CORPUS, corpus, company, (), max_records=20, **execution
             )
             snapshot = inspect_database(connect, state.tenant_id)
+            assert len(snapshot["batches"]) == batch and all(
+                item["status"] == "complete" and item["members"] == 20
+                for item in snapshot["batches"]
+            ), "Native ingestion advanced without completed assimilation batches"
             snapshots.append({"batch": batch, **snapshot})
             (run / f"checkpoint-{batch}.json").write_text(
                 json.dumps(snapshots[-1], indent=2, default=str) + "\n"
@@ -602,6 +625,8 @@ def main():
                 ),
                 flush=True,
             )
+            if live:
+                review_checkpoint(run, batch)
         before = model.calls
         replay = executor.execute_runtime(CORPUS, corpus, company, (), **execution)
         replay_free = before == model.calls and replay.next_ordinal == 162
