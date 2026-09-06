@@ -6,8 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
-- Compact Question State now forwards exact immutable entry-version IDs with their facts/support.
-  130 provider/composed tests and saved fifteen-entry mapping pass; a fresh live test is authorized.
+- Compact Question State identity repair passes 130 tests and fresh live Q2 with all twelve citations,
+  no Search or repair. Live 48df passed B1–B4 but failed B5: public inquiry notes exposed a private
+  reschedule in provider context. A premature review release allowed incidental B6; stopped cleanly
+  after 121 records/33 calls. Failed DB/bundle retained; no further run. See
+  `docs/reports/state-identity-live-20260906.md`.
 - Fresh claim-support live run on 33e3baa8 stopped at Q2: forty records, eleven successful calls.
   Learning persisted twelve selected ownership/outcome versions with no unrelated deployment basis.
   Q2 omitted C's five days. Actual provider compaction drops all State entry-version IDs required
@@ -12968,3 +12971,18 @@ as do scoped Ruff, provider strict mypy and public contract checks. The saved fa
 preserves exact statement/ID/support associations for all fifteen entries, without providers or
 writes. No schema, migration, policy, registry or validator changes. DEC-281 already requires this
 mapping, so no new design decision is needed. Fresh exact-commit preflight/live remains the next gate.
+
+## 2026-09-06 — Identity repair live proof and inquiry-access failure
+
+Exact 48df preflight passed 161 records and was dump-verified/cleaned. Fresh live Q2 used the correct
+State version, retained all three cases in each group and all twelve citations, without Search or
+repair. B1–B4 passed. B5 public output was safe but its actual provider input contained leadership
+reschedule details through an updated public inquiry's working notes. The continuation writer
+updates content/basis without propagating access; Question selection trusts the old public label.
+
+A premature B5 continue was written before reading the prompt check result, allowing B6 to start.
+Original review retained separately, corrected stop recorded, and normal shutdown occurred at B6
+with 121 records/33 completed calls. This operator error and incidental results are explicit in the
+new report. All nine answers replayed call-free; full-story replay and B7–B8 were not reached.
+Dump hash/inventory and runtime invariance pass. Original main and older evidence unchanged.
+No post-failure runtime repair, automatic retry, registry, transfer or production work was made.

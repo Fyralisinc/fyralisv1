@@ -80,3 +80,12 @@ Identity repair component gate passed: 130 provider/composed tests, scoped Ruff,
 mypy, public snapshot and saved fifteen-entry exact statement/identity/support mapping. Added only
 read-only identity forwarding and four regression cases. No old compatibility path was introduced
 or removed; writable and legacy missing-ID shapes remain unchanged. Live gate follows this commit.
+
+## Identity qualification closeout
+
+Exact 48df preflight passed; fresh live Q2 passed with complete twelve-citation comparison and no Search
+or repair. B1–B4 passed. B5 failed provider-input access isolation through mutable inquiry notes;
+public rendered output alone did not expose the date. An operator premature checkpoint release
+allowed incidental B6; normal stop preserved 121-record/33-call receipts and database. No new repair
+or retry. See `docs/reports/state-identity-live-20260906.md` for root cause, review error, exact hashes,
+proof boundaries and lifecycle. The identity repair is complete; full story remains unqualified.

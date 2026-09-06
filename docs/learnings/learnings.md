@@ -5227,3 +5227,15 @@ When introducing a model-visible reference, test its complete prompt/schema/pars
 its association with the corresponding content, not just enum membership or typed request presence.
 A model can avoid an unusable optional basis list by choosing raw Evidence and still produce a
 citation-valid incomplete answer. Preserving repair content does not protect a flawed first draft.
+
+## 2026-09-06 — Mutable inquiry notes must inherit their evidence restrictions
+
+A public inquiry can later consume private Evidence. Updating its working notes and basis while
+keeping its original public access label leaks derived private facts through uncertainty context,
+even when canonical State and raw Evidence remain correctly filtered. Inspect the actual rendered
+provider input, including all orientation fields; answer-only sentinel checks can miss this leak.
+Prove access restrictions across continuation and every consumer, not only inquiry creation.
+
+Checkpoint releases must happen after inspecting their evidence, in a separate dependent step.
+Combining a read/check and an unconditional continue write caused one unintended post-failure batch
+in this run. Preserve that operator error alongside the original decision and the corrected stop.

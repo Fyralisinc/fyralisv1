@@ -475,3 +475,11 @@ deferred. Preserve live-20260906T135836Z and database fyralis_changing_story_41d
 130 provider/composed tests and the saved fifteen-entry mapping pass. A fresh exact-commit preflight
 and single reviewed live test are authorized at the existing 128-call/180-second/zero-retry bounds.
 Registry, transfer and production remain deferred; preserve all prior failed runs.
+
+2026-09-06 identity repair qualification attempted on 48df: exact preflight and live Q2 passed.
+The single authorized live run is consumed and closed. B5 exposed private reschedule information
+in public inquiry working notes even though the rendered answer omitted it. Inquiry continuation
+access propagation and all consumer isolation checks are deferred for a targeted follow-up; no
+second attempt here. Also inspect incidental B6 retained synthesis/dependency currency before
+full-story qualification. Preserve live-20260906T141701Z and DB fyralis_changing_story_92fcde402538.
+B7–B8, full story, registry, transfer and production remain deferred. See state-identity live report.
