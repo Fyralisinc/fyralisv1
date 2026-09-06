@@ -1234,3 +1234,9 @@ failed State. Candidate restarts only B5 from passed B4; baseline keeps recovere
 failed Q7 separately. Preflight without provider calls before live. Existing cumulative64-call arm
 ceilings remain (candidate24 inherited, baseline47). No production recovery schema or terminal-journal
 rewriting. Preserve source DBs; disposable preflight clones removed after dumps; live clones retained.
+
+Continuation adjustment: add only general reviewer update-compatibility clarification and explicit
+B5 source/output selection in the evaluation runner. Preserve failed correction receipt; restore
+passed B5 on a new clone with36 inherited calls. No runtime journal reset, new schema, additional
+repair allowance, or mutation to completed baseline. Version the changed reviewer policy in source
+and new receipts; do not claim a controlled old/new prompt comparison across this extra change.

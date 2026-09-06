@@ -7814,3 +7814,11 @@ Evaluation continuation saves State/Learning checkpoints before independent ques
 abstentions as failed results, and uses explicit new question attempt IDs after a terminal answer.
 Failed State updates still block downstream batches. Preserve terminal journals; restore a passed
 checkpoint instead of erasing failure rows. These are run-completion mechanics, not semantic passes.
+
+2026-09-06 DEC287 continuation exposed a reviewer instruction ambiguity: an unrelated duration
+correction produced uncertain verdicts solely because original support for delivery entries was not
+repeated in the packet. Clarify that review assesses the update's effects; absence of re-presented
+support is not a newly introduced conflict. Uncertain must name a concrete unresolved effect of the
+update. KEEP reasons/reviewer prose still cannot historicize a current statement. Reviewer policy
+changes for the candidate's next checkpoint continuation; this is no longer a same-reviewer-policy
+comparison against the already completed baseline. No gate bypass or additional repair allowance.

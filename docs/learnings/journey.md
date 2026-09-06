@@ -13215,3 +13215,10 @@ Initial validation:113 focused checks passed; one CompanyYear lifecycle test cou
 its historical phase9-long-horizon-v3 fixture is absent in this isolated checkout. It did not reach
 changed runtime code. Ruff and source mypy pass. Use the available complete changing-story scripted
 rehearsal plus exact restored-checkpoint preflights for this run's execution gate.
+
+Stage continuation on b714b35b: baseline completed B8 and final call-free replay with12 new calls
+(59/64 cumulative); all four retried/final questions answered. Candidate passed B5 but correction
+reconciliation failed when reviewer treated missing original support for unrelated entries as
+uncertainty; repair abstained.12 new calls (36/64 cumulative). Both receipts preserved. Clarified
+reviewer update-compatibility boundary and added explicit passed-B5 restore to the stage runner;
+remaining candidate allowance28 calls. No baseline replay after reviewer-policy change.

@@ -12,6 +12,7 @@ import sys
 import traceback
 import uuid
 from datetime import UTC, datetime
+from pathlib import Path
 
 import psycopg
 from psycopg import sql
@@ -86,21 +87,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arm", choices=["baseline", "candidate"], required=True)
     parser.add_argument("--authorize-live", action="store_true")
+    parser.add_argument("--candidate-source", type=Path)
+    parser.add_argument("--output-root", type=Path, default=ROOT)
     args = parser.parse_args()
+    output_root = args.output_root.resolve()
     source = (
         PRIOR
         / args.arm
         / ("live-20260906T220251Z" if args.arm == "baseline" else "live-20260906T220239Z")
     )
+    if args.candidate_source is not None:
+        assert args.arm == "candidate"
+        source = args.candidate_source.resolve()
+    anchor = 5 if args.candidate_source is not None else 4
     manifest = verify(source)
     inherited = json.loads((source / "receipt.json").read_text())["total_calls"]
-    assert inherited == (47 if args.arm == "baseline" else 24)
+    assert inherited == (47 if args.arm == "baseline" else 36 if args.candidate_source else 24)
     candidate = args.arm == "candidate"
-    state_file = source / ("checkpoint-4-state.json" if candidate else "state.json")
-    dump_file = source / ("checkpoint-4.dump" if candidate else "database.dump")
-    expected_file = source / ("checkpoint-4.json" if candidate else "final-state.json")
+    state_file = source / (f"checkpoint-{anchor}-state.json" if candidate else "state.json")
+    dump_file = source / (f"checkpoint-{anchor}.dump" if candidate else "database.dump")
+    expected_file = source / (f"checkpoint-{anchor}.json" if candidate else "final-state.json")
     if candidate:
-        assert json.loads((source / "review-4.json").read_text())["semantic_passed"]
+        assert json.loads((source / f"review-{anchor}.json").read_text())["semantic_passed"]
     if not candidate:
         from fyralis.semantic_loop import runtime
 
@@ -111,16 +119,16 @@ def main():
         story.CodexCliProvider = provider_module.CodexCliProvider
         story._prompt = provider_module._prompt
     digest = story.source_digest()
-    ROOT.mkdir(parents=True, exist_ok=True)
-    proof_path = ROOT / f"{args.arm}-preflight.json"
+    output_root.mkdir(parents=True, exist_ok=True)
+    proof_path = output_root / f"{args.arm}-preflight.json"
     if args.authorize_live:
         proof = json.loads(proof_path.read_text())
         assert proof["preflight_passed"] and proof["physical_calls"] == 0
         assert proof["runtime_digest"] == digest and proof["source_manifest"] == manifest
-        with (ROOT / f"{args.arm}-live-started.json").open("x") as stream:
+        with (output_root / f"{args.arm}-live-started.json").open("x") as stream:
             json.dump({"inherited_calls": inherited, "remaining": 64 - inherited}, stream)
     run = (
-        ROOT
+        output_root
         / args.arm
         / (
             ("live-" if args.authorize_live else "preflight-")
@@ -131,7 +139,7 @@ def main():
     database = "fyralis_stage_" + uuid.uuid4().hex[:12]
     url = "postgresql:///" + database
     original = json.loads(state_file.read_text())
-    assert original["next_ordinal"] == (81 if candidate else 142)
+    assert original["next_ordinal"] == (anchor * 20 + 1 if candidate else 142)
     state = {
         **original,
         "runtime_digest": digest,
@@ -139,7 +147,9 @@ def main():
     }
     write(run / "state.json", state)
     lines = (source / "events.jsonl").read_text().splitlines(keepends=True)
-    (run / "events.jsonl").write_text("".join(journal_prefix(lines, 81) if candidate else lines))
+    (run / "events.jsonl").write_text(
+        "".join(journal_prefix(lines, anchor * 20 + 1) if candidate else lines)
+    )
     config = story.CorpusExecutionConfig(
         assimilation_batch_size=20,
         search_before_finalization=True,
@@ -194,7 +204,13 @@ def main():
         def call(self, kind, request, prompt, fn):
             if not args.authorize_live:
                 write(run / "first-request.json", request.model_dump(mode="json"))
-                assert kind == ("assimilate" if candidate else "question")
+                assert kind == (
+                    "reconcile"
+                    if candidate and anchor == 5
+                    else "assimilate"
+                    if candidate
+                    else "question"
+                )
                 raise PreflightBoundary()
             return super().call(kind, request, prompt, fn)
 
@@ -235,7 +251,7 @@ def main():
         )
         write(run / "restore-proof.json", {"exact": True, "next_ordinal": current.next_ordinal})
         questions = json.loads((story.CORPUS / "questions.json").read_text())
-        for batch in range(5 if candidate else 7, 9):
+        for batch in range(anchor + 1 if candidate else 7, 9):
             executor = compose()
             if candidate or batch > 7:
                 if batch == 6:
