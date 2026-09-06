@@ -6,6 +6,8 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Compact Question State now forwards exact immutable entry-version IDs with their facts/support.
+  130 provider/composed tests and saved fifteen-entry mapping pass; a fresh live test is authorized.
 - Fresh claim-support live run on 33e3baa8 stopped at Q2: forty records, eleven successful calls.
   Learning persisted twelve selected ownership/outcome versions with no unrelated deployment basis.
   Q2 omitted C's five days. Actual provider compaction drops all State entry-version IDs required
@@ -12955,3 +12957,14 @@ schema requires State-version references. This is a missed implementation wiring
 used only raw Evidence and emitted no State references. No citation repair was exercised. The
 identity mapping fix and new qualification remain outstanding. Original runtime/main and all
 older receipts remain untouched; no automatic second attempt. Report records exact proof limits.
+
+## 2026-09-06 — Compact Question identity wiring repaired
+
+The user authorized the missing identity mapping repair and a fresh live test. Read-only compact
+State now forwards entry_version_id when present, for detailed and catalog entries. Writable and
+legacy-without-ID payload shapes are preserved. Four new tests cover observed/synthesized actual
+prompt-schema-parser round trips and shape preservation. All 130 provider/composed tests pass,
+as do scoped Ruff, provider strict mypy and public contract checks. The saved failed payload now
+preserves exact statement/ID/support associations for all fifteen entries, without providers or
+writes. No schema, migration, policy, registry or validator changes. DEC-281 already requires this
+mapping, so no new design decision is needed. Fresh exact-commit preflight/live remains the next gate.

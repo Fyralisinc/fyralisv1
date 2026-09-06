@@ -59,3 +59,24 @@ Live stopped at Q2 after forty records/eleven successful calls. Precise Learning
 Question compaction omitted the immutable IDs required by the new basis contract. No citation
 repair ran and no later batch began. Preserve the evidence; no automatic source repair or second
 attempt. See `docs/reports/claim-support-live-20260906.md` for the new wiring gap and cleanup.
+
+## Authorized identity-wiring repair and fresh live test
+
+The user explicitly authorized repairing the compact-provider omission and testing live again.
+Add immutable entry_version_id to read-only State entries in the compact payload, including catalog
+entries when an ID exists. Preserve entry handles and all fact/support associations. Modify only
+provider compaction and provider regressions plus these lifecycle records. No typed schema, parser,
+validator, migration, prompt policy, Learning writer, benchmark, registry or budget change is needed.
+The omitted identity mapping is superseded; no compatibility branch or alternate runtime is added.
+Legacy entries without a version ID stay readable. Preserve all previous failed artifacts/databases.
+
+Prove observed and synthesized facts retain identity through the actual rendered prompt, strict
+schema and parsed response; check the saved fifteen-entry payload without writes or model calls.
+Run focused provider/composed checks, then commit and run exact-commit provider-free preflight.
+Execute one fresh reviewed live story: sol medium, 180 seconds, zero retries, 128-call ceiling.
+Stop at the first decisive semantic/runtime failure. No automatic second run or transfer.
+
+Identity repair component gate passed: 130 provider/composed tests, scoped Ruff, strict provider
+mypy, public snapshot and saved fifteen-entry exact statement/identity/support mapping. Added only
+read-only identity forwarding and four regression cases. No old compatibility path was introduced
+or removed; writable and legacy missing-ID shapes remain unchanged. Live gate follows this commit.

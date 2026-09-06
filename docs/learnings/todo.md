@@ -470,3 +470,8 @@ The compact live State payload lacks the immutable entry-version IDs needed by t
 contract. Fix this wiring and prove the complete serialized provider path before another live run.
 No post-stop source edit or retry is included. Full story, transfer, production and registry remain
 deferred. Preserve live-20260906T135836Z and database fyralis_changing_story_41d35cd773e0.
+
+2026-09-06 provider identity omission resumed and repaired under explicit user authorization.
+130 provider/composed tests and the saved fifteen-entry mapping pass. A fresh exact-commit preflight
+and single reviewed live test are authorized at the existing 128-call/180-second/zero-retry bounds.
+Registry, transfer and production remain deferred; preserve all prior failed runs.

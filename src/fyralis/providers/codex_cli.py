@@ -1203,6 +1203,8 @@ def _compact_object_local_state(
                     "dimension": item.get("dimension") or "legacy_unlabeled_state",
                     "statement": _catalog_state_statement(item.get("statement")),
                 }
+                if read_only and item.get("entry_version_id") is not None:
+                    catalog_entry["entry_version_id"] = item["entry_version_id"]
                 if item.get("effective_at") is not None:
                     catalog_entry["effective_at"] = item["effective_at"]
                 compact_entries.append(catalog_entry)
@@ -1218,6 +1220,8 @@ def _compact_object_local_state(
                     else ("read_only_current_state" if read_only else "writable_observed_state")
                 ),
             }
+            if read_only and item.get("entry_version_id") is not None:
+                compact_entry["entry_version_id"] = item["entry_version_id"]
             if item.get("effective_at") is not None:
                 compact_entry["effective_at"] = item["effective_at"]
             if item.get("basis_quality_flags") not in (None, [], ()):
