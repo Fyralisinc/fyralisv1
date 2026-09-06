@@ -5294,3 +5294,13 @@ missing original sources make updating impossible. Label and statement changed j
 current wording strengthens a proposition, so do not call this a meaning-neutral paraphrase test
 or exclusive root-cause proof. Inspect full outputs: a correct target disposition can coexist with
 duplication or unwanted expansion of another question's scope.
+
+## 2026-09-06 — Generated-State sequence success needs context accounting
+
+A two-source source-to-State sequence can update a dated dependency that persisted in a larger
+story. Prove that second-turn State matches actual first-turn commits, then inspect all other
+differences before attributing success to better labels: bootstrap may retrieve original support
+in a tiny corpus, write scopes may differ, and intermediate questions may be absent. Distinguish
+Evidence retrieval from scope-based supporting-handle presentation. A correct revision can skip
+the current coherence selector entirely because revised entries are excluded; it is not reviewer
+proof. Preserve semantic uncertainty in the result when reporting a targeted stale-wording pass.

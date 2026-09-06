@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Two-source formation/evolution integration on unchanged e1006dff: two live calls create then
+  revise both committed entries, explicitly superseding January31 in dependency State. Original
+  support is retrieved in this small corpus; richer-history failure remains unqualified. No reviewer
+  call or runtime change. See docs/reports/dependency-formation-sequence-20260906.md.
 - Three-way dependency diagnostic on unchanged revised prompt: explicit-current REVISE, explicit-
   historical KEEP, original ambiguous KEEP with a historical explanation. Three calls, no writes.
   This supports scope-interpretation sensitivity, not full qualification; separate question-scope
@@ -13113,3 +13117,13 @@ the dependency historical. Three no-retry calls parsed; all ten required entry d
 Full outputs still show duplicated acceptance and one independently historical notification question
 expanded with later information. No runtime/prompt changes or live writes. Preserve the distinction
 between successful target contrast and unresolved full B6 semantic qualification.
+
+## 2026-09-06 — Trace creation and test generated State evolution
+
+Traced original source and inherited B1–B6 calls: date-scoped acceptance and separate commitment
+questions evolve unevenly, while dependency KEEP reasons preserve historical interpretation. Two
+live calls in a disposable two-source integration create real State then revise both lineages,
+explicitly qualifying the superseded dependency. No manual State wording, runtime edit or reviewer
+call. Small-corpus bootstrap also supplies original support absent in failed B6, so this does not
+isolate initial formation as root cause. Preserve full receipts/dumps and the preliminary retrieval-
+cause adjudication with a corrected v2. Original story qualification remains open.
