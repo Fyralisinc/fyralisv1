@@ -6,7 +6,9 @@ from scripts.run_changing_company_story import review_checkpoint
 
 
 def test_review_accepts_explicit_continue(tmp_path):
-    (tmp_path / "review-1.json").write_text(json.dumps({"decision": "continue", "reason": "reviewed"}))
+    (tmp_path / "review-1.json").write_text(
+        json.dumps({"decision": "continue", "reason": "reviewed"})
+    )
     review_checkpoint(tmp_path, 1)
 
 
