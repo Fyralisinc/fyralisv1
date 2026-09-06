@@ -70,8 +70,23 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_source_trial.py import \
   --max-evidence 5000000 \
   --cohort-size 25 \
   --assimilation-batch-size 10 \
-  --import-workers 4
+  --import-workers 4 \
+  --grounding-catalog /protected/trial/grounding-catalog.json
 ```
+
+The grounding catalog is optional and must follow
+`docs/examples/slack-notion-trial-grounding-catalog.json`. New imports always create one
+source-scoped Person Object for each `author_locator`; a catalog label replaces only that Object's
+display name and adds explicit aliases. Slack Evidence is bound to its exact channel and actor;
+Notion sections are bound to their exact page and source-reported last editor. Curated entity names
+and aliases are matched case-insensitively at word boundaries. Equal aliases across multiple
+catalog Objects remain unbound as ambiguous. Never use guessed emails, unrestricted named-entity
+extraction, or automatic Slack/Notion identity merges in this trial file.
+
+New imports write `trial-canonical-import-v2`, whose binding total is split into container, actor
+and curated-entity counts and commits the catalog digest. Historical V1 receipts remain readable,
+but changing the adapter header means an earlier V1 database must not be reused: start with a fresh
+disposable database, then replay the same V2 spool/catalog before any Think claim.
 
 Repeat the exact command before any Think stage and require the same receipt bytes and no duplicate
 Evidence, binding or route. A changed input or output collision fails closed. Once Think publishes

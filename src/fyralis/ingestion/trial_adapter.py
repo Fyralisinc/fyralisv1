@@ -76,7 +76,8 @@ def adapt_trial_slack_evidence_v1(
     ):
         raise ValueError("Slack trial adapter requires a Slack observation")
     _assert_tenant_wide_access(value, access)
-    content = f"Slack channel: {value.container_claim.display_name}\n\n{value.payload.text}"
+    actor = "" if value.author_locator is None else f"\nSlack actor: {value.author_locator}"
+    content = f"Slack channel: {value.container_claim.display_name}{actor}\n\n{value.payload.text}"
     return EvidenceCandidate(
         tenant_id=value.authority_assertion.tenant_id,
         source_instance_id=value.authority_assertion.source_instance_id,
@@ -105,10 +106,11 @@ def adapt_trial_notion_document_v1(
     observed_at = value.source_updated_at or value.source_created_at
     if observed_at is None:
         raise ValueError("Notion trial observation requires a source timestamp")
+    actor = "" if value.author_locator is None else f"\nNotion last editor: {value.author_locator}"
     blocks = [
         DocumentBlock(
             kind=DocumentBlockKind.HEADING,
-            text=value.payload.title,
+            text=f"{value.payload.title}{actor}",
             native_block_id=f"trial-title:{value.payload.page_id}",
             heading_level=1,
             source_locator=value.source_locator,

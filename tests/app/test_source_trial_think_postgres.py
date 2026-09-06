@@ -98,6 +98,7 @@ def test_think_preflight_is_content_free_exact_and_does_not_claim_routes(
     )
 
     assert len(plan.batches) == 3
+    assert plan.binding_count == 12
     assert plan.schema_version == "trial-think-preflight-v2"
     assert tuple(len(batch.evidence_ids) for batch in plan.batches) == (2, 2, 2)
     assert all(

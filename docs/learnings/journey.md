@@ -130,7 +130,11 @@ dated journey entries are append-only and preserve what happened, including mist
   underestimate; paid Think must use a bounded accepted cohort because the complete scale plan's
   conservative ceiling is 15,940 physical calls and 239,100,000 input tokens. The owner-sandbox
   databases were destroyed with undrained routes, and no company data, broader paid drain,
-  production activation or later live stage is authorized.
+  production activation or later live stage is authorized. A subsequent trial-only grounding
+  amendment now creates source-scoped actor Objects, permits an explicit digest-bound entity
+  catalog, aggregates multiple exact bindings into Think context, and emits a V2 canonical-import
+  receipt. No cross-source identity merge, inferred NER, batching change or production claim is
+  included.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11816,3 +11820,32 @@ fidelity-mode rerun passed all 26 selected tests. A post-Think import replay was
 design because exact import audit requires all routes pending, which corrected the runbook order.
 The previously recorded broader repository suite remains explicitly non-green for its baseline
 artifact/environment failures and was not relabeled green.
+
+## 2026-09-06 — Trial grounding adds source-scoped actors and curated exact entities
+
+Before the company-data trial, the requesting project/change owner selected a bounded grounding
+upgrade so Think can maintain State on more meaningful Objects without requiring a complete staff
+directory. Tests were written first for actor-bearing source headers, two source installations with
+the same provider actor ID, curated Project matching, ambiguous-alias abstention, multi-binding
+receipt accounting and Think preflight aggregation.
+
+New canonical imports create one Person Object per tenant/source-instance/provider-user reference.
+Slack messages bind to their channel and actor; Notion sections bind to their page and explicitly
+labelled source-reported last editor. An optional strict catalog supplies readable actor labels and
+small typed entity/alias seeds. Matching is deterministic, longest/non-overlapping and exact;
+ambiguous names remain unbound. Think preflight still requires the trusted container binding and now
+collects every resolved Object on each Evidence while including all Object names and aliases in the
+existing mandatory-context limit.
+
+New execution emits `trial-canonical-import-v2` with the catalog digest and separate container,
+actor and entity binding counts. V1 remains readable historical evidence, but its database cannot
+be reused because the stable source-context rendering changed. No migration, provider acquisition,
+access policy, State semantic, model prompt or fixed-count batching behavior changed. The new path
+still requires a fresh disposable database and provider-free preflight before any paid call.
+
+Disposable PostgreSQL validation passed the focused trial/import/Think/CLI suite and the broader
+Object, Retrieval, assimilation, document and architecture regressions. Two additional four-worker
+scale probes each imported 1,000 Slack Evidence: source-container plus actor grounding produced
+2,000 exact bindings in 26.93 seconds, while every item also matching one curated Project produced
+3,000 exact bindings in 43.31 seconds. Both temporary databases were destroyed. These are local
+component timings, not a company-volume SLO or production claim.

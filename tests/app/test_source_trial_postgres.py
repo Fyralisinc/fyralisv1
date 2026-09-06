@@ -9,6 +9,9 @@ import pytest
 from psycopg import Connection
 
 from fyralis.app.source_trial import (
+    TrialActorLabelV1,
+    TrialEntitySeedV1,
+    TrialGroundingCatalogV1,
     TrialImportLimitsV1,
     TrialSourceImportError,
     TrialSourceImporterV1,
@@ -20,6 +23,7 @@ from fyralis.connectors.runtime import (
 )
 from fyralis.foundation import FrozenClock
 from fyralis.ingestion import NormalizedObservationV1
+from fyralis.objects import ObjectKind
 from tests.ingestion.test_trial_adapter import notion_observation
 from tests.ingestion.test_trial_observation import observation
 
@@ -28,7 +32,9 @@ def _manifest(value: NormalizedObservationV1, source_type: str) -> TrialCaptureM
     authority = value.authority_assertion
     marker = (
         "c"
-        if source_type == "slack" and authority.tenant_id == "tenant-café"
+        if source_type == "slack"
+        and authority.tenant_id == "tenant-café"
+        and authority.source_instance_id != "slack:second"
         else "d"
         if source_type == "notion"
         else "e"
@@ -130,8 +136,12 @@ def test_trial_import_replays_with_exact_bindings_routes_and_content_free_receip
     assert (tmp_path / "first.json").read_bytes() == (tmp_path / "replay.json").read_bytes()
     assert first.observation_count == 3
     assert first.evidence_count == 4
-    assert first.object_count == 2
-    assert first.binding_count == 4
+    assert first.schema_version == "trial-canonical-import-v2"
+    assert first.object_count == 4
+    assert first.binding_count == 8
+    assert first.container_binding_count == 4
+    assert first.actor_binding_count == 4
+    assert first.entity_binding_count == 0
     assert first.released_document_routes == 1
     assert first.pending_routes == 4
     assert first.planned_batches == 2
@@ -143,8 +153,8 @@ def test_trial_import_replays_with_exact_bindings_routes_and_content_free_receip
         == _counts(postgres_database_url)
         == {
             "evidence": 4,
-            "objects": 2,
-            "bindings": 4,
+            "objects": 4,
+            "bindings": 8,
             "routes": 4,
             "document_routes": 1,
         }
@@ -153,7 +163,7 @@ def test_trial_import_replays_with_exact_bindings_routes_and_content_free_receip
         assert connection.execute(
             "SELECT count(*) FROM objects.evidence_binding_decisions "
             "WHERE resolution_kind = 'resolved'"
-        ).fetchone() == (4,)
+        ).fetchone() == (8,)
         assert connection.execute(
             "SELECT count(*) FROM evidence.document_route_outbox WHERE status = 'published'"
         ).fetchone() == (1,)
@@ -171,6 +181,13 @@ def test_trial_import_preflights_bounds_before_writes_and_resumes_after_append(
 ) -> None:
     spool = _spool(tmp_path / "spool", (_slack_observation(1), _slack_observation(2)))
     importer = TrialSourceImporterV1(connection_factory, clock=FrozenClock(instant))
+    malformed_actor = _slack_observation(4).model_copy(update={"author_locator": "external:U4"})
+    with pytest.raises(TrialSourceImportError, match="author locator"):
+        importer.run(
+            (_spool(tmp_path / "malformed-actor", (malformed_actor,)),),
+            tmp_path / "malformed-actor.json",
+        )
+    assert _counts(postgres_database_url)["objects"] == 0
     other_tenant = _slack_observation(3).model_copy(
         update={
             "authority_assertion": _slack_observation(3).authority_assertion.model_copy(
@@ -204,7 +221,7 @@ def test_trial_import_preflights_bounds_before_writes_and_resumes_after_append(
 
     receipt = importer.run((spool,), tmp_path / "resumed.json")
     assert receipt.evidence_count == 2
-    assert receipt.binding_count == 2
+    assert receipt.binding_count == 4
     assert _counts(postgres_database_url)["evidence"] == 2
 
 
@@ -229,6 +246,106 @@ def test_trial_import_handles_a_bounded_large_synthetic_spool(
 
     assert receipt.observation_count == 200
     assert receipt.evidence_count == 200
-    assert receipt.binding_count == 200
+    assert receipt.binding_count == 400
     assert receipt.planned_batches == 20
     assert perf_counter() - started < 12
+
+
+def test_trial_import_source_scopes_actors_and_exactly_binds_curated_entities(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    first = _slack_observation(1)
+    first = first.model_copy(
+        update={"payload": first.payload.model_copy(update={"text": "Maya owns Project Atlas."})}
+    )
+    second = _slack_observation(2)
+    second = second.model_copy(
+        update={
+            "authority_assertion": second.authority_assertion.model_copy(
+                update={
+                    "source_instance_id": "slack:second",
+                    "connector_installation_id": "installation-second",
+                }
+            ),
+            "payload": second.payload.model_copy(update={"text": "Maya reviewed Project Atlas."}),
+        }
+    )
+    catalog = TrialGroundingCatalogV1(
+        actor_labels=(TrialActorLabelV1(author_locator="slack:user:U1", canonical_name="Maya"),),
+        entities=(
+            TrialEntitySeedV1(
+                kind=ObjectKind.PROJECT,
+                canonical_name="Project Atlas",
+                aliases=("Atlas",),
+            ),
+        ),
+    )
+
+    receipt = TrialSourceImporterV1(connection_factory, clock=FrozenClock(instant)).run(
+        (_spool(tmp_path / "first", (first,)), _spool(tmp_path / "second", (second,))),
+        tmp_path / "receipt.json",
+        grounding_catalog=catalog,
+    )
+
+    assert receipt.object_count == 5  # two channels, two source-scoped actors, one project
+    assert receipt.container_binding_count == 2
+    assert receipt.actor_binding_count == 2
+    assert receipt.entity_binding_count == 2
+    assert receipt.binding_count == 6
+    assert receipt.grounding_catalog_digest == catalog.digest
+    with psycopg.connect(postgres_database_url) as connection:
+        actor_rows = connection.execute(
+            """
+            SELECT source_instance_id, object_id
+            FROM objects.object_source_refs
+            WHERE reference_namespace = 'slack.user.id'
+            ORDER BY source_instance_id
+            """
+        ).fetchall()
+        assert len(actor_rows) == 2
+        assert actor_rows[0][1] != actor_rows[1][1]
+        assert connection.execute(
+            """
+            SELECT count(*)
+            FROM objects.evidence_binding_decisions
+            WHERE resolver_version = 'trial-exact-catalog-v1'
+              AND resolution_kind = 'resolved'
+            """
+        ).fetchone() == (2,)
+
+
+def test_trial_import_abstains_when_curated_entity_alias_is_ambiguous(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    value = _slack_observation(1)
+    value = value.model_copy(
+        update={"payload": value.payload.model_copy(update={"text": "Atlas is delayed."})}
+    )
+    catalog = TrialGroundingCatalogV1(
+        entities=(
+            TrialEntitySeedV1(
+                kind=ObjectKind.PROJECT,
+                canonical_name="Project Atlas",
+                aliases=("Atlas",),
+            ),
+            TrialEntitySeedV1(
+                kind=ObjectKind.ORGANIZATION,
+                canonical_name="Atlas Incorporated",
+                aliases=("Atlas",),
+            ),
+        )
+    )
+
+    receipt = TrialSourceImporterV1(connection_factory, clock=FrozenClock(instant)).run(
+        (_spool(tmp_path / "spool", (value,)),),
+        tmp_path / "receipt.json",
+        grounding_catalog=catalog,
+    )
+
+    assert receipt.entity_binding_count == 0
+    assert receipt.binding_count == 2

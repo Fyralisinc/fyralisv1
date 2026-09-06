@@ -125,7 +125,8 @@ The observation-to-Evidence adapter:
 7. immediately binds each inserted Slack item or Notion section using the provider source
    reference, then releases the Notion document route; and
 8. permits the runner to start/drain Think only after an audit proves every routed Evidence in the
-   run has that exact binding. No worker runs concurrently with append/bind in this trial lane.
+   run has exactly one trusted container binding; actor and unambiguous catalog bindings are
+   additional resolved context. No worker runs concurrently with append/bind in this trial lane.
 
 For Slack the source container is a channel (`slack.channel.id`, V1 `OTHER` Object). For Notion it
 is a page (`notion.page.id`, V1 `DOCUMENT` Object). This establishes safe, deterministic Think
@@ -133,9 +134,13 @@ subjects without guessing projects or people. It does not claim that a channel o
 ultimate business Object model, and it does not replace the production typed-primary-claim work.
 
 The source-context header is an adapter rendering of provider-returned metadata, not a claim found
-inside the message/page prose. The binding receipt must label this resolver
-`trial-source-reference-v1`. No general literal entity resolver or automatic Object creation is
-added.
+inside the message/page prose. The container binding receipt is labelled
+`trial-source-reference-v1`. The 2026-09-06 trial-grounding amendment also registers one
+source-instance-scoped Person Object for every source-reported author locator and binds that actor
+from an explicit source-context span. It does not merge Slack and Notion identities. An optional,
+digest-committed operator catalog may label those actors and seed a small set of typed Objects and
+aliases; only longest, non-overlapping, unambiguous exact mentions bind. Ambiguous aliases abstain,
+and there is no fuzzy, probabilistic or model-driven Object creation.
 
 ### Durable trial custody and spool
 
@@ -455,8 +460,9 @@ The architecture check must reject `fyraliscore`, `services.*`, `lib.shared.*` a
 4. Normalize the sealed raw capture twice into separate spools; require byte-identical observation
    order, counts and whole-spool digest.
 5. Import one spool into a fresh disposable V1 database with Think off. Verify every routed Slack
-   Evidence and Notion section has one resolved source-reference binding, and every Notion document
-   route is released only afterward.
+   Evidence and Notion section has exactly one resolved container source-reference binding, every
+   author-bearing item has its source-scoped actor binding, catalog collisions abstain, and every
+   Notion document route is released only afterward.
 6. Generate the corpus preflight: source/time distribution, raw/normalized/Evidence counts, skips,
    truncations, duplicate/conflict counts, pending routes, batch plan, prompt-character estimate and
    configured physical-call ceiling.

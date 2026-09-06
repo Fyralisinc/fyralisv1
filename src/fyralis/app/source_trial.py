@@ -27,9 +27,11 @@ from fyralis.foundation import (
     Clock,
     Contract,
     EvidenceId,
+    HandleKind,
     ObjectId,
     PrincipalContext,
     PrincipalId,
+    RunHandle,
     SystemClock,
     TenantId,
 )
@@ -43,6 +45,7 @@ from fyralis.ingestion import (
     trial_source_descriptor_v1,
 )
 from fyralis.objects import (
+    AddAliasRequest,
     BindEvidenceRequest,
     Mention,
     ObjectKind,
@@ -86,6 +89,49 @@ class TrialImportLimitsV1(Contract):
         return self
 
 
+class TrialActorLabelV1(Contract):
+    author_locator: str
+    canonical_name: str
+    aliases: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def nonblank_values(self) -> "TrialActorLabelV1":
+        if not self.author_locator.strip() or not self.canonical_name.strip():
+            raise ValueError("trial actor locator and canonical name cannot be blank")
+        if any(not value.strip() for value in self.aliases):
+            raise ValueError("trial actor aliases cannot be blank")
+        return self
+
+
+class TrialEntitySeedV1(Contract):
+    kind: ObjectKind
+    canonical_name: str
+    aliases: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def nonblank_values(self) -> "TrialEntitySeedV1":
+        if not self.canonical_name.strip() or any(not value.strip() for value in self.aliases):
+            raise ValueError("trial entity names and aliases cannot be blank")
+        return self
+
+
+class TrialGroundingCatalogV1(Contract):
+    schema_version: Literal["trial-grounding-catalog-v1"] = "trial-grounding-catalog-v1"
+    actor_labels: tuple[TrialActorLabelV1, ...] = ()
+    entities: tuple[TrialEntitySeedV1, ...] = ()
+
+    @model_validator(mode="after")
+    def unique_actor_locators(self) -> "TrialGroundingCatalogV1":
+        locators = [item.author_locator for item in self.actor_labels]
+        if len(locators) != len(set(locators)):
+            raise ValueError("trial actor labels require unique source locators")
+        return self
+
+    @property
+    def digest(self) -> str:
+        return _digest(self.model_dump(mode="json"))
+
+
 class TrialSpoolInputV1(Contract):
     source_type: TrialSourceTypeV1
     source_instance_id: str
@@ -112,8 +158,7 @@ class TrialCohortMemberV1(Contract):
     source_updated_at: AwareDatetime | None
 
 
-class TrialCanonicalImportReceiptV1(Contract):
-    schema_version: Literal["trial-canonical-import-v1"] = "trial-canonical-import-v1"
+class _TrialCanonicalImportReceiptBase(Contract):
     tenant_id: TenantId
     inputs: tuple[TrialSpoolInputV1, ...]
     observation_count: Annotated[int, Field(ge=1)]
@@ -133,16 +178,44 @@ class TrialCanonicalImportReceiptV1(Contract):
     truncation_accounting: tuple[str, ...]
     corpus_digest: Sha256Hex
 
-    @model_validator(mode="after")
-    def counts_are_coherent(self) -> "TrialCanonicalImportReceiptV1":
-        if self.binding_count != self.evidence_count or self.pending_routes != self.evidence_count:
-            raise ValueError("trial import requires one binding and pending route per Evidence")
+    def _common_counts_are_coherent(self) -> None:
+        if self.pending_routes != self.evidence_count:
+            raise ValueError("trial import requires one pending route per Evidence")
         if sum(item.observation_count for item in self.source_summaries) != self.observation_count:
             raise ValueError("trial source observation counts do not add up")
         if sum(item.evidence_count for item in self.source_summaries) != self.evidence_count:
             raise ValueError("trial source Evidence counts do not add up")
         if len(self.cohort) > self.evidence_count:
             raise ValueError("trial cohort cannot exceed imported Evidence")
+
+
+class TrialCanonicalImportReceiptV1(_TrialCanonicalImportReceiptBase):
+    schema_version: Literal["trial-canonical-import-v1"] = "trial-canonical-import-v1"
+
+    @model_validator(mode="after")
+    def counts_are_coherent(self) -> "TrialCanonicalImportReceiptV1":
+        self._common_counts_are_coherent()
+        if self.binding_count != self.evidence_count:
+            raise ValueError("V1 trial import requires one binding per Evidence")
+        return self
+
+
+class TrialCanonicalImportReceiptV2(_TrialCanonicalImportReceiptBase):
+    schema_version: Literal["trial-canonical-import-v2"] = "trial-canonical-import-v2"
+    container_binding_count: Annotated[int, Field(ge=1)]
+    actor_binding_count: Annotated[int, Field(ge=0)]
+    entity_binding_count: Annotated[int, Field(ge=0)]
+    grounding_catalog_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def counts_are_coherent(self) -> "TrialCanonicalImportReceiptV2":
+        self._common_counts_are_coherent()
+        if self.container_binding_count != self.evidence_count:
+            raise ValueError("V2 trial import requires one container binding per Evidence")
+        if self.binding_count != (
+            self.container_binding_count + self.actor_binding_count + self.entity_binding_count
+        ):
+            raise ValueError("V2 trial import binding categories do not balance")
         return self
 
 
@@ -163,6 +236,9 @@ class _ImportTask:
     observation: NormalizedObservationV1
     reference: SourceReferenceInput
     object_id: ObjectId
+    actor_reference: SourceReferenceInput | None
+    actor_object_id: ObjectId | None
+    grounding_candidates: tuple[RunHandle, ...]
 
 
 @dataclass(frozen=True)
@@ -276,8 +352,10 @@ class TrialSourceImporterV1:
         receipt_path: Path,
         *,
         limits: TrialImportLimitsV1 | None = None,
-    ) -> TrialCanonicalImportReceiptV1:
+        grounding_catalog: TrialGroundingCatalogV1 | None = None,
+    ) -> TrialCanonicalImportReceiptV2:
         selected = limits or TrialImportLimitsV1()
+        catalog = grounding_catalog or TrialGroundingCatalogV1()
         ordered, inputs, tenant_id, summaries, expected_evidence = self._preflight(spools, selected)
         evidence = EvidenceLedger(self._connect, clock=self._clock)
         objects = ObjectRegistry(self._connect, evidence, clock=self._clock)
@@ -287,18 +365,19 @@ class TrialSourceImporterV1:
             policy_version=1,
         )
         access = AccessLabel(tenant_id=tenant_id)
-        containers = self._register_sources_and_containers(
+        containers, actors, grounding_candidates = self._register_grounding_objects(
             ordered,
             tenant_id,
             evidence,
             objects,
+            catalog,
         )
         corpus = hashlib.sha256()
         evidence_count = 0
         expected_document_routes: set[str] = set()
         cohort_candidates: dict[str, list[TrialCohortMemberV1]] = {}
 
-        tasks = self._import_tasks(ordered, containers)
+        tasks = self._import_tasks(ordered, containers, actors, grounding_candidates)
 
         def worker(task: _ImportTask) -> _ImportResult:
             return self._import_one(task, access, principal, evidence, objects)
@@ -323,16 +402,30 @@ class TrialSourceImporterV1:
         if evidence_count != expected_evidence:
             raise TrialSourceImportError("canonical Evidence count differs from preflight")
         self._release_document_routes(tenant_id, expected_document_routes, evidence)
-        pending_routes, binding_count = self._audit_ready_import(tenant_id, evidence_count)
+        (
+            pending_routes,
+            binding_count,
+            container_binding_count,
+            actor_binding_count,
+            entity_binding_count,
+        ) = self._audit_ready_import(tenant_id, evidence_count)
         cohort = self._cohort(cohort_candidates, selected.cohort_size)
         source_summaries = tuple(self._freeze_summary(item) for item in summaries.values())
-        receipt = TrialCanonicalImportReceiptV1(
+        receipt = TrialCanonicalImportReceiptV2(
             tenant_id=tenant_id,
             inputs=inputs,
             observation_count=sum(item.observation_count for item in inputs),
             evidence_count=evidence_count,
-            object_count=len(containers),
+            object_count=(
+                len(set(containers.values()))
+                + len(set(actors.values()))
+                + len({item.token for item in grounding_candidates})
+            ),
             binding_count=binding_count,
+            container_binding_count=container_binding_count,
+            actor_binding_count=actor_binding_count,
+            entity_binding_count=entity_binding_count,
+            grounding_catalog_digest=catalog.digest,
             released_document_routes=len(expected_document_routes),
             pending_routes=pending_routes,
             planned_batches=(pending_routes + selected.assimilation_batch_size - 1)
@@ -406,6 +499,8 @@ class TrialSourceImporterV1:
             for value in spool.iter_verified():
                 if value.source_type != manifest.source_type:
                     raise TrialSourceImportError("trial observation source does not match spool")
+                if value.author_locator is not None:
+                    self._actor_reference(value)
                 instant = _source_instant(value)
                 summary.observation_count += 1
                 summary.earliest_source_at = (
@@ -446,15 +541,22 @@ class TrialSourceImporterV1:
         )
         return ordered, inputs, tenant_id, summaries, evidence_count
 
-    def _register_sources_and_containers(
+    def _register_grounding_objects(
         self,
         ordered: tuple[tuple[TrialObservationSpool, TrialObservationSpoolManifestV1], ...],
         tenant_id: TenantId,
         evidence: EvidenceLedger,
         objects: ObjectRegistry,
-    ) -> dict[tuple[str, str, str], ObjectId]:
+        catalog: TrialGroundingCatalogV1,
+    ) -> tuple[
+        dict[tuple[str, str, str], ObjectId],
+        dict[tuple[str, str], ObjectId],
+        tuple[RunHandle, ...],
+    ]:
         registered_sources: set[str] = set()
         containers: dict[tuple[str, str, str], ObjectId] = {}
+        actors: dict[tuple[str, str], ObjectId] = {}
+        actor_labels = {item.author_locator: item for item in catalog.actor_labels}
         for spool, _manifest in ordered:
             for value in spool.iter_verified():
                 descriptor = trial_source_descriptor_v1(value)
@@ -464,24 +566,84 @@ class TrialSourceImporterV1:
                     registered_sources.add(source_key)
                 reference = self._reference(value)
                 key = (source_key, reference.namespace, reference.value)
-                if key in containers:
+                if key not in containers:
+                    mutation = objects.register(
+                        RegisterObjectRequest(
+                            tenant_id=tenant_id,
+                            kind=ObjectKind(value.container_claim.object_kind),
+                            canonical_name=value.container_claim.display_name,
+                            source_reference=reference,
+                        ),
+                        _command("register-object", key),
+                    )
+                    containers[key] = mutation.object.object_id
+                if value.author_locator is None:
                     continue
-                mutation = objects.register(
+                actor_key = (source_key, value.author_locator)
+                if actor_key in actors:
+                    continue
+                actor_reference = self._actor_reference(value)
+                actor_label = actor_labels.get(value.author_locator)
+                actor = objects.register(
                     RegisterObjectRequest(
                         tenant_id=tenant_id,
-                        kind=ObjectKind(value.container_claim.object_kind),
-                        canonical_name=value.container_claim.display_name,
-                        source_reference=reference,
+                        kind=ObjectKind.PERSON,
+                        canonical_name=(
+                            value.author_locator
+                            if actor_label is None
+                            else actor_label.canonical_name
+                        ),
+                        source_reference=actor_reference,
                     ),
-                    _command("register-object", key),
+                    _command("register-actor", actor_key),
                 )
-                containers[key] = mutation.object.object_id
-        return containers
+                actors[actor_key] = actor.object.object_id
+                if actor_label is not None:
+                    self._add_aliases(
+                        objects,
+                        tenant_id,
+                        actor.object.object_id,
+                        actor_label.aliases,
+                    )
+
+        candidates: list[RunHandle] = []
+        for ordinal, seed in enumerate(catalog.entities):
+            mutation = objects.register(
+                RegisterObjectRequest(
+                    tenant_id=tenant_id,
+                    kind=seed.kind,
+                    canonical_name=seed.canonical_name,
+                ),
+                _command(
+                    "register-catalog-entity",
+                    [str(tenant_id), ordinal, seed.model_dump(mode="json")],
+                ),
+            )
+            self._add_aliases(objects, tenant_id, mutation.object.object_id, seed.aliases)
+            candidates.append(
+                RunHandle(kind=HandleKind.OBJECT, token=str(mutation.object.object_id))
+            )
+        return containers, actors, tuple(candidates)
+
+    @staticmethod
+    def _add_aliases(
+        objects: ObjectRegistry,
+        tenant_id: TenantId,
+        object_id: ObjectId,
+        aliases: tuple[str, ...],
+    ) -> None:
+        for alias in aliases:
+            objects.add_alias(
+                AddAliasRequest(tenant_id=tenant_id, object_id=object_id, alias=alias),
+                _command("add-trial-alias", [str(object_id), alias]),
+            )
 
     def _import_tasks(
         self,
         ordered: tuple[tuple[TrialObservationSpool, TrialObservationSpoolManifestV1], ...],
         containers: dict[tuple[str, str, str], ObjectId],
+        actors: dict[tuple[str, str], ObjectId],
+        grounding_candidates: tuple[RunHandle, ...],
     ) -> Iterator[_ImportTask]:
         for spool, manifest in ordered:
             source_key = str(manifest.authority.source_instance_id)
@@ -491,7 +653,24 @@ class TrialSourceImporterV1:
                 object_id = containers.get(key)
                 if object_id is None:
                     raise TrialSourceImportError("trial source container was not registered")
-                yield _ImportTask(value, reference, object_id)
+                actor_reference = (
+                    None if value.author_locator is None else self._actor_reference(value)
+                )
+                actor_object_id = (
+                    None
+                    if value.author_locator is None
+                    else actors.get((source_key, value.author_locator))
+                )
+                if actor_reference is not None and actor_object_id is None:
+                    raise TrialSourceImportError("trial source actor was not registered")
+                yield _ImportTask(
+                    value,
+                    reference,
+                    object_id,
+                    actor_reference,
+                    actor_object_id,
+                    grounding_candidates,
+                )
 
     def _import_one(
         self,
@@ -523,7 +702,7 @@ class TrialSourceImporterV1:
             raise TrialSourceImportError("unsupported trial observation payload")
         self._after_stage("evidence_appended")
         for item in imported:
-            self._bind(item, value, task.reference, task.object_id, principal, objects)
+            self._bind_all(item, task, principal, objects)
         return _ImportResult(value, imported, document_route_id)
 
     @staticmethod
@@ -535,28 +714,119 @@ class TrialSourceImporterV1:
         )
 
     @staticmethod
-    def _bind(
+    def _actor_reference(value: NormalizedObservationV1) -> SourceReferenceInput:
+        locator = value.author_locator
+        if locator is None:
+            raise TrialSourceImportError("actor source reference requires an author locator")
+        expected_prefix = f"{value.source_type}:user:"
+        if not locator.startswith(expected_prefix) or not locator[len(expected_prefix) :]:
+            raise TrialSourceImportError("trial author locator has an unsupported source shape")
+        return SourceReferenceInput(
+            source_instance_id=value.authority_assertion.source_instance_id,
+            namespace=f"{value.source_type}.user.id",
+            value=locator[len(expected_prefix) :],
+        )
+
+    @classmethod
+    def _bind_all(
+        cls,
         evidence: Evidence,
-        observation: NormalizedObservationV1,
-        reference: SourceReferenceInput,
-        object_id: ObjectId,
+        task: _ImportTask,
         principal: PrincipalContext,
         objects: ObjectRegistry,
     ) -> None:
+        observation = task.observation
         name = observation.container_claim.display_name
         start = evidence.candidate.content.find(name)
         if start < 0:
             raise TrialSourceImportError("source-container name is absent from Evidence content")
+        cls._bind_exact_source(
+            evidence,
+            observation,
+            Mention(text=name, start=start, end=start + len(name)),
+            task.reference,
+            task.object_id,
+            "trial-source-reference-v1",
+            principal,
+            objects,
+        )
+        reserved = [(start, start + len(name))]
+        if task.actor_reference is not None and task.actor_object_id is not None:
+            actor = observation.author_locator
+            assert actor is not None
+            actor_start = evidence.candidate.content.find(actor)
+            if actor_start < 0:
+                raise TrialSourceImportError("source actor is absent from Evidence content")
+            cls._bind_exact_source(
+                evidence,
+                observation,
+                Mention(text=actor, start=actor_start, end=actor_start + len(actor)),
+                task.actor_reference,
+                task.actor_object_id,
+                "trial-actor-source-reference-v1",
+                principal,
+                objects,
+            )
+            reserved.append((actor_start, actor_start + len(actor)))
+        if not task.grounding_candidates:
+            return
+        grounding = objects.ground(
+            observation.authority_assertion.tenant_id,
+            evidence.candidate.content,
+            task.grounding_candidates,
+        )
+        for resolution in grounding.resolutions:
+            if resolution.kind != ResolutionKind.RESOLVED or any(
+                resolution.mention.start < end and start < resolution.mention.end
+                for start, end in reserved
+            ):
+                continue
+            object_id = ObjectId(resolution.object_handles[0].token)
+            result = objects.bind(
+                BindEvidenceRequest(
+                    tenant_id=observation.authority_assertion.tenant_id,
+                    evidence_id=evidence.evidence_id,
+                    mention=resolution.mention,
+                    resolver_version="trial-exact-catalog-v1",
+                    principal=principal,
+                ),
+                _command(
+                    "bind-catalog-entity",
+                    [
+                        str(evidence.evidence_id),
+                        resolution.mention.start,
+                        resolution.mention.end,
+                        str(object_id),
+                    ],
+                ),
+            )
+            if result.binding.resolution_kind == ResolutionKind.UNRESOLVED:
+                raise TrialSourceImportError("catalog binding unexpectedly became unresolved")
+
+    @staticmethod
+    def _bind_exact_source(
+        evidence: Evidence,
+        observation: NormalizedObservationV1,
+        mention: Mention,
+        reference: SourceReferenceInput,
+        object_id: ObjectId,
+        resolver_version: str,
+        principal: PrincipalContext,
+        objects: ObjectRegistry,
+    ) -> None:
         result = objects.bind(
             BindEvidenceRequest(
                 tenant_id=observation.authority_assertion.tenant_id,
                 evidence_id=evidence.evidence_id,
-                mention=Mention(text=name, start=start, end=start + len(name)),
-                resolver_version="trial-source-reference-v1",
+                mention=mention,
+                resolver_version=resolver_version,
                 principal=principal,
                 source_reference=reference,
             ),
-            _command("bind-evidence", str(evidence.evidence_id)),
+            _command(
+                "bind-evidence-source",
+                [str(evidence.evidence_id), reference.namespace, reference.value],
+            ),
         )
         if result.binding.resolution_kind != ResolutionKind.RESOLVED or tuple(
             map(str, result.binding.object_ids)
@@ -582,11 +852,28 @@ class TrialSourceImporterV1:
         while coordinator.run_once(tenant_id, "source-trial-document-release", limit=100):
             pass
 
-    def _audit_ready_import(self, tenant_id: TenantId, expected: int) -> tuple[int, int]:
+    def _audit_ready_import(
+        self, tenant_id: TenantId, expected: int
+    ) -> tuple[int, int, int, int, int]:
         with self._connect() as connection:
             rows = connection.execute(
                 """
-                SELECT route.status, binding.binding_id, decision.resolution_kind
+                SELECT route.status,
+                       count(binding.binding_id) FILTER (
+                           WHERE decision.resolution_kind = 'resolved'
+                       ) AS binding_count,
+                       count(binding.binding_id) FILTER (
+                           WHERE decision.resolution_kind = 'resolved'
+                             AND decision.resolver_version = 'trial-source-reference-v1'
+                       ) AS container_count,
+                       count(binding.binding_id) FILTER (
+                           WHERE decision.resolution_kind = 'resolved'
+                             AND decision.resolver_version = 'trial-actor-source-reference-v1'
+                       ) AS actor_count,
+                       count(binding.binding_id) FILTER (
+                           WHERE decision.resolution_kind = 'resolved'
+                             AND decision.resolver_version = 'trial-exact-catalog-v1'
+                       ) AS entity_count
                 FROM evidence.route_outbox AS route
                 LEFT JOIN objects.current_evidence_bindings AS binding
                   ON binding.tenant_id = route.tenant_id
@@ -595,14 +882,23 @@ class TrialSourceImporterV1:
                   ON decision.tenant_id = binding.tenant_id
                  AND decision.binding_id = binding.binding_id
                 WHERE route.tenant_id = %s
+                GROUP BY route.event_id, route.status
                 """,
                 (str(tenant_id),),
             ).fetchall()
         if len(rows) != expected:
             raise TrialSourceImportError("canonical route count differs from imported Evidence")
-        if any(row[0] != "pending" or row[1] is None or row[2] != "resolved" for row in rows):
-            raise TrialSourceImportError("trial Evidence is not pending with an exact binding")
-        return len(rows), len(rows)
+        if any(row[0] != "pending" or int(row[2]) != 1 or int(row[1]) < 1 for row in rows):
+            raise TrialSourceImportError(
+                "trial Evidence is not pending with an exact source-container binding"
+            )
+        return (
+            len(rows),
+            sum(int(row[1]) for row in rows),
+            sum(int(row[2]) for row in rows),
+            sum(int(row[3]) for row in rows),
+            sum(int(row[4]) for row in rows),
+        )
 
     @staticmethod
     def _cohort(
@@ -699,9 +995,9 @@ class _TrialThinkPreflightBase(Contract):
             raise ValueError("trial Think plan contains duplicate members")
         if (
             self.pending_route_count != self.evidence_count
-            or self.binding_count != self.evidence_count
+            or self.binding_count < self.evidence_count
         ):
-            raise ValueError("trial Think requires exact pending-route and binding coverage")
+            raise ValueError("trial Think requires complete pending-route and binding coverage")
         if tuple(item.ordinal for item in self.batches) != tuple(range(1, len(self.batches) + 1)):
             raise ValueError("trial Think batch ordinals must be contiguous")
         if self.physical_call_ceiling != len(self.batches) * self.maximum_physical_calls_per_batch:
@@ -813,13 +1109,23 @@ class TrialThinkPlannerV1:
         controls: TrialThinkControlsV1,
         receipt_path: Path,
     ) -> TrialThinkPreflightV2:
-        imported = TrialCanonicalImportReceiptV1.model_validate_json(
-            _exact_receipt_bytes(
-                import_receipt_path,
-                import_receipt_digest,
-                "import receipt",
-            )
+        receipt_bytes = _exact_receipt_bytes(
+            import_receipt_path,
+            import_receipt_digest,
+            "import receipt",
         )
+        receipt_value = json.loads(receipt_bytes)
+        if not isinstance(receipt_value, dict):
+            raise TrialSourceImportError("trial import receipt must be a JSON object")
+        schema_version = receipt_value.get("schema_version")
+        if schema_version == "trial-canonical-import-v1":
+            imported: _TrialCanonicalImportReceiptBase = (
+                TrialCanonicalImportReceiptV1.model_validate_json(receipt_bytes)
+            )
+        elif schema_version == "trial-canonical-import-v2":
+            imported = TrialCanonicalImportReceiptV2.model_validate_json(receipt_bytes)
+        else:
+            raise TrialSourceImportError("trial import receipt version is unsupported")
         if controls.assimilation_batch_size != imported.assimilation_batch_size:
             raise TrialSourceImportError("Think and import batch sizes differ")
         with self._connect() as connection:
@@ -836,11 +1142,18 @@ class TrialThinkPlannerV1:
                        descriptor.authority_notes,
                        descriptor.freshness_notes,
                        ARRAY(
-                           SELECT binding_object.object_id
-                           FROM objects.evidence_binding_objects AS binding_object
-                           WHERE binding_object.tenant_id = binding.tenant_id
-                             AND binding_object.binding_id = binding.binding_id
-                           ORDER BY binding_object.ordinal
+                           SELECT DISTINCT binding_object.object_id
+                           FROM objects.current_evidence_bindings AS current_binding
+                           JOIN objects.evidence_binding_decisions AS binding_decision
+                             ON binding_decision.tenant_id = current_binding.tenant_id
+                            AND binding_decision.binding_id = current_binding.binding_id
+                           JOIN objects.evidence_binding_objects AS binding_object
+                             ON binding_object.tenant_id = binding_decision.tenant_id
+                            AND binding_object.binding_id = binding_decision.binding_id
+                           WHERE current_binding.tenant_id = route.tenant_id
+                             AND current_binding.evidence_id = route.evidence_id
+                             AND binding_decision.resolution_kind = 'resolved'
+                           ORDER BY binding_object.object_id
                        ) AS object_ids
                 FROM evidence.route_outbox AS route
                 JOIN evidence.items AS item
@@ -850,17 +1163,21 @@ class TrialThinkPlannerV1:
                   ON descriptor.tenant_id = item.tenant_id
                  AND descriptor.source_instance_id = item.source_instance_id
                  AND descriptor.descriptor_version = item.source_descriptor_version
-                JOIN objects.current_evidence_bindings AS binding
-                  ON binding.tenant_id = route.tenant_id
-                 AND binding.evidence_id = route.evidence_id
-                JOIN objects.evidence_binding_decisions AS decision
-                  ON decision.tenant_id = binding.tenant_id
-                 AND decision.binding_id = binding.binding_id
                 WHERE route.tenant_id = %s
                   AND route.status = 'pending'
                   AND route.semantic_route = 'assimilate'
                   AND route.route_readiness_policy IS NULL
-                  AND decision.resolution_kind = 'resolved'
+                  AND EXISTS (
+                      SELECT 1
+                      FROM objects.current_evidence_bindings AS required_binding
+                      JOIN objects.evidence_binding_decisions AS required_decision
+                        ON required_decision.tenant_id = required_binding.tenant_id
+                       AND required_decision.binding_id = required_binding.binding_id
+                      WHERE required_binding.tenant_id = route.tenant_id
+                        AND required_binding.evidence_id = route.evidence_id
+                        AND required_decision.resolution_kind = 'resolved'
+                        AND required_decision.resolver_version = 'trial-source-reference-v1'
+                  )
                 ORDER BY route.created_at, route.event_id
                 """,
                 (str(imported.tenant_id),),

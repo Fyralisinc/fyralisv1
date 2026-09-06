@@ -11,6 +11,7 @@ from psycopg import Connection
 from pydantic import SecretStr, ValidationError
 
 from fyralis.app.source_trial import (
+    TrialGroundingCatalogV1,
     TrialImportLimitsV1,
     TrialLiveThinkControllerV1,
     TrialScriptedThinkControllerV1,
@@ -66,6 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
     import_stage.add_argument("--cohort-size", type=int, default=25)
     import_stage.add_argument("--assimilation-batch-size", type=int, default=10)
     import_stage.add_argument("--import-workers", type=int, default=1)
+    import_stage.add_argument("--grounding-catalog", type=Path)
     preflight = commands.add_parser("think-preflight", help="freeze provider-free batch controls")
     scripted = commands.add_parser("think-scripted", help="run the bounded no-change model fake")
     live = commands.add_parser(
@@ -233,6 +235,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         for capture_value, spool_value in args.input:
             manifest = TrialFileCustody(Path(capture_value)).verify_sealed()
             spools.append(TrialObservationSpool(Path(spool_value), manifest))
+        catalog = TrialGroundingCatalogV1()
+        if args.grounding_catalog is not None:
+            try:
+                catalog = TrialGroundingCatalogV1.model_validate_json(
+                    args.grounding_catalog.read_bytes(), strict=True
+                )
+            except (OSError, ValidationError):
+                raise SystemExit("trial grounding catalog is invalid") from None
         receipt = TrialSourceImporterV1(_connect(database_url)).run(
             tuple(spools),
             args.output,
@@ -243,6 +253,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 assimilation_batch_size=args.assimilation_batch_size,
                 import_workers=args.import_workers,
             ),
+            grounding_catalog=catalog,
         )
         print(
             "wrote content-free import receipt: "

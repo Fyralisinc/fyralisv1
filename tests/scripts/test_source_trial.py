@@ -51,6 +51,8 @@ def test_source_trial_cli_exposes_provider_free_pipeline_commands() -> None:
             "/tmp/spool",
             "--output",
             "/tmp/import.json",
+            "--grounding-catalog",
+            "/tmp/grounding.json",
         ]
     )
     preflight = parser.parse_args(
@@ -98,6 +100,7 @@ def test_source_trial_cli_exposes_provider_free_pipeline_commands() -> None:
 
     assert capture.command == "capture-normalize"
     assert import_stage.command == "import"
+    assert import_stage.grounding_catalog == Path("/tmp/grounding.json")
     assert preflight.command == "think-preflight"
     assert scripted.command == "think-scripted"
     assert live.command == "think-live-codex"

@@ -7482,3 +7482,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   planner, runbook, expedited plan and learning records. Supersede V1 for execution, retire/delete
   no receipt or runtime path, and preserve canonical Evidence, Object bindings, Retrieval budgeting,
   Semantic prompts, State behavior, fixed-count batching and every production gate unchanged.
+
+## DEC-20260906-260 — Ground trial actors by source identity and entities by an explicit catalog
+
+- Status: accepted for the temporary Slack/Notion trial lane only; it is not the production Phase 3
+  grounding or Phase 5 authorization design.
+- Authority: Sarthak Sharma, requesting project/change owner, selected the recommended bounded
+  actor/entity grounding upgrade on 2026-09-06 before the company-data trial.
+- Decision: register one Person Object per tenant, source instance and provider actor ID, without
+  claiming cross-source identity. Bind each author-bearing Evidence to that exact source reference
+  in addition to its required container. An optional strict catalog may give actor Objects readable
+  labels and seed typed Objects/aliases. Only deterministic longest, non-overlapping, unambiguous
+  exact mentions bind; collisions abstain. Do not use fuzzy matching, unrestricted NER, model calls,
+  guessed email identity or automatic merges.
+- Receipt and readiness: new imports emit `trial-canonical-import-v2`, commit the catalog digest and
+  separately count required container, actor and curated-entity bindings. Think preflight requires
+  one trusted container binding per Evidence, aggregates all resolved Object IDs and budgets their
+  names/aliases. Historical V1 receipts stay readable; their databases are not compatible with the
+  new Evidence source header and must not be reused.
+- Lifecycle: add trial catalog/example/tests and V2 receipt; modify only trial adapters, importer,
+  preflight, CLI, runbook and records. Supersede V1 for new trial imports while preserving its parser
+  and historical artifacts. Preserve migrations, canonical Object/State semantics, provider reads,
+  access behavior, fixed-count batching and every production gate. The requesting project/change
+  owner retains cleanup responsibility under TODO-20260906-076.

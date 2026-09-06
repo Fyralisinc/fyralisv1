@@ -82,7 +82,9 @@ def test_slack_trial_adapter_is_stable_and_keeps_wire_lineage_out_of_evidence_co
     assert candidate.kind == EvidenceKind.MESSAGE
     assert candidate.source_item_key == value.immutable_event_id
     assert candidate.revision_key == value.provider_revision_id
-    assert candidate.content == "Slack channel: launches\n\nLaunch café ✓"
+    assert candidate.content == (
+        "Slack channel: launches\nSlack actor: slack:user:U1\n\nLaunch café ✓"
+    )
     assert value.raw_objects[0].content_digest not in candidate.content
     assert ("trial_container_namespace", "slack.channel.id") in candidate.attributes
 
@@ -97,7 +99,7 @@ def test_notion_trial_adapter_preserves_structure_and_commits_all_raw_lineage() 
     assert occurrence.revision_order == 1
     assert occurrence.entitlement.capability == EntitlementCapability.COARSE_ORGANIZATION
     assert occurrence.blocks[0].kind == DocumentBlockKind.HEADING
-    assert occurrence.blocks[0].text == "Launch plan"
+    assert occurrence.blocks[0].text == "Launch plan\nNotion last editor: notion:user:U1"
     assert occurrence.blocks[1].heading_level == 2
     expected_raw_digest = hashlib.sha256(
         b'[["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",321]]'
