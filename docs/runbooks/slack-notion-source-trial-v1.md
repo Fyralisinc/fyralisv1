@@ -286,6 +286,26 @@ rehearsal evidence only; exact catalog grounding materially increases first-impo
 Historical `trial-think-preflight-v1` receipts omit mandatory Retrieval cost. Preserve them as
 evidence, but do not pass them to either scripted or live Think; both controllers accept V2 only.
 
+### Latest real-provider synthetic Notion scale evidence
+
+On 2026-09-06, an owner-sandbox internal connection with Read and Insert content created 43
+synthetic pages/48,000 blocks beneath one shared parent. Treat the parent as the sharing boundary,
+not the capture root: allowlisting it aggregates all descendants into one observation. The exact 43
+generated page IDs were instead captured as independent roots with two workers and a 350 ms shared
+request interval. Capture and credential-free replay produced 43 observations, 48,000 blocks and
+32,391,000 characters with zero skips/truncations.
+
+Four-worker canonical import into fresh PostgreSQL 16 + pgvector 0.8.6 produced 12,120 Evidence and
+24,240 exact document/actor bindings; exact replay took about twelve minutes and reproduced the
+receipt. Five-item preflight produced 2,424 full batches, peaking at 19,611 mandatory-context
+characters under the 20,000 cap. One provider-free batch published five routes and left 12,115
+pending with no State effect or external call. Do not use batch size one in this temporary
+controller: TODO-20260906-078 records a receipt/accounting mismatch discovered after one local
+route side effect. Never use the 181,800,000-token full-drain ceiling as authorization for paid
+Think; choose and approve a tiny company-relevant cohort separately. After any scripted or live
+Think batch publishes routes, do not add the other source to that database: seal both source spools
+first and import them together into a fresh combined-rehearsal database.
+
 ## Explicit stop before external Think
 
 This command contains no external-provider selector and cannot invoke Codex. Do not substitute a

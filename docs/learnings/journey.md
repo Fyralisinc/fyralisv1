@@ -145,7 +145,10 @@ dated journey entries are append-only and preserve what happened, including mist
   across independent Slack conversations and Notion roots with atomic shared bounds and canonical
   sealing; the default remains one and multi-user, live-provider and production throughput remain
   gated. TRIAL-6E adds authority-bound shared request pacing across those workers and retries; live
-  provider behavior and production quota coordination remain gated.
+  provider behavior and production quota coordination remain gated. A subsequent owner-sandbox
+  synthetic Notion scale proof now covers 48,000 real-provider blocks through sealed capture,
+  canonical replay and one provider-free Think batch; customer data and production operation remain
+  gated.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -12050,3 +12053,52 @@ credential, schema, migration, normalized contract, Evidence/Object path, access
 code changed. The connector suite, targeted Ruff/mypy, architecture and regenerated contract
 snapshot gate pass; live-provider rate behavior remains an explicit rehearsal observation rather
 than a production claim.
+
+## 2026-09-06 — Real Notion accepts and V1 ingests the 48,000-block synthetic rehearsal
+
+The sibling spammer's committed live-Notion seeder first passed six provider-free transport,
+pacing, checkpoint, drift and ambiguous-response tests. Its first real create request returned
+HTTP 403 while parent reads succeeded, proving page sharing alone was insufficient; enabling the
+connection's Insert content capability cleared the gate. The bounded canary then created five
+pages/200 blocks and exactly reconciled them. A parent-root V1 capture correctly aggregated those
+descendants into one observation and skipped five structural child-page markers. That sealed
+capture is preserved, but it was rejected for Think rehearsal because a Notion allowlisted root is
+also the normalized observation boundary. A fresh exact five-child allowlist produced five
+observations, 200 blocks, zero skips/truncations and credential-free sealed replay.
+
+The canary imported five observations into 25 bounded Evidence with 50 exact document/actor
+bindings. A batch-size-one preflight passed, but scripted Think used the workflow's legacy scalar
+result at that size, published one route, then failed its controller-level plural-result assertion
+without emitting a receipt. The database is preserved as a mode-0600 custom dump with SHA-256
+`02bd8c78e2c9794df685bf417d75f768da802df762ccc63e27e0fdd76c195287`; it must not be resumed.
+No external model ran. A fresh batch-size-two database then passed exact import replay, preflight
+and one provider-free batch with two published routes and 23 pending.
+
+After that gate, the seeder created 40 750-block documents and three 6,000-block documents beneath
+the owner-sandbox parent: exactly 43 pages/48,000 blocks. V1 independently read them as 43 roots
+using two workers and a shared 350 ms pace. Sealed capture and credential-free replay reproduced
+the exact spool digest, 48,000 blocks and 32,391,000 characters with zero skips/truncations; the
+largest normalized observation was 5,562,907 bytes. A fresh pinned PostgreSQL 16 + pgvector 0.8.6
+database imported 12,120 Evidence and 24,240 exact document/actor bindings, released 12,120 routes,
+registered 44 source-scoped Objects and reproduced the exact receipt on replay. First import and
+replay each required roughly twelve minutes, demonstrating that exact binding revalidation—not
+provider acquisition—is currently the dominant restart cost at this scale.
+
+The five-Evidence preflight covered 2,424 full batches. Its maximum mandatory context was 19,611
+characters under the 20,000-character bootstrap cap and its maximum trigger was 18,725 characters.
+The full-drain conservative ceiling is 12,120 physical calls and 181,800,000 input tokens, so no
+paid broad drain is authorized. One provider-free batch completed in one local fake call, published
+exactly five routes, left 12,115 pending and produced zero failures, retries, external calls or
+State effects. The Notion-only proof database remains running on loopback port 55443 for inspection;
+because five routes are now published, strict import correctly forbids adding a later Slack spool
+to it. The combined rehearsal must use a fresh database after both sealed source spools exist. The
+two smaller canary containers were removed after preserving required receipts and the failed-run
+dump.
+
+Lifecycle accounting: add protected synthetic Notion pages, capture/spool/import/preflight/scripted
+receipts and this proof record; modify no V1 source, contract, schema, migration, runtime role or
+Think behavior. Supersede the parent-root and batch-size-one operational configurations for this
+rehearsal only; preserve their sealed artifacts as diagnostic evidence. Keep the exact child-root
+configuration, fixed-count batch size five, canonical segmentation, source-scoped actor grounding,
+access/production gates and paid-Think stop. The customer trial, Slack half, model egress and
+production Kafka/S3 path remain separate.

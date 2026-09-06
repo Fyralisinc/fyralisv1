@@ -4860,3 +4860,28 @@ Future guardrail: place one monotonic request-start schedule beneath all workers
 for a provider connection. Keep provider `Retry-After` authoritative, bind every nondefault pace to
 capture authority, and qualify the chosen interval against the live provider rather than treating a
 provider-free clock test as a throughput claim.
+
+## LRN-20260906-332 — A Notion allowlisted root is also an observation boundary
+
+Allowlisting a parent page does not produce one observation for each child page. The recursive
+normalizer correctly aggregates the complete descendant tree into the one approved root
+observation and treats child-page marker blocks as unsupported structure. That is useful hierarchy
+behavior but can create an oversized Evidence/Think unit when a load generator nests many large
+documents beneath one parent.
+
+Future guardrail: use the parent only as the human sharing boundary. Discover and capture each
+intended document page as an independent allowlisted root when downstream document identity and
+batching require independent observations. Prove the canary's observation count and prompt cost
+before generating a large corpus.
+
+## LRN-20260906-333 — Validate controller result shape before claiming a batch
+
+The trial preflight contract allowed assimilation batch size one, but the workflow intentionally
+uses its scalar compatibility result at that size while the scripted controller requires a plural
+fixed-count result. The controller detected the mismatch only after the worker had published one
+route, so it emitted no receipt for a real side effect.
+
+Future guardrail: a bounded controller must reject unsupported batch-policy/result combinations
+before composing or claiming work. Until that contract is repaired, trial source rehearsals must
+use a proven fixed-count size greater than one and preserve any size-one failure database rather
+than retrying it.
