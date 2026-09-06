@@ -144,7 +144,8 @@ dated journey entries are append-only and preserve what happened, including mist
   exact preflight and one scripted Think batch. TRIAL-6D adds opt-in one-to-16 worker acquisition
   across independent Slack conversations and Notion roots with atomic shared bounds and canonical
   sealing; the default remains one and multi-user, live-provider and production throughput remain
-  gated.
+  gated. TRIAL-6E adds authority-bound shared request pacing across those workers and retries; live
+  provider behavior and production quota coordination remain gated.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -12032,3 +12033,20 @@ architecture boundaries, public contract snapshots and diff hygiene pass. The 1,
 run remains explicitly non-green with the previously evidenced classes of unavailable checked-in
 evaluation artifacts, no default PostgreSQL server and a missing local wheel build backend; none of
 its failures are in the changed connector or trial paths, so it is not relabeled green.
+
+## 2026-09-06 — Shared request pacing protects concurrent live-source acquisition
+
+TRIAL-6E began with a failing concurrent fake-clock test because the shared HTTP helper had no
+minimum request-start interval. The smallest change adds a strict zero-to-60-second millisecond
+setting and one monotonic schedule protected by the existing request lock. Every worker and retry
+using that client now shares the same pace; provider `Retry-After`, retry ceilings, request budgets,
+timeouts and response bounds remain unchanged. Zero preserves historical digest semantics, while a
+nonzero interval is authority-bound and requires fresh custody.
+
+The live Notion rehearsal uses a 350 ms minimum interval and two acquisition workers. That targets
+about 2.86 request starts per second below Notion's documented average connection limit while still
+allowing independent page work to overlap during response latency. No provider was contacted and no
+credential, schema, migration, normalized contract, Evidence/Object path, access behavior or Think
+code changed. The connector suite, targeted Ruff/mypy, architecture and regenerated contract
+snapshot gate pass; live-provider rate behavior remains an explicit rehearsal observation rather
+than a production claim.

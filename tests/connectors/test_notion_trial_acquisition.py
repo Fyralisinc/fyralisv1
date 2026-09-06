@@ -193,6 +193,7 @@ def test_notion_default_worker_count_keeps_existing_digest_semantics() -> None:
     configuration = config("http://127.0.0.1:7006")
     legacy = configuration.model_dump(mode="json", exclude={"enabled"})
     legacy["limits"].pop("acquisition_workers")
+    legacy["http_limits"].pop("minimum_request_interval_milliseconds")
     legacy["allowed_page_ids"] = sorted(configuration.allowed_page_ids)
     raw = json.dumps(legacy, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
 

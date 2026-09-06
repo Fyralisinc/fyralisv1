@@ -49,6 +49,7 @@ class SourceHttpLimitsV1(Contract):
     max_attempts: Annotated[int, Field(ge=1, le=5)] = 3
     max_retry_after_seconds: Annotated[int, Field(ge=0, le=300)] = 60
     max_response_bytes: Annotated[int, Field(ge=1024, le=67_108_864)] = 8_388_608
+    minimum_request_interval_milliseconds: Annotated[int, Field(ge=0, le=60_000)] = 0
 
 
 class SourceJsonResponseV1(Contract):
@@ -106,6 +107,7 @@ class SourceHttpClient:
         default_headers: Mapping[str, str] | None = None,
         request_budget: int | None = None,
         sleep: Callable[[float], None] = time.sleep,
+        monotonic: Callable[[], float] = time.monotonic,
     ) -> None:
         self._base_url = validate_trial_base_url(base_url)
         self._credential = credential
@@ -117,6 +119,8 @@ class SourceHttpClient:
         self._requests = 0
         self._request_lock = threading.Lock()
         self._sleep = sleep
+        self._monotonic = monotonic
+        self._next_request_at: float | None = None
         self._opener = build_opener(ProxyHandler({}), _NoRedirects())
 
     def __repr__(self) -> str:
@@ -169,6 +173,12 @@ class SourceHttpClient:
                 if self._request_budget is not None and self._requests >= self._request_budget:
                     raise SourceHttpError("source request budget exhausted")
                 self._requests += 1
+                interval = self._limits.minimum_request_interval_milliseconds / 1000
+                if interval:
+                    now = self._monotonic()
+                    if self._next_request_at is not None and now < self._next_request_at:
+                        self._sleep(self._next_request_at - now)
+                    self._next_request_at = self._monotonic() + interval
             try:
                 with self._opener.open(
                     request, timeout=self._limits.request_timeout_seconds

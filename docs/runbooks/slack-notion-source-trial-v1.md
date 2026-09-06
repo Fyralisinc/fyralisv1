@@ -17,6 +17,10 @@ that always records `no_change`; it intentionally creates no Object-State effect
   workspace identity, exact channel/page allowlist, oldest Slack timestamp and hard HTTP/content
   bounds. Set `credential_reference.variable_name` to a dedicated environment-variable name.
   Never put a token in either file.
+- For the disposable live-source rehearsal, set Slack `limits.acquisition_workers` to `4`. Set
+  Notion `limits.acquisition_workers` to `2` and
+  `http_limits.minimum_request_interval_milliseconds` to `350`; this paces all Notion worker and
+  retry request starts through one shared schedule rather than relying on repeated `429` responses.
 - Copy the disabled templates in `docs/examples/slack-source-trial-config.json` and
   `docs/examples/notion-source-trial-config.json` outside the repository, replace every approved
   placeholder, and enable only those protected copies. Do not edit the safe defaults in place.
@@ -91,6 +95,10 @@ The same command resumes an incomplete paginated capture from durable checkpoint
 spool manifests exist, it verifies their bytes and exact configuration authority and performs no
 provider request. A changed tenant, source, installation generation, allowlist, bound or provider
 origin requires a new capture root.
+
+The acquisition worker count and any nonzero minimum request interval are part of capture authority.
+Changing either requires a fresh capture and spool root. The interval defaults to zero only for
+backward compatibility and fast loopback mocks; do not use zero for the large real-Notion rehearsal.
 
 Slack configurations generated from onboarding also carry the exact selected
 `conversation_kinds`. Public-only historical configurations omit the field and retain their prior

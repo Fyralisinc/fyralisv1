@@ -283,6 +283,8 @@ def notion_configuration_digest_v1(configuration: NotionInstallationConfigV1) ->
     value = configuration.model_dump(mode="json", exclude={"enabled"})
     if configuration.limits.acquisition_workers == 1:
         value["limits"].pop("acquisition_workers")
+    if configuration.http_limits.minimum_request_interval_milliseconds == 0:
+        value["http_limits"].pop("minimum_request_interval_milliseconds")
     value["allowed_page_ids"] = sorted(configuration.allowed_page_ids)
     raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(raw).hexdigest()

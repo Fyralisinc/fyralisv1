@@ -205,6 +205,103 @@ def test_concurrent_calls_share_one_exact_request_budget() -> None:
     assert len(requests) == 5
 
 
+def test_concurrent_calls_are_started_at_the_configured_minimum_interval() -> None:
+    now = 100.0
+    sleeps: list[float] = []
+    starts: list[float] = []
+    clock_lock = threading.Lock()
+
+    def monotonic() -> float:
+        with clock_lock:
+            return now
+
+    def sleep(seconds: float) -> None:
+        nonlocal now
+        sleeps.append(seconds)
+        with clock_lock:
+            now += seconds
+
+    class Response:
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self, limit: int) -> bytes:
+            return b'{"ok":true}'
+
+    class Opener:
+        def open(self, request: object, timeout: int) -> Response:
+            starts.append(monotonic())
+            return Response()
+
+    client = SourceHttpClient(
+        base_url="https://api.notion.com",
+        credential=SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+        limits=SourceHttpLimitsV1(minimum_request_interval_milliseconds=400),
+        sleep=sleep,
+        monotonic=monotonic,
+    )
+    client._opener = Opener()  # type: ignore[assignment]
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        assert all(pool.map(lambda _: client.get("/items").payload == {"ok": True}, range(3)))
+
+    assert starts == pytest.approx([100.0, 100.4, 100.8])
+    assert sleeps == pytest.approx([0.4, 0.4])
+
+
+def test_retry_attempts_share_the_same_minimum_interval() -> None:
+    now = 100.0
+    sleeps: list[float] = []
+    starts: list[float] = []
+
+    def monotonic() -> float:
+        return now
+
+    def sleep(seconds: float) -> None:
+        nonlocal now
+        sleeps.append(seconds)
+        now += seconds
+
+    class Response:
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self, limit: int) -> bytes:
+            return b'{"ok":true}'
+
+    class Opener:
+        attempts = 0
+
+        def open(self, request: object, timeout: int) -> Response:
+            starts.append(monotonic())
+            self.attempts += 1
+            if self.attempts == 1:
+                raise URLError("synthetic transport failure")
+            return Response()
+
+    client = SourceHttpClient(
+        base_url="https://api.notion.com",
+        credential=SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+        limits=SourceHttpLimitsV1(
+            max_attempts=2,
+            minimum_request_interval_milliseconds=3_000,
+        ),
+        sleep=sleep,
+        monotonic=monotonic,
+    )
+    client._opener = Opener()  # type: ignore[assignment]
+
+    assert client.get("/items").payload == {"ok": True}
+    assert starts == [100.0, 103.0]
+    assert sleeps == [1.0, 2.0]
+
+
 def test_config_is_closed_secret_reference_only_and_endpoints_are_unambiguous() -> None:
     reference = EnvironmentSecretReferenceV1(variable_name="FYRALIS_SLACK_TOKEN")
     assert reference.variable_name == "FYRALIS_SLACK_TOKEN"
@@ -212,6 +309,8 @@ def test_config_is_closed_secret_reference_only_and_endpoints_are_unambiguous() 
         EnvironmentSecretReferenceV1(variable_name="token-value")
     with pytest.raises(ValidationError):
         SourceHttpLimitsV1(max_attempts=9)
+    with pytest.raises(ValidationError):
+        SourceHttpLimitsV1(minimum_request_interval_milliseconds=60_001)
 
     assert validate_trial_base_url("http://127.0.0.1:7001") == "http://127.0.0.1:7001"
     assert validate_trial_base_url("https://api.notion.com") == "https://api.notion.com"

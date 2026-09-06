@@ -398,6 +398,8 @@ def slack_configuration_digest_v1(configuration: SlackInstallationConfigV1) -> s
     value = configuration.model_dump(mode="json", exclude={"enabled"})
     if configuration.limits.acquisition_workers == 1:
         value["limits"].pop("acquisition_workers")
+    if configuration.http_limits.minimum_request_interval_milliseconds == 0:
+        value["http_limits"].pop("minimum_request_interval_milliseconds")
     value["allowed_channel_ids"] = sorted(configuration.allowed_channel_ids)
     if configuration.conversation_kinds == PUBLIC_SLACK_CONVERSATION_KINDS:
         value.pop("conversation_kinds")

@@ -4849,3 +4849,14 @@ Future guardrail: after selection, reacquire and persist metadata by exact selec
 the discovery inventory contains sensitive unselected resources. Bind the selected resource kind
 into configuration authority, reject kind drift before content reads, and retain broad inventory
 only in the short-lived protected onboarding session.
+
+## LRN-20260906-331 — Concurrency needs one shared request-start schedule
+
+Bounded worker counts control in-flight work but do not prevent every worker from starting a
+provider request at once. Reactive `429` handling alone can therefore create an avoidable burst and
+then make all workers retry together.
+
+Future guardrail: place one monotonic request-start schedule beneath all workers and retry attempts
+for a provider connection. Keep provider `Retry-After` authoritative, bind every nondefault pace to
+capture authority, and qualify the chosen interval against the live provider rather than treating a
+provider-free clock test as a throughput claim.

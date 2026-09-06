@@ -7600,3 +7600,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Preserve raw custody ordering, normalization, canonical Evidence/Object semantics, fixed-count
   downstream batching, deployed-role defaults and every live/production gate. Distributed leases,
   Kafka/S3 runtime and continuous ingestion remain outside this boundary.
+
+## DEC-20260906-265 — Pace concurrent source requests through one shared monotonic schedule
+
+- Status: accepted for the temporary provider-free Slack/Notion trial lane; real provider behavior
+  and production quota coordination remain separately gated.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized the Notion seeding and
+  pacing preparation on 2026-09-06.
+- Decision: `SourceHttpLimitsV1` may specify a zero-to-60-second minimum interval in milliseconds.
+  One source client serializes request-start reservations across all acquisition workers and retry
+  attempts using a monotonic clock. The request budget is reserved before pacing, `Retry-After`
+  remains authoritative, and credentials/body bytes never enter diagnostics.
+- Compatibility and operation: zero is the historical default and is omitted from Slack/Notion
+  authority digests. Any nonzero value changes capture authority and requires fresh custody. Use
+  350 ms with two workers for the real Notion rehearsal; treat observed `429` or latency evidence as
+  reason to slow down, never to bypass provider limits.
+- Lifecycle: add one strict shared HTTP field and focused concurrent pacing tests; modify provider
+  configuration digests, public snapshots, the expedited plan and runbook. Supersede, retire or
+  delete nothing. Preserve pagination, custody, normalization, canonical import, batching and Think.

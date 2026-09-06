@@ -181,6 +181,7 @@ def test_public_only_configuration_keeps_pre_private_digest_semantics() -> None:
     configuration = config("http://127.0.0.1:7001")
     legacy = configuration.model_dump(mode="json", exclude={"enabled", "conversation_kinds"})
     legacy["limits"].pop("acquisition_workers")
+    legacy["http_limits"].pop("minimum_request_interval_milliseconds")
     legacy["allowed_channel_ids"] = sorted(configuration.allowed_channel_ids)
     raw = json.dumps(legacy, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
 

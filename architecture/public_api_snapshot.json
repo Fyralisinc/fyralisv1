@@ -1851,6 +1851,13 @@
         "title": "Max Retry After Seconds",
         "type": "integer"
       },
+      "minimum_request_interval_milliseconds": {
+        "default": 0,
+        "maximum": 60000,
+        "minimum": 0,
+        "title": "Minimum Request Interval Milliseconds",
+        "type": "integer"
+      },
       "request_timeout_seconds": {
         "default": 30,
         "maximum": 120,
@@ -2044,6 +2051,13 @@
             "maximum": 300,
             "minimum": 0,
             "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
             "type": "integer"
           },
           "request_timeout_seconds": {
@@ -2269,6 +2283,13 @@
             "maximum": 300,
             "minimum": 0,
             "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
             "type": "integer"
           },
           "request_timeout_seconds": {
@@ -2582,6 +2603,13 @@
             "title": "Max Retry After Seconds",
             "type": "integer"
           },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
+            "type": "integer"
+          },
           "request_timeout_seconds": {
             "default": 30,
             "maximum": 120,
@@ -2827,6 +2855,13 @@
             "maximum": 300,
             "minimum": 0,
             "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
             "type": "integer"
           },
           "request_timeout_seconds": {
