@@ -449,3 +449,9 @@ selection, truncation visibility, gap-recovery policy, nonrestrictive truncated 
 Search finalization pass provider-free checks and saved-snapshot selection replay. This closes
 the implementation deferral recorded after Q2; live requalification, safe harness stopping, full
 company story, transfer and production promotion remain deferred. No new live authorization used.
+
+2026-09-06 fresh live qualification authorized and attempted on 29ca1c9a. Harness safe checkpoint
+stopping is implemented and exercised successfully. Q2 selector and initial full comparison now
+have live evidence, but citation-support repair lost the comparison; investigate broad synthesized
+support/answer overlap and repair guidance before another run. No repair or retry is included in
+this completed attempt. Full story, transfer and production promotion remain deferred.

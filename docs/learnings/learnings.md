@@ -5195,3 +5195,11 @@ Missing selected context is not missing knowledge. Recovery needs both a nonrest
 scope when the sample is truncated and a chance to explain empty results. Preserve access and
 round bounds while allowing a read-only partial answer. Scripted continuation proves the runtime
 path, not that a live model will consistently choose it.
+
+## 2026-09-06 — A successful initial answer can regress during citation repair
+
+Inspect both the rejected answer and its repair. This live Q2 had all six durations in both inputs
+and a correct first comparison; a broad synthesized support set required an extra deployment-page
+citation. A generic repair diagnostic led the model to discard the comparison instead. Raw Evidence
+retrieval truncation is distinct from missing State. Do not diagnose every missing-value answer as
+selector loss, or assume a citation-valid repair preserves the initial answer's supported meaning.

@@ -7685,3 +7685,13 @@ A known-truncated single Object cannot hard-scope Search. Distinct repeated/empt
 may reach a read-only partial answer; duplicate questions, round bounds and write-mode no-progress
 stops remain. The saved failure and thirteen new regressions establish the smallest core; no live
 quality or scale claim follows the 164 provider-free checks.
+
+## DEC-20260906-280 — Stop the evaluation harness at reviewed checkpoints
+
+Fresh live authorization follows the Question implementation closeout. The prior provider-child
+termination allowed later work, so live story batches now pause outside model execution for a
+reasoned operator continue/stop record. Timeout/invalid/stop decisions fail closed through normal
+receipt/dump handling. Require completed width-20 database batch receipts, not native cursor alone.
+Four provider-free tests cover the boundary. This is evaluation-only: no product schema/worker,
+model authority change or source hint. On 29ca1c9a the Q2 failure stopped exactly at forty records
+and twelve calls, preserving a normal receipt; no automatic retry, transfer or runtime repair.

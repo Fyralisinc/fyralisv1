@@ -6,6 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
+- Fresh reviewed live run on 29ca1c9a passed B1 and B2 State/Learning but failed Q2 answer repair.
+  All six durations were exposed and initially answered correctly. A synthesized-support citation
+  check triggered repair, which dropped A/B/C values despite their remaining in context. Stopped
+  cleanly at two width-20 batches/forty records/twelve calls; no third batch. Exact-commit preflight
+  passed 161 records. Failed database/dump/receipt retained; full live quality and transfer remain
+  unqualified. See `docs/reports/question-coverage-live-20260906.md`.
 - Question comparison repairs now pass 164 focused provider-free tests. Question selection uses
   twelve Objects/64 entries inside the existing 8,000-character budget, prioritizes requested
   dimensions across Objects, and exposes authorized truncation. Prompt v50 asks for gap recovery;
@@ -12896,3 +12902,12 @@ Question comparison repairs now pass 164 focused provider-free tests. Question s
   answer. Original Q2 snapshot now exposes all six January durations using 6,178 characters.
   No new live run or retained-database write; live model quality remains unqualified. See
   `docs/reports/question-comparison-coverage-20260906.md`.
+
+## 2026-09-06 — Reviewed live question qualification
+
+Fresh reviewed live run on 29ca1c9a passed B1 and B2 State/Learning but failed Q2 answer repair.
+  All six durations were exposed and initially answered correctly. A synthesized-support citation
+  check triggered repair, which dropped A/B/C values despite their remaining in context. Stopped
+  cleanly at two width-20 batches/forty records/twelve calls; no third batch. Exact-commit preflight
+  passed 161 records. Failed database/dump/receipt retained; full live quality and transfer remain
+  unqualified. See `docs/reports/question-coverage-live-20260906.md`.
