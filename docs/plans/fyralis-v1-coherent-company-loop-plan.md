@@ -88,3 +88,13 @@ migration 027 preserve the v12 contract and migration 026 as historical evidence
 column is needed. Add a real Investigation-store local settlement between State arrival and Learning
 in the existing six-case regression; retain interruption and access tests. Qualify current bytes
 without providers only, and keep full live coherence explicitly unqualified.
+
+
+## Closeout
+
+Gates 1–4 pass provider-free regression, including six actual Projects, local settlement handoff,
+access and interrupted recovery. Gate 5 passes native provider-free execution on exact d18eb614;
+its single live attempt on 4f438a0f failed after forty records/twelve calls. Both newly found failures
+have bounded post-stop fixes but no live requalification. Transfer is not run. Both rehearsal
+databases were verified/dumped and removed; all failed evidence remains retained. See the dated
+coherent-company-loop report for artifacts, source digests, removed paths and remaining proof limits.

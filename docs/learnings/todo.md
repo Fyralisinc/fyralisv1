@@ -432,3 +432,8 @@ scientific question have bounded post-stop repairs. Complete live company cohere
 qualifier/acceptance/dependency behavior, and conditional transfer remain unqualified. There is no
 second live run under this plan. Background Learning concurrency, generic semantic judges, Object
 creation and production promotion remain outside this work. See DEC-278 and the closeout report.
+
+2026-09-06 closeout: post-stop d18eb614 passes 283 focused tests and the complete 161-record native
+provider-free rehearsal. Implementation/recovery gates are complete; the full live semantic gate
+remains failed/unqualified and transfer remains deferred. Rehearsal database cleanup is complete
+with verified retained dumps. The failed live database remains intentionally retained as evidence.

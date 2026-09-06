@@ -80,7 +80,7 @@ question/Search checks or final replay. None of those live semantic gates is cla
 - 283 focused tests cover admission, provider constraints, State selection, Scientific Learning,
   inquiry storage, migrations, normal runtime and recovery. Scoped Ruff, strict mypy over five
   affected core/provider files, public contract snapshot and diff checks pass.
-- The six-case test explicitly asserts six Projects and eighteen current lineages. It exercises
+- The six-case test explicitly asserts six Projects and eighteen current observed Project lineages. It exercises
   both open and locally resolved inquiries, original-seed replay, exactly-once follow-through,
   private exclusion, and interrupted discovery/write/settlement. An early fixture requested six
   but silently returned three; the fixture was corrected and the earlier logs remain preserved.
@@ -89,8 +89,16 @@ question/Search checks or final replay. None of those live semantic gates is cla
   44 scripted calls. Receipt:
   `artifacts/evaluation/changing-company-story-v2/provider-free-20260906T043917Z/receipt.json`.
   The dump was SHA/catalog-verified and its disposable database removed; `cleanup-v1.json` records it.
-- Post-stop current-byte native rehearsal is recorded separately below after execution. A scripted
-  rehearsal proves composed plumbing, not that a live model maintains the complete company story.
+- The post-stop exact-`d18eb6148e40c8be0193787d9dc46d3f46e97f45` native rehearsal also passed all
+  161 records, all thirteen questions, Search follow-ups and call-free replay in 44 scripted calls.
+  Receipt: `artifacts/evaluation/changing-company-story-v2/provider-free-20260906T050618Z/receipt.json`.
+  Runtime digest: `dcaea4c17c345092e9cfd7d228238ca8af59a893f0dc960c3465f8697b3eb0d6`.
+  Its 509,842-byte dump has SHA-256
+  `11aa2810ac50ac79b1b3f27687129fc6e7b35b5278b8730367b31fbbd8eb3965`; it was SHA/catalog-verified
+  before removing its inactive disposable database. `cleanup-v1.json` preserves that accounting.
+  No live call followed the earlier stop. A scripted rehearsal proves composed plumbing, not that
+  a live model maintains the complete company story. Later documentation-only closeout does not
+  change these qualified runtime bytes.
 - Architecture checking still reports the same two pre-existing cross-component private imports:
   `semantic_loop/state_entry_routing.py` to `retrieval.fusion`, and
   `evaluation/scientific_learning_world_model.py` to `semantic_loop.learning`. They were not expanded

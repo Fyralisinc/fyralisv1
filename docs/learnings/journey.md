@@ -12,8 +12,10 @@ dated journey entries are append-only and preserve what happened, including mist
   Assimilation's local settlement removed the original question from open-only discovery. Scientific
   v13/prompt v15 now includes resolved-inquiry follow-through and exact provider case-ID choices,
   with migration 027 preserving v12. Recovery keeps the original settlement and uses the journaled
-  transition. Further work under this authorization is provider-free qualification and closeout;
-  no second live or transfer run will follow. See the coherent-company-loop plan and report.
+  transition. All 283 focused tests and the exact-d18eb614 native provider-free story now pass:
+  161 records, thirteen questions, actual Search and call-free replay. Both rehearsal databases were
+  removed after dump verification. The live failure database remains retained; no second live or
+  transfer run occurred. See `docs/reports/coherent-company-loop-20260906.md` for proof and limits.
 - In isolated `codex/changing-company-story`, read-only question uncertainty context is implemented.
   The one authorized native company-story baseline completed 161 records in eight width-20 batches
   plus a correction, twelve questions and call-free replay, using 72 successful physical calls.
@@ -12846,3 +12848,16 @@ contracts and the public snapshot are aligned. DEC-278 records the narrow change
 static-schema experiment. No additional model call is made. An earlier fixture limitation was also
 corrected: the requested six Projects had been silently capped at three. The new test explicitly
 asserts six, eighteen current lineages, resolved/open handoff, access and interrupted recovery.
+
+## 2026-09-06 — Coherent-loop closeout
+
+All 283 focused tests pass, along with scoped Ruff, strict mypy over five affected core/provider
+modules, public contract snapshot and diff checks. Exact d18eb614 completed the 161-record native
+provider-free story, thirteen questions, Search and call-free replay in forty-four scripted calls.
+Its source digest is dcaea4c17c345092e9cfd7d228238ca8af59a893f0dc960c3465f8697b3eb0d6.
+Both native rehearsal databases were removed only after dump SHA/catalog verification and inactive
+session checks; separate cleanup receipts preserve the original run receipts. The failed live
+bundle and database, original v1 receipts and main remain untouched. The two pre-existing global
+architecture violations remain explicitly reported. Implementation and authorized bounded
+qualification are closed; full live semantic proof and conditional transfer remain unqualified.
+No second live call, production promotion, Object registry change or further autonomous run follows.
