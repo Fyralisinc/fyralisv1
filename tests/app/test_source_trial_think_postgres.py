@@ -79,7 +79,6 @@ def test_think_preflight_is_content_free_exact_and_does_not_claim_routes(
     controls = TrialThinkControlsV1(
         assimilation_batch_size=2,
         rendered_prompt_character_limit=60_000,
-        maximum_stage_batches=25,
     )
 
     with pytest.raises(TrialSourceImportError, match="digest does not match"):
@@ -110,6 +109,7 @@ def test_think_preflight_is_content_free_exact_and_does_not_claim_routes(
     assert plan.maximum_rendered_prompt_characters == 900_000
     assert plan.controls.semantic_config.prompt_version == STATE_ONLY_PROMPT_VERSION
     assert plan.controls.semantic_config.protocol_version == STATE_ONLY_PROTOCOL_VERSION
+    assert plan.controls.maximum_stage_batches is None
     assert _route_counts(postgres_database_url) == (6, 0)
     text = (tmp_path / "think-preflight.json").read_text(encoding="utf-8")
     assert "Synthetic message" not in text
@@ -175,7 +175,6 @@ def test_scripted_think_drain_pauses_resumes_and_accounts_for_every_batch(
     controls = TrialThinkControlsV1(
         assimilation_batch_size=2,
         rendered_prompt_character_limit=60_000,
-        maximum_stage_batches=25,
     )
     TrialThinkPlannerV1(connection_factory).freeze(
         tmp_path / "import.json",
@@ -219,7 +218,7 @@ def test_scripted_think_drain_pauses_resumes_and_accounts_for_every_batch(
         assert connection.execute("SELECT count(*) FROM semantic_runs.runs").fetchone() == (3,)
 
 
-def test_live_think_requires_egress_ack_and_runs_exactly_one_frozen_batch(
+def test_live_think_requires_exact_spend_ack_and_drains_all_frozen_batches(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     postgres_database_url: str,
     instant,
@@ -244,7 +243,6 @@ def test_live_think_requires_egress_ack_and_runs_exactly_one_frozen_batch(
         TrialThinkControlsV1(
             assimilation_batch_size=2,
             rendered_prompt_character_limit=60_000,
-            maximum_stage_batches=1,
         ),
         preflight_path,
     )
@@ -262,9 +260,36 @@ def test_live_think_requires_egress_ack_and_runs_exactly_one_frozen_batch(
             _sha256(preflight_path),
             tmp_path / "rejected.json",
             data_egress_acknowledged=False,
+            acknowledged_physical_call_ceiling=15,
         )
     assert model.requests == []
     assert _route_counts(postgres_database_url) == (6, 0)
+
+    with pytest.raises(TrialSourceImportError, match="physical-call ceiling"):
+        controller.run(
+            preflight_path,
+            _sha256(preflight_path),
+            tmp_path / "wrong-ceiling.json",
+            data_egress_acknowledged=True,
+            acknowledged_physical_call_ceiling=5,
+        )
+    assert model.requests == []
+    assert _route_counts(postgres_database_url) == (6, 0)
+
+    partial_receipt_path = tmp_path / "live-partial.json"
+    partial = controller.run(
+        preflight_path,
+        _sha256(preflight_path),
+        partial_receipt_path,
+        data_egress_acknowledged=True,
+        acknowledged_physical_call_ceiling=15,
+        batch_limit=1,
+    )
+
+    assert partial.attempted_batches == partial.completed_batches == 1
+    assert partial.acknowledged_physical_call_ceiling == 15
+    assert partial.maximum_physical_calls == 5
+    assert partial.remaining_planned_batches == 2
 
     receipt_path = tmp_path / "live.json"
     result = controller.run(
@@ -272,18 +297,20 @@ def test_live_think_requires_egress_ack_and_runs_exactly_one_frozen_batch(
         _sha256(preflight_path),
         receipt_path,
         data_egress_acknowledged=True,
+        acknowledged_physical_call_ceiling=15,
     )
 
-    assert result.attempted_batches == result.completed_batches == 1
-    assert result.physical_calls == result.model_calls_external == 1
-    assert result.maximum_physical_calls == 5
-    assert result.remaining_planned_batches == 2
+    assert result.attempted_batches == result.completed_batches == 2
+    assert result.physical_calls == result.model_calls_external == 2
+    assert result.acknowledged_physical_call_ceiling == 15
+    assert result.maximum_physical_calls == 10
+    assert result.remaining_planned_batches == 0
     assert result.provider_kind == "codex-cli-v1"
     assert result.model == "gpt-test-codex"
     assert result.reasoning_effort == "medium"
     assert result.state_effect_count == 0
-    assert len(model.requests) == 1
-    assert _route_counts(postgres_database_url) == (4, 2)
+    assert len(model.requests) == 3
+    assert _route_counts(postgres_database_url) == (0, 6)
     raw = receipt_path.read_text(encoding="utf-8")
     assert "Synthetic message" not in raw
     assert json.loads(raw)["data_egress_acknowledged"] is True

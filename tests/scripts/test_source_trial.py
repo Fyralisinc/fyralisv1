@@ -5,12 +5,14 @@ from pathlib import Path
 
 import pytest
 from psycopg import Connection
+from pydantic import SecretStr
 
 from fyralis.app.source_trial import (
     TrialImportLimitsV1,
     TrialSourceImportError,
     TrialSourceImporterV1,
 )
+from fyralis.app.trial_onboarding_oauth import TrialSecretStore
 from fyralis.connectors.notion import NotionInstallationConfigV1
 from fyralis.connectors.runtime import TrialFileCustody, TrialObservationSpool
 from fyralis.connectors.slack import SlackInstallationConfigV1
@@ -35,6 +37,21 @@ def test_source_trial_cli_exposes_provider_free_pipeline_commands() -> None:
             "slack",
             "--configuration",
             "/tmp/slack.json",
+            "--capture-root",
+            "/tmp/capture",
+            "--spool-root",
+            "/tmp/spool",
+            "--credential-vault",
+            "/tmp/credentials.gpg",
+        ]
+    )
+    export = parser.parse_args(
+        [
+            "capture-normalize-slack-export",
+            "--configuration",
+            "/tmp/slack.json",
+            "--export-root",
+            "/tmp/export",
             "--capture-root",
             "/tmp/capture",
             "--spool-root",
@@ -95,16 +112,21 @@ def test_source_trial_cli_exposes_provider_free_pipeline_commands() -> None:
             "--output",
             "/tmp/live.json",
             "--acknowledge-external-model-data-egress",
+            "--acknowledge-physical-call-ceiling",
+            "15",
         ]
     )
 
     assert capture.command == "capture-normalize"
+    assert capture.credential_vault == Path("/tmp/credentials.gpg")
+    assert export.command == "capture-normalize-slack-export"
     assert import_stage.command == "import"
     assert import_stage.grounding_catalog == Path("/tmp/grounding.json")
     assert preflight.command == "think-preflight"
     assert scripted.command == "think-scripted"
     assert live.command == "think-live-codex"
     assert live.acknowledge_external_model_data_egress is True
+    assert live.acknowledge_physical_call_ceiling == 15
     assert "--database-url" not in parser.format_help()
 
 
@@ -198,6 +220,96 @@ def test_capture_normalize_resumes_sealed_slack_without_provider_access(
     configuration_path.write_text(changed.model_dump_json(), encoding="utf-8")
     with pytest.raises(TrialSourceImportError, match="configuration"):
         main(arguments)
+
+
+def test_capture_normalize_resolves_provider_token_from_encrypted_vault(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    configuration = slack_config("http://127.0.0.1:7001")
+    configuration_path = tmp_path / "slack.json"
+    capture_root = tmp_path / "capture"
+    spool_root = tmp_path / "spool"
+    vault = tmp_path / "credentials.gpg"
+    passphrase = "synthetic-vault-passphrase-for-tests"
+    TrialSecretStore(vault, passphrase=SecretStr(passphrase)).put(
+        configuration.credential_reference.variable_name,
+        SecretStr("synthetic-cli-secret"),
+    )
+    monkeypatch.setenv("FYRALIS_TRIAL_VAULT_PASSPHRASE", passphrase)
+    monkeypatch.delenv(configuration.credential_reference.variable_name, raising=False)
+    responses = [
+        (200, {}, slack_fixture("auth.json")),
+        (200, {}, slack_fixture("channels_page_1.json")),
+        (200, {}, slack_fixture("channels_page_2.json")),
+        (200, {}, slack_fixture("history_page_1.json")),
+        (200, {}, slack_fixture("history_page_2.json")),
+        (200, {}, slack_fixture("replies.json")),
+    ]
+    with mock_source(responses) as (base_url, _):
+        configuration_path.write_text(
+            configuration.model_copy(update={"base_url": base_url}).model_dump_json(),
+            encoding="utf-8",
+        )
+        assert (
+            main(
+                [
+                    "capture-normalize",
+                    "--source",
+                    "slack",
+                    "--configuration",
+                    str(configuration_path),
+                    "--capture-root",
+                    str(capture_root),
+                    "--spool-root",
+                    str(spool_root),
+                    "--credential-vault",
+                    str(vault),
+                ]
+            )
+            == 0
+        )
+
+    assert (
+        TrialObservationSpool(spool_root, TrialFileCustody(capture_root).verify_sealed())
+        .verified_manifest()
+        .record_count
+        == 4
+    )
+
+
+def test_slack_export_command_uses_same_sealed_normalized_handoff(tmp_path: Path) -> None:
+    export_root = tmp_path / "export"
+    (export_root / "approved").mkdir(parents=True)
+    (export_root / "channels.json").write_text(
+        '[{"id":"C-ALLOWED","name":"approved"}]', encoding="utf-8"
+    )
+    (export_root / "approved" / "2024-01-01.json").write_text(
+        '[{"type":"message","user":"U-1","text":"approved history","ts":"1704067201.000000"}]',
+        encoding="utf-8",
+    )
+    configuration = slack_config("https://slack.com")
+    configuration_path = tmp_path / "slack.json"
+    configuration_path.write_text(configuration.model_dump_json(), encoding="utf-8")
+    capture_root = tmp_path / "capture"
+    spool_root = tmp_path / "spool"
+    arguments = [
+        "capture-normalize-slack-export",
+        "--configuration",
+        str(configuration_path),
+        "--export-root",
+        str(export_root),
+        "--capture-root",
+        str(capture_root),
+        "--spool-root",
+        str(spool_root),
+    ]
+
+    assert main(arguments) == 0
+    capture = TrialFileCustody(capture_root).verify_sealed()
+    spool = TrialObservationSpool(spool_root, capture)
+    assert spool.verified_manifest().record_count == 1
+    assert spool.read_verified()[0].payload.text == "approved history"
+    assert main(arguments) == 0
 
 
 def test_capture_normalize_resumes_sealed_notion_without_provider_access(

@@ -1,7 +1,10 @@
+from __future__ import annotations
+
 import base64
 import json
 import os
 import secrets
+import subprocess
 import tempfile
 import threading
 from collections.abc import Callable, Mapping
@@ -132,29 +135,63 @@ class TrialOAuthStateStore:
 
 
 class TrialSecretStore:
-    """Private, local token store for a disposable trial session."""
+    """GPG-encrypted local token vault for a disposable trial session."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(
+        self,
+        path: Path,
+        *,
+        passphrase: SecretStr,
+        gpg_executable: str = "gpg",
+    ) -> None:
+        raw_passphrase = passphrase.get_secret_value()
+        if not 16 <= len(raw_passphrase) <= 4096:
+            raise TrialOAuthError("credential-vault passphrase length is invalid")
+        if not gpg_executable or os.path.sep in gpg_executable:
+            raise TrialOAuthError("credential-vault encryption command is invalid")
         self._path = path
+        self._passphrase = passphrase
+        self._gpg_executable = gpg_executable
         self._lock = threading.Lock()
+
+    @classmethod
+    def from_environment(
+        cls,
+        path: Path,
+        *,
+        passphrase_reference: str = "FYRALIS_TRIAL_VAULT_PASSPHRASE",
+    ) -> TrialSecretStore:
+        passphrase = os.environ.get(passphrase_reference)
+        if not passphrase:
+            raise TrialOAuthError("credential-vault passphrase reference is not available")
+        return cls(path, passphrase=SecretStr(passphrase))
 
     def put(self, variable_name: str, value: SecretStr) -> None:
         EnvironmentSecretReferenceV1(variable_name=variable_name)
         with self._lock:
             tokens = self._read_tokens()
             secret = value.get_secret_value()
+            if not secret or len(secret) > 4096:
+                raise TrialOAuthError("provider credential length is invalid")
             current = tokens.get(variable_name)
             if current is not None and current != secret:
                 raise TrialOAuthError("secret store already contains a different token")
+            if current == secret:
+                return
             tokens[variable_name] = secret
             self._write(tokens)
 
     def resolve(self, variable_name: str) -> SecretStr:
+        EnvironmentSecretReferenceV1(variable_name=variable_name)
         with self._lock:
             token = self._read_tokens().get(variable_name)
         if token is None:
             raise TrialOAuthError("requested trial credential is not stored")
         return SecretStr(token)
+
+    def variable_names(self) -> tuple[str, ...]:
+        with self._lock:
+            return tuple(sorted(self._read_tokens()))
 
     def _read_tokens(self) -> dict[str, str]:
         if not self._path.exists():
@@ -172,40 +209,46 @@ class TrialSecretStore:
                 result[name] = value
             return result
 
+        if self._path.stat().st_size > 1_048_576:
+            raise TrialOAuthError("trial credential vault exceeded byte bound")
         try:
-            payload = json.loads(self._path.read_bytes(), object_pairs_hook=reject_duplicates)
+            decrypted = self._crypt(self._path.read_bytes(), decrypt=True)
+            payload = json.loads(decrypted, object_pairs_hook=reject_duplicates)
         except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
-            raise TrialOAuthError("trial secret store is unreadable") from error
+            raise TrialOAuthError("trial credential vault is unreadable") from error
         if (
             type(payload) is not dict
             or set(payload) != {"schema_version", "tokens"}
-            or payload.get("schema_version") != "trial-oauth-secrets-v1"
+            or payload.get("schema_version") != "trial-credential-vault-v1"
             or type(payload.get("tokens")) is not dict
             or any(
                 type(name) is not str or type(token) is not str
                 for name, token in payload["tokens"].items()
             )
         ):
-            raise TrialOAuthError("trial secret store is malformed")
+            raise TrialOAuthError("trial credential vault is malformed")
         return dict(payload["tokens"])
 
     def _write(self, tokens: dict[str, str]) -> None:
         raw = (
             json.dumps(
-                {"schema_version": "trial-oauth-secrets-v1", "tokens": tokens},
+                {"schema_version": "trial-credential-vault-v1", "tokens": tokens},
                 sort_keys=True,
                 separators=(",", ":"),
             )
             + "\n"
         ).encode()
+        encrypted = self._crypt(raw, decrypt=False)
         self._path.parent.mkdir(parents=True, exist_ok=True)
+        if self._path.parent.is_symlink() or not self._path.parent.is_dir():
+            raise TrialOAuthError("trial credential-vault directory is invalid")
         self._path.parent.chmod(0o700)
         descriptor, temporary = tempfile.mkstemp(
             prefix=f".{self._path.name}.", dir=self._path.parent
         )
         try:
             with os.fdopen(descriptor, "wb") as stream:
-                stream.write(raw)
+                stream.write(encrypted)
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, self._path)
@@ -218,6 +261,46 @@ class TrialSecretStore:
         finally:
             if os.path.exists(temporary):
                 os.unlink(temporary)
+
+    def _crypt(self, payload: bytes, *, decrypt: bool) -> bytes:
+        passphrase = self._passphrase.get_secret_value().encode()
+        read_descriptor, write_descriptor = os.pipe()
+        try:
+            passphrase_bytes = passphrase + b"\n"
+            if os.write(write_descriptor, passphrase_bytes) != len(passphrase_bytes):
+                raise TrialOAuthError("credential-vault passphrase transfer failed")
+        finally:
+            os.close(write_descriptor)
+        action = ["--decrypt"] if decrypt else ["--symmetric", "--cipher-algo", "AES256"]
+        try:
+            result = subprocess.run(
+                [
+                    self._gpg_executable,
+                    "--no-options",
+                    "--batch",
+                    "--yes",
+                    "--no-tty",
+                    "--pinentry-mode",
+                    "loopback",
+                    "--passphrase-fd",
+                    str(read_descriptor),
+                    *action,
+                ],
+                input=payload,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                check=False,
+                pass_fds=(read_descriptor,),
+            )
+        except OSError as error:
+            operation = "decrypted" if decrypt else "encrypted"
+            raise TrialOAuthError(f"trial credential vault could not be {operation}") from error
+        finally:
+            os.close(read_descriptor)
+        if result.returncode != 0 or not result.stdout:
+            operation = "decrypted" if decrypt else "encrypted"
+            raise TrialOAuthError(f"trial credential vault could not be {operation}")
+        return result.stdout
 
 
 class TrialOAuthConnectionV1(Contract):

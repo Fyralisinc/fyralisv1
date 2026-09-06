@@ -25,6 +25,13 @@ test doubles.
 
 ## Commands
 
+For the controlled Slack/Notion company-data handoff, start with
+[`docs/runbooks/company-slack-notion-handoff-v1.md`](docs/runbooks/company-slack-notion-handoff-v1.md).
+It covers direct hidden token entry into the encrypted local vault, read-only resource discovery,
+reviewed scope activation, disposable database setup, sealed capture/import, exact preflight and the
+explicitly acknowledged full Think drain. The older source-trial runbook is lower-level rehearsal
+documentation, not the tester entry point.
+
 ```bash
 make setup         # create the uv environment
 make architecture  # reject forbidden imports

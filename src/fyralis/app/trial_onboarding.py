@@ -1,4 +1,5 @@
 import threading
+from decimal import Decimal
 from pathlib import Path
 from typing import Annotated
 
@@ -44,6 +45,17 @@ class TrialOnboardingConfigV1(Contract):
     def output_is_absolute(cls, value: Path) -> Path:
         if not value.is_absolute():
             raise ValueError("trial onboarding output directory must be absolute")
+        return value
+
+    @field_validator("slack_oldest_timestamp")
+    @classmethod
+    def slack_history_boundary_is_positive(cls, value: str) -> str:
+        try:
+            valid = Decimal(value) > 0
+        except Exception as error:
+            raise ValueError("Slack oldest timestamp must be a positive timestamp") from error
+        if not valid:
+            raise ValueError("Slack oldest timestamp must be greater than zero")
         return value
 
 

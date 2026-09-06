@@ -7,7 +7,7 @@ import psycopg
 import pytest
 
 from fyralis.evidence import EvidenceLedger, SemanticRoute, SourceDescriptor
-from fyralis.foundation import SourceInstanceId, TenantId
+from fyralis.foundation import FrozenClock, SourceInstanceId, TenantId
 from fyralis.ingestion import (
     AdaptedEvidenceCommandV1,
     EvidenceSnapshotEnvelopeV1,
@@ -39,6 +39,10 @@ NORMALIZED = (
     / "expected_normalized_page_1.json"
 )
 NOW = datetime(2026, 9, 4, 9, 0, tzinfo=UTC)
+
+
+def _ledger(connection_factory) -> EvidenceLedger:
+    return EvidenceLedger(connection_factory, clock=FrozenClock(NOW))
 
 
 def _authority() -> TrustedJiraAuthorityV1:
@@ -128,7 +132,7 @@ def _counts(url: str) -> dict[str, int]:
 def test_first_delivery_persists_pending_custody_but_route_is_unclaimable(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
 
@@ -192,7 +196,7 @@ def test_first_delivery_persists_pending_custody_but_route_is_unclaimable(
 def test_duplicate_delivery_resumes_one_work_and_adds_only_new_lineage(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
     first = coordinator.coordinate_jira_v1(
@@ -219,7 +223,7 @@ def test_duplicate_delivery_resumes_one_work_and_adds_only_new_lineage(
 
 
 def test_crash_after_append_replays_to_complete_handoff(connection_factory) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
 
     class CrashOnce:
@@ -256,7 +260,7 @@ def test_crash_after_append_replays_to_complete_handoff(connection_factory) -> N
 def test_transactional_handoff_crash_rolls_back_and_replays_exactly_once(
     fault_point: str, postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
 
     class CrashOnce:
@@ -288,7 +292,7 @@ def test_transactional_handoff_crash_rolls_back_and_replays_exactly_once(
 def test_same_position_changed_wire_and_stale_generation_fail_closed(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
     coordinator.coordinate_jira_v1(
@@ -323,7 +327,7 @@ def test_same_position_changed_wire_and_stale_generation_fail_closed(
 def test_normalized_delivery_position_cannot_be_reused_across_tenants(
     connection_factory,
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
     coordinator.coordinate_jira_v1(
@@ -355,7 +359,7 @@ def test_normalized_delivery_position_cannot_be_reused_across_tenants(
 def test_same_revision_changed_content_is_durably_quarantined_without_a_second_evidence(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
     coordinator.coordinate_jira_v1(
@@ -377,7 +381,7 @@ def test_same_revision_changed_content_is_durably_quarantined_without_a_second_e
 
 
 def test_unpinned_normalizer_version_is_quarantined_before_evidence(connection_factory) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     outcome = IngestionCoordinator(
         connection_factory, ledger, clock=lambda: NOW
@@ -394,7 +398,7 @@ def test_unpinned_normalizer_version_is_quarantined_before_evidence(connection_f
 def test_command_receipt_exact_basis_conflict_is_durably_quarantined(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
     coordinator.coordinate_jira_v1(
@@ -425,7 +429,7 @@ def test_command_receipt_exact_basis_conflict_is_durably_quarantined(
 def test_historical_revision_is_durably_complete_without_grounding_work(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
     coordinator.coordinate_jira_v1(
@@ -461,7 +465,7 @@ def test_historical_revision_is_durably_complete_without_grounding_work(
 def test_equal_revision_order_with_distinct_revision_is_a_no_route_conflict(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
     coordinator.coordinate_jira_v1(
@@ -493,7 +497,7 @@ def test_equal_revision_order_with_distinct_revision_is_a_no_route_conflict(
 def test_newer_revision_creates_one_unclaimable_reconciliation_handoff(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
     coordinator.coordinate_jira_v1(
@@ -549,7 +553,7 @@ def test_newer_revision_creates_one_unclaimable_reconciliation_handoff(
 def test_duplicate_resume_is_independent_of_mutable_readiness(
     work_state: str, route_decision: str | None, postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
     first = coordinator.coordinate_jira_v1(
@@ -576,7 +580,7 @@ def test_duplicate_resume_is_independent_of_mutable_readiness(
 def test_two_concurrent_deliveries_converge_on_one_complete_handoff(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
 
@@ -604,7 +608,7 @@ def test_two_concurrent_deliveries_converge_on_one_complete_handoff(
 def test_malformed_delivery_is_durably_quarantined_and_replays_exactly(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
     delivery = _delivery(payload=b"not-json")
 
@@ -630,7 +634,7 @@ def test_malformed_delivery_is_durably_quarantined_and_replays_exactly(
 def test_preexisting_same_revision_under_another_command_is_quarantined(
     postgres_database_url: str, connection_factory
 ) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     ledger.register_source(_descriptor())
     envelope = deserialize_normalized_envelope(NORMALIZED.read_bytes())
     adapted = adapt_jira_snapshot_v1(
@@ -649,7 +653,7 @@ def test_preexisting_same_revision_under_another_command_is_quarantined(
 
 
 def test_existing_route_without_ingestion_policy_remains_claimable(connection_factory) -> None:
-    ledger = EvidenceLedger(connection_factory)
+    ledger = _ledger(connection_factory)
     tenant = TenantId("tenant-legacy")
     legacy_descriptor = source_descriptor(tenant, "legacy-source")
     ledger.register_source(legacy_descriptor)

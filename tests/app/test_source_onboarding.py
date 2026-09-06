@@ -61,7 +61,7 @@ def test_builds_disabled_secret_reference_only_configurations() -> None:
         connector_installation_id="install-slack-acme",
         installation_generation=1,
         credential_variable_name="FYRALIS_COMPANY_SLACK_USER_TOKEN",
-        oldest_timestamp="0.000000",
+        oldest_timestamp="1.000000",
         base_url="https://slack.com",
     )
     notion = build_notion_trial_configuration(
@@ -97,7 +97,7 @@ def test_configuration_generation_rejects_undiscovered_resources() -> None:
             connector_installation_id="install-slack-acme",
             installation_generation=1,
             credential_variable_name="FYRALIS_COMPANY_SLACK_USER_TOKEN",
-            oldest_timestamp="0.000000",
+            oldest_timestamp="1.000000",
             base_url="https://slack.com",
         )
 

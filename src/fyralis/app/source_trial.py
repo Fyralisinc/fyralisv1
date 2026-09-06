@@ -932,7 +932,7 @@ class TrialThinkControlsV1(Contract):
     schema_version: Literal["trial-think-controls-v1"] = "trial-think-controls-v1"
     assimilation_batch_size: Annotated[int, Field(ge=1, le=100)] = 10
     rendered_prompt_character_limit: Annotated[int, Field(ge=1, le=100_000)] = 60_000
-    maximum_stage_batches: Literal[1, 5, 25] = 1
+    maximum_stage_batches: Annotated[int, Field(ge=1)] | None = None
     semantic_config: SemanticExecutionConfig = SemanticExecutionConfig(
         prompt_version=STATE_ONLY_PROMPT_VERSION,
         protocol_version=STATE_ONLY_PROTOCOL_VERSION,
@@ -1033,7 +1033,7 @@ class TrialScriptedThinkReceiptV1(Contract):
     tenant_id: TenantId
     corpus_digest: Sha256Hex
     preflight_digest: Sha256Hex
-    requested_batch_limit: Annotated[int, Field(ge=1, le=25)]
+    requested_batch_limit: Annotated[int, Field(ge=1)]
     attempted_batches: Annotated[int, Field(ge=0)]
     completed_batches: Annotated[int, Field(ge=0)]
     retryable_batches: Annotated[int, Field(ge=0)]
@@ -1093,6 +1093,44 @@ class TrialLiveThinkReceiptV1(Contract):
             raise ValueError("trial live external-call accounting does not balance")
         if len(self.processed_batch_ids) != self.attempted_batches:
             raise ValueError("trial live batch IDs do not match attempts")
+        return self
+
+
+class TrialLiveThinkReceiptV2(Contract):
+    schema_version: Literal["trial-live-think-receipt-v2"] = "trial-live-think-receipt-v2"
+    tenant_id: TenantId
+    corpus_digest: Sha256Hex
+    preflight_digest: Sha256Hex
+    data_egress_acknowledged: Literal[True]
+    acknowledged_physical_call_ceiling: Annotated[int, Field(ge=1)]
+    requested_batch_limit: Annotated[int, Field(ge=1)] | None
+    maximum_physical_calls: Annotated[int, Field(ge=1)]
+    attempted_batches: Annotated[int, Field(ge=0)]
+    completed_batches: Annotated[int, Field(ge=0)]
+    retryable_batches: Annotated[int, Field(ge=0)]
+    failed_batches: Annotated[int, Field(ge=0)]
+    physical_calls: Annotated[int, Field(ge=0)]
+    processed_batch_ids: tuple[str, ...]
+    remaining_planned_batches: Annotated[int, Field(ge=0)]
+    calls: tuple[TrialThinkCallReceiptV1, ...]
+    provider_kind: Literal["codex-cli-v1"] = "codex-cli-v1"
+    model: str
+    reasoning_effort: str
+    model_calls_external: Annotated[int, Field(ge=0)]
+    state_effect_count: Annotated[int, Field(ge=0)]
+
+    @model_validator(mode="after")
+    def exact_accounting(self) -> "TrialLiveThinkReceiptV2":
+        if self.attempted_batches != (
+            self.completed_batches + self.retryable_batches + self.failed_batches
+        ):
+            raise ValueError("trial live batch accounting does not balance")
+        if self.physical_calls != len(self.calls) or self.model_calls_external != len(self.calls):
+            raise ValueError("trial live call accounting does not balance")
+        if len(self.processed_batch_ids) != self.attempted_batches:
+            raise ValueError("trial live batch IDs do not match attempts")
+        if self.acknowledged_physical_call_ceiling < self.maximum_physical_calls:
+            raise ValueError("trial live physical-call acknowledgment is below this run's maximum")
         return self
 
 
@@ -1333,7 +1371,10 @@ class TrialScriptedThinkControllerV1:
                 "Think preflight receipt",
             )
         )
-        if not 1 <= batch_limit <= plan.controls.maximum_stage_batches:
+        if batch_limit < 1 or (
+            plan.controls.maximum_stage_batches is not None
+            and batch_limit > plan.controls.maximum_stage_batches
+        ):
             raise TrialSourceImportError("scripted batch limit exceeds the frozen stage control")
         pending_batches = _pending_think_batches(self._connect, plan)
         selected = pending_batches[:batch_limit]
@@ -1438,7 +1479,7 @@ class TrialScriptedThinkControllerV1:
 
 
 class TrialLiveThinkControllerV1:
-    """Run exactly one frozen trial batch through the explicitly selected Codex lane."""
+    """Drain an explicitly acknowledged frozen trial plan through the selected Codex lane."""
 
     def __init__(
         self,
@@ -1460,7 +1501,9 @@ class TrialLiveThinkControllerV1:
         receipt_path: Path,
         *,
         data_egress_acknowledged: bool,
-    ) -> TrialLiveThinkReceiptV1:
+        acknowledged_physical_call_ceiling: int,
+        batch_limit: int | None = None,
+    ) -> TrialLiveThinkReceiptV2:
         if not data_egress_acknowledged:
             raise TrialSourceImportError("external model data egress was not acknowledged")
         plan = TrialThinkPreflightV2.model_validate_json(
@@ -1470,15 +1513,18 @@ class TrialLiveThinkControllerV1:
                 "Think preflight receipt",
             )
         )
-        if plan.maximum_physical_calls_per_batch > 5:
-            raise TrialSourceImportError("live Think preflight exceeds the five-call canary limit")
         pending_batches = _pending_think_batches(self._connect, plan)
         if not pending_batches:
             raise TrialSourceImportError("live Think preflight has no pending batch")
-        selected = pending_batches[:1]
+        if batch_limit is not None and batch_limit < 1:
+            raise TrialSourceImportError("live Think batch limit must be positive")
+        selected = pending_batches if batch_limit is None else pending_batches[:batch_limit]
+        if acknowledged_physical_call_ceiling != plan.physical_call_ceiling:
+            raise TrialSourceImportError("live Think physical-call ceiling was not acknowledged")
+        physical_call_ceiling = len(selected) * plan.maximum_physical_calls_per_batch
         model = EvaluationOnlyModelAdapter(
             self._model,
-            physical_call_limit=5,
+            physical_call_limit=physical_call_ceiling,
             rendered_prompt_character_limit=plan.controls.rendered_prompt_character_limit,
         )
         application = compose_runtime(
@@ -1497,7 +1543,7 @@ class TrialLiveThinkControllerV1:
             plan.tenant_id,
             principal,
             "source-trial-live-think",
-            limit=1,
+            limit=len(selected),
             drain=True,
         )
         if any(not isinstance(item, AssimilationBatchWorkResult) for item in results):
@@ -1550,11 +1596,14 @@ class TrialLiveThinkControllerV1:
             ).fetchone()
         if state_effect_row is None:
             raise TrialSourceImportError("live Think State audit returned no row")
-        receipt = TrialLiveThinkReceiptV1(
+        receipt = TrialLiveThinkReceiptV2(
             tenant_id=plan.tenant_id,
             corpus_digest=plan.corpus_digest,
             preflight_digest=preflight_receipt_digest,
             data_egress_acknowledged=True,
+            acknowledged_physical_call_ceiling=acknowledged_physical_call_ceiling,
+            requested_batch_limit=batch_limit,
+            maximum_physical_calls=physical_call_ceiling,
             attempted_batches=len(batch_results),
             completed_batches=complete,
             retryable_batches=retryable,

@@ -1,9 +1,14 @@
-# Slack/Notion source trial — sealed provider-free rehearsal
+# Slack/Notion source trial — sealed provider-free rehearsal internals
+
+For a tester-facing company run, use
+`docs/runbooks/company-slack-notion-handoff-v1.md`. It is the current complete handoff, uses hidden
+direct-token entry plus an encrypted vault, and includes the explicitly acknowledged full live
+Think drain. This document retains lower-level provider-free and historical proof detail.
 
 This runbook covers the implemented TRIAL-5 provider-free lane from read-only Slack/Notion HTTP
 capture through sealed normalization, canonical import, Think preflight and scripted Think. The
 source stages may contact only the explicitly configured providers; the spammer gate below permits
-literal loopback addresses only. No command can contact Codex or another model provider.
+literal loopback addresses only. The provider-free command described here cannot contact Codex.
 
 It is not authorization to use company data, external credentials or paid model calls. The
 provider-free drain exercises the real fixed-count assimilation workflow with a local model fake
@@ -31,7 +36,7 @@ that always records `no_change`; it intentionally creates no Object-State effect
 
 ## Disposable OAuth onboarding
 
-TRIAL-6B provides a loopback-only onboarding page so the company operator can authorize a
+TRIAL-6B provides an optional loopback-only onboarding page so the company operator can authorize a
 customer-owned Slack app and Notion public integration without sending tokens through chat or
 putting them in configuration. Copy
 `docs/examples/slack-notion-trial-onboarding-config.json` to the protected disposable trial volume.
@@ -64,30 +69,30 @@ two exact callback URIs before clicking Connect. The service deliberately does n
 the tunnel itself.
 
 ```bash
-export FYRALIS_SLACK_CLIENT_SECRET='set-outside-shell-history'
-export FYRALIS_NOTION_CLIENT_SECRET='set-outside-shell-history'
-export FYRALIS_TRIAL_OPERATOR_ACCESS_TOKEN='independently-generated-high-entropy-value'
-
 PYTHONPATH=src:. .venv/bin/python scripts/run_trial_onboarding.py \
   --configuration /protected/trial/onboarding.json \
-  --secret-store /protected/trial/secrets/oauth.json \
+  --credential-vault /protected/trial/secrets/credentials.gpg \
   --host 127.0.0.1 \
   --port 8765
 ```
+
+When their environment references are absent, the service prompts invisibly for both OAuth client
+secrets and the vault passphrase. It generates and prints a single-use operator bootstrap URL; do
+not put these sensitive values on a command line or in shell history.
 
 Give the consenting operator the one-time URL
 `https://approved-tunnel.example/?access=<operator-access-token>` through the approved private
 channel. The query is immediately replaced by a Secure, HttpOnly, SameSite=Strict session cookie
 and cannot be reused. OAuth state is provider-bound, ten-minute, single-use and consumed before
 exchange. After both callbacks, explicitly select the allowed Slack conversations and Notion pages
-and save. The two emitted installation configurations remain `enabled: false`; review them, copy
-the stored tokens into the environment variables referenced by those configurations, and only then
-enable protected copies for the separately authorized capture command below.
+and save. The two emitted installation configurations remain `enabled: false`; review and activate
+protected copies. Capture can resolve their credential references directly from the encrypted
+vault, so do not copy provider tokens into another file or environment variable.
 
-Stop the loopback service and tunnel after selection. The secret store and generated configurations
-are mode 0600 below mode-0700 directories and must be destroyed with the disposable trial after the
-retention gate. Health output and startup diagnostics contain no credentials. No company OAuth or
-tunnel execution is covered by provider-free tests.
+Stop the loopback service and tunnel after selection. The encrypted credential vault and generated
+configurations are mode 0600 below mode-0700 directories and must be destroyed with the disposable
+trial after the retention gate. Health output and startup diagnostics contain no provider
+credentials. No company OAuth or tunnel execution is covered by provider-free tests.
 
 ## Capture and normalize
 
@@ -184,8 +189,7 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_source_trial.py think-preflight \
   --import-receipt-sha256 "$IMPORT_SHA256" \
   --output /protected/trial/think-preflight.json \
   --batch-size 10 \
-  --prompt-character-limit 60000 \
-  --maximum-stage-batches 25
+  --prompt-character-limit 60000
 ```
 
 The active `trial-think-preflight-v2` performs no route claim and no semantic run. It measures the same mandatory Retrieval
@@ -213,9 +217,9 @@ frozen batch. A batch may never be partly pending and partly published, and publ
 remain an exact prefix of the frozen plan. Digest mismatch, changed membership, a leased/partial
 batch, prompt overflow or physical-call exhaustion fails closed.
 
-The only currently accepted stage ceilings are one, five or 25 batches. A frozen ceiling is a
-maximum: for example, a 25-batch preflight can execute one batch and later five batches. Repeated
-bounded invocations can account for a larger provider-free corpus.
+`think-scripted --batch-limit` is an explicit provider-free diagnostic selection, not a limit on
+the company live path. The current company handoff freezes every pending batch and can drain them
+all after the operator acknowledges the exact preflight physical-call ceiling.
 
 ## Automated spammer gate
 
@@ -306,12 +310,12 @@ Think; choose and approve a tiny company-relevant cohort separately. After any s
 Think batch publishes routes, do not add the other source to that database: seal both source spools
 first and import them together into a fresh combined-rehearsal database.
 
-## Explicit stop before external Think
+## External Think boundary
 
-This command contains no external-provider selector and cannot invoke Codex. Do not substitute a
-live model into this path yet. External Think requires a separate implementation and owner action
-covering data egress, model/provider, reasoning effort, pricing/call ceiling, the one/five/25 canary
-ladder, result review and the exact company-approved cohort.
+The provider-free command in this document cannot invoke Codex. The separately implemented company
+handoff command is documented in `docs/runbooks/company-slack-notion-handoff-v1.md`; it requires
+explicit model-data-egress acknowledgment and the exact full-plan physical-call ceiling. It has no
+trial-only one/five/25 batch cap. Do not run that live command without company/model authority.
 
 Production Kafka/S3, access overlays and the production readiness route remain separate. This lane
 does not establish live Slack/Notion compatibility; provider-specific rate, permission, history and

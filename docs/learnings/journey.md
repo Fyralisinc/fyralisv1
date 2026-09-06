@@ -148,7 +148,17 @@ dated journey entries are append-only and preserve what happened, including mist
   provider behavior and production quota coordination remain gated. A subsequent owner-sandbox
   synthetic Notion scale proof now covers 48,000 real-provider blocks through sealed capture,
   canonical replay and one provider-free Think batch; customer data and production operation remain
-  gated.
+  gated. TRIAL-6F now makes the repository tester-handoff ready without requiring its onboarding UI:
+  hidden direct-token entry writes a GPG-encrypted local vault, protected discovery feeds reviewed
+  disabled then explicitly activated scope, the doctor checks credentials/storage/database/tooling,
+  and an operator Slack-export fallback reaches the same sealed spool. Generated handoff configs
+  use the existing 10,000,000-item source safety ceilings and import accepts up to 10,000,000
+  observations/20,000,000 Evidence. The new live V2 controller has no trial-only stage-batch
+  ceiling: after exact egress and frozen full-plan physical-call-ceiling acknowledgment it drains
+  all pending fixed-count batches by default, including clean partial/resume behavior. This supplies
+  the complete
+  local workflow but does not manufacture company consent, provider/model credentials, access or
+  production approval.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -12102,3 +12112,54 @@ rehearsal only; preserve their sealed artifacts as diagnostic evidence. Keep the
 configuration, fixed-count batch size five, canonical segmentation, source-scoped actor grounding,
 access/production gates and paid-Think stop. The customer trial, Slack half, model egress and
 production Kafka/S3 path remain separate.
+
+## 2026-09-06 — TRIAL-6F makes the company Slack/Notion handoff executable
+
+The handoff boundary began with failing tests for encrypted credential custody, direct-token CLI
+composition, Slack's invalid zero history timestamp and restartable full-plan Think execution. The
+smallest implementation accepts Slack/Notion tokens only through hidden prompts, stores them in a
+GPG/AES-256 mode-0600 vault, and resolves that vault directly during read-only discovery and sealed
+capture. Token-free protected inventories feed reviewed disabled configurations; a separate
+acknowledged step writes enabled immutable copies. One doctor fails closed unless both sources share
+one tenant, use official origins and exact credentials, and a fresh exact-migration pgvector 0.8.6
+database, protected disk, Python/GPG and the requested Codex executable are available.
+
+The handoff configures four independent Slack workers and two Notion-root workers with shared
+350 ms request pacing. It uses the existing maximum contract safety ceilings of 10,000,000 Slack
+messages and 10,000,000 Notion blocks/requests, and the documented import accepts up to 10,000,000
+observations/20,000,000 Evidence. These are explicit fail-closed resource bounds rather than sample
+or model-call throttles. Slack API and an authorized operator export now both reach the same sealed
+normalization handoff under distinct exact authority. The direct Slack app uses read-only user
+scopes, so no bot invitation is needed; it can see only public/private/DM conversations visible to
+the consenting user. The Notion internal connection remains read-only and sees only explicitly
+shared roots/descendants.
+
+New live execution removes the trial-only stage-batch default and drains every pending frozen
+fixed-count Think batch when no optional operator partial count is requested. It still requires
+explicit model-data-egress approval and exact repetition of the full frozen preflight physical-call
+ceiling. That acknowledgement remains stable across a partial/crashed resume, while each V2 receipt
+records its smaller invocation-specific maximum and exact calls/results. Historical capped controls
+and V1 receipts remain parseable evidence; existing prompts, five-attempt repair behavior, fixed-count
+batching, State semantics and model provider are unchanged.
+
+Lifecycle accounting: add the encrypted credential and direct handoff commands, static Slack app
+manifest, primary tester runbook, protected configuration/inventory contracts, Slack-export
+composition, V2 live receipt and focused tests. Modify source-trial composition, optional OAuth
+storage, positive Slack history validation, handoff-scale examples, plan and records. Supersede the
+plaintext trial OAuth token file and new-execution one-batch receipt path. The primary handoff no
+longer uses manual token-to-environment copying; preserve the lower-level environment resolver only
+for existing local test/tool compatibility until TODO-20260906-076 retires this trial lane, and
+preserve historical records/contracts for audit compatibility. Delete no
+migration, proof artifact, canonical contract or production role. Hosted OAuth/managed secrets,
+S3/Kafka runtime, continuous reconciliation, authorization overlays, production deployment and
+Think activation remain with the governed production plan and TODO-20260906-076.
+
+The 383-test connector/ingestion/Evidence/Object/assimilation/source-trial/onboarding/handoff gate
+passes against disposable PostgreSQL. Ruff lint, strict mypy over 178 source files, architecture,
+contract snapshots, changed-file formatting, credential scanning and diff hygiene pass. The full
+repository suite remains explicitly non-green: many historical evaluation tests lack their
+preserved local artifact bundles, and repository-wide formatting still identifies 36 untouched
+files. That run also inherited the sibling checkout's `VIRTUAL_ENV`, making two wheel tests report a
+missing build backend; unsetting the foreign reference and syncing this repository's locked groups
+makes all five migration/wheel tests pass. One changed Slack zero-timestamp fixture found by the
+full run was corrected and its focused regression passes; the full suite is not relabeled green.

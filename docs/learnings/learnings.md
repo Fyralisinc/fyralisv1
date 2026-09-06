@@ -4786,8 +4786,9 @@ one-call-per-batch path.
 
 Future guardrail: run the complete provider-free workflow before paid Think, measure every stage,
 and treat the preflight's search/repair call ceiling—not the happy-path batch count—as the maximum
-financial exposure. Start live use with one, then five, then 25 batches and require a new explicit
-cap before releasing the remaining frozen corpus.
+financial exposure. Require an explicit data-egress acknowledgment and exact repetition of that
+derived ceiling before either a partial or complete frozen-plan drain; do not impose a hidden
+trial-only volume cap after the owner deliberately selects complete product-like execution.
 
 ## LRN-20260906-326 — Canonicalize provider UUID spelling at the authority boundary
 
@@ -4812,8 +4813,9 @@ Future guardrail: calculate the same mandatory cost components that Retrieval en
 frozen batch and reject the plan before writing a preflight receipt or claiming a route. Record that
 exact content-free cost per batch. Prove deterministic import replay before Think publishes any
 route, because a strict importer should not pretend that a post-Think corpus is still wholly
-pending. Keep paid execution on an explicitly bounded cohort even when ingestion-scale correctness
-passes; a successful local no-change call says nothing about the affordability of a full drain.
+pending. Keep paid execution on an explicitly bounded cohort unless the owner explicitly accepts
+complete execution after reviewing the exact full-plan ceiling; a successful local no-change call
+says nothing about the affordability of a full drain.
 
 ## LRN-20260906-328 — Prove catalog grounding on a span independent of trusted source context
 
@@ -4885,3 +4887,27 @@ Future guardrail: a bounded controller must reject unsupported batch-policy/resu
 before composing or claiming work. Until that contract is repaired, trial source rehearsals must
 use a proven fixed-count size greater than one and preserve any size-one failure database rather
 than retrying it.
+
+## LRN-20260906-334 — File permissions are not encryption at rest
+
+A mode-0600 token file blocks other ordinary local users but still leaves bearer credentials in
+plaintext for backups, filesystem snapshots, operator mistakes and later file copying. Requiring the
+operator to copy those values into environment variables also creates an avoidable second handling
+step.
+
+Future guardrail: interactive/local handoffs must accept provider secrets only through hidden input,
+persist restart credentials only through an authenticated encryption tool or approved managed secret
+store, and let the runtime resolve references directly. Keep the encryption key/passphrase outside
+the persisted artifact and prove token absence, wrong-key failure, restrictive modes and redacted
+diagnostics.
+
+## LRN-20260906-335 — A tested export reader is not an operational fallback until it is composed
+
+The Slack export reader already enforced channel allowlists, symlink rejection and sealed raw
+custody, but no operator command connected it to normalized spool production. A company facing a
+restrictive Slack history tier would still have been blocked despite the component test.
+
+Future guardrail: every declared fallback in an operator plan needs an executable entry point and an
+end-to-end contract test through the same next-stage artifact. Keep export/API authority distinct,
+require fresh custody when switching, and report missing private/DM coverage rather than treating a
+standard export as complete workspace history.

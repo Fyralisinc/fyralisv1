@@ -8,4 +8,6 @@ __pycache__/
 htmlcov/
 dist/
 *.egg-info/
-
+.fyralis-trial/
+fyralis-company-trial/
+credentials.gpg

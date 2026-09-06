@@ -134,8 +134,6 @@ def test_spammer_slack_notion_to_scripted_think(tmp_path: Path) -> None:
                 _sha256(import_path),
                 "--output",
                 str(preflight_path),
-                "--maximum-stage-batches",
-                "1",
             ]
         )
         == 0

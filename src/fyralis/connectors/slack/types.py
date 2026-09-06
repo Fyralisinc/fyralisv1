@@ -1,4 +1,5 @@
 import unicodedata
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
@@ -63,6 +64,13 @@ class SlackInstallationConfigV1(Contract):
     @classmethod
     def base_url_is_safe(cls, value: str) -> str:
         return validate_trial_base_url(value)
+
+    @field_validator("oldest_timestamp")
+    @classmethod
+    def oldest_timestamp_is_positive(cls, value: str) -> str:
+        if Decimal(value) <= 0:
+            raise ValueError("Slack oldest timestamp must be greater than zero")
+        return value
 
 
 class SlackCaptureSummaryV1(Contract):

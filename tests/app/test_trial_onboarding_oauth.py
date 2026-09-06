@@ -21,6 +21,13 @@ from fyralis.connectors import EnvironmentSecretReferenceV1
 from fyralis.foundation import FrozenClock
 from tests.connectors.test_source_http import mock_source
 
+VAULT_PASSPHRASE = SecretStr("synthetic-vault-passphrase-for-tests")
+ROOT = Path(__file__).parents[2]
+
+
+def secret_store(path: Path) -> TrialSecretStore:
+    return TrialSecretStore(path, passphrase=VAULT_PASSPHRASE)
+
 
 def settings(base_url: str) -> TrialOAuthSettingsV1:
     return TrialOAuthSettingsV1(
@@ -81,7 +88,7 @@ def test_slack_oauth_requests_user_scopes_and_stores_only_user_token(
         coordinator = TrialOAuthCoordinator(
             settings(base_url),
             TrialOAuthStateStore(token_factory=lambda: "slack-state"),
-            TrialSecretStore(tmp_path / "secrets.json"),
+            secret_store(tmp_path / "credentials.gpg"),
         )
         authorization = coordinator.begin("slack")
         result = coordinator.complete("slack", state="slack-state", code="temporary-code")
@@ -94,9 +101,13 @@ def test_slack_oauth_requests_user_scopes_and_stores_only_user_token(
     assert result.token_variable_name == SLACK_TOKEN_VARIABLE
     assert result.granted_scopes == tuple(sorted(SLACK_REQUIRED_USER_SCOPES))
     assert requests == [("/api/oauth.v2.access", None)]
-    stored = json.loads((tmp_path / "secrets.json").read_text())
-    assert stored["tokens"][SLACK_TOKEN_VARIABLE] == "xoxp-synthetic-user-token"
-    assert "xoxb-synthetic-bot-token" not in (tmp_path / "secrets.json").read_text()
+    raw_vault = (tmp_path / "credentials.gpg").read_bytes()
+    assert b"xoxp-synthetic-user-token" not in raw_vault
+    assert b"xoxb-synthetic-bot-token" not in raw_vault
+    assert (
+        secret_store(tmp_path / "credentials.gpg").resolve(SLACK_TOKEN_VARIABLE).get_secret_value()
+        == "xoxp-synthetic-user-token"
+    )
     assert "synthetic-client-secret" not in result.model_dump_json()
 
 
@@ -113,12 +124,12 @@ def test_notion_oauth_exchanges_code_and_private_store_is_collision_safe(
         }
     ).encode()
     monkeypatch.setenv("FYRALIS_NOTION_CLIENT_SECRET", "synthetic-notion-secret")
-    path = tmp_path / "protected" / "secrets.json"
+    path = tmp_path / "protected" / "credentials.gpg"
     with mock_source([(200, {}, response)]) as (base_url, _):
         coordinator = TrialOAuthCoordinator(
             settings(base_url),
             TrialOAuthStateStore(token_factory=lambda: "notion-state"),
-            TrialSecretStore(path),
+            secret_store(path),
         )
         authorization = coordinator.begin("notion")
         result = coordinator.complete("notion", state="notion-state", code="temporary-code")
@@ -129,11 +140,17 @@ def test_notion_oauth_exchanges_code_and_private_store_is_collision_safe(
     assert result.token_variable_name == NOTION_TOKEN_VARIABLE
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
     assert stat.S_IMODE(path.parent.stat().st_mode) == 0o700
-    store = TrialSecretStore(path)
+    store = secret_store(path)
     assert store.resolve(NOTION_TOKEN_VARIABLE).get_secret_value() == "ntn_synthetic_access_token"
     store.put(NOTION_TOKEN_VARIABLE, SecretStr("ntn_synthetic_access_token"))
     with pytest.raises(TrialOAuthError, match="different token"):
         store.put(NOTION_TOKEN_VARIABLE, SecretStr("different"))
+    assert b"ntn_synthetic_access_token" not in path.read_bytes()
+    with pytest.raises(TrialOAuthError, match="could not be decrypted"):
+        TrialSecretStore(
+            path,
+            passphrase=SecretStr("wrong-synthetic-passphrase"),
+        ).resolve(NOTION_TOKEN_VARIABLE)
 
 
 def test_oauth_rejects_missing_scope_and_denial_without_storing_provider_body(
@@ -151,12 +168,12 @@ def test_oauth_rejects_missing_scope_and_denial_without_storing_provider_body(
             },
         }
     ).encode()
-    path = tmp_path / "secrets.json"
+    path = tmp_path / "credentials.gpg"
     with mock_source([(200, {}, insufficient)]) as (base_url, _):
         coordinator = TrialOAuthCoordinator(
             settings(base_url),
             TrialOAuthStateStore(token_factory=lambda: "state"),
-            TrialSecretStore(path),
+            secret_store(path),
         )
         coordinator.begin("slack")
         with pytest.raises(TrialOAuthError, match="required user scopes") as caught:
@@ -167,7 +184,7 @@ def test_oauth_rejects_missing_scope_and_denial_without_storing_provider_body(
     denied = TrialOAuthCoordinator(
         settings("http://127.0.0.1:7001"),
         TrialOAuthStateStore(token_factory=lambda: "denied-state"),
-        TrialSecretStore(path),
+        secret_store(path),
     )
     denied.begin("notion")
     with pytest.raises(TrialOAuthError, match="denied"):
@@ -192,12 +209,12 @@ def test_oauth_rejects_wrong_workspace_before_storing_token(
             },
         }
     ).encode()
-    path = tmp_path / "secrets.json"
+    path = tmp_path / "credentials.gpg"
     with mock_source([(200, {}, response)]) as (base_url, _):
         coordinator = TrialOAuthCoordinator(
             configured.model_copy(update={"slack_api_origin": base_url}),
             TrialOAuthStateStore(token_factory=lambda: "state"),
-            TrialSecretStore(path),
+            secret_store(path),
         )
         coordinator.begin("slack")
         with pytest.raises(TrialOAuthError, match="unexpected workspace"):
@@ -215,6 +232,11 @@ def test_slack_customer_owned_manifest_has_only_required_user_scopes() -> None:
     }
     assert "bot" not in oauth["scopes"]
     assert manifest["settings"]["socket_mode_enabled"] is False
+
+    direct = json.loads((ROOT / "docs/examples/slack-company-trial-app-manifest.json").read_text())
+    assert direct["oauth_config"]["scopes"] == {"user": list(SLACK_REQUIRED_USER_SCOPES)}
+    assert "bot" not in direct["oauth_config"]["scopes"]
+    assert direct["settings"]["socket_mode_enabled"] is False
 
 
 def test_oauth_client_ids_reject_credential_delimiters() -> None:

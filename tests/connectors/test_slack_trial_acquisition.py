@@ -117,6 +117,8 @@ def test_slack_contract_defaults_off_and_requires_explicit_bounds() -> None:
     assert SlackTrialLimitsV1().acquisition_workers == 1
     with pytest.raises(ValidationError):
         SlackTrialLimitsV1(acquisition_workers=17)
+    with pytest.raises(ValidationError, match="greater than zero"):
+        config("http://127.0.0.1:7001", oldest_timestamp="0.000000")
 
 
 def test_slack_capture_parallelizes_conversations_but_keeps_a_deterministic_manifest(

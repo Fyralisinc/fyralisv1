@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from pydantic import SecretStr, ValidationError
 
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.trial_onboarding import (
@@ -18,6 +19,12 @@ from fyralis.app.trial_onboarding_oauth import (
 from fyralis.connectors import EnvironmentSecretReferenceV1
 from fyralis.foundation import TenantId
 from tests.connectors.test_source_http import mock_source
+
+VAULT_PASSPHRASE = SecretStr("synthetic-vault-passphrase-for-tests")
+
+
+def encrypted_store(path: Path) -> TrialSecretStore:
+    return TrialSecretStore(path, passphrase=VAULT_PASSPHRASE)
 
 
 def oauth_settings(base_url: str) -> TrialOAuthSettingsV1:
@@ -44,7 +51,7 @@ def config(tmp_path: Path, base_url: str) -> TrialOnboardingConfigV1:
         tenant_id=TenantId("tenant-trial"),
         output_directory=tmp_path / "output",
         installation_generation=1,
-        slack_oldest_timestamp="0.000000",
+        slack_oldest_timestamp="1.000000",
         notion_version="2022-06-28",
     )
 
@@ -82,7 +89,7 @@ def test_slack_callback_discovers_private_and_direct_resources_then_writes_disab
     ]
     with mock_source(responses) as (base_url, _):
         settings = config(tmp_path, base_url)
-        secret_store = TrialSecretStore(tmp_path / "secrets" / "oauth.json")
+        secret_store = encrypted_store(tmp_path / "secrets" / "credentials.gpg")
         service = TrialOnboardingService(
             settings,
             TrialOAuthCoordinator(
@@ -139,7 +146,7 @@ def test_notion_callback_discovers_only_shared_pages_and_rejects_unseen_selectio
     ]
     with mock_source(responses) as (base_url, _):
         settings = config(tmp_path, base_url)
-        secret_store = TrialSecretStore(tmp_path / "secrets" / "oauth.json")
+        secret_store = encrypted_store(tmp_path / "secrets" / "credentials.gpg")
         service = TrialOnboardingService(
             settings,
             TrialOAuthCoordinator(
@@ -159,3 +166,11 @@ def test_notion_callback_discovers_only_shared_pages_and_rejects_unseen_selectio
             slack_conversation_ids=frozenset(),
             notion_page_ids=frozenset({"unseen-page"}),
         )
+
+
+def test_onboarding_rejects_zero_slack_history_boundary(tmp_path: Path) -> None:
+    payload = config(tmp_path, "http://127.0.0.1:7001").model_dump()
+    payload["slack_oldest_timestamp"] = "0.000000"
+
+    with pytest.raises(ValidationError, match="greater than zero"):
+        TrialOnboardingConfigV1.model_validate(payload)

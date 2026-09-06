@@ -7541,8 +7541,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Mode capability. Notion uses its OAuth page picker. Provider-bound OAuth state expires in ten
   minutes and is consumed exactly once before a non-retried code exchange. An optional expected
   workspace assertion rejects a wrong tenant before token storage.
-- Secret/UI boundary: client secrets are environment references, provider tokens are written only
-  to a mode-0600 disposable file below a mode-0700 directory, and all returned contracts and
+- Historical Secret/UI boundary: client secrets are environment references; the original provider
+  tokens were written to a mode-0600 plaintext disposable file below a mode-0700 directory. DEC-20260906-266
+  supersedes that storage with an encrypted vault while preserving that all returned contracts and
   diagnostics are token-free. A one-time operator bootstrap establishes a Secure, HttpOnly,
   SameSite=Strict session; resource selection requires that session and the exact public origin.
   Provider text is escaped. Selection emits existing disabled installation contracts and cannot
@@ -7618,3 +7619,40 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Lifecycle: add one strict shared HTTP field and focused concurrent pacing tests; modify provider
   configuration digests, public snapshots, the expedited plan and runbook. Supersede, retire or
   delete nothing. Preserve pagination, custody, normalization, canonical import, batching and Think.
+
+## DEC-20260906-266 — Handoff direct tokens through an encrypted vault and remove trial-only live volume caps
+
+- Status: accepted for the controlled Slack/Notion company-trial handoff only; it is not production
+  credential management, source authorization, deployment or Think activation.
+- Authority: Sarthak Sharma, requesting project/change owner, authorized a complete tester handoff,
+  selected direct token entry instead of requiring the onboarding UI, and directed that artificial
+  trial-only model batch/call limits be removed on 2026-09-06. Company consent, actual provider/model
+  credentials and permission to process a specific company's data remain external inputs.
+- Credential decision: the primary handoff accepts one Slack human-user `xoxp` token and one Notion
+  internal-connection token only through hidden terminal prompts. GPG symmetric AES-256 encryption
+  stores them in one mode-0600 vault below protected local storage; the vault passphrase is never
+  written by Fyralis. Discovery, configuration and capture resolve the vault automatically. Plaintext
+  disposable OAuth token JSON is retired, and the primary handoff no longer requires manual
+  token-to-environment copying. The lower-level environment resolver remains only for compatibility
+  with existing local tests/tools until TODO-20260906-076 retires the trial lane. The loopback OAuth
+  UI remains optional, writes the same encrypted vault and is not required by the handoff.
+- Scope decision: provider-visible inventories are protected and token-free; only reviewed IDs can
+  generate disabled source configurations, and a separate acknowledged step activates immutable
+  copies. Slack uses a user-scoped, no-bot/no-write app for the consenting user's public/private/DM
+  visibility. Notion uses a read-only internal connection with explicit content access. A composed
+  allowlisted Slack-export command provides the already-designed large-history fallback.
+- Think decision: new preflights carry no default stage-batch ceiling. New live executions emit a V2
+  receipt, process every pending frozen fixed-count batch when no optional operator partial count is
+  supplied, and derive their physical-call maximum from the existing Semantic per-batch behavior.
+  Data egress and the frozen preflight's exact full-plan ceiling must both be acknowledged; that
+  acknowledgement remains stable across partial/resumed executions while each receipt records its
+  smaller run-specific maximum. Historical one-batch V1 receipts remain parseable; no existing
+  model prompt, State rule or fixed-count batching changes.
+- Lifecycle: add credential/handoff commands, one static Slack manifest, a concise company runbook,
+  encrypted-vault/direct-selection/export/full-drain tests and V2 receipt. Modify trial composition,
+  positive Slack history validation, safe large-corpus examples and records. Handoff generation uses
+  the contracts' existing 10,000,000-item safety ceilings rather than lower trial sample defaults;
+  exhaustion fails closed and does not silently truncate. Preserve all migrations and canonical
+  Evidence/Object/State behavior, production route fences and production gates. TODO-20260906-076
+  continues to own replacement by hosted OAuth, a managed secret store and the governed Phase 2–5
+  runtime.
