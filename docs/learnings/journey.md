@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-07
+- Last updated: 2026-09-08
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -25,6 +25,11 @@ dated journey entries are append-only and preserve what happened, including mist
   Slack/Notion fixture locks now specify the next executable boundary. No Jira runtime type,
   credential path, provider request, Evidence write, Object mutation, Think behavior, migration,
   dependency or deployment setting changed.
+- JIRA-T1 is implemented locally: hidden Jira API-token entry uses the existing encrypted vault;
+  the read-only client verifies the current Jira Cloud account and paginates visible Projects; and
+  protected commands bind reviewed Project IDs to that discovery, keep configuration disabled by
+  default, require explicit activation and expose only content-free health. No issue/comment read,
+  canonical write, database, Object, Think, OAuth or production runtime was added.
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -14404,3 +14409,39 @@ Lifecycle accounting:
   and historical proof.
 - Deferred: JIRA-T1 credential/discovery implementation, JIRA-T2–T5 runtime work, the production-path
   return under TODO-20260907-079 and every JIRA-T6 external/live fact.
+
+## 2026-09-08 — Implemented protected Jira Cloud discovery in JIRA-T1
+
+JIRA-T1 extends the established encrypted trial vault with hidden Jira API-token entry and an
+independent Jira credential check, preserving the historical Slack/Notion two-token check. A new
+read-only discovery client sends Basic authentication only to either the exact validated Jira Cloud
+site or a literal-loopback mock, verifies the provider account, paginates the visible Project
+inventory and rejects repeated Projects, inconsistent pagination, unsafe origins and malformed
+identity/resource fields. The protected inventory stores an email digest rather than the email and
+configuration verifies it before producing an exact-ID allowlist.
+
+The Jira-specific handoff command writes disabled configuration, requires an explicit company-read
+acknowledgment to activate it and diagnoses only protected configuration, encrypted credential
+availability and Project count. The public API snapshot and runbook now describe exactly this
+boundary. Mock-server tests exercise the real HTTP/Auth/pagination path with synthetic credentials;
+no Jira site, customer data, model provider, database or external system was contacted.
+
+The final provider-free gate passed 97 focused tests; one existing company-handoff database test was
+explicitly skipped because local PostgreSQL is unavailable. Ruff across the repository, strict mypy
+across 182 source files, architecture, public-contract snapshot and diff checks all passed. T1 does
+not require a database, so the environment skip limits only the unrelated existing doctor proof.
+
+Lifecycle accounting:
+
+- Added: Jira Cloud discovery/installation contracts, discovery client, Jira handoff command,
+  hidden token support, runbook and focused connector/CLI tests.
+- Modified: the shared bounded HTTP client with a closed Bearer/Basic selector; source onboarding,
+  connector exports, public contract snapshot, README, Jira plan and learning records.
+- Superseded: two-source-only credential availability as the only supported trial credential set;
+  its default Slack/Notion check remains compatible, while Jira is checked explicitly.
+- Retired or deleted: nothing.
+- Preserved: the loopback-only production Jira PR 2A contract/client, Slack/Notion behavior, T0/V1
+  fixtures, Evidence/Object/Think semantics, migrations, dependencies, deployed roles and all
+  external/production gates.
+- Deferred: issue/comment acquisition and sealed custody to JIRA-T2, canonical import/grounding to
+  JIRA-T3, Think/E2E and scale proof to JIRA-T4/T5, and live credentials/data/model use to JIRA-T6.

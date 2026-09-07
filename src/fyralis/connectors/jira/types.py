@@ -7,6 +7,11 @@ from urllib.parse import urlsplit
 
 from pydantic import AwareDatetime, Field, SecretStr, field_validator, model_validator
 
+from fyralis.connectors.http import (
+    EnvironmentSecretReferenceV1,
+    SourceHttpLimitsV1,
+    validate_trial_base_url,
+)
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, pattern=r"\S")]
@@ -15,8 +20,109 @@ Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 JiraProjectId = Annotated[str, Field(pattern=r"^[1-9][0-9]{0,19}$")]
 
 
+def validate_jira_cloud_site_url(value: str) -> str:
+    parsed = urlsplit(value)
+    hostname = parsed.hostname
+    if (
+        parsed.scheme != "https"
+        or hostname is None
+        or hostname == "atlassian.net"
+        or not hostname.endswith(".atlassian.net")
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.port is not None
+        or parsed.path not in {"", "/"}
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError("Jira Cloud site URL must be an unambiguous HTTPS atlassian.net origin")
+    return value.rstrip("/")
+
+
+def validate_jira_cloud_discovery_base_url(value: str, *, site_url: str) -> str:
+    normalized = validate_trial_base_url(value)
+    if normalized == site_url:
+        return normalized
+    parsed = urlsplit(normalized)
+    try:
+        address = ipaddress.ip_address(parsed.hostname or "")
+    except ValueError as error:
+        raise ValueError("Jira discovery override must use a literal loopback origin") from error
+    if parsed.scheme != "http" or not address.is_loopback or parsed.port is None:
+        raise ValueError("Jira discovery override must use a literal loopback origin")
+    return normalized
+
+
 class JiraAuthModeV1(StrEnum):
     BASIC_API_TOKEN = "basic_api_token"
+
+
+class JiraCloudDiscoveryConfigV1(Contract):
+    base_url: NonBlank
+    site_url: NonBlank
+    account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")]
+    http_limits: SourceHttpLimitsV1
+    max_project_pages: Annotated[int, Field(ge=1, le=10_000)] = 100
+    page_size: Annotated[int, Field(ge=1, le=100)] = 50
+
+    @field_validator("site_url")
+    @classmethod
+    def site_is_jira_cloud(cls, value: str) -> str:
+        return validate_jira_cloud_site_url(value)
+
+    @model_validator(mode="after")
+    def base_is_site_or_provider_free_loopback(self) -> "JiraCloudDiscoveryConfigV1":
+        validate_jira_cloud_discovery_base_url(self.base_url, site_url=self.site_url)
+        return self
+
+
+class JiraCloudDiscoveredProjectV1(Contract):
+    project_id: JiraProjectId
+    project_key: NonBlank
+    display_name: NonBlank
+    project_type: NonBlank
+
+
+class JiraCloudDiscoveryResultV1(Contract):
+    site_url: NonBlank
+    account_id: NonBlank
+    account_display_name: NonBlank
+    account_email_digest: Sha256Hex
+    projects: tuple[JiraCloudDiscoveredProjectV1, ...]
+
+    @field_validator("site_url")
+    @classmethod
+    def site_is_jira_cloud(cls, value: str) -> str:
+        return validate_jira_cloud_site_url(value)
+
+
+class JiraCloudTrialInstallationConfigV1(Contract):
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    enabled: bool = False
+    site_url: NonBlank
+    account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")]
+    expected_account_id: NonBlank
+    credential_reference: EnvironmentSecretReferenceV1
+    allowed_project_ids: Annotated[frozenset[JiraProjectId], Field(min_length=1, max_length=10_000)]
+    http_limits: SourceHttpLimitsV1
+
+    @field_validator("site_url")
+    @classmethod
+    def site_is_jira_cloud(cls, value: str) -> str:
+        return validate_jira_cloud_site_url(value)
+
+    @field_validator(
+        "tenant_id", "source_instance_id", "connector_installation_id", "expected_account_id"
+    )
+    @classmethod
+    def normalize_identity(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("Jira Cloud identity cannot be blank")
+        return normalized
 
 
 class JiraSecretReferenceV1(Contract):

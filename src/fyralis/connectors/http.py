@@ -3,7 +3,7 @@ import json
 import threading
 import time
 from collections.abc import Callable, Mapping
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -105,6 +105,7 @@ class SourceHttpClient:
         credential: SourceRuntimeCredentialV1,
         limits: SourceHttpLimitsV1,
         default_headers: Mapping[str, str] | None = None,
+        authorization_scheme: Literal["Bearer", "Basic"] = "Bearer",
         request_budget: int | None = None,
         sleep: Callable[[float], None] = time.sleep,
         monotonic: Callable[[], float] = time.monotonic,
@@ -113,6 +114,9 @@ class SourceHttpClient:
         self._credential = credential
         self._limits = limits
         self._default_headers = dict(default_headers or {})
+        if authorization_scheme not in {"Bearer", "Basic"}:
+            raise ValueError("source authorization scheme is unsupported")
+        self._authorization_scheme = authorization_scheme
         if request_budget is not None and request_budget < 1:
             raise ValueError("source request budget must be positive")
         self._request_budget = request_budget
@@ -163,7 +167,9 @@ class SourceHttpClient:
             url = f"{url}?{urlencode(query)}"
         headers = {
             "Accept": "application/json",
-            "Authorization": f"Bearer {self._credential.secret.get_secret_value()}",
+            "Authorization": (
+                f"{self._authorization_scheme} {self._credential.secret.get_secret_value()}"
+            ),
             **self._default_headers,
             **dict(extra_headers or {}),
         }

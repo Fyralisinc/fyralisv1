@@ -1,4 +1,5 @@
 from fyralis.connectors.jira.client import JiraClientV1
+from fyralis.connectors.jira.discovery import JiraCloudDiscoveryClientV1
 from fyralis.connectors.jira.errors import (
     JiraAccessOrExistenceUnknown,
     JiraAcquisitionError,
@@ -13,6 +14,10 @@ from fyralis.connectors.jira.types import (
     JiraAcquisitionLimitsV1,
     JiraAuthModeV1,
     JiraCheckpointV1,
+    JiraCloudDiscoveredProjectV1,
+    JiraCloudDiscoveryConfigV1,
+    JiraCloudDiscoveryResultV1,
+    JiraCloudTrialInstallationConfigV1,
     JiraDiagnosticV1,
     JiraInstallationConfigV1,
     JiraIssueV1,
@@ -21,6 +26,7 @@ from fyralis.connectors.jira.types import (
     JiraSearchPageV1,
     JiraSecretReferenceV1,
     JiraSyntheticCaptureAcknowledgementV1,
+    validate_jira_cloud_site_url,
 )
 
 __all__ = [
@@ -33,6 +39,11 @@ __all__ = [
     "JiraCheckpointConflict",
     "JiraCheckpointV1",
     "JiraClientV1",
+    "JiraCloudDiscoveredProjectV1",
+    "JiraCloudDiscoveryClientV1",
+    "JiraCloudDiscoveryConfigV1",
+    "JiraCloudDiscoveryResultV1",
+    "JiraCloudTrialInstallationConfigV1",
     "JiraDiagnosticV1",
     "JiraInstallationConfigV1",
     "JiraIssueV1",
@@ -44,4 +55,5 @@ __all__ = [
     "JiraSyntheticCaptureAcknowledgementV1",
     "normalize_jira_raw_page_v1",
     "poll_jira_pages_v1",
+    "validate_jira_cloud_site_url",
 ]

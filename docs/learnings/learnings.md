@@ -5489,3 +5489,15 @@ even when the prose asks for the dependency's governing record.
 For an explicit two-hop assay, make each call test one hop: query the origin for its dependency,
 then query only the newly revealed Object for its governing fact. Require a positive new-result
 count and new handles on the second call; a second invocation alone proves lifetime, not expansion.
+
+## LRN-20260908-INGESTION-01 — Bind reviewed scope to the identity input used for discovery
+
+A token-free resource inventory still needs to prove that later configuration uses the same
+credential identity that produced it. Persisting no identity commitment lets an operator
+accidentally substitute another account email after reviewing scope; persisting the email itself
+unnecessarily repeats account data in discovery output.
+
+Commit a deterministic digest of the exact account email in the protected inventory, verify it
+when building the disabled installation, and retain the provider-returned immutable account ID for
+capture-time verification. This catches handoff mistakes without treating the email as canonical
+actor identity or placing it in logs and diagnostics.

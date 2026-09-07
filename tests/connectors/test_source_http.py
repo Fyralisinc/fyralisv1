@@ -119,6 +119,16 @@ def test_json_post_uses_canonical_body_and_never_places_secret_in_url() -> None:
     assert response.payload == {"ok": True}
 
 
+def test_http_client_rejects_an_unrecognized_authorization_scheme() -> None:
+    with pytest.raises(ValueError, match="authorization scheme"):
+        SourceHttpClient(
+            base_url="http://127.0.0.1:7001",
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+            limits=SourceHttpLimitsV1(),
+            authorization_scheme="Basic\r\nX-Injected: value",  # type: ignore[arg-type]
+        )
+
+
 def test_auth_malformed_json_and_retry_after_fail_safely() -> None:
     with mock_source([(401, {}, b'{"token":"visible-only-in-body"}')]) as (base_url, _):
         client = SourceHttpClient(

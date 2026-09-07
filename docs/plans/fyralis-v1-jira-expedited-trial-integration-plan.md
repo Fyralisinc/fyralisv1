@@ -361,6 +361,9 @@ automatic full-company drain.
 
 ### JIRA-T0 — Contract and fixture freeze
 
+Status: completed locally at `b15ee35635fcd31013acb4d94d7a7ffefb6ed901`; test-only contract
+freeze, not runtime or live-provider qualification.
+
 Allowed:
 
 - this plan;
@@ -375,6 +378,8 @@ Gate:
 - no runtime behavior.
 
 ### JIRA-T1 — Credential, discovery, and protected configuration
+
+Status: implemented locally; final commit and live-provider qualification are reported separately.
 
 Tests first for:
 

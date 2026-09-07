@@ -8445,3 +8445,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Slack/Notion behavior, downstream batching, migrations and historical proof. TODO-20260906-076
   owns retirement of the temporary trial machinery after a governed production-path parity canary;
   TODO-20260907-079 owns resuming the paused production-hardening sequence.
+- JIRA-T1 implementation: the live installation accepts only an unambiguous HTTPS
+  `*.atlassian.net` origin while the discovery client permits a separate literal-loopback origin
+  solely for provider-free HTTP proof. Basic authentication reuses the bounded source HTTP client
+  through a closed two-value scheme selector. Discovery verifies `/myself`, binds the account email
+  by digest without writing it to inventory output, paginates visible Projects, rejects duplicate or
+  inconsistent pages, and writes only disabled exact-ID selections. Explicit activation and a
+  content-free doctor add no issue capture, Evidence, database, Object or Think path.

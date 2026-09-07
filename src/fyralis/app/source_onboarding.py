@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import tempfile
@@ -5,6 +6,8 @@ from pathlib import Path
 
 from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
+    JiraCloudDiscoveryResultV1,
+    JiraCloudTrialInstallationConfigV1,
     NotionDiscoveryResultV1,
     NotionInstallationConfigV1,
     NotionTrialLimitsV1,
@@ -90,11 +93,47 @@ def build_notion_trial_configuration(
     return configuration
 
 
+def build_jira_cloud_trial_configuration(
+    inventory: JiraCloudDiscoveryResultV1,
+    *,
+    selected_project_ids: frozenset[str],
+    tenant_id: str,
+    source_instance_id: str,
+    connector_installation_id: str,
+    installation_generation: int,
+    account_email: str,
+    credential_variable_name: str,
+) -> JiraCloudTrialInstallationConfigV1:
+    discovered = {item.project_id for item in inventory.projects}
+    if not selected_project_ids or not selected_project_ids <= discovered:
+        raise TrialOnboardingError("selected resource is outside Jira discovery")
+    if hashlib.sha256(account_email.encode("utf-8")).hexdigest() != (
+        inventory.account_email_digest
+    ):
+        raise TrialOnboardingError("Jira account email does not match discovery")
+    return JiraCloudTrialInstallationConfigV1(
+        tenant_id=TenantId(tenant_id),
+        source_instance_id=SourceInstanceId(source_instance_id),
+        connector_installation_id=connector_installation_id,
+        installation_generation=installation_generation,
+        enabled=False,
+        site_url=inventory.site_url,
+        account_email=account_email,
+        expected_account_id=inventory.account_id,
+        credential_reference=EnvironmentSecretReferenceV1(
+            variable_name=credential_variable_name
+        ),
+        allowed_project_ids=selected_project_ids,
+        http_limits=SourceHttpLimitsV1(),
+    )
+
+
 def write_private_contract(path: Path, value: Contract) -> None:
     payload = value.model_dump(mode="json")
     for unordered_field in (
         "allowed_channel_ids",
         "allowed_page_ids",
+        "allowed_project_ids",
         "conversation_kinds",
     ):
         unordered = payload.get(unordered_field)
@@ -136,6 +175,7 @@ def write_private_contract(path: Path, value: Contract) -> None:
 
 __all__ = [
     "TrialOnboardingError",
+    "build_jira_cloud_trial_configuration",
     "build_notion_trial_configuration",
     "build_slack_trial_configuration",
     "write_private_contract",

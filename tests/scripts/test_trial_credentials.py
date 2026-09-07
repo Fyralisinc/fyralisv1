@@ -1,6 +1,9 @@
 from pathlib import Path
 
+from pydantic import SecretStr
+
 from fyralis.app.trial_onboarding_oauth import (
+    JIRA_TOKEN_VARIABLE,
     NOTION_TOKEN_VARIABLE,
     SLACK_TOKEN_VARIABLE,
     TrialSecretStore,
@@ -91,3 +94,34 @@ def test_credential_vault_cannot_be_created_inside_repository(
     assert main(["check", "--credential-vault", str(vault)]) == 78
     assert not vault.exists()
     assert "failed safely" in capsys.readouterr().out
+
+
+def test_hidden_jira_token_is_encrypted_and_can_be_checked_independently(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    token = "synthetic-jira-token-never-print"
+    answers = iter(
+        [
+            "synthetic-vault-passphrase-for-tests",
+            "synthetic-vault-passphrase-for-tests",
+            token,
+            "synthetic-vault-passphrase-for-tests",
+        ]
+    )
+    monkeypatch.setattr("scripts.run_trial_credentials.getpass.getpass", lambda _: next(answers))
+    vault = tmp_path / "credentials.gpg"
+
+    assert main(["store", "--provider", "jira", "--credential-vault", str(vault)]) == 0
+    assert main(
+        ["check", "--provider", "jira", "--credential-vault", str(vault)]
+    ) == 0
+    output = capsys.readouterr().out
+    assert "jira=available" in output
+    assert token not in output
+    assert token.encode() not in vault.read_bytes()
+    assert (
+        TrialSecretStore(
+            vault, passphrase=SecretStr("synthetic-vault-passphrase-for-tests")
+        ).resolve(JIRA_TOKEN_VARIABLE).get_secret_value()
+        == token
+    )

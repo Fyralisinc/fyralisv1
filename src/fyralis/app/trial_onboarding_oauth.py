@@ -27,6 +27,7 @@ OptionalWorkspaceId = Annotated[str, Field(min_length=1, max_length=1024)] | Non
 
 SLACK_TOKEN_VARIABLE = "FYRALIS_COMPANY_SLACK_USER_TOKEN"
 NOTION_TOKEN_VARIABLE = "FYRALIS_COMPANY_NOTION_TOKEN"
+JIRA_TOKEN_VARIABLE = "FYRALIS_COMPANY_JIRA_API_TOKEN"
 SLACK_REQUIRED_USER_SCOPES = (
     "channels:history",
     "channels:read",

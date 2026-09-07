@@ -12,18 +12,20 @@ from typing import Literal
 from pydantic import SecretStr
 
 from fyralis.app.trial_onboarding_oauth import (
+    JIRA_TOKEN_VARIABLE,
     NOTION_TOKEN_VARIABLE,
     SLACK_TOKEN_VARIABLE,
     TrialOAuthError,
     TrialSecretStore,
 )
 
-Provider = Literal["slack", "notion"]
+Provider = Literal["slack", "notion", "jira"]
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PASSPHRASE_REFERENCE = "FYRALIS_TRIAL_VAULT_PASSPHRASE"
 PROVIDER_VARIABLES = {
     "slack": SLACK_TOKEN_VARIABLE,
     "notion": NOTION_TOKEN_VARIABLE,
+    "jira": JIRA_TOKEN_VARIABLE,
 }
 
 
@@ -31,8 +33,11 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     store = commands.add_parser("store", help="prompt for and encrypt one provider credential")
-    store.add_argument("--provider", choices=("slack", "notion"), required=True)
-    check = commands.add_parser("check", help="verify that both provider credentials are available")
+    store.add_argument("--provider", choices=("slack", "notion", "jira"), required=True)
+    check = commands.add_parser(
+        "check", help="verify one provider or the legacy Slack/Notion credential pair"
+    )
+    check.add_argument("--provider", choices=("slack", "notion", "jira"))
     for command in (store, check):
         command.add_argument("--credential-vault", type=Path, required=True)
         command.add_argument("--vault-passphrase-reference", default=PASSPHRASE_REFERENCE)
@@ -79,12 +84,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"credential vault updated: provider={provider} value_logged=false")
             return 0
         names = frozenset(store.variable_names())
+        selected = (
+            {args.provider: PROVIDER_VARIABLES[args.provider]}
+            if args.provider is not None
+            else {key: PROVIDER_VARIABLES[key] for key in ("slack", "notion")}
+        )
         statuses = [
             f"{provider}={'available' if variable in names else 'missing'}"
-            for provider, variable in PROVIDER_VARIABLES.items()
+            for provider, variable in selected.items()
         ]
         print("credential vault check: " + " ".join(statuses) + " values_logged=false")
-        return 0 if set(PROVIDER_VARIABLES.values()) <= names else 78
+        return 0 if set(selected.values()) <= names else 78
     except TrialOAuthError as error:
         print(f"trial credential operation failed safely: {error}")
         return 78

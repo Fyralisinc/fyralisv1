@@ -16,10 +16,12 @@ foundation -> evidence -> objects -> memory -> retrieval -> semantic_loop
 ```
 
 `ingestion` owns the versioned normalized-source wire contract, trusted append-command derivation,
-and pure source adapters, and depends only on public Foundation and Evidence contracts. Its
-Jira-shaped adapter is sanitized, provider-free contract proof only: it makes no provider call,
-selects no pilot, and creates no runtime intake path. Future production connectors must plug into
-that boundary; the existing synthetic and document proof paths remain directly Evidence-facing.
+and pure source adapters, and depends only on public Foundation and Evidence contracts. Jira now
+has a local/provider-free Cloud credential, current-user and visible-Project discovery boundary that
+writes disabled reviewed selections; it does not yet capture an issue, write Evidence, or create a
+runtime intake path, and it has not contacted or qualified a live Jira site. Future production
+connectors must plug into the ingestion boundary; the existing synthetic and document proof paths
+remain directly Evidence-facing.
 `providers` plug into Semantic Loop contracts. `evaluation` depends only on public contracts and
 test doubles.
 
@@ -31,6 +33,12 @@ It covers direct hidden token entry into the encrypted local vault, read-only re
 reviewed scope activation, disposable database setup, sealed capture/import, exact preflight and the
 explicitly acknowledged full Think drain. The older source-trial runbook is lower-level rehearsal
 documentation, not the tester entry point.
+
+For the Jira Cloud workstream, start with
+[`docs/runbooks/jira-cloud-trial-handoff-v1.md`](docs/runbooks/jira-cloud-trial-handoff-v1.md).
+The current JIRA-T1 boundary covers encrypted token entry, identity/Project discovery, reviewed
+disabled configuration, explicit activation and content-free diagnosis only. Issue/comment capture
+begins in JIRA-T2 and must not be inferred from a successful T1 doctor.
 
 ```bash
 make setup         # create the uv environment

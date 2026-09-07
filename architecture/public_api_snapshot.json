@@ -1882,6 +1882,343 @@
       "secret"
     ]
   },
+  "fyralis.connectors.jira.types.JiraCloudDiscoveredProjectV1": {
+    "additionalProperties": false,
+    "properties": {
+      "display_name": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      },
+      "project_id": {
+        "pattern": "^[1-9][0-9]{0,19}$",
+        "title": "Project Id",
+        "type": "string"
+      },
+      "project_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Project Key",
+        "type": "string"
+      },
+      "project_type": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Project Type",
+        "type": "string"
+      }
+    },
+    "required": [
+      "project_id",
+      "project_key",
+      "display_name",
+      "project_type"
+    ]
+  },
+  "fyralis.connectors.jira.types.JiraCloudDiscoveryConfigV1": {
+    "$defs": {
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "account_email": {
+        "pattern": "^[^\\s:@]+@[^\\s:@]+$",
+        "title": "Account Email",
+        "type": "string"
+      },
+      "base_url": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Base Url",
+        "type": "string"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1"
+      },
+      "max_project_pages": {
+        "default": 100,
+        "maximum": 10000,
+        "minimum": 1,
+        "title": "Max Project Pages",
+        "type": "integer"
+      },
+      "page_size": {
+        "default": 50,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Page Size",
+        "type": "integer"
+      },
+      "site_url": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Site Url",
+        "type": "string"
+      }
+    },
+    "required": [
+      "base_url",
+      "site_url",
+      "account_email",
+      "http_limits"
+    ]
+  },
+  "fyralis.connectors.jira.types.JiraCloudDiscoveryResultV1": {
+    "$defs": {
+      "JiraCloudDiscoveredProjectV1": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "project_id": {
+            "pattern": "^[1-9][0-9]{0,19}$",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "project_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Project Key",
+            "type": "string"
+          },
+          "project_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Project Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "project_key",
+          "display_name",
+          "project_type"
+        ],
+        "title": "JiraCloudDiscoveredProjectV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "account_display_name": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Account Display Name",
+        "type": "string"
+      },
+      "account_email_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Account Email Digest",
+        "type": "string"
+      },
+      "account_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Account Id",
+        "type": "string"
+      },
+      "projects": {
+        "items": {
+          "$ref": "#/$defs/JiraCloudDiscoveredProjectV1"
+        },
+        "title": "Projects",
+        "type": "array"
+      },
+      "site_url": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Site Url",
+        "type": "string"
+      }
+    },
+    "required": [
+      "site_url",
+      "account_id",
+      "account_display_name",
+      "account_email_digest",
+      "projects"
+    ]
+  },
+  "fyralis.connectors.jira.types.JiraCloudTrialInstallationConfigV1": {
+    "$defs": {
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      },
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "account_email": {
+        "pattern": "^[^\\s:@]+@[^\\s:@]+$",
+        "title": "Account Email",
+        "type": "string"
+      },
+      "allowed_project_ids": {
+        "items": {
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "type": "string"
+        },
+        "maxItems": 10000,
+        "minItems": 1,
+        "title": "Allowed Project Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "connector_installation_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "expected_account_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Expected Account Id",
+        "type": "string"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "site_url": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Site Url",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "site_url",
+      "account_email",
+      "expected_account_id",
+      "credential_reference",
+      "allowed_project_ids",
+      "http_limits"
+    ]
+  },
   "fyralis.connectors.normalization.SyntheticRawEvent": {
     "$defs": {
       "EvidenceKind": {

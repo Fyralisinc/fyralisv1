@@ -21,6 +21,14 @@ from fyralis.connectors.http import (
     SourceRuntimeCredentialV1,
     validate_trial_base_url,
 )
+from fyralis.connectors.jira import (
+    JiraAcquisitionError,
+    JiraCloudDiscoveredProjectV1,
+    JiraCloudDiscoveryClientV1,
+    JiraCloudDiscoveryConfigV1,
+    JiraCloudDiscoveryResultV1,
+    JiraCloudTrialInstallationConfigV1,
+)
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
 from fyralis.connectors.notion import (
     NotionDiscoveryClientV1,
@@ -48,6 +56,12 @@ __all__ = [
     "DocumentPollPage",
     "DocumentSyncResult",
     "EnvironmentSecretReferenceV1",
+    "JiraAcquisitionError",
+    "JiraCloudDiscoveredProjectV1",
+    "JiraCloudDiscoveryClientV1",
+    "JiraCloudDiscoveryConfigV1",
+    "JiraCloudDiscoveryResultV1",
+    "JiraCloudTrialInstallationConfigV1",
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
     "NotionDiscoveryResultV1",

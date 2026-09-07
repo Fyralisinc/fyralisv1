@@ -7,6 +7,9 @@
 - [`plans/fyralis-v1-jira-expedited-trial-integration-plan.md`](plans/fyralis-v1-jira-expedited-trial-integration-plan.md)
   specifies the proposed fast Jira Cloud path into the sealed trial ingestion and existing Think
   workflow without weakening the production-readiness gates.
+- [`runbooks/jira-cloud-trial-handoff-v1.md`](runbooks/jira-cloud-trial-handoff-v1.md) is the
+  operator entry point for the implemented Jira Cloud credential/discovery boundary and explicitly
+  marks issue capture as not yet implemented.
 - [`learnings/journey.md`](learnings/journey.md) is the current implementation position and
   chronological engineering record.
 - [`learnings/decisions.md`](learnings/decisions.md) records material choices and rationale.
