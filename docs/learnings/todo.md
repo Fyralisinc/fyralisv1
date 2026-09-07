@@ -572,3 +572,10 @@ General answer completeness remains open. Specifically, plural/elided Object nam
 resolve only one fully named Object and incorrectly narrow comparison scope; recorded for subsequent
 work, not claimed solved by State context recovery. Full-story coherence and varied propagation
 qualification remain open. No temporary compatibility cleanup introduced.
+
+2026-09-07 user resumed Search scope repair. Close automatic Object-name-to-hard-filter promotion:
+compiler v3 now uses soft names; explicit filters and access checks pass provider-free controls.
+Saved-query diagnostics recover previously excluded E/F ownership evidence with zero model calls.
+Abbreviated identity resolution and complete/diverse bounded retrieval remain unqualified; this
+repair does not close general answer completeness, varied propagation or full-story coherence.
+No temporary compatibility cleanup; v2 receipts remain historical evidence, not an active fallback.

@@ -5379,3 +5379,11 @@ selection layer. Separately, partial exact-name recognition can hard-scope a plu
 one fully spelled-out Object. Increasing result budgets cannot recover candidates excluded by scope.
 A checkpoint-only assay must restore the corpus clock as well as data; compose defaults to2020 until
 execution advances it. A zero-call full-packet check caught the stale preflight before live calls.
+
+## 2026-09-07 — Exact entity recognition is not complete query interpretation
+
+An exact match can be correct while the resulting exclusion is wrong. The failed comparison's one
+recognized full name became the scope of every retrieval program, hiding the abbreviated projects.
+Reuse soft-anchor relaxation instead of guessing abbreviations or expanding registry identity. Test
+both recall outside the recognized Object and preservation of explicit filters/ACLs. A successful
+scope repair can still return an incomplete, repetitive top four; keep ranking coverage separate.

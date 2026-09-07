@@ -3559,15 +3559,16 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
 
     assert outcome.disposition == SemanticDisposition.ANSWERED, outcome
     assert (outcome.semantic_calls, outcome.searches, outcome.repairs) == (2, 1, 0)
-    assert len(provider.requests[0].object_local_states) == 1
-    state_object = provider.requests[0].object_local_states[0].object_handle
+    # Topic-matching State remains eligible alongside the named seed (DEC289).
+    state_objects = {item.object_handle for item in provider.requests[0].object_local_states}
+    assert len(state_objects) == (1 if company_owned else 2)
     frozen = journal.begin_or_load(request)
     assert frozen.searches[0].request.hard_object_handles == ()
-    assert state_object in frozen.searches[0].request.anchors.object_handles
+    assert state_objects <= set(frozen.searches[0].request.anchors.object_handles)
     assert provider.cited_handle is not None
     assert provider.cited_handle not in {item.handle for item in context.visible_evidence}
-    assert provider.requests[1].search_results[0].results.evidence_candidates == (
-        provider.cited_handle,
+    assert (
+        provider.cited_handle in provider.requests[1].search_results[0].results.evidence_candidates
     )
     assert provider.requests[1].search_results[0].results.counterevidence_candidates == ()
     assert outcome.answer is not None

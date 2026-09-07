@@ -7854,3 +7854,17 @@ now sees all six project histories and their support; no cohort-specific selecto
 Both QUESTION initialization and Scientific Learning's observed-State Search use this same contract.
 No migration, public schema or compatibility path. One checkpoint question passes live; that does
 not qualify general Search scope interpretation, large-corpus performance or world-model coherence.
+
+## DEC-20260907-290 — Recognized Object names are relevance, not exhaustive Search scope
+
+Use exact unambiguous natural-language Object names as soft anchors in the existing program lattice.
+Do not assume that recognizing one name resolves the entire scope of a comparison. Explicit issued
+Object handles and caller hard_object_handles remain hard; natural-language matches cannot widen
+those explicit filters. Preserve ambiguity reporting, access checks, source/actor/time constraints,
+ranking and budgets. No list-specific parser or registry aliases. This supersedes the original
+Retrieval algebra plan's exact-name-to-hard-Object rule.
+
+Compiler v3 and RetrievalSnapshot defaults distinguish changed execution. Old payloads remain
+readable, but fresh Search on a v2 snapshot fails the existing implementation-version guard; retain
+frozen runtime for historical execution or start a fresh request. No dual implementation/migration.
+Provider-free scope recovery is qualified; model behavior and complete cohort coverage are separate.

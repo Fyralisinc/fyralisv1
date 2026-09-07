@@ -33,7 +33,7 @@ def test_compiler_preserves_full_text_and_is_byte_stable() -> None:
     assert first.frame_digest == second.frame_digest
 
 
-def test_exact_object_is_hard_while_context_only_object_is_soft() -> None:
+def test_named_and_context_objects_are_soft_without_explicit_scope() -> None:
     atlas = _handle(HandleKind.OBJECT, "atlas")
     nebula = _handle(HandleKind.OBJECT, "nebula")
     anchors = SearchAnchorSet(
@@ -52,9 +52,9 @@ def test_exact_object_is_hard_while_context_only_object_is_soft() -> None:
         ),
     )[0]
 
-    assert frame.hard_object_ids == ("object-atlas",)
-    assert frame.soft_object_ids == ("object-nebula",)
-    assert frame.constraint_state == ConstraintState.RESOLVED_NONEMPTY
+    assert frame.hard_object_ids == ()
+    assert frame.soft_object_ids == ("object-atlas", "object-nebula")
+    assert frame.constraint_state == ConstraintState.ABSENT
 
 
 def test_ambiguous_object_never_guesses() -> None:
@@ -100,8 +100,8 @@ def test_object_matching_prefers_the_longest_non_overlapping_name() -> None:
         ),
     )[0]
 
-    assert frame.hard_object_ids == ("atlas-program",)
-    assert frame.soft_object_ids == ("atlas",)
+    assert frame.hard_object_ids == ()
+    assert frame.soft_object_ids == ("atlas", "atlas-program")
 
 
 def test_only_issued_handle_literals_bind() -> None:
@@ -234,3 +234,44 @@ def test_relative_time_anchors_only_to_frozen_snapshot() -> None:
     assert interval.role == TimeRole.ANY_EVIDENCE_TIME
     assert interval.start == datetime(2026, 8, 3, 12, 0, tzinfo=UTC)
     assert interval.end == FROZEN
+
+
+@pytest.mark.parametrize(
+    "question",
+    (
+        "Compare Project Alder and Project Birch approval durations.",
+        "Compare Project Alder and Birch approval durations.",
+        "Compare Projects Alder, Birch and Cedar approval durations.",
+        "Compare other projects with Project Alder approval durations.",
+    ),
+)
+def test_partial_name_recognition_never_creates_exhaustive_scope(question: str) -> None:
+    frame = compile_questions(
+        (question,),
+        SearchAnchorSet(mode=BootstrapMode.ANSWER),
+        frozen_at=FROZEN,
+        objects=tuple(
+            ObjectLexiconEntry(name, _handle(HandleKind.OBJECT, name), ("Project " + name,))
+            for name in ("Alder", "Birch", "Cedar")
+        ),
+    )[0]
+    assert frame.hard_object_ids == ()
+    assert frame.full_text == question
+
+
+def test_explicit_scope_is_not_widened_by_natural_language_names() -> None:
+    alder = _handle(HandleKind.OBJECT, "alder")
+    birch = _handle(HandleKind.OBJECT, "birch")
+    frame = compile_questions(
+        ("Compare Project Birch using object:alder",),
+        SearchAnchorSet(mode=BootstrapMode.ANSWER, shown_handles=(alder,)),
+        frozen_at=FROZEN,
+        objects=(
+            ObjectLexiconEntry("alder", alder, ("Project Alder",)),
+            ObjectLexiconEntry("birch", birch, ("Project Birch",)),
+        ),
+        trusted_hard_object_ids=("cedar",),
+    )[0]
+    assert frame.hard_object_ids == ("alder", "cedar")
+    assert frame.soft_object_ids == ("birch",)
+    assert frame.constraint_state == ConstraintState.RESOLVED_NONEMPTY

@@ -245,7 +245,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -531,7 +531,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -15621,7 +15621,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -16196,7 +16196,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -17128,7 +17128,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -19104,7 +19104,7 @@
         "title": "Candidate Backend Omission"
       },
       "compiler_version": {
-        "default": "deterministic-query-v2",
+        "default": "deterministic-query-v3",
         "minLength": 1,
         "title": "Compiler Version",
         "type": "string"
@@ -19408,7 +19408,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -20658,7 +20658,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -30048,7 +30048,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -36852,7 +36852,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -40300,7 +40300,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -44360,7 +44360,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -45424,7 +45424,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -46705,7 +46705,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -47683,7 +47683,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -48860,7 +48860,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"
@@ -49761,7 +49761,7 @@
             "title": "Candidate Backend Omission"
           },
           "compiler_version": {
-            "default": "deterministic-query-v2",
+            "default": "deterministic-query-v3",
             "minLength": 1,
             "title": "Compiler Version",
             "type": "string"

@@ -6,6 +6,9 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Search Object scope repaired: compiler v3 treats names as soft anchors; explicit handles/filters
+  remain hard. 97 Retrieval tests pass; saved queries recover E/F ownership records without model
+  calls. Complete bounded retrieval and full-story coherence remain unqualified. See scope report.
 - Correction answer context repaired: State seed Objects no longer disable lexical candidates.
   All six cohorts and13 support citations reach a correct answer in one checkpoint-only live call;
   replay is call-free and State/Learning unchanged. Shorthand-name Search scoping remains unresolved.
@@ -13284,3 +13287,13 @@ that failed receipt and restored saved time before live execution. No reviewer o
 Separate exact-name Search compiler limitation remains: plural/elided names leave only A recognized
 and hard-scope both saved follow-ups to A. DEC289, report, plan, learnings and TODO updated; general
 coherence and full-story semantic qualification remain open.
+
+## 2026-09-07 — Stop turning partial name recognition into exhaustive Search scope
+
+Moved exact natural-language Object matches to soft anchors; retained explicit issued handles and
+caller hard filters. Reused existing retrieval relaxations without registry or prompt changes.
+Versioned compiler/default snapshot to v3 and regenerated API snapshot; old execution remains frozen,
+not silently replayed under changed semantics. Compiler regressions and all 97 Retrieval tests pass,
+including full/elided comparisons, private-record exclusion, explicit scope and repeatability.
+Saved-query read-only diagnostic recovers E/F ownership evidence; four-result completeness remains
+unqualified. Updated DEC290, report, plan, learnings and TODO; no live calls or corpus rerun.
