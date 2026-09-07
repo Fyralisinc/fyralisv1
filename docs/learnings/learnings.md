@@ -5387,3 +5387,14 @@ recognized full name became the scope of every retrieval program, hiding the abb
 Reuse soft-anchor relaxation instead of guessing abbreviations or expanding registry identity. Test
 both recall outside the recognized Object and preservation of explicit filters/ACLs. A successful
 scope repair can still return an incomplete, repetitive top four; keep ranking coverage separate.
+
+## 2026-09-07 — A lexical rejection plus forced KEEP can manufacture stale State
+
+Three varied live cases distinguish proposal quality from runtime outcome. Reassignment stays
+coherent. Cancellation and shifted dependent deadline receive correct initial REVISE proposals;
+exact dimension/Evidence token overlap rejects them. The diagnostic asserts semantic irrelevance,
+then constrained repair requires KEEP and disallows REVISE/CLOSE. Both commit stale current entries.
+Later answers are correct from Evidence, masking incoherent State. Preserve pre-repair proposals and
+inspect committed State independently. Test preflight must validate every stage's request contract:
+formation-only preflight missed the new harness's QUESTION capability flags; saved-State recovery
+avoided re-ingestion and stayed within the original cap.

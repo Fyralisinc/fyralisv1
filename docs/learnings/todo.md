@@ -579,3 +579,10 @@ Saved-query diagnostics recover previously excluded E/F ownership evidence with 
 Abbreviated identity resolution and complete/diverse bounded retrieval remain unqualified; this
 repair does not close general answer completeness, varied propagation or full-story coherence.
 No temporary compatibility cleanup; v2 receipts remain historical evidence, not an active fallback.
+
+2026-09-07 authorized checkpoint QA and varied-change tests completed: original comparison and audit
+answer pass, as do three varied-case answers. Only reassignment's persisted State is coherent;
+cancellation/dependent deadline fail after false dimension-token rejection and forced KEEP. This
+identifies the next repair boundary, not a repaired runtime. Search's bounded recall/diversity remains
+unqualified; correct QA still masks stale State. Sixteen/twenty calls consumed across preserved
+receipts, including question-only harness recovery; no new run follows automatically.

@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Varied-change live validation: five answers correct, but cancellation and dependent-deadline
+  State remain stale. Correct initial revisions were rejected by dimension-token overlap and repair
+  forced KEEP. Reassignment passes. 16/20 calls including checkpoint-only QA recovery; no runtime
+  fix yet. See docs/reports/scope-generalization-validation-20260907.md.
 - Search Object scope repaired: compiler v3 treats names as soft anchors; explicit handles/filters
   remain hard. 97 Retrieval tests pass; saved queries recover E/F ownership records without model
   calls. Complete bounded retrieval and full-story coherence remain unqualified. See scope report.
@@ -13297,3 +13301,15 @@ not silently replayed under changed semantics. Compiler regressions and all 97 R
 including full/elided comparisons, private-record exclusion, explicit scope and repeatability.
 Saved-query read-only diagnostic recovers E/F ownership evidence; four-result completeness remains
 unqualified. Updated DEC290, report, plan, learnings and TODO; no live calls or corpus rerun.
+
+## 2026-09-07 — Scope validation and three independent lifecycle cases
+
+Checkpoint comparison/audit completed in five calls with correct cohorts and bounded noncausal
+conclusion; Search still supplies incomplete/redundant results. Three two-signal cases consumed eight
+formation/update calls. Reassignment persists correctly. Cancellation retains both cancelled and old
+scheduled State; deadline retains October8 after launch moves to October20. Both initial model
+proposals were correct; dimension lexical admission rejected them and constrained repair forced KEEP.
+New assay QA construction omitted a required SEARCH capability; preserved failure and recovered only
+three questions on a final-dump clone, adding three calls within the twelve-call varied-case cap.
+All answers are correct and replay call-free while stale State remains. No production edit, rerun or
+reviewer. Report, plan, learnings and TODO updated; no architecture decision changed.
