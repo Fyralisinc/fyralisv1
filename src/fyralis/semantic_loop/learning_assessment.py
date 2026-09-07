@@ -31,8 +31,6 @@ class LearningAssessedCase(Contract):
     def coherent_case(self) -> "LearningAssessedCase":
         if self.counterexample and not self.falsification_test:
             raise ValueError("a counterexample must be an explicit falsification test")
-        if not (self.grounding or self.falsification_test):
-            raise ValueError("unselected histories need no case assessment")
         refs = [(item.entry_version_id, item.quote) for item in self.observations]
         if len(refs) != len(set(refs)):
             raise ValueError("duplicate observation references do not add support")
@@ -142,6 +140,8 @@ different Object IDs, entry IDs or source IDs are not independent observations. 
 to the case separation. Do not manufacture cases to meet a minimum count.
 
 Grounding and falsification may overlap. Mark actual contrary observations as counterexamples.
+A relevant case with unresolved decisive facts may have all three roles false; it contributes no
+grounding count or establishing basis. Do not relabel missing information as support or a test.
 Use only the specific clauses establishing or constraining the judgment. Unselected histories need
 no bookkeeping. A new empirical claim needs at least two distinct assessed grounding cases and a
 real falsification test; this minimum does not establish causality or broad generalizability.

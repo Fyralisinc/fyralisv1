@@ -161,3 +161,32 @@ def test_no_unissued_related_state_or_missing_falsification():
     result = check(value)
     assert "unissued_related_state" in result.rejection_reasons
     assert "learning_assessment_requires_falsification_test" in result.rejection_reasons
+
+
+def test_unresolved_comparison_case_is_context_not_support_or_a_falsification_test():
+    value = assessment(
+        [
+            case(grounding=False, falsification_test=False),
+            case(
+                entry="entry-2",
+                quote="Second release was approved immediately.",
+                falsification_test=False,
+            ),
+        ]
+    )
+    result = check(value)
+    assert result.assessed_grounding_case_count == 1
+    assert result.basis_entry_version_ids == ("entry-2",)
+    assert set(result.rejection_reasons) == {
+        "insufficient_assessed_grounding_cases",
+        "learning_assessment_requires_falsification_test",
+    }
+    invalid = value.model_copy(
+        update={
+            "cases": (
+                case(entry="unissued", grounding=False, falsification_test=False),
+                value.cases[1],
+            )
+        }
+    )
+    assert "unissued_observation_state" in check(invalid).rejection_reasons

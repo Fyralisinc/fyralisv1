@@ -73,8 +73,8 @@ Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
 SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v16"] = "scientific-learning-v16"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v18"] = (
-    "scientific-learning-prompt-v18"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v19"] = (
+    "scientific-learning-prompt-v19"
 )
 _MAX_FRONTIER_CARRYOVER = 16
 

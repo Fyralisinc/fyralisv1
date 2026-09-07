@@ -5473,3 +5473,10 @@ A model refusing a wrong owner can expose a candidate-issuance defect. The saved
 had an incidental vendor but no company owner. Asking for semantic ownership made the omission
 visible; issuing the configured company candidate addresses it without forcing a vendor assignment.
 Model case separation and owner reasoning are assessments, not trusted proofs of semantic truth.
+
+### 2026-09-07 — unresolved cases must not be forced into evidence roles
+
+A partially observed comparison can include a relevant case whose decisive fact is missing. Requiring
+that case to be support or a falsification test rejects honest uncertainty or encourages fabricated
+support. Permit neutral context, validate its references, and exclude it from support counts/basis.
+An Investigation and a learned assertion have different warrant requirements.

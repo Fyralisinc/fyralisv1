@@ -13457,3 +13457,12 @@ explicit January history. The ambiguous comparison-owner gold is preserved as a 
 a comparison framed about an issued service can legitimately belong to that service. A separate
 control issuing only an incidental vendor correctly declines to write. Legacy assay adapters now
 consume assessed clause roles; historical metric names are explicitly not independence certificates.
+
+### 2026-09-07 — unresolved comparison context is not empirical support
+
+Checkpoint continuation completed batch5 and its correction, then rejected physical Learning call15
+because one relevant unresolved case had all empirical roles false. This was a validator defect:
+the response correctly proposed an Investigation, not a positive belief. Remove the role-presence
+requirement while retaining exact references and counting only actual grounding; promptv19 states
+the distinction.49 focused controls pass. Preserve the failed dump/response and revalidate those
+exact bytes on the disposable clone before continuation; no replacement model answer is needed.
