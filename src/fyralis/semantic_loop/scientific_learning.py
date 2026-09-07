@@ -73,8 +73,8 @@ Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
 SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v16"] = "scientific-learning-v16"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v17"] = (
-    "scientific-learning-prompt-v17"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v18"] = (
+    "scientific-learning-prompt-v18"
 )
 _MAX_FRONTIER_CARRYOVER = 16
 
@@ -1016,7 +1016,10 @@ class PostgresScientificLearningLoop:
             )
             existing = cursor.fetchone()
             if existing is not None:
-                if existing["contract_version"] != SCIENTIFIC_LEARNING_VERSION:
+                if existing["contract_version"] != SCIENTIFIC_LEARNING_VERSION and not (
+                    existing["contract_version"] == "scientific-learning-v15"
+                    and existing["status"] == "completed"
+                ):
                     raise SemanticRunConflict(
                         "Learning run belongs to a different contract version"
                     )
@@ -1608,11 +1611,19 @@ class PostgresScientificLearningLoop:
                   ON batch.tenant_id=seed.tenant_id
                  AND batch.learning_run_id=seed.learning_run_id
                 WHERE seed.tenant_id=%s AND seed.learning_scope=%s
-                  AND seed.access_scope_digest=%s AND batch.contract_version=%s {where}
+                  AND seed.access_scope_digest=%s
+                  AND (batch.contract_version=%s OR
+                       (%s AND seed.status='completed'
+                           AND batch.contract_version='scientific-learning-v15')) {where}
                   AND seed.status IN {statuses}
                 ORDER BY seed.created_at, seed.seed_ordinal LIMIT 1 FOR UPDATE OF seed
                 """,
-                (*params[:3], SCIENTIFIC_LEARNING_VERSION, *params[3:]),
+                (
+                    *params[:3],
+                    SCIENTIFIC_LEARNING_VERSION,
+                    request.seed_id is not None,
+                    *params[3:],
+                ),
             )
             seed = cursor.fetchone()
             if seed is None:

@@ -32,7 +32,7 @@ def fixture_output(
     proposal: LearningProposal | None = None,
     search_questions: tuple[str, ...] = (),
 ) -> LearningHypothesisOutput:
-    if decision in {"search", "no_candidate"}:
+    if decision == "search" or (decision == "no_candidate" and not grounding_trajectory_ids):
         return LearningHypothesisOutput(
             decision=decision, reason=reason, search_questions=search_questions
         )
@@ -40,7 +40,11 @@ def fixture_output(
         (
             entry
             for entry in request.active_synthesized_entries
-            if entry.entry_version_id == request.target_entry_version_id
+            if entry.entry_version_id
+            == (
+                request.target_entry_version_id
+                or (proposal.target_entry_version_id if proposal else None)
+            )
         ),
         None,
     )
@@ -109,3 +113,23 @@ def fixture_output(
     return LearningHypothesisOutput(
         decision=decision, reason=reason, proposal=proposal, assessment=assessment
     )
+
+
+def assessed_history_roles(
+    request: LearningHypothesisRequest, output: LearningHypothesisOutput
+) -> dict[str, set[str]]:
+    """Project assessed references for legacy fixture membership checks, never case counts."""
+    result = {}
+    for role in ("grounding", "falsification_test", "counterexample"):
+        entries = {
+            ref.entry_version_id
+            for case in (() if output.assessment is None else output.assessment.cases)
+            if getattr(case, role)
+            for ref in case.observations
+        }
+        result[role] = {
+            history.trajectory_id
+            for history in request.trajectories
+            if any(entry.entry_version_id in entries for entry in history.entries)
+        }
+    return result

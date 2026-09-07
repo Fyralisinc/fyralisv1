@@ -1945,7 +1945,7 @@ def test_new_runtime_does_not_claim_a_queued_seed_from_the_old_contract(
     with connection_factory() as connection, connection.transaction():
         connection.execute(
             """
-            UPDATE semantic_runs.learning_batches SET contract_version='scientific-learning-v6'
+            UPDATE semantic_runs.learning_batches SET contract_version='scientific-learning-v15'
             WHERE tenant_id=%s AND learning_run_id=%s
             """,
             (str(tenant), str(frontier_request.learning_run_id)),
@@ -1954,3 +1954,44 @@ def test_new_runtime_does_not_claim_a_queued_seed_from_the_old_contract(
     assert frontier.disposition == "queued"
     assert loop.run_next_seed(seed_request) is None
     assert model.hypothesis_requests == []
+
+
+def test_completed_previous_contract_replays_without_reinterpreting_or_reclaiming(
+    connection_factory, instant, evidence_ledger, object_registry, tenant
+):
+    model = ScientificModel()
+    loop, frontier_request, seed_request = _runtime(
+        connection_factory, instant, evidence_ledger, object_registry, tenant, model
+    )
+    frontier = loop.run_frontier_once(frontier_request)
+    request = seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
+    outcome = loop.run_next_seed(request)
+    calls = (len(model.discovery_requests), len(model.hypothesis_requests))
+    with connection_factory() as connection, connection.transaction():
+        connection.execute(
+            "UPDATE semantic_runs.learning_batches SET contract_version='scientific-learning-v15' "
+            "WHERE tenant_id=%s AND learning_run_id=%s",
+            (str(tenant), str(frontier_request.learning_run_id)),
+        )
+        before = connection.execute(
+            "SELECT terminal_outcome FROM semantic_runs.learning_seeds WHERE tenant_id=%s AND seed_id=%s",
+            (str(tenant), request.seed_id),
+        ).fetchone()
+    replay_frontier = loop.run_frontier_once(frontier_request)
+    replay_seed = loop.run_next_seed(request)
+    assert replay_frontier.replayed and replay_seed.replayed
+    assert replay_seed.model_copy(update={"replayed": False}) == outcome
+    assert calls == (len(model.discovery_requests), len(model.hypothesis_requests))
+    assert loop.run_next_seed(seed_request) is None
+    with connection_factory() as connection:
+        assert (
+            connection.execute(
+                "SELECT terminal_outcome FROM semantic_runs.learning_seeds WHERE tenant_id=%s AND seed_id=%s",
+                (str(tenant), request.seed_id),
+            ).fetchone()
+            == before
+        )
+    with pytest.raises(SemanticRunConflict, match="changed its request"):
+        loop.run_frontier_once(
+            frontier_request.model_copy(update={"max_meaningful_transitions": 32})
+        )

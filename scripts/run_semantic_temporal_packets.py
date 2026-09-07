@@ -65,15 +65,9 @@ def main():
                         item.historical_states for item in request.object_local_states
                     ),
                 )
-                submitted = request.model_copy(
-                    update={
-                        "instructions": instructions
-                        + "\n\n"
-                        + TEMPORAL_GUIDANCE
-                        + "\nUse the existing protocol operations for the resulting meaning; "
-                        "do not return the evaluation-only entry format."
-                    }
-                )
+                # Supported policies already contain the current shared guidance. Exercise
+                # their actual instructions once, without an evaluation-only prompt suffix.
+                submitted = request.model_copy(update={"instructions": instructions})
                 name = f"call-{row['ordinal']}-{control}-{arm}"
                 (root / f"{name}-request.json").write_text(submitted.model_dump_json(indent=2))
                 jobs.append((name, submitted, changed))
@@ -85,7 +79,7 @@ def main():
         "source_sha256": hashlib.sha256(args.source.read_bytes()).hexdigest(),
         "guidance": TEMPORAL_GUIDANCE,
         "jobs": [name for name, _, _ in jobs],
-        "boundary": "eight complete-packet proposals, no Search execution or State writes",
+        "boundary": f"{len(jobs)} complete-packet proposals, no Search execution or State writes",
     }
     (root / "freeze.json").write_text(json.dumps(freeze, indent=2))
     transport = RecordingTransport(root, limit=len(jobs))

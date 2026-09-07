@@ -13444,3 +13444,16 @@ in the old packet; current runtime now issues that configured candidate. Full su
 The additional one-State-basis database control passes: two observations produce a persisted v4
 receipt and synthesized entry, restart replay makes no model calls, and restricted support does
 not become visible to a principal without its compartment.
+
+### 2026-09-07 — checkpoint compatibility and contrast controls
+
+Completed v15 Learning results now replay under v16 only with the exact original request digest;
+queued or testing historical work is not reclaimed or reinterpreted. The checkpoint-4 clone failed
+at this version boundary before any provider call. Original receipts and databases remain intact.
+Both current prompt compositions share material-fact preservation (general v59, State-only v60);
+Scientific prompt v18 explains missing-owner abstention. New contrast controls preserve private
+notification alongside absent public publication, and both actual Assimilation policy packets keep
+explicit January history. The ambiguous comparison-owner gold is preserved as a test limitation:
+a comparison framed about an issued service can legitimately belong to that service. A separate
+control issuing only an incidental vendor correctly declines to write. Legacy assay adapters now
+consume assessed clause roles; historical metric names are explicitly not independence certificates.

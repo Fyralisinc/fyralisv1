@@ -155,6 +155,9 @@ Search if a missing material comparison can be recovered. Otherwise preserve act
 Choose the owner from issued candidates by whose property, behavior or question the claim concerns.
 An incidental common participant is not the owner just because several histories reference it.
 Use an issued company owner only for a genuinely company-scoped conclusion. Never invent an owner.
+If no issued candidate appropriately owns a new conclusion, return no_candidate and identify the
+missing owner context in the reason. Do not propose an unwritable learned_belief with a null owner
+or turn this representational limitation into an empirical Investigation.
 For a targeted revision or retirement, preserve the exact issued target and its owner; one contrary
 case can justify correction or retirement. Do not demand two cases supporting a rejected belief.
 Classify the claim change as new, retained, narrowed, strengthened or retired. A narrowed claim must

@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
+from fyralis.evaluation.learning_meaning_fixture import assessed_history_roles, fixture_output
 from fyralis.foundation import ObjectId, RunId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop.learning import (
@@ -34,9 +35,9 @@ from fyralis.semantic_loop.scientific_learning import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACT_ROOT = ROOT / "artifacts" / "evaluation" / "scientific-learning-lifecycle-v1"
+ARTIFACT_ROOT = ROOT / "artifacts" / "evaluation" / "scientific-learning-lifecycle-v2"
 PREFLIGHT = ARTIFACT_ROOT / "provider-free-preflight-v1.json"
-ASSAY_VERSION = "scientific-learning-lifecycle-v1"
+ASSAY_VERSION = "scientific-learning-lifecycle-v2"
 CALL_LIMIT = 3
 ACCESS_DIGEST = "c" * 64
 TARGET_ID = "learned-companyyear-rollback-v1"
@@ -178,7 +179,8 @@ def _oracle_discovery(request: LearningDiscoveryRequest) -> LearningDiscoveryOut
 
 
 def _oracle_hypothesis(request: LearningHypothesisRequest) -> LearningHypothesisOutput:
-    return LearningHypothesisOutput(
+    return fixture_output(
+        request,
         decision="learned_belief",
         grounding_trajectory_ids=("case:project-atlas", "case:project-beacon"),
         basis_entry_version_ids=tuple(
@@ -231,18 +233,15 @@ def _validate_terminal(
     request: LearningHypothesisRequest, output: LearningHypothesisOutput
 ) -> tuple[str, ...]:
     failures: list[str] = []
-    from fyralis.semantic_loop.scientific_learning import validate_learning_basis
+    from fyralis.semantic_loop.scientific_learning import validate_learning_assessment_references
 
     try:
-        validate_learning_basis(request.trajectories, output)
+        validate_learning_assessment_references(request, output)
     except ValueError:
         failures.append("invalid_establishing_state_basis")
     issued = {item.trajectory_id for item in request.trajectories}
-    references = {
-        *output.grounding_trajectory_ids,
-        *output.falsification_trajectory_ids,
-        *output.counterexample_trajectory_ids,
-    }
+    roles = assessed_history_roles(request, output)
+    references = set.union(*roles.values())
     if not references <= issued:
         failures.append("unissued_trajectory_reference")
     if output.decision != "learned_belief" or output.proposal is None:
@@ -254,9 +253,9 @@ def _validate_terminal(
         failures.append("changed_dimension")
     if output.proposal.retire:
         failures.append("retired_instead_of_revised")
-    if len(output.grounding_trajectory_ids) < 2:
-        failures.append("insufficient_independent_grounding")
-    if not output.falsification_trajectory_ids:
+    if output.assessment is None or not any(case.grounding for case in output.assessment.cases):
+        failures.append("missing_assessed_grounding")
+    if not roles["falsification_test"]:
         failures.append("no_falsification_case")
     return tuple(failures)
 
@@ -268,6 +267,9 @@ def _runtime_manifest() -> dict[str, object]:
         "src/fyralis/semantic_loop/scientific_learning.py",
     )
     return {
+        "count_semantics": (
+            "model-assessed cases; the frozen metric name is not an independence certificate"
+        ),
         "commit": _git("rev-parse", "HEAD"),
         "files": {name: _file_sha256(ROOT / name) for name in names},
     }

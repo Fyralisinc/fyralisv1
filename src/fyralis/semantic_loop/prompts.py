@@ -15,9 +15,9 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v58"
+PROMPT_VERSION = "semantic-state-backed-answering-v59"
 PROTOCOL_VERSION = "capability-calls-v24"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v59"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v60"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v40"
 
 
@@ -392,6 +392,8 @@ STATE_TEMPORAL_MEANING_GUIDANCE = (
     """Reconcile the current answers using the new Evidence. A retained paragraph
 can combine claims with different time scopes: a historical outcome and a statement about what
 was known. Assess those claims separately before deciding whether their complete answer changes.
+Retain material new assertions under their own appropriate questions, even when they do not change
+an existing answer. Qualifying retained State does not replace incorporating the new signal.
 Preserve a supported historical outcome even when later events differ. An explicit as-of statement
 remains historically valid. A source saying no later result was known establishes only that source's
 knowledge at its cutoff, not an unlimited absence in the company. If that distinction matters, put

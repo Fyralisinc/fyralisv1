@@ -18,27 +18,19 @@ from fyralis.semantic_loop.learning_assessment import (
     LearningMeaningAssessment,
     assess_learning_meaning,
 )
+from fyralis.semantic_loop.prompts import STATE_TEMPORAL_MEANING_GUIDANCE
 from scripts.run_changing_company_story import RecordingTransport
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "benchmarks/semantic_meaning_v1"
-TEMPORAL_GUIDANCE = """Reconcile the current answers using the new Evidence. A retained paragraph
-can combine claims with different time scopes: a historical outcome and a statement about what
-was known. Assess those claims separately before deciding whether their complete answer changes.
-Preserve a supported historical outcome even when later events differ. An explicit as-of statement
-remains historically valid. A source saying no later result was known establishes only that source's
-knowledge at its cutoff, not an unlimited absence in the company. If that distinction matters, put
-the cutoff in the persisted answer itself, or omit the incidental knowledge-status clause while
-preserving the outcome. Do not treat public visibility as whether a participant was informed.
-A separately time-scoped answer stays active while it remains true: a February outcome does not
-supersede a January outcome. Do not CLOSE a January-specific entry as no_longer_current merely
-because a later review occurred, or turn that historical entry into a latest-review summary.
-KEEP a supported explicit as-of answer unchanged; REVISE only a clause whose meaning or necessary
-scope changes, retaining the historical measurement. CLOSE only when the entry's own question
-has ceased to apply or its assertion is withdrawn, not simply because another period now exists.
-Return complete resulting entries, preserving their identities; use a new identity only for a new
-independently changing question. Do not invent events, change old measurements, or erase history.
+
+TEMPORAL_GUIDANCE = (
+    STATE_TEMPORAL_MEANING_GUIDANCE
+    + """Return complete resulting entries,
+preserving their identities; use a new identity only for a new independently changing question.
+Do not invent events, change uncorrected old measurements, or erase history.
 """
+)
 
 
 class CoreProposal(Contract):
