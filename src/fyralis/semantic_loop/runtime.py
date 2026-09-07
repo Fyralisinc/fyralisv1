@@ -333,36 +333,39 @@ class SemanticLoop:
                         request.context.snapshot,
                         direct_state_ids,
                     )
-                    referenced = self._object_state_store.load_referenced_active(
-                        request.tenant_id,
-                        request.principal,
-                        request.context.snapshot,
-                        direct_state_ids,
-                        exclude_object_ids=direct_state_ids,
-                    )
-                    context_objects = {
-                        item.object_id: item for item in object_state_snapshot.context_objects
-                    }
-                    for item in referenced.context_objects:
-                        existing = context_objects.get(item.object_id)
-                        if existing is not None and existing != item:
-                            raise ObjectLocalStateConflict(
-                                "Object-local State exposed conflicting identity context"
-                            )
-                        context_objects[item.object_id] = item
-                    object_state_snapshot = object_state_snapshot.model_copy(
-                        update={
-                            "targets": (
-                                *object_state_snapshot.targets,
-                                *referenced.targets,
-                            ),
-                            "context_objects": tuple(
-                                sorted(
-                                    context_objects.values(), key=lambda item: str(item.object_id)
-                                )
-                            ),
+                    # Existing grounded relationships select reconsideration candidates, not
+                    # automatic changes. Traverse through reached owners; keep direct roots direct.
+                    frontier = direct_state_ids
+                    visited = set(direct_state_ids)
+                    while frontier:
+                        referenced = self._object_state_store.load_referenced_active(
+                            request.tenant_id,
+                            request.principal,
+                            request.context.snapshot,
+                            frontier,
+                            exclude_object_ids=direct_state_ids,
+                        )
+                        # A later hop may expose another entry on an already reached owner.
+                        # Merge those entries even though that owner's edges need traversing once.
+                        context_objects = {
+                            item.object_id: item for item in object_state_snapshot.context_objects
                         }
-                    )
+                        for item in referenced.context_objects:
+                            existing = context_objects.get(item.object_id)
+                            if existing is not None and existing != item:
+                                raise ObjectLocalStateConflict(
+                                    "Object-local State exposed conflicting identity context"
+                                )
+                        object_state_snapshot = _merge_state_discovery(
+                            object_state_snapshot, referenced
+                        )
+                        frontier = tuple(
+                            sorted(
+                                {target.object_id for target in referenced.targets} - visited,
+                                key=str,
+                            )
+                        )
+                        visited.update(frontier)
                     object_state_snapshot = _select_object_state_history(
                         request,
                         exposure,
@@ -434,22 +437,32 @@ class SemanticLoop:
         if object_state_snapshot is not None and self._evidence_hydrator is not None:
             try:
                 state_context = self._hydrate_discovered_state(
-                    request, state_context, object_state_snapshot,
+                    request,
+                    state_context,
+                    object_state_snapshot,
                 )
                 recall_evidence_ids = _referenced_state_recall_evidence_ids(object_state_snapshot)
                 if recall_evidence_ids:
                     hydration = self._evidence_hydrator.hydrate_evidence(
-                        request.tenant_id, request.principal, request.context.snapshot,
+                        request.tenant_id,
+                        request.principal,
+                        request.context.snapshot,
                         recall_evidence_ids,
                     )
                     state_context = _merge_evidence_hydration(state_context, hydration)
                 exposure = self._exposure_resolver.expose(
-                    request.tenant_id, request.principal, state_context,
+                    request.tenant_id,
+                    request.principal,
+                    state_context,
                 )
             except (ObjectLocalStateConflict, RetrievalError):
                 outcome = self._failed(
-                    request, journal.semantic_calls, journal.search_count, journal.repair_count,
-                    SemanticDisposition.FAILED_RETRYABLE, "object_state_basis_unavailable",
+                    request,
+                    journal.semantic_calls,
+                    journal.search_count,
+                    journal.repair_count,
+                    SemanticDisposition.FAILED_RETRYABLE,
+                    "object_state_basis_unavailable",
                 )
                 self._journal.mark_terminal(request, lease, outcome)
                 return outcome
@@ -546,7 +559,6 @@ class SemanticLoop:
             + 1
             + request.config.max_protocol_corrections
             + request.config.max_semantic_repairs
-
         )
         while journal.semantic_calls < max_provider_calls:
             turn = self._turn_request(request, state)
@@ -2384,6 +2396,7 @@ def _object_local_state_contexts(
             if target.current is not None
             for entry in target.current.active_entries
             if entry.formation_mode == "synthesized"
+            or target.write_scope in {"affected_existing", "referenced_close_only"}
         )
         trigger_handles = set(request.context.trigger.evidence_handles)
         evidence_by_handle = {item.handle: item for item in state.exposure.evidence}
@@ -2416,11 +2429,21 @@ def _object_local_state_contexts(
                 )
                 for item in state.context.visible_evidence
                 if item.handle in trigger_handles
-            ) + tuple(
+            )
+            + tuple(
                 StateEntryRoutingSignal(
                     signal_id=f"inquiry:{record.investigation_id}",
-                    text=" ".join(filter(None, (record.question, record.resolution_need,
-                                                 record.working_state, record.next_needed))),
+                    text=" ".join(
+                        filter(
+                            None,
+                            (
+                                record.question,
+                                record.resolution_need,
+                                record.working_state,
+                                record.next_needed,
+                            ),
+                        )
+                    ),
                     object_ids=record.focus_object_ids,
                 )
                 for record in state.investigation_activation.records
@@ -2911,7 +2934,14 @@ def _question_requires_evidence_search(request: SemanticRunRequest) -> bool:
     question = " ".join((request.context.trigger.question or "").casefold().split())
     words = set(re.findall(r"[a-z]+", question))
     if "original" in words and words & {
-        "record", "records", "source", "sources", "report", "reports", "ticket", "tickets",
+        "record",
+        "records",
+        "source",
+        "sources",
+        "report",
+        "reports",
+        "ticket",
+        "tickets",
     }:
         return True
     return any(
@@ -3026,11 +3056,7 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
         item.handle: item
         for item in (
             *turn.context.visible_evidence,
-            *(
-                item
-                for result in turn.search_results
-                for item in result.results.visible_evidence
-            ),
+            *(item for result in turn.search_results for item in result.results.visible_evidence),
         )
     }
     all_sources = {
@@ -3059,9 +3085,7 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
             and set(all_evidence[handle].bound_object_handles) & set(target_handles)
         )
     trigger_handles = tuple(
-        handle
-        for handle in turn.context.trigger.evidence_handles
-        if handle in evidence_handles
+        handle for handle in turn.context.trigger.evidence_handles if handle in evidence_handles
     )
     if not trigger_handles:
         trigger_handles = (turn.context.trigger.evidence_handles[0],)
@@ -3127,9 +3151,7 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
             }
         ).model_dump(mode="python")
     )
-    state_entry_handles = {
-        entry.entry for item in object_local_states for entry in item.entries
-    }
+    state_entry_handles = {entry.entry for item in object_local_states for entry in item.entries}
     selected_signal_type_keys = {
         item.signal_type for item in selected_evidence if item.signal_type is not None
     }
@@ -3183,7 +3205,8 @@ def _repair_needed(
         SemanticToolName.ANSWER,
     }
     allowed = tuple(
-        tool for tool in allowed_tools
+        tool
+        for tool in allowed_tools
         if not frozen or tool not in terminal_tools or tool == SemanticToolName.ABSTAIN
     )
     if not allowed:
@@ -3375,7 +3398,8 @@ def _validate_repair_change_dispositions(
     """Keep proposed changes accountable without forcing the original judgment to survive."""
     obligations = {
         (call.object, entry)
-        for call in pending.scope.invalid_calls if isinstance(call, UpdateObjectStateCall)
+        for call in pending.scope.invalid_calls
+        if isinstance(call, UpdateObjectStateCall)
         for entry in (
             *tuple(item.entry for item in call.revise),
             *tuple(item.entry for item in call.close),
@@ -3383,7 +3407,8 @@ def _validate_repair_change_dispositions(
     }
     resolved = {
         (call.object, entry)
-        for call in replacements if isinstance(call, UpdateObjectStateCall)
+        for call in replacements
+        if isinstance(call, UpdateObjectStateCall)
         for entry in (
             *tuple(item.entry for item in call.revise),
             *tuple(item.entry for item in call.close),
@@ -3391,14 +3416,17 @@ def _validate_repair_change_dispositions(
     }
     assessed = {
         (call.object, item.entry)
-        for call in replacements if isinstance(call, UpdateObjectStateCall)
-        for item in call.keep if item.reconsidered_evidence_handles
+        for call in replacements
+        if isinstance(call, UpdateObjectStateCall)
+        for item in call.keep
+        if item.reconsidered_evidence_handles
     }
     # SUPPORT already carries a current-trigger Evidence handle and an explanation,
     # and admission checks that receipt before adding corroboration.
     assessed.update(
         (call.object, item.entry)
-        for call in replacements if isinstance(call, UpdateObjectStateCall)
+        for call in replacements
+        if isinstance(call, UpdateObjectStateCall)
         for item in call.support
     )
     if obligations - resolved - assessed:
@@ -3416,9 +3444,7 @@ def _requires_constrained_state_extension(pending: _PendingRepair) -> bool:
 
 def _requires_constrained_state_synthesis_repair(pending: _PendingRepair) -> bool:
     diagnostics = tuple(
-        diagnostic
-        for code in _scoped_repair_diagnostics(pending)
-        for diagnostic in code.split("|")
+        diagnostic for code in _scoped_repair_diagnostics(pending) for diagnostic in code.split("|")
     )
     expected = "object_state_synthesis_requires_independent_sources"
     return (

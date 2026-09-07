@@ -5503,3 +5503,18 @@ Restart after a successful State write can rebuild a different context because t
 belief is now active. Repair replay must load its frozen journaled request and verify both original
 and repair digests, rather than compare with newly rebuilt context. Crash tests must cover the
 post-write/pre-terminal boundary as well as provider acknowledgement.
+
+## 2026-09-07 — Dependency reachability must agree across selection, routing and admission
+
+A three-hop schedule test exposed two stale persisted deadlines although QA computed all dates
+correctly. Embeddings found the entries, but runtime scope permitted only the first hop. Expanding
+scope alone was insufficient: relevance routing could omit reached entries, and independent write
+admission still demanded one-hop trigger overlap. Verify all three boundaries and inspect actual
+writes from the original checkpoint. Do not mistake a correct proposal or answer for corrected State.
+
+Traverse grounded relationships as candidate links, not proven causal edges. Visit owners once to
+terminate cycles but merge later-discovered entries on already reached owners. At admission,
+re-derive paths from frozen issued State; an owner's self-reference must not authorize unrelated
+siblings. A disconnected entry from the same source and a deliberately removed intermediate bridge
+are useful negative controls. Preserve the failed live abstention rather than weakening validation
+or accepting an explanation in place of a State update.

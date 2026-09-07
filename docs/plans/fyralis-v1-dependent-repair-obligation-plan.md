@@ -56,3 +56,19 @@ unavailable support. Run focused runtime/provider checks before a fresh six-case
 actual embeddings (48 semantic / 60 embedding calls maximum, no automatic retries). Keep original
 fixtures as controls and use a new output root; inspect State and QA separately. This is small guided
 source integration, not full company or production qualification.
+
+## Broader lifecycle follow-through — 2026-09-07
+
+The user reiterated that implementation and thorough dependency validation were already authorized.
+Resume coverage beyond the passing original six cases. Freeze six new three-stage lifecycles:
+three-hop schedules; fan-out with an independent commitment; approval revocation; an operative-rule
+change; dependency substitution followed by changes to the old provider; and scoped exceptions to a
+shared rule. Read each intermediate persisted State, final answer, repair and retrieval packet.
+
+Lifecycle: add a separately versioned fixture and results; modify only the evaluation runner to accept
+an explicit fixture and an optional third stage. Preserve default original fixture, old caps48/60,
+old receipts, production code/prompts/migrations/configuration and all databases. No new architecture,
+reviewer or schema. Preflight all24 packets, then use actual embeddings/live Assimilation/QA. Record
+misses rather than rewriting gold. If a defect warrants a runtime fix, document its specific cause
+and replacement inventory first, then replay the failed checkpoint in a separate artifact lineage.
+This gate tests dependency lifecycles; it does not masquerade as a width20 full-story test.

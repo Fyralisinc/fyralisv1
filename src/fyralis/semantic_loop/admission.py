@@ -80,6 +80,7 @@ from fyralis.semantic_loop.tools import (
 
 MAX_MEANING_BYTES = 16_384
 
+
 class IssuedEvidence(Contract):
     handle: RunHandle
     evidence_id: EvidenceId
@@ -645,6 +646,31 @@ class TrustedAdmission:
         object_by_handle = {item.handle: item for item in context.objects}
         object_by_id = {item.object_id: item for item in context.objects}
         targets_by_id = {item.object_id: item for item in state_snapshot.targets}
+        trigger_handles = set(context.trigger_evidence_handles)
+        trigger_object_ids = {
+            object_id
+            for item in context.evidence
+            if item.handle in trigger_handles
+            for object_id in item.bound_object_ids
+        }
+        # Re-derive a grounded path from the frozen issued State, rather than trusting
+        # candidate scope alone. An owner's self-reference cannot authorize its siblings.
+        reached = set(trigger_object_ids)
+        while True:
+            following = {
+                item.object_id
+                for item in state_snapshot.targets
+                if item.write_scope in {"direct", "affected_existing", "referenced_close_only"}
+                and item.current is not None
+                and any(
+                    entry.formation_mode == "observed"
+                    and (set(entry.full_support_grounded_object_ids) - {item.object_id}) & reached
+                    for entry in item.current.active_entries
+                )
+            } - reached
+            if not following:
+                break
+            reached.update(following)
         candidate_handles = tuple(
             RunHandle(kind=HandleKind.OBJECT, token=str(item.object_id))
             for item in sorted(context.objects, key=lambda issued: str(issued.object_id))
@@ -683,13 +709,6 @@ class TrustedAdmission:
                         raise GroundingAdmissionError("object_state_referenced_target_close_only")
                     raise GroundingAdmissionError("object_state_affected_target_existing_only")
 
-            trigger_handles = set(context.trigger_evidence_handles)
-            trigger_evidence = tuple(
-                item for item in context.evidence if item.handle in trigger_handles
-            )
-            trigger_object_ids = {
-                object_id for item in trigger_evidence for object_id in item.bound_object_ids
-            }
             if (
                 call.add
                 and target.write_scope == "direct"
@@ -896,7 +915,12 @@ class TrustedAdmission:
                         "legacy dimensionless State entries must be closed before replacement"
                     )
                 affected_basis_ids = frozenset(
-                    set(predecessor.full_support_grounded_object_ids) & trigger_object_ids
+                    set(predecessor.full_support_grounded_object_ids)
+                    & (
+                        trigger_object_ids
+                        if target.object_id in trigger_object_ids
+                        else reached - {target.object_id}
+                    )
                 )
                 if (
                     target.write_scope == "affected_existing"
@@ -988,13 +1012,17 @@ class TrustedAdmission:
                 if predecessor.formation_mode == "synthesized":
                     raise ValueError("normal State cannot close a synthesized entry")
                 referenced_basis_ids = frozenset(
-                    set(predecessor.full_support_grounded_object_ids) & trigger_object_ids
+                    set(predecessor.full_support_grounded_object_ids)
+                    & (
+                        trigger_object_ids
+                        if target.object_id in trigger_object_ids
+                        else reached - {target.object_id}
+                    )
                 )
                 if (
-                    (target.write_scope in {"affected_existing", "referenced_close_only"}
-                     or target.object_id not in trigger_object_ids)
-                    and not referenced_basis_ids
-                ):
+                    target.write_scope in {"affected_existing", "referenced_close_only"}
+                    or target.object_id not in trigger_object_ids
+                ) and not referenced_basis_ids:
                     raise GroundingAdmissionError("object_state_referenced_closure_not_authorized")
                 if (
                     target.write_scope == "affected_existing"

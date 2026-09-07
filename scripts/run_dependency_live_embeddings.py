@@ -1,9 +1,10 @@
-"""Six live dependency lifecycle probes with real State embeddings and immutable receipts."""
+"""Live dependency lifecycle probes with real State embeddings and immutable receipts."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import traceback
 import uuid
 from datetime import UTC, datetime
@@ -39,7 +40,6 @@ ROOT = story.ROOT / "artifacts/evaluation/dependency-live-embeddings-v1"
 LIMIT = 48
 EMBEDDING_LIMIT = 60
 FIXTURE = story.ROOT / "benchmarks/dependency_live_embeddings_v1/cases.json"
-CASES = tuple(json.loads(FIXTURE.read_text()))
 
 
 class RecordedEmbeddings:
@@ -47,11 +47,25 @@ class RecordedEmbeddings:
     model_digest = OpenAIEmbeddingTransport.model_digest
     dimensions = 512
 
-    def __init__(self, run, live):
+    def __init__(self, run, live, replay_root=None):
         self.run, self.live, self.calls = run, live, 0
         self.provider = OpenAIEmbeddingTransport() if live else None
+        self.retained_vectors = {}
+        if not live and replay_root is not None:
+            for path in sorted(replay_root.glob("embedding-*.json")):
+                record = json.loads(path.read_text())
+                if "vectors" in record:
+                    self.retained_vectors.update(
+                        zip(record["texts"], record["vectors"], strict=True)
+                    )
+            write(
+                run / "preflight-vector-sources.json",
+                {str(p): sha(p) for p in sorted(replay_root.glob("embedding-*.json"))},
+            )
 
     def embed(self, texts):
+        if not self.live and self.retained_vectors:
+            return tuple(tuple(self.retained_vectors[text]) for text in texts)
         if not self.live or self.calls >= EMBEDDING_LIMIT:
             raise RuntimeError("Embedding call limit reached")
         self.calls += 1
@@ -67,11 +81,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--authorize-live", action="store_true")
     parser.add_argument("--output-root", type=Path, default=ROOT)
+    parser.add_argument("--fixture", type=Path, default=FIXTURE)
+    parser.add_argument("--max-search-rounds", type=int, default=1)
+    parser.add_argument("--resume-initial-dump", type=Path)
     args = parser.parse_args()
+    cases = tuple(json.loads(args.fixture.read_text()))
+    if args.resume_initial_dump and len(cases) != 1:
+        parser.error("checkpoint resume requires exactly one case")
     root = args.output_root.resolve()
     root.mkdir(parents=True, exist_ok=True)
     digest = story.source_digest()
-    runner_digest = sha(Path(__file__)) + ":" + sha(FIXTURE)
+    runner_digest = (
+        sha(Path(__file__)) + ":" + sha(args.fixture) + ":" + str(args.max_search_rounds)
+    )
+    if args.resume_initial_dump:
+        runner_digest += ":" + sha(args.resume_initial_dump)
     if args.authorize_live:
         proof = json.loads((root / "preflight.json").read_text())
         assert (
@@ -86,13 +110,30 @@ def main():
         + datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     )
     run.mkdir()
-    write(run / "cases.json", CASES)
+    write(run / "cases.json", cases)
     (run / "runner.py").write_bytes(Path(__file__).read_bytes())
-    embeddings = RecordedEmbeddings(run, args.authorize_live)
+    embeddings = RecordedEmbeddings(
+        run,
+        args.authorize_live,
+        args.resume_initial_dump.parent if args.resume_initial_dump else None,
+    )
     db = "fyralis_dependency_live_" + uuid.uuid4().hex[:12]
     url = "postgresql:///" + db
     with psycopg.connect("postgresql:///postgres", autocommit=True) as admin:
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(db)))
+    if args.resume_initial_dump:
+        subprocess.run(
+            [
+                "pg_restore",
+                "--exit-on-error",
+                "--no-owner",
+                "--dbname",
+                url,
+                str(args.resume_initial_dump),
+            ],
+            check=True,
+            capture_output=True,
+        )
 
     def connect():
         return psycopg.connect(url)
@@ -120,7 +161,7 @@ def main():
     outcomes = []
     preflight = not args.authorize_live
     try:
-        for case in CASES:
+        for case in cases:
             start = transport.calls
             tenant = TenantId("varied-" + case["id"])
             viewer = principal(tenant)
@@ -149,15 +190,22 @@ def main():
                 model_version="gpt-5.6-sol",
                 prompt_version=STATE_ONLY_PROMPT_VERSION,
                 protocol_version=STATE_ONLY_PROTOCOL_VERSION,
-                max_search_rounds=1,
+                max_search_rounds=args.max_search_rounds,
                 max_protocol_corrections=1,
                 max_semantic_repairs=1,
                 retrieval_version="retrieval-v1:state-discovery-v1:" + embeddings.model_digest,
             )
             record = {"case": case["id"], "steps": []}
             try:
-                for step in ("initial", "change"):
-                    source_time = datetime(2026, 9, 1 if step == "initial" else 2, tzinfo=UTC)
+                steps = (
+                    ("initial", "change", "followup")
+                    if "followup" in case
+                    else ("initial", "change")
+                )
+                for day, step in enumerate(steps, start=1):
+                    if step == "initial" and args.resume_initial_dump:
+                        continue
+                    source_time = datetime(2026, 9, day, tzinfo=UTC)
                     evidence = commit_evidence(
                         ledger,
                         tenant,
@@ -277,11 +325,22 @@ def main():
             cap=LIMIT,
             preflight_passed=(
                 preflight
-                and len(list(run.glob("*-request.json"))) == 3 * len(CASES)
-                and len(outcomes) == len(CASES)
+                and len(list(run.glob("*-request.json")))
+                == sum(4 if "followup" in case else 3 for case in cases)
+                - (1 if args.resume_initial_dump else 0)
+                and len(outcomes) == len(cases)
                 and all("failure" not in row for row in outcomes)
             ),
             outcomes=outcomes,
+            source_unchanged=story.source_digest() == digest,
+            resumed_initial_dump=(
+                {
+                    "path": str(args.resume_initial_dump.resolve()),
+                    "sha256": sha(args.resume_initial_dump),
+                }
+                if args.resume_initial_dump
+                else None
+            ),
             boundary="Small bound-source State integration; no connectors, batching or Learning.",
         )
         write(run / "receipt.json", receipt)

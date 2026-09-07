@@ -1,0 +1,257 @@
+"""Grounded multi-hop reconsideration must reach cycles without following shared sources alone."""
+
+import pytest
+
+from fyralis.foundation import FrozenClock, RunId
+from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
+from fyralis.semantic_loop import (
+    PostgresObjectLocalStateStore,
+    PostgresRunJournal,
+    SemanticLoop,
+    SemanticTurnResponse,
+    StateEntryRevision,
+    TrustedAdmission,
+    UpdateObjectStateCall,
+)
+from fyralis.semantic_loop.object_states import (
+    ObjectLocalStateFormationContext,
+    ObjectLocalStateRevisionSupportMode,
+    make_object_local_state_entry_effect,
+    make_object_local_state_entry_mutation,
+)
+from fyralis.semantic_loop.runtime import _merge_state_discovery
+from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
+from tests.semantic_loop.test_object_states import _start_run
+from tests.semantic_loop.test_runtime_loop import _run_request
+
+
+@pytest.mark.parametrize("cycle,missing_bridge", [(False, False), (True, False), (False, True)])
+def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
+    connection_factory,
+    instant,
+    evidence_ledger,
+    object_registry,
+    memory_ledger,
+    tenant,
+    cycle,
+    missing_bridge,
+):
+    viewer = principal(tenant)
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
+    objects = tuple(
+        register_object(object_registry, tenant, name, "transitive-" + name)
+        for name in ("Root", "First", "Second", "Third", "Unrelated")
+    )
+    policy = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="policy",
+        item="relations",
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+        content="First depends on Root; Second depends on First; Third depends on Second. "
+        + ("First also depends on Third. " if cycle else "")
+        + "Unrelated has an independent fixed commitment.",
+    )
+    bind_objects(object_registry, policy, objects, viewer)
+    context = _start_run(retrieval, journal, tenant, viewer, policy, "transitive-seed")
+    effects = []
+    for i in range(1, 5):
+        owner = objects[i]
+        ids = (owner.object_id,) if i == 4 else (owner.object_id, objects[i - 1].object_id)
+        target = store.load(tenant, viewer, context.snapshot, (owner.object_id,)).targets[0]
+        mutation = make_object_local_state_entry_mutation(
+            operation_ordinal=1,
+            operation="add",
+            dimension="Current dependency",
+            entry_id=f"transitive-{i}",
+            entry_version=1,
+            entry_version_id=f"transitive-{i}-v1",
+            statement=f"{owner.canonical_name} retains its approved condition.",
+            basis_evidence_ids=(policy.evidence_id,),
+            grounded_object_ids=ids,
+            predecessor_version_id=None,
+            close_disposition=None,
+            close_reason=None,
+        )
+        mutations = (mutation,)
+        if i == 1 and cycle:
+            late = make_object_local_state_entry_mutation(
+                operation_ordinal=2,
+                operation="add",
+                dimension="Third dependency",
+                entry_id="transitive-late",
+                entry_version=1,
+                entry_version_id="transitive-late-v1",
+                statement="First also depends on Third.",
+                basis_evidence_ids=(policy.evidence_id,),
+                grounded_object_ids=(owner.object_id, objects[3].object_id),
+                predecessor_version_id=None,
+                close_disposition=None,
+                close_reason=None,
+            )
+            mutations = (*mutations, late)
+            ids = (*ids, objects[3].object_id)
+        effects.append(
+            make_object_local_state_entry_effect(
+                effect_ordinal=i,
+                object_id=owner.object_id,
+                expected_object_version=target.object_version,
+                expected_state_version=0,
+                expected_prior_effect_digest=None,
+                supporting_evidence_ids=(policy.evidence_id,),
+                grounded_object_ids=ids,
+                entry_mutations=mutations,
+                active_entry_version_ids=tuple(m.entry_version_id for m in mutations),
+                access_scope_digest=context.snapshot.access_scope_digest,
+                formation_context=ObjectLocalStateFormationContext(
+                    turn_request_digest="9" * 64,
+                    model_evidence_ids=(policy.evidence_id,),
+                    trigger_evidence_ids=(policy.evidence_id,),
+                ),
+            )
+        )
+    store.apply_effects(tenant, RunId("transitive-seed"), viewer, tuple(effects))
+    change = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="change",
+        item="root",
+        content="Root changed now.",
+        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+    )
+    bind_objects(object_registry, change, (objects[0],), viewer)
+    context = retrieval.bootstrap(
+        tenant,
+        viewer,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("transitive-change"),
+            trigger_evidence_id=change.evidence_id,
+        ),
+    )
+
+    class Capture:
+        request = None
+
+        def deliberate(self, request):
+            self.request = request
+            names = {f"transitive-{i}-v1": objects[i].canonical_name for i in range(1, 5)}
+            names["transitive-late-v1"] = "First"
+            return SemanticTurnResponse(
+                calls=tuple(
+                    UpdateObjectStateCall(
+                        object=state.object_handle,
+                        revise=tuple(
+                            StateEntryRevision(
+                                entry=entry.entry,
+                                support_mode=ObjectLocalStateRevisionSupportMode.EXTEND,
+                                statement=(
+                                    f"{names[entry.entry_version_id]} updated {entry.dimension} "
+                                    "following Root's change."
+                                ),
+                                basis_evidence_handles=tuple(
+                                    dict.fromkeys(
+                                        (
+                                            *request.context.trigger.evidence_handles,
+                                            *entry.supporting_evidence_handles,
+                                        )
+                                    )
+                                ),
+                            )
+                            for entry in state.entries
+                        ),
+                    )
+                    for state in request.object_local_states
+                    if state.write_scope == "affected_existing"
+                )
+            )
+
+    model = Capture()
+    errors = []
+    deliberate = model.deliberate
+
+    def record_model(request):
+        try:
+            return deliberate(request)
+        except Exception as error:
+            errors.append(repr(error))
+            raise
+
+    model.deliberate = record_model
+    loads = []
+    load_referenced = store.load_referenced_active
+
+    def record_load(*args, **kwargs):
+        result = load_referenced(*args, **kwargs)
+        if missing_bridge:
+            if not loads:
+                extra = load_referenced(
+                    tenant,
+                    viewer,
+                    context.snapshot,
+                    (objects[2].object_id,),
+                    exclude_object_ids=(objects[0].object_id,),
+                )
+                result = _merge_state_discovery(result, extra)
+            result = result.model_copy(
+                update={
+                    "targets": tuple(
+                        t for t in result.targets if t.object_id != objects[2].object_id
+                    )
+                }
+            )
+        loads.append((args[-1], [(t.canonical_name, t.write_scope) for t in result.targets]))
+        return result
+
+    store.load_referenced_active = record_load
+    loop = SemanticLoop(
+        model,
+        retrieval,
+        retrieval,
+        TrustedAdmission(evidence_ledger, object_registry),
+        memory_ledger,
+        journal,
+        object_state_store=store,
+    )
+    outcome = loop.run(_run_request(tenant, viewer, context))
+    if missing_bridge:
+        assert str(outcome.disposition) != "completed_with_writes"
+        assert not errors
+        assert model.request.repair_scope is not None
+        assert any(
+            "object_state_affected_entry_not_authorized" in issue.code
+            for issue in model.request.repair_scope.issues
+        )
+        for obj in objects[1:]:
+            assert store.load_version(tenant, viewer, obj.object_id, 2) is None
+        return
+    assert str(outcome.disposition) == "completed_with_writes", (
+        errors,
+        [i.code for i in model.request.repair_scope.issues]
+        if model.request.repair_scope
+        else outcome.error_code,
+    )
+    request = model.request
+    affected = {
+        entry.entry_version_id
+        for state in request.object_local_states
+        if state.write_scope == "affected_existing"
+        for entry in state.entries
+    }
+    expected = {f"transitive-{i}-v1" for i in (1, 2, 3)}
+    if cycle:
+        expected.add("transitive-late-v1")
+    assert affected == expected, loads
+    assert len(request.required_state_review_entry_handles) == len(expected)
+    assert all(
+        entry.entry_version_id != "transitive-4-v1"
+        for state in request.object_local_states
+        for entry in state.entries
+    )
+    assert len(loads) == 4  # Root and each reached owner are expanded once, including the cycle.
+    for obj in objects[1:4]:
+        updated = store.load_version(tenant, viewer, obj.object_id, 2)
+        assert updated is not None and all(e.entry_version == 2 for e in updated.active_entries)
+    assert store.load_version(tenant, viewer, objects[4].object_id, 2) is None

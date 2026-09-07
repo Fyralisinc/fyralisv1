@@ -7978,3 +7978,25 @@ replay acknowledged responses and writes without calls. Unknown inflight calls s
 Completed v15/v16 receipts retain replay compatibility; unfinished older contracts are not reclaimed.
 The two-call live assay passes saved-packet repair and a controlled database-backed write/replay.
 See docs/reports/learning-reference-repair-20260907.md for the precise proof boundary and lifecycle.
+
+## DEC-20260907-297 — Follow grounded references through downstream State candidates
+
+The expanded dependency lifecycle assay exposed a runtime permission defect: embeddings returned
+second/third-hop deadlines, but only first-hop entries were affected_existing. The model correctly
+updated the first deadline and was prohibited from updating the remaining visible State. Correct
+QA subsequently masked the stale persisted dates.
+
+Use the existing access-checked referenced-entry loader to reach the finite closure of existing
+owner relationships from directly touched Objects. Grounded relationships authorize candidate
+reconsideration, not causal truth or an automatic change. Roots retain direct scope; reached entries
+allow only existing-entry operations with the ordinary trigger/Evidence admission. Cycles terminate
+by visited owner identity; common supporting Evidence alone does not create a traversal edge.
+No graph table, new reviewer, embedding authority cutoff or alternate State writer is introduced.
+See docs/plans/fyralis-v1-transitive-dependency-review.md for lifecycle and proof gates.
+
+DEC297 verification extension: candidate scope and model input alone are insufficient. The first
+checkpoint replay generated correct dates but independent admission retained a one-hop check.
+Revision/closure admission now re-derives the path from frozen issued observed entries; self-links
+cannot confer authority on unrelated siblings. Missing-bridge injection must fail with no writes.
+Current-trigger citation and exact basis/persistence checks remain. No new authority field, State
+schema or model-selected causal edge is introduced. SUPPORT's direct corroboration rule is unchanged.

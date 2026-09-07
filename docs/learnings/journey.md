@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Three-hop dependency propagation is repaired on codex/semantic-meaning-repair. Six new lifecycle
+  cases exposed one-hop limits despite successful QA; selection, mandatory context and admission
+  now agree on grounded paths. The failing chain passes checkpoint-only live State/QA verification
+  in both directions, with three calls and no repairs. See dependency-lifecycle-followthrough report
+  and DEC297; the separate January absence-clause ambiguity remains open.
 - Automatic Learning reference repair is implemented on codex/semantic-meaning-repair:
   Scientific v17/promptv20, one patch-only repair per seed, journaled restart and exact call
   accounting. Both bounded live repair calls pass; database-backed repair writes once and replays
@@ -13518,3 +13523,20 @@ State mutation; replay now loads and verifies the frozen repair request. Both li
 exact saved malformed ID with content preservation, and automatic database-backed repair/write plus
 call-free replay. Two physical calls total, isolated database/dump/receipts preserved. Lifecycle and
 remaining boundaries are in docs/reports/learning-reference-repair-20260907.md; no full-story rerun.
+
+## 2026-09-07 — Complete broader dependency follow-through and repair three-hop propagation
+
+Expanded the earlier six passing dependency cases with six three-stage lifecycles using actual
+State embeddings. Five lifecycles passed saved-State inspection; the three-hop chain failed twice
+while QA answered correctly. Found one-hop limits in candidate issuance and admission, plus soft
+relevance routing that could omit reached entries. Runtime now follows grounded referenced owners,
+merges late-discovered entries, requires affected context, and independently validates grounded
+paths at admission. Cycles terminate; missing-bridge injection and unrelated shared-source entries
+cannot cause writes. No reviewer, graph table, schema, migration or prompt rewrite.
+
+132 existing runtime/admission checks and three new database-backed controls pass. Original failed
+receipts preserved. A checkpoint-only live rerun now updates all four dates on both changes and
+answers correctly in three calls/six embeddings with zero repairs and call-free replay. Total new
+experiment usage including the original suite and failed admission probe is31 semantic/46 embedding
+calls. See docs/reports/dependency-lifecycle-followthrough-20260907.md and DEC297. The historical
+absence-clause ambiguity is distinct and remains unresolved; no fresh full-story claim is made.

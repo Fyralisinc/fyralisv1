@@ -630,3 +630,11 @@ coherence remains open, specifically temporal scope of no-later-measurement qual
 episodes. All affected entries were visible and explicitly kept; retrieval expansion alone is not
 its diagnosis. This run does not establish cold Search or open-world registry qualification. No
 new temporary runtime cleanup; completed/failed preflight DBs removed with dumps preserved.
+
+2026-09-07: Resumed the already-authorized broader dependency qualification after the original six
+passing cases. Six new three-stage lifecycles exposed a concrete three-hop propagation failure.
+Completed its selection/routing/admission repair (DEC297), with three database-backed path/write
+controls and live continuation from the original initial checkpoint proving both schedule changes.
+Five other new lifecycles passed their original live checks. This closes the observed multi-hop
+permission defect; it does not silently close arbitrary-corpus discovery completeness or the separate
+January absence-clause semantic issue. Report: dependency-lifecycle-followthrough-20260907.md.
