@@ -6,6 +6,9 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Semantic-meaning repair is in progress on isolated codex/semantic-meaning-repair from298a2c36.
+  Pure case/contribution/owner assessment core and24 frozen contrasts are added;14 focused controls
+  pass. No active runtime/DDL integration yet; live proposal gate precedes those changes (DEC295).
 - Practical live story completes161 records, eight20-signal batches, automatic Learning and13
   answered questions with48 LLM/178 embedding calls and call-free replay. Larger context/Search3
   in a6078455;91 targeted tests pass. Conservative coherence gate remains failed: January entries
@@ -13399,3 +13402,14 @@ no-later-measurement clauses, despite February observations. Do not equate corre
 clean State. Archived resume metadata/dump before continuation and proved completed preflight
 resume without calls. Preflight databases removed after dumps; live DB/checkpoints retained.
 Report: docs/reports/practical-company-story-20260907.md.
+
+
+## 2026-09-07 — Start the authorized semantic-meaning repair
+
+Preserved the completed story, database and prior worktree. Added a pure assessment contract that
+distinguishes model-assessed cases from Object history containers, verifies exact observed clauses,
+checks issued owners and permits one-case retirement. Frozen24 cross-setting contrast scenarios
+and a proposal-only runner use existing Codex transport, keeping expected judgments out of input.
+Fourteen core/scorer/schema controls pass; source typing passes. Live semantics, persistence,
+checkpoint continuation and production remain unqualified. Lifecycle is recorded in the accepted
+semantic-meaning plan and DEC295; no runtime reviewer or episode tables are introduced.

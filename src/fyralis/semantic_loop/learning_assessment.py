@@ -1,0 +1,164 @@
+"""Claim-relative Learning assessments, with reference checks rather than identity proxies.
+
+Cases are model judgments retained in a decision receipt, not registered episode entities.
+This pure core grants no write authority; the caller still checks access and current support.
+"""
+
+from collections.abc import Mapping
+from typing import Annotated, Literal
+
+from pydantic import Field, model_validator
+
+from fyralis.foundation import Contract, ObjectId
+
+Text = Annotated[str, Field(min_length=1, max_length=2_000)]
+Reference = Annotated[str, Field(min_length=1, max_length=500)]
+
+
+class LearningObservation(Contract):
+    entry_version_id: Reference
+    quote: Text
+
+
+class LearningAssessedCase(Contract):
+    scope: Text
+    observations: Annotated[tuple[LearningObservation, ...], Field(min_length=1, max_length=64)]
+    grounding: bool
+    falsification_test: bool
+    counterexample: bool
+
+    @model_validator(mode="after")
+    def coherent_case(self) -> "LearningAssessedCase":
+        if self.counterexample and not self.falsification_test:
+            raise ValueError("a counterexample must be an explicit falsification test")
+        if not (self.grounding or self.falsification_test):
+            raise ValueError("unselected histories need no case assessment")
+        refs = [(item.entry_version_id, item.quote) for item in self.observations]
+        if len(refs) != len(set(refs)):
+            raise ValueError("duplicate observation references do not add support")
+        return self
+
+
+class LearningMeaningAssessment(Contract):
+    claim_change: Literal["new", "retained", "narrowed", "strengthened", "retired"]
+    comparison_unit: Text
+    cases: Annotated[tuple[LearningAssessedCase, ...], Field(max_length=12)]
+    case_separation: Text
+    contribution: Literal["additional_understanding", "already_represented"]
+    contribution_explanation: Text
+    related_entry_version_ids: Annotated[tuple[Reference, ...], Field(max_length=64)]
+    owner_object_id: ObjectId | None
+    owner_reason: Text
+
+
+class LearningAssessmentResult(Contract):
+    assessed_grounding_case_count: int
+    basis_entry_version_ids: tuple[str, ...]
+    rejection_reasons: tuple[str, ...]
+
+
+def assess_learning_meaning(
+    assessment: LearningMeaningAssessment,
+    *,
+    observed_statements: Mapping[str, str],
+    related_entry_ids: frozenset[str],
+    owner_ids: frozenset[ObjectId],
+    operation: Literal["add", "revise", "close"],
+    target_entry_version_id: str | None = None,
+    target_owner_id: ObjectId | None = None,
+) -> LearningAssessmentResult:
+    """Check a model assessment; counts certify declared cases, not real independence.
+
+    One entry may establish several observations. Shared background support is legal, but
+    repeating precisely the same set of observation clauses is not another grounding case.
+    Retirement can be warranted by one contrary case and is not a new empirical claim.
+    """
+
+    reasons: list[str] = []
+    allowed_changes = {
+        "add": {"new"},
+        "revise": {"retained", "narrowed", "strengthened"},
+        "close": {"retired"},
+    }
+    if assessment.claim_change not in allowed_changes[operation]:
+        reasons.append("learning_claim_change_operation_mismatch")
+    if not set(assessment.related_entry_version_ids) <= related_entry_ids:
+        reasons.append("unissued_related_state")
+    fingerprints: set[frozenset[tuple[str, str]]] = set()
+    basis: set[str] = set()
+    grounding_count = 0
+    for case in assessment.cases:
+        refs = frozenset((item.entry_version_id, item.quote) for item in case.observations)
+        for reference in case.observations:
+            text = observed_statements.get(reference.entry_version_id)
+            if text is None:
+                reasons.append("unissued_observation_state")
+            elif reference.quote not in text:
+                reasons.append("observation_quote_not_supported")
+            # Both establishing and explicitly contrary facts constrain the judgment.
+            if case.grounding or case.counterexample:
+                basis.add(reference.entry_version_id)
+        if case.grounding:
+            if refs in fingerprints:
+                reasons.append("duplicate_grounding_observation")
+            else:
+                fingerprints.add(refs)
+                grounding_count += 1
+    if not basis:
+        reasons.append("learning_assessment_requires_observed_basis")
+    if operation == "add":
+        if target_entry_version_id is not None:
+            reasons.append("learning_add_cannot_target_existing_belief")
+        if assessment.contribution == "already_represented":
+            reasons.append("learning_contribution_already_represented")
+        if assessment.owner_object_id not in owner_ids:
+            reasons.append("unissued_learning_owner")
+    else:
+        if target_entry_version_id is None or target_owner_id is None:
+            reasons.append("learning_lifecycle_target_required")
+        if assessment.owner_object_id not in (None, target_owner_id):
+            reasons.append("learning_lifecycle_owner_changed")
+        # A retained positive claim still needs grounding; a counterexample alone may close it.
+        if operation == "revise" and grounding_count == 0:
+            reasons.append("learning_revision_requires_grounding")
+    if assessment.claim_change in {"new", "retained", "strengthened"} and grounding_count < 2:
+        reasons.append("insufficient_assessed_grounding_cases")
+    if not any(case.falsification_test for case in assessment.cases):
+        reasons.append("learning_assessment_requires_falsification_test")
+    return LearningAssessmentResult(
+        assessed_grounding_case_count=grounding_count,
+        basis_entry_version_ids=tuple(sorted(basis)),
+        rejection_reasons=tuple(sorted(set(reasons))),
+    )
+
+
+LEARNING_MEANING_GUIDANCE = """Assess the claim, not the number of Objects in its context.
+Object histories are containers of facts: several histories can describe one occurrence, and one
+history can describe several occurrences. Define the comparison unit for this hypothesis, then
+identify the actual cases using their participants, events or periods and conditions. Cite exact
+clauses from issued observed State for each case. Group multiple perspectives on the same case
+together. Shared sources or background policy do not themselves establish or disprove separation;
+different Object IDs, entry IDs or source IDs are not independent observations. Explain any limits
+to the case separation. Do not manufacture cases to meet a minimum count.
+
+Grounding and falsification may overlap. Mark actual contrary observations as counterexamples.
+Use only the specific clauses establishing or constraining the judgment. Unselected histories need
+no bookkeeping. A new empirical claim needs at least two distinct assessed grounding cases and a
+real falsification test; this minimum does not establish causality or broad generalizability.
+
+For a new belief, identify what understanding it adds beyond observed State and existing learned
+beliefs. A copied operational status, an explicit source-stated rule, or a rephrased conclusion
+already represented in State is not new Learning. Return no_candidate for that duplication.
+A new comparison or relationship can add understanding even when every individual fact is known.
+Search if a missing material comparison can be recovered. Otherwise preserve actual uncertainty.
+
+Choose the owner from issued candidates by whose property, behavior or question the claim concerns.
+An incidental common participant is not the owner just because several histories reference it.
+Use an issued company owner only for a genuinely company-scoped conclusion. Never invent an owner.
+For a targeted revision or retirement, preserve the exact issued target and its owner; one contrary
+case can justify correction or retirement. Do not demand two cases supporting a rejected belief.
+Classify the claim change as new, retained, narrowed, strengthened or retired. A narrowed claim must
+actually reduce its previous warranted scope or strength; retaining or strengthening a positive
+empirical claim still needs distinct grounding cases. Classification alone is not proof of warrant.
+Do not evade a challenge with no_candidate, a new population, or an unrelated replacement claim.
+"""

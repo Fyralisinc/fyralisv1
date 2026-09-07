@@ -7946,3 +7946,20 @@ subsequent batches, and retains failed write stages for diagnosis. Resume record
 digests and original cursor, uses the existing database/journal and skips completed checkpoints.
 Repeated serious access/authority/corruption failures warrant stopping; isolated semantic failures
 remain evidence and are not silently relabeled passes.
+
+
+## DEC-20260907-295 — Prove claim-relative Learning decisions before persistence integration
+
+The user approved the semantic-meaning repair plan. Implement in isolated
+`codex/semantic-meaning-repair` from 298a2c36. Temporary assessed cases describe the observations
+relevant to a hypothesis; Object histories remain retrieval context, not independent episode proof.
+New beliefs explicitly assess contribution and propose an issued semantic owner. Trusted code
+retains reference, snapshot, access, lifecycle and write authority. No persisted episode registry
+or extra runtime reviewer is introduced. Cases and their separation remain model judgments.
+
+Prove the pure contract and actual provider packets before integrating versioned admission and
+forward migrations. A single warranted counterexample must remain able to retire an issued belief.
+Temporal policy changes must improve fixed-packet outputs while preserving explicit historical
+truth. Both supported semantic-policy arms receive shared guidance; archived receipts remain exact.
+The approved live follow-through uses a checkpoint-4 clone and records the inherited prefix.
+Lifecycle inventory and gates are in docs/plans/fyralis-v1-semantic-meaning-repair-plan.md.
