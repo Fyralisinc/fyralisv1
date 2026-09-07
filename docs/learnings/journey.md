@@ -36,6 +36,14 @@ dated journey entries are append-only and preserve what happened, including mist
   V2 issue/comment observations. Restricted comments and unsupported ADF are counted rather than
   silently flattened. This is sanitized loopback-mock qualification only and ends before Evidence,
   Object grounding, databases, operator composition, Think, live Jira, or production transport.
+- JIRA-T3 is implemented locally: a verified sealed Jira V2 spool now imports one canonical
+  Evidence item per issue/comment, using trusted installation-bound append-command derivation and
+  exact source-scoped Project, issue, reporter, assignee and commenter Objects. The content-free V3
+  receipt proves pending routes and binding categories; replay, reversed staging, mutable issue-key
+  revisions, interruption recovery, concurrent replay, same-name actors, source/tenant isolation
+  and production-adapter parity pass against disposable PostgreSQL. This still has no Jira operator
+  composition, Think planning/execution, live provider claim, migration, access overlay, fuzzy
+  merge, scale qualification or production transport.
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -14499,3 +14507,45 @@ Lifecycle accounting:
   T6 live provider/model proof, all production transports/access overlays, and later trial-lane
   retirement under existing TODOs. No new TODO row is needed because those deferrals are already
   owned by DEC-20260907-276, TODO-20260906-076 and TODO-20260907-079.
+
+## 2026-09-08 — Implemented deterministic Jira canonical import and exact grounding in JIRA-T3
+
+JIRA-T3 adds a Jira-specific local importer over the verified V2 spool. It preflights bounds and
+authority before mutation, registers descriptor version 2, derives each Evidence append command
+from the sealed installation authority, and writes one ticket or message Evidence item for each
+issue or unrestricted comment observation. It registers Project, issue and account-ID actor Objects
+under exact source references and binds the literal Project, issue and actor locator spans in every
+Evidence item. Mutable Jira labels remain model-visible content while immutable IDs own identity.
+
+The V3 receipt contains no source content and balances issue/comment observations, Evidence,
+Project/issue/actor bindings, restricted/deferred accounting, pending routes, planned batches and a
+stable corpus digest. Tests were written before the importer existed. The first real PostgreSQL run
+then exposed test-only assumptions about the configured cohort bound and physical source-reference
+column names; those tests were corrected without changing runtime contracts. Review also changed
+the importer to process revisions by stable item and source revision order, and to use the approved
+trusted append-command derivation instead of a trial-local append command.
+
+The final focused gate uses a disposable pgvector/PostgreSQL 16 container and passes Jira T0–T3,
+Evidence regressions, exact binding/route audits, replay, reversed staging, issue-key rename,
+same-name/different-ID actors, source and tenant isolation, interruption recovery, concurrent
+replay and production-adapter equality where the two contracts overlap. No external provider or
+model call occurred. The complete repository suite was also run and remains explicitly non-green
+in the pre-existing evaluation/script fixture families that depend on absent historical artifact
+bundles; the database doctor additionally rejects the disposable image's unqualified pgvector
+version. No Jira T3 or changed-path test failed, and those baseline/environment failures were not
+treated as a green suite.
+
+Lifecycle accounting:
+
+- Added: the Jira V3 canonical-import receipt, Jira local importer, issue/comment adapter and
+  PostgreSQL/adapter regressions.
+- Modified: the Jira V2 spool with a verified-manifest read, its public connector export, the Jira
+  plan status and learning records.
+- Superseded: the claim that the temporary Jira lane ends at normalized capture; canonical import
+  and exact grounding are now executable. Existing production Jira adaptation remains unchanged.
+- Retired or deleted: nothing.
+- Preserved: all migrations and schemas, Slack/Notion import and Think behavior, production
+  coordinator/readiness, access policy, batching, historical fixtures and receipts.
+- Deferred: JIRA-T4 operator/Think composition, JIRA-T5 scale rehearsal, JIRA-T6 live provider/model
+  qualification, production transport/access overlays and eventual trial-lane retirement. Existing
+  TODOs already own those boundaries, so `todo.md` needs no new row.

@@ -447,6 +447,11 @@ class JiraTrialObservationSpoolV2:
         except Exception as error:
             raise TrialSpoolConflict("trial spool manifest is malformed") from error
 
+    def verified_manifest(self) -> JiraTrialObservationSpoolManifestV2:
+        manifest = self._manifest()
+        self._verify(manifest)
+        return manifest
+
     def _verify(self, manifest: JiraTrialObservationSpoolManifestV2) -> Path:
         if manifest.authority != self._authority:
             raise TrialSpoolConflict("trial spool manifest authority does not match")

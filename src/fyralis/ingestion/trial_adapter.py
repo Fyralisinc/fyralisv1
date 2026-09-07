@@ -1,5 +1,6 @@
 import hashlib
 import json
+from datetime import UTC, datetime
 
 from fyralis.evidence import (
     DocumentBlock,
@@ -15,12 +16,16 @@ from fyralis.evidence import (
 from fyralis.foundation import AccessLabel
 
 from .observation import (
+    JiraCommentObservationPayloadV2,
+    JiraIssueObservationPayloadV2,
     NormalizedObservationV1,
+    NormalizedObservationV2,
     NotionDocumentObservationPayloadV1,
     SlackMessageObservationPayloadV1,
 )
 
 _TRIAL_ATTRIBUTE_PREFIX = "trial_"
+_SOURCE_PRIMARY_ATTRIBUTE_PREFIX = "source_primary_"
 
 
 def _assert_tenant_wide_access(value: NormalizedObservationV1, access: AccessLabel) -> None:
@@ -64,6 +69,98 @@ def trial_source_descriptor_v1(value: NormalizedObservationV1) -> SourceDescript
             if source_type == "slack"
             else RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER
         ),
+    )
+
+
+def trial_source_descriptor_v2(value: NormalizedObservationV2) -> SourceDescriptor:
+    return SourceDescriptor(
+        tenant_id=value.authority_assertion.tenant_id,
+        source_instance_id=value.authority_assertion.source_instance_id,
+        descriptor_version=2,
+        source_type="jira",
+        semantic_role="company issue tracking",
+        authority_notes=(
+            "source-provided Jira content captured by the expedited read-only trial lane"
+        ),
+        freshness_notes="one sealed immutable trial snapshot; continuous freshness is not claimed",
+        revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+    )
+
+
+def _jira_revision_order(value: NormalizedObservationV2) -> int:
+    instant = value.source_updated_at.astimezone(UTC)
+    epoch = datetime(1970, 1, 1, tzinfo=UTC)
+    delta = instant - epoch
+    return (delta.days * 86_400 + delta.seconds) * 1_000_000 + delta.microseconds
+
+
+def adapt_trial_jira_evidence_v2(
+    value: NormalizedObservationV2,
+    access: AccessLabel,
+) -> EvidenceCandidate:
+    if type(value) is not NormalizedObservationV2:
+        raise TypeError("Jira trial adapter requires NormalizedObservationV2")
+    if access.tenant_id != value.authority_assertion.tenant_id:
+        raise ValueError("trial observation and access tenants do not match")
+    if access.required_compartments:
+        raise ValueError("expedited trial import permits only tenant-wide access")
+    if any(
+        key.startswith((_TRIAL_ATTRIBUTE_PREFIX, _SOURCE_PRIMARY_ATTRIBUTE_PREFIX))
+        or key == "native_signal_type"
+        for key, _ in value.attributes
+    ):
+        raise ValueError("Jira observation attributes use a reserved namespace")
+    payload = value.payload
+    project = value.container_claim.display_name
+    issue = value.subject_claim.display_name
+    if isinstance(payload, JiraIssueObservationPayloadV2):
+        actors = []
+        if payload.reporter is not None:
+            actors.append(
+                f"Jira reporter: {payload.reporter.display_name} "
+                f"[jira:user:{payload.reporter.account_id}]"
+            )
+        if payload.assignee is not None:
+            actors.append(
+                f"Jira assignee: {payload.assignee.display_name} "
+                f"[jira:user:{payload.assignee.account_id}]"
+            )
+        body = (
+            payload.summary
+            if payload.description is None
+            else f"{payload.summary}\n\n{payload.description}"
+        )
+        kind = EvidenceKind.TICKET
+    elif isinstance(payload, JiraCommentObservationPayloadV2):
+        actors = [
+            f"Jira commenter: {payload.author.display_name} [jira:user:{payload.author.account_id}]"
+        ]
+        body = payload.body
+        kind = EvidenceKind.MESSAGE
+    else:
+        raise ValueError("Jira trial adapter received an unsupported payload")
+    content = "\n".join((f"Jira project: {project}", f"Jira issue: {issue}", *actors, "", body))
+    claim_attributes = (
+        ("source_primary_claim_kind", "source_grounded_primary_object"),
+        ("source_primary_object_kind", "project"),
+        ("source_primary_reference_namespace", "jira.project.id"),
+        ("source_primary_reference_value", value.container_claim.reference_value),
+        ("source_primary_relationship", "issue_belongs_to_project"),
+    )
+    return EvidenceCandidate(
+        tenant_id=value.authority_assertion.tenant_id,
+        source_instance_id=value.authority_assertion.source_instance_id,
+        source_item_key=value.provider_item_id,
+        revision_key=value.provider_revision_id,
+        revision_order=_jira_revision_order(value),
+        kind=kind,
+        content=content,
+        source_created_at=value.source_created_at,
+        source_updated_at=value.source_updated_at,
+        author_locator=value.author_locator,
+        source_locator=value.source_locator,
+        access=access,
+        attributes=tuple(sorted((*value.attributes, *claim_attributes))),
     )
 
 

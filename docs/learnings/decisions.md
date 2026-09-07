@@ -8462,3 +8462,11 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   malformed shapes, authority changes and tampering fail closed. Restricted comments and any record
   containing unsupported ADF meaning are excluded with explicit counts; no partial content becomes
   an observation. The boundary stops at a sealed local spool and adds no canonical write or route.
+- JIRA-T3 implementation: adapt verified V2 issue and comment observations into one canonical
+  Evidence item each, derive append commands from the sealed installation authority, and ground
+  every Evidence item to exact source-scoped Project and issue Objects plus each present account-ID
+  actor. Object canonical names use immutable native IDs so a mutable issue key or display-name
+  change cannot turn deterministic replay into a command conflict; source display values remain in
+  Evidence content. The content-free V3 receipt audits route and binding categories. This boundary
+  adds no migration, fuzzy/cross-source merge, access overlay, operator command, Think call or live
+  provider claim.

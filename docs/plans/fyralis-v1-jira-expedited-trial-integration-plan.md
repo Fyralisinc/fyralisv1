@@ -405,8 +405,8 @@ Forbidden:
 
 ### JIRA-T2 — Sealed issues and comments
 
-Status: locally complete at this boundary's provider-free gate; its commit is reported at boundary
-closeout. The qualified claim is a sanitized loopback-mock acquisition and deterministic sealed V2
+Status: completed locally at `f79d5f6ce11d50add04088d8f8537a9b9c2ddb88`. The qualified claim is
+a sanitized loopback-mock acquisition and deterministic sealed V2
 spool, not live Jira compatibility, canonical import, handoff readiness, or production operation.
 
 Tests first for:
@@ -431,6 +431,11 @@ Forbidden:
 - canonical writes, Object creation, Think, attachments, changelog, or continuous sync.
 
 ### JIRA-T3 — Canonical import and exact grounding
+
+Status: locally complete at this boundary's provider-free gate; its commit is reported at boundary
+closeout. The qualified claim is deterministic canonical import and exact source-reference
+grounding from a verified sealed Jira V2 spool, not operator/Think composition, live Jira,
+authorization readiness, scale, or production operation.
 
 Tests first for:
 

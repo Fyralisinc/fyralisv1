@@ -5511,3 +5511,15 @@ ID on each run, but once the identity receipt is durable, do not rewrite it. Bin
 authority and acquisition bounds separately, and verify the complete seal before returning replay
 success. This preserves raw history and detects authority drift without making volatile display
 metadata part of restart identity.
+
+## LRN-20260908-INGESTION-03 — Replay identity must not include mutable provider presentation
+
+Exact source references can identify one Project, issue or actor while keys and display names still
+change. Using those mutable labels in an idempotent Object-registration request makes a legitimate
+rename collide with the earlier command receipt even though the native identity is unchanged.
+
+Build deterministic registration commands and canonical names from the trusted tenant, source
+instance, native namespace and immutable native ID. Preserve current provider labels in Evidence
+content for model context, and resolve that content through the exact native reference. Process
+snapshot revisions in stable source-item/revision order so deterministic file ordering cannot turn
+a valid older revision into an unrouted historical arrival.

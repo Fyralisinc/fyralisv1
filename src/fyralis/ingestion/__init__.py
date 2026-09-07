@@ -60,9 +60,11 @@ from fyralis.ingestion.outcomes import (
     QuarantinedIngestionDeliveryV1,
 )
 from fyralis.ingestion.trial_adapter import (
+    adapt_trial_jira_evidence_v2,
     adapt_trial_notion_document_v1,
     adapt_trial_slack_evidence_v1,
     trial_source_descriptor_v1,
+    trial_source_descriptor_v2,
 )
 from fyralis.ingestion.types import (
     FULL_SNAPSHOT_TOTAL_ORDER_V1,
@@ -157,6 +159,7 @@ __all__ = [
     "TrustedJiraProjectAccessV1",
     "TrustedSourceAuthorityV1",
     "adapt_jira_snapshot_v1",
+    "adapt_trial_jira_evidence_v2",
     "adapt_trial_notion_document_v1",
     "adapt_trial_slack_evidence_v1",
     "canonical_evidence_append_command_basis_bytes_v1",
@@ -177,5 +180,6 @@ __all__ = [
     "serialize_normalized_observation_v1",
     "serialize_normalized_observation_v2",
     "trial_source_descriptor_v1",
+    "trial_source_descriptor_v2",
     "verify_evidence_append_command_assertion_v1",
 ]

@@ -1,0 +1,331 @@
+import hashlib
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from psycopg import Connection
+
+from fyralis.app.source_trial import (
+    TrialCanonicalImportReceiptV3,
+    TrialImportLimitsV1,
+    TrialSourceImportError,
+    _atomic_receipt,
+    _command,
+)
+from fyralis.connectors import JiraTrialObservationSpoolV2
+from fyralis.evidence import Evidence, EvidenceLedger, stable_payload_digest
+from fyralis.foundation import (
+    AccessLabel,
+    Clock,
+    ObjectId,
+    PrincipalContext,
+    PrincipalId,
+    SystemClock,
+    TenantId,
+)
+from fyralis.ingestion import (
+    JiraIssueObservationPayloadV2,
+    NormalizedObservationV2,
+    TrustedSourceAuthorityV1,
+    adapt_trial_jira_evidence_v2,
+    derive_evidence_append_command_v1,
+    trial_source_descriptor_v2,
+)
+from fyralis.objects import (
+    BindEvidenceRequest,
+    Mention,
+    ObjectKind,
+    ObjectRegistry,
+    RegisterObjectRequest,
+    ResolutionKind,
+    SourceReferenceInput,
+)
+
+ConnectionFactory = Callable[[], Connection[Any]]
+
+
+class JiraTrialSourceImporterV3:
+    """Local Jira Evidence import with exact, source-scoped grounding only."""
+
+    def __init__(
+        self,
+        connect: ConnectionFactory,
+        *,
+        clock: Clock | None = None,
+        after_stage: Callable[[str], None] | None = None,
+    ) -> None:
+        self._connect = connect
+        self._clock = clock or SystemClock()
+        self._after_stage = after_stage or (lambda _: None)
+
+    def run(
+        self,
+        spool: JiraTrialObservationSpoolV2,
+        receipt_path: Path,
+        *,
+        limits: TrialImportLimitsV1 | None = None,
+    ) -> TrialCanonicalImportReceiptV3:
+        selected = limits or TrialImportLimitsV1()
+        manifest = spool.verified_manifest()
+        observations = tuple(
+            sorted(
+                spool.read_verified(),
+                key=lambda value: (
+                    value.provider_item_id,
+                    value.source_updated_at,
+                    value.provider_revision_id,
+                ),
+            )
+        )
+        if not observations:
+            raise TrialSourceImportError("Jira trial import requires a nonempty sealed spool")
+        if len(observations) > selected.max_observations:
+            raise TrialSourceImportError("trial observation bound exceeded")
+        if len(observations) > selected.max_evidence:
+            raise TrialSourceImportError("trial Evidence bound exceeded")
+        tenant_id = manifest.authority.tenant_id
+        source_instance_id = manifest.authority.source_instance_id
+        if any(
+            value.authority_assertion.tenant_id != tenant_id
+            or value.authority_assertion.source_instance_id != source_instance_id
+            for value in observations
+        ):
+            raise TrialSourceImportError("Jira spool observations cross trusted authority")
+
+        access = AccessLabel(tenant_id=tenant_id)
+        candidates = tuple(adapt_trial_jira_evidence_v2(value, access) for value in observations)
+        trusted_authority = TrustedSourceAuthorityV1(
+            active=True,
+            tenant_id=tenant_id,
+            source_instance_id=source_instance_id,
+            connector_installation_id=manifest.authority.connector_installation_id,
+            installation_generation=manifest.authority.installation_generation,
+            source_type="jira",
+        )
+        ledger = EvidenceLedger(self._connect, clock=self._clock)
+        objects = ObjectRegistry(self._connect, ledger, clock=self._clock)
+        ledger.register_source(trial_source_descriptor_v2(observations[0]))
+        principal = PrincipalContext(
+            tenant_id=tenant_id,
+            principal_id=PrincipalId("source-trial-jira-importer"),
+            policy_version=1,
+        )
+        registered = self._register_objects(observations, tenant_id, objects)
+        corpus = hashlib.sha256()
+        evidence_ids: list[str] = []
+        for observation, candidate in zip(observations, candidates, strict=True):
+            corpus.update(stable_payload_digest(candidate).encode())
+            append_command = derive_evidence_append_command_v1(trusted_authority, candidate)
+            appended = ledger.append(
+                candidate,
+                str(append_command.command_id),
+            )
+            evidence_ids.append(str(appended.evidence.evidence_id))
+            self._after_stage("evidence_appended")
+            self._bind_observation(appended.evidence, observation, principal, objects, registered)
+
+        pending, bindings, projects, issues, actors = self._audit(tenant_id, tuple(evidence_ids))
+        issue_count = sum(
+            isinstance(value.payload, JiraIssueObservationPayloadV2) for value in observations
+        )
+        comment_count = len(observations) - issue_count
+        object_count = len(set(registered.values()))
+        receipt = TrialCanonicalImportReceiptV3(
+            tenant_id=tenant_id,
+            source_instance_id=str(source_instance_id),
+            observation_count=len(observations),
+            issue_observation_count=issue_count,
+            comment_observation_count=comment_count,
+            evidence_count=len(observations),
+            object_count=object_count,
+            binding_count=bindings,
+            container_binding_count=projects,
+            issue_binding_count=issues,
+            actor_binding_count=actors,
+            entity_binding_count=0,
+            restricted_comment_count=sum(
+                item.startswith("restricted_comment:") for item in manifest.skips
+            ),
+            deferred_content_count=sum(item.startswith("deferred_") for item in manifest.skips),
+            pending_routes=pending,
+            planned_batches=(pending + selected.assimilation_batch_size - 1)
+            // selected.assimilation_batch_size,
+            assimilation_batch_size=selected.assimilation_batch_size,
+            corpus_digest=corpus.hexdigest(),
+        )
+        _atomic_receipt(receipt_path, receipt)
+        return receipt
+
+    @staticmethod
+    def _reference(
+        observation: NormalizedObservationV2, namespace: str, value: str
+    ) -> SourceReferenceInput:
+        return SourceReferenceInput(
+            source_instance_id=observation.authority_assertion.source_instance_id,
+            namespace=namespace,
+            value=value,
+        )
+
+    def _register_objects(
+        self,
+        observations: tuple[NormalizedObservationV2, ...],
+        tenant_id: TenantId,
+        objects: ObjectRegistry,
+    ) -> dict[tuple[str, str], ObjectId]:
+        registered: dict[tuple[str, str], ObjectId] = {}
+        for observation in observations:
+            payload = observation.payload
+            identities: list[tuple[str, str, ObjectKind, str]] = [
+                ("jira.project.id", payload.project_id, ObjectKind.PROJECT, "Jira Project"),
+                ("jira.issue.id", payload.issue_id, ObjectKind.OTHER, "Jira Issue"),
+            ]
+            if isinstance(payload, JiraIssueObservationPayloadV2):
+                identities.extend(
+                    ("jira.user.id", actor.account_id, ObjectKind.PERSON, "Jira user")
+                    for actor in (payload.reporter, payload.assignee)
+                    if actor is not None
+                )
+            else:
+                identities.append(
+                    ("jira.user.id", payload.author.account_id, ObjectKind.PERSON, "Jira user")
+                )
+            for namespace, value, kind, label in identities:
+                key = (namespace, value)
+                if key in registered:
+                    continue
+                reference = self._reference(observation, namespace, value)
+                result = objects.register(
+                    RegisterObjectRequest(
+                        tenant_id=tenant_id,
+                        kind=kind,
+                        canonical_name=f"{label} {value}",
+                        source_reference=reference,
+                    ),
+                    _command(
+                        "jira-register-object-v3",
+                        [str(tenant_id), str(reference.source_instance_id), namespace, value],
+                    ),
+                )
+                registered[key] = result.object.object_id
+        return registered
+
+    def _bind_observation(
+        self,
+        evidence: Evidence,
+        observation: NormalizedObservationV2,
+        principal: PrincipalContext,
+        objects: ObjectRegistry,
+        registered: dict[tuple[str, str], ObjectId],
+    ) -> None:
+        payload = observation.payload
+        bindings: list[tuple[str, str, str, str]] = [
+            (
+                "jira.project.id",
+                payload.project_id,
+                observation.container_claim.display_name,
+                "trial-jira-project-source-reference-v1",
+            ),
+            (
+                "jira.issue.id",
+                payload.issue_id,
+                observation.subject_claim.display_name,
+                "trial-jira-issue-source-reference-v1",
+            ),
+        ]
+        if isinstance(payload, JiraIssueObservationPayloadV2):
+            bindings.extend(
+                (
+                    "jira.user.id",
+                    actor.account_id,
+                    f"jira:user:{actor.account_id}",
+                    "trial-jira-actor-source-reference-v1",
+                )
+                for actor in (payload.reporter, payload.assignee)
+                if actor is not None
+            )
+        else:
+            bindings.append(
+                (
+                    "jira.user.id",
+                    payload.author.account_id,
+                    f"jira:user:{payload.author.account_id}",
+                    "trial-jira-actor-source-reference-v1",
+                )
+            )
+        search_from: dict[str, int] = {}
+        for namespace, value, text, resolver in bindings:
+            start = evidence.candidate.content.find(text, search_from.get(text, 0))
+            if start < 0:
+                raise TrialSourceImportError("exact Jira grounding mention is absent from Evidence")
+            search_from[text] = start + len(text)
+            reference = self._reference(observation, namespace, value)
+            result = objects.bind(
+                BindEvidenceRequest(
+                    tenant_id=observation.authority_assertion.tenant_id,
+                    evidence_id=evidence.evidence_id,
+                    mention=Mention(text=text, start=start, end=start + len(text)),
+                    resolver_version=resolver,
+                    principal=principal,
+                    source_reference=reference,
+                ),
+                _command(
+                    "jira-bind-evidence-v3",
+                    [str(evidence.evidence_id), namespace, value, start, start + len(text)],
+                ),
+            )
+            expected = registered[(namespace, value)]
+            if (
+                result.binding.resolution_kind != ResolutionKind.RESOLVED
+                or result.binding.object_ids != (expected,)
+            ):
+                raise TrialSourceImportError("Jira source identity did not resolve exactly")
+
+    def _audit(
+        self, tenant_id: TenantId, evidence_ids: tuple[str, ...]
+    ) -> tuple[int, int, int, int, int]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT route.status,
+                       count(binding.binding_id) FILTER (
+                           WHERE decision.resolution_kind = 'resolved'
+                       ) AS binding_count,
+                       count(binding.binding_id) FILTER (
+                           WHERE decision.resolver_version =
+                                 'trial-jira-project-source-reference-v1'
+                       ) AS project_count,
+                       count(binding.binding_id) FILTER (
+                           WHERE decision.resolver_version =
+                                 'trial-jira-issue-source-reference-v1'
+                       ) AS issue_count,
+                       count(binding.binding_id) FILTER (
+                           WHERE decision.resolver_version =
+                                 'trial-jira-actor-source-reference-v1'
+                       ) AS actor_count
+                FROM evidence.route_outbox AS route
+                JOIN evidence.items AS item
+                  ON item.tenant_id = route.tenant_id AND item.evidence_id = route.evidence_id
+                LEFT JOIN objects.current_evidence_bindings AS binding
+                  ON binding.tenant_id = route.tenant_id
+                 AND binding.evidence_id = route.evidence_id
+                LEFT JOIN objects.evidence_binding_decisions AS decision
+                  ON decision.tenant_id = binding.tenant_id
+                 AND decision.binding_id = binding.binding_id
+                WHERE route.tenant_id = %s AND item.evidence_id = ANY(%s)
+                GROUP BY route.event_id, route.status
+                """,
+                (str(tenant_id), list(evidence_ids)),
+            ).fetchall()
+        if len(rows) != len(evidence_ids):
+            raise TrialSourceImportError("Jira route count differs from imported Evidence")
+        if any(row[0] != "pending" or int(row[2]) != 1 or int(row[3]) != 1 for row in rows):
+            raise TrialSourceImportError(
+                "Jira Evidence is not pending with exact Project and issue bindings"
+            )
+        return (
+            len(rows),
+            sum(int(row[1]) for row in rows),
+            sum(int(row[2]) for row in rows),
+            sum(int(row[3]) for row in rows),
+            sum(int(row[4]) for row in rows),
+        )

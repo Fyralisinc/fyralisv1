@@ -219,6 +219,52 @@ class TrialCanonicalImportReceiptV2(_TrialCanonicalImportReceiptBase):
         return self
 
 
+class TrialCanonicalImportReceiptV3(Contract):
+    """Content-free Jira trial import and grounding proof."""
+
+    schema_version: Literal["trial-canonical-import-v3"] = "trial-canonical-import-v3"
+    tenant_id: TenantId
+    source_type: Literal["jira"] = "jira"
+    source_instance_id: str
+    observation_count: Annotated[int, Field(ge=1)]
+    issue_observation_count: Annotated[int, Field(ge=0)]
+    comment_observation_count: Annotated[int, Field(ge=0)]
+    evidence_count: Annotated[int, Field(ge=1)]
+    object_count: Annotated[int, Field(ge=1)]
+    binding_count: Annotated[int, Field(ge=1)]
+    container_binding_count: Annotated[int, Field(ge=1)]
+    issue_binding_count: Annotated[int, Field(ge=1)]
+    actor_binding_count: Annotated[int, Field(ge=0)]
+    entity_binding_count: Annotated[int, Field(ge=0)]
+    restricted_comment_count: Annotated[int, Field(ge=0)]
+    deferred_content_count: Annotated[int, Field(ge=0)]
+    pending_routes: Annotated[int, Field(ge=1)]
+    planned_batches: Annotated[int, Field(ge=1)]
+    assimilation_batch_size: Annotated[int, Field(ge=1, le=100)]
+    corpus_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def counts_are_coherent(self) -> "TrialCanonicalImportReceiptV3":
+        if self.observation_count != self.issue_observation_count + self.comment_observation_count:
+            raise ValueError("Jira observation categories do not balance")
+        if self.evidence_count != self.observation_count:
+            raise ValueError("Jira trial import requires one Evidence per observation")
+        if self.pending_routes != self.evidence_count:
+            raise ValueError("Jira trial import requires one pending route per Evidence")
+        if self.container_binding_count != self.evidence_count:
+            raise ValueError("Jira trial import requires one Project binding per Evidence")
+        if self.issue_binding_count != self.evidence_count:
+            raise ValueError("Jira trial import requires one issue binding per Evidence")
+        if self.binding_count != (
+            self.container_binding_count
+            + self.issue_binding_count
+            + self.actor_binding_count
+            + self.entity_binding_count
+        ):
+            raise ValueError("Jira trial import binding categories do not balance")
+        return self
+
+
 @dataclass
 class _MutableSourceSummary:
     source_type: TrialSourceTypeV1

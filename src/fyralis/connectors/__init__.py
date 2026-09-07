@@ -42,7 +42,12 @@ from fyralis.connectors.notion import (
     NotionInstallationConfigV1,
     NotionTrialLimitsV1,
 )
-from fyralis.connectors.runtime import TrialObservationSpool, TrialObservationSpoolManifestV1
+from fyralis.connectors.runtime import (
+    JiraTrialObservationSpoolManifestV2,
+    JiraTrialObservationSpoolV2,
+    TrialObservationSpool,
+    TrialObservationSpoolManifestV1,
+)
 from fyralis.connectors.slack import (
     SlackDiscoveryClientV1,
     SlackDiscoveryConfigV1,
@@ -71,6 +76,8 @@ __all__ = [
     "JiraCloudDiscoveryResultV1",
     "JiraCloudTrialInstallationConfigV1",
     "JiraNormalizationSummaryV2",
+    "JiraTrialObservationSpoolManifestV2",
+    "JiraTrialObservationSpoolV2",
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
     "NotionDiscoveryResultV1",
