@@ -5355,3 +5355,10 @@ read-only replay changing only that filter recovered four project records, inclu
 and February0 days. Reuse State owner handles as context; do not silently turn retrieval orientation
 into scope authority. Validate repair chains across admission, coherence and journal restart rather
 than testing each stage only in isolation. Save the State/Learning checkpoint before question tests.
+
+## 2026-09-06 — Completed execution is not semantic convergence
+
+A passed-checkpoint restore recovered a final-batch transport timeout without repeating the corpus
+or changing the provider timeout. Final Learning can still replace a challenged faster-approval
+predictor with a stability predictor and carry a comparative claim beyond its replacement State
+basis. Inspect the saved belief, provenance and final answer, not only successful writes and replay.

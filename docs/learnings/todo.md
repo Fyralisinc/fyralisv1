@@ -552,3 +552,9 @@ promotion removed; admission/coherence allowances separated; stage-aware evaluat
 Original artifacts retained. Continue candidate from passed B4 and baseline from recovered B7 under
 24/64 and47/64 inherited calls respectively; record all failed questions without relabeling passes.
 Full-story qualification and production remain open until new receipts establish the result.
+
+2026-09-06 completion follow-through: both paired arms now finish all161 records, eight20-record
+batches, all13 questions across receipts and final call-free replay (58/64 baseline,62/64 revised).
+Close the interrupted-story execution item. Semantic qualification remains open: B6 stale dependency
+and B8 predictor drift / incomplete comparative State basis are recorded in the completion report.
+Registry and production qualification remain deferred; do not restart a live comparison automatically.

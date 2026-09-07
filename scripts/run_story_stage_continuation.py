@@ -88,6 +88,7 @@ def main():
     parser.add_argument("--arm", choices=["baseline", "candidate"], required=True)
     parser.add_argument("--authorize-live", action="store_true")
     parser.add_argument("--candidate-source", type=Path)
+    parser.add_argument("--candidate-checkpoint", type=int, choices=[5, 7], default=5)
     parser.add_argument("--output-root", type=Path, default=ROOT)
     args = parser.parse_args()
     output_root = args.output_root.resolve()
@@ -99,10 +100,10 @@ def main():
     if args.candidate_source is not None:
         assert args.arm == "candidate"
         source = args.candidate_source.resolve()
-    anchor = 5 if args.candidate_source is not None else 4
+    anchor = args.candidate_checkpoint if args.candidate_source is not None else 4
     manifest = verify(source)
     inherited = json.loads((source / "receipt.json").read_text())["total_calls"]
-    assert inherited == (47 if args.arm == "baseline" else 36 if args.candidate_source else 24)
+    assert 0 <= inherited < 64
     candidate = args.arm == "candidate"
     state_file = source / (f"checkpoint-{anchor}-state.json" if candidate else "state.json")
     dump_file = source / (f"checkpoint-{anchor}.dump" if candidate else "database.dump")
@@ -139,7 +140,8 @@ def main():
     database = "fyralis_stage_" + uuid.uuid4().hex[:12]
     url = "postgresql:///" + database
     original = json.loads(state_file.read_text())
-    assert original["next_ordinal"] == (anchor * 20 + 1 if candidate else 142)
+    checkpoint_ordinal = anchor * 20 + 1 + (anchor >= 6) if candidate else 142
+    assert original["next_ordinal"] == checkpoint_ordinal
     state = {
         **original,
         "runtime_digest": digest,
@@ -148,7 +150,7 @@ def main():
     write(run / "state.json", state)
     lines = (source / "events.jsonl").read_text().splitlines(keepends=True)
     (run / "events.jsonl").write_text(
-        "".join(journal_prefix(lines, anchor * 20 + 1) if candidate else lines)
+        "".join(journal_prefix(lines, checkpoint_ordinal) if candidate else lines)
     )
     config = story.CorpusExecutionConfig(
         assimilation_batch_size=20,

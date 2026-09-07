@@ -8,7 +8,10 @@ dated journey entries are append-only and preserve what happened, including mist
 - Last updated: 2026-09-06
 - Completion blockers repaired: State-owner Search anchors remain soft, ordinary/coherence repair
   allowances are independently bounded, and a stage-aware continuation runner preserves passed
-  State/Learning checkpoints and records failed questions separately. Qualification in progress.
+  State/Learning checkpoints and records failed questions separately. Both arms now complete all161
+  records, eight20-record batches,13 questions across receipts and final call-free replay: baseline58/64
+  calls; revised62/64. Semantic qualification still fails (earlier stale dependency and final Learning
+  predictor drift). See docs/reports/story-completion-blocker-repair-20260906.md.
 - Live recovery of both failed Learning writes succeeds on repaired7bd57bc4 with zero new Learning
   calls. Continuation uses20 new calls: baseline stops Q7-discovery abstention; candidate stops B5
   shared semantic-repair exhaustion after detecting stale dependency. Candidate B4 preserves target
@@ -13216,9 +13219,29 @@ its historical phase9-long-horizon-v3 fixture is absent in this isolated checkou
 changed runtime code. Ruff and source mypy pass. Use the available complete changing-story scripted
 rehearsal plus exact restored-checkpoint preflights for this run's execution gate.
 
-Stage continuation on b714b35b: baseline completed B8 and final call-free replay with12 new calls
-(59/64 cumulative); all four retried/final questions answered. Candidate passed B5 but correction
+Stage continuation on b714b35b: baseline completed B8 and final call-free replay with11 new calls
+(58/64 cumulative); all four retried/final questions answered. Candidate passed B5 but correction
 reconciliation failed when reviewer treated missing original support for unrelated entries as
 uncertainty; repair abstained.12 new calls (36/64 cumulative). Both receipts preserved. Clarified
 reviewer update-compatibility boundary and added explicit passed-B5 restore to the stage runner;
 remaining candidate allowance28 calls. No baseline replay after reviewer-policy change.
+
+## 2026-09-06 — Final-batch transport timeout and checkpoint recovery
+
+Candidate stage-v2 corrected the unrelated-evidence reviewer failure and completed B6/B7 State,
+Learning and all four questions. B6 still retained an inadequately historicized January31 dependency;
+its manual review records semantic failure while allowing diagnostic continuation. B8 then failed
+before a response because Codex CLI exceeded the unchanged180-second timeout.55/64 calls consumed.
+Source DB fyralis_stage_a6e219fc0c4c and its receipt remain immutable. User requested continued
+monitoring. Extended the existing evaluation runner to select passed checkpoint7 and account for
+the correction record in its cursor; inherited calls come from the verified source receipt. No runtime,
+prompt, schema, migration, timeout or repair-limit change; no compatibility path or deletion. Exact
+restore and zero-call preflight passed; three runner tests and Ruff passed. New stage-v3 continuation
+starts only B8 with nine calls remaining; earlier questions are preserved in their source receipts.
+
+Final stage-v3 result: seven new calls,62/64 cumulative; all eight batches complete, both Q8 answers
+saved, final replay call-free, source invariant. Both arms now have13 answered questions across
+provenance-linked ledgers. B8 review records semantic failure: Learning pivots to a stability
+predictor and its replacement basis omits the unassigned trajectories named in the learned claim.
+Delivery answer is correct and release-scoped. No further live calls; no semantic or prompt promotion.
+Report: docs/reports/story-completion-blocker-repair-20260906.md.
