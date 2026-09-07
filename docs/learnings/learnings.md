@@ -5480,3 +5480,14 @@ A partially observed comparison can include a relevant case whose decisive fact 
 that case to be support or a falsification test rejects honest uncertainty or encourages fabricated
 support. Permit neutral context, validate its references, and exclude it from support counts/basis.
 An Investigation and a learned assertion have different warrant requirements.
+
+### 2026-09-07 — KEEP explanations are not persisted qualifications
+
+The model can infer a historical cutoff correctly, describe it as explicit, then KEEP a sentence
+that never states the cutoff. Inspect the stored words and resulting State, not just operation
+rationales or accurate answers. Explicit-history negative controls are necessary but insufficient:
+ambiguous-history inputs must also be tested in the full evolving packet.
+
+A checkpoint may be reached by ingestion while its automatic Learning remains incomplete. Resume
+must support zero new records; forcing one extra record changes batch membership and invalidates
+width20 qualification. Preserve and exclude any such partial branch before retrying the boundary.

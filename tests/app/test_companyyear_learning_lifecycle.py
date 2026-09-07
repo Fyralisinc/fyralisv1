@@ -1,4 +1,3 @@
-
 import hashlib
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
@@ -70,9 +69,7 @@ class AutomaticLifecycleModel:
                     ordinal=1,
                     hypothesis="Blocked Project status may persist across the reviewed cohort.",
                     why_useful="A cohort-level expectation could improve later interpretation.",
-                    focus_object_ids=tuple(
-                        item.object_id for item in request.frontier_entries[:2]
-                    ),
+                    focus_object_ids=tuple(item.object_id for item in request.frontier_entries[:2]),
                     source_entry_version_ids=source_ids,
                 ),
             )
@@ -83,9 +80,12 @@ class AutomaticLifecycleModel:
     ) -> LearningHypothesisOutput:
         self.hypothesis_requests.append(request)
         grounding = request.trajectories[:2]
-        falsification = request.trajectories[2:3]
+        # The same observed histories test the scripted status expectation; no third
+        # history is guaranteed in the targeted revision packet.
+        falsification = grounding
         target = request.target_entry_version_id
-        return fixture_output(request,
+        return fixture_output(
+            request,
             decision="learned_belief",
             basis_entry_version_ids=tuple(
                 sorted({entry.entry_version_id for case in grounding for entry in case.entries})
@@ -172,8 +172,7 @@ def test_companyyear_automatically_writes_then_revises_fallback_belief_after_dra
     assert all(item.status == "completed" for item in checkpoints)
     assert all(item.details["frontier"]["disposition"] == "queued" for item in checkpoints)
     assert all(
-        item.details["seed_outcomes"][0]["disposition"] == "learned_belief"
-        for item in checkpoints
+        item.details["seed_outcomes"][0]["disposition"] == "learned_belief" for item in checkpoints
     )
     event_types = [item.event_type for item in events]
     for checkpoint in checkpoints:
@@ -338,9 +337,7 @@ def _automatic_lifecycle_corpus(
         ),
         "signals": _write_models(output_dir / "runtime/signals.jsonl.gz", signals),
         "oracle": _write_models(output_dir / "oracle/oracle.jsonl.gz", oracle),
-        "checkpoints": _write_models(
-            output_dir / "oracle/checkpoints.jsonl.gz", checkpoints
-        ),
+        "checkpoints": _write_models(output_dir / "oracle/checkpoints.jsonl.gz", checkpoints),
     }
     records_by_name = {
         "sources": (source,),

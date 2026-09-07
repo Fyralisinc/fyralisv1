@@ -6,11 +6,12 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
-- Semantic-meaning repair is in progress on isolated codex/semantic-meaning-repair from298a2c36.
-  Claim-relative assessment is integrated in Scientific Learning v16 with versioned v4 admission,
-  forward migration031, issued semantic ownership and shared temporal guidance. Twenty-four
-  simplified live proposals, ten full temporal packet probes and three original Learning packets
-  are retained;180 focused integration tests passed. Checkpoint-4 continuation is pending (DEC295).
+- Semantic-meaning repair is implemented and checkpoint continuation completed on isolated
+  codex/semantic-meaning-repair. Scientific v16/promptv19 and v4 admission assess actual cases,
+  contribution and issued ownership. The assisted live chain completes161 records/eight20-signal
+  batches and13 answered questions with33 continuation LLM/101 embedding calls and call-free replay.
+  Temporal qualification remains failed: five January absence clauses lack explicit stored cutoffs.
+  See docs/reports/semantic-meaning-repair-20260907.md for recovery and proof boundaries (DEC295).
 - Practical live story completes161 records, eight20-signal batches, automatic Learning and13
   answered questions with48 LLM/178 embedding calls and call-free replay. Larger context/Search3
   in a6078455;91 targeted tests pass. Conservative coherence gate remains failed: January entries
@@ -13475,3 +13476,30 @@ correctly failed the width20 assertion. Preserve that branch of execution separa
 now permits max_records=0 to drain/replay pending work without new ingestion, and the runner uses
 it at an already reached target. Resume from the preserved pre-extra-signal dump on another clone;
 the three extra model calls are diagnostic overhead, not width20 qualification.
+
+### 2026-09-07 — semantic meaning repair closeout
+
+Final continuation: live-meaning-checkpoint6-recovery-20260907T180312Z, retained database
+fyralis_meaning_recovery_2fd7719920ec, runtime185d2a69 / digest
+95c6dfe790cbb417f5b961e4a1c34774e0ebf6d43c7f0c286b24fe733eaa09b5.
+All eight batches are width20; all13 questions answered; final execution and question replay
+make no calls.19 old-prefix model calls are inherited;33 continuation physical calls and101
+embedding calls include a bounded manual reference repair. Three discarded partial-batch calls
+and one embedding call are retained outside qualification.50 prior proposal/packet calls are separate.
+
+Learning distinguishes one rescheduling event from its Object perspectives, updates the corrected
+six-project comparison, creates company-owned matched comparisons with three assessed cases each,
+and declines duplicated operational knowledge. Current v4 receipts contain assessed counts, not
+certified independence. Deployment dependency resolution propagates across three affected Objects.
+Five undated January absence clauses persist: the model claims a cutoff in KEEP reasoning without
+writing it into State. This temporal gate remains failed; no full-coherence or production claim.
+
+The zero-record recovery lifecycle control passes after restoring its missing historical manifest
+and fixing its scripted assumption that every packet contains a third falsification history. Both
+runtime and original retained databases match their saved checkpoints.415 original and290 final
+manifest files verified. Full report and lifecycle/proof details are in
+ docs/reports/semantic-meaning-repair-20260907.md. DEC295 unchanged; no new agreed TODO deferral.
+
+Closeout cleanup removed the temporary baseline worktree and four idle provider-free clone databases
+after retaining dumps/hashes. Original and both live branches remain available; proof artifacts stay
+local and untracked. No active compatibility path or reviewer was added by the recovery scripts.
