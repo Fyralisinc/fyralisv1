@@ -8000,3 +8000,16 @@ Revision/closure admission now re-derives the path from frozen issued observed e
 cannot confer authority on unrelated siblings. Missing-bridge injection must fail with no writes.
 Current-trigger citation and exact basis/persistence checks remain. No new authority field, State
 schema or model-selected causal edge is introduced. SUPPORT's direct corroboration rule is unchanged.
+
+## DEC-20260907-298 — Require semantic benefit before changing the State operation wire
+
+The persisted-scope live screen does not justify promoting either stronger temporal wording or a
+complete-final-statement wire. Across20 original-packet calls, every candidate fails a shared
+old/revised control: retaining ambiguous absence or removing supported historical scope. A
+statement-first compiler makes the emitted words concrete but cannot make an incorrect semantic
+choice correct. Keep the production operation contract and both production prompts unchanged.
+
+Stop before the expensive checkpoint continuation when this core gate repeatedly fails. Preserve
+raw responses, source invariance and frozen transfer cases. The branch owns evaluation-only code;
+archive/remove unselected evaluation paths when a subsequent candidate actually qualifies, before
+production integration. This is no new runtime compatibility path, reviewer or storage subsystem.

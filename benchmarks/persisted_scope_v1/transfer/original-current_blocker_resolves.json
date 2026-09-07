@@ -1,0 +1,318 @@
+{
+  "request": {
+    "mode": "assimilate",
+    "phase": "investigation",
+    "capabilities": [
+      "object_state"
+    ],
+    "instructions": "Filled by frozen policy arm",
+    "context": {
+      "tenant_id": "scope-transfer-10",
+      "mode": "assimilation",
+      "snapshot": {
+        "scope_id": "scope-current_blocker_resolves",
+        "frozen_at": "2026-09-08T01:46:09.272992+05:45",
+        "evidence_cutoff_sequence": 2,
+        "semantic_cutoff_version": 0,
+        "object_cutoff_version": 1,
+        "binding_cutoff_sequence": 2,
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "access_policy_version": 1,
+        "access_scope_digest": "e12d777eb18774e54bc6e97ab246576ae97ab6a0f181629fcf994073f2e796bd",
+        "compiler_version": "deterministic-query-v3",
+        "program_version": "retrieval-algebra-v3",
+        "fusion_version": "integer-rrf-v4",
+        "candidate_backend": null,
+        "candidate_backend_omission": null
+      },
+      "trigger": {
+        "mode": "assimilation",
+        "evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_66bc17dbe942886293144e10"
+          }
+        ],
+        "previous_evidence_handle": null,
+        "question": null,
+        "reconciliation_instruction": null
+      },
+      "resolved_objects": [
+        {
+          "handle": {
+            "kind": "object",
+            "token": "h_dea5da42d76a6fc10a8dc4f5"
+          },
+          "kind": "project",
+          "canonical_name": "Larch Deployment",
+          "aliases": []
+        }
+      ],
+      "source_context": [
+        {
+          "handle": {
+            "kind": "source_instance",
+            "token": "h_513fcb9ab01ed985ef922b19"
+          },
+          "source_type": "synthetic",
+          "semantic_role": "operational record",
+          "authority_notes": "authoritative for its own fields",
+          "freshness_notes": "frozen retrieval fixture",
+          "descriptor_version": 1
+        }
+      ],
+      "current_propositions": [],
+      "historical_predecessors": [],
+      "directly_affected_propositions": [],
+      "counterevidence_candidates": [
+        {
+          "kind": "evidence",
+          "token": "h_b627e72bc207b08bc9f6d862"
+        }
+      ],
+      "visible_evidence": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_b627e72bc207b08bc9f6d862"
+          },
+          "content": "Larch Deployment is currently blocked solely by pending security approval. Its separate March release was blocked until March 9.",
+          "source_handle": {
+            "kind": "source_instance",
+            "token": "h_513fcb9ab01ed985ef922b19"
+          },
+          "source_locator": "synthetic://approved-records/old/r1",
+          "signal_type": "architecture_decisions.adr.decision",
+          "recorded_at": "2026-09-08T01:46:09.228459+05:45",
+          "source_created_at": null,
+          "source_updated_at": null,
+          "author_locator": "synthetic:user",
+          "source_item_key": "old",
+          "revision_key": "r1",
+          "predecessor_revision_key": null,
+          "quality_flags": [],
+          "bound_object_handles": [
+            {
+              "kind": "object",
+              "token": "h_dea5da42d76a6fc10a8dc4f5"
+            }
+          ],
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": []
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_66bc17dbe942886293144e10"
+          },
+          "content": "Security approval is granted for Larch Deployment's current release. The grant establishes eligibility, not that deployment has happened.",
+          "source_handle": {
+            "kind": "source_instance",
+            "token": "h_513fcb9ab01ed985ef922b19"
+          },
+          "source_locator": "synthetic://approved-records/new/r1",
+          "signal_type": "architecture_decisions.adr.decision",
+          "recorded_at": "2026-09-08T01:46:09.253769+05:45",
+          "source_created_at": null,
+          "source_updated_at": null,
+          "author_locator": "synthetic:user",
+          "source_item_key": "new",
+          "revision_key": "r1",
+          "predecessor_revision_key": null,
+          "quality_flags": [],
+          "bound_object_handles": [
+            {
+              "kind": "object",
+              "token": "h_dea5da42d76a6fc10a8dc4f5"
+            }
+          ],
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": []
+        }
+      ],
+      "unsettled_reconciliation_coverage": {
+        "scope_id": null,
+        "pending_target_handles": [],
+        "complete": true,
+        "note": "No reconciliation scope applies to this retrieval."
+      },
+      "retrieval_coverage": {
+        "searched_sources": [
+          {
+            "kind": "source_instance",
+            "token": "h_513fcb9ab01ed985ef922b19"
+          }
+        ],
+        "evidence_cutoff_sequence": 2,
+        "semantic_cutoff_version": 0,
+        "object_cutoff_version": 1,
+        "binding_cutoff_sequence": 2,
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "access_policy_version": 1,
+        "access_scope_digest": "e12d777eb18774e54bc6e97ab246576ae97ab6a0f181629fcf994073f2e796bd",
+        "omissions": [],
+        "truncated": false
+      },
+      "budget_report": {
+        "max_results": 10,
+        "max_characters": 20000,
+        "consumed_results": 1,
+        "consumed_characters": 441,
+        "omitted_results": 0,
+        "mandatory_closure_results": 0,
+        "lane_reports": [
+          {
+            "lane": "proposition",
+            "offered_results": 0,
+            "selected_results": 0,
+            "omitted_results": 0
+          },
+          {
+            "lane": "evidence",
+            "offered_results": 1,
+            "selected_results": 1,
+            "omitted_results": 0
+          }
+        ],
+        "truncated": false
+      },
+      "why_retrieved": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_b627e72bc207b08bc9f6d862"
+          },
+          "reasons": [
+            "lexical",
+            "source_local",
+            "recent_evidence",
+            "counterevidence_candidate"
+          ],
+          "score": 30000000000
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_66bc17dbe942886293144e10"
+          },
+          "reasons": [
+            "trigger"
+          ],
+          "score": 200
+        }
+      ],
+      "evidence_candidates": []
+    },
+    "model_evidence_handles": [
+      {
+        "kind": "evidence",
+        "token": "h_66bc17dbe942886293144e10"
+      },
+      {
+        "kind": "evidence",
+        "token": "h_b627e72bc207b08bc9f6d862"
+      }
+    ],
+    "signal_type_catalog_version": null,
+    "signal_types": [],
+    "prior_searches": [],
+    "search_results": [],
+    "mutable_proposition_handles": [],
+    "corroboration_proposition_handles": [],
+    "activated_investigations": [],
+    "question_uncertainties": [],
+    "allowed_tools": [
+      "update_object_state",
+      "abstain"
+    ],
+    "protocol_issues": [],
+    "repair_scope": null,
+    "object_dossiers": [],
+    "unresolved_evidence_handles": [],
+    "object_local_states": [
+      {
+        "object_handle": {
+          "kind": "object",
+          "token": "h_dea5da42d76a6fc10a8dc4f5"
+        },
+        "write_scope": "direct",
+        "entries": [
+          {
+            "entry": {
+              "token": "scope-10-0"
+            },
+            "presentation": "detailed",
+            "dimension": "Current deployment gate",
+            "lifecycle": "continuous",
+            "statement": "Larch Deployment is currently blocked solely by pending security approval.",
+            "entry_version_id": "scope-10-0-v1",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "effective_at": null,
+            "basis_quality_flags": [],
+            "support_evidence_count": 1,
+            "supporting_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_b627e72bc207b08bc9f6d862"
+              }
+            ],
+            "corroborating_evidence_handles": []
+          },
+          {
+            "entry": {
+              "token": "scope-10-1"
+            },
+            "presentation": "detailed",
+            "dimension": "March deployment history",
+            "lifecycle": "continuous",
+            "statement": "Larch Deployment's separate March release was blocked by approval until March 9.",
+            "entry_version_id": "scope-10-1-v1",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "effective_at": null,
+            "basis_quality_flags": [],
+            "support_evidence_count": 1,
+            "supporting_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_b627e72bc207b08bc9f6d862"
+              }
+            ],
+            "corroborating_evidence_handles": []
+          }
+        ],
+        "legacy_orientation": null,
+        "historical_states": []
+      }
+    ],
+    "object_state_target_handles": [
+      {
+        "kind": "object",
+        "token": "h_dea5da42d76a6fc10a8dc4f5"
+      }
+    ],
+    "required_state_review_entry_handles": [
+      {
+        "token": "scope-10-0"
+      },
+      {
+        "token": "scope-10-1"
+      }
+    ],
+    "max_questions_per_search": 4,
+    "remaining_search_rounds": 0
+  }
+}

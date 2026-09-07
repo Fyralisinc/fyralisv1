@@ -5518,3 +5518,12 @@ re-derive paths from frozen issued State; an owner's self-reference must not aut
 siblings. A disconnected entry from the same source and a deliberately removed intermediate bridge
 are useful negative controls. Preserve the failed live abstention rather than weakening validation
 or accepting an explanation in place of a State update.
+
+## 2026-09-07 — Final-answer-first output does not guarantee claim preservation
+
+A model can copy the original ambiguous statement into a required final-answer field and still
+explain it as historical. The wire change eliminates one operation-selection step but does not
+force correct clause-level interpretation. Contrast every repair with an already explicit valid
+historical cutoff: stronger instructions can remove that supported fact while fixing nearby
+ambiguous clauses. Measure complete retained words, including successful no-change controls.
+Do not promote an adapter simply because it deterministically compiles an untrustworthy proposal.

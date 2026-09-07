@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Persisted-scope candidate selection on codex/assimilation-persisted-scope did not qualify a fix.
+  20 live original-packet calls across five candidates and both policies expose either retained
+  ambiguous clauses or loss of valid historical cutoff. Evaluation-only adapter tests pass4/4;
+  production is unchanged and checkpoint6 continuation remains gated. See persisted-scope candidate
+  report and DEC298. This does not close the temporal coherence defect.
 - Three-hop dependency propagation is repaired on codex/semantic-meaning-repair. Six new lifecycle
   cases exposed one-hop limits despite successful QA; selection, mandatory context and admission
   now agree on grounded paths. The failing chain passes checkpoint-only live State/QA verification
@@ -13540,3 +13545,14 @@ answers correctly in three calls/six embeddings with zero repairs and call-free 
 experiment usage including the original suite and failed admission probe is31 semantic/46 embedding
 calls. See docs/reports/dependency-lifecycle-followthrough-20260907.md and DEC297. The historical
 absence-clause ambiguity is distinct and remains unresolved; no fresh full-story claim is made.
+
+## 2026-09-07 — Persisted-scope candidate gate fails before production integration
+
+Implemented the authorized frozen-packet screen on an isolated branch from7b74beda. Current,
+procedure-only, final-statement-wire, claim-local-scope and combined variants consumed20 physical
+calls, all parsed. None passed all original old/revised preservation controls. The final-statement
+adapter can reproduce the same semantic error by copying the ambiguous original words; stronger
+instructions can instead delete an already valid cutoff. Preserved all receipts and verified290
+original source files. Twelve transfer contrasts are frozen but unrun. No runtime or production
+prompt change was selected; persistence/recurrence/story continuation remain uncompleted behind
+that failed gate. See docs/reports/persisted-scope-candidate-gate-20260907.md for exact boundaries.

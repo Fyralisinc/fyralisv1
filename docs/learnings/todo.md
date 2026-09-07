@@ -638,3 +638,11 @@ controls and live continuation from the original initial checkpoint proving both
 Five other new lifecycles passed their original live checks. This closes the observed multi-hop
 permission defect; it does not silently close arbitrary-corpus discovery completeness or the separate
 January absence-clause semantic issue. Report: dependency-lifecycle-followthrough-20260907.md.
+
+
+2026-09-07 persisted-scope gate update: the existing January absence-clause coherence item remains
+open after20 original-packet calls. No shared candidate qualified. Transfer cases are frozen but
+unrun; recurrence, selected-candidate persistence and checkpoint6 continuation remain required,
+not completed or waived. No production compatibility cleanup was introduced. Evaluation-only
+candidate retirement is owned by codex/assimilation-persisted-scope at successful selection and
+before integration closeout (DEC298).

@@ -1,0 +1,344 @@
+{
+  "physical_calls": 20,
+  "budget": 64,
+  "source_manifest_files_verified": 290,
+  "source_model_calls_sha256": "1d9a5d80847e4ab640067cb091f5c335cdf0c88cd4b66d79750a8ab4d94e51dc",
+  "new_receipts_verified": true,
+  "cases": [
+    {
+      "name": "original-18-old-A-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T195519Z",
+      "status": "completed",
+      "corrected": [],
+      "required": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": false,
+      "seconds": 61.55606929201167,
+      "output_characters": 3821
+    },
+    {
+      "name": "original-18-old-B-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T195519Z",
+      "status": "completed",
+      "corrected": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "required": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": true,
+      "seconds": 63.28669383301167,
+      "output_characters": 4369
+    },
+    {
+      "name": "original-18-revised-A-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T195519Z",
+      "status": "completed",
+      "corrected": [],
+      "required": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": false,
+      "seconds": 50.093881832959596,
+      "output_characters": 4039
+    },
+    {
+      "name": "original-18-revised-B-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T195519Z",
+      "status": "completed",
+      "corrected": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "required": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "explicit_cutoff_preserved": false,
+      "temporal_subgate": false,
+      "seconds": 64.52680749999126,
+      "output_characters": 5043
+    },
+    {
+      "name": "original-24-old-A-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T195519Z",
+      "status": "completed",
+      "corrected": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "required": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": true,
+      "seconds": 109.77750054199714,
+      "output_characters": 7164
+    },
+    {
+      "name": "original-24-old-B-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T195519Z",
+      "status": "completed",
+      "corrected": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "required": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": true,
+      "seconds": 126.57904874999076,
+      "output_characters": 7659
+    },
+    {
+      "name": "original-24-revised-A-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T195519Z",
+      "status": "completed",
+      "corrected": [],
+      "required": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": false,
+      "seconds": 100.42592083301861,
+      "output_characters": 7519
+    },
+    {
+      "name": "original-24-revised-B-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T195519Z",
+      "status": "completed",
+      "corrected": [],
+      "required": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": false,
+      "seconds": 89.43047266599024,
+      "output_characters": 7670
+    },
+    {
+      "name": "original-18-old-C-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T200655Z",
+      "status": "completed",
+      "corrected": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "required": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "explicit_cutoff_preserved": false,
+      "temporal_subgate": false,
+      "seconds": 76.22891545802122,
+      "output_characters": 4690
+    },
+    {
+      "name": "original-18-revised-C-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T200655Z",
+      "status": "completed",
+      "corrected": [],
+      "required": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": false,
+      "seconds": 69.4528212910518,
+      "output_characters": 3815
+    },
+    {
+      "name": "original-24-old-C-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T200655Z",
+      "status": "completed",
+      "corrected": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "required": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": true,
+      "seconds": 139.8006223750417,
+      "output_characters": 8230
+    },
+    {
+      "name": "original-24-revised-C-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T200655Z",
+      "status": "completed",
+      "corrected": [],
+      "required": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": false,
+      "seconds": 103.82103983400157,
+      "output_characters": 6627
+    },
+    {
+      "name": "original-18-old-D-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T200936Z",
+      "status": "completed",
+      "corrected": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "required": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": true,
+      "seconds": 72.08605375001207,
+      "output_characters": 4560
+    },
+    {
+      "name": "original-18-revised-D-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T200936Z",
+      "status": "completed",
+      "corrected": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "required": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "explicit_cutoff_preserved": false,
+      "temporal_subgate": false,
+      "seconds": 70.26306808303343,
+      "output_characters": 4915
+    },
+    {
+      "name": "original-24-old-D-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T200936Z",
+      "status": "completed",
+      "corrected": [],
+      "required": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": false,
+      "seconds": 117.37439850001829,
+      "output_characters": 8148
+    },
+    {
+      "name": "original-24-revised-D-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T200936Z",
+      "status": "completed",
+      "corrected": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "required": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": true,
+      "seconds": 89.47438870900078,
+      "output_characters": 8614,
+      "adjudication": "The complete revised clauses explicitly scope absence to the January 8 source description. The v1 text-presence heuristic missed this supported qualification."
+    },
+    {
+      "name": "original-18-old-E-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T201151Z",
+      "status": "completed",
+      "corrected": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "required": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": true,
+      "seconds": 101.30263204098446,
+      "output_characters": 4248
+    },
+    {
+      "name": "original-18-revised-E-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T201151Z",
+      "status": "completed",
+      "corrected": [],
+      "required": [
+        "BBBBBB",
+        "CCCCCC"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": false,
+      "seconds": 29.203466208011378,
+      "output_characters": 303
+    },
+    {
+      "name": "original-24-old-E-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T201151Z",
+      "status": "completed",
+      "corrected": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "required": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "explicit_cutoff_preserved": false,
+      "temporal_subgate": false,
+      "seconds": 163.12039770797128,
+      "output_characters": 8873
+    },
+    {
+      "name": "original-24-revised-E-1",
+      "run": "artifacts/evaluation/persisted-scope-v1/packets-20260907T201151Z",
+      "status": "completed",
+      "corrected": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "required": [
+        "DDDDDD",
+        "EEEEEE",
+        "FFFFFF"
+      ],
+      "explicit_cutoff_preserved": true,
+      "temporal_subgate": true,
+      "seconds": 122.4590847910149,
+      "output_characters": 7729
+    }
+  ],
+  "boundary": "Proposal temporal subgate only. No admission, persistence, transfer, recurrence or live story qualification.",
+  "adjudication_method": "Manual review of complete original/replacement statements and visible Evidence. v1 retained; v2 corrects one lexical false negative."
+}
