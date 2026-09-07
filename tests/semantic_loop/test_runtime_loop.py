@@ -388,7 +388,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v55"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v56"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -567,13 +567,13 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
                         request,
                         request.object_state_target_handles[0],
                         self._state_summary,
-                        request.model_evidence_handles,
+                        request.context.trigger.evidence_handles,
                     )
                 else:
                     update = _add_state_entry(
                         request.object_state_target_handles[0],
                         self._state_summary,
-                        request.model_evidence_handles,
+                        request.context.trigger.evidence_handles,
                     )
                 return SemanticTurnResponse(calls=(update,))
 
@@ -620,7 +620,10 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
                 3,
             )
             assert "legal review remained incomplete" in state_context.historical_states[1].summary
-            assert request.model_evidence_handles == request.context.trigger.evidence_handles
+            assert set(request.context.trigger.evidence_handles) <= set(request.model_evidence_handles)
+            assert set(state_context.entries[0].supporting_evidence_handles) <= set(
+                request.model_evidence_handles
+            )
             return SemanticTurnResponse(
                 calls=(
                     _revise_only_state_entry(
@@ -630,7 +633,7 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
                             "Atlas is live and preparing for expansion; prior State indicates "
                             "that incomplete legal review accompanied the earlier launch delay."
                         ),
-                        request.model_evidence_handles,
+                        request.context.trigger.evidence_handles,
                     ),
                 )
             )
@@ -5352,7 +5355,7 @@ def test_state_extension_repair_can_only_change_support_mode_or_reject(
                                 entry=state.entries[0].entry,
                                 support_mode=support_mode,
                                 statement=statement,
-                                basis_evidence_handles=request.model_evidence_handles,
+                                basis_evidence_handles=request.context.trigger.evidence_handles,
                             ),
                         ),
                     ),

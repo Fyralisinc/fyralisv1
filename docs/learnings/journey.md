@@ -6,9 +6,15 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Dependency Evidence boundary repaired: selected direct/indirect/read-only State now exposes its
+  available complete basis equally. Both prompt arms preserve explicit operative rules and allow
+  visible Evidence to correct QA State. 251 targeted checks pass; fresh revised-policy live suite
+  passes 6/6 State and answers with 19 semantic/25 embedding calls, zero repairs and call-free replay.
+  See docs/reports/dependency-evidence-boundary-repair-20260907.md. General coherence remains open.
 - Fresh live dependency validation with actual State embeddings completes all six cases operationally;
   saved-State and answer semantics pass 5/6. Ownership transfer misses derived checklist responsibility
-  despite both governing sources being visible. 19 semantic/25 embedding calls, zero repairs, exact
+  with the original policy filtered from the actual Assimilation prompt. 19 semantic/25 embedding
+  calls, zero repairs, exact
   replay and preserved checkpoints. See docs/reports/dependency-live-embeddings-20260907.md.
 - Dependency repair now requires an evidence-backed disposition for each proposed State change,
   with whole-batch abstention and journal restart preservation. Latest main State embeddings are
@@ -13353,3 +13359,26 @@ responsibility fails in the first accepted proposal and then QA. Both sources we
 predecessor support was extended. All twelve Assimilation steps and six answers completed; 19
 semantic calls,25 embedding calls,zero repairs. Source/runtime unchanged; all stage checkpoints
 and immutable receipts retained; disposable DB removed. See the live dependency report.
+
+### 2026-09-07 — Correct the dependency diagnosis at the provider boundary
+
+Reproduced all19 physical prompts exactly. The old policy was in runtime context but absent from
+Assimilation call12: direct State gets no supporting Evidence handles, so the final allowlist drops
+it. All five passing cases had an affected-existing entry that exposed the shared source. An offline
+role-only control reproduces the difference without model/database calls. Formation also collapsed
+the universal policy into a current instance. QA received both sources but repeated incorrect State.
+This supersedes the earlier claim that Assimilation ignored a fully visible rule. No runtime changes
+or live retest. See docs/reports/dependency-root-cause-investigation-20260907.md.
+
+
+### 2026-09-07 — Dependency Evidence boundary repaired and live gate passed
+
+Implemented DEC293 after the physical-prompt investigation. Removed scope-dependent supporting
+Evidence omission, strengthened explicit-rule preservation and visible-Evidence QA guidance for
+both supported policies, and versioned the prompt/protocol/default snapshot. Original failed-State
+packet control passes without calls; 251 targeted checks pass. Fresh revised-policy six-case live
+gate passes all State and answers, including South's inherited responsibility. 19 semantic and25
+embedding calls, zero repairs, verified checkpoints/manifests and call-free replay. Initial missing
+credential environment failed before any call; preserved separately and resumed using existing
+configuration. Three pre-existing architecture import violations remain recorded. No reviewer,
+schema or broad hydration added; original history is preserved. See Evidence boundary repair report.

@@ -607,3 +607,18 @@ Operational execution and replay pass; semantic coherence passes 5/6. The remain
 issue is applying the retained general ownership-to-responsibility rule to the new owner when both
 sources are already visible. This supersedes the earlier "live test not run" status; it does not
 close general coherence. Report: docs/reports/dependency-live-embeddings-20260907.md.
+
+
+2026-09-07 investigation correction: the live delegated-responsibility failure is localized further.
+Its original policy was filtered from physical Assimilation input by direct-State Evidence selection,
+although runtime context retained it. Formation lost the universal policy; QA later had both sources
+and repeated incorrect State. Previous "both sources already visible" notes refer only to internal
+Assimilation context. Runtime remains unchanged; the direct/affected read-boundary defect and policy
+representation are the concrete remaining work. See dependency-root-cause investigation report.
+
+
+2026-09-07 follow-through: close the concrete direct/affected Evidence-boundary repair and explicit
+rule-guidance implementation item (DEC293). Fresh revised-policy six-case live gate now passes6/6
+State and answers; both supported policies share provider-free-verified guidance. Full-company
+coherence and missing-basis/candidate completeness remain open; the six cases do not establish a
+separate stale-State QA or old-policy live result. No temporary runtime cleanup introduced.

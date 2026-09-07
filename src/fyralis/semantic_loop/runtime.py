@@ -2473,8 +2473,6 @@ def _object_local_state_contexts(
                             entry.full_support_evidence_ids,
                             visible_evidence_handles,
                         )
-                        if item.write_scope in {"affected_existing", "referenced_close_only"}
-                        else ()
                     ),
                     corroborating_evidence_handles=(
                         tuple(

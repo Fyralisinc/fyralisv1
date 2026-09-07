@@ -38,3 +38,21 @@ validates all 18 input/schema paths first. Historical artifacts and original dat
 Only the evaluation runner/fixture and evidence records are added; runtime/schema/configuration
 contracts, migrations, registry and production wiring remain unchanged. Remove the disposable
 database after saving its final dump. Live failures are results and must not be hidden by QA.
+
+
+## Evidence boundary repair — 2026-09-07
+
+Authorized after the physical-prompt investigation. Add packet-boundary scope/access regression
+controls and a new bounded live receipt. Modify supporting Evidence selection for selected detailed
+State, shared policy-preservation/QA instructions, both supported old/revised prompt compositions,
+version defaults, public snapshot, tests and learning records. Supersede write-scope-based Evidence
+omission; preserve write authority, existing access checks, State routing budgets, source history,
+failed receipts and migrations. No schema, migration, registry, new reviewer, queue or production
+configuration is added; no temporary dual runtime or compatibility flag. Historical prompt files
+remain immutable; the supported old-policy adapter identifies its current shared guidance.
+
+Prove physical provider visibility with identical State under direct and affected scopes, including
+unavailable support. Run focused runtime/provider checks before a fresh six-case live gate using
+actual embeddings (48 semantic / 60 embedding calls maximum, no automatic retries). Keep original
+fixtures as controls and use a new output root; inspect State and QA separately. This is small guided
+source integration, not full company or production qualification.

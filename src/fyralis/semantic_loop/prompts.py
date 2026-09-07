@@ -15,10 +15,10 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v55"
-PROTOCOL_VERSION = "capability-calls-v22"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v56"
-STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v38"
+PROMPT_VERSION = "semantic-state-backed-answering-v56"
+PROTOCOL_VERSION = "capability-calls-v23"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v57"
+STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v39"
 
 
 class _HandledRecord(Protocol):
@@ -388,6 +388,30 @@ Question answering:
 """
 
 
+def dependency_meaning_guidance(mode: RunMode) -> str:
+    """Shared meaning-preservation contract for supported semantic policies."""
+    if mode == RunMode.QUESTION:
+        return """Visible Evidence can correct or complete State. The preference for State does not
+make it authoritative over conflicting or more complete visible Evidence. Read relevant visible
+Evidence when State leaves a requested consequence unresolved or disagrees with it. Resolve the
+answer using source authority, applicability and semantic time; cite the Evidence that establishes
+it. Distinguish an explicit rule plus its satisfied condition from an unsupported guess. If meaning
+is still missing, Search within the available budget or state the remaining uncertainty. Do not
+repeat State uncertainty when the visible governing rule and current facts resolve it."""
+    return """Preserve explicit operative rules as well as their current consequences. When a source
+states a policy, condition, dependency or obligation, retain its subjects, applicability, exceptions
+and relationship so a later change of its premises can be interpreted. Do not reduce a continuing
+rule to only today's assignee, date or status. Recording a source-stated rule is not inferring a
+new generalization across episodes. Apply a rule only while its conditions and scope remain
+supported; distinguish an ongoing rule from a one-off decision or an independent fixed commitment.
+When a premise changes, examine the selected related State and its visible supporting Evidence:
+resolve which consequences change, which remain supported and which are uncertain. A new signal
+need not restate an unchanged governing rule. If the saved summary does not establish whether the
+relationship continues, consult its available basis or Search for the missing meaning before
+claiming the consequence is unresolved. Respect issued write scopes; Evidence visibility grants
+no additional mutation authority."""
+
+
 def trusted_instructions(
     mode: RunMode,
     repair_code: str | None = None,
@@ -425,6 +449,7 @@ def trusted_instructions(
         if mode == RunMode.RECONCILE:
             sections.append(_RECONCILIATION.rstrip())
         sections.append(_CONDITIONAL_SCOPE.rstrip())
+    sections.append(dependency_meaning_guidance(mode))
     repair = ""
     if repair_code is not None:
         guidance = _repair_guidance(repair_code)

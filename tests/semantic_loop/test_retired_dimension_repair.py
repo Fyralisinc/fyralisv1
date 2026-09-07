@@ -19,7 +19,13 @@ def test_both_semantic_policies_drop_forced_keep(state_only: bool) -> None:
     exec(compile(source, "historical-prompts.py", "exec"), old.__dict__)
     before = old.trusted_instructions(RunMode.ASSIMILATE, state_only=state_only)
     use_current_repair_contract(old)
-    assert old.trusted_instructions(RunMode.ASSIMILATE, state_only=state_only) == before
+    after = old.trusted_instructions(RunMode.ASSIMILATE, state_only=state_only)
+    assert after.startswith(before)
+    for mode in (RunMode.ASSIMILATE, RunMode.QUESTION):
+        for policy in (old, prompts):
+            assert prompts.dependency_meaning_guidance(mode) in policy.trusted_instructions(
+                mode, state_only=state_only
+            )
     for policy in (old, prompts):
         rendered = policy.trusted_instructions(
             RunMode.ASSIMILATE,

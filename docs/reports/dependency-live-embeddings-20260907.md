@@ -1,5 +1,11 @@
 # Live dependency coherence with embeddings — 2026-09-07
 
+**Investigation correction, 2026-09-07:** the failure localization below confused internal runtime
+context with physical model input. Assimilation did not receive the original policy: a scope-based
+Evidence allowlist filtered it out. QA did receive both sources. The 5/6 score and receipts stand;
+the causal analysis is superseded by `dependency-root-cause-investigation-20260907.md`. The original
+account below is retained as investigation history.
+
 The user's prior approval included this live test. Stopping after provider-free work was an incorrect
 interpretation; the clarification was acted on without asking for another approval.
 

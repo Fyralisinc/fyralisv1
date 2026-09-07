@@ -7908,3 +7908,20 @@ The user explicitly corrected the implementation-only interpretation: "go for it
 live dependency-coherence test using the latest embeddings. That interpretation is superseded.
 Proceed with the bounded six-case live gate in the dependent-repair plan; no additional approval
 is needed. The runtime repair allowance remains unchanged.
+
+
+## DEC-20260907-293 — Reasoning Evidence is independent of mutation scope
+
+Selected detailed State entries expose their complete supporting Evidence handles when that basis
+is already in the access-checked context, regardless of direct/affected/read-only write scope.
+Retire the direct-target omission; do not widen mutation permissions, hydrate unbounded provenance
+or treat embeddings as authority. Missing or partial basis remains unissued under the existing
+complete-basis rule, and Search remains available for missing meaning. Shared guidance preserves
+explicit source-stated rules beyond their current consequence and makes visible Evidence capable
+of correcting incomplete/conflicting State in QA. Apply it to both supported semantic-policy arms,
+identifying the old-policy composition; retain archived instructions unchanged. General56/23 and
+State-only57/39 identify the changed packet/prompt contract. No migration or dual runtime.
+
+The live gate uses a new output root and immutable receipts; original six cases/caps are retained.
+No original checkpoint is rewritten and no reviewer is restored. Full-company qualification and
+completeness of State candidate discovery are outside this bounded repair.

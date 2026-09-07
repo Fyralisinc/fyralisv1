@@ -5429,3 +5429,23 @@ rule was present in original Evidence at correction time. Separate representatio
 visibility, proposal semantics, admission and answer behavior; do not blame embeddings or repair
 when the first accepted proposal already contains the error. Runtime completion is not semantic
 coherence: all six cases completed, while this case failed both State and QA.
+
+
+### 2026-09-07 correction — Verify physical prompt visibility, not internal context
+
+The immediately preceding delegated-responsibility diagnosis overstated model visibility.
+Runtime context contained both sources; the physical Assimilation prompt contained only the new
+transfer because direct-State support was omitted from model_evidence_handles. All19 saved prompts
+were reproduced byte-for-byte, and an offline scope-only control exposed the original policy when
+the same owner was affected_existing. QA separately had both records and repeated the wrong State.
+Keep access-checked retrieval, model-visible issuance, actual serialization and persisted support
+separate when investigating. Preserving provenance IDs is not preserving reasoning context.
+
+
+### 2026-09-07 — Test Evidence selection at the provider boundary
+
+Write authority and needed reading context are independent. Selected direct State needs its
+available governing basis just as indirect State does. Packet-level regressions must exercise
+direct, indirect and read-only scopes and unavailable basis. A scripted model must select its
+intended operation basis explicitly: using every model-visible record silently changes a test
+when retrieval improves and can stop an intentionally invalid proposal from entering repair.

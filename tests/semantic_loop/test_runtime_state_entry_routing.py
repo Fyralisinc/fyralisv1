@@ -357,7 +357,7 @@ def test_selected_view_preserves_hidden_state_and_enforces_issued_handles(
     outcome = loop.run(request)
     expected_calls = 3 if action == "hidden_close_repair" else 2
     assert len(requests) == expected_calls
-    assert "retrieved subset" in requests[-1].instructions
+    assert "Missing entries are preserved" in requests[-1].instructions
     assert loop.run(request) == outcome.model_copy(update={"replayed": True})
     assert len(requests) == expected_calls
     current = store.load(tenant, viewer, context.snapshot, (project.object_id,)).targets[0].current
@@ -373,7 +373,9 @@ def test_selected_view_preserves_hidden_state_and_enforces_issued_handles(
             entry for entry in current.active_entries if entry.dimension == "approval"
         ).statement == ("Project Cedar approval is granted.")
     elif action == "hidden_close_repair":
-        assert outcome.disposition == SemanticDisposition.COMPLETED_NO_CHANGE, outcome
+        # The earlier accountable-repair contract forbids silently dropping the closure.
+        assert outcome.disposition == SemanticDisposition.UNRESOLVED_NO_WRITE, outcome
+        assert outcome.error_code == "repair_state_change_unresolved"
         assert current == prior
         assert requests[-1].repair_scope is not None
         assert requests[-1].repair_scope.issues[0].code == "object_state_entry_not_issued"

@@ -66,20 +66,22 @@ class RecordedEmbeddings:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--authorize-live", action="store_true")
+    parser.add_argument("--output-root", type=Path, default=ROOT)
     args = parser.parse_args()
-    ROOT.mkdir(parents=True, exist_ok=True)
+    root = args.output_root.resolve()
+    root.mkdir(parents=True, exist_ok=True)
     digest = story.source_digest()
     runner_digest = sha(Path(__file__)) + ":" + sha(FIXTURE)
     if args.authorize_live:
-        proof = json.loads((ROOT / "preflight.json").read_text())
+        proof = json.loads((root / "preflight.json").read_text())
         assert (
             proof["runtime_digest"] == digest
             and proof["runner_digest"] == runner_digest
             and proof["preflight_passed"]
         )
-        with (ROOT / "live-started.json").open("x") as stream:
+        with (root / "live-started.json").open("x") as stream:
             json.dump({"cap": LIMIT, "embedding_cap": EMBEDDING_LIMIT}, stream)
-    run = ROOT / (
+    run = root / (
         ("live-" if args.authorize_live else "preflight-")
         + datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     )
@@ -284,7 +286,7 @@ def main():
         )
         write(run / "receipt.json", receipt)
         if not args.authorize_live:
-            write(ROOT / "preflight.json", receipt)
+            write(root / "preflight.json", receipt)
         with psycopg.connect("postgresql:///postgres", autocommit=True) as admin:
             admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(db)))
         write(
