@@ -7844,3 +7844,13 @@ pending reviewer work must use its frozen runtime or a completed-checkpoint cont
 The bounded live correction proof passes State-to-Learning maintenance without a reviewer. It does
 not qualify general cross-Object coherence or current-answer completeness. No automatic full-story
 rerun or prompt promotion follows from this component result.
+
+## DEC-20260907-289 — Question State seeds do not disable topic retrieval
+
+A seed Object expresses orientation, not an exhaustive scope for a question or Learning Search.
+Remove the SQL condition that permits lexical State candidates only with an empty seed list. Keep
+seed ranking, authorization, frozen membership and existing budgets. The original correction question
+now sees all six project histories and their support; no cohort-specific selector or prompt rule.
+Both QUESTION initialization and Scientific Learning's observed-State Search use this same contract.
+No migration, public schema or compatibility path. One checkpoint question passes live; that does
+not qualify general Search scope interpretation, large-corpus performance or world-model coherence.

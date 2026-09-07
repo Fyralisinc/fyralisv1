@@ -297,12 +297,14 @@ def test_referenced_active_state_returns_all_entries_above_mutation_bound(
     }
 
 
+@pytest.mark.parametrize("with_unrelated_seed", [False, True])
 def test_question_state_search_returns_only_matching_active_dimension_with_full_support(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    with_unrelated_seed: bool,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -382,6 +384,9 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
             ),
         ),
     )
+    unrelated = register_object(
+        object_registry, tenant, "Service Other", "question-unrelated-seed"
+    )
     answer_context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -397,6 +402,7 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
         viewer,
         answer_context.snapshot,
         "What is the current incident root cause?",
+        seed_object_ids=(unrelated.object_id,) if with_unrelated_seed else (),
     )
 
     assert len(selected.targets) == 1

@@ -5,7 +5,11 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-06
+- Last updated: 2026-09-07
+- Correction answer context repaired: State seed Objects no longer disable lexical candidates.
+  All six cohorts and13 support citations reach a correct answer in one checkpoint-only live call;
+  replay is call-free and State/Learning unchanged. Shorthand-name Search scoping remains unresolved.
+  See docs/reports/answer-cohort-recovery-20260907.md.
 - Runtime coherence reviewer removed. Single observed corrections now trigger required dependent
   Learning challenges with prior comparison histories; protocol36 / Scientific Learning15. Core
   correction, interrupted-write recovery and no-reviewer admission controls pass. A B5-clone live
@@ -13267,3 +13271,16 @@ records. No reviewer or subsequent source message. Answer got all durations but 
 cohort ownership. The evaluation-only replay helper used Python decoding on JSON timestamps; fixed
 to JSON decoding, with zero-call Learning replay verified separately and original failure preserved.
 Report: docs/reports/correction-followthrough-20260907.md. No full-story/production qualification.
+
+## 2026-09-07 — Recover cohort facts in answering without replaying the story
+
+Diagnosed a seed-empty SQL condition that excluded all topic-matching State outside Project A.
+Removed that condition and its parameter, preserving bounds/access/ranking; added an unrelated-seed
+regression and a checkpoint-only question assay. Saved-snapshot selection now includes all six
+projects and the corrected company belief. Live clone answered the unchanged question in1/4calls,
+with13 citations, bounded noncausal wording, and exact call-free replay. Original source and clone
+State/Learning unchanged. First zero-call preflight caught an uninitialized corpus clock; retained
+that failed receipt and restored saved time before live execution. No reviewer or prompt change.
+Separate exact-name Search compiler limitation remains: plural/elided names leave only A recognized
+and hard-scope both saved follow-ups to A. DEC289, report, plan, learnings and TODO updated; general
+coherence and full-story semantic qualification remain open.

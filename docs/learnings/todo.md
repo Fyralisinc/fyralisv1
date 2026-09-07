@@ -565,3 +565,10 @@ propagation and answer completeness remain open: the correction question recover
 not the ownership comparison. Existing full-story semantic qualification remains open. Historical
 review payload types are decode-only retention, owned by semantic runtime; removal requires archived
 receipt decoding to be independent of current types. No active reviewer compatibility path remains.
+
+2026-09-07 answer context-exclusion repair complete: the saved correction question now passes with
+all six cohort cases and13 citations in1/4live calls, with call-free replay and unchanged State/Learning.
+General answer completeness remains open. Specifically, plural/elided Object names in Search can
+resolve only one fully named Object and incorrectly narrow comparison scope; recorded for subsequent
+work, not claimed solved by State context recovery. Full-story coherence and varied propagation
+qualification remain open. No temporary compatibility cleanup introduced.

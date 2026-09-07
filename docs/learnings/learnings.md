@@ -5370,3 +5370,12 @@ belief. Derive that challenge before trusting Discovery selection, and load its 
 comparison basis alongside the change. The saved B5 correction now updates the learned range without
 a later signal. This does not establish answer completeness: the live question found durations but
 failed to retrieve cohort ownership despite correct persisted Learning. Keep those proof gates separate.
+
+## 2026-09-07 — Inspect candidate eligibility before tuning answer prompts
+
+Correct saved State can disappear before ranking: the question selector's seed-empty lexical gate
+excluded all other Objects once bootstrap found one named Object. Preserve soft seeds across every
+selection layer. Separately, partial exact-name recognition can hard-scope a plural comparison to its
+one fully spelled-out Object. Increasing result budgets cannot recover candidates excluded by scope.
+A checkpoint-only assay must restore the corpus clock as well as data; compose defaults to2020 until
+execution advances it. A zero-call full-packet check caught the stale preflight before live calls.

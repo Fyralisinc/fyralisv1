@@ -1030,7 +1030,7 @@ class PostgresObjectLocalStateStore:
         max_entries: int = MAX_QUESTION_STATE_ENTRIES,
         max_characters: int = MAX_QUESTION_STATE_CHARACTERS,
     ) -> ObjectLocalStateSnapshot:
-        """Select bounded active State for a read-only question at one frozen snapshot."""
+        """Select bounded active State; seeds rank first without excluding topic matches."""
 
         if principal.tenant_id != tenant_id:
             raise ObjectLocalStateConflict("Object-local state Principal and tenant must match")
@@ -1139,8 +1139,6 @@ class PostgresObjectLocalStateStore:
                           latest.object_id = ANY(%s::text[])
                           OR latest.object_id IN (SELECT object_id FROM named_objects)
                           OR (
-                              cardinality(%s::text[]) = 0
-                              AND
                               %s <> ''
                               AND to_tsvector(
                                   'simple',
@@ -1179,7 +1177,6 @@ class PostgresObjectLocalStateStore:
                     tsquery,
                     tsquery,
                     snapshot.object_cutoff_version,
-                    [str(item) for item in seed_object_ids],
                     [str(item) for item in seed_object_ids],
                     tsquery,
                     tsquery,
