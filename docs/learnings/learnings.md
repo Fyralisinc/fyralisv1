@@ -5406,3 +5406,15 @@ reintroduce retired runtime authority. Compose the old semantic instructions wit
 contract, identify the composition explicitly and preserve original archived prompt bytes. Test
 unchanged normal policy and changed repair rendering for both modes. Replaying original successful
 model reasoning through repaired admission isolates a runtime defect without spending new model calls.
+
+
+### 2026-09-07 — Repair must preserve the decision, not necessarily the proposed answer
+
+Preventing silent loss of a dependent update must still allow evidence-backed reconsideration.
+KEEP needs explicit current evidence assessment; SUPPORT already carries an assessed current source
+and can correctly replace a redundant revision. ABSTAIN must bypass commit-completeness coverage
+because it declares the whole batch unresolved. Test these through the actual commit path and
+interrupted journal reconstruction; a recombination unit test alone missed the coverage blocker.
+
+Importing semantic discovery must preserve old serialized snapshots as well as access/currentness.
+Optional empty fields can change historical bytes even when they do not change logical contents.

@@ -17,7 +17,7 @@ from fyralis.semantic_loop.object_states import (
 )
 
 NonEmpty = Annotated[str, Field(min_length=1)]
-StatePathway = Literal["object", "relationship", "lexical", "correction"]
+StatePathway = Literal["object", "relationship", "lexical", "correction", "semantic"]
 _LEXICAL_TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
 _STOP_WORDS = frozenset(
     [
@@ -96,6 +96,7 @@ def route_active_state_entries(
     signals: Sequence[StateEntryRoutingSignal],
     object_metadata: Sequence[StateEntryRoutingObjectMetadata] = (),
     hard_required_entries: Collection[ObjectLocalStateEntryHandle] = (),
+    semantic_entry_version_ids: Sequence[str] = (),
     max_entries: int,
     max_characters: int,
 ) -> StateEntryRoutingResult:
@@ -147,8 +148,11 @@ def route_active_state_entries(
             "relationship": {},
             "lexical": {},
             "correction": {},
+            "semantic": {},
         }
         for version, candidate in versions.items():
+            if version in semantic_entry_version_ids:
+                paths["semantic"][version] = (-semantic_entry_version_ids.index(version), 0)
             if candidate.object_id in objects:
                 paths["object"][version] = (1, 0)
             # The owner's presence must not count a second time as a relationship.

@@ -388,7 +388,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v54"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v55"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -636,6 +636,7 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
             )
 
     class CountingStateStore:
+        semantic_search_enabled = False
         def __init__(self, delegate: PostgresObjectLocalStateStore) -> None:
             self.delegate = delegate
             self.history_reads = 0
@@ -5321,6 +5322,9 @@ def test_state_extension_repair_can_only_change_support_mode_or_reject(
                                 keep=(
                                     StateEntryKeep(
                                         entry=state.entries[0].entry,
+                                        reconsidered_evidence_handles=(
+                                            request.context.trigger.evidence_handles
+                                        ),
                                         reason=(
                                             "The proposed extension is not semantically correct; "
                                             "the prior answer remains current."

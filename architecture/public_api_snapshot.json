@@ -708,13 +708,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v54",
+            "default": "semantic-state-backed-answering-v55",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v21",
+            "default": "capability-calls-v22",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -771,8 +771,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v54",
-          "protocol_version": "capability-calls-v21",
+          "prompt_version": "semantic-state-backed-answering-v55",
+          "protocol_version": "capability-calls-v22",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -30651,6 +30651,16 @@
   },
   "fyralis.semantic_loop.tools.StateEntryKeep": {
     "$defs": {
+      "HandleKind": {
+        "enum": [
+          "evidence",
+          "object",
+          "proposition",
+          "source_instance"
+        ],
+        "title": "HandleKind",
+        "type": "string"
+      },
       "ObjectLocalStateEntryHandle": {
         "additionalProperties": false,
         "description": "Opaque stable reference to one active Object-local State entry.",
@@ -30666,6 +30676,27 @@
         ],
         "title": "ObjectLocalStateEntryHandle",
         "type": "object"
+      },
+      "RunHandle": {
+        "additionalProperties": false,
+        "description": "An opaque run-local reference issued to the semantic model.",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/HandleKind"
+          },
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "title": "RunHandle",
+        "type": "object"
       }
     },
     "additionalProperties": false,
@@ -30679,6 +30710,16 @@
         "minLength": 1,
         "title": "Reason",
         "type": "string"
+      },
+      "reconsidered_evidence_handles": {
+        "default": [],
+        "description": "Evidence assessed to explain why a previously proposed change is unnecessary. Required when repair changes REVISE/CLOSE to KEEP. This is an assessment receipt, not corroborating support.",
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "maxItems": 16,
+        "title": "Reconsidered Evidence Handles",
+        "type": "array"
       }
     },
     "required": [
@@ -31039,6 +31080,16 @@
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "reconsidered_evidence_handles": {
+            "default": [],
+            "description": "Evidence assessed to explain why a previously proposed change is unnecessary. Required when repair changes REVISE/CLOSE to KEEP. This is an assessment receipt, not corroborating support.",
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 16,
+            "title": "Reconsidered Evidence Handles",
+            "type": "array"
           }
         },
         "required": [
@@ -33190,13 +33241,13 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v54",
+        "default": "semantic-state-backed-answering-v55",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
       },
       "protocol_version": {
-        "default": "capability-calls-v21",
+        "default": "capability-calls-v22",
         "minLength": 1,
         "title": "Protocol Version",
         "type": "string"
@@ -33767,6 +33818,16 @@
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "reconsidered_evidence_handles": {
+            "default": [],
+            "description": "Evidence assessed to explain why a previously proposed change is unnecessary. Required when repair changes REVISE/CLOSE to KEEP. This is an assessment receipt, not corroborating support.",
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 16,
+            "title": "Reconsidered Evidence Handles",
+            "type": "array"
           }
         },
         "required": [
@@ -34927,6 +34988,16 @@
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "reconsidered_evidence_handles": {
+            "default": [],
+            "description": "Evidence assessed to explain why a previously proposed change is unnecessary. Required when repair changes REVISE/CLOSE to KEEP. This is an assessment receipt, not corroborating support.",
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 16,
+            "title": "Reconsidered Evidence Handles",
+            "type": "array"
           }
         },
         "required": [
@@ -37069,13 +37140,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v54",
+            "default": "semantic-state-backed-answering-v55",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v21",
+            "default": "capability-calls-v22",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -37168,8 +37239,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v54",
-          "protocol_version": "capability-calls-v21",
+          "prompt_version": "semantic-state-backed-answering-v55",
+          "protocol_version": "capability-calls-v22",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -41198,6 +41269,16 @@
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "reconsidered_evidence_handles": {
+            "default": [],
+            "description": "Evidence assessed to explain why a previously proposed change is unnecessary. Required when repair changes REVISE/CLOSE to KEEP. This is an assessment receipt, not corroborating support.",
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 16,
+            "title": "Reconsidered Evidence Handles",
+            "type": "array"
           }
         },
         "required": [
@@ -42305,6 +42386,16 @@
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "reconsidered_evidence_handles": {
+            "default": [],
+            "description": "Evidence assessed to explain why a previously proposed change is unnecessary. Required when repair changes REVISE/CLOSE to KEEP. This is an assessment receipt, not corroborating support.",
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 16,
+            "title": "Reconsidered Evidence Handles",
+            "type": "array"
           }
         },
         "required": [
@@ -43380,6 +43471,16 @@
             "minLength": 1,
             "title": "Reason",
             "type": "string"
+          },
+          "reconsidered_evidence_handles": {
+            "default": [],
+            "description": "Evidence assessed to explain why a previously proposed change is unnecessary. Required when repair changes REVISE/CLOSE to KEEP. This is an assessment receipt, not corroborating support.",
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "maxItems": 16,
+            "title": "Reconsidered Evidence Handles",
+            "type": "array"
           }
         },
         "required": [

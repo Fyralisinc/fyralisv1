@@ -159,7 +159,7 @@ def test_six_case_question_preserves_values_and_real_missing_outcome(
     store, viewer, context = _seed_cases(
         connection_factory, instant, evidence_ledger, object_registry, tenant, missing=missing
     )
-    result = store.search_current(tenant, viewer, context.snapshot, QUESTION)
+    result = store.search(tenant, viewer, context.snapshot, QUESTION)
     assert len(result.targets) == 6
     assert sum(len(t.current.active_entries) for t in result.targets) == (29 if missing else 30)
     assert not result.selection_truncated
@@ -184,7 +184,7 @@ def test_tight_budget_distributes_requested_dimensions_before_supplementary_fact
     store, viewer, context = _seed_cases(
         connection_factory, instant, evidence_ledger, object_registry, tenant
     )
-    result = store.search_current(tenant, viewer, context.snapshot, QUESTION, max_entries=12)
+    result = store.search(tenant, viewer, context.snapshot, QUESTION, max_entries=12)
     assert len(result.targets) == 6
     assert result.selection_truncated
     for target in result.targets:
@@ -205,7 +205,7 @@ def test_oversized_fact_does_not_prevent_smaller_comparison_values(
     store, viewer, context = _seed_cases(
         connection_factory, instant, evidence_ledger, object_registry, tenant, oversized=True
     )
-    result = store.search_current(tenant, viewer, context.snapshot, QUESTION, max_characters=700)
+    result = store.search(tenant, viewer, context.snapshot, QUESTION, max_characters=700)
     assert result.selection_truncated
     assert len(result.targets) == 6
     assert all(
@@ -224,7 +224,7 @@ def test_private_case_does_not_publish_a_truncation_signal(
     store, viewer, context = _seed_cases(
         connection_factory, instant, evidence_ledger, object_registry, tenant, private=True
     )
-    result = store.search_current(
+    result = store.search(
         tenant, viewer, context.snapshot, QUESTION, max_entries=30, max_objects=6
     )
     assert len(result.targets) == 6
@@ -278,8 +278,8 @@ def test_question_can_recover_gaps_across_two_search_rounds_and_replay(
     )
 
     class TightQuestionStore(PostgresObjectLocalStateStore):
-        def search_current(self, *args, **kwargs):
-            return super().search_current(*args, **{**kwargs, "max_entries": entry_limit})
+        def search(self, *args, **kwargs):
+            return super().search(*args, **{**kwargs, "max_entries": entry_limit})
 
     class SearchComparisonGaps:
         def __init__(self):
@@ -414,7 +414,7 @@ def test_comparison_retains_conflicting_reports_and_distinct_periods(
         tenant,
         mixed_periods=True,
     )
-    result = store.search_current(tenant, viewer, context.snapshot, QUESTION)
+    result = store.search(tenant, viewer, context.snapshot, QUESTION)
     cedar = next(t for t in result.targets if t.canonical_name == "Cedar")
     entries = {e.dimension: e.statement for e in cedar.current.active_entries}
     assert "5 days" in entries["January review duration"]

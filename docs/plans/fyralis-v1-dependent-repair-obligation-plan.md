@@ -1,0 +1,24 @@
+# Dependent-change repair obligations — 2026-09-07
+
+User authorized a small executable dependency/repair core before a general graph. Existing State can
+record a conditional rule and its current result; existing affected-State selection/journals already
+freeze candidates and require dispositions. Shared Evidence is an orientation link, not a causal edge.
+First prove a two-days-before-launch dependency alongside an independent audit-retention fact from
+the same source. Do not infer dependency from shared support or add a graph/table before necessity.
+
+Lifecycle before implementation: add optional typed reconsidered_evidence_handles to KEEP (journaled
+assessment, not new State support). Validate issued/current-trigger Evidence for any supplied assessment.
+During repair of a proposed revision/closure, require an explicit disposition for that entry: REVISE,
+CLOSE, KEEP with assessed Evidence and reason, or SUPPORT when current trigger Evidence
+corroborates the entire unchanged answer. The existing saturated-support regression demonstrates
+why legitimate corroboration must remain possible; its typed Evidence/reason already provides
+the accountability missing from plain KEEP. An inability to resolve may abort the whole uncommitted
+proposal with ABSTAIN, including when siblings were previously valid. No partial sibling commit.
+Preserve original repair scope/calls in existing journal for restart; no new work queue or persisted
+causal-edge schema. Add negative/drop, justified KEEP, corrected revision, abort, and restart controls.
+Semantic validity of KEEP's explanation remains model judgment, not a lexical/similarity validator.
+
+Modify tools/admission/runtime/shared repair guidance and protocol/schema snapshots. Both prompt
+variants use current repair guidance. The user subsequently requested the latest implemented embedding system. Import the existing main-checkout State discovery implementation, its opt-in transport wiring, derived-cache migration, adapter, and tests into this isolated branch; preserve main unchanged. Retire search_current consumers in favor of search, keeping lexical behavior when transport is absent. Preserve all historical migrations and receipts. Record source file hashes for this uncommitted implementation snapshot; no new embedding algorithm, similarity admission cutoff, or additional schema beyond its existing migration. Use retained real vectors where available and provider-free tests; fresh live quality remains a separate gate.
+Historical proposals decode with empty assessment; fresh protocol identifies stronger repair rules.
+No dual runtime. Preserve prior receipts/databases. Provider-free tests only for this gate.

@@ -13,7 +13,7 @@ from fyralis.foundation import Clock
 from fyralis.memory import MemoryLedger
 from fyralis.objects import ObjectRegistry
 from fyralis.providers import ScriptedProvider
-from fyralis.retrieval import CandidateSearchBackend, PostgresRetrieval
+from fyralis.retrieval import CandidateSearchBackend, EmbeddingTransport, PostgresRetrieval
 from fyralis.semantic_loop import (
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
@@ -108,6 +108,7 @@ def compose_runtime(
     *,
     clock: Clock | None = None,
     candidate_backend: CandidateSearchBackend | None = None,
+    state_embedding_transport: EmbeddingTransport | None = None,
     semantic_config: SemanticExecutionConfig | None = None,
     semantic_lease_duration: timedelta = timedelta(minutes=15),
     workflow_lease_duration: timedelta = timedelta(minutes=5),
@@ -135,6 +136,15 @@ def compose_runtime(
         and RunCapability.MEMORY_EDIT not in write_capabilities
     )
     config = semantic_config or SemanticExecutionConfig()
+    if state_embedding_transport is not None:
+        config = config.model_copy(
+            update={
+                "retrieval_version": (
+                    f"{config.retrieval_version}:state-discovery-v1:"
+                    f"{state_embedding_transport.model_digest}"
+                ),
+            }
+        )
     if state_only:
         config = config.model_copy(
             update={
@@ -152,7 +162,9 @@ def compose_runtime(
         lease_duration=semantic_lease_duration,
     )
     investigations = PostgresInvestigationStore(connect, clock=clock)
-    object_states = PostgresObjectLocalStateStore(connect, clock=clock)
+    object_states = PostgresObjectLocalStateStore(
+        connect, clock=clock, embedding_transport=state_embedding_transport
+    )
     learning = PostgresLearningStateWriter(connect, object_states, clock=clock)
     learning_loop = (
         None
@@ -177,7 +189,9 @@ def compose_runtime(
         else ReconciliationSemanticModel(belief_reconciliation_model, model)
     )
     referenced_state_evidence_hydrator = (
-        None if belief_reconciliation_model is None else retrieval
+        None
+        if belief_reconciliation_model is None and state_embedding_transport is None
+        else retrieval
     )
     semantic_loop = SemanticLoop(
         selected_model,

@@ -24,7 +24,7 @@ from fyralis.foundation import (
     TenantId,
 )
 from fyralis.objects import ObjectKind
-from fyralis.retrieval import RetrievalSnapshot
+from fyralis.retrieval import EmbeddingTransport, RetrievalSnapshot
 
 ConnectionFactory = Callable[[], Connection[Any]]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -511,12 +511,25 @@ class ObjectLocalStateHistoryWindow(Contract):
         return self
 
 
+class DiscoveredStateEntry(Contract):
+    """An authorized current or historical entry; never grants mutation authority."""
+
+    object_id: ObjectId
+    entry: ObjectLocalStateEntryRecord
+    is_current: bool
+    neighboring_evidence_ids: tuple[EvidenceId, ...] = ()
+
+
 class ObjectLocalStateSnapshot(Contract):
     access_scope_digest: Digest
     # Known authorized omissions only; false is not exhaustive company coverage.
     selection_truncated: bool = Field(default=False, exclude_if=lambda value: not value)
     targets: tuple[ObjectLocalStateTarget, ...] = ()
     context_objects: tuple[ObjectLocalStateContextObject, ...] = ()
+    discovered_entries: tuple[DiscoveredStateEntry, ...] = Field(
+        default=(), exclude_if=lambda value: not value,
+    )
+    discovery_omissions: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     history_windows: Annotated[tuple[ObjectLocalStateHistoryWindow, ...], Field(max_length=2)] = ()
 
     @model_validator(mode="after")
@@ -680,6 +693,9 @@ class ObjectLocalStateAffectedVersion(Contract):
 
 
 class ObjectLocalStateStore(Protocol):
+    @property
+    def semantic_search_enabled(self) -> bool: ...
+
     def load(
         self,
         tenant_id: TenantId,
@@ -698,7 +714,7 @@ class ObjectLocalStateStore(Protocol):
         exclude_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateSnapshot: ...
 
-    def search_current(
+    def search(
         self,
         tenant_id: TenantId,
         principal: PrincipalContext,
@@ -751,9 +767,20 @@ class ObjectLocalStateStore(Protocol):
 class PostgresObjectLocalStateStore:
     """Append-only, access-scoped Object State with independently evidenced entries."""
 
-    def __init__(self, connect: ConnectionFactory, *, clock: Clock | None = None) -> None:
+    def __init__(
+        self,
+        connect: ConnectionFactory,
+        *,
+        clock: Clock | None = None,
+        embedding_transport: EmbeddingTransport | None = None,
+    ) -> None:
         self._connect = connect
         self._clock = clock or SystemClock()
+        self._embedding_transport = embedding_transport
+
+    @property
+    def semantic_search_enabled(self) -> bool:
+        return self._embedding_transport is not None
 
     def load(
         self,
@@ -1018,7 +1045,7 @@ class PostgresObjectLocalStateStore:
                 context_objects=_state_context_objects(cursor, tenant_id, snapshot, frozen_targets),
             )
 
-    def search_current(
+    def search(
         self,
         tenant_id: TenantId,
         principal: PrincipalContext,
@@ -1030,7 +1057,7 @@ class PostgresObjectLocalStateStore:
         max_entries: int = MAX_QUESTION_STATE_ENTRIES,
         max_characters: int = MAX_QUESTION_STATE_CHARACTERS,
     ) -> ObjectLocalStateSnapshot:
-        """Select bounded active State; seeds rank first without excluding topic matches."""
+        """Discover bounded State and historical source pointers at one frozen snapshot."""
 
         if principal.tenant_id != tenant_id:
             raise ObjectLocalStateConflict("Object-local state Principal and tenant must match")
@@ -1044,6 +1071,21 @@ class PostgresObjectLocalStateStore:
             raise ValueError("question State entry limit is outside the supported bound")
         if not 256 <= max_characters <= MAX_QUESTION_STATE_CHARACTERS:
             raise ValueError("question State character limit is outside the supported bound")
+        if self._embedding_transport is not None:
+            from fyralis.semantic_loop.state_discovery import discover_state
+
+            return discover_state(
+                self._connect,
+                self._embedding_transport,
+                tenant_id,
+                principal,
+                snapshot,
+                question,
+                seed_object_ids=seed_object_ids,
+                max_objects=max_objects,
+                max_entries=max_entries,
+                max_characters=max_characters,
+            )
         tsquery = _question_state_tsquery(question)
         question_phrases = _question_state_phrases(question)
         if not seed_object_ids and not tsquery:

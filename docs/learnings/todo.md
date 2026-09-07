@@ -593,3 +593,10 @@ replaced. Old and revised semantic prompt variants share current repair contract
 comparison runners. No new live experiment consumed. Fresh semantic generalization, Search bounded
 coverage and production qualification remain open; embeddings work unchanged. No temporary runtime
 compatibility path introduced; historical standalone runners remain frozen evidence.
+
+
+2026-09-07: Implemented the authorized dependent-repair executable core and integrated the latest
+State embedding path (DEC292). Retained-vector replay is provider-free, not a new live qualification.
+The existing general dependency/coherence live gate remains open; object registry changes, a general
+causal graph, persistent unresolved-work queue and production activation remain outside this core.
+No temporary runtime flag or old search alias remains to clean up.

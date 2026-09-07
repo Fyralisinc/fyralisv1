@@ -60,7 +60,11 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 56
+        assert count is not None and count[0] == 57
+        assert connection.execute(
+            "SELECT to_regclass('retrieval.state_text_embeddings'), "
+            "to_regclass('retrieval.state_discovery_results')"
+        ).fetchone() == ('retrieval.state_text_embeddings', 'retrieval.state_discovery_results')
         investigation_question = connection.execute(
             """
             SELECT pg_get_constraintdef(oid)

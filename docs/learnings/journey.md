@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Dependency repair now requires an evidence-backed disposition for each proposed State change,
+  with whole-batch abstention and journal restart preservation. Latest main State embeddings are
+  integrated on this isolated branch; retained OpenAI vectors reproduce 11/11 retrieval cases
+  with zero provider calls. 389 regression tests pass. See dependent-repair embedding report.
 - Dimension word-overlap veto and forced-KEEP repair retired. Original six saved proposals now
   persist coherent results for all three varied cases with zero model calls. Old/revised prompts
   share current repair guidance in supported comparisons; general54/21, State-only55/37.
@@ -13327,3 +13331,12 @@ and defaults, regenerated public snapshot. Two regressions fail before and pass 
 saved proposals commit correctly on fresh provider-free State fixtures, including cancellation and
 October18 dependent deadline, with zero live calls and call-free write replay. Old failure receipts
 preserved. Updated DEC291, plan/report, learnings and TODO; no embedding or retrieval change.
+
+### 2026-09-07 — Accountable dependency repair with the latest State embedding path
+
+Integrated the existing main-checkout embedding implementation without editing main. Both prompt
+variants share repair accountability (general55/22, State-only56/38). KEEP assessments cite issued
+current-trigger Evidence without becoming support; valid corroboration remains possible. Explicit
+abstention aborts valid siblings too, and interrupted repair preserves the original obligation.
+Historical snapshot serialization and active search consumers are reconciled. See
+`docs/reports/dependent-repair-embedding-integration-20260907.md` for proof and lifecycle boundaries.

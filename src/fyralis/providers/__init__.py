@@ -8,6 +8,7 @@ from fyralis.providers.codex_cli import (
     CodexCliUnavailable,
 )
 from fyralis.providers.fake import ScriptedProvider
+from fyralis.providers.openai_embeddings import OpenAIEmbeddingError, OpenAIEmbeddingTransport
 
 __all__ = [
     "CodexCliConfig",
@@ -17,5 +18,7 @@ __all__ = [
     "CodexCliProviderError",
     "CodexCliTimeout",
     "CodexCliUnavailable",
+    "OpenAIEmbeddingError",
+    "OpenAIEmbeddingTransport",
     "ScriptedProvider",
 ]

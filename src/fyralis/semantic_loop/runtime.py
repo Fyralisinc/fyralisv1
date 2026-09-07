@@ -306,7 +306,7 @@ class SemanticLoop:
         if object_state_snapshot is None and self._object_state_store is not None:
             try:
                 if request.mode == RunMode.QUESTION:
-                    object_state_snapshot = self._object_state_store.search_current(
+                    object_state_snapshot = self._object_state_store.search(
                         request.tenant_id,
                         request.principal,
                         request.context.snapshot,
@@ -370,6 +370,20 @@ class SemanticLoop:
                         object_state_snapshot,
                         self._object_state_store,
                     )
+                    if self._object_state_store.semantic_search_enabled:
+                        for evidence in request.context.visible_evidence:
+                            if evidence.handle in request.context.trigger.evidence_handles:
+                                discovered = self._object_state_store.search(
+                                    request.tenant_id,
+                                    request.principal,
+                                    request.context.snapshot,
+                                    evidence.content,
+                                    seed_object_ids=direct_state_ids,
+                                )
+                                object_state_snapshot = _merge_state_discovery(
+                                    object_state_snapshot,
+                                    discovered,
+                                )
             except ObjectLocalStateConflict:
                 outcome = self._failed(
                     request,
@@ -418,32 +432,27 @@ class SemanticLoop:
             return outcome
         state_context = request.context
         if object_state_snapshot is not None and self._evidence_hydrator is not None:
-            recall_evidence_ids = _referenced_state_recall_evidence_ids(object_state_snapshot)
-            if recall_evidence_ids:
-                try:
+            try:
+                state_context = self._hydrate_discovered_state(
+                    request, state_context, object_state_snapshot,
+                )
+                recall_evidence_ids = _referenced_state_recall_evidence_ids(object_state_snapshot)
+                if recall_evidence_ids:
                     hydration = self._evidence_hydrator.hydrate_evidence(
-                        request.tenant_id,
-                        request.principal,
-                        request.context.snapshot,
+                        request.tenant_id, request.principal, request.context.snapshot,
                         recall_evidence_ids,
                     )
-                    state_context = _merge_evidence_hydration(request.context, hydration)
-                    exposure = self._exposure_resolver.expose(
-                        request.tenant_id,
-                        request.principal,
-                        state_context,
-                    )
-                except RetrievalError:
-                    outcome = self._failed(
-                        request,
-                        journal.semantic_calls,
-                        journal.search_count,
-                        journal.repair_count,
-                        SemanticDisposition.FAILED_RETRYABLE,
-                        "object_state_basis_unavailable",
-                    )
-                    self._journal.mark_terminal(request, lease, outcome)
-                    return outcome
+                    state_context = _merge_evidence_hydration(state_context, hydration)
+                exposure = self._exposure_resolver.expose(
+                    request.tenant_id, request.principal, state_context,
+                )
+            except (ObjectLocalStateConflict, RetrievalError):
+                outcome = self._failed(
+                    request, journal.semantic_calls, journal.search_count, journal.repair_count,
+                    SemanticDisposition.FAILED_RETRYABLE, "object_state_basis_unavailable",
+                )
+                self._journal.mark_terminal(request, lease, outcome)
+                return outcome
         state = _ExecutionState(
             exposure=exposure,
             context=state_context,
@@ -1128,7 +1137,9 @@ class SemanticLoop:
             raise _repair_needed(
                 calls, unissued_state_ordinals, "object_state_entry_not_issued", repair_tools
             )
-        required_reviews = set(turn.required_state_review_entry_handles)
+        # ABSTAIN declares the whole proposal unresolved; it cannot commit a partial update.
+        aborting = len(calls) == 1 and isinstance(calls[0], AbstainCall)
+        required_reviews = set() if aborting else set(turn.required_state_review_entry_handles)
         required_review_owner: dict[ObjectLocalStateEntryHandle, RunHandle] = {
             entry.entry: context.object_handle
             for context in turn.object_local_states
@@ -1741,7 +1752,7 @@ class SemanticLoop:
                     AnswerCitation(handle=handle, evidence_id=evidence_by_handle[handle])
                     for handle in sorted(cited, key=str)
                 ),
-                answer_search_coverage=_answer_search_coverage(state.searches),
+                answer_search_coverage=_answer_search_coverage(state.searches, state.context),
             )
         else:
             raise _StructuralResponse("unsupported_finalization")
@@ -1772,6 +1783,61 @@ class SemanticLoop:
                 request.config.investigation_focus_suppression_after_no_progress
             ),
         )
+
+    def _hydrate_discovered_state(
+        self,
+        request: SemanticRunRequest,
+        context: ContextBundle,
+        discovered: ObjectLocalStateSnapshot,
+    ) -> ContextBundle:
+        if self._evidence_hydrator is None:
+            return context
+        omissions = list(discovered.discovery_omissions)
+        chosen: set[EvidenceId] = set()
+        total_characters = 0
+        for hit in discovered.discovered_entries:
+            basis = tuple(
+                dict.fromkeys(
+                    (
+                        *(hit.entry.full_support_evidence_ids if not hit.is_current else ()),
+                        *hit.neighboring_evidence_ids,
+                    )
+                )
+            )
+            if not basis:
+                continue
+            if len(chosen | set(basis)) > MAX_REFERENCED_STATE_RECALL_EVIDENCE:
+                omissions.append("historical_evidence_budget")
+                continue
+            hydration = self._evidence_hydrator.hydrate_evidence(
+                request.tenant_id,
+                request.principal,
+                request.context.snapshot,
+                basis,
+            )
+            cost = sum(len(item.content) for item in hydration.evidence)
+            if total_characters + cost > MAX_REFERENCED_STATE_RECALL_CHARACTERS:
+                omissions.append("historical_evidence_budget")
+                continue
+            context = _merge_evidence_hydration(context, hydration)
+            chosen.update(basis)
+            total_characters += cost
+        if omissions:
+            coverage = context.retrieval_coverage.model_copy(
+                update={
+                    "omissions": tuple(
+                        dict.fromkeys(
+                            (
+                                *context.retrieval_coverage.omissions,
+                                *("State discovery: " + item for item in omissions),
+                            )
+                        )
+                    ),
+                    "truncated": True,
+                }
+            )
+            context = context.model_copy(update={"retrieval_coverage": coverage})
+        return context
 
     def _search(
         self,
@@ -1811,7 +1877,7 @@ class SemanticLoop:
             questions=questions,
             snapshot=request.context.snapshot,
             anchors=anchors,
-            # State ownership is orientation, not authority to restrict the user's search.
+            hard_object_handles=(),
             budget=RetrievalBudget(
                 max_results=request.config.search_max_results,
                 max_characters=request.config.search_max_characters,
@@ -1854,9 +1920,48 @@ class SemanticLoop:
         state.search_progress_fingerprints.append(progress_fingerprint)
         state.searches.append(result)
         state.exposure = _merge_exposure(state.exposure, exposure)
-        # A read-only question must still be able to explain a checked gap after
-        # distinct searches return the same (including empty) results. The existing
-        # round cap and duplicate-question guard bound continuation.
+        previous_discoveries = (
+            set()
+            if state.object_state_snapshot is None
+            else {
+                hit.entry.entry_version_id for hit in state.object_state_snapshot.discovered_entries
+            }
+        )
+        try:
+            if (
+                self._object_state_store is not None
+                and self._object_state_store.semantic_search_enabled
+            ):
+                for question in questions:
+                    discovered = self._object_state_store.search(
+                        request.tenant_id,
+                        request.principal,
+                        request.context.snapshot,
+                        question,
+                        seed_object_ids=_question_state_seed_ids(request, state.exposure),
+                    )
+                    state.object_state_snapshot = _merge_state_discovery(
+                        state.object_state_snapshot,
+                        discovered,
+                    )
+                    state.context = self._hydrate_discovered_state(
+                        request, state.context, discovered
+                    )
+                state.exposure = _merge_exposure(
+                    state.exposure,
+                    self._exposure_resolver.expose(
+                        request.tenant_id,
+                        request.principal,
+                        state.context,
+                    ),
+                )
+        except (ObjectLocalStateConflict, RetrievalError) as error:
+            raise _RetryableResponse("state_discovery_unavailable") from error
+        if state.object_state_snapshot is not None and any(
+            hit.entry.entry_version_id not in previous_discoveries
+            for hit in state.object_state_snapshot.discovered_entries
+        ):
+            no_progress = False
         if no_progress and request.mode != RunMode.QUESTION:
             raise _UnresolvedResponse("search_made_no_progress")
 
@@ -2058,6 +2163,57 @@ def _required_state_review_entry_handles(
     )
 
 
+def _merge_state_discovery(
+    base: ObjectLocalStateSnapshot | None,
+    found: ObjectLocalStateSnapshot,
+) -> ObjectLocalStateSnapshot:
+    """Keep existing write authority; semantic neighbors carry support-only scope."""
+    if base is None:
+        return found
+    targets = {target.object_id: target for target in base.targets}
+    for target in found.targets:
+        previous = targets.get(target.object_id)
+        if previous is None:
+            targets[target.object_id] = target
+        elif (
+            previous.current is not None
+            and target.current is not None
+            and previous.current.effect_digest == target.current.effect_digest
+        ):
+            entries = {entry.entry_version_id: entry for entry in previous.current.active_entries}
+            entries.update(
+                {entry.entry_version_id: entry for entry in target.current.active_entries}
+            )
+            ordered = tuple(entries[key] for key in sorted(entries))
+            from fyralis.semantic_loop.object_states import render_object_local_state_entries
+
+            targets[target.object_id] = previous.model_copy(
+                update={
+                    "current": previous.current.model_copy(
+                        update={
+                            "active_entries": ordered,
+                            "summary": render_object_local_state_entries(ordered),
+                        }
+                    ),
+                }
+            )
+    objects = {obj.object_id: obj for obj in (*base.context_objects, *found.context_objects)}
+    hits = {
+        hit.entry.entry_version_id: hit
+        for hit in (*found.discovered_entries, *base.discovered_entries)
+    }
+    return base.model_copy(
+        update={
+            "targets": tuple(targets.values()),
+            "context_objects": tuple(objects[key] for key in sorted(objects, key=str)),
+            "discovered_entries": tuple(hits.values()),
+            "discovery_omissions": tuple(
+                sorted(set((*base.discovery_omissions, *found.discovery_omissions)))
+            ),
+        }
+    )
+
+
 def _select_object_state_history(
     request: SemanticRunRequest,
     exposure: CanonicalExposure,
@@ -2152,12 +2308,7 @@ def _select_object_state_history(
             remaining_windows -= 1
             remaining_versions -= len(versions)
             remaining_characters -= sum(len(item.summary) for item in versions)
-    return ObjectLocalStateSnapshot(
-        access_scope_digest=snapshot.access_scope_digest,
-        targets=snapshot.targets,
-        context_objects=snapshot.context_objects,
-        history_windows=tuple(windows),
-    )
+    return snapshot.model_copy(update={"history_windows": tuple(windows)})
 
 
 def _state_history_query(
@@ -2276,6 +2427,11 @@ def _object_local_state_contexts(
             ),
             object_metadata=tuple(metadata.values()),
             hard_required_entries=hard_required,
+            semantic_entry_version_ids=tuple(
+                hit.entry.entry_version_id
+                for hit in state.object_state_snapshot.discovered_entries
+                if hit.is_current
+            ),
             max_entries=_OBJECT_STATE_DETAILED_ENTRY_BUDGET,
             max_characters=_OBJECT_STATE_TEXT_CHARACTER_BUDGET,
         )
@@ -2855,6 +3011,7 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
             *(handle for item in call.revise for handle in item.basis_evidence_handles),
             *(handle for item in call.close for handle in item.basis_evidence_handles),
             *(item.evidence_handle for item in call.support),
+            *(handle for item in call.keep for handle in item.reconsidered_evidence_handles),
         )
     }
     evidence_handles.update(
@@ -3027,7 +3184,10 @@ def _repair_needed(
         SemanticToolName.ABSTAIN,
         SemanticToolName.ANSWER,
     }
-    allowed = tuple(tool for tool in allowed_tools if not frozen or tool not in terminal_tools)
+    allowed = tuple(
+        tool for tool in allowed_tools
+        if not frozen or tool not in terminal_tools or tool == SemanticToolName.ABSTAIN
+    )
     if not allowed:
         raise ValueError("semantic repair has no legal replacement capability")
     if code == "answer_state_support_incomplete":
@@ -3146,6 +3306,13 @@ def _recombine_repair(
     pending: _PendingRepair,
     replacements: tuple[SemanticCall, ...],
 ) -> tuple[SemanticCall, ...]:
+    if len(replacements) == 1 and isinstance(replacements[0], AbstainCall):
+        if SemanticToolName.ABSTAIN not in pending.scope.allowed_replacement_tools:
+            raise _StructuralResponse("repair_tool_outside_scope")
+        # Abort the entire uncommitted proposal, including otherwise valid siblings.
+        return replacements
+    if not _requires_constrained_object_state_reference_repair(pending):
+        _validate_repair_change_dispositions(pending, replacements)
     if pending.scope.issues[0].code == "answer_state_support_incomplete":
         original = pending.scope.invalid_calls[0]
         if (
@@ -3202,6 +3369,42 @@ def _recombine_repair(
         if ordinal not in invalid:
             combined.append(call)
     return SemanticTurnResponse(calls=tuple(combined)).calls
+
+
+def _validate_repair_change_dispositions(
+    pending: _PendingRepair, replacements: tuple[SemanticCall, ...]
+) -> None:
+    """Keep proposed changes accountable without forcing the original judgment to survive."""
+    obligations = {
+        (call.object, entry)
+        for call in pending.scope.invalid_calls if isinstance(call, UpdateObjectStateCall)
+        for entry in (
+            *tuple(item.entry for item in call.revise),
+            *tuple(item.entry for item in call.close),
+        )
+    }
+    resolved = {
+        (call.object, entry)
+        for call in replacements if isinstance(call, UpdateObjectStateCall)
+        for entry in (
+            *tuple(item.entry for item in call.revise),
+            *tuple(item.entry for item in call.close),
+        )
+    }
+    assessed = {
+        (call.object, item.entry)
+        for call in replacements if isinstance(call, UpdateObjectStateCall)
+        for item in call.keep if item.reconsidered_evidence_handles
+    }
+    # SUPPORT already carries a current-trigger Evidence handle and an explanation,
+    # and admission checks that receipt before adding corroboration.
+    assessed.update(
+        (call.object, item.entry)
+        for call in replacements if isinstance(call, UpdateObjectStateCall)
+        for item in call.support
+    )
+    if obligations - resolved - assessed:
+        raise _StructuralResponse("repair_state_change_unresolved")
 
 
 def _requires_constrained_state_extension(pending: _PendingRepair) -> bool:
@@ -3345,12 +3548,15 @@ def _validate_synthesis_operation_repair(
         return
     if after.epistemic_form != StateEntryEpistemicForm.ATTRIBUTED_REPORT:
         raise _StructuralResponse("state_synthesis_repair_requires_attributed_report")
-    if before.model_copy(
-        update={
-            "statement": after.statement,
-            "epistemic_form": after.epistemic_form,
-        }
-    ) != after:
+    if (
+        before.model_copy(
+            update={
+                "statement": after.statement,
+                "epistemic_form": after.epistemic_form,
+            }
+        )
+        != after
+    ):
         raise _StructuralResponse("state_synthesis_repair_changed_frozen_semantics")
 
 
@@ -3435,10 +3641,7 @@ def _validate_constrained_state_extension_repair(
             replacement_call, UpdateObjectStateCall
         ):
             raise _StructuralResponse("state_extension_repair_changed_tool")
-        if (
-            original_call.model_copy(update={"revise": replacement_call.revise})
-            != replacement_call
-        ):
+        if original_call.model_copy(update={"revise": replacement_call.revise}) != replacement_call:
             raise _StructuralResponse("state_extension_repair_changed_frozen_semantics")
         if len(original_call.revise) != len(replacement_call.revise):
             raise _StructuralResponse("state_extension_repair_changed_frozen_semantics")
@@ -3532,6 +3735,7 @@ def _search_progress_fingerprint(result: SearchResultBundle) -> str:
 
 def _answer_search_coverage(
     searches: list[SearchResultBundle],
+    context: ContextBundle | None = None,
 ) -> AnswerSearchCoverage:
     """Collapse only access-safe trusted Search limitations into the terminal receipt."""
 
@@ -3560,7 +3764,17 @@ def _answer_search_coverage(
             )
         )
     )
-    truncated = any(
+    state_omissions = (
+        ()
+        if context is None
+        else tuple(
+            item
+            for item in context.retrieval_coverage.omissions
+            if item.startswith("State discovery:")
+        )
+    )
+    omissions = tuple(dict.fromkeys((*omissions, *state_omissions)))
+    truncated = bool(state_omissions) or any(
         result.coverage_limitations.truncated
         or result.budget_consumed.truncated
         or any(need.coverage.truncated for need in result.information_needs)

@@ -15,10 +15,10 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v54"
-PROTOCOL_VERSION = "capability-calls-v21"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v55"
-STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v37"
+PROMPT_VERSION = "semantic-state-backed-answering-v55"
+PROTOCOL_VERSION = "capability-calls-v22"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v56"
+STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v38"
 
 
 class _HandledRecord(Protocol):
@@ -463,6 +463,20 @@ def _default_prompt_tools(mode: RunMode) -> tuple[SemanticToolName, ...]:
 
 
 def _repair_guidance(code: str) -> str:
+    return (
+        "Preserve each proposed State revision/closure as a question to resolve during repair. "
+        "Revise or close that entry, or KEEP it with reconsidered_evidence_handles including "
+        "the current trigger and a reason explaining why the change does not affect it. "
+        "Merely still having old support does not justify KEEP. SUPPORT may resolve the question "
+        "only when new trigger Evidence corroborates the whole unchanged answer; explain why. "
+        "Do not substitute a separate ADD or omission for resolving that entry. If unresolved, "
+        "ABSTAIN to abort "
+        "the entire uncommitted proposal, including frozen siblings. "
+        + _repair_diagnostic_guidance(code)
+    )
+
+
+def _repair_diagnostic_guidance(code: str) -> str:
     scoped = tuple(re.split(r",(?=call_\d+:)", code))
     if len(scoped) > 1 or scoped[0].startswith("call_"):
         guidance = []
@@ -470,7 +484,7 @@ def _repair_guidance(code: str) -> str:
             label, separator, diagnostic = item.partition(":")
             if not separator:
                 return "Correct only the issued invalid scope according to this diagnostic."
-            guidance.append(f"{label}: {_repair_guidance(diagnostic)}")
+            guidance.append(f"{label}: {_repair_diagnostic_guidance(diagnostic)}")
         return " ".join(guidance)
     if code == "answer_state_support_incomplete":
         return (

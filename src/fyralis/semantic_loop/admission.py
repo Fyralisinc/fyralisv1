@@ -699,6 +699,16 @@ class TrustedAdmission:
             current_entries = () if target.current is None else target.current.active_entries
             entry_by_token = {item.handle.token: item for item in current_entries}
             for review in call.keep:
+                if review.reconsidered_evidence_handles:
+                    issued = {item.handle: item for item in context.evidence}
+                    if any(handle not in issued for handle in review.reconsidered_evidence_handles):
+                        raise HandleAdmissionError("KEEP assessment Evidence was not issued")
+                    if not set(review.reconsidered_evidence_handles) & trigger_handles:
+                        raise GroundingAdmissionError(
+                            "object_state_keep_assessment_requires_trigger"
+                        )
+                    for handle in review.reconsidered_evidence_handles:
+                        state_evidence(issued[handle].evidence_id)
                 entry = entry_by_token.get(review.entry.token)
                 if entry is None:
                     raise HandleAdmissionError(

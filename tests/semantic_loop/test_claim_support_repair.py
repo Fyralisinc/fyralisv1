@@ -327,7 +327,7 @@ def test_six_case_learning_and_citation_repair_preserve_comparison(
     execution = _ExecutionState(
         exposure=retrieval.expose(tenant, viewer, context),
         context=context,
-        object_state_snapshot=store.search_current(tenant, viewer, context.snapshot, QUESTION),
+        object_state_snapshot=store.search(tenant, viewer, context.snapshot, QUESTION),
     )
     turn = answer_model.requests[0]
     only_fact = answer_model.original.model_copy(

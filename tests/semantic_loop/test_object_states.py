@@ -397,7 +397,7 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
         ),
     )
 
-    selected = store.search_current(
+    selected = store.search(
         tenant,
         viewer,
         answer_context.snapshot,
@@ -414,7 +414,7 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
     assert entry.dimension == "availability incident cause attribution"
     assert set(entry.full_support_evidence_ids) == {item.evidence_id for item in evidence}
 
-    alias_selected = store.search_current(
+    alias_selected = store.search(
         tenant,
         viewer,
         answer_context.snapshot,
@@ -433,7 +433,7 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
             question="What is the current incident root cause?",
         ),
     )
-    expanded = store.search_current(
+    expanded = store.search(
         tenant,
         expanded_viewer,
         expanded_context.snapshot,
@@ -445,7 +445,7 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
     }
 
     with pytest.raises(ValueError, match="Object limit"):
-        store.search_current(
+        store.search(
             tenant,
             viewer,
             answer_context.snapshot,
@@ -524,7 +524,7 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
         ),
     )
     assert (
-        store.search_current(
+        store.search(
             tenant,
             viewer,
             after_closure.snapshot,

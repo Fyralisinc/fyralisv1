@@ -2137,20 +2137,34 @@ class PostgresScientificLearningLoop:
             "focus_object_ids": focus_object_ids,
         }
         states = tuple(
-            self._object_states.search_current(
-                request.tenant_id, request.principal, request.snapshot, question,
-                seed_object_ids=focus_object_ids, max_objects=4, max_entries=8,
+            self._object_states.search(
+                request.tenant_id,
+                request.principal,
+                request.snapshot,
+                question,
+                seed_object_ids=focus_object_ids,
+                max_objects=4,
+                max_entries=8,
                 max_characters=8_000,
-            ) for question in questions
+            )
+            for question in questions
         )
-        entry_ids = tuple(dict.fromkeys(
-            entry.entry_version_id
-            for state in states
-            for target in state.targets
-            if target.current is not None
-            for entry in target.current.active_entries
-            if entry.formation_mode == "observed"
-        ))
+        entry_ids = tuple(
+            dict.fromkeys(
+                entry.entry_version_id
+                for state in states
+                for entry in (
+                    *(hit.entry for hit in state.discovered_entries),
+                    *(
+                        entry
+                        for target in state.targets
+                        if target.current is not None
+                        for entry in target.current.active_entries
+                    ),
+                )
+                if entry.formation_mode == "observed"
+            )
+        )[:12]
         trajectories = (
             self._load_trajectories(request, entry_ids, focus_object_ids) if entry_ids else ()
         )

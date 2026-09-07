@@ -7882,3 +7882,21 @@ semantic instructions while composing current runtime repair guidance and versio
 immutable prompt/receipt files remain exact history. Both old/revised repair rendering verified; no
 production legacy-policy flag or fallback. Saved original proposals now persist correct outcomes
 without new model calls. General semantic quality remains a separate qualification boundary.
+
+
+## DEC-20260907-292 — Accountable repair decisions; embeddings nominate, admission authorizes
+
+A proposed revision or closure must remain an explicit decision through repair. It may resolve to
+revision/closure, KEEP with issued/current-trigger Evidence and an explanation, or admitted SUPPORT
+corroborating the whole unchanged answer. The saturated-support regression is a concrete reason to
+preserve the last path. Plain KEEP, omission or separate ADD cannot erase the pending decision.
+Assessment Evidence is a journaled explanation, not additional canonical support. Whole-batch ABSTAIN
+is an explicit unresolved no-write outcome, including frozen siblings. Existing journals reconstruct
+the original scope; no new queue or dependency graph is introduced.
+
+Use the latest main State embedding implementation as requested, with source-byte provenance and
+current/history/access filtering. Semantic neighbors retain their existing bounded write scopes;
+similarity is neither causal dependency proof nor admission authority. Keep lexical discovery when
+no transport is configured. Empty new discovery fields preserve historical snapshot serialization.
+Both supported prompt variants share the versioned repair contract. General live coherence remains
+unqualified; no fresh model call is authorized by this implementation-only gate.

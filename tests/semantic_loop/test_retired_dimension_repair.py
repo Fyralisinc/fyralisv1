@@ -26,6 +26,8 @@ def test_both_semantic_policies_drop_forced_keep(state_only: bool) -> None:
             "call_2:object_state_basis_does_not_address_dimension",
             state_only=state_only,
         )
+        assert "reconsidered_evidence_handles" in rendered
+        assert "including frozen siblings" in rendered
         assert "Replace the invalid REVISE with KEEP" not in rendered
         assert (
             "The current Evidence does not answer the issued entry's exact question" not in rendered

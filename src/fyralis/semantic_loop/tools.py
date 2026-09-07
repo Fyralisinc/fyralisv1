@@ -142,6 +142,23 @@ class StateEntryKeep(Contract):
         ),
     ]
 
+    reconsidered_evidence_handles: Annotated[
+        tuple[RunHandle, ...],
+        Field(
+            max_length=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
+            description=(
+                "Evidence assessed to explain why a previously proposed change is unnecessary. "
+                "Required when repair changes REVISE/CLOSE to KEEP. "
+                "This is an assessment receipt, not corroborating support."
+            ),
+        ),
+    ] = ()
+
+    @model_validator(mode="after")
+    def assessment_evidence(self) -> "StateEntryKeep":
+        _evidence_handles(self.reconsidered_evidence_handles)
+        return self
+
 
 class SearchCall(Contract):
     tool: Literal["search_memory"] = "search_memory"

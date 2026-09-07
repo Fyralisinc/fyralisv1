@@ -87,7 +87,7 @@ from fyralis.objects import (
     SourceReferenceInput,
     normalize_alias,
 )
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, RetrievalSnapshot
+from fyralis.retrieval import BootstrapMode, BootstrapRequest, EmbeddingTransport, RetrievalSnapshot
 from fyralis.semantic_loop import (
     PROMPT_VERSION,
     PROTOCOL_VERSION,
@@ -975,6 +975,7 @@ class CompanyYearCorpusExecutor:
         normal_write_capabilities: frozenset[RunCapability] | None = None,
         learning_model: LearningModel | None = None,
         scientific_learning_model: ScientificLearningModel | None = None,
+        state_embedding_transport: EmbeddingTransport | None = None,
     ) -> CompanyYearCorpusExecutor:
         frozen = config or CorpusExecutionConfig()
         corpus_clock = clock or MutableCorpusClock()
@@ -1000,6 +1001,7 @@ class CompanyYearCorpusExecutor:
             normal_write_capabilities=write_capabilities,
             learning_model=learning_model,
             scientific_learning_model=scientific_learning_model,
+            state_embedding_transport=state_embedding_transport,
         )
         return cls(connect, application, corpus_clock, frozen)
 
@@ -1622,9 +1624,7 @@ class CompanyYearCorpusExecutor:
                     principal=principal,
                     source_reference=(author_reference if is_author_mention else None),
                 )
-                command_id = (
-                    f"companyyear-bind-{signal.signal_id}-{mention.start}-{mention.end}"
-                )
+                command_id = f"companyyear-bind-{signal.signal_id}-{mention.start}-{mention.end}"
                 receipt_replayed = False
                 try:
                     binding = self._application.objects.bind(request, command_id)
