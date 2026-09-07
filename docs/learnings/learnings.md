@@ -5398,3 +5398,11 @@ Later answers are correct from Evidence, masking incoherent State. Preserve pre-
 inspect committed State independently. Test preflight must validate every stage's request contract:
 formation-only preflight missed the new harness's QUESTION capability flags; saved-State recovery
 avoided re-ingestion and stayed within the original cap.
+
+## 2026-09-07 — Keep semantic policy separate from shared repair authority in comparisons
+
+When comparing old/new semantic prompts on one runtime, an archived repair function must not silently
+reintroduce retired runtime authority. Compose the old semantic instructions with current repair
+contract, identify the composition explicitly and preserve original archived prompt bytes. Test
+unchanged normal policy and changed repair rendering for both modes. Replaying original successful
+model reasoning through repaired admission isolates a runtime defect without spending new model calls.

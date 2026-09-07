@@ -20,6 +20,7 @@ from psycopg import sql
 from fyralis.answering import QuestionNotAnswered
 from fyralis.app.companyyear import CorpusExecutionState
 from scripts import run_changing_company_story as story
+from scripts.old_prompt_policy import use_current_repair_contract
 
 ROOT = story.ROOT / "artifacts/evaluation/story-stage-continuation-v1"
 PRIOR = story.ROOT / "artifacts/evaluation/learning-extend-continuation-v1"
@@ -113,8 +114,8 @@ def main():
     if not candidate:
         from fyralis.semantic_loop import runtime
 
-        runtime.trusted_instructions = module(
-            POLICY / "baseline-prompts.py", "stage_baseline_prompts"
+        runtime.trusted_instructions = use_current_repair_contract(
+            module(POLICY / "baseline-prompts.py", "stage_baseline_prompts")
         ).trusted_instructions
         provider_module = module(POLICY / "baseline-provider.py", "stage_baseline_provider")
         story.CodexCliProvider = provider_module.CodexCliProvider

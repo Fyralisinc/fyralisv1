@@ -1,4 +1,3 @@
-import re
 import unicodedata
 from collections.abc import Sequence
 from datetime import datetime
@@ -80,24 +79,6 @@ from fyralis.semantic_loop.tools import (
 )
 
 MAX_MEANING_BYTES = 16_384
-
-_GENERIC_STATE_DIMENSION_TOKENS = frozenset(
-    {
-        "current",
-        "delivery",
-        "execution",
-        "operation",
-        "operational",
-        "overall",
-        "project",
-        "reported",
-        "state",
-        "status",
-        "work",
-        "workflow",
-    }
-)
-
 
 class IssuedEvidence(Contract):
     handle: RunHandle
@@ -566,21 +547,6 @@ class TrustedAdmission:
             if candidate_effective_at < predecessor_effective_at:
                 raise GroundingAdmissionError("object_state_temporal_regression")
 
-        def validate_revision_basis_addresses_dimension(
-            dimension: str,
-            basis: tuple[IssuedEvidence, ...],
-        ) -> None:
-            anchors = _semantic_tokens(dimension) - _GENERIC_STATE_DIMENSION_TOKENS
-            if not anchors:
-                return
-            basis_tokens = frozenset(
-                token
-                for item in basis
-                for token in _semantic_tokens(state_evidence(item.evidence_id).candidate.content)
-            )
-            if anchors.isdisjoint(basis_tokens):
-                raise GroundingAdmissionError("object_state_basis_does_not_address_dimension")
-
         def native_signal_type(item: Evidence) -> str | None:
             values = tuple(
                 value for key, value in item.candidate.attributes if key == "native_signal_type"
@@ -952,7 +918,6 @@ class TrustedAdmission:
                         predecessor.full_support_grounded_object_ids
                     ),
                 )
-                validate_revision_basis_addresses_dimension(predecessor.dimension, basis)
                 statement = admit_epistemic_form(
                     revision.epistemic_form,
                     basis,
@@ -1377,10 +1342,6 @@ def _clean_language(value: str, field: str) -> str:
 
 def _normalize_meaning(value: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
-
-
-def _semantic_tokens(value: str) -> frozenset[str]:
-    return frozenset(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", value).casefold()))
 
 
 def _is(handle: RunHandle, expected: HandleKind, label: str) -> None:

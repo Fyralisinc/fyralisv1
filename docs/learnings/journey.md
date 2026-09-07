@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Dimension word-overlap veto and forced-KEEP repair retired. Original six saved proposals now
+  persist coherent results for all three varied cases with zero model calls. Old/revised prompts
+  share current repair guidance in supported comparisons; general54/21, State-only55/37.
+  See docs/reports/dimension-veto-retirement-20260907.md.
 - Varied-change live validation: five answers correct, but cancellation and dependent-deadline
   State remain stale. Correct initial revisions were rejected by dimension-token overlap and repair
   forced KEEP. Reassignment passes. 16/20 calls including checkpoint-only QA recovery; no runtime
@@ -13313,3 +13317,13 @@ New assay QA construction omitted a required SEARCH capability; preserved failur
 three questions on a final-dump clone, adding three calls within the twelve-call varied-case cap.
 All answers are correct and replay call-free while stale State remains. No production edit, rerun or
 reviewer. Report, plan, learnings and TODO updated; no architecture decision changed.
+
+## 2026-09-07 — Remove the demonstrated semantic veto and repair trap
+
+Deleted lexical dimension admission and its forced-KEEP prompt/runtime contract. Preserved source,
+access, grounding, support and temporal checks. Both old/revised semantic policies now use current
+repair guidance in supported evaluation loaders; historical files untouched. Versioned prompt/protocol
+and defaults, regenerated public snapshot. Two regressions fail before and pass after; six original
+saved proposals commit correctly on fresh provider-free State fixtures, including cancellation and
+October18 dependent deadline, with zero live calls and call-free write replay. Old failure receipts
+preserved. Updated DEC291, plan/report, learnings and TODO; no embedding or retrieval change.

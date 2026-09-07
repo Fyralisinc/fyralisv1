@@ -3173,8 +3173,6 @@ def _recombine_repair(
         raise _StructuralResponse("repair_tool_outside_scope")
     if _requires_constrained_state_extension(pending):
         _validate_constrained_state_extension_repair(pending, replacements)
-    if _requires_constrained_state_dimension_repair(pending):
-        _validate_constrained_state_dimension_repair(pending, replacements)
         replacements_by_ordinal = dict(
             zip(pending.scope.original_ordinals, replacements, strict=True)
         )
@@ -3212,28 +3210,6 @@ def _requires_constrained_state_extension(pending: _PendingRepair) -> bool:
         diagnostic.startswith("object_state_revision_requires_extend[")
         for code in diagnostics
         for diagnostic in code.split("|")
-    )
-
-
-def _requires_constrained_state_dimension_repair(pending: _PendingRepair) -> bool:
-    diagnostics = tuple(
-        diagnostic
-        for code in _scoped_repair_diagnostics(pending)
-        for diagnostic in code.split("|")
-    )
-    expected = "object_state_basis_does_not_address_dimension"
-    return (
-        bool(diagnostics)
-        and bool(pending.scope.invalid_calls)
-        and all(isinstance(call, UpdateObjectStateCall) for call in pending.scope.invalid_calls)
-        and all(
-            diagnostic == expected
-            or (
-                len(diagnostic) >= len("object_state_basis_does_not_")
-                and expected.startswith(diagnostic)
-            )
-            for diagnostic in diagnostics
-        )
     )
 
 
@@ -3355,49 +3331,6 @@ def _validate_constrained_state_synthesis_repair(
             strict=True,
         ):
             _validate_synthesis_operation_repair(before_revision, after_revision)
-
-
-def _validate_constrained_state_dimension_repair(
-    pending: _PendingRepair,
-    replacements: tuple[SemanticCall, ...],
-) -> None:
-    """Keep the issued question while optionally adding one separately evidenced question."""
-
-    if len(replacements) != len(pending.scope.invalid_calls):
-        raise _StructuralResponse("state_dimension_repair_changed_call_count")
-    for original, replacement in zip(
-        pending.scope.invalid_calls,
-        replacements,
-        strict=True,
-    ):
-        if not isinstance(original, UpdateObjectStateCall) or not isinstance(
-            replacement, UpdateObjectStateCall
-        ):
-            raise _StructuralResponse("state_dimension_repair_changed_tool")
-        if len(original.revise) != 1:
-            raise _StructuralResponse("state_dimension_repair_requires_single_revision")
-        invalid_revision = original.revise[0]
-        preserves_original_keeps = any(
-            keep.entry == invalid_revision.entry
-            and replacement.keep[:index] + replacement.keep[index + 1 :] == original.keep
-            for index, keep in enumerate(replacement.keep)
-        )
-        if (
-            replacement.object != original.object
-            or replacement.revise
-            or replacement.close != original.close
-            or replacement.support != original.support
-            or len(replacement.keep) != len(original.keep) + 1
-            or not preserves_original_keeps
-            or len(replacement.add) not in {len(original.add), len(original.add) + 1}
-            or replacement.add[: len(original.add)] != original.add
-        ):
-            raise _StructuralResponse("state_dimension_repair_changed_frozen_semantics")
-        if len(replacement.add) == len(original.add) + 1 and (
-            replacement.add[-1].basis_evidence_handles
-            != invalid_revision.basis_evidence_handles
-        ):
-            raise _StructuralResponse("state_dimension_repair_changed_basis_evidence")
 
 
 def _validate_synthesis_operation_repair(

@@ -1615,12 +1615,19 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
         }
     )
     unrelated_context = _context(
-        tenant, object_registry, "unrelated-trigger-old-owner-basis",
+        tenant,
+        object_registry,
+        "unrelated-trigger-old-owner-basis",
         evidence=(("trigger", trigger), ("prior", prior)),
-        objects=(("security", security.object_id), ("atlas", atlas.object_id),
-                 ("nimbus", nimbus.object_id)),
-        bound_objects_by_evidence_token={"trigger": (nimbus.object_id,),
-                                        "prior": (security.object_id,)},
+        objects=(
+            ("security", security.object_id),
+            ("atlas", atlas.object_id),
+            ("nimbus", nimbus.object_id),
+        ),
+        bound_objects_by_evidence_token={
+            "trigger": (nimbus.object_id,),
+            "prior": (security.object_id,),
+        },
         trigger_evidence_token="trigger",
     )
     with pytest.raises(GroundingAdmissionError):
@@ -1632,19 +1639,24 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
                         StateEntryRevision(
                             entry=entry.handle,
                             support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
-                            statement=("Security Team reports Atlas rollout is "
-                                   "conditionally blocked "
-                                   "by Nimbus approval."),
+                            statement=(
+                                "Security Team reports Atlas rollout is "
+                                "conditionally blocked "
+                                "by Nimbus approval."
+                            ),
                             basis_evidence_handles=(
-                                _evidence_handle("trigger"), _evidence_handle("prior")),
+                                _evidence_handle("trigger"),
+                                _evidence_handle("prior"),
+                            ),
                         ),
                     ),
                 ),
             ),
             unrelated_context,
             unrelated_snapshot,
-            formation.model_copy(update={"model_evidence_ids":
-                                         (trigger.evidence_id, prior.evidence_id)}),
+            formation.model_copy(
+                update={"model_evidence_ids": (trigger.evidence_id, prior.evidence_id)}
+            ),
         )
 
 
@@ -2985,33 +2997,48 @@ def test_revision_basis_explicitly_addresses_named_dimension(
 
 
 @pytest.mark.parametrize(
-    ("slug", "current_content"),
+    ("slug", "dimension", "prior", "evidence", "revision"),
     (
-        ("named-dimension-complete", "Atlas is complete."),
-        ("named-dimension-follow-up", "Atlas needs follow-up."),
+        (
+            "cancel-rollout",
+            "Launch schedule",
+            "Atlas launches on October 10.",
+            "Atlas's October 10 rollout is cancelled, with no replacement rollout scheduled.",
+            "Atlas's October 10 rollout is cancelled, and no replacement rollout is scheduled.",
+        ),
+        (
+            "shift-dependent",
+            "Due date",
+            "Atlas review is due October 8, before October 10 launch.",
+            "Atlas launches October 20, 2026. Its review remains two calendar days before launch.",
+            "Atlas review is due October 18, 2026, two days before the October 20 launch.",
+        ),
     ),
 )
-def test_revision_basis_rejects_generic_status_for_named_dimension(
+def test_revision_admits_supported_change_without_dimension_word_overlap(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
     slug: str,
-    current_content: str,
+    dimension: str,
+    prior: str,
+    evidence: str,
+    revision: str,
 ) -> None:
-    with pytest.raises(GroundingAdmissionError) as raised:
-        _bind_named_dimension_revision(
-            evidence_ledger,
-            object_registry,
-            tenant,
-            slug=slug,
-            dimension="release readiness status",
-            prior_content="Atlas release readiness is awaiting approval.",
-            current_content=current_content,
-            revised_statement="Atlas release readiness is unresolved.",
-        )
-
-    assert raised.value.code == "object_state_basis_does_not_address_dimension"
-    assert raised.value.spans == ()
+    effects = _bind_named_dimension_revision(
+        evidence_ledger,
+        object_registry,
+        tenant,
+        slug=slug,
+        dimension=dimension,
+        prior_content=prior,
+        current_content=evidence,
+        revised_statement=revision,
+    )
+    mutation = effects[0].entry_mutations[0]
+    assert mutation.operation == "revise"
+    assert mutation.statement == revision
+    assert effects[0].active_entry_version_ids == (mutation.entry_version_id,)
 
 
 def test_revision_basis_leaves_broad_operational_dimension_revisable(

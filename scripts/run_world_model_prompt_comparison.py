@@ -17,6 +17,7 @@ from typing import Any
 from fyralis.providers import codex_cli
 from fyralis.semantic_loop import SemanticTurnRequest, prompts
 from scripts import run_semantic_compiler_live_qualification as compiler
+from scripts.old_prompt_policy import use_current_repair_contract
 
 BASE_REVISION = "e8cce5cf"
 CASE_IDS = (
@@ -87,7 +88,9 @@ def prepare(root: Path, saved_calls: Path) -> None:
         )
     shutil.copyfile(prompts.__file__, root / "candidate-prompts.py")
     shutil.copyfile(codex_cli.__file__, root / "candidate-provider.py")
-    baseline = load_module(root / "baseline-prompts.py", "frozen_baseline_prompts")
+    baseline = use_current_repair_contract(
+        load_module(root / "baseline-prompts.py", "frozen_baseline_prompts")
+    )
     specs = []
     for case_id, request in requests(saved_calls):
         for arm, policy in (("baseline", baseline), ("candidate", prompts)):
@@ -128,6 +131,7 @@ def prepare(root: Path, saved_calls: Path) -> None:
         {
             "created_at": datetime.now(UTC).isoformat(),
             "base_revision": BASE_REVISION,
+            "baseline_repair_contract": baseline.STATE_ONLY_PROTOCOL_VERSION,
             "candidate_revision": subprocess.check_output(
                 ["git", "rev-parse", "HEAD"], text=True
             ).strip(),

@@ -586,3 +586,10 @@ cancellation/dependent deadline fail after false dimension-token rejection and f
 identifies the next repair boundary, not a repaired runtime. Search's bounded recall/diversity remains
 unqualified; correct QA still masks stale State. Sixteen/twenty calls consumed across preserved
 receipts, including question-only harness recovery; no new run follows automatically.
+
+2026-09-07 dimension-veto/forced-KEEP repair completed. Original saved reassignment, cancellation and
+deadline proposals persist correctly in provider-free replay; stale schedule/deadline entries are
+replaced. Old and revised semantic prompt variants share current repair contract in supported
+comparison runners. No new live experiment consumed. Fresh semantic generalization, Search bounded
+coverage and production qualification remain open; embeddings work unchanged. No temporary runtime
+compatibility path introduced; historical standalone runners remain frozen evidence.

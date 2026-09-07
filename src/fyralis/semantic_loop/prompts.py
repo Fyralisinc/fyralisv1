@@ -15,10 +15,10 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v53"
-PROTOCOL_VERSION = "capability-calls-v20"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v54"
-STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v36"
+PROMPT_VERSION = "semantic-state-backed-answering-v54"
+PROTOCOL_VERSION = "capability-calls-v21"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v55"
+STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v37"
 
 
 class _HandledRecord(Protocol):
@@ -586,18 +586,6 @@ def _repair_guidance(code: str) -> str:
             "materially corroborates unchanged meaning; use replacement only if the new Evidence "
             "fully establishes a genuinely changed complete belief. Do not expand its report "
             "roster."
-        )
-    dimension_diagnostic = "object_state_basis_does_not_address_dimension"
-    if code == dimension_diagnostic or (
-        len(code) >= len("object_state_basis_does_not_") and dimension_diagnostic.startswith(code)
-    ):
-        return (
-            "The current Evidence does not answer the issued entry's exact question. Replace the "
-            "invalid REVISE with KEEP for that exact entry. If the Evidence establishes a "
-            "separate independently changing question, add at most one new entry in the same "
-            "update_object_state call using exactly the revision's Evidence handles. Preserve "
-            "the Object, call slot, and every valid sibling operation exactly; do not force the "
-            "new meaning into the old dimension."
         )
     synthesis_diagnostic = "object_state_synthesis_requires_independent_sources"
     if code == synthesis_diagnostic or (

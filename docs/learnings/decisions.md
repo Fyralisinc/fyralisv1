@@ -7868,3 +7868,17 @@ Compiler v3 and RetrievalSnapshot defaults distinguish changed execution. Old pa
 readable, but fresh Search on a v2 snapshot fails the existing implementation-version guard; retain
 frozen runtime for historical execution or start a fresh request. No dual implementation/migration.
 Provider-free scope recovery is qualified; model behavior and complete cohort coverage are separate.
+
+## DEC-20260907-291 — Retire lexical semantic veto and forced-KEEP recovery
+
+A dimension label's words do not define the admissible evidence for its evolving meaning. Remove
+word-overlap rejection and the diagnostic repair contract that forced retention of rejected entries.
+No embedding similarity veto replaces it. Assimilation evaluates semantic relevance; trusted access,
+identity, provenance, epistemic, temporal and disposition checks remain. General prompt54/protocol21,
+State-only prompt55/protocol37, config defaults and public snapshot updated; no schema migration.
+
+User explicitly requested both prompt variants updated. Supported evaluation loaders preserve old
+semantic instructions while composing current runtime repair guidance and version identities. Old
+immutable prompt/receipt files remain exact history. Both old/revised repair rendering verified; no
+production legacy-policy flag or fallback. Saved original proposals now persist correct outcomes
+without new model calls. General semantic quality remains a separate qualification boundary.
