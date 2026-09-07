@@ -600,3 +600,10 @@ State embedding path (DEC292). Retained-vector replay is provider-free, not a ne
 The existing general dependency/coherence live gate remains open; object registry changes, a general
 causal graph, persistent unresolved-work queue and production activation remain outside this core.
 No temporary runtime flag or old search alias remains to clean up.
+
+
+2026-09-07: Completed the requested six-case live dependency gate using actual embeddings.
+Operational execution and replay pass; semantic coherence passes 5/6. The remaining concrete
+issue is applying the retained general ownership-to-responsibility rule to the new owner when both
+sources are already visible. This supersedes the earlier "live test not run" status; it does not
+close general coherence. Report: docs/reports/dependency-live-embeddings-20260907.md.

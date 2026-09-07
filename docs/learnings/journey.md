@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Fresh live dependency validation with actual State embeddings completes all six cases operationally;
+  saved-State and answer semantics pass 5/6. Ownership transfer misses derived checklist responsibility
+  despite both governing sources being visible. 19 semantic/25 embedding calls, zero repairs, exact
+  replay and preserved checkpoints. See docs/reports/dependency-live-embeddings-20260907.md.
 - Dependency repair now requires an evidence-backed disposition for each proposed State change,
   with whole-batch abstention and journal restart preservation. Latest main State embeddings are
   integrated on this isolated branch; retained OpenAI vectors reproduce 11/11 retrieval cases
@@ -13340,3 +13344,12 @@ current-trigger Evidence without becoming support; valid corroboration remains p
 abstention aborts valid siblings too, and interrupted repair preserves the original obligation.
 Historical snapshot serialization and active search consumers are reconciled. See
 `docs/reports/dependent-repair-embedding-integration-20260907.md` for proof and lifecycle boundaries.
+
+### 2026-09-07 — Complete the authorized live dependency gate
+
+Corrected the prior implementation-only authorization interpretation and ran six distinct live
+source-to-State-to-answer probes using actual OpenAI State embeddings. Five pass; delegated
+responsibility fails in the first accepted proposal and then QA. Both sources were visible and
+predecessor support was extended. All twelve Assimilation steps and six answers completed; 19
+semantic calls,25 embedding calls,zero repairs. Source/runtime unchanged; all stage checkpoints
+and immutable receipts retained; disposable DB removed. See the live dependency report.

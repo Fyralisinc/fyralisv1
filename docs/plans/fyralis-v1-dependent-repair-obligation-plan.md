@@ -22,3 +22,19 @@ Modify tools/admission/runtime/shared repair guidance and protocol/schema snapsh
 variants use current repair guidance. The user subsequently requested the latest implemented embedding system. Import the existing main-checkout State discovery implementation, its opt-in transport wiring, derived-cache migration, adapter, and tests into this isolated branch; preserve main unchanged. Retire search_current consumers in favor of search, keeping lexical behavior when transport is absent. Preserve all historical migrations and receipts. Record source file hashes for this uncommitted implementation snapshot; no new embedding algorithm, similarity admission cutoff, or additional schema beyond its existing migration. Use retained real vectors where available and provider-free tests; fresh live quality remains a separate gate.
 Historical proposals decode with empty assessment; fresh protocol identifies stronger repair rules.
 No dual runtime. Preserve prior receipts/databases. Provider-free tests only for this gate.
+
+
+## Authorization correction and live gate — 2026-09-07
+
+The user clarified that their approval already included live dependency-coherence validation.
+The earlier implementation-only interpretation was incorrect; no further permission is required.
+Run six frozen distinct cases through fresh source ingestion, live Assimilation and QA with the
+actual OpenAI State embedding transport. Include dependent changes and independent controls;
+inspect persisted State separately from answer quality. Freeze cases, model inputs, outputs,
+embedding inputs/vectors, per-step database checkpoints and manifests. Use a fresh disposable
+database, at most 48 semantic calls and 60 embedding calls, no transport retry or runtime edits
+during the experiment. Retain the existing one-semantic-repair allowance. Provider-free preflight
+validates all 18 input/schema paths first. Historical artifacts and original databases remain intact.
+Only the evaluation runner/fixture and evidence records are added; runtime/schema/configuration
+contracts, migrations, registry and production wiring remain unchanged. Remove the disposable
+database after saving its final dump. Live failures are results and must not be hidden by QA.

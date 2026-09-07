@@ -7900,3 +7900,11 @@ similarity is neither causal dependency proof nor admission authority. Keep lexi
 no transport is configured. Empty new discovery fields preserve historical snapshot serialization.
 Both supported prompt variants share the versioned repair contract. General live coherence remains
 unqualified; no fresh model call is authorized by this implementation-only gate.
+
+
+### 2026-09-07 clarification to DEC292
+
+The user explicitly corrected the implementation-only interpretation: "go for it" included the
+live dependency-coherence test using the latest embeddings. That interpretation is superseded.
+Proceed with the bounded six-case live gate in the dependent-repair plan; no additional approval
+is needed. The runtime repair allowance remains unchanged.

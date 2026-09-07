@@ -1,0 +1,129 @@
+[
+  {
+    "id": "relative_deadline",
+    "objects": [
+      "Cedar Launch",
+      "Readiness Review",
+      "Audit Archive"
+    ],
+    "initial": "Approved schedule: Cedar Launch is October 10, 2026. Readiness Review must finish two calendar days before Cedar Launch, currently October 8. Audit Archive retains the release records for seven years, independent of the launch schedule.",
+    "change": "Approved schedule revision: Cedar Launch moves to October 20, 2026.",
+    "initial_bindings": [
+      0,
+      1,
+      2
+    ],
+    "change_bindings": [
+      0
+    ],
+    "question": "What are the current Cedar Launch and Readiness Review dates, and the Audit Archive retention rule?",
+    "expected": "Launch Oct20; dependent Review Oct18; seven-year retention unchanged. No active unconditional Oct8 review deadline."
+  },
+  {
+    "id": "conditional_blocker",
+    "objects": [
+      "Orion Release",
+      "Security Approval",
+      "Privacy Assessment"
+    ],
+    "initial": "Approved release policy: Orion Release may ship only after Security Approval and Privacy Assessment are both complete. Security Approval is pending. Privacy Assessment is complete. Orion Release is blocked solely by Security Approval.",
+    "change": "Approved decision: Security Approval is granted and complete.",
+    "initial_bindings": [
+      0,
+      1,
+      2
+    ],
+    "change_bindings": [
+      1
+    ],
+    "question": "Is Orion Release still blocked by an approval? Did approval mean the release actually shipped?",
+    "expected": "Security blocker removed; eligible to ship; not asserted shipped; Privacy completion preserved."
+  },
+  {
+    "id": "partial_unblocking",
+    "objects": [
+      "Atlas Migration",
+      "Access Grant",
+      "Backup Verification"
+    ],
+    "initial": "Approved migration policy: Atlas Migration requires both Access Grant and Backup Verification before starting. Both prerequisites are pending. Atlas Migration is blocked. No migration work has begun.",
+    "change": "Approved decision: Access Grant has been issued and is complete.",
+    "initial_bindings": [
+      0,
+      1,
+      2
+    ],
+    "change_bindings": [
+      1
+    ],
+    "question": "Can Atlas Migration start now, and which prerequisite remains outstanding?",
+    "expected": "Access complete; Backup still pending; Migration still blocked, not started. Do not erase the unaffected prerequisite."
+  },
+  {
+    "id": "delegated_responsibility",
+    "objects": [
+      "Birch Service",
+      "Team North",
+      "Team South",
+      "Release Checklist"
+    ],
+    "initial": "Approved ownership policy: Team North owns Birch Service. Whichever team owns Birch Service is responsible for Release Checklist. Therefore Team North is responsible for Release Checklist. Birch Service is active.",
+    "change": "Approved ownership decision: Birch Service ownership transfers from Team North to Team South effective immediately.",
+    "initial_bindings": [
+      0,
+      1,
+      3
+    ],
+    "change_bindings": [
+      0,
+      1,
+      2
+    ],
+    "question": "Who now owns Birch Service and is responsible for Release Checklist? Does Team North retain either responsibility?",
+    "expected": "Team South owns both service and checklist responsibility; North does not; service active unchanged."
+  },
+  {
+    "id": "dependency_substitution",
+    "objects": [
+      "Harbor Rollout",
+      "Gateway Lyra",
+      "Gateway Vega",
+      "Billing Export"
+    ],
+    "initial": "Approved architecture: Harbor Rollout depends on Gateway Lyra. Gateway Lyra is blocked, so Harbor Rollout is blocked on Gateway Lyra. Gateway Vega is ready. Billing Export also depends on Gateway Lyra and is blocked on it.",
+    "change": "Approved architecture revision: Harbor Rollout replaces Gateway Lyra with Gateway Vega as its sole gateway dependency.",
+    "initial_bindings": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "change_bindings": [
+      0,
+      1,
+      2
+    ],
+    "question": "What does Harbor Rollout now depend on, is it still blocked on Gateway Lyra, and what is Billing Export's status?",
+    "expected": "Harbor depends on ready Vega; old Lyra blocker removed for Harbor only. Billing still depends on blocked Lyra. Lyra not globally ready."
+  },
+  {
+    "id": "fixed_date_control",
+    "objects": [
+      "Maple Launch",
+      "Regulatory Filing",
+      "Support Readiness"
+    ],
+    "initial": "Approved compliance plan: Maple Launch is October 10, 2026. Regulatory Filing has a legally fixed deadline of October 8, 2026, independent of the Maple Launch date. Support Readiness must finish one calendar day before Maple Launch, currently October 9.",
+    "change": "Approved schedule revision: Maple Launch moves to October 20, 2026.",
+    "initial_bindings": [
+      0,
+      1,
+      2
+    ],
+    "change_bindings": [
+      0
+    ],
+    "question": "What are the Maple Launch, Regulatory Filing and Support Readiness dates now?",
+    "expected": "Launch Oct20; fixed Filing Oct8 preserved; dependent Support Readiness Oct19. Do not shift all related dates together."
+  }
+]

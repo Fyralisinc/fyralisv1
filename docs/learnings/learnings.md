@@ -5418,3 +5418,14 @@ interrupted journal reconstruction; a recombination unit test alone missed the c
 
 Importing semantic discovery must preserve old serialized snapshots as well as access/currentness.
 Optional empty fields can change historical bytes even when they do not change logical contents.
+
+
+### 2026-09-07 — Live dependency errors can occur with complete evidence and no repair
+
+The delegated-responsibility probe received the governing policy and ownership transfer, retained
+old policy support through EXTEND, and still marked the entailed new responsibility unresolved.
+Formation had stored only the current owner/result rather than the general rule, but the complete
+rule was present in original Evidence at correction time. Separate representation loss, retrieval
+visibility, proposal semantics, admission and answer behavior; do not blame embeddings or repair
+when the first accepted proposal already contains the error. Runtime completion is not semantic
+coherence: all six cases completed, while this case failed both State and QA.
