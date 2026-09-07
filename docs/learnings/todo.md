@@ -622,3 +622,11 @@ rule-guidance implementation item (DEC293). Fresh revised-policy six-case live g
 State and answers; both supported policies share provider-free-verified guidance. Full-company
 coherence and missing-basis/candidate completeness remain open; the six cases do not establish a
 separate stale-State QA or old-policy live result. No temporary runtime cleanup introduced.
+
+
+2026-09-07: Complete the authorized practical full-story execution under Search3/larger budgets:
+161records/eightwidth20 batches/13answered questions; retained live checkpoints available. General
+coherence remains open, specifically temporal scope of no-later-measurement qualifiers beside new
+episodes. All affected entries were visible and explicitly kept; retrieval expansion alone is not
+its diagnosis. This run does not establish cold Search or open-world registry qualification. No
+new temporary runtime cleanup; completed/failed preflight DBs removed with dumps preserved.

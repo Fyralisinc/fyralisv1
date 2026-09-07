@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import traceback
 import uuid
 from datetime import UTC, datetime
@@ -93,6 +94,11 @@ def main():
     )
     # CompanyYear's identity requires a positive accounting ceiling. Transport has no total cap.
     if args.resume:
+        archive = run / ("before-resume-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ"))
+        archive.mkdir()
+        for name in ("frozen.json", "state.json", "receipt.json", "manifest.json", "latest.dump"):
+            if (run / name).exists():
+                shutil.copyfile(run / name, archive / name)
         frozen = json.loads((run / "frozen.json").read_text())
         database = frozen["database"]
         assert frozen["config"] == config.model_dump(mode="json")

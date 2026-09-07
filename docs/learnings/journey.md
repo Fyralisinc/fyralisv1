@@ -6,6 +6,10 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Practical live story completes161 records, eight20-signal batches, automatic Learning and13
+  answered questions with48 LLM/178 embedding calls and call-free replay. Larger context/Search3
+  in a6078455;91 targeted tests pass. Conservative coherence gate remains failed: January entries
+  retain no-later-review clauses after February data. See practical-company-story-20260907 report.
 - Dependency Evidence boundary repaired: selected direct/indirect/read-only State now exposes its
   available complete basis equally. Both prompt arms preserve explicit operative rules and allow
   visible Evidence to correct QA State. 251 targeted checks pass; fresh revised-policy live suite
@@ -13382,3 +13386,16 @@ embedding calls, zero repairs, verified checkpoints/manifests and call-free repl
 credential environment failed before any call; preserved separately and resumed using existing
 configuration. Three pre-existing architecture import violations remain recorded. No reviewer,
 schema or broad hydration added; original history is preserved. See Evidence boundary repair report.
+
+
+### 2026-09-07 — Practical full story completed with retained semantic finding
+
+Implemented DEC294 and ran actual width20 ingestion/Assimilation, source correction, Learning and
+QA with real State embeddings.48 LLM/178 embedding calls, two successful ordinary repairs, no live
+interruption, all13 answers correct on inspection, verified manifests and call-free final replay.
+The earlier dependency failure does not recur: target transitions and release resolution are
+reflected across State. Remaining strict coherence failure is temporal qualification of old
+no-later-measurement clauses, despite February observations. Do not equate correct answers with
+clean State. Archived resume metadata/dump before continuation and proved completed preflight
+resume without calls. Preflight databases removed after dumps; live DB/checkpoints retained.
+Report: docs/reports/practical-company-story-20260907.md.

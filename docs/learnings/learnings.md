@@ -5449,3 +5449,14 @@ available governing basis just as indirect State does. Packet-level regressions 
 direct, indirect and read-only scopes and unavailable basis. A scripted model must select its
 intended operation basis explicitly: using every model-visible record silently changes a test
 when retrieval improves and can stop an intentionally invalid proposal from entering repair.
+
+
+### 2026-09-07 — An episode fact and a knowledge-status qualifier age differently
+
+The full width20 story retains correct January durations and adds correct February outcomes, but
+KEEP preserves January sentences saying no later review had been measured. The model explicitly
+justifies keeping a distinct historical episode. Check whether every clause shares that temporal
+scope: retain the historical measurement while revising or explicitly dating knowledge-status
+claims. Large context and correct QA do not themselves resolve this distinction. Also retain old
+cold-Search evaluation outcomes separately when a user-authorized larger bootstrap makes those
+records visible initially; do not force ritual Search to manufacture discovery proof.
