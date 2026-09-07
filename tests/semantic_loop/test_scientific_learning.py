@@ -4,6 +4,7 @@ from datetime import datetime
 import pytest
 from psycopg import Connection
 
+from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import EvidenceId, FrozenClock, ObjectId, RunId, TenantId
 from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest
@@ -100,14 +101,16 @@ class ScientificModel:
     ) -> LearningHypothesisOutput:
         self.hypothesis_requests.append(request)
         if self.search_first and not request.search_rounds:
-            return LearningHypothesisOutput(
+            return fixture_output(
+                request,
                 decision="search",
                 search_questions=("Which release episodes had assigned rollback ownership?",),
                 reason="Search for a disconfirming ownership case.",
             )
         if self.investigate:
             support = request.trajectories[:1]
-            return LearningHypothesisOutput(
+            return fixture_output(
+                request,
                 decision="investigation",
                 basis_entry_version_ids=tuple(
                     sorted(
@@ -129,7 +132,8 @@ class ScientificModel:
                 request.trajectories[:2] if self.contextualize_non_support else request.trajectories
             )
             context = request.trajectories[2:] if self.contextualize_non_support else ()
-            return LearningHypothesisOutput(
+            return fixture_output(
+                request,
                 decision="no_candidate",
                 basis_entry_version_ids=tuple(
                     sorted({entry.entry_version_id for case in support for entry in case.entries})
@@ -150,7 +154,8 @@ class ScientificModel:
                 support_items.append(item)
                 support_owners.add(owner_id)
         support = tuple(support_items)
-        return LearningHypothesisOutput(
+        return fixture_output(
+            request,
             decision="learned_belief",
             basis_entry_version_ids=tuple(
                 sorted({entry.entry_version_id for case in support for entry in case.entries})
@@ -212,7 +217,8 @@ class LifecycleScientificModel:
         falsification = request.trajectories[2:3] or request.trajectories[:1]
         target = request.target_entry_version_id
         if target is None:
-            return LearningHypothesisOutput(
+            return fixture_output(
+                request,
                 decision="learned_belief",
                 basis_entry_version_ids=tuple(
                     sorted({entry.entry_version_id for case in grounding for entry in case.entries})
@@ -231,7 +237,8 @@ class LifecycleScientificModel:
         active = next(
             item for item in request.active_synthesized_entries if item.entry_version_id == target
         )
-        return LearningHypothesisOutput(
+        return fixture_output(
+            request,
             decision="learned_belief",
             basis_entry_version_ids=tuple(
                 sorted({entry.entry_version_id for case in grounding for entry in case.entries})
@@ -680,9 +687,7 @@ def test_frontier_carries_unselected_state_once_then_drops_it(
         )
     )
     assert first.disposition == "queued"
-    first_issued = {
-        item.entry_version_id for item in model.discovery_requests[0].frontier_entries
-    }
+    first_issued = {item.entry_version_id for item in model.discovery_requests[0].frontier_entries}
     first_selected = {model.discovery_requests[0].frontier_entries[0].entry_version_id}
     first_unselected = first_issued - first_selected
 
@@ -707,9 +712,7 @@ def test_frontier_carries_unselected_state_once_then_drops_it(
         )
     )
     assert second.disposition == "queued"
-    second_issued = {
-        item.entry_version_id for item in model.discovery_requests[1].frontier_entries
-    }
+    second_issued = {item.entry_version_id for item in model.discovery_requests[1].frontier_entries}
     assert first_unselected <= second_issued
 
     third = loop.run_frontier_once(
@@ -722,9 +725,7 @@ def test_frontier_carries_unselected_state_once_then_drops_it(
         )
     )
     assert third.disposition == "queued"
-    third_issued = {
-        item.entry_version_id for item in model.discovery_requests[2].frontier_entries
-    }
+    third_issued = {item.entry_version_id for item in model.discovery_requests[2].frontier_entries}
     assert first_unselected.isdisjoint(third_issued)
 
 
@@ -1177,7 +1178,8 @@ def test_scientific_learning_frontier_searches_then_abstains_and_replays(
             (str(tenant), frontier.seed_ids[0]),
         ).fetchone()
     assert response is not None
-    assert response[0]["grounding_trajectory_ids"]
+    assert response[0]["decision"] == "no_candidate"
+    assert not response[0]["grounding_trajectory_ids"]
     assert response[0]["proposal"] is None
 
     replay = loop.run_next_seed(seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]}))
@@ -1214,7 +1216,7 @@ def test_scientific_learning_writes_one_admitted_synthesized_belief(
     assert outcome is not None and outcome.disposition == "learned_belief"
     assert outcome.admission_receipt is not None
     assert outcome.admission_receipt.disposition == "candidate"
-    assert outcome.admission_receipt.shadow_learning_version == "shadow-learning-v3"
+    assert outcome.admission_receipt.shadow_learning_version == "shadow-learning-v4"
     assert outcome.admission_receipt.reviewed_falsification_test_trajectory_ids
     with connection_factory() as connection:
         response_row = connection.execute(
@@ -1226,14 +1228,11 @@ def test_scientific_learning_writes_one_admitted_synthesized_belief(
         ).fetchone()
     assert response_row is not None
     response_json = response_row[0]
-    grounding_ids = set(response_json["grounding_trajectory_ids"])
-    falsification_ids = set(response_json["falsification_trajectory_ids"])
-    assert outcome.admission_receipt.independent_episode_count == 2
+    assessment_json = response_json["assessment"]
+    assert sum(case["grounding"] for case in assessment_json["cases"]) == 2
+    assert outcome.admission_receipt.assessed_grounding_case_count == 2
+    assert outcome.admission_receipt.independent_episode_count is None
     assert len(outcome.admission_receipt.basis_trajectory_ids) == 2
-    assert grounding_ids == set(outcome.admission_receipt.basis_trajectory_ids)
-    assert falsification_ids == set(
-        outcome.admission_receipt.reviewed_falsification_test_trajectory_ids
-    )
     assert outcome.state_write is not None
     assert seed_request.fallback_owner_object_id is not None
     assert outcome.state_write.object_state_receipt.updates[0].object_id != (
@@ -1250,7 +1249,7 @@ def test_scientific_learning_writes_one_admitted_synthesized_belief(
     assert count == (1,)
 
 
-def test_scientific_learning_declines_add_without_one_trusted_shared_owner(
+def test_scientific_learning_accepts_issued_semantic_owner_without_shared_connector(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
@@ -1272,8 +1271,11 @@ def test_scientific_learning_declines_add_without_one_trusted_shared_owner(
     outcome = loop.run_next_seed(seed_request)
 
     assert frontier.disposition == "queued"
-    assert outcome is not None and outcome.disposition == "admission_rejected"
-    assert outcome.reason in {"natural_owner_unavailable", "wrong_natural_owner"}
+    assert outcome is not None and outcome.disposition == "learned_belief"
+    assert outcome.state_write is not None
+    assert outcome.state_write.object_state_receipt.updates[0].object_id in {
+        owner.object_id for owner in model.hypothesis_requests[-1].owner_candidates
+    }
     with connection_factory() as connection:
         synthesized = connection.execute(
             """
@@ -1289,11 +1291,11 @@ def test_scientific_learning_declines_add_without_one_trusted_shared_owner(
             """,
             (str(tenant), frontier.seed_ids[0]),
         ).fetchone()
-    assert synthesized == (0,)
-    assert terminal == ("completed", "admission_rejected")
+    assert synthesized == (1,)
+    assert terminal == ("completed", "learned_belief")
 
 
-def test_scientific_learning_uses_trusted_fallback_when_natural_owner_is_unavailable(
+def test_scientific_learning_issues_company_owner_without_overriding_selected_subject(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
@@ -1319,8 +1321,12 @@ def test_scientific_learning_uses_trusted_fallback_when_natural_owner_is_unavail
     assert seed_request.fallback_owner_object_id is not None
     assert outcome is not None and outcome.disposition == "learned_belief"
     assert outcome.state_write is not None
-    assert outcome.state_write.object_state_receipt.updates[0].object_id == (
-        seed_request.fallback_owner_object_id
+    assert seed_request.fallback_owner_object_id in {
+        owner.object_id for owner in model.hypothesis_requests[-1].owner_candidates
+    }
+    assert (
+        outcome.state_write.object_state_receipt.updates[0].object_id
+        == outcome.admission_receipt.natural_owner_id
     )
 
 
@@ -1410,9 +1416,7 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
     assert first_outcome is not None and first_outcome.disposition == "learned_belief"
     assert first_outcome.state_write is not None
     first_update = first_outcome.state_write.object_state_receipt.updates[0]
-    first_state = store.load_version(
-        tenant, viewer, fallback.object_id, first_update.state_version
-    )
+    first_state = store.load_version(tenant, viewer, fallback.object_id, first_update.state_version)
     assert first_state is not None
     first_belief = next(
         entry for entry in first_state.active_entries if entry.formation_mode == "synthesized"
@@ -1427,18 +1431,18 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
         changed_projects = changed_projects[:1]
         # Discovery deliberately ignores the correction. Trusted maintenance must still run.
         original_discover = model.discover_learning
+
         def ignore_challenge(request):
             original_discover(request)
             return LearningDiscoveryOutput()
+
         monkeypatch.setattr(model, "discover_learning", ignore_challenge)
     for index, project in enumerate(changed_projects, start=1):
         current_snapshot = learning_snapshot(
             RunId(f"scientific-learning-lifecycle-revision-snapshot-{index}"),
             EvidenceId(first_evidence_row[0]),
         )
-        target = store.load(
-            tenant, viewer, current_snapshot, (project.object_id,)
-        ).targets[0]
+        target = store.load(tenant, viewer, current_snapshot, (project.object_id,)).targets[0]
         assert target.current is not None and len(target.current.active_entries) == 1
         predecessor = target.current.active_entries[0]
         connector_ids = tuple(
@@ -1513,9 +1517,7 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
                         turn_request_digest=str(index + 3) * 64,
                         model_evidence_ids=(evidence.evidence_id,),
                         trigger_evidence_ids=(evidence.evidence_id,),
-                        governing_synthesized_entry_version_ids=(
-                            first_belief.entry_version_id,
-                        ),
+                        governing_synthesized_entry_version_ids=(first_belief.entry_version_id,),
                     ),
                 ),
             ),
@@ -1543,11 +1545,15 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
         assert row == ("testing",)
         return
     if single_change:
+
         class Interrupted(BaseException):
             pass
+
         original_apply = loop._state_writer.apply
+
         def interrupt_write(transition):
             raise Interrupted()
+
         monkeypatch.setattr(loop._state_writer, "apply", interrupt_write)
         with pytest.raises(Interrupted):
             loop.run_next_seed(second_seed_base)
@@ -1657,7 +1663,8 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
                 ([str(item) for item in basis], str(tenant), entry.entry_version_id),
             )
     support_ids = tuple(sorted(item.trajectory_id for item in support))
-    output = LearningHypothesisOutput(
+    output = fixture_output(
+        model_request,
         decision="learned_belief",
         basis_entry_version_ids=tuple(
             sorted(entry.entry_version_id for case in support for entry in case.entries)
@@ -1726,9 +1733,7 @@ def test_scientific_learning_exposes_completed_sibling_write_to_next_seed(
         == first.state_write.object_state_receipt.updates[0].object_id
     )
     calls = len(model.hypothesis_requests)
-    replay = loop.run_next_seed(
-        seed_request.model_copy(update={"seed_id": frontier.seed_ids[1]})
-    )
+    replay = loop.run_next_seed(seed_request.model_copy(update={"seed_id": frontier.seed_ids[1]}))
     assert replay is not None and replay.replayed
     assert len(model.hypothesis_requests) == calls
 
@@ -1844,7 +1849,8 @@ def test_scientific_learning_accepts_derived_focus_from_more_than_eight_trajecto
         1,
         model_request,
     )
-    output = LearningHypothesisOutput(
+    output = fixture_output(
+        model_request,
         decision="investigation",
         basis_entry_version_ids=tuple(
             sorted(entry.entry_version_id for case in trajectories for entry in case.entries)

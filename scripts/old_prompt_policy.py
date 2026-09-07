@@ -14,9 +14,13 @@ def use_current_repair_contract(policy: ModuleType) -> ModuleType:
 
     policy.trusted_instructions = with_current_meaning
     policy._repair_guidance = prompts._repair_guidance
-    policy.PROMPT_VERSION = f"{policy.PROMPT_VERSION}+meaning-and-repair-{prompts.PROTOCOL_VERSION}"
+    policy.PROMPT_VERSION = (
+        f"{policy.PROMPT_VERSION}+meaning-and-repair-"
+        f"{prompts.PROMPT_VERSION}-{prompts.PROTOCOL_VERSION}"
+    )
     policy.STATE_ONLY_PROMPT_VERSION = (
-        f"{policy.STATE_ONLY_PROMPT_VERSION}+meaning-and-repair-{prompts.STATE_ONLY_PROTOCOL_VERSION}"
+        f"{policy.STATE_ONLY_PROMPT_VERSION}+meaning-and-repair-"
+        f"{prompts.STATE_ONLY_PROMPT_VERSION}-{prompts.STATE_ONLY_PROTOCOL_VERSION}"
     )
     policy.PROTOCOL_VERSION = prompts.PROTOCOL_VERSION
     policy.STATE_ONLY_PROTOCOL_VERSION = prompts.STATE_ONLY_PROTOCOL_VERSION

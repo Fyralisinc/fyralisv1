@@ -30,6 +30,12 @@ remains historically valid. A source saying no later result was known establishe
 knowledge at its cutoff, not an unlimited absence in the company. If that distinction matters, put
 the cutoff in the persisted answer itself, or omit the incidental knowledge-status clause while
 preserving the outcome. Do not treat public visibility as whether a participant was informed.
+A separately time-scoped answer stays active while it remains true: a February outcome does not
+supersede a January outcome. Do not CLOSE a January-specific entry as no_longer_current merely
+because a later review occurred, or turn that historical entry into a latest-review summary.
+KEEP a supported explicit as-of answer unchanged; REVISE only a clause whose meaning or necessary
+scope changes, retaining the historical measurement. CLOSE only when the entry's own question
+has ceased to apply or its assertion is withdrawn, not simply because another period now exists.
 Return complete resulting entries, preserving their identities; use a new identity only for a new
 independently changing question. Do not invent events, change old measurements, or erase history.
 """

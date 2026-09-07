@@ -171,9 +171,9 @@ class ObjectLocalStateEntryMutation(Contract):
         if self.formation_mode == "observed":
             if self.basis_state_entry_version_ids or self.learning_receipt_digest is not None:
                 raise ValueError("observed State entries cannot carry synthesized lineage")
-        elif len(self.basis_state_entry_version_ids) < 2 or self.learning_receipt_digest is None:
+        elif len(self.basis_state_entry_version_ids) < 1 or self.learning_receipt_digest is None:
             raise ValueError(
-                "synthesized State entries require multiple State bases and a Learning receipt"
+                "synthesized State entries require observed State support and a Learning receipt"
             )
         if self.operation == "add":
             if self.entry_version != 1 or self.predecessor_version_id is not None:
@@ -277,9 +277,9 @@ class ObjectLocalStateEntryRecord(Contract):
         if self.formation_mode == "observed":
             if self.basis_state_entry_version_ids or self.learning_receipt_digest is not None:
                 raise ValueError("observed State entries cannot carry synthesized lineage")
-        elif len(self.basis_state_entry_version_ids) < 2 or self.learning_receipt_digest is None:
+        elif len(self.basis_state_entry_version_ids) < 1 or self.learning_receipt_digest is None:
             raise ValueError(
-                "synthesized State entries require multiple State bases and a Learning receipt"
+                "synthesized State entries require observed State support and a Learning receipt"
             )
         if (self.entry_version == 1) != (self.predecessor_version_id is None):
             raise ValueError("State-entry predecessor must agree with its version")

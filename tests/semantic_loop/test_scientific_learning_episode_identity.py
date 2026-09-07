@@ -32,7 +32,7 @@ class _TrajectoryCursor:
         return [self._rows[self._ordinal]]
 
 
-def test_state_dimensions_share_object_episode_identity_for_admission(monkeypatch: Any) -> None:
+def test_history_container_identity_preserves_legacy_receipt_replay(monkeypatch: Any) -> None:
     object_ordinals = (*range(1, 9), *range(1, 5))
     rows = tuple(
         {
@@ -140,18 +140,44 @@ def test_many_basis_trajectories_from_one_episode_terminalize_without_writing() 
             ),
         ),
     )
+    from fyralis.semantic_loop.learning_assessment import (
+        LearningAssessedCase,
+        LearningMeaningAssessment,
+        LearningObservation,
+    )
+
     output = LearningHypothesisOutput(
         decision="learned_belief",
-        basis_entry_version_ids=tuple(
-            sorted({entry.entry_version_id for case in trajectories for entry in case.entries})
+        reason="These descriptions concern one occurrence.",
+        assessment=LearningMeaningAssessment(
+            claim_change="new",
+            comparison_unit="One business occurrence",
+            cases=(
+                LearningAssessedCase(
+                    scope="The one shared occurrence",
+                    observations=tuple(
+                        LearningObservation(
+                            entry_version_id=entry.entry_version_id, quote=entry.statement
+                        )
+                        for history in trajectories
+                        for entry in history.entries
+                    ),
+                    grounding=True,
+                    falsification_test=True,
+                    counterexample=False,
+                ),
+            ),
+            case_separation=("Multiple dimensions describe one occurrence, "
+                             "not separate observations."),
+            contribution="additional_understanding",
+            contribution_explanation="A proposed relationship requiring further cases.",
+            related_entry_version_ids=(),
+            owner_object_id=ObjectId("shared-system"),
+            owner_reason="The issued workflow is the subject.",
         ),
-        grounding_trajectory_ids=tuple(item.trajectory_id for item in trajectories),
-        falsification_trajectory_ids=(trajectories[-1].trajectory_id,),
         proposal=LearningProposal(
-            text="The reviewed workflow shows a shared pattern.",
-            dimension="shared review pattern",
+            text="The reviewed workflow shows a shared pattern.", dimension="shared review pattern"
         ),
-        reason="The dimensions agree, but they all belong to one trusted episode.",
     )
     request = cast(
         ScientificLearningSeedRequest,
@@ -170,7 +196,7 @@ def test_many_basis_trajectories_from_one_episode_terminalize_without_writing() 
     )
 
     assert outcome.disposition == "admission_rejected"
-    assert outcome.reason == "insufficient_independent_episodes"
+    assert outcome.reason == "insufficient_assessed_grounding_cases"
     assert outcome.provider_calls == 2
     assert outcome.search_count == 1
     assert outcome.state_write is None

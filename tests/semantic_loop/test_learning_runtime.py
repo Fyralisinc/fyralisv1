@@ -150,8 +150,8 @@ def test_learning_contract_accepts_two_trajectories_and_twelve_basis_episodes() 
     )
     assert (
         ShadowLearningReceipt.model_json_schema()["properties"]["independent_episode_count"][
-            "maximum"
-        ]
+            "anyOf"
+        ][0]["maximum"]
         == 12
     )
 

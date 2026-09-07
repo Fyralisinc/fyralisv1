@@ -2,6 +2,7 @@
 
 import pytest
 
+from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.foundation import FrozenClock, ObjectId, RunId
 from fyralis.objects import ObjectKind
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, RetrievalBudget
@@ -165,7 +166,7 @@ def test_six_case_learning_and_citation_repair_preserve_comparison(
             )
             assert len(request.trajectories) == 6
             assert len(self.selected) == 12 and len(self.inspected) == 30
-            return LearningHypothesisOutput(
+            return fixture_output(request,
                 decision="learned_belief",
                 reason="Compare the six measured January cases.",
                 grounding_trajectory_ids=tuple(c.trajectory_id for c in request.trajectories),

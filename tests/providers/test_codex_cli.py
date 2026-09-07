@@ -10,6 +10,7 @@ import pytest
 from pydantic import ValidationError
 
 from fyralis.evaluation import EvaluationOnlyModelAdapter
+from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.foundation import HandleKind, ObjectId, RunHandle, RunId, TenantId
 from fyralis.providers import (
     CodexCliConfig,
@@ -446,7 +447,6 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
                             "object": atlas.token,
                             "add": [
                                 {
-
                                     "dimension": "deployment review status",
                                     "epistemic_form": "governing_fact",
                                     "statement": "Atlas deployment is approved.",
@@ -819,7 +819,6 @@ def test_codex_cli_projects_exact_signal_semantics_and_authority_ceiling() -> No
                         "retain attribution and meeting context."
                     ),
                     epistemic_ceiling="attributed_report",
-
                 ),
             ),
         }
@@ -841,7 +840,6 @@ def test_codex_cli_projects_exact_signal_semantics_and_authority_ceiling() -> No
                     "retain attribution and meeting context."
                 ),
                 "epistemic_ceiling": "attributed_report",
-
             }
         ],
     }
@@ -856,7 +854,6 @@ def test_codex_cli_projects_claim_ceiling_without_origin_permission() -> None:
                     signal_type="executive_email.graph.message.body.content",
                     description="An attributed executive communication and its explicit acts.",
                     epistemic_ceiling="attributed_report",
-
                 ),
             ),
         }
@@ -1476,16 +1473,13 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
         else:
             assert "FROZEN HYPOTHESIS CONTEXT" in prompt
             assert "never raw Evidence" in prompt
-            assert "Unreferenced issued cases are\nneutral" in prompt
+            assert "Unselected histories need" in prompt
             properties = schema["properties"]
             assert set(properties) == {
                 "decision",
                 "reason",
                 "search_questions",
-                "basis_entry_version_ids",
-                "grounding_trajectory_ids",
-                "falsification_trajectory_ids",
-                "counterexample_trajectory_ids",
+                "assessment",
                 "proposal",
             }
             payload = {
@@ -1508,6 +1502,9 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
                     "retire": False,
                 },
             }
+        if calls == 2:
+            payload["proposal"] = LearningProposal.model_validate(payload["proposal"])
+            payload = fixture_output(hypothesis_request, **payload).model_dump(mode="json")
         _output_path(command).write_text(json.dumps(payload), encoding="utf-8")
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
 
@@ -1517,7 +1514,8 @@ def test_codex_cli_provider_runs_scientific_learning_stages() -> None:
 
     assert discovery.seeds[0].focus_object_ids == (ObjectId("companyyear"),)
     assert discovery.seeds[0].target_entry_version_id == "learned-readiness-v1"
-    assert hypothesis == LearningHypothesisOutput(
+    assert hypothesis == fixture_output(
+        hypothesis_request,
         decision="learned_belief",
         grounding_trajectory_ids=("trajectory-1", "trajectory-2"),
         basis_entry_version_ids=tuple(

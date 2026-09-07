@@ -56,6 +56,8 @@ from fyralis.semantic_loop.object_states import (
     object_local_state_entry_version_id,
 )
 
+from .learning_assessment import LearningMeaningAssessment, assess_learning_meaning
+
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 SHADOW_LEARNING_VERSION: Literal["shadow-learning-v2"] = "shadow-learning-v2"
@@ -74,10 +76,11 @@ class LearningStateEntryVersion(Contract):
     entry_version_id: NonEmpty
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
+    source_lineage_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
 
 
 class LearningTrajectory(Contract):
-    """A bounded episode trajectory frozen by trusted selection, not named by the model."""
+    """An Object-history container; its legacy episode_id does not certify a business case."""
 
     trajectory_id: NonEmpty
     episode_id: NonEmpty
@@ -144,7 +147,13 @@ class ShadowLearningContext(Contract):
     """One access-scoped and bounded input frozen before a shadow proposal is assessed."""
 
     access_scope_digest: Digest
-    trajectories: Annotated[tuple[LearningTrajectory, ...], Field(min_length=2, max_length=12)]
+    assessment: LearningMeaningAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    assessment_operation: Literal["add", "revise", "close"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    trajectories: Annotated[tuple[LearningTrajectory, ...], Field(min_length=1, max_length=12)]
     eligible_owner_ids_nearest_first: Annotated[
         tuple[ObjectId, ...], Field(min_length=1, max_length=8)
     ]
@@ -155,6 +164,10 @@ class ShadowLearningContext(Contract):
 
     @model_validator(mode="after")
     def coherent_context(self) -> ShadowLearningContext:
+        if (self.assessment is None) != (self.assessment_operation is None):
+            raise ValueError("Learning assessment and operation must be supplied together")
+        if self.assessment is None and len(self.trajectories) < 2:
+            raise ValueError("Legacy Learning requires multiple histories")
         trajectory_ids = tuple(item.trajectory_id for item in self.trajectories)
         if trajectory_ids != tuple(sorted(set(trajectory_ids))):
             raise ValueError("Learning trajectories must be unique and ordered")
@@ -181,8 +194,8 @@ class ShadowLearningProposal(Contract):
     statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
     owner_object_id: ObjectId
     target_entry_version_id: str | None = None
-    basis_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(min_length=2, max_length=12)]
-    basis_entry_version_ids: Annotated[tuple[NonEmpty, ...], Field(min_length=2, max_length=64)]
+    basis_trajectory_ids: Annotated[tuple[NonEmpty, ...], Field(min_length=1, max_length=12)]
+    basis_entry_version_ids: Annotated[tuple[NonEmpty, ...], Field(min_length=1, max_length=64)]
     counterexample_review_digest: Digest
     addressed_counterexample_trajectory_ids: Annotated[
         tuple[NonEmpty, ...], Field(max_length=12)
@@ -219,15 +232,20 @@ class ShadowLearningReceipt(Contract):
     """Digest-bound result of trusted shadow admission; ``would_write`` is always false."""
 
     shadow_learning_version: Literal[
-        "shadow-learning-v1", "shadow-learning-v2", "shadow-learning-v3"
+        "shadow-learning-v1", "shadow-learning-v2", "shadow-learning-v3", "shadow-learning-v4"
     ] = SHADOW_LEARNING_VERSION
     candidate_id: NonEmpty
     context_digest: Digest
     proposal_digest: Digest
     disposition: Literal["candidate", "rejected"]
-    rejection_reasons: tuple[ShadowLearningRejection, ...]
+    rejection_reasons: tuple[str, ...]
     natural_owner_id: ObjectId
-    independent_episode_count: Annotated[int, Field(ge=0, le=12)]
+    independent_episode_count: Annotated[int, Field(ge=0, le=12)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    assessed_grounding_case_count: Annotated[int, Field(ge=0, le=12)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     basis_trajectory_ids: tuple[NonEmpty, ...]
     basis_entry_version_ids: tuple[NonEmpty, ...]
     reviewed_counterexample_trajectory_ids: tuple[NonEmpty, ...]
@@ -238,6 +256,16 @@ class ShadowLearningReceipt(Contract):
 
     @model_validator(mode="after")
     def coherent_receipt(self) -> ShadowLearningReceipt:
+        if self.shadow_learning_version == "shadow-learning-v4":
+            if (
+                self.independent_episode_count is not None
+                or self.assessed_grounding_case_count is None
+            ):
+                raise ValueError("v4 records model-assessed cases, not certified independence")
+        elif (
+            self.independent_episode_count is None or self.assessed_grounding_case_count is not None
+        ):
+            raise ValueError("Historical receipt requires its original episode count")
         if (self.disposition == "candidate") != (not self.rejection_reasons):
             raise ValueError("Shadow Learning disposition must agree with rejection reasons")
         if self.receipt_digest != _receipt_digest(self):
@@ -267,6 +295,11 @@ class LearningStateTransition(Contract):
         if self.effect.effect_ordinal != 1 or len(self.effect.entry_mutations) != 1:
             raise ValueError("one Learning invocation applies exactly one State transition")
         mutation = self.effect.entry_mutations[0]
+        if (
+            self.context.assessment_operation is not None
+            and mutation.operation != self.context.assessment_operation
+        ):
+            raise ValueError("Learning transition changed its assessed operation")
         if self.effect.object_id != self.admission_receipt.natural_owner_id:
             raise ValueError("Learning transition changed its natural owner")
         if self.effect.access_scope_digest != self.context.access_scope_digest:
@@ -318,7 +351,7 @@ class LearningModelRequest(Contract):
     )
     prompt_version: Literal["learning-prompt-v1", "learning-prompt-v2"] = LEARNING_PROMPT_VERSION
     learning_run_id: RunId
-    trajectories: Annotated[tuple[LearningTrajectory, ...], Field(min_length=2, max_length=12)]
+    trajectories: Annotated[tuple[LearningTrajectory, ...], Field(min_length=1, max_length=12)]
     eligible_owner_ids_nearest_first: Annotated[
         tuple[ObjectId, ...], Field(min_length=1, max_length=8)
     ]
@@ -344,6 +377,9 @@ class LearningModelRequest(Contract):
 class LearningModelOutput(Contract):
     """Strict semantic decision returned by one Learning model call."""
 
+    assessment: LearningMeaningAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     decision: Literal["no_candidate", "transition"]
     operation: Literal["add", "revise", "close"] | None = None
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
@@ -405,7 +441,8 @@ class LearningModelOutput(Contract):
             raise ValueError(
                 "Learning transition requires operation, dimension, statement and owner"
             )
-        if len(self.basis_trajectory_ids) < 2 or len(self.basis_entry_version_ids) < 2:
+        minimum = 2 if self.assessment is None else 1
+        if len(self.basis_trajectory_ids) < minimum or len(self.basis_entry_version_ids) < minimum:
             raise ValueError("Learning transition requires multiple trajectory and State bases")
         if self.operation == "add":
             if self.target_entry_version_id is not None:
@@ -1471,6 +1508,9 @@ def assess_shadow_learning_candidate(
 ) -> ShadowLearningReceipt:
     """Assess one proposal structurally and return a non-writing, replayable receipt."""
 
+    if context.assessment is not None:
+        return _assess_meaning_candidate(context, proposal)
+
     trajectories = {item.trajectory_id: item for item in context.trajectories}
     selected = tuple(
         trajectories[trajectory_id]
@@ -1568,6 +1608,97 @@ def assess_shadow_learning_candidate(
     )
 
 
+def _assess_meaning_candidate(
+    context: ShadowLearningContext, proposal: ShadowLearningProposal
+) -> ShadowLearningReceipt:
+    """Versioned admission replays clause references and authority, not semantic truth."""
+    assert context.assessment is not None and context.assessment_operation is not None
+    observed = {
+        entry.entry_version_id: entry.statement
+        for history in context.trajectories
+        for entry in history.entries
+    }
+    target = next(
+        (
+            entry
+            for entry in context.active_synthesized_entries
+            if entry.entry_version_id == proposal.target_entry_version_id
+        ),
+        None,
+    )
+    result = assess_learning_meaning(
+        context.assessment,
+        observed_statements=observed,
+        related_entry_ids=frozenset(observed)
+        | frozenset(entry.entry_version_id for entry in context.active_synthesized_entries),
+        owner_ids=frozenset(context.eligible_owner_ids_nearest_first),
+        operation=context.assessment_operation,
+        target_entry_version_id=proposal.target_entry_version_id,
+        target_owner_id=target.owner_object_id if target else None,
+    )
+    reasons = list(result.rejection_reasons)
+    expected_histories = tuple(
+        sorted(
+            history.trajectory_id
+            for history in context.trajectories
+            if any(
+                entry.entry_version_id in result.basis_entry_version_ids
+                for entry in history.entries
+            )
+        )
+    )
+    if (
+        proposal.basis_entry_version_ids != result.basis_entry_version_ids
+        or proposal.basis_trajectory_ids != expected_histories
+    ):
+        reasons.append("basis_entry_mismatch")
+    owner = target.owner_object_id if target else context.assessment.owner_object_id
+    if proposal.owner_object_id != owner:
+        reasons.append("learning_assessed_owner_changed")
+    if target is not None and proposal.dimension != target.dimension:
+        reasons.append("learning_lifecycle_dimension_changed")
+    if proposal.counterexample_review_digest != counterexample_review_digest(
+        context.counterexample_review
+    ):
+        reasons.append("counterexample_review_mismatch")
+    if context.assessment_operation != "close" and any(
+        entry.entry_version_id != proposal.target_entry_version_id
+        and entry.owner_object_id == proposal.owner_object_id
+        and (
+            (
+                entry.dimension is not None
+                and proposal.dimension is not None
+                and _normalize(entry.dimension) == _normalize(proposal.dimension)
+            )
+            or _normalize(entry.statement) == _normalize(proposal.statement)
+        )
+        for entry in context.active_synthesized_entries
+    ):
+        reasons.append("duplicate_active_synthesized_meaning")
+    provisional = ShadowLearningReceipt.model_construct(
+        shadow_learning_version="shadow-learning-v4",
+        candidate_id=proposal.candidate_id,
+        context_digest=_digest(_shadow_context_payload(context, legacy=False)),
+        proposal_digest=_digest(_shadow_proposal_payload(proposal)),
+        disposition="rejected" if reasons else "candidate",
+        rejection_reasons=tuple(sorted(set(reasons))),
+        natural_owner_id=proposal.owner_object_id,
+        independent_episode_count=None,
+        assessed_grounding_case_count=result.assessed_grounding_case_count,
+        basis_trajectory_ids=proposal.basis_trajectory_ids,
+        basis_entry_version_ids=proposal.basis_entry_version_ids,
+        reviewed_counterexample_trajectory_ids=context.counterexample_review.reviewed_trajectory_ids,
+        found_counterexample_trajectory_ids=context.counterexample_review.counterexample_trajectory_ids,
+        reviewed_falsification_test_trajectory_ids=context.counterexample_review.falsification_test_trajectory_ids,
+        would_write=False,
+        receipt_digest="0" * 64,
+    )
+    return ShadowLearningReceipt(
+        **provisional.model_dump(exclude={"receipt_digest"}),
+        receipt_digest=_receipt_digest(provisional),
+    )
+
+
 def make_shadow_learning_state_mutation(
     *,
     context: ShadowLearningContext,
@@ -1595,6 +1726,8 @@ def make_shadow_learning_state_mutation(
         raise ValueError("rejected shadow Learning cannot write synthesized State")
     if owner_object_id != receipt.natural_owner_id:
         raise ValueError("synthesized State mutation changed its natural owner")
+    if context.assessment_operation is not None and operation != context.assessment_operation:
+        raise ValueError("synthesized State changed its assessed operation")
     if operation in {"add", "revise"} and statement != proposal.statement:
         raise ValueError("synthesized State mutation changed its admitted statement")
     if dimension != proposal.dimension:
@@ -1683,6 +1816,8 @@ def _admit_learning_output(
     )
     context = ShadowLearningContext(
         access_scope_digest=request.trajectories[0].access_scope_digest,
+        assessment=output.assessment,
+        assessment_operation=output.operation if output.assessment is not None else None,
         trajectories=request.trajectories,
         eligible_owner_ids_nearest_first=request.eligible_owner_ids_nearest_first,
         counterexample_review=review,

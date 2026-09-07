@@ -7,8 +7,10 @@ dated journey entries are append-only and preserve what happened, including mist
 
 - Last updated: 2026-09-07
 - Semantic-meaning repair is in progress on isolated codex/semantic-meaning-repair from298a2c36.
-  Pure case/contribution/owner assessment core and24 frozen contrasts are added;14 focused controls
-  pass. No active runtime/DDL integration yet; live proposal gate precedes those changes (DEC295).
+  Claim-relative assessment is integrated in Scientific Learning v16 with versioned v4 admission,
+  forward migration031, issued semantic ownership and shared temporal guidance. Twenty-four
+  simplified live proposals, ten full temporal packet probes and three original Learning packets
+  are retained;180 focused integration tests passed. Checkpoint-4 continuation is pending (DEC295).
 - Practical live story completes161 records, eight20-signal batches, automatic Learning and13
   answered questions with48 LLM/178 embedding calls and call-free replay. Larger context/Search3
   in a6078455;91 targeted tests pass. Conservative coherence gate remains failed: January entries
@@ -13413,3 +13415,32 @@ and a proposal-only runner use existing Codex transport, keeping expected judgme
 Fourteen core/scorer/schema controls pass; source typing passes. Live semantics, persistence,
 checkpoint continuation and production remain unqualified. Lifecycle is recorded in the accepted
 semantic-meaning plan and DEC295; no runtime reviewer or episode tables are introduced.
+
+
+### 2026-09-07 — Integrate semantic assessment after the proposal gate
+
+The 24 simplified proposals distinguished one occurrence across multiple histories from two
+observations inside one State version; subjects, operational duplication and single-counterexample
+retirement behaved as intended. This is a bounded, author-known template assay, not general proof.
+The complete Assimilation packets exposed an additional failure: old policy closed valid January
+history in the explicit-as-of control. A clause/question-scoped KEEP/CLOSE instruction corrected
+that control under both policies. Shared general prompt v58 and State-only v59 retain the change.
+
+Scientific v16/prompt v17 now derives proof from exact observed clauses, records assessed case
+counts (not certified independence), issues semantic owners including the configured company,
+refreshes related active State after Search and binds lifecycle operations to v4 receipts. One
+State reference is legal when it supports multiple observations or a warranted retirement. Historical
+receipts/migrations remain unchanged. Current provider schema has no redundant history-role arrays;
+archived fields remain readable, while current Scientific writes require an assessment. Fixed-cohort legacy v2 remains an
+explicit separate API, not a current Scientific fallback. Reviewer and episode registry remain absent.
+
+180 focused provider/runtime/migration/replay tests passed before the final shared temporal policy
+integration. Broad historical suite includes missing artifact bundles and failures reproduced on
+unchanged298a2c36; preserve logs rather than changing frozen expectations. Original Learning packet26
+now returns no_candidate; packet46 proposes retirement of the obsolete active acceptance belief.
+Packet10 preserves the legitimate comparison but correctly identifies the missing company candidate
+in the old packet; current runtime now issues that configured candidate. Full suffix remains pending.
+
+The additional one-State-basis database control passes: two observations produce a persisted v4
+receipt and synthesized entry, restart replay makes no model calls, and restricted support does
+not become visible to a principal without its compartment.

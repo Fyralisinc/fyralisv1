@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
+from typing import Any, cast
 from uuid import uuid4
 
 from pydantic import ValidationError
@@ -75,7 +76,6 @@ from fyralis.semantic_loop import (
     render_learning_prompt,
     validate_learning_hypothesis_batch_output,
 )
-from fyralis.semantic_loop.scientific_learning import validate_learning_basis
 
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 _MAX_RESPONSE_BYTES = 1_000_000
@@ -428,18 +428,7 @@ class CodexCliProvider:
 
         response_bytes = self._run_structured_stage(
             prompt=render_learning_hypothesis_prompt(request),
-            schema=_learning_hypothesis_schema(
-                tuple(item.trajectory_id for item in request.trajectories),
-                tuple(
-                    sorted(
-                        {
-                            entry.entry_version_id
-                            for item in request.trajectories
-                            for entry in item.entries
-                        }
-                    )
-                ),
-            ),
+            schema=_learning_hypothesis_schema(),
             stage_slug="learning-hypothesis",
             response_label="Learning hypothesis",
         )
@@ -946,7 +935,6 @@ def _belief_reconciliation_payload(
             {
                 "signal_type": item.signal_type,
                 "description": item.description,
-
             }
             for item in request.signal_types
         ],
@@ -2291,22 +2279,24 @@ def _learning_discovery_schema(request: LearningDiscoveryRequest) -> dict[str, o
             for item in request.frontier_entries
             for object_id in (item.object_id, *item.grounded_object_ids)
         }
+        | {str(item.owner_object_id) for item in request.active_synthesized_entries}
+    )
+    object_ids = sorted(
+        set(object_ids)
         | {
-            str(item.owner_object_id)
-            for item in request.active_synthesized_entries
+            str(object_id)
+            for inquiry in request.resumable_investigations
+            for object_id in inquiry.focus_object_ids
         }
     )
-    object_ids = sorted(set(object_ids) | {
-        str(object_id) for inquiry in request.resumable_investigations
-        for object_id in inquiry.focus_object_ids
-    })
     target_ids = [item.entry_version_id for item in request.active_synthesized_entries]
     inquiry_ids = [item.investigation_id for item in request.resumable_investigations]
     seed = _object_schema(
         {
             "resume_investigation_id": (
                 {"anyOf": [{"type": "string", "enum": inquiry_ids}, {"type": "null"}]}
-                if inquiry_ids else {"type": "null"}
+                if inquiry_ids
+                else {"type": "null"}
             ),
             "ordinal": {"type": "integer", "minimum": 1, "maximum": 4},
             "hypothesis": {"type": "string", "minLength": 1, "maxLength": 1_000},
@@ -2338,12 +2328,40 @@ def _learning_discovery_schema(request: LearningDiscoveryRequest) -> dict[str, o
     return _object_schema({"seeds": {"type": "array", "items": seed, "maxItems": 4}})
 
 
+def _learning_assessment_schema() -> dict[str, object]:
+    from fyralis.semantic_loop.learning_assessment import LearningMeaningAssessment
+
+    raw = LearningMeaningAssessment.model_json_schema()
+    definitions = raw.get("$defs", {})
+
+    def strict(node: Any) -> Any:
+        if isinstance(node, list):
+            return [strict(value) for value in node]
+        if not isinstance(node, dict):
+            return node
+        if "$ref" in node:
+            return strict(definitions[node["$ref"].split("/")[-1]])
+        result = {
+            key: strict(value)
+            for key, value in node.items()
+            if key not in {"$defs", "default", "title"}
+        }
+        if result.get("type") == "object":
+            result["additionalProperties"] = False
+            result["required"] = list(result.get("properties", {}))
+        return result
+
+    return cast(dict[str, object], strict(raw))
+
+
 def _validate_learning_hypothesis_references(
     request: LearningHypothesisRequest, output: LearningHypothesisOutput
 ) -> None:
     """Enforce request-relative constraints outside the stable provider schema."""
 
-    validate_learning_basis(request.trajectories, output)
+    from fyralis.semantic_loop.scientific_learning import validate_learning_assessment_references
+
+    validate_learning_assessment_references(request, output)
     issued = {item.trajectory_id for item in request.trajectories}
     referenced = {
         *output.grounding_trajectory_ids,
@@ -2365,10 +2383,8 @@ def _validate_learning_hypothesis_references(
         raise ValueError("Learning belief challenge changed its issued target")
 
 
-def _learning_hypothesis_schema(
-    issued_ids: tuple[str, ...], entry_ids: tuple[str, ...]
-) -> dict[str, object]:
-    """Compact response with issued case choices; trusted code still validates every reference."""
+def _learning_hypothesis_schema() -> dict[str, object]:
+    """Stable claim assessment schema; references are checked against each issued packet."""
 
     def nullable_string(maximum: int) -> dict[str, object]:
         return {
@@ -2378,11 +2394,6 @@ def _learning_hypothesis_schema(
             ]
         }
 
-    trajectory_ids: dict[str, object] = {
-        "type": "array",
-        "items": {"type": "string", "enum": list(issued_ids)},
-        "maxItems": 12,
-    }
     proposal = _object_schema(
         {
             "text": {
@@ -2407,14 +2418,7 @@ def _learning_hypothesis_schema(
                 "items": {"type": "string", "minLength": 1, "maxLength": 1_000},
                 "maxItems": 3,
             },
-            "basis_entry_version_ids": {
-                "type": "array",
-                "items": {"type": "string", "enum": list(entry_ids)},
-                "maxItems": 64,
-            },
-            "grounding_trajectory_ids": trajectory_ids,
-            "falsification_trajectory_ids": trajectory_ids,
-            "counterexample_trajectory_ids": trajectory_ids,
+            "assessment": {"anyOf": [_learning_assessment_schema(), {"type": "null"}]},
             "proposal": {"anyOf": [proposal, {"type": "null"}]},
             "reason": {"type": "string", "minLength": 1, "maxLength": 1_000},
         }
@@ -2431,18 +2435,7 @@ def _learning_hypothesis_batch_schema(
                 "items": _object_schema(
                     {
                         "seed_id": {"type": "string", "minLength": 1},
-                        "output": _learning_hypothesis_schema(
-                            tuple(item.trajectory_id for item in request.trajectory_catalog),
-                            tuple(
-                                sorted(
-                                    {
-                                        entry.entry_version_id
-                                        for item in request.trajectory_catalog
-                                        for entry in item.entries
-                                    }
-                                )
-                            ),
-                        ),
+                        "output": _learning_hypothesis_schema(),
                     }
                 ),
                 "minItems": 1,
@@ -2872,7 +2865,6 @@ def _parse_belief_reconciliation_response(
             beliefs.append(
                 ReconciledBelief(
                     belief=resolved_belief,
-
                     topic=stable_question,
                     lifecycle=None,
                     statement=current_answer,
@@ -3072,7 +3064,10 @@ def _parse_transport_call(
     if tool == SemanticToolName.UPDATE_OBJECT_STATE:
         for item in _object_list(raw, "add"):
             if set(item) != {
-                "dimension", "epistemic_form", "statement", "basis_evidence_handles",
+                "dimension",
+                "epistemic_form",
+                "statement",
+                "basis_evidence_handles",
             }:
                 raise ValueError("State ADD has an invalid envelope")
         objects = _handle_map(request, HandleKind.OBJECT)
@@ -3085,7 +3080,6 @@ def _parse_transport_call(
             object=_resolved(raw, "object", objects),
             add=tuple(
                 StateEntryAdd(
-
                     dimension=_required_string(item, "dimension"),
                     epistemic_form=_state_entry_epistemic_form(item),
                     statement=_required_string(item, "statement"),

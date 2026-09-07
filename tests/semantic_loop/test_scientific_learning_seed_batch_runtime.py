@@ -5,6 +5,7 @@ from datetime import datetime
 
 from psycopg import Connection
 
+from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import TenantId
 from fyralis.objects import ObjectRegistry
@@ -45,7 +46,7 @@ class _SingleSeedScientificModel:
         self.hypothesis_requests.append(request)
         searches = ":seed:3:" in request.seed_id or ":seed:4:" in request.seed_id
         if searches and not request.search_rounds:
-            return LearningHypothesisOutput(
+            return fixture_output(request,
                 decision="search",
                 search_questions=(f"What State history could falsify {request.seed_id}?",),
                 reason="One bounded falsification search is required.",

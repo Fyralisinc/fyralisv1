@@ -15,9 +15,9 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v57"
+PROMPT_VERSION = "semantic-state-backed-answering-v58"
 PROTOCOL_VERSION = "capability-calls-v24"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v58"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v59"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v40"
 
 
@@ -388,6 +388,25 @@ Question answering:
 """
 
 
+STATE_TEMPORAL_MEANING_GUIDANCE = (
+    """Reconcile the current answers using the new Evidence. A retained paragraph
+can combine claims with different time scopes: a historical outcome and a statement about what
+was known. Assess those claims separately before deciding whether their complete answer changes.
+Preserve a supported historical outcome even when later events differ. An explicit as-of statement
+remains historically valid. A source saying no later result was known establishes only that source's
+knowledge at its cutoff, not an unlimited absence in the company. If that distinction matters, put
+the cutoff in the persisted answer itself, or omit the incidental knowledge-status clause while
+preserving the outcome. Do not treat public visibility as whether a participant was informed.
+A separately time-scoped answer stays active while it remains true: a February outcome does not
+supersede a January outcome. Do not CLOSE a January-specific entry as no_longer_current merely
+because a later review occurred, or turn that historical entry into a latest-review summary.
+KEEP a supported explicit as-of answer unchanged; REVISE only a clause whose meaning or necessary
+scope changes, retaining the historical measurement. CLOSE only when the entry's own question
+has ceased to apply or its assertion is withdrawn, not simply because another period now exists.
+"""
+)
+
+
 def dependency_meaning_guidance(mode: RunMode) -> str:
     """Shared meaning-preservation contract for supported semantic policies."""
     if mode == RunMode.QUESTION:
@@ -398,7 +417,8 @@ answer using source authority, applicability and semantic time; cite the Evidenc
 it. Distinguish an explicit rule plus its satisfied condition from an unsupported guess. If meaning
 is still missing, Search within the available budget or state the remaining uncertainty. Do not
 repeat State uncertainty when the visible governing rule and current facts resolve it."""
-    return """Preserve explicit operative rules as well as their current consequences. When a source
+    return (
+        """Preserve explicit operative rules as well as their current consequences. When a source
 states a policy, condition, dependency or obligation, retain its subjects, applicability, exceptions
 and relationship so a later change of its premises can be interpreted. Do not reduce a continuing
 rule to only today's assignee, date or status. Recording a source-stated rule is not inferring a
@@ -410,6 +430,9 @@ need not restate an unchanged governing rule. If the saved summary does not esta
 relationship continues, consult its available basis or Search for the missing meaning before
 claiming the consequence is unresolved. Respect issued write scopes; Evidence visibility grants
 no additional mutation authority."""
+        + "\n\n"
+        + STATE_TEMPORAL_MEANING_GUIDANCE
+    )
 
 
 def trusted_instructions(
@@ -432,11 +455,7 @@ def trusted_instructions(
         sections.append(_ANSWER)
     else:
         sections = [
-            (
-                _STATE_ONLY_ASSIMILATION_CORE.rstrip()
-                if state_only
-                else _ASSIMILATION_CORE.rstrip()
-            )
+            (_STATE_ONLY_ASSIMILATION_CORE.rstrip() if state_only else _ASSIMILATION_CORE.rstrip())
         ]
         if SemanticToolName.SEARCH_MEMORY in tools:
             sections.append(_SEARCH.rstrip())

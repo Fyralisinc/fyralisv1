@@ -63,12 +63,18 @@ from fyralis.semantic_loop.object_states import (
 )
 from fyralis.semantic_loop.types import InvestigationDisposition
 
+from .learning_assessment import (
+    LEARNING_MEANING_GUIDANCE,
+    LearningMeaningAssessment,
+    assess_learning_meaning,
+)
+
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
-SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v15"] = "scientific-learning-v15"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v16"] = (
-    "scientific-learning-prompt-v16"
+SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v16"] = "scientific-learning-v16"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v17"] = (
+    "scientific-learning-prompt-v17"
 )
 _MAX_FRONTIER_CARRYOVER = 16
 
@@ -247,6 +253,9 @@ class LearningProposal(Contract):
 class LearningHypothesisOutput(Contract):
     """One compact scientific judgment over issued Object-State histories."""
 
+    assessment: LearningMeaningAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     decision: Literal["search", "no_candidate", "investigation", "learned_belief"]
     reason: Annotated[str, Field(min_length=1, max_length=1_000)]
     search_questions: Annotated[tuple[NonEmpty, ...], Field(max_length=3)] = ()
@@ -296,7 +305,7 @@ class LearningHypothesisOutput(Contract):
                 self.search_questions
                 or self.proposal is None
                 or self.proposal.resolution_test is None
-                or not self.grounding_trajectory_ids
+                or (self.assessment is None and not self.grounding_trajectory_ids)
                 or self.proposal.retire
             ):
                 raise ValueError("Learning Investigation is incomplete")
@@ -305,8 +314,13 @@ class LearningHypothesisOutput(Contract):
                 self.search_questions
                 or self.proposal is None
                 or self.proposal.dimension is None
-                or len(self.grounding_trajectory_ids) < 2
-                or not self.falsification_trajectory_ids
+                or (
+                    self.assessment is None
+                    and (
+                        len(self.grounding_trajectory_ids) < 2
+                        or not self.falsification_trajectory_ids
+                    )
+                )
             ):
                 raise ValueError("learned_belief proposal is incomplete")
             if self.proposal.retire and self.proposal.target_entry_version_id is None:
@@ -487,6 +501,8 @@ def validate_learning_hypothesis_batch_output(
     actual_ids = tuple(item.seed_id for item in output.results)
     if actual_ids != expected_ids:
         raise ValueError("Learning batch output must account for every seed in request order")
+    for single, result in zip(request.individual_requests(), output.results, strict=True):
+        validate_learning_assessment_references(single, result.output)
     for seed, result in zip(request.seeds, output.results, strict=True):
         referenced = {
             *result.output.grounding_trajectory_ids,
@@ -505,10 +521,69 @@ def validate_learning_hypothesis_batch_output(
         )
 
 
+def validate_learning_assessment_references(
+    request: LearningHypothesisRequest, output: LearningHypothesisOutput
+) -> None:
+    validate_learning_basis(request.trajectories, output)
+    if output.decision in {"investigation", "learned_belief"} and output.assessment is None:
+        raise ValueError("Current Learning response requires a claim assessment")
+    if output.assessment is None:
+        return
+    known = {
+        entry.entry_version_id for history in request.trajectories for entry in history.entries
+    } | {entry.entry_version_id for entry in request.active_synthesized_entries}
+    if not set(output.assessment.related_entry_version_ids) <= known:
+        raise ValueError("Learning assessment referenced unissued related State")
+    owners = {owner.object_id for owner in request.owner_candidates}
+    if (
+        output.assessment.owner_object_id is not None
+        and output.assessment.owner_object_id not in owners
+    ):
+        target = next(
+            (
+                entry
+                for entry in request.active_synthesized_entries
+                if entry.entry_version_id == request.target_entry_version_id
+            ),
+            None,
+        )
+        if target is None or target.owner_object_id != output.assessment.owner_object_id:
+            raise ValueError("Learning assessment referenced an unissued owner")
+
+
 def validate_learning_basis(
     trajectories: tuple[LearningTrajectory, ...], output: LearningHypothesisOutput
 ) -> tuple[str, ...]:
     """Separate inspected cases from explicitly selected establishing State versions."""
+
+    if output.assessment is not None:
+        observed = {
+            entry.entry_version_id: entry.statement
+            for history in trajectories
+            for entry in history.entries
+        }
+        basis: set[str] = set()
+        for case in output.assessment.cases:
+            for ref in case.observations:
+                if (
+                    ref.entry_version_id not in observed
+                    or ref.quote not in observed[ref.entry_version_id]
+                ):
+                    raise ValueError(
+                        "Learning assessment contains an unissued observation or unsupported quote"
+                    )
+                if case.grounding or case.counterexample:
+                    basis.add(ref.entry_version_id)
+        if output.decision in {"investigation", "learned_belief"} and not basis:
+            raise ValueError("Learning requires observed assessment support")
+        if (
+            output.basis_entry_version_ids
+            or output.grounding_trajectory_ids
+            or output.falsification_trajectory_ids
+            or output.counterexample_trajectory_ids
+        ):
+            raise ValueError("Claim assessment cannot carry legacy episode selections")
+        return tuple(sorted(basis))
 
     selected = set(output.basis_entry_version_ids)
     grounding = set(output.grounding_trajectory_ids)
@@ -682,8 +757,10 @@ def normalize_learning_discovery(
     normalized: list[LearningSeedProposal] = []
     inquiries = {item.investigation_id: item for item in request.resumable_investigations}
     required_targets = {seed.target_entry_version_id for seed in request.required_challenges}
-    seeds = (*request.required_challenges, *(seed for seed in output.seeds
-              if seed.target_entry_version_id not in required_targets))[:4]
+    seeds = (
+        *request.required_challenges,
+        *(seed for seed in output.seeds if seed.target_entry_version_id not in required_targets),
+    )[:4]
     for ordinal, seed in enumerate(seeds, start=1):
         seed = seed.model_copy(update={"ordinal": ordinal})
         inquiry = inquiries.get(seed.resume_investigation_id or "")
@@ -859,13 +936,21 @@ class PostgresScientificLearningLoop:
             if output.decision != "search":
                 if seed.get("state_transition") is not None:
                     payload = seed["state_transition"]
-                    if (output.decision != "learned_belief" or
-                            _digest(payload) != seed["state_transition_digest"]):
+                    if (
+                        output.decision != "learned_belief"
+                        or _digest(payload) != seed["state_transition_digest"]
+                    ):
                         raise SemanticRunConflict("Learning transition journal changed")
                     transition = LearningStateTransition.model_validate_json(json.dumps(payload))
-                    outcome = self._finish_transition(request, seed["seed_id"], model_request,
-                                                      output, transition, provider_calls,
-                                                      len(search_rounds))
+                    outcome = self._finish_transition(
+                        request,
+                        seed["seed_id"],
+                        model_request,
+                        output,
+                        transition,
+                        provider_calls,
+                        len(search_rounds),
+                    )
                     return self._complete_seed(request.tenant_id, seed["seed_id"], outcome)
                 outcome = self._apply_final_output(
                     request,
@@ -889,6 +974,12 @@ class PostgresScientificLearningLoop:
             )
             search_rounds.append(search_round)
             context = self._merge_search_trajectories(context, search_round)
+            owners, active = self._owners_and_active(
+                request, seed["seed_id"], seed_contract.focus_object_ids, context.trajectories
+            )
+            context = context.model_copy(
+                update={"owner_candidates": owners, "active_synthesized_entries": active}
+            )
         raise AssertionError("bounded Learning seed loop did not terminate")
 
     def run_seed_batch(
@@ -1128,7 +1219,8 @@ class PostgresScientificLearningLoop:
             resumable = tuple(
                 LearningInvestigationContext(
                     investigation_id=row["investigation_id"],
-                    status=row["status"], closure_reason=row["close_reason"],
+                    status=row["status"],
+                    closure_reason=row["close_reason"],
                     question=row["question"],
                     resolution_need=row["resolution_need"],
                     working_state=row["working_state"],
@@ -1557,7 +1649,8 @@ class PostgresScientificLearningLoop:
                 raise SemanticRunConflict("challenged_belief_basis_unavailable")
             basis_ids = tuple(row[0])
         trajectories = self._load_trajectories(
-            request, tuple(sorted(set((*seed.source_entry_version_ids, *basis_ids)))),
+            request,
+            tuple(sorted(set((*seed.source_entry_version_ids, *basis_ids)))),
             seed.focus_object_ids,
         )
         owners, active = self._owners_and_active(
@@ -1765,6 +1858,14 @@ class PostgresScientificLearningLoop:
                         entry_version_id=row["entry_version_id"],
                         dimension=row["dimension"],
                         statement=_learning_statement(row),
+                        source_lineage_ids=tuple(
+                            sorted(
+                                str(item)
+                                for item in _entry_support_closure(cursor, request.tenant_id, row)[
+                                    0
+                                ]
+                            )
+                        ),
                     )
                 )
         trajectories = tuple(
@@ -1815,14 +1916,29 @@ class PostgresScientificLearningLoop:
                     if candidate_id != owner_id:
                         grounded_owner_counts.setdefault(candidate_id, set()).add(owner_id)
             candidate_ids = tuple(
-                dict.fromkeys((*grounded_owner_counts, *focus_object_ids, *trajectory_owner_ids))
+                dict.fromkeys(
+                    (
+                        *focus_object_ids,
+                        *trajectory_owner_ids,
+                        *grounded_owner_counts,
+                        *(
+                            (request.fallback_owner_object_id,)
+                            if request.fallback_owner_object_id is not None
+                            else ()
+                        ),
+                    )
+                )
             )
             cursor.execute(
                 """
                 SELECT object_id, canonical_name, object_kind FROM objects.objects
-                WHERE tenant_id=%s AND object_id=ANY(%s)
+                WHERE tenant_id=%s AND object_id=ANY(%s) AND created_registry_version<=%s
                 """,
-                (str(request.tenant_id), [str(item) for item in candidate_ids]),
+                (
+                    str(request.tenant_id),
+                    [str(item) for item in candidate_ids],
+                    request.snapshot.object_cutoff_version,
+                ),
             )
             by_id = {ObjectId(row["object_id"]): row for row in cursor.fetchall()}
             connector_ids = tuple(
@@ -1835,8 +1951,16 @@ class PostgresScientificLearningLoop:
                 and by_id[item]["object_kind"] in {"organization", "system", "other"}
             )
             ordered_ids = tuple(
-                dict.fromkeys((*connector_ids, *focus_object_ids, *trajectory_owner_ids))
+                dict.fromkeys((*focus_object_ids, *trajectory_owner_ids, *connector_ids))
             )[:8]
+            company = request.fallback_owner_object_id
+            if (
+                company is not None
+                and company in by_id
+                and by_id[company]["object_kind"] == "organization"
+                and company not in ordered_ids
+            ):
+                ordered_ids = (*ordered_ids[:7], company)
             owners = tuple(
                 LearningOwnerCandidate(
                     object_id=item,
@@ -2266,6 +2390,7 @@ class PostgresScientificLearningLoop:
         provider_calls: int,
         search_count: int,
     ) -> ScientificLearningSeedOutcome:
+        validate_learning_assessment_references(model_request, output)
         trajectories = {item.trajectory_id: item for item in model_request.trajectories}
         referenced = {
             *output.grounding_trajectory_ids,
@@ -2278,6 +2403,35 @@ class PostgresScientificLearningLoop:
         falsification_test_trajectory_ids = output.falsification_trajectory_ids
         counterexample_trajectory_ids = output.counterexample_trajectory_ids
         supporting_entries = validate_learning_basis(model_request.trajectories, output)
+        if output.assessment is not None:
+            assessment = output.assessment
+
+            def histories_for(role: str) -> tuple[str, ...]:
+                entries = {
+                    ref.entry_version_id
+                    for case in assessment.cases
+                    if getattr(case, role)
+                    for ref in case.observations
+                }
+                return tuple(
+                    sorted(
+                        history.trajectory_id
+                        for history in model_request.trajectories
+                        if any(entry.entry_version_id in entries for entry in history.entries)
+                    )
+                )
+
+            basis_trajectory_ids = tuple(
+                sorted(
+                    history.trajectory_id
+                    for history in model_request.trajectories
+                    if any(
+                        entry.entry_version_id in supporting_entries for entry in history.entries
+                    )
+                )
+            )
+            falsification_test_trajectory_ids = histories_for("falsification_test")
+            counterexample_trajectory_ids = histories_for("counterexample")
         if output.decision == "no_candidate" and model_request.target_entry_version_id is not None:
             raise SemanticRunConflict("targeted_learning_requires_explicit_disposition")
         if output.decision == "no_candidate":
@@ -2376,19 +2530,45 @@ class PostgresScientificLearningLoop:
             if output.proposal.target_entry_version_id is not None
             else "add"
         )
-        independent_episode_count = len(
-            {trajectories[trajectory_id].episode_id for trajectory_id in basis_trajectory_ids}
+        owner_ids = tuple(item.object_id for item in model_request.owner_candidates)
+        assert output.assessment is not None
+        target = next(
+            (
+                entry
+                for entry in model_request.active_synthesized_entries
+                if entry.entry_version_id == output.proposal.target_entry_version_id
+            ),
+            None,
         )
-        if independent_episode_count < 2:
+        meaning = assess_learning_meaning(
+            output.assessment,
+            observed_statements={
+                entry.entry_version_id: entry.statement
+                for history in model_request.trajectories
+                for entry in history.entries
+            },
+            related_entry_ids=frozenset(
+                entry.entry_version_id
+                for history in model_request.trajectories
+                for entry in history.entries
+            )
+            | frozenset(
+                entry.entry_version_id for entry in model_request.active_synthesized_entries
+            ),
+            owner_ids=frozenset(owner_ids),
+            operation=operation,
+            target_entry_version_id=output.proposal.target_entry_version_id,
+            target_owner_id=target.owner_object_id if target else None,
+        )
+        if meaning.rejection_reasons:
             return self._nonwriting_outcome(
                 request,
                 seed_id,
                 provider_calls,
                 search_count,
-                "insufficient_independent_episodes",
+                ",".join(meaning.rejection_reasons),
                 disposition="admission_rejected",
             )
-        owner_ids = tuple(item.object_id for item in model_request.owner_candidates)
         rejection = self._learned_basis_rejection(request, supporting_entries)
         if rejection is not None:
             return self._nonwriting_outcome(
@@ -2402,27 +2582,23 @@ class PostgresScientificLearningLoop:
         # The model journal retains complete inspected histories. The existing exact-basis
         # admission/writer receives only establishing versions in grounding cases; unselected
         # falsification cases retain their context. Never re-expand inspection into proof.
-        proof_trajectories = tuple(
-            item.model_copy(
-                update={
-                    "entries": tuple(
-                        entry
-                        for entry in item.entries
-                        if entry.entry_version_id in supporting_entries
-                    )
-                }
-            )
-            if item.trajectory_id in basis_trajectory_ids
-            else item
-            for item in model_request.trajectories
-        )
+        proof_trajectories = model_request.trajectories
         proof_request = model_request.model_copy(update={"trajectories": proof_trajectories})
-        trusted_owner_id, close_statement, owner_rejection = self._trusted_owner(
-            request,
-            proof_request,
-            output.proposal,
-            basis_trajectory_ids,
-        )
+        assert output.assessment is not None
+        if operation == "add":
+            trusted_owner_id = output.assessment.owner_object_id
+            close_statement = None
+            owner_rejection = None
+            if trusted_owner_id not in owner_ids:
+                trusted_owner_id = None
+                owner_rejection = "unissued_learning_owner"
+        else:
+            trusted_owner_id, close_statement, owner_rejection = self._trusted_owner(
+                request,
+                proof_request,
+                output.proposal,
+                basis_trajectory_ids,
+            )
         if trusted_owner_id is None:
             return self._nonwriting_outcome(
                 request,
@@ -2432,7 +2608,18 @@ class PostgresScientificLearningLoop:
                 owner_rejection or "natural_owner_unavailable",
                 disposition="admission_rejected",
             )
-        active_synthesized = self._current_synthesized_entries(request, trusted_owner_id)
+        active_synthesized = tuple(
+            sorted(
+                {
+                    entry.entry_version_id: entry
+                    for entry in (
+                        *model_request.active_synthesized_entries,
+                        *self._current_synthesized_entries(request, trusted_owner_id),
+                    )
+                }.values(),
+                key=lambda entry: entry.entry_version_id,
+            )
+        )
         legacy_request = LearningModelRequest(
             learning_run_id=RunId(f"{seed_id}:write"),
             trajectories=proof_trajectories,
@@ -2443,6 +2630,7 @@ class PostgresScientificLearningLoop:
             active_synthesized_entries=active_synthesized,
         )
         legacy_output = LearningModelOutput(
+            assessment=output.assessment,
             decision="transition",
             operation=operation,
             dimension=output.proposal.dimension,
@@ -2512,9 +2700,14 @@ class PostgresScientificLearningLoop:
         )
 
     def _finish_transition(
-        self, request: ScientificLearningSeedRequest, seed_id: str,
-        model_request: LearningHypothesisRequest, output: LearningHypothesisOutput,
-        transition: LearningStateTransition, provider_calls: int, search_count: int,
+        self,
+        request: ScientificLearningSeedRequest,
+        seed_id: str,
+        model_request: LearningHypothesisRequest,
+        output: LearningHypothesisOutput,
+        transition: LearningStateTransition,
+        provider_calls: int,
+        search_count: int,
     ) -> ScientificLearningSeedOutcome:
         state_write = self._state_writer.apply(transition)
         if model_request.investigation is not None:
@@ -2661,89 +2854,7 @@ class PostgresScientificLearningLoop:
                 return None, None, "learning_lifecycle_target_changed"
             return current.owner_object_id, current.statement, None
 
-        trajectories = {
-            item.trajectory_id: item
-            for item in model_request.trajectories
-            if item.trajectory_id in basis_trajectory_ids
-        }
-        if len({entry.object_id for item in trajectories.values() for entry in item.entries}) < 2:
-            return None, None, "natural_owner_requires_distinct_objects"
-        entry_ids = [
-            entry.entry_version_id for item in trajectories.values() for entry in item.entries
-        ]
-        with (
-            self._connect() as connection,
-            connection.transaction(),
-            connection.cursor(row_factory=dict_row) as cursor,
-        ):
-            cursor.execute(
-                """
-                SELECT entry_version_id, object_id, grounded_object_ids
-                FROM semantic_runs.object_local_state_entry_versions
-                WHERE tenant_id=%s AND entry_version_id=ANY(%s)
-                """,
-                (str(request.tenant_id), entry_ids),
-            )
-            rows = {row["entry_version_id"]: row for row in cursor.fetchall()}
-            if len(rows) != len(entry_ids):
-                return None, None, "natural_owner_basis_unavailable"
-            connector_sets: list[set[ObjectId]] = []
-            for trajectory in trajectories.values():
-                owners = {entry.object_id for entry in trajectory.entries}
-                connector_sets.append(
-                    {
-                        ObjectId(value)
-                        for entry in trajectory.entries
-                        for value in rows[entry.entry_version_id]["grounded_object_ids"]
-                        if ObjectId(value) not in owners
-                    }
-                )
-            common = set.intersection(*connector_sets) if connector_sets else set()
-            if not common:
-                return self._trusted_fallback_owner(request)
-            cursor.execute(
-                """
-                SELECT object_id FROM objects.objects
-                WHERE tenant_id=%s AND object_id=ANY(%s)
-                  AND object_kind IN ('organization','system','other')
-                  AND created_registry_version<=%s
-                """,
-                (
-                    str(request.tenant_id),
-                    [str(item) for item in common],
-                    request.snapshot.object_cutoff_version,
-                ),
-            )
-            eligible = tuple(ObjectId(row["object_id"]) for row in cursor.fetchall())
-        if len(eligible) != 1:
-            if eligible:
-                return None, None, "natural_owner_ambiguous"
-            return self._trusted_fallback_owner(request)
-        return eligible[0], None, None
-
-    def _trusted_fallback_owner(
-        self, request: ScientificLearningSeedRequest
-    ) -> tuple[ObjectId | None, None, str | None]:
-        fallback = request.fallback_owner_object_id
-        if fallback is None:
-            return None, None, "natural_owner_unavailable"
-        with self._connect() as connection:
-            row = connection.execute(
-                """
-                SELECT object_id FROM objects.objects
-                WHERE tenant_id=%s AND object_id=%s
-                  AND object_kind='organization'
-                  AND created_registry_version<=%s
-                """,
-                (
-                    str(request.tenant_id),
-                    str(fallback),
-                    request.snapshot.object_cutoff_version,
-                ),
-            ).fetchone()
-        if row is None:
-            return None, None, "fallback_owner_unavailable"
-        return ObjectId(row[0]), None, None
+        return None, None, "new_learning_owner_requires_assessment"
 
     def _current_synthesized_entries(
         self, request: ScientificLearningSeedRequest, owner_object_id: ObjectId
@@ -2947,6 +3058,9 @@ closure reason is orientation, not evidence. Do not reopen a resolved inquiry or
 answer automatically warrants a learned belief. For a resolved inquiry choose learned_belief
 or no_candidate; a distinct further uncertainty requires its own new discovery question.
 Then use remaining capacity for novel hypotheses with a null target and null resume identity.
+Do not propose a copied operational status or source-stated rule as new Learning. Seek a material
+comparison or relationship that adds understanding, and preserve all source qualifications,
+including whether a notification was public rather than whether it occurred.
 
 Each seed must reference one to twelve issued trigger State versions and only their issued Objects.
 The hypothesis itself must state its population and tested relationship naturally. Existing open
@@ -2959,46 +3073,32 @@ FROZEN FRONTIER
 """ + json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True)
 
 
-_LEARNING_HYPOTHESIS_INSTRUCTIONS = """Test one reusable hypothesis over observed Object-State
-histories. Form a falsifiable theory, then try to break it. Do not summarize the cases and do not
-infer causality from ordering or correlation alone.
+_LEARNING_HYPOTHESIS_INSTRUCTIONS = (
+    LEARNING_MEANING_GUIDANCE
+    + """
+Test the issued hypothesis over observed State. Prior synthesized statements and inquiry notes are
+orientation, never observed proof. Source-lineage IDs expose overlap, not independent cases.
+Return assessment for investigation or learned_belief. Search/no_candidate may leave it null.
+Quote exact observed clauses; trusted code derives establishing State lineage from those references.
+History trajectory_id and episode_id are legacy container identities, never observation counts.
 
-Use grounding_trajectory_ids for every case that materially establishes or constrains the final
-judgment. Use falsification_trajectory_ids for cases that could weaken it, and put actual contrary
-cases in counterexample_trajectory_ids. These sets may overlap. Unreferenced issued cases are
-neutral; do not classify them merely for bookkeeping.
-For investigation and learned_belief, select basis_entry_version_ids: the exact observed State
-versions that establish or materially constrain this particular proposal, at least one per grounding
-case. Include required comparator facts, outcome/condition dimensions, and contrary facts reflected
-in the conclusion. Omit unrelated dependencies and incidental history even within a selected case.
-Selecting a case for inspection does not make every entry proof. Only these selected versions
-become establishing lineage. Use an empty basis for search/no_candidate when none is needed.
+If a decisive comparison is missing, request one to three concrete State-history Search questions.
+Search retrieves observed State histories, never raw Evidence.
+Only one Search round is available. context_truncated means the history is incomplete; omitted
+facts do not establish absence. Do not weaken the meaning of source qualifications such as public,
+confirmed, tentative, or as-of when proposing a hypothesis or conclusion.
 
-For a targeted challenge, evaluate the original claim and its population. Do not substitute a
-new predictive relationship to avoid weakening or retiring it. Prior synthesized statements are
-orientation, never observed proof. Include both sides of comparisons in establishing State support.
-If retaining the claim, issue its warranted text with complete current support. If it is no longer
-warranted, revise or retire it. Do not use no_candidate to leave an affected active claim unchecked.
-
-If the visible State histories lack one decisive comparison, request one to three concrete Search
-questions. If context_truncated is true, the case is incomplete: do not infer absence from omitted
-State.
-Search retrieves additional observed State histories, never raw Evidence, and only one
-Search round is available. Otherwise choose no_candidate, investigation, or learned_belief.
-
-Use no_candidate for a generic, falsified, non-discriminating, duplicate, or inconsequential idea.
-Use investigation only when truth is consequential but unresolved; proposal.text is the question
-and proposal.resolution_test says what State change would resolve it. Use learned_belief only when
-at least two distinct Object cases ground the narrow claim and at least one explicit falsification
-case was examined. The proposal text must include real limits and describe what changes future
-expectation. Set target_entry_version_id only to revise or retire an issued active belief. Do not
-choose an owner or persistence operation; trusted code derives them. A representational failure is
-not an Investigation. When investigation context is supplied, test its original question using
-the new case facts and working notes. A learned decision settles that same inquiry; an unresolved
-decision updates its next needed observation. Do not change its population to avoid a comparator.
-
-Return the compact schema only. Use empty arrays and null proposal fields when irrelevant.
+Use investigation for consequential unresolved truth: proposal.text is the question, and
+proposal.resolution_test names the decisive observation. A representational failure is not an
+Investigation. Preserve the original question and population of an issued inquiry; a learned
+decision settles it, an unresolved decision specifies the missing observation. A resolved inquiry
+must not be reopened: return learned_belief or no_candidate, subject to exact-target obligations.
+For a targeted belief, preserve its dimension and target identity. Set retire for retirement;
+otherwise return its warranted replacement text. Preserve valid historical associations when
+new events fall outside their explicit scope. Avoid unsupported causal or population claims.
+Return only the schema. Empty arrays and null proposal fields are used when irrelevant.
 """
+)
 
 
 def render_learning_hypothesis_prompt(request: LearningHypothesisRequest) -> str:

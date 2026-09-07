@@ -79,7 +79,8 @@
         "semantic_runs/027_scientific_learning_v13.sql",
         "semantic_runs/028_scientific_learning_v14.sql",
         "semantic_runs/029_investigation_state_access.sql",
-        "semantic_runs/030_scientific_learning_v15.sql"
+        "semantic_runs/030_scientific_learning_v15.sql",
+        "semantic_runs/031_learning_meaning_assessment.sql"
       ]
     },
     {

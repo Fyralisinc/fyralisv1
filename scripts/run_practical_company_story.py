@@ -14,6 +14,7 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 
+from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.providers import OpenAIEmbeddingTransport
 from fyralis.semantic_loop import RunCapability
 from scripts import run_changing_company_story as story
@@ -46,7 +47,7 @@ class LearningControl(story.StoryLearningControl):
     def test_learning_hypothesis(self, request):
         if request.target_entry_version_id and len(request.trajectories) < 3:
             cases = request.trajectories
-            return story.LearningHypothesisOutput(
+            return fixture_output(request,
                 decision="investigation",
                 grounding_trajectory_ids=tuple(c.trajectory_id for c in cases),
                 basis_entry_version_ids=tuple(e.entry_version_id for c in cases for e in c.entries),
@@ -128,9 +129,8 @@ def main():
     def connect():
         return psycopg.connect(url)
 
-    if not args.resume:
-        with connect() as conn:
-            story.apply_migrations(conn)
+    with connect() as conn:
+        story.apply_migrations(conn)
     transport = story.RecordingTransport(run, limit=float("inf") if live else 0)
     transport.calls = len(list(run.glob("physical-*")))
     provider = (
@@ -174,7 +174,7 @@ def main():
         runtime_digest=digest,
         database_identity=hashlib.sha256(url.encode()).hexdigest(),
         state_path=run / "state.json",
-        execution_id=run.name,
+        execution_id=(frozen.get("execution_id", run.name) if args.resume else run.name),
         journal_path=run / "events.jsonl",
     )
     completed = False

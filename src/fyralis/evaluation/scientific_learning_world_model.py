@@ -13,6 +13,7 @@ from psycopg import Connection
 from pydantic import Field, model_validator
 
 from fyralis.app import RuntimeApplication
+from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.evidence import EvidenceCandidate, EvidenceKind, RevisionCapability
 from fyralis.evidence import SourceDescriptor as EvidenceSourceDescriptor
 from fyralis.foundation import (
@@ -272,7 +273,7 @@ class ProviderFreeWorldModelScientificLearningModel:
                     "is limited to the observed projects.",
                 ),
             }[family]
-            return LearningHypothesisOutput(
+            return fixture_output(request,
                 decision="learned_belief",
                 basis_entry_version_ids=tuple(
                     sorted(
@@ -314,7 +315,7 @@ class ProviderFreeWorldModelScientificLearningModel:
         revised_dimension = (
             f"{active.dimension} and review sequence" if family == "threshold" else active.dimension
         )
-        return LearningHypothesisOutput(
+        return fixture_output(request,
             decision="learned_belief",
             basis_entry_version_ids=tuple(
                 sorted({entry.entry_version_id for case in grounding for entry in case.entries})

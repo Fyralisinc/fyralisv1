@@ -5460,3 +5460,16 @@ scope: retain the historical measurement while revising or explicitly dating kno
 claims. Large context and correct QA do not themselves resolve this distinction. Also retain old
 cold-Search evaluation outcomes separately when a user-authorized larger bootstrap makes those
 records visible initially; do not force ritual Search to manufacture discovery proof.
+
+
+### 2026-09-07 — Test semantic scope in the real operation schema
+
+A simplified paragraph-edit assay can pass while the actual State-operation prompt still closes a
+valid historical entry. Distinguish an entry answering a period-specific question from one answering
+"latest status": later events supersede the latter, not automatically the former. Preserve explicit
+as-of truth with KEEP; change only an assertion or necessary qualifier that actually changed.
+
+A model refusing a wrong owner can expose a candidate-issuance defect. The saved six-project packet
+had an incidental vendor but no company owner. Asking for semantic ownership made the omission
+visible; issuing the configured company candidate addresses it without forcing a vendor assignment.
+Model case separation and owner reasoning are assessments, not trusted proofs of semantic truth.

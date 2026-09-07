@@ -1,3 +1,4 @@
+
 import hashlib
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
@@ -8,6 +9,7 @@ from psycopg import Connection
 from fyralis.app.companyyear import CompanyYearCorpusExecutor, CorpusExecutionConfig
 from fyralis.app.companyyear_bundle import iter_execution_events
 from fyralis.evaluation.corpus import CorpusPartition
+from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.evaluation.long_horizon import (
     LongHorizonEntity,
     LongHorizonFact,
@@ -83,7 +85,7 @@ class AutomaticLifecycleModel:
         grounding = request.trajectories[:2]
         falsification = request.trajectories[2:3]
         target = request.target_entry_version_id
-        return LearningHypothesisOutput(
+        return fixture_output(request,
             decision="learned_belief",
             basis_entry_version_ids=tuple(
                 sorted({entry.entry_version_id for case in grounding for entry in case.entries})

@@ -388,7 +388,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v57"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v58"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -620,7 +620,9 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
                 3,
             )
             assert "legal review remained incomplete" in state_context.historical_states[1].summary
-            assert set(request.context.trigger.evidence_handles) <= set(request.model_evidence_handles)
+            assert set(request.context.trigger.evidence_handles) <= set(
+                request.model_evidence_handles
+            )
             assert set(state_context.entries[0].supporting_evidence_handles) <= set(
                 request.model_evidence_handles
             )

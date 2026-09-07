@@ -24,6 +24,7 @@ from fyralis.app.companyyear import (
     _provider_free_state_response,
 )
 from fyralis.app.companyyear_bundle import dump_postgres_database, export_tenant_state
+from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.evaluation.long_horizon import LongHorizonMaterializedCorpus
 from fyralis.foundation import PrincipalContext, PrincipalId, RunId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
@@ -32,7 +33,6 @@ from fyralis.semantic_loop import (
     AnswerCall,
     AnswerSegment,
     LearningDiscoveryOutput,
-    LearningHypothesisOutput,
     LearningProposal,
     LearningSeedProposal,
     ObjectLocalStateRevisionSupportMode,
@@ -45,6 +45,9 @@ from fyralis.semantic_loop import (
     UpdateObjectStateCall,
     render_learning_discovery_prompt,
     render_learning_hypothesis_prompt,
+)
+from fyralis.semantic_loop import (
+    LearningHypothesisOutput as LearningHypothesisOutput,
 )
 from scripts.changing_story_prefix import SavedPrefixProvider
 from scripts.evaluate_changing_company_story import evaluate
@@ -345,11 +348,11 @@ class StoryLearningControl:
     def test_learning_hypothesis(self, request):
         cases = request.trajectories
         if len(cases) < 3:
-            return LearningHypothesisOutput(
+            return fixture_output(request,
                 decision="no_candidate",
                 reason="Insufficient independent comparison cases in this control.",
             )
-        return LearningHypothesisOutput(
+        return fixture_output(request,
             decision="learned_belief",
             basis_entry_version_ids=tuple(
                 sorted({entry.entry_version_id for case in cases[:2] for entry in case.entries})

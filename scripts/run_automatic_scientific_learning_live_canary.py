@@ -11,6 +11,7 @@ from typing import Any
 
 from fyralis.app.companyyear_bundle import json_digest, write_immutable_json
 from fyralis.evaluation import NativeSourceRecord
+from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.evaluation.native_sources import emit_native_record
 from fyralis.semantic_loop import (
     LearningDiscoveryOutput,
@@ -179,7 +180,7 @@ class _ProviderFreeScientificModel(full._ProviderFreeScientificLearningModel):
             if is_counterexample:
                 falsification_ids.append(trajectory.trajectory_id)
                 counterexample_ids.append(trajectory.trajectory_id)
-        return LearningHypothesisOutput(
+        return fixture_output(request,
             decision="learned_belief",
             basis_entry_version_ids=tuple(
                 sorted(

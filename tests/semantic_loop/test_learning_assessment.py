@@ -54,7 +54,7 @@ def test_two_observations_in_one_state_version_are_representable():
     assert result.assessed_grounding_case_count == 2
 
 
-def test_one_event_with_multiple_descriptions_is_one_declared_case():
+def test_case_count_is_not_reference_count():
     value = assessment(
         [
             case().model_copy(

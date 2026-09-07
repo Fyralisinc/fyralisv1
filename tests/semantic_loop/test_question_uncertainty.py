@@ -1,9 +1,11 @@
+
 from pathlib import Path
 
 import pytest
 
 from fyralis.answering import QuestionNotAnswered, QuestionRequest
 from fyralis.app import compose_runtime
+from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.evaluation.scientific_learning_world_model import (
     ProviderFreeWorldModelScientificLearningModel,
     ScientificLearningWorldModelCorpus,
@@ -12,7 +14,6 @@ from fyralis.evaluation.scientific_learning_world_model import (
 from fyralis.foundation import FrozenClock, RunId
 from fyralis.semantic_loop import (
     Abstain,
-    LearningHypothesisOutput,
     LearningProposal,
     RunCapability,
     SemanticFinalization,
@@ -27,7 +28,7 @@ class ChallengedLearningModel(ProviderFreeWorldModelScientificLearningModel):
         if request.target_entry_version_id is None:
             return super().test_learning_hypothesis(request)
         self.hypothesis_requests.append(request)
-        return LearningHypothesisOutput(
+        return fixture_output(request,
             decision="investigation",
             basis_entry_version_ids=tuple(
                 sorted(

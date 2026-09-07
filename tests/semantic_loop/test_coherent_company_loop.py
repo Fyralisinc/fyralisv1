@@ -452,14 +452,9 @@ def test_provider_schema_excludes_the_exact_case_typo_from_failed_live_call():
             ),
         ),
     )
-    schema = _learning_hypothesis_schema((issued,), (case.entries[0].entry_version_id,))
-    for field in (
-        "grounding_trajectory_ids",
-        "falsification_trajectory_ids",
-        "counterexample_trajectory_ids",
-    ):
-        assert schema["properties"][field]["items"]["enum"] == [issued]
-        assert typo not in schema["properties"][field]["items"]["enum"]
+    schema = _learning_hypothesis_schema()
+    assert "assessment" in schema["properties"]
+    assert "grounding_trajectory_ids" not in schema["properties"]
     output = LearningHypothesisOutput(
         decision="no_candidate", reason="No conclusion.", falsification_trajectory_ids=(typo,)
     )
