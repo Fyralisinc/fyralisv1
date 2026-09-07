@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Automatic Learning reference repair is implemented on codex/semantic-meaning-repair:
+  Scientific v17/promptv20, one patch-only repair per seed, journaled restart and exact call
+  accounting. Both bounded live repair calls pass; database-backed repair writes once and replays
+  without calls. Full-story temporal qualification remains open. See
+  docs/reports/learning-reference-repair-20260907.md (DEC296).
 - Semantic-meaning repair is implemented and checkpoint continuation completed on isolated
   codex/semantic-meaning-repair. Scientific v16/promptv19 and v4 admission assess actual cases,
   contribution and issued ownership. The assisted live chain completes161 records/eight20-signal
@@ -13503,3 +13508,13 @@ manifest files verified. Full report and lifecycle/proof details are in
 Closeout cleanup removed the temporary baseline worktree and four idle provider-free clone databases
 after retaining dumps/hashes. Original and both live branches remain available; proof artifacts stay
 local and untracked. No active compatibility path or reviewer was added by the recovery scripts.
+
+## 2026-09-07 — Automate the observed Learning reference failure
+
+Implemented a narrow patch-only repair in the Scientific runtime and production provider. The
+journal preserves original rejected output and frozen context; normal validation/admission remain
+mandatory. Tests exposed a post-write restart mismatch caused by rebuilding context after its
+State mutation; replay now loads and verifies the frozen repair request. Both live checks pass:
+exact saved malformed ID with content preservation, and automatic database-backed repair/write plus
+call-free replay. Two physical calls total, isolated database/dump/receipts preserved. Lifecycle and
+remaining boundaries are in docs/reports/learning-reference-repair-20260907.md; no full-story rerun.

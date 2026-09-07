@@ -1956,8 +1956,9 @@ def test_new_runtime_does_not_claim_a_queued_seed_from_the_old_contract(
     assert model.hypothesis_requests == []
 
 
+@pytest.mark.parametrize("previous_version", ["scientific-learning-v15", "scientific-learning-v16"])
 def test_completed_previous_contract_replays_without_reinterpreting_or_reclaiming(
-    connection_factory, instant, evidence_ledger, object_registry, tenant
+    connection_factory, instant, evidence_ledger, object_registry, tenant, previous_version
 ):
     model = ScientificModel()
     loop, frontier_request, seed_request = _runtime(
@@ -1969,9 +1970,9 @@ def test_completed_previous_contract_replays_without_reinterpreting_or_reclaimin
     calls = (len(model.discovery_requests), len(model.hypothesis_requests))
     with connection_factory() as connection, connection.transaction():
         connection.execute(
-            "UPDATE semantic_runs.learning_batches SET contract_version='scientific-learning-v15' "
+            "UPDATE semantic_runs.learning_batches SET contract_version=%s "
             "WHERE tenant_id=%s AND learning_run_id=%s",
-            (str(tenant), str(frontier_request.learning_run_id)),
+            (previous_version, str(tenant), str(frontier_request.learning_run_id)),
         )
         before = connection.execute(
             "SELECT terminal_outcome FROM semantic_runs.learning_seeds WHERE tenant_id=%s AND seed_id=%s",

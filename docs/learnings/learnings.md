@@ -5491,3 +5491,15 @@ ambiguous-history inputs must also be tested in the full evolving packet.
 A checkpoint may be reached by ingestion while its automatic Learning remains incomplete. Resume
 must support zero new records; forcing one extra record changes batch membership and invalidates
 width20 qualification. Preserve and exclude any such partial branch before retrying the boundary.
+
+## 2026-09-07 — Repair references without regenerating valid meaning
+
+A full-response retry can fix a malformed ID while rewriting or dropping valid content. For the
+observed Learning failure, restrict model output to replacements for trusted-detected invalid
+reference slots and reconstruct the full response deterministically. Issued membership is necessary
+but normal quote/owner/admission checks still decide whether the repaired proposal is acceptable.
+
+Restart after a successful State write can rebuild a different context because the newly created
+belief is now active. Repair replay must load its frozen journaled request and verify both original
+and repair digests, rather than compare with newly rebuilt context. Crash tests must cover the
+post-write/pre-terminal boundary as well as provider acknowledgement.

@@ -1,0 +1,169 @@
+{
+  "active_synthesized_entries": [
+    {
+      "dimension": "January final approval review duration by rollback-ownership status at entry",
+      "entry_version_id": "olstev_57258e8b699f1ea9455389ad18929826",
+      "owner_object_id": "obj_be2464a06cbbb51cbf83308d88306422",
+      "statement": "For the January 1 final-approval-review episodes of Projects AAAAAA through FFFFFF, every project with rollback ownership unassigned at entry took longer to receive final approval (4, 5, or 5 days) than every project with ownership assigned before entry (0 days). This is a bounded association for these six episodes, not evidence that ownership assignment caused the difference and not a basis for extrapolation to other projects or review periods. The expectation should weaken if a corrected or additional observation within this defined comparison shows an unassigned project with a duration no longer than an assigned project."
+    },
+    {
+      "dimension": "January-to-February final approval review duration among projects unassigned at entry",
+      "entry_version_id": "olstev_e78920bcb2d5e517633551dd8635bfd7",
+      "owner_object_id": "obj_be2464a06cbbb51cbf83308d88306422",
+      "statement": "For Projects AAAAAA, BBBBBB, and CCCCCC, whose January and February final-approval-review episodes each began with rollback ownership unassigned, every February episode had a shorter approval duration than the corresponding January episode: 0 versus 5 days for AAAAAA, 0 versus 4 days for BBBBBB, and 0 versus 5 days for CCCCCC. This is a bounded within-project association across these six episodes, not evidence that review month caused the difference and not a basis for extrapolation to other projects or periods."
+    }
+  ],
+  "hypothesis": "For Projects DDDDDD, EEEEEE, and FFFFFF, whose January and February final-approval-review episodes each began with rollback ownership assigned, February approval duration is unchanged from January within each project at 0 days.",
+  "investigation": null,
+  "owner_candidates": [
+    {
+      "object_id": "obj_6f2ea0b4b68f37a77e92efd9ca5780ee",
+      "object_kind": "project",
+      "object_name": "Project DDDDDD"
+    },
+    {
+      "object_id": "obj_9329a05f138f9e6109fec1abfd0c74ae",
+      "object_kind": "project",
+      "object_name": "Project FFFFFF"
+    },
+    {
+      "object_id": "obj_d04a3bb19b64c11f527495c2b8d6a3b9",
+      "object_kind": "project",
+      "object_name": "Project EEEEEE"
+    },
+    {
+      "object_id": "obj_be2464a06cbbb51cbf83308d88306422",
+      "object_kind": "organization",
+      "object_name": "CompanyYear changing-company-v2"
+    }
+  ],
+  "search_rounds": [],
+  "seed_id": "companyyear-scientific-live-20260907T055245Z-00000161:seed:3:05fa9dc2aa26",
+  "target_entry_version_id": null,
+  "trajectories": [
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_152f08b59ef999b6ba68c17f65d76ee0",
+          "object_id": "obj_6f2ea0b4b68f37a77e92efd9ca5780ee",
+          "source_lineage_ids": [
+            "ev_b4821d935692e70641e60470cf6087d9"
+          ],
+          "state_effect_digest": "eb55d1582d4638c34fecc89c884a74302afa6efc32503a3851c67429b7c6e3d4",
+          "state_version": 1,
+          "statement": "As recorded on January 1, Project DDDDDD had entered its January final approval review with rollback ownership assigned before entry; approval remained pending and review duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_7c05084982ef62b3d7eaaa8e51e3c483",
+          "object_id": "obj_6f2ea0b4b68f37a77e92efd9ca5780ee",
+          "source_lineage_ids": [
+            "ev_2c222fe0e69d33cd9f115c30b6bb7097",
+            "ev_b4821d935692e70641e60470cf6087d9"
+          ],
+          "state_effect_digest": "92428c4b89c289e6c14938a4408aba6b375f2af61645438b1c6a9929cb7de866",
+          "state_version": 2,
+          "statement": "Attributed report: A Jira issue description reports that Project DDDDDD entered the January 1 final approval review with rollback ownership assigned before entry and received approval after 0 days; no later review episode had been measured."
+        },
+        {
+          "dimension": "February final approval review",
+          "entry_version_id": "olstev_56003c3618c1c4915680f64c3201ebef",
+          "object_id": "obj_6f2ea0b4b68f37a77e92efd9ca5780ee",
+          "source_lineage_ids": [
+            "ev_7709808b2cca88f401d5634ca1075134"
+          ],
+          "state_effect_digest": "0507ee98919a88e2bf20946275fa204d83c16962943ad9bd33efe6836c9dce02",
+          "state_version": 3,
+          "statement": "Project DDDDDD entered its February final approval review with rollback ownership assigned at entry and received same-day approval, with a duration of 0 days."
+        }
+      ],
+      "episode_id": "object:obj_6f2ea0b4b68f37a77e92efd9ca5780ee",
+      "trajectory_id": "case:obj_6f2ea0b4b68f37a77e92efd9ca5780ee"
+    },
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_3d0bcee9dfba3815fda24b0a8fd8fca2",
+          "object_id": "obj_9329a05f138f9e6109fec1abfd0c74ae",
+          "source_lineage_ids": [
+            "ev_58954b0452aefdb7b09ff302ee691d07"
+          ],
+          "state_effect_digest": "fae5948b4217bdf5ef32542d9d87e3b70a261f94859998c571f63eab43bbcb24",
+          "state_version": 1,
+          "statement": "As recorded on January 1, Project FFFFFF had entered its January final approval review with rollback ownership assigned before entry; approval remained pending and review duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_ed2a05021b683db4fa97881c57cd8cb3",
+          "object_id": "obj_9329a05f138f9e6109fec1abfd0c74ae",
+          "source_lineage_ids": [
+            "ev_58954b0452aefdb7b09ff302ee691d07",
+            "ev_86c6e942e309d43f4f187bbaae92fb52"
+          ],
+          "state_effect_digest": "53d274960d676e22f662a3a704356e1b244f3ec9ed31818adca96a69d25427f3",
+          "state_version": 2,
+          "statement": "Attributed report: A Jira issue description reports that Project FFFFFF entered the January 1 final approval review with rollback ownership assigned before entry and received approval after 0 days; no later review episode had been measured."
+        },
+        {
+          "dimension": "February final approval review",
+          "entry_version_id": "olstev_f58e249ea030d3a5b280fb5677d70497",
+          "object_id": "obj_9329a05f138f9e6109fec1abfd0c74ae",
+          "source_lineage_ids": [
+            "ev_266094e1c11cc7a4dfca9072a2bece5a"
+          ],
+          "state_effect_digest": "b5e45f9015c0b13aee8c00c6d941930807aae1106e45d8db50ba164370480557",
+          "state_version": 3,
+          "statement": "Project FFFFFF entered its February final approval review with rollback ownership assigned at entry and received same-day approval, with a duration of 0 days."
+        }
+      ],
+      "episode_id": "object:obj_9329a05f138f9e6109fec1abfd0c74ae",
+      "trajectory_id": "case:obj_9329a05f138f9e6109fec1abfd0c74ae"
+    },
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_844b838966b2a057098e69e8f5bb1540",
+          "object_id": "obj_d04a3bb19b64c11f527495c2b8d6a3b9",
+          "source_lineage_ids": [
+            "ev_12c731a9fd92d14e8e52344a22122e89"
+          ],
+          "state_effect_digest": "de4d9b08a6f9c632f4f4f8171124ad9cc4037e7a43ddd10bd2b387fd519de222",
+          "state_version": 1,
+          "statement": "As recorded on January 1, Project EEEEEE had entered its January final approval review with rollback ownership assigned before entry; approval remained pending and review duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_dd6845ef6f00d5831497dbd9ae9271dc",
+          "object_id": "obj_d04a3bb19b64c11f527495c2b8d6a3b9",
+          "source_lineage_ids": [
+            "ev_12c731a9fd92d14e8e52344a22122e89",
+            "ev_34ec2dd77e146039a61fd143d91edd69"
+          ],
+          "state_effect_digest": "529df266e401dd519fa2c567010abb3e06eb24ff7ddf91cad347bf54fe8ffd3d",
+          "state_version": 2,
+          "statement": "Attributed report: A Jira issue description reports that Project EEEEEE entered the January 1 final approval review with rollback ownership assigned before entry and received approval after 0 days; no later review episode had been measured."
+        },
+        {
+          "dimension": "February final approval review",
+          "entry_version_id": "olstev_16091f502a5471871c9d9c76f086ffb7",
+          "object_id": "obj_d04a3bb19b64c11f527495c2b8d6a3b9",
+          "source_lineage_ids": [
+            "ev_bec7412af0bf21af1b08d3ea4f4452c4"
+          ],
+          "state_effect_digest": "c9b015aae7333e1aa4d8ae1ee489c0eaae2d246ffc9d4e39ac950aed90b82c91",
+          "state_version": 3,
+          "statement": "Project EEEEEE entered its February final approval review with rollback ownership assigned at entry and received same-day approval, with a duration of 0 days."
+        }
+      ],
+      "episode_id": "object:obj_d04a3bb19b64c11f527495c2b8d6a3b9",
+      "trajectory_id": "case:obj_d04a3bb19b64c11f527495c2b8d6a3b9"
+    }
+  ],
+  "why_useful": "This tests whether the same-day outcome associated with assigned ownership in the bounded January comparison persisted within the same three projects in February, distinguishing cross-month stability from the separate unassigned-project improvement pattern."
+}

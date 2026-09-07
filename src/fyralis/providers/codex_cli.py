@@ -426,18 +426,40 @@ class CodexCliProvider:
     ) -> LearningHypothesisOutput:
         """Test one queued hypothesis through a bounded stateless scientific turn."""
 
+        from fyralis.semantic_loop.learning_reference_repair import (
+            LearningReferenceRepairOutput,
+            apply_reference_repair,
+            reference_repair_schema,
+        )
+
         response_bytes = self._run_structured_stage(
             prompt=render_learning_hypothesis_prompt(request),
-            schema=_learning_hypothesis_schema(),
+            schema=reference_repair_schema(request.repair)
+            if request.repair
+            else _learning_hypothesis_schema(),
             stage_slug="learning-hypothesis",
             response_label="Learning hypothesis",
         )
         try:
-            output = LearningHypothesisOutput.model_validate_json(response_bytes)
+            output = (
+                apply_reference_repair(
+                    request.repair,
+                    LearningReferenceRepairOutput.model_validate_json(response_bytes),
+                )
+                if request.repair is not None
+                else LearningHypothesisOutput.model_validate_json(response_bytes)
+            )
         except ValidationError as error:
             raise CodexCliProtocolError(
                 "Codex CLI Learning hypothesis violated the contract: "
                 + ",".join(_learning_validation_issues(error)),
+                failure_category="protocol_learning_hypothesis_response_invalid",
+                diagnostic_response_bytes=response_bytes,
+            ) from None
+
+        except ValueError as error:
+            raise CodexCliProtocolError(
+                f"Codex CLI Learning reference repair violated the contract: {error}",
                 failure_category="protocol_learning_hypothesis_response_invalid",
                 diagnostic_response_bytes=response_bytes,
             ) from None

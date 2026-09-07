@@ -7963,3 +7963,18 @@ Temporal policy changes must improve fixed-packet outputs while preserving expli
 truth. Both supported semantic-policy arms receive shared guidance; archived receipts remain exact.
 The approved live follow-through uses a checkpoint-4 clone and records the inherited prefix.
 Lifecycle inventory and gates are in docs/plans/fyralis-v1-semantic-meaning-repair-plan.md.
+
+## DEC-20260907-296 — Journal one patch-only Learning reference repair
+
+An observed live Learning failure required manual correction of an unissued State reference.
+Scientific v17/promptv20 permits one repair per seed, independent of Search, only for schema-valid
+responses with unissued reference fields and available issued candidates. The model returns exact
+reference replacements; trusted code freezes all other decoded content and retains normal admission.
+No similarity-based substitution, semantic rewrite or reviewer is authorized by this mechanism.
+
+Store immutable rejected output and repair request/digest in a nullable journal on existing attempts
+(migration032). Count the rejected original call and repair separately. Resume pending repair once;
+replay acknowledged responses and writes without calls. Unknown inflight calls stay indeterminate.
+Completed v15/v16 receipts retain replay compatibility; unfinished older contracts are not reclaimed.
+The two-call live assay passes saved-packet repair and a controlled database-backed write/replay.
+See docs/reports/learning-reference-repair-20260907.md for the precise proof boundary and lifecycle.
