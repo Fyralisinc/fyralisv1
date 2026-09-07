@@ -1,0 +1,35 @@
+{
+  "cases": [
+    {"case_id":"accepted_comment","outcome":"emit_jira_comment","reason":"Visible unrestricted nonblank comment with exact source identities.","stage":"normalize"},
+    {"case_id":"accepted_issue","outcome":"emit_jira_issue","reason":"Allowlisted issue has a stable ID, summary, timestamps, and supported fields.","stage":"normalize"},
+    {"case_id":"agile_metadata","outcome":"defer_and_count","reason":"Boards, sprints, epics, and releases require a separately reviewed semantic mapping.","stage":"capture"},
+    {"case_id":"attachment","outcome":"defer_and_count","reason":"Attachment content is outside the expedited Jira slice.","stage":"capture"},
+    {"case_id":"blank_comment_body","outcome":"skip_empty_comment","reason":"Blank comments cannot become canonical Evidence.","stage":"normalize"},
+    {"case_id":"comment_403_or_404","outcome":"access_or_existence_unknown","reason":"An ambiguous provider response cannot assert comment deletion.","stage":"capture"},
+    {"case_id":"custom_field","outcome":"defer_and_count","reason":"Arbitrary custom fields require a separately reviewed mapping.","stage":"normalize"},
+    {"case_id":"duplicate_delivery_same_bytes","outcome":"resume_existing_outcome","reason":"Exact replay must converge without a second canonical append.","stage":"import"},
+    {"case_id":"issue_403_or_404","outcome":"access_or_existence_unknown","reason":"An ambiguous provider response cannot assert issue deletion.","stage":"capture"},
+    {"case_id":"issue_key_renamed","outcome":"same_issue_object_new_revision","reason":"Immutable issue ID owns identity; mutable key is presentation.","stage":"import"},
+    {"case_id":"issue_changelog","outcome":"defer_and_count","reason":"Historical changelog reconstruction is outside the expedited Jira slice.","stage":"capture"},
+    {"case_id":"issue_moved_in_scope","outcome":"same_issue_object_new_project_claim_revision","reason":"A move changes the exact Project claim but not issue identity.","stage":"import"},
+    {"case_id":"issue_moved_out_of_scope","outcome":"exclude_and_count","reason":"The trial cannot admit a destination outside selected Project scope.","stage":"capture"},
+    {"case_id":"jira_data_center","outcome":"unsupported_provider","reason":"The frozen acquisition contract targets Jira Cloud REST API v3 only.","stage":"capture"},
+    {"case_id":"jira_product_discovery_field","outcome":"defer_and_count","reason":"Product Discovery fields require a separately reviewed semantic mapping.","stage":"normalize"},
+    {"case_id":"malformed_required_field","outcome":"reject_capture_resource","reason":"Malformed IDs, timestamps, pagination, or required shapes fail closed.","stage":"capture"},
+    {"case_id":"missing_issue_description","outcome":"emit_summary_only_issue","reason":"A nonblank Jira summary is sufficient issue content when description is absent.","stage":"normalize"},
+    {"case_id":"restricted_comment","outcome":"exclude_and_count","reason":"The tenant-wide trial access shape cannot safely represent a restricted comment.","stage":"normalize"},
+    {"case_id":"same_revision_different_content","outcome":"conflict","reason":"One stable identity and revision cannot silently accept different semantics.","stage":"import"},
+    {"case_id":"unknown_adf_node","outcome":"skip_record_and_count","reason":"Unsupported document meaning cannot be silently flattened or discarded.","stage":"normalize"},
+    {"case_id":"unknown_observation_field","outcome":"reject_observation","reason":"The normalized contract is closed and rejects unknown fields.","stage":"normalize"},
+    {"case_id":"unknown_observation_version","outcome":"reject_observation","reason":"No reader may guess the meaning of an unknown wire version.","stage":"normalize"},
+    {"case_id":"worklog","outcome":"defer_and_count","reason":"Worklogs are outside the expedited Jira slice.","stage":"capture"},
+    {"case_id":"write_api_request","outcome":"reject_operation","reason":"The expedited Jira connector is strictly read-only.","stage":"capture"}
+  ],
+  "required_fields": {
+    "common": ["attributes","author_locator","authority_assertion","container_claim","immutable_event_id","normalizer_version","payload","provider_item_id","provider_revision_id","raw_objects","schema_version","source_created_at","source_locator","source_type","source_updated_at","subject_claim"],
+    "jira_comment": ["author","body","comment_id","created_at","issue_id","issue_key","kind","project_id","truncated","updated_at","visibility"],
+    "jira_issue": ["assignee","created_at","description","issue_id","issue_key","issue_type","kind","labels","priority","project_id","reporter","status","status_category","summary","truncated","updated_at"],
+    "jira_user": ["account_id","display_name"]
+  },
+  "schema_version": "jira-trial-contract-matrix-v1"
+}

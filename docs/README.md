@@ -1,6 +1,12 @@
 # Fyralis documentation
 
+- [`architecture/fyralis-v1-ingestion-and-model-architecture.md`](architecture/fyralis-v1-ingestion-and-model-architecture.md)
+  gives engineering leads the complete planned source-to-Evidence-to-Think system map and clearly
+  separates implemented, proposed, and externally gated behavior.
 - [`plans/`](plans/) contains the intended architecture and implementation sequence.
+- [`plans/fyralis-v1-jira-expedited-trial-integration-plan.md`](plans/fyralis-v1-jira-expedited-trial-integration-plan.md)
+  specifies the proposed fast Jira Cloud path into the sealed trial ingestion and existing Think
+  workflow without weakening the production-readiness gates.
 - [`learnings/journey.md`](learnings/journey.md) is the current implementation position and
   chronological engineering record.
 - [`learnings/decisions.md`](learnings/decisions.md) records material choices and rationale.
@@ -10,4 +16,3 @@
 Code, migrations, tests and current proof output take precedence over plans when describing what is
 implemented. The records under `learnings/` are maintained as part of implementation closeout under
 the root `AGENTS.md` instructions.
-

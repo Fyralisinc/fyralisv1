@@ -5,11 +5,26 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-06
+- Last updated: 2026-09-07
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
   access by the merge itself.
+- The engineering-lead ingestion architecture guide now describes the complete proposed
+  source-to-raw-custody-to-Evidence-to-grounding/authorization-to-Think-to-State/answer flow. It
+  distinguishes current executable behavior, proposed production boundaries, and external gates;
+  records the proposed static source-extension seam and lifecycle of the temporary Slack/Notion
+  lane; and changes no runtime, schema, dependency, activation, or owner decision.
+- The next proposed workstream is an expedited Jira Cloud integration into the existing sealed
+  trial lane. Its plan keeps Jira disabled, requires exact Project/issue/account identities, issues
+  plus comments, deterministic replay and Think preflight, and leaves every production transport,
+  authorization, OAuth, live-data and model-egress gate intact. No Jira implementation is
+  authorized merely by the plan.
+- JIRA-T0 is locally complete: immutable sanitized Jira issue/comment V2 observation fixtures, the
+  proposed V3 import-receipt snapshot, exact required-field and operation outcomes, and historical
+  Slack/Notion fixture locks now specify the next executable boundary. No Jira runtime type,
+  credential path, provider request, Evidence write, Object mutation, Think behavior, migration,
+  dependency or deployment setting changed.
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -14302,3 +14317,90 @@ Lifecycle accounting:
   migrations, receipts, fixtures, owner gates and disabled-by-default production boundaries.
 - Deferred: existing production activation, provider access, scale and historical-artifact gates;
   no new runtime scope is authorized by this integration.
+
+## 2026-09-07 — Documented the proposed complete ingestion-to-model architecture
+
+Added one engineering-lead guide that reconciles the governing ingestion plan with the current
+Evidence, Object, Retrieval, Semantic Loop, workflow, State, Learning, answering, deployment, Jira,
+and temporary Slack/Notion code. The guide follows each custody and authority transition from a
+source installation through raw object storage, raw/normalized transport, canonical Evidence,
+pending grounding, Phase 5 authorization, unchanged downstream batching, Think, State,
+reconciliation, and cited answer release.
+
+The guide also makes the proposed future seam reviewable before implementation: an application-owned
+static source registry, source-specific acquisition/normalization plus pure ingestion adapters,
+source-neutral durable custody/coordinator stages, capability-row qualification, and a gated path
+for moving reusable Slack/Notion pieces off the temporary trial lane. Every future recommendation is
+marked proposed and the owner/external decisions needed before implementation resume are listed.
+
+Lifecycle accounting:
+
+- Added: one architecture guide and its documentation index entry.
+- Modified: only the current-position and append-only journey records.
+- Superseded, retired, or deleted: nothing.
+- Preserved: all source code, migrations, dependencies, public contracts, tests, proof artifacts,
+  accepted ADRs, owner gates, disabled role behavior, and the temporary trial implementation.
+- Deferred: all proposed production implementation, concrete infrastructure selection, live source
+  selection/qualification, security approval, production activation, and trial-lane retirement.
+
+## 2026-09-07 — Proposed an expedited Jira trial integration
+
+At the requesting project/change owner's direction, immediate production-ingestion hardening is
+paused while Jira is proposed as the next source in the sealed tester workflow already used by
+Slack and Notion. The new plan inventories the reusable provider-free Jira client, normalizer and
+canonical adapter alongside the trial vault, custody, importer, grounding and Think controllers.
+It specifies a Jira Cloud issue-and-comment path with explicit Project discovery/allowlisting,
+exact source identities, strict versioned observations, restart-safe sealed capture, deterministic
+canonical import and content-free Think preflight.
+
+The plan does not treat the existing narrow provider-free Jira slice as a live-provider claim. It
+keeps Basic API-token entry limited to a controlled trial, preserves production OAuth as a later
+security gate, excludes restricted content that the trial access model cannot safely represent,
+and keeps Kafka/S3, access overlays, readiness promotion, continuous synchronization and production
+activation under the governing production plan.
+
+Lifecycle accounting:
+
+- Added: one proposed expedited Jira trial plan and links from the documentation index, governing
+  production plan and engineering-lead architecture guide.
+- Modified: current-position and append-only journey records, plus the TODO ledger for the explicit
+  production-hardening pause.
+- Superseded: production-ingestion hardening as the immediate next workstream only; its architecture,
+  gates and completed evidence remain governing and intact.
+- Retired or deleted: nothing.
+- Preserved: all source code, schemas, migrations, dependencies, runtime configuration, tests,
+  public snapshots, historical proof, accepted decisions and Slack/Notion behavior.
+- Deferred: implementation of the proposed Jira boundaries until the recommended scope decisions
+  are accepted; real credentials, company data, model egress and live Think remain separate gates.
+
+## 2026-09-07 — Froze the expedited Jira trial contracts in JIRA-T0
+
+After the requesting project/change owner authorized implementation from the expedited Jira plan,
+JIRA-T0 added test-only snapshots for one sanitized issue, one sanitized unrestricted comment and
+the intended V3 canonical-import receipt. A closed matrix now assigns deterministic capture,
+normalization or import outcomes to supported issue/comment records, malformed data, restricted or
+empty comments, ambiguous provider responses, moves and key changes, duplicate/conflicting
+delivery, unknown wire shapes, deferred Jira data families, Data Center and write requests. It also
+freezes the exact required field sets and stable Project, issue and account-ID identity boundaries.
+
+The tests were written first and initially failed four cases because the fixture directory did not
+exist. After adding the sanitized fixtures, all five new contract checks passed. The broader 109-test
+Jira ingestion, acquisition, normalization, spool, Slack/Notion normalization, architecture and
+public-contract regression selection passed; repository Ruff, architecture and diff checks also
+passed. This is a specification/test-fixture gate only, not an executable Jira V2 reader, live Jira
+qualification or production-readiness claim.
+
+Lifecycle accounting:
+
+- Added: immutable Jira V2 issue/comment observations, one proposed V3 receipt snapshot, the
+  required-field/outcome matrix, five contract tests and DEC-20260907-276.
+- Modified: the Jira plan status plus documentation index, architecture/production-plan links and
+  current learning records.
+- Superseded: nothing in runtime; the issue-description-only trial usefulness claim is not
+  superseded until later executable boundaries pass.
+- Retired or deleted: nothing.
+- Preserved: all Slack/Notion V1 fixture bytes, existing Jira normalized-envelope/Evidence contracts,
+  source code, public contracts, schemas, migrations, dependencies, runtime defaults, deployments
+  and historical proof.
+- Deferred: JIRA-T1 credential/discovery implementation, JIRA-T2–T5 runtime work, the production-path
+  return under TODO-20260907-079 and every JIRA-T6 external/live fact.

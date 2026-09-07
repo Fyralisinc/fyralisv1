@@ -8413,3 +8413,35 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   sessions with Search counts 0/1/2/1/1, new second-hop context, one stable cross-loop State
   revision, call-free replay, clean server shutdowns and no credential leak. This remains
   preliminary uncommitted evidence, not production or scale qualification.
+
+## DEC-20260907-276 — Add Jira Cloud through the sealed trial lane before resuming production hardening
+
+- Status: accepted for local/provider-free JIRA-T0–T5 implementation one boundary at a time;
+  credentials, company data, model egress, live Think, deployment and production remain gated.
+- Authority: Sarthak Sharma, requesting project/change owner, approved starting implementation from
+  the expedited Jira plan on 2026-09-07 after reviewing its recommended defaults.
+- Decision: target Jira Cloud REST API v3. For the controlled trial, accept an Atlassian account
+  email plus API token through the existing encrypted hidden-input vault, discover visible Projects
+  and require exact-ID selection before activation. Production/distributable onboarding remains a
+  separately qualified Fyralis-owned OAuth integration.
+- Content and identity: capture issue snapshots and visible unrestricted comments as separate
+  Evidence units. Use immutable Jira Project IDs, issue IDs and account IDs for source-scoped
+  Project, issue and Person Objects; mutable keys, names and summaries are presentation. Do not
+  merge actors across Slack, Notion and Jira. Attachments, worklogs, changelog, agile/product-
+  specific and arbitrary custom fields remain explicitly deferred and counted where observable.
+- Contract: preserve immutable Slack/Notion V1 observations and add strict Jira V2 trial observation
+  plus V3 import-receipt contracts. Every Jira Evidence item must bind its exact Project and issue;
+  actors bind where present. Restricted comments are excluded because the trial's tenant-wide
+  access label cannot represent their narrower visibility. Ambiguous `403`/`404` never means
+  deletion.
+- Execution: reuse sealed content-addressed trial custody, deterministic replay, canonical Evidence
+  import, exact grounding and Think preflight. A provider-free full drain is the local gate; any
+  credentialed capture or live-model batch requires the separate JIRA-T6 facts and acknowledgments.
+  This trial path does not satisfy production Kafka/S3, access-overlay, readiness or activation
+  gates.
+- Lifecycle: add versioned Jira trial contracts, fixtures and composition incrementally in
+  JIRA-T0–T5. Supersede Jira issue-description-only trial usefulness and two-source-only handoff
+  documentation only when the relevant executable gates pass. Preserve production Jira PR 0B–2D,
+  Slack/Notion behavior, downstream batching, migrations and historical proof. TODO-20260906-076
+  owns retirement of the temporary trial machinery after a governed production-path parity canary;
+  TODO-20260907-079 owns resuming the paused production-hardening sequence.

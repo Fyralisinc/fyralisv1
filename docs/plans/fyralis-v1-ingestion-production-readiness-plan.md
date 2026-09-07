@@ -28,6 +28,15 @@ guards. It does not complete or weaken this plan's transport, custody, grounding
 readiness, activation, or live-provider production gates; normal production work resumes from the
 current PR 2D-local position after the trial.
 
+On 2026-09-07 the requesting project/change owner directed the next workstream toward an expedited
+Jira tester integration instead of immediate production-ingestion hardening. The proposed scope and
+gates are specified in
+[the expedited Jira trial plan](fyralis-v1-jira-expedited-trial-integration-plan.md). This priority
+change does not qualify Jira for production, activate a guarded `source_ingestion_v1` route, or
+weaken the Phase 1 external and Phase 2-5 transport/security/readiness gates. Production hardening
+remains paused at the recorded PR 2D-local boundary until this temporary Jira handoff is completed
+or explicitly stopped.
+
 This is the self-contained ordered implementation plan for taking company data from a real source
 through V1's pre-Think boundary safely. Its concrete Phase 0 contracts, package graph, operation
 matrix, PR boundaries, and owner gates are specified in the companion
