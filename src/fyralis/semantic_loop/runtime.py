@@ -2350,8 +2350,8 @@ def _historical_state_inputs(
     )
 
 
-_OBJECT_STATE_DETAILED_ENTRY_BUDGET = 64
-_OBJECT_STATE_TEXT_CHARACTER_BUDGET = 12_000
+_OBJECT_STATE_DETAILED_ENTRY_BUDGET = 256
+_OBJECT_STATE_TEXT_CHARACTER_BUDGET = 100_000
 
 
 def _object_local_state_contexts(
@@ -2610,8 +2610,8 @@ def _initial_model_evidence_handles(
     )
 
 
-MAX_REFERENCED_STATE_RECALL_EVIDENCE = 8
-MAX_REFERENCED_STATE_RECALL_CHARACTERS = 8_000
+MAX_REFERENCED_STATE_RECALL_EVIDENCE = 100
+MAX_REFERENCED_STATE_RECALL_CHARACTERS = 100_000
 
 
 def _referenced_state_recall_evidence_ids(
@@ -2629,7 +2629,7 @@ def _referenced_state_recall_evidence_ids(
     )
     if len(evidence_ids) > MAX_REFERENCED_STATE_RECALL_EVIDENCE:
         raise ObjectLocalStateConflict(
-            "referenced State basis exceeds the eight-Evidence recall limit"
+            "referenced State basis exceeds the configured Evidence recall limit"
         )
     return evidence_ids
 
@@ -2642,7 +2642,7 @@ def _merge_evidence_hydration(
         MAX_REFERENCED_STATE_RECALL_CHARACTERS
     ):
         raise RetrievalBudgetExceeded(
-            "referenced State basis exceeds the 8,000-character recall limit"
+            "referenced State basis exceeds the configured character recall limit"
         )
 
     return context.model_copy(

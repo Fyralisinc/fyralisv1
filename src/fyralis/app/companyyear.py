@@ -199,6 +199,7 @@ class CorpusExecutionConfig(Contract):
     search_max_results: Annotated[int, Field(ge=1, le=100)] = 4
     search_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 4_000
     worker_limit: Annotated[int, Field(ge=1, le=100)] = 100
+    max_search_rounds: Annotated[int, Field(ge=0, le=4, exclude_if=lambda v: v == 2)] = 2
     search_before_finalization: bool = True
     provider_id: NonEmpty = "phase9-provider-free-corpus-control"
     model_version: NonEmpty = "native-runtime-mirror-v1"
@@ -230,14 +231,14 @@ class CorpusExecutionConfig(Contract):
             prompt_version=STATE_ONLY_PROMPT_VERSION if state_only else PROMPT_VERSION,
             protocol_version=STATE_ONLY_PROTOCOL_VERSION if state_only else PROTOCOL_VERSION,
             bootstrap_max_characters=self.bootstrap_max_characters,
-            max_search_rounds=2 if state_only or self.search_before_finalization else 0,
-            max_questions_per_search=2,
+            max_search_rounds=self.max_search_rounds if state_only or self.search_before_finalization else 0,
+            max_questions_per_search=4,
             search_max_results=self.search_max_results,
             search_max_characters=self.search_max_characters,
             max_protocol_corrections=1,
             max_semantic_repairs=1,
-            max_actions_per_finalization=max(16, self.assimilation_batch_size),
-            max_evidence_references_per_finalization=max(64, self.assimilation_batch_size * 2),
+            max_actions_per_finalization=max(16, self.assimilation_batch_size * 4),
+            max_evidence_references_per_finalization=max(64, self.assimilation_batch_size * 16),
             max_new_investigations_per_run=2,
             max_activated_investigations_per_run=3,
         )

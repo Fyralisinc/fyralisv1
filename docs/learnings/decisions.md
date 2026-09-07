@@ -7925,3 +7925,24 @@ State-only57/39 identify the changed packet/prompt contract. No migration or dua
 The live gate uses a new output root and immutable receipts; original six cases/caps are retained.
 No original checkpoint is rewritten and no reviewer is restored. Full-company qualification and
 completeness of State candidate discovery are outside this bounded repair.
+
+
+## DEC-20260907-294 — Practical width20 context and resumable story gate
+
+The user authorizes larger contexts, Search3, live story execution and minor-issue recovery without
+restarting. CompanyYear exposes max_search_rounds (default2 omitted from serialized legacy config),
+uses four questions per Search and batch-scaled action/reference capacity. The practical run sets
+100k initial/Search characters and100 results, selected State256 entries/100k characters, QA up to
+128 Objects/256 entries/100k characters, referenced support100 Evidence/100k characters. These
+finite per-turn capacities replace tiny stress limits; provenance, access and write-validity
+contracts remain. No runtime reviewer, schema migration or unbounded retrieval introduced.
+General57/24 and State-only58/40 distinguish current execution.
+
+The recording transport has no total experiment call cap. CompanyYear retains its required positive
+identity/accounting field at1,000,000; per-call300s timeout and Search3 keep a single invocation
+finite. Known-entity story remains a guided registry/binding test, not open-world entity discovery.
+The new runner checkpoints every successful batch before QA, records QA failures without blocking
+subsequent batches, and retains failed write stages for diagnosis. Resume records old/new runtime
+digests and original cursor, uses the existing database/journal and skips completed checkpoints.
+Repeated serious access/authority/corruption failures warrant stopping; isolated semantic failures
+remain evidence and are not silently relabeled passes.

@@ -82,3 +82,20 @@ assertions and public snapshot; add a paired real-runtime routing regression. Pr
 v48 live receipt and all source/store/learning/registry contracts. No DDL, normal Assimilation prompt,
 retrieval algorithm, budget, feature flag or second live attempt is added. This guardrail is
 provider-free qualified only; the learned-belief/context completeness problem remains separate.
+
+
+## Practical width-20 continuation authorization — 2026-09-07
+
+The user supersedes prior tiny-context/live-stop gates: raise Search to three rounds, remove
+artificial context pressure, run the complete story and recover straightforward failures from
+checkpoints. Add an explicit CompanyYear search-round setting (legacy serialization preserved when
+default), increase selected-State and referenced-basis read budgets, and add a stage-resumable
+runner using existing ingestion, width20 batching, Learning, QA and live State embeddings. Modify
+shared prompt/protocol versions, public snapshot and focused tests for changed execution identity.
+No storage-schema/migration, registry, reviewer or access/identity/temporal guard changes. Preserve
+all prior receipts and restricted-access tests. No global experiment call cap in the new recording
+transport; each model invocation still has a timeout and three-round Search termination. Question
+failures are recorded and later batches proceed. Write failures preserve database/checkpoints and
+are diagnosed before continuation; repeated serious corruption/access/authority failures stop.
+No source mutation during an active provider call. Recovery records old/new runtime digests and
+keeps original failed state/receipts before adapting a continuation cursor. No dual runtime.

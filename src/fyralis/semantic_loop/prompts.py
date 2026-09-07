@@ -15,10 +15,10 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v56"
-PROTOCOL_VERSION = "capability-calls-v23"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v57"
-STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v39"
+PROMPT_VERSION = "semantic-state-backed-answering-v57"
+PROTOCOL_VERSION = "capability-calls-v24"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v58"
+STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v40"
 
 
 class _HandledRecord(Protocol):

@@ -708,13 +708,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v56",
+            "default": "semantic-state-backed-answering-v57",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v23",
+            "default": "capability-calls-v24",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -771,8 +771,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v56",
-          "protocol_version": "capability-calls-v23",
+          "prompt_version": "semantic-state-backed-answering-v57",
+          "protocol_version": "capability-calls-v24",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -33241,13 +33241,13 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v56",
+        "default": "semantic-state-backed-answering-v57",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
       },
       "protocol_version": {
-        "default": "capability-calls-v23",
+        "default": "capability-calls-v24",
         "minLength": 1,
         "title": "Protocol Version",
         "type": "string"
@@ -37140,13 +37140,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v56",
+            "default": "semantic-state-backed-answering-v57",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v23",
+            "default": "capability-calls-v24",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -37239,8 +37239,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v56",
-          "protocol_version": "capability-calls-v23",
+          "prompt_version": "semantic-state-backed-answering-v57",
+          "protocol_version": "capability-calls-v24",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
