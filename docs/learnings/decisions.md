@@ -7822,3 +7822,25 @@ support is not a newly introduced conflict. Uncertain must name a concrete unres
 update. KEEP reasons/reviewer prose still cannot historicize a current statement. Reviewer policy
 changes for the candidate's next checkpoint continuation; this is no longer a same-reviewer-policy
 comparison against the already completed baseline. No gate bypass or additional repair allowance.
+
+## DEC-20260906-288 — Required correction follow-through; retire model coherence reviewer
+
+User authorized the one-correction maintenance proof and removal of the runtime reviewer. Existing
+observed-State basis lineages determine required challenges when their versions change. Discovery
+may not omit those challenges. The default Scientific Learning frontier minimum is one; callers
+that request larger discovery windows retain unprocessed visible transitions rather than advancing
+past them. Challenges reload the prior belief's observed basis alongside new State, preserving
+comparison cases in model context. A targeted no_candidate or rejected admission is unresolved work,
+not completed maintenance. Existing seed journals provide recovery; no new queue or background service.
+
+Delete coherence.py, runtime precommit reviewer execution and its repair budget, provider review
+schema/parser and review repair prompt. Ordinary admission, State disposition coverage, source
+authority/access and replay remain. State-only protocol36 and Scientific Learning15 distinguish new
+execution. Migration030 only extends the accepted Learning-version constraint; historical versions
+remain. Historical review payload types stay decode-only; they are not provider capabilities. Owner:
+semantic runtime. Remove them only when archived receipt decoding no longer needs this module; old
+pending reviewer work must use its frozen runtime or a completed-checkpoint continuation.
+
+The bounded live correction proof passes State-to-Learning maintenance without a reviewer. It does
+not qualify general cross-Object coherence or current-answer completeness. No automatic full-story
+rerun or prompt promotion follows from this component result.

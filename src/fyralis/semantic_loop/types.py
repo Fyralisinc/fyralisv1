@@ -80,6 +80,7 @@ class SemanticToolName(StrEnum):
     SAME_AS = "same_as"
     RETIRE = "retire"
     UPDATE_OBJECT_STATE = "update_object_state"
+    # Decode-only historical receipt tool; never issued by the current runtime.
     REVIEW_STATE_COHERENCE = "review_state_coherence"
     OPEN_INVESTIGATION = "open_investigation"
     CONTINUE_INVESTIGATION = "continue_investigation"
@@ -1377,7 +1378,7 @@ class SemanticExecutionConfig(Contract):
     search_max_results: Annotated[int, Field(ge=1, le=100)] = 20
     search_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000
     max_protocol_corrections: Annotated[int, Field(ge=0, le=1)] = 1
-    # Independent bounded allowances for admission repair and coherence repair.
+    # Bounded ordinary semantic admission repair.
     max_semantic_repairs: Annotated[int, Field(ge=0, le=1)] = 1
     max_actions_per_finalization: Annotated[int, Field(ge=1)] = 16
     max_evidence_references_per_finalization: Annotated[int, Field(ge=1)] = 64

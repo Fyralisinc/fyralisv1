@@ -27598,6 +27598,84 @@
         ],
         "title": "LearningInvestigationContext",
         "type": "object"
+      },
+      "LearningSeedProposal": {
+        "additionalProperties": false,
+        "description": "One potentially reusable hypothesis discovered from a frontier.",
+        "properties": {
+          "focus_object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Focus Object Ids",
+            "type": "array"
+          },
+          "hypothesis": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "ordinal": {
+            "maximum": 4,
+            "minimum": 1,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "resume_investigation_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Resume Investigation Id"
+          },
+          "source_entry_version_ids": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Source Entry Version Ids",
+            "type": "array"
+          },
+          "target_entry_version_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Entry Version Id"
+          },
+          "why_useful": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Why Useful",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ordinal",
+          "hypothesis",
+          "why_useful",
+          "focus_object_ids",
+          "source_entry_version_ids"
+        ],
+        "title": "LearningSeedProposal",
+        "type": "object"
       }
     },
     "additionalProperties": false,
@@ -27616,7 +27694,7 @@
           "$ref": "#/$defs/LearningFrontierEntry"
         },
         "maxItems": 64,
-        "minItems": 3,
+        "minItems": 1,
         "title": "Frontier Entries",
         "type": "array"
       },
@@ -27632,6 +27710,14 @@
         },
         "maxItems": 100,
         "title": "Open Investigation Questions",
+        "type": "array"
+      },
+      "required_challenges": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/LearningSeedProposal"
+        },
+        "title": "Required Challenges",
         "type": "array"
       },
       "resumable_investigations": {
@@ -29468,9 +29554,9 @@
         "type": "integer"
       },
       "min_meaningful_transitions": {
-        "default": 3,
+        "default": 1,
         "maximum": 64,
-        "minimum": 3,
+        "minimum": 1,
         "title": "Min Meaningful Transitions",
         "type": "integer"
       },

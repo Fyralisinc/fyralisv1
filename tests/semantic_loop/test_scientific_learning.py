@@ -209,7 +209,7 @@ class LifecycleScientificModel:
     ) -> LearningHypothesisOutput:
         self.hypothesis_requests.append(request)
         grounding = request.trajectories[:2]
-        falsification = request.trajectories[2:3]
+        falsification = request.trajectories[2:3] or request.trajectories[:1]
         target = request.target_entry_version_id
         if target is None:
             return LearningHypothesisOutput(
@@ -1324,12 +1324,18 @@ def test_scientific_learning_uses_trusted_fallback_when_natural_owner_is_unavail
     )
 
 
+@pytest.mark.parametrize(
+    ("single_change", "reject_basis"), [(False, False), (True, False), (True, True)]
+)
 def test_later_observed_state_revises_active_companyyear_belief_and_replays(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    single_change: bool,
+    reject_basis: bool,
+    monkeypatch,
 ) -> None:
     viewer, _workflow, projects, store = _seed_connected_observed_states(
         connection_factory,
@@ -1414,7 +1420,18 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
 
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
     latest_evidence_id: EvidenceId | None = None
-    for index, project in enumerate(projects, start=1):
+    changed_projects = tuple(p for p in projects if p.object_id in first_belief.grounded_object_ids)
+    if not single_change:
+        changed_projects = projects
+    else:
+        changed_projects = changed_projects[:1]
+        # Discovery deliberately ignores the correction. Trusted maintenance must still run.
+        original_discover = model.discover_learning
+        def ignore_challenge(request):
+            original_discover(request)
+            return LearningDiscoveryOutput()
+        monkeypatch.setattr(model, "discover_learning", ignore_challenge)
+    for index, project in enumerate(changed_projects, start=1):
         current_snapshot = learning_snapshot(
             RunId(f"scientific-learning-lifecycle-revision-snapshot-{index}"),
             EvidenceId(first_evidence_row[0]),
@@ -1514,7 +1531,36 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
     second_seed_base = seed_base.model_copy(update={"snapshot": second_snapshot})
 
     second_frontier = loop.run_frontier_once(second_frontier_request)
+    if reject_basis:
+        monkeypatch.setattr(loop, "_learned_basis_rejection", lambda *args: "basis_unavailable")
+        with pytest.raises(SemanticRunConflict, match="targeted_learning_admission_unresolved"):
+            loop.run_next_seed(second_seed_base)
+        with connection_factory() as connection:
+            row = connection.execute(
+                "SELECT status FROM semantic_runs.learning_seeds WHERE tenant_id=%s AND seed_id=%s",
+                (str(tenant), second_frontier.seed_ids[0]),
+            ).fetchone()
+        assert row == ("testing",)
+        return
+    if single_change:
+        class Interrupted(BaseException):
+            pass
+        original_apply = loop._state_writer.apply
+        def interrupt_write(transition):
+            raise Interrupted()
+        monkeypatch.setattr(loop._state_writer, "apply", interrupt_write)
+        with pytest.raises(Interrupted):
+            loop.run_next_seed(second_seed_base)
+        calls_before_resume = len(model.hypothesis_requests)
+        monkeypatch.setattr(loop._state_writer, "apply", original_apply)
     second_outcome = loop.run_next_seed(second_seed_base)
+    if single_change:
+        assert len(model.hypothesis_requests) == calls_before_resume
+        assert len(model.discovery_requests[-1].frontier_entries) == 1
+        assert model.discovery_requests[-1].required_challenges
+        assert {
+            case.entries[0].object_id for case in model.hypothesis_requests[-1].trajectories
+        } >= {case.entries[0].object_id for case in model.hypothesis_requests[0].trajectories[:2]}
 
     assert second_frontier.disposition == "queued"
     assert len(model.discovery_requests) == 2

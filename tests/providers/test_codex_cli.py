@@ -1551,12 +1551,10 @@ def test_historical_scientific_learning_receipts_are_not_current_outputs(
         LearningHypothesisOutput.model_validate(payload)
 
 
-def test_coherence_audit_uses_read_only_schema_and_round_trips() -> None:
+def test_retired_coherence_request_cannot_generate_provider_work() -> None:
     from fyralis.semantic_loop import StateEntryKeep, UpdateObjectStateCall
     from fyralis.semantic_loop.types import (
-        StateCoherenceFinding,
         StateCoherenceReview,
-        StateCoherenceReviewCall,
     )
 
     base = _request()
@@ -1576,55 +1574,9 @@ def test_coherence_audit_uses_read_only_schema_and_round_trips() -> None:
             }
         ).model_dump(mode="python")
     )
-    response = SemanticTurnResponse(
-        calls=(
-            StateCoherenceReviewCall(
-                findings=(
-                    StateCoherenceFinding(
-                        entry=entry,
-                        verdict="stale",
-                        reason="The date was superseded.",
-                        change_required="Replace the superseded target date.",
-                        preserve_supported="Preserve the supported dependency.",
-                        uncertainty="No evidence of dependency completion.",
-                        evidence_handles=base.context.trigger.evidence_handles,
-                    ),
-                )
-            ),
-        )
-    )
-
-    def runner(command, prompt, workspace, timeout):
-        schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
-        _assert_strict_object_schemas(schema)
-        _assert_supported_union_schema(schema)
-        calls = schema["properties"]["calls"]
-        assert calls["maxItems"] == 1
-        variant = calls["items"]
-        assert variant["properties"]["tool"]["const"] == "review_state_coherence"
-        assert variant["properties"]["findings"]["minItems"] == 1
-        assert {"change_required", "preserve_supported", "uncertainty"} <= set(
-            variant["properties"]["findings"]["items"]["required"]
-        )
-        assert "retained-dependency" in prompt
-        _output_path(command).write_text(response.model_dump_json())
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    provider = CodexCliProvider(CodexCliConfig(), runner=runner)
-    payload = provider.render_payload(request)
-    assert payload["coherence_review"] == request.coherence_review.model_dump(mode="json")
-    assert provider.deliberate(request) == response
-    assert SemanticTurnResponse.model_validate_json(response.model_dump_json()) == response
-    repeated = request.model_copy(
-        update={
-            "coherence_review": request.coherence_review.model_copy(
-                update={"prior_findings": response.calls[0].findings}
-            )
-        }
-    )
-    assert provider.render_payload(repeated)["coherence_review"]["prior_findings"] == [
-        finding.model_dump(mode="json") for finding in response.calls[0].findings
-    ]
+    provider = CodexCliProvider(CodexCliConfig())
+    with pytest.raises(ValueError, match="retired"):
+        provider.render_payload(request)
 
 
 def test_historical_coherence_findings_decode_without_invented_requirements():

@@ -66,7 +66,7 @@ from fyralis.semantic_loop.types import InvestigationDisposition
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
-SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v14"] = "scientific-learning-v14"
+SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v15"] = "scientific-learning-v15"
 SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v16"] = (
     "scientific-learning-prompt-v16"
 )
@@ -136,7 +136,7 @@ class LearningInvestigationContext(Contract):
 class LearningDiscoveryRequest(Contract):
     learning_run_id: RunId
     frontier_entries: Annotated[
-        tuple[LearningFrontierEntry, ...], Field(min_length=3, max_length=64)
+        tuple[LearningFrontierEntry, ...], Field(min_length=1, max_length=64)
     ]
     open_investigation_questions: Annotated[tuple[NonEmpty, ...], Field(max_length=100)] = ()
     resumable_investigations: Annotated[
@@ -145,6 +145,9 @@ class LearningDiscoveryRequest(Contract):
     active_synthesized_entries: Annotated[
         tuple[ActiveSynthesizedEntry, ...], Field(max_length=16)
     ] = ()
+
+    # Runtime-issued maintenance; Discovery cannot omit these exact dependent claims.
+    required_challenges: tuple[LearningSeedProposal, ...] = ()
 
     @field_validator("open_investigation_questions", mode="before")
     @classmethod
@@ -539,7 +542,7 @@ class ScientificLearningFrontierRequest(Contract):
     learning_run_id: RunId
     learning_scope: NonEmpty
     principal: PrincipalContext
-    min_meaningful_transitions: Annotated[int, Field(ge=3, le=64)] = 3
+    min_meaningful_transitions: Annotated[int, Field(ge=1, le=64)] = 1
     max_meaningful_transitions: Annotated[int, Field(ge=3, le=64)] = 64
 
     @model_validator(mode="after")
@@ -678,7 +681,11 @@ def normalize_learning_discovery(
     targets = {item.entry_version_id: item for item in request.active_synthesized_entries}
     normalized: list[LearningSeedProposal] = []
     inquiries = {item.investigation_id: item for item in request.resumable_investigations}
-    for seed in output.seeds:
+    required_targets = {seed.target_entry_version_id for seed in request.required_challenges}
+    seeds = (*request.required_challenges, *(seed for seed in output.seeds
+              if seed.target_entry_version_id not in required_targets))[:4]
+    for ordinal, seed in enumerate(seeds, start=1):
+        seed = seed.model_copy(update={"ordinal": ordinal})
         inquiry = inquiries.get(seed.resume_investigation_id or "")
         if inquiry is not None:
             normalized.append(
@@ -1045,7 +1052,7 @@ class PostgresScientificLearningLoop:
             ]
             visible = [*visible_carry, *visible_new] if raw else []
             if len(visible) < request.min_meaningful_transitions:
-                through = int(raw[-1]["learning_sequence"]) if raw else start
+                through = start if visible else int(raw[-1]["learning_sequence"]) if raw else start
                 outcome = ScientificLearningFrontierOutcome(
                     tenant_id=request.tenant_id,
                     learning_run_id=request.learning_run_id,
@@ -1191,6 +1198,7 @@ class PostgresScientificLearningLoop:
                     [str(item) for item in relevant_object_ids],
                 ),
             )
+            active_rows = list(cursor.fetchall())
             active_synthesized_entries = tuple(
                 ActiveSynthesizedEntry(
                     owner_object_id=ObjectId(row["object_id"]),
@@ -1198,8 +1206,44 @@ class PostgresScientificLearningLoop:
                     dimension=row["dimension"],
                     statement=row["statement"],
                 )
-                for row in cursor.fetchall()
+                for row in active_rows
             )
+            # Exact recorded State-lineage dependence is maintenance, not optional discovery.
+            required_challenges: list[LearningSeedProposal] = []
+            for target in active_rows:
+                bases = cursor.execute(
+                    """SELECT entry_id FROM semantic_runs.object_local_state_entry_versions
+                       WHERE tenant_id=%s AND entry_version_id=ANY(%s)""",
+                    (str(request.tenant_id), target["basis_state_entry_version_ids"]),
+                ).fetchall()
+                basis_lineages = {item["entry_id"] for item in bases}
+                affected = [row for row in chosen_new if row["entry_id"] in basis_lineages]
+                if not affected:
+                    continue
+                if len(required_challenges) == 4 or len(affected) > 12:
+                    raise SemanticRunConflict("required_learning_challenges_exceed_bound")
+                required_challenges.append(
+                    LearningSeedProposal(
+                        ordinal=len(required_challenges) + 1,
+                        hypothesis="Reconsider the issued claim after its support changed. "
+                        "Evaluate the same relationship and population, not a new hypothesis.",
+                        why_useful="Its recorded observed support changed. "
+                        "Resolve the same claim; a different hypothesis is separate work.",
+                        focus_object_ids=tuple(
+                            sorted(
+                                {
+                                    ObjectId(target["object_id"]),
+                                    *(ObjectId(row["object_id"]) for row in affected),
+                                },
+                                key=str,
+                            )
+                        )[:8],
+                        source_entry_version_ids=tuple(
+                            sorted(row["entry_version_id"] for row in affected)
+                        ),
+                        target_entry_version_id=target["entry_version_id"],
+                    )
+                )
             model_request = LearningDiscoveryRequest(
                 learning_run_id=request.learning_run_id,
                 frontier_entries=tuple(
@@ -1220,6 +1264,7 @@ class PostgresScientificLearningLoop:
                 open_investigation_questions=open_investigation_questions,
                 resumable_investigations=resumable,
                 active_synthesized_entries=active_synthesized_entries,
+                required_challenges=tuple(required_challenges),
             )
             row = self._insert_frontier_batch(
                 cursor,
@@ -1498,8 +1543,22 @@ class PostgresScientificLearningLoop:
     def _initial_hypothesis_context(
         self, request: ScientificLearningSeedRequest, seed_id: str, seed: LearningSeedProposal
     ) -> LearningHypothesisRequest:
+        basis_ids: tuple[str, ...] = ()
+        if seed.target_entry_version_id is not None:
+            with self._connect() as connection:
+                row = connection.execute(
+                    """SELECT basis_state_entry_version_ids
+                       FROM semantic_runs.object_local_state_entry_versions
+                       WHERE tenant_id=%s AND entry_version_id=%s
+                         AND formation_mode='synthesized'""",
+                    (str(request.tenant_id), seed.target_entry_version_id),
+                ).fetchone()
+            if row is None:
+                raise SemanticRunConflict("challenged_belief_basis_unavailable")
+            basis_ids = tuple(row[0])
         trajectories = self._load_trajectories(
-            request, seed.source_entry_version_ids, seed.focus_object_ids
+            request, tuple(sorted(set((*seed.source_entry_version_ids, *basis_ids)))),
+            seed.focus_object_ids,
         )
         owners, active = self._owners_and_active(
             request, seed_id, seed.focus_object_ids, trajectories
@@ -2205,6 +2264,8 @@ class PostgresScientificLearningLoop:
         falsification_test_trajectory_ids = output.falsification_trajectory_ids
         counterexample_trajectory_ids = output.counterexample_trajectory_ids
         supporting_entries = validate_learning_basis(model_request.trajectories, output)
+        if output.decision == "no_candidate" and model_request.target_entry_version_id is not None:
+            raise SemanticRunConflict("targeted_learning_requires_explicit_disposition")
         if output.decision == "no_candidate":
             return ScientificLearningSeedOutcome(
                 tenant_id=request.tenant_id,
@@ -2764,6 +2825,15 @@ class PostgresScientificLearningLoop:
         self, tenant_id: TenantId, seed_id: str, outcome: ScientificLearningSeedOutcome
     ) -> ScientificLearningSeedOutcome:
         with self._connect() as connection, connection.transaction():
+            if outcome.disposition == "admission_rejected":
+                seed = connection.execute(
+                    "SELECT seed_json->>'target_entry_version_id' "
+                    "FROM semantic_runs.learning_seeds "
+                    "WHERE tenant_id=%s AND seed_id=%s",
+                    (str(tenant_id), seed_id),
+                ).fetchone()
+                if seed is not None and seed[0] is not None:
+                    raise SemanticRunConflict("targeted_learning_admission_unresolved")
             changed = connection.execute(
                 """
                 UPDATE semantic_runs.learning_seeds
@@ -2889,6 +2959,12 @@ case. Include required comparator facts, outcome/condition dimensions, and contr
 in the conclusion. Omit unrelated dependencies and incidental history even within a selected case.
 Selecting a case for inspection does not make every entry proof. Only these selected versions
 become establishing lineage. Use an empty basis for search/no_candidate when none is needed.
+
+For a targeted challenge, evaluate the original claim and its population. Do not substitute a
+new predictive relationship to avoid weakening or retiring it. Prior synthesized statements are
+orientation, never observed proof. Include both sides of comparisons in establishing State support.
+If retaining the claim, issue its warranted text with complete current support. If it is no longer
+warranted, revise or retire it. Do not use no_candidate to leave an affected active claim unchecked.
 
 If the visible State histories lack one decisive comparison, request one to three concrete Search
 questions. If context_truncated is true, the case is incomplete: do not infer absence from omitted

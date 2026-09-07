@@ -1083,6 +1083,8 @@ def _belief_reconciliation_payload(
 
 
 def _provider_payload(request: SemanticTurnRequest) -> dict[str, object]:
+    if request.coherence_review is not None:
+        raise ValueError("State coherence reviewer is retired; restore a completed checkpoint")
     """Project the trusted request to the fields needed for semantic deliberation.
 
     Canonical receipts, frozen cutoff digests, budget accounting, and retrieval explanations stay
@@ -1149,11 +1151,6 @@ def _provider_payload(request: SemanticTurnRequest) -> dict[str, object]:
         "allowed_tools": payload["allowed_tools"],
         "protocol_issues": payload.get("protocol_issues", []),
         "repair_scope": _compact_repair_scope(payload.get("repair_scope")),
-        **(
-            {"coherence_review": payload["coherence_review"]}
-            if payload.get("coherence_review")
-            else {}
-        ),
         "object_dossiers": [
             _compact_dossier(item, model_evidence_tokens)
             for item in payload.get("object_dossiers", [])
@@ -1278,11 +1275,6 @@ def _compact_repair_scope(value: object) -> object:
         if isinstance(invalid_calls, list)
         else [],
         "issues": value.get("issues", []),
-        **(
-            {"coherence_findings": value["coherence_findings"]}
-            if value.get("coherence_findings")
-            else {}
-        ),
         "answer_support_repairs": value.get("answer_support_repairs", []),
         "frozen_siblings": value.get("frozen_siblings", []),
         "allowed_replacement_tools": value.get("allowed_replacement_tools", []),
@@ -1991,7 +1983,7 @@ def _strict_output_schema(request: SemanticTurnRequest) -> dict[str, object]:
     return _response_schema(
         variants,
         min_items=0 if request.phase == SemanticPhase.SEMANTIC_REPAIR else 1,
-        max_items=1 if request.coherence_review is not None else 32,
+        max_items=32,
     )
 
 
@@ -2492,36 +2484,6 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
             "items": {"type": "string", "minLength": 1, "maxLength": 1_000},
             "minItems": 1,
             "maxItems": request.max_questions_per_search,
-        }
-    elif tool == SemanticToolName.REVIEW_STATE_COHERENCE:
-        assert request.coherence_review is not None
-        entries = [h.token for h in request.coherence_review.required_entries]
-        properties["findings"] = {
-            "type": "array",
-            "minItems": len(entries),
-            "maxItems": len(entries),
-            "items": _object_schema(
-                {
-                    "entry": _object_schema({"token": {"type": "string", "enum": entries}}),
-                    "verdict": {"type": "string", "enum": ["compatible", "stale", "uncertain"]},
-                    "reason": {"type": "string", "minLength": 1, "maxLength": 1000},
-                    **{
-                        name: {"type": "string", "minLength": 1, "maxLength": 1000}
-                        for name in ("change_required", "preserve_supported", "uncertainty")
-                    },
-                    "evidence_handles": {
-                        "type": "array",
-                        "minItems": 1,
-                        "maxItems": 8,
-                        "items": _object_schema(
-                            {
-                                "kind": {"type": "string", "const": "evidence"},
-                                "token": {"type": "string", "enum": evidence_tokens},
-                            }
-                        ),
-                    },
-                }
-            ),
         }
     elif tool == SemanticToolName.REMEMBER:
         properties["statement"] = string
@@ -3086,10 +3048,6 @@ def _parse_transport_call(
     evidence = _handle_map(request, HandleKind.EVIDENCE)
     propositions = _handle_map(request, HandleKind.PROPOSITION)
     investigations = {item.handle.token: item.handle for item in request.activated_investigations}
-    if tool == SemanticToolName.REVIEW_STATE_COHERENCE:
-        from fyralis.semantic_loop.types import StateCoherenceReviewCall
-
-        return StateCoherenceReviewCall.model_validate_json(json.dumps(raw))
     if tool == SemanticToolName.SEARCH_MEMORY:
         return SearchCall(questions=tuple(_string_list(raw, "questions")))
     if tool == SemanticToolName.REMEMBER:

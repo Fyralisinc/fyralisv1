@@ -5362,3 +5362,11 @@ A passed-checkpoint restore recovered a final-batch transport timeout without re
 or changing the provider timeout. Final Learning can still replace a challenged faster-approval
 predictor with a stability predictor and carry a comparative claim beyond its replacement State
 basis. Inspect the saved belief, provenance and final answer, not only successful writes and replay.
+
+## 2026-09-06 — Maintenance cannot depend on optional discovery
+
+A corrected observed-State lineage already supplies a concrete reason to reconsider its dependent
+belief. Derive that challenge before trusting Discovery selection, and load its prior observed
+comparison basis alongside the change. The saved B5 correction now updates the learned range without
+a later signal. This does not establish answer completeness: the live question found durations but
+failed to retrieve cohort ownership despite correct persisted Learning. Keep those proof gates separate.

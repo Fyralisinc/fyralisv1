@@ -6,8 +6,14 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-06
-- Completion blockers repaired: State-owner Search anchors remain soft, ordinary/coherence repair
-  allowances are independently bounded, and a stage-aware continuation runner preserves passed
+- Runtime coherence reviewer removed. Single observed corrections now trigger required dependent
+  Learning challenges with prior comparison histories; protocol36 / Scientific Learning15. Core
+  correction, interrupted-write recovery and no-reviewer admission controls pass. A B5-clone live
+  check used6/8 calls: corrected learned comparison saved immediately with all six project cases.
+  Answer recovered durations but omitted cohort ownership support, so answer quality remains failed.
+  Historical live receipt records a replay-helper decoding error; separate zero-call replay passed.
+- Prior story completion: State-owner Search anchors stayed soft; independent ordinary/coherence
+  allowances were used before reviewer retirement. A stage-aware continuation runner preserves passed
   State/Learning checkpoints and records failed questions separately. Both arms now complete all161
   records, eight20-record batches,13 questions across receipts and final call-free replay: baseline58/64
   calls; revised62/64. Semantic qualification still fails (earlier stale dependency and final Learning
@@ -13245,3 +13251,19 @@ provenance-linked ledgers. B8 review records semantic failure: Learning pivots t
 predictor and its replacement basis omits the unassigned trajectories named in the learned claim.
 Delivery answer is correct and release-scoped. No further live calls; no semantic or prompt promotion.
 Report: docs/reports/story-completion-blocker-repair-20260906.md.
+
+## 2026-09-06 — Correction maintenance and reviewer removal
+
+Implemented DEC288 on the isolated prompt branch. Required challenges are derived from existing
+observed basis lineages and cannot be dropped by Discovery; the previous comparison basis is loaded
+into observed-history context. Small visible changes are no longer consumed below a requested
+threshold. Existing seed journals retain interrupted/rejected maintenance. Reviewer execution,
+schema/parser and extra repair calls removed; historical decoding types preserved explicitly.
+
+Live proof restored the candidate B5 dump exactly into fyralis_correction_ccc9b60e9e8c, then ingested
+only the native correction. One Reconciliation call, Discovery, hypothesis, and three question calls
+used6/8. Learning changed3–5 to4–5 days and selected six project State bases with13 underlying Evidence
+records. No reviewer or subsequent source message. Answer got all durations but failed to assemble
+cohort ownership. The evaluation-only replay helper used Python decoding on JSON timestamps; fixed
+to JSON decoding, with zero-call Learning replay verified separately and original failure preserved.
+Report: docs/reports/correction-followthrough-20260907.md. No full-story/production qualification.

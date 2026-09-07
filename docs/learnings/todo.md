@@ -558,3 +558,10 @@ batches, all13 questions across receipts and final call-free replay (58/64 basel
 Close the interrupted-story execution item. Semantic qualification remains open: B6 stale dependency
 and B8 predictor drift / incomplete comparative State basis are recorded in the completion report.
 Registry and production qualification remain deferred; do not restart a live comparison automatically.
+
+2026-09-06 one-correction follow-through and runtime reviewer retirement implemented (DEC288).
+Provider-free interruption controls and bounded live learned-update proof pass. General cross-Object
+propagation and answer completeness remain open: the correction question recovered six durations but
+not the ownership comparison. Existing full-story semantic qualification remains open. Historical
+review payload types are decode-only retention, owned by semantic runtime; removal requires archived
+receipt decoding to be independent of current types. No active reviewer compatibility path remains.
