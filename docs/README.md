@@ -8,8 +8,8 @@
   specifies the proposed fast Jira Cloud path into the sealed trial ingestion and existing Think
   workflow without weakening the production-readiness gates.
 - [`runbooks/jira-cloud-trial-handoff-v1.md`](runbooks/jira-cloud-trial-handoff-v1.md) is the
-  operator entry point for the implemented Jira Cloud credential/discovery boundary and explicitly
-  marks issue capture as not yet implemented.
+  operator entry point for Jira credential/discovery. It distinguishes the provider-free JIRA-T2
+  capture/normalization library from the still-unimplemented operator composition and live gate.
 - [`learnings/journey.md`](learnings/journey.md) is the current implementation position and
   chronological engineering record.
 - [`learnings/decisions.md`](learnings/decisions.md) records material choices and rationale.

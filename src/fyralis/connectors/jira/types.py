@@ -2,7 +2,7 @@ import ipaddress
 import unicodedata
 from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from pydantic import AwareDatetime, Field, SecretStr, field_validator, model_validator
@@ -123,6 +123,33 @@ class JiraCloudTrialInstallationConfigV1(Contract):
         if not normalized.strip():
             raise ValueError("Jira Cloud identity cannot be blank")
         return normalized
+
+
+class JiraCloudCaptureLimitsV1(Contract):
+    page_size: Annotated[int, Field(ge=1, le=100)] = 100
+    acquisition_workers: Annotated[int, Field(ge=1, le=32)] = 8
+    max_issue_pages_per_project: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_comment_pages_per_issue: Annotated[int, Field(ge=1, le=100_000)] = 10_000
+    max_issues: Annotated[int, Field(ge=1, le=10_000_000)] = 1_000_000
+    max_comments: Annotated[int, Field(ge=1, le=20_000_000)] = 5_000_000
+    max_requests: Annotated[int, Field(ge=1, le=20_000_000)] = 10_000_000
+    max_issue_description_characters: Annotated[int, Field(ge=1, le=10_000_000)] = 1_000_000
+    max_comment_characters: Annotated[int, Field(ge=1, le=10_000_000)] = 1_000_000
+
+
+class JiraCloudCaptureSummaryV1(Contract):
+    issue_pages: Annotated[int, Field(ge=0)]
+    comment_pages: Annotated[int, Field(ge=0)]
+    issue_count: Annotated[int, Field(ge=0)]
+    comment_count: Annotated[int, Field(ge=0)]
+
+
+class JiraNormalizationSummaryV2(Contract):
+    schema_version: Literal["jira-normalization-summary-v2"] = "jira-normalization-summary-v2"
+    staged: Annotated[int, Field(ge=0)]
+    duplicates: Annotated[int, Field(ge=0)]
+    skip_reasons: tuple[str, ...]
+    truncation_reasons: tuple[str, ...]
 
 
 class JiraSecretReferenceV1(Contract):

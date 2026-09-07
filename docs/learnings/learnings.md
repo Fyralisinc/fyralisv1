@@ -5501,3 +5501,13 @@ Commit a deterministic digest of the exact account email in the protected invent
 when building the disabled installation, and retain the provider-returned immutable account ID for
 capture-time verification. This catches handoff mistakes without treating the email as canonical
 actor identity or placing it in logs and diagnostics.
+
+## LRN-20260908-INGESTION-02 — Reauthenticate a resumed capture without rewriting identity custody
+
+A provider identity response can change harmless presentation fields while its immutable account
+ID remains stable. Treating the complete raw identity response as a page that must be byte-identical
+on every resume can strand an otherwise valid capture. Reauthenticate against the configured stable
+ID on each run, but once the identity receipt is durable, do not rewrite it. Bind the configured
+authority and acquisition bounds separately, and verify the complete seal before returning replay
+success. This preserves raw history and detects authority drift without making volatile display
+metadata part of restart identity.

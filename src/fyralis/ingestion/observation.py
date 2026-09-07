@@ -159,6 +159,164 @@ class NormalizedObservationV1(Contract):
         return self
 
 
+class JiraSourceUserV2(Contract):
+    account_id: NonBlank
+    display_name: NonBlank
+
+
+class JiraSourceContainerClaimV2(Contract):
+    claim_kind: Literal["source_container"] = "source_container"
+    reference_namespace: Literal["jira.project.id"] = "jira.project.id"
+    reference_value: NonBlank
+    display_name: NonBlank
+    object_kind: Literal["project"] = "project"
+
+
+class JiraSourceSubjectClaimV2(Contract):
+    claim_kind: Literal["source_subject"] = "source_subject"
+    reference_namespace: Literal["jira.issue.id"] = "jira.issue.id"
+    reference_value: NonBlank
+    display_name: NonBlank
+    object_kind: Literal["other"] = "other"
+
+
+class JiraIssueObservationPayloadV2(Contract):
+    kind: Literal["jira_issue"] = "jira_issue"
+    issue_id: NonBlank
+    issue_key: NonBlank
+    project_id: NonBlank
+    summary: NonBlank
+    description: NonBlank | None
+    issue_type: NonBlank
+    status: NonBlank
+    status_category: NonBlank
+    priority: NonBlank | None
+    labels: tuple[NonBlank, ...]
+    reporter: JiraSourceUserV2 | None
+    assignee: JiraSourceUserV2 | None
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+    truncated: bool
+
+    @field_validator("labels")
+    @classmethod
+    def canonical_labels(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(unicodedata.normalize("NFC", value) for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("Jira labels must be unique after normalization")
+        return tuple(sorted(normalized))
+
+    @model_validator(mode="after")
+    def timestamps_are_ordered(self) -> "JiraIssueObservationPayloadV2":
+        if self.updated_at < self.created_at:
+            raise ValueError("Jira issue update cannot precede creation")
+        return self
+
+
+class JiraCommentObservationPayloadV2(Contract):
+    kind: Literal["jira_comment"] = "jira_comment"
+    comment_id: NonBlank
+    issue_id: NonBlank
+    issue_key: NonBlank
+    project_id: NonBlank
+    author: JiraSourceUserV2
+    body: NonBlank
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+    visibility: Literal["unrestricted"] = "unrestricted"
+    truncated: bool
+
+    @model_validator(mode="after")
+    def timestamps_are_ordered(self) -> "JiraCommentObservationPayloadV2":
+        if self.updated_at < self.created_at:
+            raise ValueError("Jira comment update cannot precede creation")
+        return self
+
+
+JiraObservationPayloadV2 = Annotated[
+    JiraIssueObservationPayloadV2 | JiraCommentObservationPayloadV2,
+    Field(discriminator="kind"),
+]
+
+
+class NormalizedObservationV2(Contract):
+    schema_version: Literal[2] = 2
+    source_type: Literal["jira"] = "jira"
+    authority_assertion: TrialSourceAuthorityAssertionV1
+    provider_item_id: NonBlank
+    provider_revision_id: NonBlank
+    immutable_event_id: NonBlank
+    payload: JiraObservationPayloadV2
+    source_created_at: AwareDatetime
+    source_updated_at: AwareDatetime
+    author_locator: NonBlank | None
+    source_locator: NonBlank
+    container_claim: JiraSourceContainerClaimV2
+    subject_claim: JiraSourceSubjectClaimV2
+    attributes: tuple[tuple[NonBlank, str], ...]
+    raw_objects: Annotated[tuple[RawObjectLineageV1, ...], Field(min_length=1)]
+    normalizer_version: NonBlank
+
+    @field_validator("attributes")
+    @classmethod
+    def canonical_attributes(
+        cls, attributes: tuple[tuple[str, str], ...]
+    ) -> tuple[tuple[str, str], ...]:
+        normalized = tuple(
+            (unicodedata.normalize("NFC", key), unicodedata.normalize("NFC", value))
+            for key, value in attributes
+        )
+        keys = [key for key, _ in normalized]
+        if len(keys) != len(set(keys)):
+            raise ValueError("observation attribute keys must be unique after normalization")
+        if any(key.startswith(("trial_", "source_primary_")) for key in keys):
+            raise ValueError("Jira observation uses a reserved attribute namespace")
+        return tuple(sorted(normalized))
+
+    @field_validator("raw_objects")
+    @classmethod
+    def canonical_raw_objects(
+        cls, values: tuple[RawObjectLineageV1, ...]
+    ) -> tuple[RawObjectLineageV1, ...]:
+        keys = [value.object_key for value in values]
+        if len(keys) != len(set(keys)):
+            raise ValueError("observation raw objects must be unique")
+        return tuple(sorted(values, key=lambda value: value.object_key))
+
+    @model_validator(mode="after")
+    def jira_shape(self) -> "NormalizedObservationV2":
+        payload = self.payload
+        if self.source_updated_at < self.source_created_at:
+            raise ValueError("source update cannot precede source creation")
+        if payload.project_id != self.container_claim.reference_value:
+            raise ValueError("Jira observation Project claim does not match payload")
+        if payload.issue_id != self.subject_claim.reference_value:
+            raise ValueError("Jira observation issue claim does not match payload")
+        if payload.created_at != self.source_created_at or payload.updated_at != (
+            self.source_updated_at
+        ):
+            raise ValueError("Jira observation timestamps do not match payload")
+        expected_revision = self.source_updated_at.astimezone(UTC).isoformat(
+            timespec="microseconds"
+        )
+        if self.provider_revision_id != expected_revision:
+            raise ValueError("Jira observation revision does not match its update timestamp")
+        if isinstance(payload, JiraIssueObservationPayloadV2):
+            expected_item = f"jira:issue:{payload.issue_id}"
+            if self.author_locator is not None:
+                raise ValueError("Jira issue snapshot cannot assert one author")
+        else:
+            expected_item = f"jira:comment:{payload.comment_id}"
+            expected_author = f"jira:user:{payload.author.account_id}"
+            if self.author_locator != expected_author:
+                raise ValueError("Jira comment author does not match payload")
+        if self.provider_item_id != expected_item:
+            raise ValueError("Jira observation provider identity does not match payload")
+        if self.immutable_event_id != f"{expected_item}:{self.provider_revision_id}":
+            raise ValueError("Jira observation immutable identity does not match payload")
+        return self
+
+
 def serialize_normalized_observation_v1(value: NormalizedObservationV1) -> bytes:
     if type(value) is not NormalizedObservationV1:
         raise TypeError("observation serializer requires exact NormalizedObservationV1")
@@ -187,6 +345,54 @@ def deserialize_normalized_observation_v1(payload: bytes) -> NormalizedObservati
         )
     except ValidationError as error:
         raise ValueError("invalid normalized observation contract") from error
+
+
+def serialize_normalized_observation_v2(value: NormalizedObservationV2) -> bytes:
+    if type(value) is not NormalizedObservationV2:
+        raise TypeError("observation serializer requires exact NormalizedObservationV2")
+    validated = NormalizedObservationV2.model_validate(value.model_dump(mode="python"), strict=True)
+    return _encode(_canonical_value(validated.model_dump(mode="python")))
+
+
+def deserialize_normalized_observation_v2(payload: bytes) -> NormalizedObservationV2:
+    value = _decode_observation_json(payload)
+    if value.get("schema_version") != 2 or type(value.get("schema_version")) is not int:
+        raise ValueError("unsupported normalized observation schema version")
+    try:
+        return NormalizedObservationV2.model_validate_json(
+            _encode(_canonical_value(value)), strict=True
+        )
+    except ValidationError as error:
+        raise ValueError("invalid normalized observation contract") from error
+
+
+def deserialize_normalized_observation(
+    payload: bytes,
+) -> NormalizedObservationV1 | NormalizedObservationV2:
+    value = _decode_observation_json(payload)
+    version = value.get("schema_version")
+    if version == 1 and type(version) is int:
+        return deserialize_normalized_observation_v1(payload)
+    if version == 2 and type(version) is int:
+        return deserialize_normalized_observation_v2(payload)
+    raise ValueError("unsupported normalized observation schema version")
+
+
+def observation_identity_digest_v2(value: NormalizedObservationV2) -> str:
+    basis = {
+        "provider_item_id": value.provider_item_id,
+        "provider_revision_id": value.provider_revision_id,
+        "source_instance_id": value.authority_assertion.source_instance_id,
+        "source_type": value.source_type,
+        "tenant_id": value.authority_assertion.tenant_id,
+    }
+    return hashlib.sha256(_encode(_canonical_value(basis))).hexdigest()
+
+
+def observation_semantic_digest_v2(value: NormalizedObservationV2) -> str:
+    basis = value.model_dump(mode="python")
+    basis.pop("raw_objects")
+    return hashlib.sha256(_encode(_canonical_value(basis))).hexdigest()
 
 
 def observation_identity_digest_v1(value: NormalizedObservationV1) -> str:
@@ -251,3 +457,19 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def _reject_non_finite(value: str) -> None:
     raise ValueError(f"non-finite number is forbidden: {value}")
+
+
+def _decode_observation_json(payload: bytes) -> dict[str, Any]:
+    if not isinstance(payload, bytes):
+        raise TypeError("normalized observation payload must be bytes")
+    try:
+        value = json.loads(
+            payload,
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_non_finite,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise ValueError("invalid normalized observation UTF-8 JSON") from error
+    if type(value) is not dict:
+        raise ValueError("normalized observation must be a JSON object")
+    return value

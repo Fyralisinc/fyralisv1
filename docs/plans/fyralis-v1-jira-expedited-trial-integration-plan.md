@@ -379,7 +379,8 @@ Gate:
 
 ### JIRA-T1 — Credential, discovery, and protected configuration
 
-Status: implemented locally; final commit and live-provider qualification are reported separately.
+Status: completed locally at `cc22ec8173da4f27501f49257ffc09d1af0e914b`; live-provider
+qualification remains separate.
 
 Tests first for:
 
@@ -403,6 +404,10 @@ Forbidden:
 - issue capture, Evidence, database, Think, Jira write APIs, OAuth, or real credentials in tests.
 
 ### JIRA-T2 — Sealed issues and comments
+
+Status: locally complete at this boundary's provider-free gate; its commit is reported at boundary
+closeout. The qualified claim is a sanitized loopback-mock acquisition and deterministic sealed V2
+spool, not live Jira compatibility, canonical import, handoff readiness, or production operation.
 
 Tests first for:
 

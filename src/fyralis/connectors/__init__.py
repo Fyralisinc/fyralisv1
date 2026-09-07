@@ -23,11 +23,16 @@ from fyralis.connectors.http import (
 )
 from fyralis.connectors.jira import (
     JiraAcquisitionError,
+    JiraCloudCaptureClientV1,
+    JiraCloudCaptureLimitsV1,
+    JiraCloudCaptureSummaryV1,
     JiraCloudDiscoveredProjectV1,
     JiraCloudDiscoveryClientV1,
     JiraCloudDiscoveryConfigV1,
     JiraCloudDiscoveryResultV1,
     JiraCloudTrialInstallationConfigV1,
+    JiraNormalizationSummaryV2,
+    normalize_jira_trial_capture_v2,
 )
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
 from fyralis.connectors.notion import (
@@ -57,11 +62,15 @@ __all__ = [
     "DocumentSyncResult",
     "EnvironmentSecretReferenceV1",
     "JiraAcquisitionError",
+    "JiraCloudCaptureClientV1",
+    "JiraCloudCaptureLimitsV1",
+    "JiraCloudCaptureSummaryV1",
     "JiraCloudDiscoveredProjectV1",
     "JiraCloudDiscoveryClientV1",
     "JiraCloudDiscoveryConfigV1",
     "JiraCloudDiscoveryResultV1",
     "JiraCloudTrialInstallationConfigV1",
+    "JiraNormalizationSummaryV2",
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
     "NotionDiscoveryResultV1",
@@ -82,6 +91,7 @@ __all__ = [
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",
     "normalize_document",
+    "normalize_jira_trial_capture_v2",
     "normalize_synthetic",
     "validate_trial_base_url",
 ]

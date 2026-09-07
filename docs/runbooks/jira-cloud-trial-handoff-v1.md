@@ -1,10 +1,12 @@
 # Jira Cloud trial handoff — credential and Project discovery
 
-- **Implemented boundary:** JIRA-T1 local/provider-free code
+- **Implemented boundary:** JIRA-T1 credential/discovery plus the JIRA-T2 provider-free
+  issue/comment capture and V2 normalization library
 - **Live-provider status:** not qualified; do not claim that this repository has contacted a Jira
   site merely because the mock-server tests pass
-- **Current stop:** this runbook discovers and activates scope but does not capture issues/comments,
-  normalize Jira V2 observations, import Evidence, ground Objects, or run Think
+- **Current stop:** this operator workflow discovers and activates scope. JIRA-T2's capture and
+  normalization code is qualified only against sanitized loopback fixtures and is not yet exposed
+  as a tester command. This runbook does not import Evidence, ground Objects, or run Think.
 
 Use a dedicated Atlassian account that has read access only to the Projects approved for the trial.
 Fyralis receives exactly that account's visibility. Never paste the API token or vault passphrase
@@ -93,5 +95,6 @@ The doctor reports only active/protected configuration, encrypted credential ava
 kind and selected Project count. It does not contact Jira, display the email/token, capture company
 content, or prove Jira compatibility.
 
-Stop here until JIRA-T2 is implemented and locally qualified. Do not improvise issue export or feed
-Jira content into the Slack/Notion importer.
+Stop here until JIRA-T3 implements canonical import/grounding and JIRA-T4 composes the operator
+workflow. Do not call the lower-level JIRA-T2 library against company data, improvise issue export,
+or feed Jira content into the Slack/Notion importer.

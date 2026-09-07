@@ -30,6 +30,12 @@ dated journey entries are append-only and preserve what happened, including mist
   protected commands bind reviewed Project IDs to that discovery, keep configuration disabled by
   default, require explicit activation and expose only content-free health. No issue/comment read,
   canonical write, database, Object, Think, OAuth or production runtime was added.
+- JIRA-T2 is implemented locally: a bounded read-only Jira Cloud issue/comment client now binds
+  exact installation authority and Project allowlists, resumes content-addressed local custody,
+  rejects ambiguous access and malformed/repeated pagination, and seals strict deterministic Jira
+  V2 issue/comment observations. Restricted comments and unsupported ADF are counted rather than
+  silently flattened. This is sanitized loopback-mock qualification only and ends before Evidence,
+  Object grounding, databases, operator composition, Think, live Jira, or production transport.
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -14287,8 +14293,8 @@ Lifecycle accounting:
 - Superseded, retired or deleted: nothing.
 - Preserved: all branch handoff/runtime behavior, all upstream Learning behavior, historical
   migrations, receipts, reports, fixtures and owner-approval boundaries.
-- Deferred: no new work; existing production, external-provider and model-layer gates remain as
-  recorded.
+- Deferred: JIRA-T3 canonical import/exact grounding is the next local boundary. Existing
+  production, external-provider and model-layer gates remain as recorded.
 
 ## 2026-09-06 — Combined Slack/Notion handoff with MCP-native Search
 
@@ -14445,3 +14451,51 @@ Lifecycle accounting:
   external/production gates.
 - Deferred: issue/comment acquisition and sealed custody to JIRA-T2, canonical import/grounding to
   JIRA-T3, Think/E2E and scale proof to JIRA-T4/T5, and live credentials/data/model use to JIRA-T6.
+
+## 2026-09-08 — Implemented sealed Jira issues/comments in JIRA-T2
+
+JIRA-T2 adds a strict Jira-only `NormalizedObservationV2` contract for issue snapshots and visible
+unrestricted comments, with exact Project and issue claims, stable account IDs, UTC revisions,
+canonical Unicode/order, raw lineage and a separate sealed V2 spool. The historical Slack/Notion
+V1 codec, bytes, digest semantics and spool remain unchanged. Identity ignores raw-response
+volatility while same-revision/different-normalized-content delivery conflicts visibly.
+
+The read-only Jira Cloud capture client verifies the configured account, binds the installation
+generation, exact Project allowlist, HTTP policy and acquisition limits into local custody, then
+uses enhanced JQL plus comment pagination under one request budget and shared pacing boundary.
+Comment work has a configured 1–32 worker bound. Durable checkpoints resume by resource; exact page
+overlap converges, while conflicting overlap, repeated/empty cursors, malformed responses, Project
+escape, ambiguous `403`/`404`, changed authority and custody tampering fail closed. Normalization
+supports the reviewed ADF text/heading/list/quote/code/table/mention/emoji/card shape, excludes and
+counts restricted or empty comments, and skips an entire record when an unsupported semantic node
+appears rather than emitting partial content.
+
+The first focused test collection failed because an interrupted patch left the ingestion export
+list malformed; the export was repaired before runtime work continued. A later strict model test
+constructed Python lists/string timestamps at a JSON boundary and was corrected to validate the
+same mutated value as JSON, without loosening the decoder. One validation command named nonexistent
+test files and was rerun using the repository's actual paths. The resulting 16 new tests and 125-test
+Jira/custody/HTTP/observation regression selection pass. Repository Ruff, strict mypy over 184
+source files, architecture and reviewed public-contract gates pass at closeout.
+The complete repository suite was also run and remains explicitly non-green: its failures are in
+pre-existing evaluation/script fixtures whose referenced `artifacts/evaluation/...` bundles are
+absent from this worktree. No JIRA-T2 or changed-package test failed, and the focused 125-test gate
+passed; the missing historical inputs were not fabricated or treated as a Jira regression.
+
+Lifecycle accounting:
+
+- Added: Jira V2 issue/comment models and codec dispatch, acquisition bounds/summary, read-only
+  capture client, strict ADF normalizer, separate V2 spool, sanitized raw fixtures and focused
+  provider-free tests.
+- Modified: local custody with a seal-presence query, Jira/runtime/root exports, the public API
+  snapshot, Jira plan/runbook/index, and required learning records.
+- Superseded: the issue-description-only Jira trial usefulness claim at the normalized-capture
+  layer only. Its historical implementation and tests remain; operator handoff is not superseded
+  until T3/T4 pass.
+- Retired or deleted: nothing.
+- Preserved: Slack/Notion V1 contracts and runtime, production Jira PR 0B–2D contracts, all
+  migrations and historical evidence, downstream batching, route fences and external gates.
+- Deferred: JIRA-T3 canonical import/exact grounding, T4 operator/Think composition, T5 scale,
+  T6 live provider/model proof, all production transports/access overlays, and later trial-lane
+  retirement under existing TODOs. No new TODO row is needed because those deferrals are already
+  owned by DEC-20260907-276, TODO-20260906-076 and TODO-20260907-079.

@@ -29,6 +29,8 @@ from fyralis.connectors.runtime.trial_files import (
     TrialRawReceiptV1,
 )
 from fyralis.connectors.runtime.trial_spool import (
+    JiraTrialObservationSpoolManifestV2,
+    JiraTrialObservationSpoolV2,
     TrialObservationSpool,
     TrialObservationSpoolManifestV1,
     TrialSpoolConflict,
@@ -56,6 +58,8 @@ __all__ = [
     "InMemoryRawBroker",
     "InMemoryRawObjectStore",
     "InMemoryRawOffsetStore",
+    "JiraTrialObservationSpoolManifestV2",
+    "JiraTrialObservationSpoolV2",
     "NormalizationBroker",
     "NormalizationDeliveryError",
     "NormalizationDeliveryReceiptV1",

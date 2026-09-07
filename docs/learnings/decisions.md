@@ -8452,3 +8452,13 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   by digest without writing it to inventory output, paginates visible Projects, rejects duplicate or
   inconsistent pages, and writes only disabled exact-ID selections. Explicit activation and a
   content-free doctor add no issue capture, Evidence, database, Object or Think path.
+- JIRA-T2 implementation: keep Jira observations in a closed V2 contract and separate V2 spool so
+  immutable Slack/Notion V1 bytes and digest semantics do not change. Bind acquisition bounds into
+  the custody authority digest, authenticate the configured account on every run, reuse already
+  durable identity bytes when a resumable capture sees harmless identity-response volatility, and
+  verify sealed custody before returning a replay summary. Issue/comment requests are read-only,
+  exact-Project scoped, globally request-budgeted, paced by the shared HTTP boundary and bounded to
+  at most 32 comment workers. Exact page overlap converges; conflicting overlap, repeated cursors,
+  malformed shapes, authority changes and tampering fail closed. Restricted comments and any record
+  containing unsupported ADF meaning are excluded with explicit counts; no partial content becomes
+  an observation. The boundary stops at a sealed local spool and adds no canonical write or route.

@@ -106,6 +106,9 @@ class TrialFileCustody:
         self._root.chmod(0o700)
         self._after_stage = after_stage or (lambda _: None)
 
+    def is_sealed(self) -> bool:
+        return (self._root / "manifest.json").is_file()
+
     def bind_authority(self, authority: TrialCaptureAuthorityV1) -> None:
         path = self._root / "authority.json"
         expected = _canonical_bytes(authority)

@@ -1882,6 +1882,106 @@
       "secret"
     ]
   },
+  "fyralis.connectors.jira.types.JiraCloudCaptureLimitsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "acquisition_workers": {
+        "default": 8,
+        "maximum": 32,
+        "minimum": 1,
+        "title": "Acquisition Workers",
+        "type": "integer"
+      },
+      "max_comment_characters": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Comment Characters",
+        "type": "integer"
+      },
+      "max_comment_pages_per_issue": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Comment Pages Per Issue",
+        "type": "integer"
+      },
+      "max_comments": {
+        "default": 5000000,
+        "maximum": 20000000,
+        "minimum": 1,
+        "title": "Max Comments",
+        "type": "integer"
+      },
+      "max_issue_description_characters": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Issue Description Characters",
+        "type": "integer"
+      },
+      "max_issue_pages_per_project": {
+        "default": 10000,
+        "maximum": 100000,
+        "minimum": 1,
+        "title": "Max Issue Pages Per Project",
+        "type": "integer"
+      },
+      "max_issues": {
+        "default": 1000000,
+        "maximum": 10000000,
+        "minimum": 1,
+        "title": "Max Issues",
+        "type": "integer"
+      },
+      "max_requests": {
+        "default": 10000000,
+        "maximum": 20000000,
+        "minimum": 1,
+        "title": "Max Requests",
+        "type": "integer"
+      },
+      "page_size": {
+        "default": 100,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Page Size",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
+  "fyralis.connectors.jira.types.JiraCloudCaptureSummaryV1": {
+    "additionalProperties": false,
+    "properties": {
+      "comment_count": {
+        "minimum": 0,
+        "title": "Comment Count",
+        "type": "integer"
+      },
+      "comment_pages": {
+        "minimum": 0,
+        "title": "Comment Pages",
+        "type": "integer"
+      },
+      "issue_count": {
+        "minimum": 0,
+        "title": "Issue Count",
+        "type": "integer"
+      },
+      "issue_pages": {
+        "minimum": 0,
+        "title": "Issue Pages",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "issue_pages",
+      "comment_pages",
+      "issue_count",
+      "comment_count"
+    ]
+  },
   "fyralis.connectors.jira.types.JiraCloudDiscoveredProjectV1": {
     "additionalProperties": false,
     "properties": {
@@ -2217,6 +2317,47 @@
       "credential_reference",
       "allowed_project_ids",
       "http_limits"
+    ]
+  },
+  "fyralis.connectors.jira.types.JiraNormalizationSummaryV2": {
+    "additionalProperties": false,
+    "properties": {
+      "duplicates": {
+        "minimum": 0,
+        "title": "Duplicates",
+        "type": "integer"
+      },
+      "schema_version": {
+        "const": "jira-normalization-summary-v2",
+        "default": "jira-normalization-summary-v2",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "skip_reasons": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Skip Reasons",
+        "type": "array"
+      },
+      "staged": {
+        "minimum": 0,
+        "title": "Staged",
+        "type": "integer"
+      },
+      "truncation_reasons": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Truncation Reasons",
+        "type": "array"
+      }
+    },
+    "required": [
+      "staged",
+      "duplicates",
+      "skip_reasons",
+      "truncation_reasons"
     ]
   },
   "fyralis.connectors.normalization.SyntheticRawEvent": {
@@ -14778,6 +14919,394 @@
       "candidate_digest"
     ]
   },
+  "fyralis.ingestion.observation.JiraCommentObservationPayloadV2": {
+    "$defs": {
+      "JiraSourceUserV2": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "display_name"
+        ],
+        "title": "JiraSourceUserV2",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "author": {
+        "$ref": "#/$defs/JiraSourceUserV2"
+      },
+      "body": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Body",
+        "type": "string"
+      },
+      "comment_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Comment Id",
+        "type": "string"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "issue_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Issue Id",
+        "type": "string"
+      },
+      "issue_key": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Issue Key",
+        "type": "string"
+      },
+      "kind": {
+        "const": "jira_comment",
+        "default": "jira_comment",
+        "title": "Kind",
+        "type": "string"
+      },
+      "project_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Project Id",
+        "type": "string"
+      },
+      "truncated": {
+        "title": "Truncated",
+        "type": "boolean"
+      },
+      "updated_at": {
+        "format": "date-time",
+        "title": "Updated At",
+        "type": "string"
+      },
+      "visibility": {
+        "const": "unrestricted",
+        "default": "unrestricted",
+        "title": "Visibility",
+        "type": "string"
+      }
+    },
+    "required": [
+      "comment_id",
+      "issue_id",
+      "issue_key",
+      "project_id",
+      "author",
+      "body",
+      "created_at",
+      "updated_at",
+      "truncated"
+    ]
+  },
+  "fyralis.ingestion.observation.JiraIssueObservationPayloadV2": {
+    "$defs": {
+      "JiraSourceUserV2": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "display_name"
+        ],
+        "title": "JiraSourceUserV2",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "assignee": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/JiraSourceUserV2"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Description"
+      },
+      "issue_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Issue Id",
+        "type": "string"
+      },
+      "issue_key": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Issue Key",
+        "type": "string"
+      },
+      "issue_type": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Issue Type",
+        "type": "string"
+      },
+      "kind": {
+        "const": "jira_issue",
+        "default": "jira_issue",
+        "title": "Kind",
+        "type": "string"
+      },
+      "labels": {
+        "items": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Labels",
+        "type": "array"
+      },
+      "priority": {
+        "anyOf": [
+          {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Priority"
+      },
+      "project_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Project Id",
+        "type": "string"
+      },
+      "reporter": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/JiraSourceUserV2"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "status": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Status",
+        "type": "string"
+      },
+      "status_category": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Status Category",
+        "type": "string"
+      },
+      "summary": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Summary",
+        "type": "string"
+      },
+      "truncated": {
+        "title": "Truncated",
+        "type": "boolean"
+      },
+      "updated_at": {
+        "format": "date-time",
+        "title": "Updated At",
+        "type": "string"
+      }
+    },
+    "required": [
+      "issue_id",
+      "issue_key",
+      "project_id",
+      "summary",
+      "description",
+      "issue_type",
+      "status",
+      "status_category",
+      "priority",
+      "labels",
+      "reporter",
+      "assignee",
+      "created_at",
+      "updated_at",
+      "truncated"
+    ]
+  },
+  "fyralis.ingestion.observation.JiraSourceContainerClaimV2": {
+    "additionalProperties": false,
+    "properties": {
+      "claim_kind": {
+        "const": "source_container",
+        "default": "source_container",
+        "title": "Claim Kind",
+        "type": "string"
+      },
+      "display_name": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      },
+      "object_kind": {
+        "const": "project",
+        "default": "project",
+        "title": "Object Kind",
+        "type": "string"
+      },
+      "reference_namespace": {
+        "const": "jira.project.id",
+        "default": "jira.project.id",
+        "title": "Reference Namespace",
+        "type": "string"
+      },
+      "reference_value": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Reference Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "reference_value",
+      "display_name"
+    ]
+  },
+  "fyralis.ingestion.observation.JiraSourceSubjectClaimV2": {
+    "additionalProperties": false,
+    "properties": {
+      "claim_kind": {
+        "const": "source_subject",
+        "default": "source_subject",
+        "title": "Claim Kind",
+        "type": "string"
+      },
+      "display_name": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      },
+      "object_kind": {
+        "const": "other",
+        "default": "other",
+        "title": "Object Kind",
+        "type": "string"
+      },
+      "reference_namespace": {
+        "const": "jira.issue.id",
+        "default": "jira.issue.id",
+        "title": "Reference Namespace",
+        "type": "string"
+      },
+      "reference_value": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Reference Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "reference_value",
+      "display_name"
+    ]
+  },
+  "fyralis.ingestion.observation.JiraSourceUserV2": {
+    "additionalProperties": false,
+    "properties": {
+      "account_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Account Id",
+        "type": "string"
+      },
+      "display_name": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Display Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "account_id",
+      "display_name"
+    ]
+  },
   "fyralis.ingestion.observation.NormalizedObservationV1": {
     "$defs": {
       "NotionBlockObservationV1": {
@@ -15212,6 +15741,559 @@
       "author_locator",
       "source_locator",
       "container_claim",
+      "attributes",
+      "raw_objects",
+      "normalizer_version"
+    ]
+  },
+  "fyralis.ingestion.observation.NormalizedObservationV2": {
+    "$defs": {
+      "JiraCommentObservationPayloadV2": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "$ref": "#/$defs/JiraSourceUserV2"
+          },
+          "body": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Body",
+            "type": "string"
+          },
+          "comment_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Comment Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "issue_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "issue_key": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Issue Key",
+            "type": "string"
+          },
+          "kind": {
+            "const": "jira_comment",
+            "default": "jira_comment",
+            "title": "Kind",
+            "type": "string"
+          },
+          "project_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "visibility": {
+            "const": "unrestricted",
+            "default": "unrestricted",
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "comment_id",
+          "issue_id",
+          "issue_key",
+          "project_id",
+          "author",
+          "body",
+          "created_at",
+          "updated_at",
+          "truncated"
+        ],
+        "title": "JiraCommentObservationPayloadV2",
+        "type": "object"
+      },
+      "JiraIssueObservationPayloadV2": {
+        "additionalProperties": false,
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/JiraSourceUserV2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "issue_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "issue_key": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Issue Key",
+            "type": "string"
+          },
+          "issue_type": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Issue Type",
+            "type": "string"
+          },
+          "kind": {
+            "const": "jira_issue",
+            "default": "jira_issue",
+            "title": "Kind",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "maxLength": 100000,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "project_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "reporter": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/JiraSourceUserV2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Status",
+            "type": "string"
+          },
+          "status_category": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Status Category",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Summary",
+            "type": "string"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issue_id",
+          "issue_key",
+          "project_id",
+          "summary",
+          "description",
+          "issue_type",
+          "status",
+          "status_category",
+          "priority",
+          "labels",
+          "reporter",
+          "assignee",
+          "created_at",
+          "updated_at",
+          "truncated"
+        ],
+        "title": "JiraIssueObservationPayloadV2",
+        "type": "object"
+      },
+      "JiraSourceContainerClaimV2": {
+        "additionalProperties": false,
+        "properties": {
+          "claim_kind": {
+            "const": "source_container",
+            "default": "source_container",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "object_kind": {
+            "const": "project",
+            "default": "project",
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "const": "jira.project.id",
+            "default": "jira.project.id",
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference_value",
+          "display_name"
+        ],
+        "title": "JiraSourceContainerClaimV2",
+        "type": "object"
+      },
+      "JiraSourceSubjectClaimV2": {
+        "additionalProperties": false,
+        "properties": {
+          "claim_kind": {
+            "const": "source_subject",
+            "default": "source_subject",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "object_kind": {
+            "const": "other",
+            "default": "other",
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "const": "jira.issue.id",
+            "default": "jira.issue.id",
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference_value",
+          "display_name"
+        ],
+        "title": "JiraSourceSubjectClaimV2",
+        "type": "object"
+      },
+      "JiraSourceUserV2": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Account Id",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "display_name"
+        ],
+        "title": "JiraSourceUserV2",
+        "type": "object"
+      },
+      "RawObjectLineageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "content_length": {
+            "minimum": 0,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "object_key": {
+            "pattern": "^raw/[a-f0-9]{64}\\.json$",
+            "title": "Object Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_key",
+          "content_digest",
+          "content_length"
+        ],
+        "title": "RawObjectLineageV1",
+        "type": "object"
+      },
+      "TrialSourceAuthorityAssertionV1": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_installation_id": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation"
+        ],
+        "title": "TrialSourceAuthorityAssertionV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "attributes": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maxLength": 100000,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Attributes",
+        "type": "array"
+      },
+      "author_locator": {
+        "anyOf": [
+          {
+            "maxLength": 100000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Author Locator"
+      },
+      "authority_assertion": {
+        "$ref": "#/$defs/TrialSourceAuthorityAssertionV1"
+      },
+      "container_claim": {
+        "$ref": "#/$defs/JiraSourceContainerClaimV2"
+      },
+      "immutable_event_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Immutable Event Id",
+        "type": "string"
+      },
+      "normalizer_version": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Normalizer Version",
+        "type": "string"
+      },
+      "payload": {
+        "discriminator": {
+          "mapping": {
+            "jira_comment": "#/$defs/JiraCommentObservationPayloadV2",
+            "jira_issue": "#/$defs/JiraIssueObservationPayloadV2"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/JiraIssueObservationPayloadV2"
+          },
+          {
+            "$ref": "#/$defs/JiraCommentObservationPayloadV2"
+          }
+        ],
+        "title": "Payload"
+      },
+      "provider_item_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Provider Item Id",
+        "type": "string"
+      },
+      "provider_revision_id": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Provider Revision Id",
+        "type": "string"
+      },
+      "raw_objects": {
+        "items": {
+          "$ref": "#/$defs/RawObjectLineageV1"
+        },
+        "minItems": 1,
+        "title": "Raw Objects",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": 2,
+        "default": 2,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "source_created_at": {
+        "format": "date-time",
+        "title": "Source Created At",
+        "type": "string"
+      },
+      "source_locator": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Locator",
+        "type": "string"
+      },
+      "source_type": {
+        "const": "jira",
+        "default": "jira",
+        "title": "Source Type",
+        "type": "string"
+      },
+      "source_updated_at": {
+        "format": "date-time",
+        "title": "Source Updated At",
+        "type": "string"
+      },
+      "subject_claim": {
+        "$ref": "#/$defs/JiraSourceSubjectClaimV2"
+      }
+    },
+    "required": [
+      "authority_assertion",
+      "provider_item_id",
+      "provider_revision_id",
+      "immutable_event_id",
+      "payload",
+      "source_created_at",
+      "source_updated_at",
+      "author_locator",
+      "source_locator",
+      "container_claim",
+      "subject_claim",
       "attributes",
       "raw_objects",
       "normalizer_version"

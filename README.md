@@ -36,9 +36,11 @@ documentation, not the tester entry point.
 
 For the Jira Cloud workstream, start with
 [`docs/runbooks/jira-cloud-trial-handoff-v1.md`](docs/runbooks/jira-cloud-trial-handoff-v1.md).
-The current JIRA-T1 boundary covers encrypted token entry, identity/Project discovery, reviewed
-disabled configuration, explicit activation and content-free diagnosis only. Issue/comment capture
-begins in JIRA-T2 and must not be inferred from a successful T1 doctor.
+JIRA-T1 covers encrypted token entry, identity/Project discovery, reviewed disabled configuration,
+explicit activation and content-free diagnosis. JIRA-T2 now adds a provider-free, bounded,
+restart-safe issue/comment capture library and deterministic sealed V2 observation spool. The
+operator command still stops after diagnosis until JIRA-T4 composes the reviewed capture/import
+workflow; neither boundary proves live Jira compatibility.
 
 ```bash
 make setup         # create the uv environment
