@@ -212,7 +212,7 @@ def main():
                     corpus,
                     company,
                     (),
-                    max_records=max(1, target - cursor),
+                    max_records=max(0, target - cursor),
                     **execution,
                 )
                 snapshot = story.inspect_database(connect, state.tenant_id)

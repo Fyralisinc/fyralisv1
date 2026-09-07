@@ -13466,3 +13466,12 @@ the response correctly proposed an Investigation, not a positive belief. Remove 
 requirement while retaining exact references and counting only actual grounding; promptv19 states
 the distinction.49 focused controls pass. Preserve the failed dump/response and revalidate those
 exact bytes on the disposable clone before continuation; no replacement model answer is needed.
+
+### 2026-09-07 — recover a completed ingestion boundary without consuming a new signal
+
+The practical runner forced max_records>=1 when Learning failed after the ingestion cursor had
+already reached its checkpoint. Recovery therefore produced an unintended one-member batch and
+correctly failed the width20 assertion. Preserve that branch of execution separately. The executor
+now permits max_records=0 to drain/replay pending work without new ingestion, and the runner uses
+it at an already reached target. Resume from the preserved pre-extra-signal dump on another clone;
+the three extra model calls are diagnostic overhead, not width20 qualification.

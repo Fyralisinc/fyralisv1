@@ -1028,10 +1028,11 @@ class CompanyYearCorpusExecutor:
 
         ``schedule`` cannot carry expected fragments, facts, operations, or gold answers. The
         method does not accept an oracle type, which makes the custody boundary reviewable.
+        max_records=0 recovers pending work at the saved cursor without ingesting new records.
         """
 
-        if max_records is not None and max_records < 1:
-            raise ValueError("max_records must be positive")
+        if max_records is not None and max_records < 0:
+            raise ValueError("max_records must be nonnegative")
         if self._config.canary_quality is not None and journal_path is None:
             raise ValueError("CompanyYear quality gates require a durable execution journal")
         if self._application.scientific_learning_loop is not None and journal_path is None:

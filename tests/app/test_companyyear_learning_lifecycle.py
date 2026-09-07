@@ -136,6 +136,18 @@ def test_companyyear_automatically_writes_then_revises_fallback_belief_after_dra
         "journal_path": journal_path,
     }
 
+    partial = executor.execute_runtime(tmp_path, corpus, company, (), max_records=3, **execution)
+    assert partial.next_ordinal == 4
+    calls_before_recovery = (len(model.discovery_requests), len(model.hypothesis_requests))
+    recovered = executor.execute_runtime(tmp_path, corpus, company, (), max_records=0, **execution)
+    assert recovered.next_ordinal == 4
+    assert (len(model.discovery_requests), len(model.hypothesis_requests)) == calls_before_recovery
+    with connection_factory() as connection:
+        counts = connection.execute(
+            "SELECT count(*) FROM workflow_assimilation.batch_members WHERE tenant_id=%s",
+            (str(recovered.tenant_id),),
+        ).fetchone()
+        assert counts == (3,)
     completed = executor.execute_runtime(tmp_path, corpus, company, (), **execution)
     calls_after_completion = (
         len(model.discovery_requests),
