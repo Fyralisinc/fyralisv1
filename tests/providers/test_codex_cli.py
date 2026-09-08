@@ -1643,3 +1643,26 @@ def test_completed_historical_keep_receipt_retains_empty_default():
 
     historical = '{"entry":{"token":"retained"},"reason":"Unchanged."}'
     assert StateEntryKeep.model_validate_json(historical).reconsidered_evidence_handles == ()
+
+
+def test_current_learning_wire_cannot_emit_the_saved_missing_dimension_failure():
+    from fyralis.providers.codex_cli import _learning_hypothesis_schema
+    from fyralis.semantic_loop.scientific_learning import LearningHypothesisOutput
+
+    raw = (Path(__file__).parent / "fixtures/learning-null-dimension.json").read_text()
+    with pytest.raises(ValidationError, match="learned_belief proposal is incomplete"):
+        LearningHypothesisOutput.model_validate_json(raw)
+    schema = _learning_hypothesis_schema()
+    assert schema["title"] == "learning-hypothesis-wire-v2"
+    proposal = schema["properties"]["proposal"]["anyOf"][0]
+    dimension = proposal["properties"]["dimension"]
+    assert "dimension" in proposal["required"]
+    assert dimension["type"] == "string" and "anyOf" not in dimension
+    assert dimension["minLength"] == 1 and dimension["maxLength"] == 200
+    # The typed contract and historical receipts keep their existing representation.
+    repaired = json.loads(raw)
+    repaired["proposal"]["dimension"] = "Duration comparison across consecutive monthly cycles"
+    assert (
+        LearningHypothesisOutput.model_validate_json(json.dumps(repaired)).decision
+        == "learned_belief"
+    )

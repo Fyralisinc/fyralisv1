@@ -2423,13 +2423,21 @@ def _learning_hypothesis_schema() -> dict[str, object]:
                 "minLength": 1,
                 "maxLength": MAX_OBJECT_STATE_ENTRY_CHARACTERS,
             },
-            "dimension": nullable_string(200),
+            "dimension": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": (
+                    "Name the question this proposal addresses. Required for a learned belief; "
+                    "an investigation label does not establish a belief."
+                ),
+            },
             "resolution_test": nullable_string(2_000),
             "target_entry_version_id": nullable_string(500),
             "retire": {"type": "boolean"},
         }
     )
-    return _object_schema(
+    schema = _object_schema(
         {
             "decision": {
                 "type": "string",
@@ -2445,6 +2453,9 @@ def _learning_hypothesis_schema() -> dict[str, object]:
             "reason": {"type": "string", "minLength": 1, "maxLength": 1_000},
         }
     )
+
+    schema["title"] = "learning-hypothesis-wire-v2"
+    return schema
 
 
 def _learning_hypothesis_batch_schema(

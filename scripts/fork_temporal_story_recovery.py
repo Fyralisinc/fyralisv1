@@ -33,7 +33,9 @@ def main():
     parser.add_argument("--policy", choices=("old", "revised"), required=True)
     parser.add_argument("--request-ordinal", type=int)
     parser.add_argument("--response", type=Path)
+    parser.add_argument("--retry-failed-response", action="store_true")
     args = parser.parse_args()
+    assert not args.retry_failed_response or args.response is not None
     source = args.source.resolve()
     proof = json.loads(args.preflight.read_text())
     digest = story.source_digest()
@@ -60,22 +62,31 @@ def main():
         assert record["stage"] == "learning_hypothesis"
         request = LearningHypothesisRequest.model_validate_json(json.dumps(record["request"]))
         raw = path.read_bytes()
-        output = LearningHypothesisOutput.model_validate_json(raw)
         repair = None
-        try:
-            validate_learning_assessment_references(request, output)
-        except ValueError:
-            repair = prepare_reference_repair(request, raw)
-            assert repair is not None
-            # This recovery is only for the observed punctuation failure, not arbitrary bad output.
-            assert all(
-                i.path.endswith("/quote") and len(i.issued_references) == 1 for i in repair.issues
-            )
+        output = None
+        if not args.retry_failed_response:
+            output = LearningHypothesisOutput.model_validate_json(raw)
+            try:
+                validate_learning_assessment_references(request, output)
+            except ValueError:
+                repair = prepare_reference_repair(request, raw)
+                assert repair is not None
+                # Recover only the observed punctuation failure through this path.
+                assert all(
+                    i.path.endswith("/quote") and len(i.issued_references) == 1
+                    for i in repair.issues
+                )
         recovery = dict(
             request_digest=_digest(request.model_dump(mode="json")),
             raw_sha256=sha(path),
             response=str(args.response),
-            action="pending_exact_quote_repair" if repair else "recover_valid_saved_response",
+            action=(
+                "retry_failed_model_response"
+                if args.retry_failed_response
+                else "pending_exact_quote_repair"
+                if repair
+                else "recover_valid_saved_response"
+            ),
         )
     root = (
         story.ROOT
@@ -123,7 +134,16 @@ def main():
             assert attempt["response_json"] is None and attempt["repair_journal"] is None
             assert attempt["error_code"] == "provider_call_failed:CodexCliProtocolError"
             key = (state["tenant_id"], attempt["semantic_run_id"], attempt["attempt_number"])
-            if repair is None:
+            if args.retry_failed_response:
+                recovery["failed_attempt"] = {k: str(v) for k, v in attempt.items()}
+                cur.execute(
+                    "DELETE FROM semantic_runs.attempts WHERE tenant_id=%s "
+                    "AND semantic_run_id=%s AND attempt_number=%s AND status='failed'",
+                    key,
+                )
+                assert cur.rowcount == 1
+            elif repair is None:
+                assert output is not None
                 cur.execute(
                     "UPDATE semantic_runs.attempts SET status='completed', "
                     "response_json=%s::jsonb, response_digest=%s, error_code=NULL "
