@@ -94,7 +94,9 @@ def test_repair_must_resolve_proposed_change_even_after_journal_reconstruction(r
             )
         }
     )
-    assert _recombine_repair(repair, (assessed,))[-1] == assessed
+    assert _recombine_repair(
+        repair, (assessed,), trigger_evidence_handles=call.revise[0].basis_evidence_handles
+    )[-1] == assessed
     assert _recombine_repair(repair, (call,))[-1] == call
     abort = AbstainCall(reason="Cannot yet resolve the dependency.")
     assert _recombine_repair(repair, (abort,)) == (abort,)
@@ -295,7 +297,9 @@ def test_launch_only_change_resolves_dependency_or_aborts_atomically(
                             object=state.object_handle,
                             keep=(
                                 StateEntryKeep(
-                                    entry=entry.entry, reason="Retention is independent of Launch."
+                                    entry=entry.entry,
+                                    reason="Retention is independent of Launch.",
+                                    reconsidered_evidence_handles=entry.supporting_evidence_handles,
                                 ),
                             ),
                         )

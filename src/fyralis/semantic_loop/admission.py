@@ -722,10 +722,6 @@ class TrustedAdmission:
                     issued = {item.handle: item for item in context.evidence}
                     if any(handle not in issued for handle in review.reconsidered_evidence_handles):
                         raise HandleAdmissionError("KEEP assessment Evidence was not issued")
-                    if not set(review.reconsidered_evidence_handles) & trigger_handles:
-                        raise GroundingAdmissionError(
-                            "object_state_keep_assessment_requires_trigger"
-                        )
                     for handle in review.reconsidered_evidence_handles:
                         state_evidence(issued[handle].evidence_id)
                 entry = entry_by_token.get(review.entry.token)

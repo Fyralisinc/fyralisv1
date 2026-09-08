@@ -16,9 +16,9 @@ from fyralis.semantic_loop.types import (
 )
 
 PROMPT_VERSION = "semantic-state-backed-answering-v59"
-PROTOCOL_VERSION = "capability-calls-v26"
+PROTOCOL_VERSION = "capability-calls-v27"
 STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v60"
-STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v42"
+STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v43"
 
 
 class _HandledRecord(Protocol):

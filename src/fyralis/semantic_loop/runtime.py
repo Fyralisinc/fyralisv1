@@ -1004,6 +1004,7 @@ class SemanticLoop:
                 calls = _recombine_repair(
                     pending,
                     response.calls,
+                    trigger_evidence_handles=turn.context.trigger.evidence_handles,
                 )
             except _StructuralResponse as error:
                 if _requires_constrained_investigation_reference_repair(pending):
@@ -3326,6 +3327,8 @@ def _contained_noncanonical_calls(
 def _recombine_repair(
     pending: _PendingRepair,
     replacements: tuple[SemanticCall, ...],
+    *,
+    trigger_evidence_handles: tuple[RunHandle, ...] = (),
 ) -> tuple[SemanticCall, ...]:
     if len(replacements) == 1 and isinstance(replacements[0], AbstainCall):
         if SemanticToolName.ABSTAIN not in pending.scope.allowed_replacement_tools:
@@ -3333,7 +3336,7 @@ def _recombine_repair(
         # Abort the entire uncommitted proposal, including otherwise valid siblings.
         return replacements
     if not _requires_constrained_object_state_reference_repair(pending):
-        _validate_repair_change_dispositions(pending, replacements)
+        _validate_repair_change_dispositions(pending, replacements, trigger_evidence_handles)
     if pending.scope.issues[0].code == "answer_state_support_incomplete":
         original = pending.scope.invalid_calls[0]
         if (
@@ -3393,7 +3396,9 @@ def _recombine_repair(
 
 
 def _validate_repair_change_dispositions(
-    pending: _PendingRepair, replacements: tuple[SemanticCall, ...]
+    pending: _PendingRepair,
+    replacements: tuple[SemanticCall, ...],
+    trigger_evidence_handles: tuple[RunHandle, ...],
 ) -> None:
     """Keep proposed changes accountable without forcing the original judgment to survive."""
     obligations = {
@@ -3419,7 +3424,7 @@ def _validate_repair_change_dispositions(
         for call in replacements
         if isinstance(call, UpdateObjectStateCall)
         for item in call.keep
-        if item.reconsidered_evidence_handles
+        if set(item.reconsidered_evidence_handles) & set(trigger_evidence_handles)
     }
     # SUPPORT already carries a current-trigger Evidence handle and an explanation,
     # and admission checks that receipt before adding corroboration.
