@@ -66,13 +66,13 @@ dated journey entries are append-only and preserve what happened, including mist
   credential, attachment, status, timestamp, or custom-field data. No provider call, import,
   credential processing, live capture, database write, or model call occurred; JIRA-T6 remains
   externally gated.
-- The first authorized JIRA-T6 owner-sandbox canary completed account/Project discovery and sealed
-  raw capture for the exact `ATL`/`OPS` Project IDs: 20 issues and 61 unrestricted comments. It
-  stopped before normalized sealing because Jira returned `author: null` for all 60 CSV-imported
-  comments and a normal account author for the single manual comment. A tests-first correction now
-  specifies preserving null-author comments without a fabricated Person or actor binding. Live
-  normalization resume, canonical import and provider-free Think proof remain pending; no model
-  egress occurred.
+- The first authorized JIRA-T6 owner-sandbox canary passed account/Project discovery, sealed capture
+  and normalization, canonical import, exact grounding, fail-closed preflight and one provider-free
+  Think batch for exact `ATL`/`OPS` Project IDs. It contains 20 issues, 61 comments, 81 Evidence, 23
+  Objects and 183 bindings. The null-author correction preserved all 60 imported comments without
+  fake actors; the one manual comment resolved to the real provider account. Ten routes published,
+  71 remain pending, and no external model call or State effect occurred. Bulk pagination and every
+  production/live-model gate remain open.
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -14729,3 +14729,31 @@ Lifecycle accounting:
 - Deferred: resume and seal normalization from the retained capture, canonical import,
   provider-free Think, bulk sandbox population and all model egress. Production Jira OAuth,
   authorization overlays, Kafka/S3 and production readiness remain separately gated.
+
+## 2026-09-08 — Passed the small Jira owner-sandbox provider-free E2E canary
+
+After commit `f915c94bcc3646f8872f0c4124fda42b0cf22f92`, the retained live capture resumed and
+sealed 81 normalized observations with zero skips and zero truncations. A fresh disposable
+PostgreSQL database imported 20 issues and 61 comments as 81 Evidence, scheduled 81 pending routes,
+created 2 Project, 20 issue and 1 Person Objects, and wrote 183 exact bindings. The 21 actor bindings
+are the 20 provider-supplied issue reporters and the one manually authored comment; none of the 60
+null-author imported comments received a fabricated actor.
+
+Fail-closed preflight froze eight batches of 10 and one final batch of 1, with a complete ceiling of
+45 physical calls and 675,000 estimated input tokens. The authorized provider-free proof executed
+exactly one batch: one local scripted physical call, zero external model calls, zero State effects,
+10 published routes and 71 pending routes. No remaining batch or live model was run. Content-free
+artifact hashes and exact limitations are recorded in
+`docs/reports/jira-owner-sandbox-canary-v1-20260908.md`.
+
+Lifecycle accounting:
+
+- Added: one immutable content-free canary qualification report.
+- Modified: current plan/runbook/decision/journey indexes to record the passed narrow gate.
+- Superseded: the stopped-canary current position only; its failure and correction history remain.
+- Retired or deleted: the disposable canary database after recording proof. No repository evidence
+  or protected local capture/spool/receipt was deleted.
+- Preserved: the 71 unprocessed route membership in the preflight receipt, all raw/normalized local
+  artifacts, credentials, production gates and historical proof.
+- Deferred: bulk Jira import and live pagination, mutation/revision probe, full provider-free drain,
+  any live model use, and every production authorization/transport/OAuth/recovery gate.

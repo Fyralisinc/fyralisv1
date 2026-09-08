@@ -3,11 +3,11 @@
 - **Implemented boundary:** JIRA-T1 through JIRA-T5: protected credential/discovery, bounded
   issue/comment capture, V2 normalization, canonical import, exact grounding, Think preflight and
   provider-free scripted Think, plus a controlled synthetic scale rehearsal
-- **Live-provider status:** partial owner-sandbox canary only; read-only discovery and raw capture
-  reached the authorized disposable Jira site, while normalization first stopped on null authors
-- **Current stop:** the sealed capture contains 20 issues and 61 unrestricted comments. The local
-  null-author correction must pass review and resume normalization before any canonical import.
-  No live-model command is exposed here.
+- **Live-provider status:** small owner-sandbox canary passed through read-only discovery, sealed
+  capture/normalization, canonical import, exact grounding and provider-free Think
+- **Current stop:** one of nine frozen batches completed with zero external calls and zero State
+  effects; bulk import/capture remains unrun and no live-model command is exposed here. See
+  `docs/reports/jira-owner-sandbox-canary-v1-20260908.md`.
 
 Use a dedicated Atlassian account that has read access only to the Projects approved for the trial.
 Fyralis receives exactly that account's visibility. Never paste the API token or vault passphrase

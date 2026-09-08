@@ -534,15 +534,17 @@ This is a local scale claim, not live Jira throughput.
 Status: provider-free population preparation is complete for the disposable owner sandbox at
 `sarthaaksharma.atlassian.net`, with fixed `ATL` and `OPS` spaces. A deterministic generator emits
 separate canary/load CSVs without user fields or credentials; bulk data is generated outside the
-repository. This does not complete JIRA-T6 or authorize a provider read, customer data, model
-egress, or live Think.
+repository. That preparation did not itself complete JIRA-T6 or authorize a provider read,
+customer data, model egress, or live Think; the small sandbox read was authorized separately.
 
-The first authorized sandbox canary sealed 20 issues and 61 unrestricted comments, then stopped in
-normalization because all 60 CSV-imported comments had provider `author: null`; the one manually
-written comment had a normal Jira author Object. The corrected trial contract preserves anonymous
-comments without actor invention while retaining exact Project/issue grounding and strict authored
-comment matching. This is a live-provider compatibility finding, not completed end-to-end or
-production qualification.
+The first authorized sandbox canary sealed and normalized 20 issues and 61 unrestricted comments,
+imported 81 canonical Evidence with 183 exact bindings, froze nine Think batches, and completed one
+provider-free batch with zero external calls and zero State effects. Its first normalization attempt
+had stopped because all 60 CSV-imported comments had provider `author: null`; the tests-first
+correction preserved those comments without actor invention, and the retained capture then resumed
+successfully. This is a small live-provider/provider-free pipeline qualification, not bulk, live-
+model, customer-data, OAuth, continuous-sync, authorization-overlay, or production qualification.
+See `docs/reports/jira-owner-sandbox-canary-v1-20260908.md`.
 
 Requires separately supplied:
 
@@ -552,6 +554,10 @@ Requires separately supplied:
 - explicit selected Project IDs;
 - confirmation that the selected snapshot may be processed in the isolated trial tenant and, if a
   live model is used, sent to that model provider.
+
+The site/account/Project/read requirements were satisfied for this disposable sandbox canary only.
+Model egress was explicitly withheld. A customer trial must supply and authorize every fact again;
+none carries over from this sandbox.
 
 Sequence:
 

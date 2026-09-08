@@ -8502,3 +8502,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Person/actor binding; never invent an account. This backward-compatible Jira V2 trial-reader
   correction changes no existing authored-comment bytes and is made before any live canonical
   import or production qualification.
+- JIRA-T6 canary result: after the correction, the retained capture resumed without another content
+  download, sealed 81 observations with zero skips/truncations, imported all 81 Evidence and 183
+  exact bindings, and froze nine batches with a 45-physical-call/675,000-input-token full ceiling.
+  Execute exactly one provider-free batch: it published 10 routes, left 71 pending, made zero
+  external calls and wrote zero State. Preserve the remaining batches and prohibit model egress
+  until separately authorized. This qualifies the small owner sandbox only; the generated bulk
+  load and production gates remain open.

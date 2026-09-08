@@ -13,6 +13,9 @@
 - [`runbooks/jira-owner-sandbox-population-v1.md`](runbooks/jira-owner-sandbox-population-v1.md)
   generates staged sanitized canary/load CSVs for the fixed disposable `ATL` and `OPS` owner
   sandbox without credentials or provider calls.
+- [`reports/jira-owner-sandbox-canary-v1-20260908.md`](reports/jira-owner-sandbox-canary-v1-20260908.md)
+  records the first content-free live Jira canary and provider-free Think result, including the
+  null-author provider finding and remaining qualification limits.
 - [`learnings/journey.md`](learnings/journey.md) is the current implementation position and
   chronological engineering record.
 - [`learnings/decisions.md`](learnings/decisions.md) records material choices and rationale.
