@@ -8,9 +8,15 @@ from pydantic import SecretStr
 
 from fyralis.app.source_onboarding import write_private_contract
 from fyralis.app.trial_onboarding_oauth import JIRA_TOKEN_VARIABLE, TrialSecretStore
-from fyralis.connectors import JiraCloudDiscoveredProjectV1, JiraCloudDiscoveryResultV1
+from fyralis.connectors import (
+    JiraCloudCaptureClientV1,
+    JiraCloudDiscoveredProjectV1,
+    JiraCloudDiscoveryResultV1,
+)
 from fyralis.connectors.jira import JiraAcquisitionError
 from scripts import run_jira_trial_handoff
+from tests.connectors.test_jira_trial_capture_normalize import _config, _responses
+from tests.connectors.test_source_http import mock_source
 
 
 def _inventory(path: Path) -> Path:
@@ -218,3 +224,144 @@ def test_jira_discovery_failure_is_redacted_at_the_cli_boundary(
     output = capsys.readouterr().out
     assert "failed safely" in output
     assert token not in output
+
+
+def test_jira_provider_free_operator_sequence_reaches_scripted_think(
+    postgres_database_url: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    configuration_path = tmp_path / "jira-installation.json"
+    write_private_contract(configuration_path, _config())
+    passphrase = "synthetic-vault-passphrase-for-tests"
+    token = "synthetic-jira-token-never-print"
+    vault = tmp_path / "credentials.gpg"
+    TrialSecretStore(vault, passphrase=SecretStr(passphrase)).put(
+        JIRA_TOKEN_VARIABLE, SecretStr(token)
+    )
+    monkeypatch.setenv("FYRALIS_TRIAL_VAULT_PASSPHRASE", passphrase)
+    monkeypatch.setenv("FYRALIS_TEST_DATABASE_URL", postgres_database_url)
+    capture_root = tmp_path / "capture"
+    spool_root = tmp_path / "spool"
+    import_receipt = tmp_path / "import.json"
+    preflight_receipt = tmp_path / "preflight.json"
+    think_receipt = tmp_path / "think.json"
+
+    with mock_source(_responses()) as (base_url, requests):
+        real_client = JiraCloudCaptureClientV1
+
+        def provider_free_client(*args: object, **kwargs: object) -> JiraCloudCaptureClientV1:
+            return real_client(
+                *args,
+                **kwargs,
+                provider_free_base_url=base_url,
+                sleep=lambda _: None,
+            )
+
+        monkeypatch.setattr(
+            run_jira_trial_handoff, "JiraCloudCaptureClientV1", provider_free_client
+        )
+        assert (
+            run_jira_trial_handoff.main(
+                [
+                    "capture-normalize",
+                    "--configuration",
+                    str(configuration_path),
+                    "--credential-vault",
+                    str(vault),
+                    "--capture-root",
+                    str(capture_root),
+                    "--spool-root",
+                    str(spool_root),
+                ]
+            )
+            == 78
+        )
+        assert requests == []
+        assert run_jira_trial_handoff.main(
+            [
+                "capture-normalize",
+                "--configuration",
+                str(configuration_path),
+                "--credential-vault",
+                str(vault),
+                "--capture-root",
+                str(capture_root),
+                "--spool-root",
+                str(spool_root),
+                "--acknowledge-company-read",
+            ]
+        ) == 0
+
+    assert run_jira_trial_handoff.main(
+        [
+            "doctor",
+            "--configuration",
+            str(configuration_path),
+            "--credential-vault",
+            str(vault),
+            "--capture-root",
+            str(capture_root),
+            "--spool-root",
+            str(spool_root),
+        ]
+    ) == 0
+
+    assert run_jira_trial_handoff.main(
+        [
+            "import",
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--capture-root",
+            str(capture_root),
+            "--spool-root",
+            str(spool_root),
+            "--output",
+            str(import_receipt),
+            "--assimilation-batch-size",
+            "2",
+        ]
+    ) == 0
+    assert run_jira_trial_handoff.main(
+        [
+            "think-preflight",
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--import-receipt",
+            str(import_receipt),
+            "--import-receipt-sha256",
+            hashlib.sha256(import_receipt.read_bytes()).hexdigest(),
+            "--output",
+            str(preflight_receipt),
+            "--batch-size",
+            "2",
+        ]
+    ) == 0
+    assert run_jira_trial_handoff.main(
+        [
+            "think-scripted",
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--preflight-receipt",
+            str(preflight_receipt),
+            "--preflight-receipt-sha256",
+            hashlib.sha256(preflight_receipt.read_bytes()).hexdigest(),
+            "--output",
+            str(think_receipt),
+            "--batch-limit",
+            "1",
+        ]
+    ) == 0
+
+    import_value = json.loads(import_receipt.read_text(encoding="utf-8"))
+    think_value = json.loads(think_receipt.read_text(encoding="utf-8"))
+    assert import_value["schema_version"] == "trial-canonical-import-v3"
+    assert import_value["evidence_count"] == 2
+    assert think_value["remaining_planned_batches"] == 0
+    assert think_value["model_calls_external"] == 0
+    output = capsys.readouterr().out
+    assert '"capture":"sealed"' in output
+    assert '"normalized":"sealed"' in output
+    assert token not in output
+    assert "Café deployment" not in output

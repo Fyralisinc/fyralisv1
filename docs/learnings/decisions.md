@@ -8470,3 +8470,13 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Evidence content. The content-free V3 receipt audits route and binding categories. This boundary
   adds no migration, fuzzy/cross-source merge, access overlay, operator command, Think call or live
   provider claim.
+- JIRA-T4 implementation: accept the Jira V3 import receipt without creating another Think receipt
+  version, but scope its query to the receipt's exact source instance and require independently
+  resolved `trial-jira-project-source-reference-v1` and
+  `trial-jira-issue-source-reference-v1` decisions for every candidate route. Project, issue and
+  actor Objects flow through the existing mandatory bootstrap context. Reject trial Think batch
+  size one at typed-control validation to avoid the scalar compatibility path before any claim;
+  keep existing downstream/production batching unchanged. Expose capture/normalize/import/
+  preflight/scripted commands through the protected Jira handoff script; require a fresh explicit
+  company-read acknowledgment at capture before client construction; and retain live Jira,
+  external model use and every production readiness gate as separate later boundaries.

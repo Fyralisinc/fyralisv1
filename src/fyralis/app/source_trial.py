@@ -976,7 +976,7 @@ class TrialSourceImporterV1:
 
 class TrialThinkControlsV1(Contract):
     schema_version: Literal["trial-think-controls-v1"] = "trial-think-controls-v1"
-    assimilation_batch_size: Annotated[int, Field(ge=1, le=100)] = 10
+    assimilation_batch_size: Annotated[int, Field(ge=2, le=100)] = 10
     rendered_prompt_character_limit: Annotated[int, Field(ge=1, le=100_000)] = 60_000
     maximum_stage_batches: Annotated[int, Field(ge=1)] | None = None
     semantic_config: SemanticExecutionConfig = SemanticExecutionConfig(
@@ -1203,15 +1203,23 @@ class TrialThinkPlannerV1:
             raise TrialSourceImportError("trial import receipt must be a JSON object")
         schema_version = receipt_value.get("schema_version")
         if schema_version == "trial-canonical-import-v1":
-            imported: _TrialCanonicalImportReceiptBase = (
+            imported: _TrialCanonicalImportReceiptBase | TrialCanonicalImportReceiptV3 = (
                 TrialCanonicalImportReceiptV1.model_validate_json(receipt_bytes)
             )
         elif schema_version == "trial-canonical-import-v2":
             imported = TrialCanonicalImportReceiptV2.model_validate_json(receipt_bytes)
+        elif schema_version == "trial-canonical-import-v3":
+            imported = TrialCanonicalImportReceiptV3.model_validate_json(receipt_bytes)
         else:
             raise TrialSourceImportError("trial import receipt version is unsupported")
         if controls.assimilation_batch_size != imported.assimilation_batch_size:
             raise TrialSourceImportError("Think and import batch sizes differ")
+        source_instance_id = (
+            imported.source_instance_id
+            if isinstance(imported, TrialCanonicalImportReceiptV3)
+            else None
+        )
+        is_jira = source_instance_id is not None
         with self._connect() as connection:
             rows = connection.execute(
                 """
@@ -1248,23 +1256,63 @@ class TrialThinkPlannerV1:
                  AND descriptor.source_instance_id = item.source_instance_id
                  AND descriptor.descriptor_version = item.source_descriptor_version
                 WHERE route.tenant_id = %s
+                  AND (%s::text IS NULL OR item.source_instance_id = %s)
                   AND route.status = 'pending'
                   AND route.semantic_route = 'assimilate'
                   AND route.route_readiness_policy IS NULL
-                  AND EXISTS (
-                      SELECT 1
-                      FROM objects.current_evidence_bindings AS required_binding
-                      JOIN objects.evidence_binding_decisions AS required_decision
-                        ON required_decision.tenant_id = required_binding.tenant_id
-                       AND required_decision.binding_id = required_binding.binding_id
-                      WHERE required_binding.tenant_id = route.tenant_id
-                        AND required_binding.evidence_id = route.evidence_id
-                        AND required_decision.resolution_kind = 'resolved'
-                        AND required_decision.resolver_version = 'trial-source-reference-v1'
+                  AND (
+                    (
+                      NOT %s
+                      AND EXISTS (
+                        SELECT 1
+                        FROM objects.current_evidence_bindings AS required_binding
+                        JOIN objects.evidence_binding_decisions AS required_decision
+                          ON required_decision.tenant_id = required_binding.tenant_id
+                         AND required_decision.binding_id = required_binding.binding_id
+                        WHERE required_binding.tenant_id = route.tenant_id
+                          AND required_binding.evidence_id = route.evidence_id
+                          AND required_decision.resolution_kind = 'resolved'
+                          AND required_decision.resolver_version = 'trial-source-reference-v1'
+                      )
+                    )
+                    OR
+                    (
+                      %s
+                      AND EXISTS (
+                        SELECT 1
+                        FROM objects.current_evidence_bindings AS project_binding
+                        JOIN objects.evidence_binding_decisions AS project_decision
+                          ON project_decision.tenant_id = project_binding.tenant_id
+                         AND project_decision.binding_id = project_binding.binding_id
+                        WHERE project_binding.tenant_id = route.tenant_id
+                          AND project_binding.evidence_id = route.evidence_id
+                          AND project_decision.resolution_kind = 'resolved'
+                          AND project_decision.resolver_version =
+                              'trial-jira-project-source-reference-v1'
+                      )
+                      AND EXISTS (
+                        SELECT 1
+                        FROM objects.current_evidence_bindings AS issue_binding
+                        JOIN objects.evidence_binding_decisions AS issue_decision
+                          ON issue_decision.tenant_id = issue_binding.tenant_id
+                         AND issue_decision.binding_id = issue_binding.binding_id
+                        WHERE issue_binding.tenant_id = route.tenant_id
+                          AND issue_binding.evidence_id = route.evidence_id
+                          AND issue_decision.resolution_kind = 'resolved'
+                          AND issue_decision.resolver_version =
+                              'trial-jira-issue-source-reference-v1'
+                      )
+                    )
                   )
                 ORDER BY route.created_at, route.event_id
                 """,
-                (str(imported.tenant_id),),
+                (
+                    str(imported.tenant_id),
+                    source_instance_id,
+                    source_instance_id,
+                    is_jira,
+                    is_jira,
+                ),
             ).fetchall()
             object_rows = connection.execute(
                 """

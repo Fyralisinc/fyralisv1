@@ -1,12 +1,13 @@
-# Jira Cloud trial handoff — credential and Project discovery
+# Jira Cloud trial handoff — Project-scoped provider and provider-free flow
 
-- **Implemented boundary:** JIRA-T1 credential/discovery plus the JIRA-T2 provider-free
-  issue/comment capture and V2 normalization library
+- **Implemented boundary:** JIRA-T1 through JIRA-T4: protected credential/discovery, bounded
+  issue/comment capture, V2 normalization, canonical import, exact grounding, Think preflight and
+  provider-free scripted Think
 - **Live-provider status:** not qualified; do not claim that this repository has contacted a Jira
   site merely because the mock-server tests pass
-- **Current stop:** this operator workflow discovers and activates scope. JIRA-T2's capture and
-  normalization code is qualified only against sanitized loopback fixtures and is not yet exposed
-  as a tester command. This runbook does not import Evidence, ground Objects, or run Think.
+- **Current stop:** the complete command sequence is locally qualified against sanitized loopback
+  fixtures. JIRA-T6 owner-sandbox facts and acknowledgments are still required before it may read a
+  real Jira site, and no live-model command is exposed here.
 
 Use a dedicated Atlassian account that has read access only to the Projects approved for the trial.
 Fyralis receives exactly that account's visibility. Never paste the API token or vault passphrase
@@ -93,8 +94,99 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_jira_trial_handoff.py doctor \
 
 The doctor reports only active/protected configuration, encrypted credential availability, provider
 kind and selected Project count. It does not contact Jira, display the email/token, capture company
-content, or prove Jira compatibility.
+content, or prove live Jira compatibility.
 
-Stop here until JIRA-T3 implements canonical import/grounding and JIRA-T4 composes the operator
-workflow. Do not call the lower-level JIRA-T2 library against company data, improvise issue export,
-or feed Jira content into the Slack/Notion importer.
+## 6. Capture and normalize the exact selection
+
+This is the first command that reads issue and comment content. For a real Jira site, run it only
+after the JIRA-T6 company/site/account/Project/history and data-processing approvals are recorded.
+Use absolute protected paths outside the repository:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/run_jira_trial_handoff.py capture-normalize \
+  --configuration /home/tester/fyralis-jira-trial/active/jira-installation.json \
+  --credential-vault /home/tester/fyralis-jira-trial/credentials.gpg \
+  --capture-root /home/tester/fyralis-jira-trial/capture \
+  --spool-root /home/tester/fyralis-jira-trial/spool \
+  --acknowledge-company-read
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_jira_trial_handoff.py doctor \
+  --configuration /home/tester/fyralis-jira-trial/active/jira-installation.json \
+  --credential-vault /home/tester/fyralis-jira-trial/credentials.gpg \
+  --capture-root /home/tester/fyralis-jira-trial/capture \
+  --spool-root /home/tester/fyralis-jira-trial/spool
+```
+
+The final flag is an explicit acknowledgment that this command may read the reviewed company's Jira
+content; without it, the command stops before constructing a client or making an HTTP request. The
+capture authenticates the configured account, enforces exact Project IDs, bounds and paginates
+issues/comments, and seals content-addressed raw custody before deterministic normalization. A
+restart reuses verified durable pages. Restricted comments, empty bodies and unsupported ADF are
+counted instead of guessed or partially admitted. The second doctor remains provider-free and must
+report `capture=sealed` and `normalized=sealed`.
+
+## 7. Prepare PostgreSQL and import canonical Evidence
+
+Use an isolated trial database. This path needs the repository migrations, including pgvector:
+
+```bash
+export FYRALIS_TRIAL_DATABASE_URL='postgresql://fyralis_trial@127.0.0.1/fyralis_trial'
+
+FYRALIS_DATABASE_URL="$FYRALIS_TRIAL_DATABASE_URL" \
+  PYTHONPATH=src:. .venv/bin/python scripts/migrate.py
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_jira_trial_handoff.py import \
+  --database-url-env FYRALIS_TRIAL_DATABASE_URL \
+  --capture-root /home/tester/fyralis-jira-trial/capture \
+  --spool-root /home/tester/fyralis-jira-trial/spool \
+  --output /home/tester/fyralis-jira-trial/import.json \
+  --assimilation-batch-size 10
+```
+
+The import re-verifies the sealed spool, writes one canonical Evidence item per admitted issue or
+unrestricted comment, and creates exact source-scoped Jira Project, issue and account-ID actor
+bindings. It writes a content-free V3 receipt. Repeating the command is idempotent. Keep the import
+and preflight batch size identical and at least 2; configured size 1 is deliberately rejected before
+Think can claim a route.
+
+## 8. Freeze and review the Think preflight
+
+```bash
+IMPORT_SHA256=$(sha256sum /home/tester/fyralis-jira-trial/import.json | cut -d' ' -f1)
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_jira_trial_handoff.py think-preflight \
+  --database-url-env FYRALIS_TRIAL_DATABASE_URL \
+  --import-receipt /home/tester/fyralis-jira-trial/import.json \
+  --import-receipt-sha256 "$IMPORT_SHA256" \
+  --output /home/tester/fyralis-jira-trial/preflight.json \
+  --batch-size 10
+```
+
+Preflight is provider-free and does not claim routes. It selects only the receipt's exact Jira
+source instance, requires both resolved Project and issue commitments for every Evidence item,
+checks mandatory bootstrap size, freezes exact batch membership and records the worst-case call and
+token ceilings. It contains identifiers and counts but no issue/comment bodies. Review it before
+running Think.
+
+## 9. Run provider-free scripted Think
+
+```bash
+PREFLIGHT_SHA256=$(sha256sum /home/tester/fyralis-jira-trial/preflight.json | cut -d' ' -f1)
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_jira_trial_handoff.py think-scripted \
+  --database-url-env FYRALIS_TRIAL_DATABASE_URL \
+  --preflight-receipt /home/tester/fyralis-jira-trial/preflight.json \
+  --preflight-receipt-sha256 "$PREFLIGHT_SHA256" \
+  --output /home/tester/fyralis-jira-trial/think-stage-1.json \
+  --batch-limit 100
+```
+
+This exercises the real State-only assimilation/bootstrap path with a local deterministic
+`NoChange`; `model_calls_external` is always zero and no State effect is permitted. It can process
+at most 100 frozen batches per invocation. If `remaining_planned_batches` is nonzero, repeat with a
+new receipt filename until it reaches zero. Published batches must remain an exact prefix, so a
+restart cannot silently regroup Evidence.
+
+Stop after the provider-free receipt. A real-site capture still needs JIRA-T6 approval, and a live
+model batch needs separate data-egress and spend authorization. This trial does not satisfy the
+production Kafka/S3, access-overlay, readiness-promotion, deployment, recovery or security gates.

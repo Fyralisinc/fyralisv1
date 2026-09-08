@@ -44,6 +44,14 @@ dated journey entries are append-only and preserve what happened, including mist
   and production-adapter parity pass against disposable PostgreSQL. This still has no Jira operator
   composition, Think planning/execution, live provider claim, migration, access overlay, fuzzy
   merge, scale qualification or production transport.
+- JIRA-T4 is implemented locally: Jira V3 import receipts now drive the existing content-free V2
+  Think preflight, scoped to the exact Jira source instance and fail-closed unless every Evidence
+  item has both its resolved Project and issue bindings. Project, issue and actor Objects reach the
+  existing State-only bootstrap; fixed-count batches pause/resume with exact membership; configured
+  trial batch size one is rejected before route claim; and an issue revision enters the existing
+  reconciliation path. The protected handoff command now composes capture, normalization, import,
+  preflight and scripted Think, and its controlled mock-server proof makes zero external model
+  calls. Live Jira, scale, production readiness/authorization and live-model use remain unqualified.
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -14549,3 +14557,45 @@ Lifecycle accounting:
 - Deferred: JIRA-T4 operator/Think composition, JIRA-T5 scale rehearsal, JIRA-T6 live provider/model
   qualification, production transport/access overlays and eventual trial-lane retirement. Existing
   TODOs already own those boundaries, so `todo.md` needs no new row.
+
+## 2026-09-08 — Composed exact Jira Think readiness and provider-free E2E in JIRA-T4
+
+JIRA-T4 extends the existing trial Think planner to parse the content-free Jira V3 import receipt
+without changing the downstream V2 Think preflight or scripted receipt. The planner scopes Jira
+selection to the receipt's exact source instance and requires a resolved Project commitment and a
+resolved issue commitment on every pending ASSIMILATE route. All resolved Jira Project, issue and
+account-ID actor Objects remain available in the normal mandatory bootstrap context. A missing
+required Jira resolver fails the complete-coverage check before a route is claimed.
+
+Tests were written first and initially failed because V3 receipt dispatch and trial size-one
+rejection did not exist. The trial Think control now admits only batch sizes 2–100, closing the
+known scalar-controller receipt mismatch before preflight; the production batching policy and its
+final partial-batch behavior are unchanged. Four-record Jira proof pauses after one fixed batch,
+resumes the exact frozen remainder, publishes all routes, creates no State effects and makes zero
+external model calls. A later issue revision is imported as RECONCILE and completes through the
+existing provider-free reconciliation machinery.
+
+The protected Jira handoff script now adds resumable capture-normalize, canonical import, exact
+Think-preflight and scripted-Think commands. Its doctor can optionally verify that a sealed capture
+and normalized spool match the active installation authority. One deterministic operator sequence
+uses the controlled HTTP server and sanitized issue/comment fixtures, then reaches a complete
+scripted Think receipt without printing the credential or source content. Capture requires a fresh
+company-read acknowledgment before it constructs the provider client; the negative path makes no
+HTTP request.
+
+Lifecycle accounting:
+
+- Added: Jira-specific Think/provider-free E2E PostgreSQL tests and protected operator commands for
+  capture, normalize, import, preflight and scripted Think.
+- Modified: trial Think receipt dispatch and eligibility, optional Jira doctor artifact checks, the
+  Jira runbook/plan, and required learning records.
+- Superseded: the claim that the Jira handoff ends at activation or that Jira canonical import lacks
+  operator/Think composition.
+- Retired: configured size-one trial Think runs. The preserved production scalar path and all
+  historical failure artifacts remain unchanged.
+- Deleted: nothing.
+- Preserved: Jira V1/V2/V3 wire and Evidence semantics, Slack/Notion import and Think behavior,
+  migrations, production batching, all authorization/readiness fences, and external gate records.
+- Deferred: JIRA-T5 local scale rehearsal; JIRA-T6 consenting-company capture and any live-model
+  batch; production Kafka/S3, access overlays, route promotion, deployment and eventual trial-lane
+  retirement. TODO-20260906-078 is completed; existing TODOs own the remaining work.

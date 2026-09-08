@@ -5523,3 +5523,14 @@ instance, native namespace and immutable native ID. Preserve current provider la
 content for model context, and resolve that content through the exact native reference. Process
 snapshot revisions in stable source-item/revision order so deterministic file ordering cannot turn
 a valid older revision into an unrouted historical arrival.
+
+## LRN-20260908-INGESTION-04 — Readiness must prove every required identity commitment
+
+A generic “some resolved binding exists” check is insufficient when one source record carries more
+than one mandatory identity. Jira issue and comment Evidence needs both its Project boundary and its
+issue subject before Think; an actor binding cannot substitute for either, and a valid binding from
+another source instance cannot satisfy the receipt being reviewed.
+
+Scope preflight to the trusted import receipt's source instance and require each source-specific
+resolver commitment independently. Keep all resolved Objects available to bootstrap after that
+gate, but do not confuse richer context with proof that the mandatory primary identities exist.

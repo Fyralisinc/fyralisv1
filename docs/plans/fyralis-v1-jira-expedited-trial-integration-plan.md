@@ -462,6 +462,15 @@ Forbidden:
 
 ### JIRA-T4 — Think integration and full provider-free E2E
 
+Status: locally complete at this boundary's provider-free gate. Jira V3 import receipts now freeze
+only pending ASSIMILATE routes from their exact source instance, and only when every Evidence item
+has both resolved Jira Project and issue commitments. The existing V2 content-free Think preflight
+and scripted receipt remain unchanged. Trial Think now rejects configured batch size one before
+any route can be claimed; production Think batching is unchanged. A controlled mock-server command
+sequence reaches capture, normalization, canonical import, exact preflight and scripted Think with
+zero external model calls. This is not live Jira, scale, production authorization/readiness, or
+live-model qualification.
+
 Tests first for:
 
 - import-receipt digest handoff;
