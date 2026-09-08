@@ -5,10 +5,13 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- 2026-09-08 temporal trajectories: isolated implementation in progress. KEEP Evidence receipts
-  now round-trip through the provider; protocol26/42 also expands the shared Evidence bound to64.
-  Initial clean/legacy live runs preserved three Learning blockers; targeted repairs and call-free
-  preflights pass. Recovery and transfer live qualification remain in progress, not proven.
+- 2026-09-08 temporal trajectory execution completed in the isolated temporal-trajectories branch.
+  Six live trajectories finished under old and revised policies, with documented recovery assistance.
+  Both pass fresh January/February episode evolution; revised passes legacy ambiguity and strict
+  January8 retention, while old loses the cutoff. Transfer exposes shared omitted teaching knowledge,
+  plus residual dependency applicability and redundant dimensions. Full company coherence is not
+  qualified. Protocol27/43 and Learning wire-v2 align the repaired runtime; no semantic prompt rewrite.
+  See temporal-trajectory-results-20260908 report and immutable per-track audits.
 
 - Last updated: 2026-09-07
 - Scoped-claim prototype implemented and screened in24 new live packet calls under both policies.
@@ -13593,3 +13596,19 @@ shared bound plus database constraint to64 (migration033). No new reviewer or re
 provider-free runs complete with no live calls. Recovery clones and further live runs are pending.
 The current public snapshot was regenerated, including previously stale Learning/default metadata.
 Historical migrations and failed runs were preserved. See trajectory plan and run artifacts.
+
+## 2026-09-08 — Temporal trajectory execution and review closeout
+
+All six prescribed live streams completed. Kept failed outputs and resumed uniquely cloned journals
+or settled checkpoints. Final revised B8 required five additional calls after correcting ordinary KEEP
+admission. Fresh old/revised focal episode evolution passes; legacy revised additionally retains the
+strict historical cutoff. Transfer is not fully qualified: both omit Pine teaching knowledge at
+formation; old also omits Willow's source cutoff. Explicit material decision-time controls survive.
+Source-level ambiguity and redundant dimensions remain separately recorded. The result supports
+continuing with existing State operations, not claiming universal coherence or adding a claim schema.
+
+Final focused boundary suite127 passes; prior distinct validation stages and seven pre-existing
+architecture violations are recorded in the report. Six final manifests rehashed (1,434 files).
+Temporary recovery commits integrated into this branch; original user checkout left untouched.
+All run processes ended. Retained artifact worktrees/databases have an explicit removal gate; no
+production compatibility path or selector promotion. See temporal-trajectory-results-20260908.md.

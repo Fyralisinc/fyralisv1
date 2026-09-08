@@ -666,3 +666,12 @@ formation. Scoped-claim and final-answer reproduction prototypes are no longer a
 retain archival source and failed receipts. Owner: codex/temporal-trajectories. Close the active consumer
 scan and archival documentation at trajectory closeout. Broad company coherence and uninterrupted
 execution remain unqualified pending live recovery, fresh continuation and transfer results.
+
+2026-09-08 temporal trajectory closeout: the prescribed six live streams and active prototype-consumer
+scan are completed. No src runtime imports the retired evaluation prototypes; archived scripts/tests
+remain only for historical receipt reproduction. Broad coherence remains unqualified because of
+shared knowledge-formation omission and retained applicability ambiguity; these are preserved findings,
+not silently passed gates. No production selector promotion is authorized by this qualification result.
+Retained disposable recovery checkouts/databases are evidence owned by codex/temporal-trajectories;
+remove only after reviewer handoff copies verify against final-integrity.json. No active processes or
+production dual implementation remain. Exact paths, failures and semantic boundaries: final results report.

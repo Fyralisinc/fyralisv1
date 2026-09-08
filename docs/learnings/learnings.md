@@ -5548,3 +5548,17 @@ the empirical hypothesis. Exact observed pending facts can ground an inquiry wit
 support. Preserve that distinction through validation, persistence and replay; do not make models mark
 unknown outcomes as support merely to satisfy the runtime. Regression controls retain the learned-belief
 rejection and verify inquiry persistence without synthesized State writes.
+
+## LRN-20260908-TEMPORAL-02 — Separate formation completeness, retention and repair accountability
+
+A visible source can be omitted before any State exists: both live transfer policies omitted Pine's
+teaching example. This cannot be diagnosed as a later KEEP failure or repaired by stronger retrieval.
+Score initial durable selection separately from evolution of retained knowledge. Conversely, ordinary
+KEEP must not acquire stronger prerequisites merely because it supplies an optional historical
+assessment: the observed B8 rejection accepted an empty assessment but rejected truthful old support.
+Require current-trigger reconsideration when reversing a proposed change, using the repair's actual
+obligation set. Preserve original failure receipts and negative restart/atomicity tests.
+
+The fresh longitudinal runs maintained January/February outcomes where earlier frozen packets failed.
+A downstream packet that reinstates old ambiguous State is not proof that newly formed State regressed.
+Always trace the actual saved version forward, and do not let correct QA substitute for that audit.

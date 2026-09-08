@@ -1,7 +1,8 @@
 # Temporal coherence: qualify the existing State path through real trajectories
 
 Date: 2026-09-08.
-Status: authorized 2026-09-08; implementation started on `codex/temporal-trajectories`.
+Status: executed 2026-09-08 on `codex/temporal-trajectories`; six trajectories completed.
+Semantic qualification remains partial; see `../reports/temporal-trajectory-results-20260908.md`.
 The original proposal below is preserved; results will be recorded separately.
 Verified starting point: `codex/assimilation-persisted-scope`, `e2d3a5c4`.
 Preserve the unrelated main checkout and all historical run evidence.

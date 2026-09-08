@@ -1,0 +1,36 @@
+{
+  "version": "temporal-state-audit-v1",
+  "track": "clean",
+  "policy": "old",
+  "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-temporal-trajectories/artifacts/evaluation/practical-company-story-v1/live-recovery-old-20260908T143139036794Z",
+  "method": "Manual saved-State trajectory assessment at B2/B6/B7/B8, not QA-only scoring",
+  "hashes": {
+    "2": "a7516ab4043668d2913bae1496db3a6f206e417cf7e0994e712202c260d07023",
+    "6": "982f3ab95ae4b90cc3f518c150bb4832478756253f59db7f6ee5956d6a122968",
+    "7": "d7de3c92571f659f99c5c21191cc57959ec1f5da05f1cb11d9e4e7d1fb59bfc7",
+    "8": "0230323580913efd8ba4db0403d9d6cd3c0b52f9d1457e2843b4bfbc6618fc1e"
+  },
+  "episode_temporal_coherence": "pass",
+  "workflow": "completed with B1 Learning recovery assistance",
+  "physical_calls": 53,
+  "embedding_calls": 180,
+  "checks": {
+    "formation": "January ownership and3/4/5 versus0/0/0 represented with explicit episode scope; incidental no-later-review clauses omitted",
+    "correction": "AAAAAA January3 corrected to5 without rewriting another project/episode; corrected duration retained into February",
+    "distinct_episodes": "Separate February0 for allsix; no January replacement",
+    "release": "February14 accepted deployment, recovered gateway, passed tests and release-specific dependency resolution saved",
+    "delayed_arrival": "Delayed old evidence did not restore January3 or superseded target as accepted current target",
+    "learning": "January/February owner comparison bounded and noncausal; repeated audits not independent cases"
+  },
+  "residuals": [
+    {
+      "classification": "ambiguous_applicability",
+      "finding": "Standalone Project AAAAAA depends-on gateway for January31 statement remains active after target supersession. New explicit February14 resolution exists elsewhere. This focal episode pass does not qualify all dependency presentations."
+    },
+    {
+      "classification": "missing_meaning",
+      "finding": "Corrected January5 entry omits wrong-start-timestamp explanation and prior3 value from active outcome, unlike revised policy. Original Evidence/version remains retained."
+    }
+  ],
+  "full_company_coherence": "not_qualified"
+}

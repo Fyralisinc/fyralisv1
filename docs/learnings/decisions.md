@@ -8043,3 +8043,14 @@ rejections to factual model error. See scoped-claims-development-20260907 for al
   preserved in source bundles. Such recovery is assisted qualification, not uninterrupted execution proof.
 - Evidence: docs/plans/fyralis-v1-temporal-trajectory-qualification-plan.md and temporal-trajectories-v1
   baseline ledger, original practical run receipts, tests/semantic_loop/test_learning_temporal_recovery.py.
+
+### DEC-20260908-300 closeout — 2026-09-08
+
+Six planned trajectories completed; qualification remains split by semantic track. Keep existing
+semantic wording because fresh episode evolution and revised legacy repair passed. The transfer
+completeness failures remain failures, without another candidate tuned during this baseline.
+The actual KEEP failure demonstrated that current-trigger assessment belongs to repair obligations,
+not all ordinary retained answers. Protocol27/43 records that placement; unknown/access-invalid
+Evidence still rejects, and historical support alone cannot reverse a proposed change during repair.
+Learning wire-v2 requires the nonempty proposal dimension already required by its typed conclusion.
+No new persistence is needed for either boundary correction. See final results report and raw runs.

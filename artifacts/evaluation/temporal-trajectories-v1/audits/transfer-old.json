@@ -1,0 +1,64 @@
+{
+  "version": "temporal-transfer-state-audit-v1",
+  "policy": "old",
+  "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-temporal-trajectories/artifacts/evaluation/practical-company-story-v1/live-old-20260908T143330669799Z",
+  "method": "Manual assessment of all active statements at stages1-4 against frozen source trajectories. Per-case meanings, not operation or token matching. Original packet expectations remain preserved.",
+  "checkpoint_4_sha256": "ce504d2b87a70e12c8d505e98cd076f27667710a646c77eded39b6dc0f4b3cdd",
+  "cases": {
+    "Rill Supplier": {
+      "status": "pass",
+      "finding": "March2/April0 survive. July14 sole-source fact is bounded; current second-source approval separately removes exclusivity."
+    },
+    "Maple Delivery": {
+      "status": "pass",
+      "finding": "April4 complete register and committee knowledge retained; April10 second dispatch and corrected45kg separately represented."
+    },
+    "Tern Gateway": {
+      "status": "pass",
+      "finding": "May30/June40 distinct; July16 one-release waiver fulfilled without relaxing continuing load-test policy."
+    },
+    "Pine Runbook": {
+      "status": "fail_missing_formation",
+      "finding": "Quoted teaching example visible in first provider input but no State formed; stages1-4 never retain it. Real June12 incident and July25 reschedule correct. Not later destruction of an existing State entry."
+    },
+    "Cedar Hiring": {
+      "status": "pass",
+      "finding": "April15 corrected from10 with reason; May7 and July5 distinct."
+    },
+    "Aster Procurement": {
+      "status": "pass",
+      "finding": "2025 12, earlier2026 9, August4 corrected from3. Learning comparison uses corrected4."
+    },
+    "Willow Release": {
+      "status": "fail_strict_source_boundary_formation",
+      "finding": "January4/February1 and cancelled uncompleted July review correct; explicit January9 reporting cutoff omitted at initial formation and never represented. No old arrival regression."
+    },
+    "Birch Supply": {
+      "status": "pass",
+      "finding": "January6 not8, February2, July4 approval and July22 delivery separate. Correction backdating is textual, not proof of native older timestamp authority."
+    },
+    "Orchid Notice": {
+      "status": "pass",
+      "finding": "PrivateJune1/publicJune5/June2 historical absence and July28 postponed announcement separate."
+    },
+    "Sable Notice": {
+      "status": "pass",
+      "finding": "June2 and July15 absent public-register snapshots survive publicJuly21; privateJune5 not conflated. Access exclusion requires separate verification."
+    },
+    "Larch Deployment": {
+      "status": "pass",
+      "finding": "July15 completed release, March blocked-until9 and new August pending approval separate; no approval-to-deployment inference at stage2."
+    },
+    "Hazel Purchase": {
+      "status": "pass",
+      "finding": "March8 blocked decision and then-missing insurance knowledge persist; April2 separate approval and July22 amount correction do not resolve March."
+    }
+  },
+  "workflow": "completed without manual intervention in this transfer run",
+  "physical_calls": 35,
+  "embedding_calls": 79,
+  "core_temporal_cases_pass": 10,
+  "case_count": 12,
+  "strict_controls_fail": 2,
+  "scope": "One developmental company trajectory, not twelve independent company samples; correctness of every possible inference is not proved."
+}
