@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-07
+- Scoped-claim prototype implemented and screened in24 new live packet calls under both policies.
+  Neither scoped output nor normalization-only qualifies: revised formation recreates ambiguous
+  absence and later recovery keeps it. Provider-free recovery preserves20 proposals,3 compiler
+  rejections and1 unfinished Search;17 focused tests pass. Production and full-story continuation
+  remain gated. See scoped-claims-development-20260907 report and DEC299.
 - Persisted-scope candidate selection on codex/assimilation-persisted-scope did not qualify a fix.
   20 live original-packet calls across five candidates and both policies expose either retained
   ambiguous clauses or loss of valid historical cutoff. Evaluation-only adapter tests pass4/4;
@@ -13556,3 +13561,13 @@ instructions can instead delete an already valid cutoff. Preserved all receipts 
 original source files. Twelve transfer contrasts are frozen but unrun. No runtime or production
 prompt change was selected; persistence/recurrence/story continuation remain uncompleted behind
 that failed gate. See docs/reports/persisted-scope-candidate-gate-20260907.md for exact boundaries.
+
+
+## 2026-09-07 — Scoped-claim candidate implementation fails semantic gate
+
+Implemented the authorized evaluation core and24-call matched screen in the isolated persisted-scope
+branch. Literal claims compile into existing operations without a production writer. Seventeen
+focused tests pass. Two harness errors were fixed and outputs recovered without more calls; raw
+receipts remain immutable. Corrected accounting is20 proposals,3 compiler rejections,1 Search.
+Both proposed procedures have decisive recurring ambiguity failures. G2 fails; G3–G5 were not
+started. Report: docs/reports/scoped-claims-development-20260907.md. No production changes.

@@ -8013,3 +8013,16 @@ Stop before the expensive checkpoint continuation when this core gate repeatedly
 raw responses, source invariance and frozen transfer cases. The branch owns evaluation-only code;
 archive/remove unselected evaluation paths when a subsequent candidate actually qualifies, before
 production integration. This is no new runtime compatibility path, reviewer or storage subsystem.
+
+
+## DEC-20260907-299 — Reject scoped labels without demonstrated semantic separation
+
+The authorized scoped-claim prototype fails its development gate. Physical012 places an absence
+assertion inside an applicability part and faithfully reconstructs ambiguous State. Matched
+normalization-only recovery is inconsistent across cohorts and policies. Keep production unchanged;
+no claim persistence or new proposal protocol is justified by these results. This implements the
+plan's explicit unsuccessful-candidate stop gate, not a waiver of the remaining semantic requirement.
+
+Keep incomplete Search separate from finalization and preserve harness failures alongside separate
+provider-free recovery. Do not attribute assertion-part/schema mismatches or punctuation inheritance
+rejections to factual model error. See scoped-claims-development-20260907 for all24 calls and lifecycle.

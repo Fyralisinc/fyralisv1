@@ -646,3 +646,16 @@ unrun; recurrence, selected-candidate persistence and checkpoint6 continuation r
 not completed or waived. No production compatibility cleanup was introduced. Evaluation-only
 candidate retirement is owned by codex/assimilation-persisted-scope at successful selection and
 before integration closeout (DEC298).
+
+
+2026-09-07 scoped-claim gate: authorized evaluation prototype and24-call initial screen completed;
+G2 failed with independent recurring semantic counterexamples. Per the approved plan, production
+integration, ordinary-evolution workflows, the80-signal transfer streams and checkpoint6 continuation
+remain deferred until a candidate meets G2. The single requested Search is ungraded and uncontinued
+after the decisive failure, not a completed workflow. No claim of temporal-coherence repair is made.
+
+At provider-contract integration, resolve the verified existing KEEP codec gap: codex_cli schema
+omits reconsidered_evidence_handles and parsing drops supplied handles. Preserve old receipt readers
+and add nonempty round-trip/repair coverage; do not silently treat current empty-handle tests as proof.
+This is not the cause of this screen's ambiguity. Prototype owner remains this isolated branch;
+retire unused evaluation adapters at successful selection, before production integration. DEC299.

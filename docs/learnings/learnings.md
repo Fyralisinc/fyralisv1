@@ -5527,3 +5527,15 @@ force correct clause-level interpretation. Contrast every repair with an already
 historical cutoff: stronger instructions can remove that supported fact while fixing nearby
 ambiguous clauses. Measure complete retained words, including successful no-change controls.
 Do not promote an adapter simply because it deterministically compiles an untrustworthy proposal.
+
+
+## 2026-09-07 — Part labels can preserve the same semantic ambiguity
+
+A literal compiler prevents a second rewrite but does not ensure semantic decomposition. A model
+can place a complete absence assertion in an applicability field, or a full paragraph in attribution.
+Evaluate the assembled meaning; successful parsing and labels are insufficient. A matched existing-wire
+control is necessary to determine whether added structure helps. In this screen neither qualified.
+
+Exact substring inheritance also makes punctuation changes require new Evidence. This is a protocol
+seam, not a false-fact detection. Align model schema, instructions and compiler invariants before
+promoting a wire; the prototype's mandatory assertion part was not fully expressed to the model.

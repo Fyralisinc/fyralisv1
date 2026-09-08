@@ -1,0 +1,10 @@
+{
+  "source_log": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-assimilation-world-model-prompt/artifacts/evaluation/practical-company-story-v1/live-20260907T055245Z/model-calls.jsonl",
+  "source_sha256": "50e64c0f7589a56f37a135ceee9dba5f372d73894bc968d06d1869553f21348c",
+  "packets": {
+    "original-08.json": "c4725014a2ec8d8f1ebe853fed73a49d952e0098730dc70eac10d7537edb0ca4",
+    "original-24.json": "f925941f40615235b13cc6ae6b984d182378743ef26eaec16da8b77148974130",
+    "original-18.json": "abb7fbb879bd8b2ad4ec041551b2967efa82c39a52b3009963487c27343273c6",
+    "original-01.json": "caf55e97f28e5ad3bd96fb4a2bf516bf6ccf0968ecb82a1d4893d906cfad269f"
+  }
+}
