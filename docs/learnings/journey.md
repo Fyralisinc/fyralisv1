@@ -5,6 +5,11 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-08 local main consolidated onto revised knowledge-preservation runtime `cb017922`,
+  identical in runtime/migrations to the latest paired baseline. Checklist remains experimental.
+  Identity/demo work checkpointed separately at `31b984bb`; nine superseded branch names archived,
+  all worktrees and receipts preserved. See branch-consolidation-20260908 plan for paths and proof.
+
 - 2026-09-08 knowledge-preservation comparison complete on codex/knowledge-preservation.
   Candidate61/62 retains teaching knowledge and a billing outcome omitted by revised baseline;
   both still omit the January8 knowledge boundary. Candidate completes four20-signal batches
@@ -13646,3 +13651,12 @@ and public snapshot now align61/27; QUESTION semantic instructions remain unchan
 No schema, migration, reviewer, additional model stage or registry write path was added. Old discovery
 cache identity is retired from current use; historical cache/results and databases are preserved.
 See the report for exact digests, failures, raw artifact locations and the QA completion-label caveat.
+
+## 2026-09-08 — Consolidate local main and preserve experiments
+
+User authorized consolidation after the checklist comparison. Fast-forwarded main without dropping
+prior committed fixes; preserved uncommitted identity/demo work on its own branch and worktree.
+Retained checklist and cache experiments, archived nine superseded names, kept all prior archives,
+worktrees, stashes and receipts. No live run, migration or remote push. The main runtime is the
+selected revised baseline, not a claim that January-cutoff omission or full coherence is solved.
+See `docs/plans/fyralis-v1-branch-consolidation-20260908.md` for validation and recovery.

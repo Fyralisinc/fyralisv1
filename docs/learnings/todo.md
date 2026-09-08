@@ -685,3 +685,18 @@ Owner: codex/knowledge-preservation. Evidence: knowledge-preservation-results-20
 audits. Close only after fresh formation plus sequential retention preserve required meanings across
 different cases without unjustified claims or redundant answers. Historical failed databases, cache-v1
 rows and receipts remain deliberately preserved evidence, not active compatibility paths.
+
+### 2026-09-08 — Consolidation follow-through
+
+Local branch consolidation completed; retain identity/demo integration as separate work on
+`codex/identity-demo-wip-20260908` (`31b984bb`). The original task's generated artifacts remain in
+`fyralisv1/artifacts/`; future work must select the identity worktree before editing or resuming.
+The checklist and prompt-cache candidates remain unpromoted; no new implementation is authorized
+by preserving them. Full coherence and pilot qualification remain separate from branch selection.
+Historical archives/worktrees are deliberately retained for evidence, not pending deletion.
+
+Provider-free consolidation checks also retain explicit check debt: two reconciliation tests use
+superseded context/limit expectations; the clean-checkout historical receipt test needs its retained
+source bundle; architecture has seven existing import violations and Ruff has four line-length
+violations. These are not repaired by branch consolidation. Exact failures and logs are in the
+consolidation manifest. Strict mypy passes; 819 runtime tests pass. No full-suite-green claim.

@@ -1,5 +1,9 @@
 # Fyralis v1 consolidated runtime manifest
 
+Historical manifest: current local branch selection is documented in
+[fyralis-v1-branch-consolidation-20260908.md](fyralis-v1-branch-consolidation-20260908.md).
+The branches and prompt versions below describe the earlier consolidation.
+
 ## Purpose
 
 This file identifies one reviewable branch that contains the latest accepted Fyralis v1 runtime.

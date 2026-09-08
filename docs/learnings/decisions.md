@@ -8081,3 +8081,11 @@ missing aliases from arbitrary model text. Use discovery-v2 in the result-cache 
 composition and dependency-runner identity so incomplete v1 results cannot silently reappear.
 Historical v1 cache rows/receipts remain evidence; there is no active dual read/write compatibility.
 This modifies State context production, not registration rules or the Object registry write API.
+
+## DEC-20260908-CONSOLIDATION — One selected local main, explicit experimental branches
+
+Select `cb017922` revised knowledge-preservation runtime for local main, based on preserved paired
+results. Do not integrate the checklist or unrelated dirty identity work implicitly. Preserve the
+latter as `codex/identity-demo-wip-20260908` at `31b984bb`. Retain paired-checklist and prompt-cache
+experiments; archive superseded branch names without deleting worktrees or evidence. No production
+qualification or remote publication is implied. See the dated consolidation manifest.
