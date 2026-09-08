@@ -1,0 +1,15 @@
+{
+  "version": "knowledge-preservation-audit-v1",
+  "label": "baseline",
+  "stage": 1,
+  "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-knowledge-preservation/artifacts/evaluation/practical-company-story-v1/live-revised-baseline-20260908T160010241608Z",
+  "snapshot_sha256": "7558430da12be6f3e1b7e0a766974d1a099d4d1c288ca2d4928f201175d0cea9",
+  "observed_entries": 13,
+  "learned_entries": 1,
+  "formation_findings": {
+    "teaching_method": "omitted",
+    "other_cases": "Substantive practice, rationale, reported lesson, decisions, conditional target, uncertainty and baseline represented at reported strength.",
+    "historical_cutoff": "Kestrel January8 cutoff omitted; January5 and unassigned ownership retained. Strict formation expectation not met."
+  },
+  "method": "Agent semantic assessment of saved State, not raw response or QA-only scoring"
+}

@@ -193,7 +193,7 @@ def main():
                 max_search_rounds=args.max_search_rounds,
                 max_protocol_corrections=1,
                 max_semantic_repairs=1,
-                retrieval_version="retrieval-v1:state-discovery-v1:" + embeddings.model_digest,
+                retrieval_version="retrieval-v1:state-discovery-v2:" + embeddings.model_digest,
             )
             record = {"case": case["id"], "steps": []}
             try:

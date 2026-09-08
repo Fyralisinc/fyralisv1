@@ -2,6 +2,7 @@ import hashlib
 
 from fyralis.app import compose_runtime
 from fyralis.foundation import RunId
+from fyralis.objects import AddAliasRequest
 from fyralis.providers import ScriptedProvider
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import PostgresObjectLocalStateStore, PostgresRunJournal
@@ -133,6 +134,10 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
     tenant,
 ):
     owner = register_object(object_registry, tenant, "Harbor", "harbor")
+    object_registry.add_alias(
+        AddAliasRequest(tenant_id=tenant, object_id=owner.object_id, alias="Harbor Ops"),
+        "harbor-original-alias",
+    )
     person = register_object(object_registry, tenant, "Luis", "luis")
     first = seed(
         connection_factory,
@@ -151,6 +156,11 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
         tenant, viewer, snap, "handoff bottleneck", seed_object_ids=(person.object_id,)
     )
     assert found.targets[0].object_id == owner.object_id
+    assert found.targets[0].aliases == ("Harbor Ops",)
+    object_registry.add_alias(
+        AddAliasRequest(tenant_id=tenant, object_id=owner.object_id, alias="Future Harbor"),
+        "harbor-later-alias",
+    )
     assert found.discovered_entries[0].is_current
     assert model.calls[-1] == ("handoff bottleneck",)
     count = len(model.calls)
@@ -162,7 +172,8 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
     )
     assert len(model.calls) == count
     # A second independent need embeds its own query, reusing unchanged State vectors.
-    store.search(tenant, viewer, snap, "who receives the transfer?")
+    second = store.search(tenant, viewer, snap, "who receives the transfer?")
+    assert second.targets[0].aliases == ("Harbor Ops",)
     assert len(model.calls) == count + 1
     assert model.calls[-1] == ("who receives the transfer?",)
     seed(
@@ -528,22 +539,26 @@ def test_equal_lexical_votes_preserve_semantic_ranking(
     connection_factory, evidence_ledger, object_registry, tenant
 ):
     owners = [
-        register_object(object_registry, tenant, f"Project {i}", f"project-{i}")
-        for i in range(4)
+        register_object(object_registry, tenant, f"Project {i}", f"project-{i}") for i in range(4)
     ]
     # Make the semantic winner last by ID, so lexical ID order cannot help it.
     owners.sort(key=lambda owner: str(owner.object_id))
     for i, owner in enumerate(owners):
         seed(
-            connection_factory, evidence_ledger, object_registry, tenant, owner,
+            connection_factory,
+            evidence_ledger,
+            object_registry,
+            tenant,
+            owner,
             "Waiting for the receiving reviewer." if i == 3 else "Annual audit scheduled.",
         )
-    store = PostgresObjectLocalStateStore(
-        connection_factory, embedding_transport=MeaningVectors()
-    )
+    store = PostgresObjectLocalStateStore(connection_factory, embedding_transport=MeaningVectors())
     viewer = principal(tenant)
     found = store.search(
-        tenant, viewer, answer_snapshot(connection_factory, tenant, viewer),
-        "handoff bottleneck responsibility", max_entries=1,
+        tenant,
+        viewer,
+        answer_snapshot(connection_factory, tenant, viewer),
+        "handoff bottleneck responsibility",
+        max_entries=1,
     )
     assert found.discovered_entries[0].object_id == owners[-1].object_id

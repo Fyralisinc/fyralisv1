@@ -1,0 +1,76 @@
+{
+  "version": "knowledge-preservation-results-v1",
+  "branch": "codex/knowledge-preservation",
+  "prompt_commit": "6643fd03",
+  "full_trajectory_source_digest": "ec50fecb2f77b59c944a696c162a18a481cb2bd6ea0cd8b0610330c7b67b0a7d",
+  "final_source_digest": "f49b6bfcf37a3c927e7d84ce9d36902ad9cd2e5055dc2f3aea1a493cbe198591",
+  "candidate_uninterrupted": true,
+  "baseline_assisted": true,
+  "preservation_qualified": false,
+  "shared_failure": "January8 reporting boundary omitted at formation and still absent after restatement",
+  "candidate_gains": [
+    "Alder teaching practice formed and retained",
+    "Juniper August11 outcome retained"
+  ],
+  "qa_original": {
+    "candidate": 4,
+    "baseline": 3,
+    "questions_per_policy": 4
+  },
+  "baseline_q3_recovery": {
+    "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-knowledge-preservation/artifacts/evaluation/practical-company-story-v1/live-meaning-checkpoint3-20260908T165854Z",
+    "physical_calls": 1,
+    "embedding_calls": 3,
+    "original_search_replayed": true,
+    "state_unchanged": true,
+    "replay_call_free": true
+  },
+  "cost": {
+    "candidate": {
+      "model": 56,
+      "embedding": 123
+    },
+    "baseline_with_failed_suffix": {
+      "model": 39,
+      "embedding": 88
+    },
+    "failed_loader_only_recovery": {
+      "model": 0,
+      "embedding": 3
+    },
+    "final_qa_recovery": {
+      "model": 1,
+      "embedding": 3
+    },
+    "total": {
+      "model": 96,
+      "embedding": 217
+    }
+  },
+  "verified_original_manifests": [
+    "candidate",
+    "baseline_failed",
+    "baseline_continuation"
+  ],
+  "runs": {
+    "candidate": "artifacts/evaluation/practical-company-story-v1/live-revised-20260908T160010172633Z",
+    "baseline_failed": "artifacts/evaluation/practical-company-story-v1/live-revised-baseline-20260908T160010241608Z",
+    "baseline_continuation": "artifacts/evaluation/practical-company-story-v1/live-meaning-checkpoint3-20260908T162513Z"
+  },
+  "final_preflights": {
+    "revised": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-knowledge-preservation/artifacts/evaluation/practical-company-story-v1/preflight-revised-20260908T165812717139Z",
+    "revised-baseline": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-knowledge-preservation/artifacts/evaluation/practical-company-story-v1/preflight-revised-baseline-20260908T165812717061Z"
+  },
+  "validation": [
+    {
+      "gate": "shared boundaries before discovery fix",
+      "tests": 143,
+      "exit_code": 0
+    },
+    {
+      "gate": "discovery, State, runtime and contract after final fix",
+      "tests": 89,
+      "exit_code": 0
+    }
+  ]
+}

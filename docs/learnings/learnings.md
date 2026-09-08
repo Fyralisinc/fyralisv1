@@ -5562,3 +5562,17 @@ obligation set. Preserve original failure receipts and negative restart/atomicit
 The fresh longitudinal runs maintained January/February outcomes where earlier frozen packets failed.
 A downstream packet that reinstates old ambiguous State is not proof that newly formed State regressed.
 Always trace the actual saved version forward, and do not let correct QA substitute for that audit.
+
+
+## 2026-09-08 — Knowledge selection and duplicate identity producers
+
+A correct Evidence-grounded answer can hide a missing State meaning: baseline answered the teaching
+question despite never storing its teaching practice. Audit saved State before QA and separate initial
+formation from subsequent retention. Both prompts saw the explicit January8 boundary and omitted it;
+stronger preservation prose alone does not prove completeness.
+
+When a repeated handle conflicts, inspect every producer before weakening validation. Here direct
+State loading and embedding discovery both omitted aliases; fixing only the former passed a narrow
+counterfactual but failed actual checkpoint composition. Align frozen identity payloads and version
+cached results. A runner's completed batch receipt also does not prove every question succeeded;
+inspect per-question answered/replay fields. Preserve partial repairs and failed receipts as evidence.

@@ -1,0 +1,7 @@
+{
+  "pid": 20850,
+  "log": "/tmp/fyralis-knowledge-baseline-continuation.log",
+  "run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-knowledge-preservation/artifacts/evaluation/practical-company-story-v1/live-meaning-checkpoint3-20260908T162513Z",
+  "reason": "Terminal failed seed prevents in-place retry. Clone immutable checkpoint3 using existing fork logic adapted only for corpus geometry. Re-execute native amendment and final batch with unchanged source.",
+  "source_unchanged": true
+}

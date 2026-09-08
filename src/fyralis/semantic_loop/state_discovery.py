@@ -61,7 +61,7 @@ def discover_state(
     request_digest = _digest(
         json.dumps(
             {
-                "version": "state-discovery-v1",
+                "version": "state-discovery-v2",
                 "model": transport.model_digest,
                 "principal": principal.model_dump(mode="json"),
                 "snapshot": snapshot.model_dump(mode="json"),
@@ -107,7 +107,8 @@ def discover_state(
             )
             SELECT heads.*, entry.entry_version_id AS candidate_id,
                    entry.entry_version_id=ANY(heads.active_entry_version_ids) AS is_current,
-                   object.canonical_name, object.object_kind
+                   object.canonical_name, object.object_kind,
+                   COALESCE(aliases.aliases, ARRAY[]::text[]) AS object_aliases
             FROM heads
             JOIN semantic_runs.object_local_state_entry_versions AS entry
               ON entry.tenant_id=heads.tenant_id AND entry.object_id=heads.object_id
@@ -117,6 +118,12 @@ def discover_state(
              AND formation.effect_id=entry.formation_effect_id
             JOIN objects.objects AS object
               ON object.tenant_id=heads.tenant_id AND object.object_id=heads.object_id
+            LEFT JOIN LATERAL (
+                SELECT array_agg(alias.alias ORDER BY alias.normalized_alias) AS aliases
+                FROM objects.object_aliases AS alias
+                WHERE alias.tenant_id=object.tenant_id AND alias.object_id=object.object_id
+                  AND alias.created_registry_version<=%s
+            ) AS aliases ON TRUE
             WHERE entry.statement IS NOT NULL AND entry.dimension IS NOT NULL
               AND formation.created_at<=%s AND formation.object_version<=%s
               AND NOT EXISTS (
@@ -129,6 +136,7 @@ def discover_state(
             (
                 str(tenant_id),
                 snapshot.frozen_at,
+                snapshot.object_cutoff_version,
                 snapshot.object_cutoff_version,
                 snapshot.frozen_at,
                 snapshot.object_cutoff_version,
@@ -274,6 +282,7 @@ def discover_state(
                 object_id=owner,
                 object_version=head["object_version"],
                 canonical_name=head["canonical_name"],
+                aliases=tuple(head["object_aliases"]),
                 object_kind=ObjectKind(head["object_kind"]),
                 state_access_scope_digest=scopes[owner],
                 write_scope="visible_support_only",

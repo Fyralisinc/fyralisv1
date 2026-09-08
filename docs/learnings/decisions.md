@@ -8063,3 +8063,21 @@ Preserve source-stated practices, explanations and lessons at their supported st
 text is fused. No reviewer, new schema, mandatory per-claim output or runtime coverage ledger.
 The existing admission already accepts the omitted teaching-method meaning. Use fresh sequential
 State to test formation separately from retention and independently assess redundant meaning.
+
+
+### DEC-20260908-KNOWLEDGE-01 closeout — 2026-09-08
+
+The revised candidate improves two observed knowledge-preservation cases but fails the required
+January8 boundary, as does baseline. Keep it isolated; do not claim complete preservation or promote
+on QA accuracy alone. No coverage ledger is authorized by this result. Additional legacy qualification
+was conditional on passing and therefore remains unrun. Preserve all failure and continuation records.
+
+## DEC-20260908-KNOWLEDGE-02 — Exact frozen identities across State and Search
+
+The matched test exposed empty aliases in direct and embedding-discovered State targets, conflicting
+with the same issued Object identity in Evidence Search. Populate aliases at each producer under the
+frozen registry cutoff; align ordering. Do not relax the compactor's equality/authority check or infer
+missing aliases from arbitrary model text. Use discovery-v2 in the result-cache key, application
+composition and dependency-runner identity so incomplete v1 results cannot silently reappear.
+Historical v1 cache rows/receipts remain evidence; there is no active dual read/write compatibility.
+This modifies State context production, not registration rules or the Object registry write API.

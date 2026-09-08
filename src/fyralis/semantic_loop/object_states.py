@@ -806,8 +806,16 @@ class PostgresObjectLocalStateStore:
             cursor.execute(
                 """
                 SELECT object.object_id, object.object_version, object.object_kind,
-                       object.canonical_name
+                       object.canonical_name,
+                       COALESCE(aliases.aliases, ARRAY[]::text[]) AS aliases
                 FROM objects.objects AS object
+                LEFT JOIN LATERAL (
+                    SELECT array_agg(alias.alias ORDER BY alias.normalized_alias) AS aliases
+                    FROM objects.object_aliases AS alias
+                    WHERE alias.tenant_id = object.tenant_id
+                      AND alias.object_id = object.object_id
+                      AND alias.created_registry_version <= %s
+                ) AS aliases ON TRUE
                 WHERE object.tenant_id = %s
                   AND object.object_id = ANY(%s)
                   AND object.object_version <= %s
@@ -821,6 +829,7 @@ class PostgresObjectLocalStateStore:
                 ORDER BY object.object_id
                 """,
                 (
+                    snapshot.object_cutoff_version,
                     str(tenant_id),
                     [str(item) for item in object_ids],
                     snapshot.object_cutoff_version,
@@ -922,6 +931,7 @@ class PostgresObjectLocalStateStore:
                         object_version=object_version,
                         object_kind=ObjectKind(object_row["object_kind"]),
                         canonical_name=object_row["canonical_name"],
+                        aliases=tuple(object_row["aliases"]),
                         write_scope=write_scope,
                         state_access_scope_digest=(
                             None if state_row is None else state_row["access_scope_digest"]
@@ -1022,9 +1032,10 @@ class PostgresObjectLocalStateStore:
                     SELECT alias
                     FROM objects.object_aliases
                     WHERE tenant_id = %s AND object_id = %s
+                      AND created_registry_version <= %s
                     ORDER BY normalized_alias
                     """,
-                    (str(tenant_id), str(object_id)),
+                    (str(tenant_id), str(object_id), snapshot.object_cutoff_version),
                 )
                 targets.append(
                     ObjectLocalStateTarget(
@@ -2995,7 +3006,7 @@ def _state_context_objects(
                COALESCE(aliases.aliases, ARRAY[]::text[]) AS aliases
         FROM objects.objects AS object
         LEFT JOIN LATERAL (
-            SELECT array_agg(alias.alias ORDER BY lower(alias.alias), alias.alias_id) AS aliases
+            SELECT array_agg(alias.alias ORDER BY alias.normalized_alias) AS aliases
             FROM objects.object_aliases AS alias
             WHERE alias.tenant_id = object.tenant_id
               AND alias.object_id = object.object_id

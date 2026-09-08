@@ -5,10 +5,13 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- 2026-09-08 knowledge-preservation candidate: implemented in isolated branch from d837c8ad.
-  Revised prompt61/62 broadens useful company meaning and narrows repetition. Wire27/43 unchanged.
-  A frozen twelve-case, four-stage82-record fixture and revised-baseline comparator are ready;
-  56 focused checks pass. Matched live qualification remains pending.
+- 2026-09-08 knowledge-preservation comparison complete on codex/knowledge-preservation.
+  Candidate61/62 retains teaching knowledge and a billing outcome omitted by revised baseline;
+  both still omit the January8 knowledge boundary. Candidate completes four20-signal batches
+  unassisted; baseline requires checkpoint recovery and a separate failed-QA repair. No full
+  preservation/coherence qualification. Final State identity readers include frozen aliases;
+  discovery-v2 prevents incomplete cached identities. Final matched preflights and checkpoint-only
+  live Search-to-answer recovery pass. See knowledge-preservation-results-20260908 report.
 
 - 2026-09-08 temporal trajectory execution completed in the isolated temporal-trajectories branch.
   Six live trajectories finished under old and revised policies, with documented recovery assistance.
@@ -13617,3 +13620,29 @@ architecture violations are recorded in the report. Six final manifests rehashed
 Temporary recovery commits integrated into this branch; original user checkout left untouched.
 All run processes ended. Retained artifact worktrees/databases have an explicit removal gate; no
 production compatibility path or selector promotion. See temporal-trajectory-results-20260908.md.
+
+
+## 2026-09-08 — Knowledge preservation comparison and State identity recovery
+
+Completed the authorized new-branch revised-baseline/candidate experiment: twelve cases, four stages,
+eighty normal records plus two native amendments. Candidate preserves teaching practice from formation
+through later updates and retains a distinct billing incident; both omit January8 reporting knowledge.
+This remains a selection failure, not a retention success disguised by correct QA. Candidate56 LLM/
+123 embedding calls complete without restart. Baseline28/60 fails a Learning case-flag contract, and
+checkpoint3 continuation11/28 finishes the final batch. Its original Q3 failed during Search compaction.
+
+Root cause of Q3: incomplete State target identities omit aliases exposed by Search. A direct-loader
+repair alone was insufficient because embedding discovery independently dropped aliases. Fixed both
+producers, frozen cutoff in referenced loading, ordering, and discovery-v2 cache/composition identity.
+Preserve strict conflicting-identity rejection. The failed intermediate recovery used no model call;
+final exact-Search checkpoint recovery passes with1 LLM/3 embeddings, no State changes and call-free
+replay. Total live experiment/recovery cost96 LLM/217 embeddings. Historical failures remain intact.
+
+Prompt policy remained frozen throughout the comparative live streams. Final identity repair bytes
+have matched provider-free preflights and targeted live QA proof, not a fresh full trajectory. The
+conditional legacy regression was not launched because the preservation gate failed. Version defaults
+and public snapshot now align61/27; QUESTION semantic instructions remain unchanged. Focused tests,
+143 shared boundary checks before the final discovery change and89 relevant checks after it pass.
+No schema, migration, reviewer, additional model stage or registry write path was added. Old discovery
+cache identity is retired from current use; historical cache/results and databases are preserved.
+See the report for exact digests, failures, raw artifact locations and the QA completion-label caveat.

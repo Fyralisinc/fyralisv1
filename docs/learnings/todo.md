@@ -675,3 +675,13 @@ not silently passed gates. No production selector promotion is authorized by thi
 Retained disposable recovery checkouts/databases are evidence owned by codex/temporal-trajectories;
 remove only after reviewer handoff copies verify against final-integrity.json. No active processes or
 production dual implementation remain. Exact paths, failures and semantic boundaries: final results report.
+
+
+2026-09-08 knowledge-preservation gate: the authorized revised comparison is complete, but the strict
+preservation gate remains open because both policies omit the January8 knowledge boundary. The
+plan's conditional legacy regression was not entered. Broader omission-accounting persistence remains
+unimplemented under the approved core-first gate; do not treat successful QA as permission to close it.
+Owner: codex/knowledge-preservation. Evidence: knowledge-preservation-results-20260908 and saved-State
+audits. Close only after fresh formation plus sequential retention preserve required meanings across
+different cases without unjustified claims or redundant answers. Historical failed databases, cache-v1
+rows and receipts remain deliberately preserved evidence, not active compatibility paths.

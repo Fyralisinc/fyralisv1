@@ -343,6 +343,10 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
         "question-state-seed",
     )
     target = store.load(tenant, viewer, context.snapshot, (product.object_id,)).targets[0]
+    exposed = next(
+        item for item in context.resolved_objects if item.canonical_name == product.canonical_name
+    )
+    assert target.aliases == exposed.aliases == ("codename-8a6f7b",)
     mutation = make_object_local_state_entry_mutation(
         operation_ordinal=1,
         operation="add",

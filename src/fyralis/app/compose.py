@@ -140,7 +140,7 @@ def compose_runtime(
         config = config.model_copy(
             update={
                 "retrieval_version": (
-                    f"{config.retrieval_version}:state-discovery-v1:"
+                    f"{config.retrieval_version}:state-discovery-v2:"
                     f"{state_embedding_transport.model_digest}"
                 ),
             }

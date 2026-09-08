@@ -1,0 +1,52 @@
+{
+  "original_error": "one handle exposes conflicting Object context",
+  "conflicting_objects": [
+    {
+      "before": {
+        "handle": {
+          "kind": "object",
+          "token": "h_d5055a0cabafff0d30c327bd"
+        },
+        "kind": "project",
+        "canonical_name": "Alder Guide",
+        "aliases": []
+      },
+      "search": {
+        "handle": {
+          "kind": "object",
+          "token": "h_d5055a0cabafff0d30c327bd"
+        },
+        "kind": "project",
+        "canonical_name": "Alder Guide",
+        "aliases": [
+          "k01"
+        ]
+      }
+    },
+    {
+      "before": {
+        "handle": {
+          "kind": "object",
+          "token": "h_08fbd4321bef6397b54fa61d"
+        },
+        "kind": "project",
+        "canonical_name": "Flint Vendor",
+        "aliases": []
+      },
+      "search": {
+        "handle": {
+          "kind": "object",
+          "token": "h_08fbd4321bef6397b54fa61d"
+        },
+        "kind": "project",
+        "canonical_name": "Flint Vendor",
+        "aliases": [
+          "k06"
+        ]
+      }
+    }
+  ],
+  "after_loader_fix": "same recorded Search compacts successfully",
+  "provider_calls": 0,
+  "database_read_only": true
+}
