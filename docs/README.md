@@ -10,6 +10,9 @@
 - [`runbooks/jira-cloud-trial-handoff-v1.md`](runbooks/jira-cloud-trial-handoff-v1.md) is the
   operator entry point for the complete local Jira trial flow. It distinguishes provider-free
   capture/import/Think and scale proof from the still-gated live-provider and model-egress steps.
+- [`runbooks/jira-owner-sandbox-population-v1.md`](runbooks/jira-owner-sandbox-population-v1.md)
+  generates staged sanitized canary/load CSVs for the fixed disposable `ATL` and `OPS` owner
+  sandbox without credentials or provider calls.
 - [`learnings/journey.md`](learnings/journey.md) is the current implementation position and
   chronological engineering record.
 - [`learnings/decisions.md`](learnings/decisions.md) records material choices and rationale.

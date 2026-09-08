@@ -5551,3 +5551,13 @@ long ADF issue produced 26,464 characters of mandatory context against a 20,000-
 Keep this check before route claim and model invocation. A provider-free assay may explicitly use
 the already-typed 100,000-character maximum to exercise the rest of the flow, but a live operator
 must review the exact frozen context and cost ceiling rather than inherit that choice silently.
+
+## LRN-20260908-INGESTION-07 — Do not manufacture provider identities for a realistic load test
+
+A CSV can make a Jira sandbox look multi-user only by importing or mapping user fields, which can
+invite accounts, consume licenses, create invalid identities, or make actor behavior depend on the
+importer's migration policy. Omit all user and email fields from bulk trial data. Exercise corpus
+size, comment pagination, Unicode, long content, Projects and mutable issues synthetically, then
+add one ordinary provider-native comment manually to prove the real account/actor shape before the
+live capture. This keeps population safe without mistaking anonymous imported comments for Jira
+identity qualification.

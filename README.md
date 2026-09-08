@@ -42,6 +42,10 @@ issue/comment capture, deterministic sealed normalization, canonical import, exa
 and provider-free scripted Think. The companion scale rehearsal proves only controlled local
 behavior; JIRA-T6 facts and acknowledgments remain mandatory before any live Jira read or model
 egress.
+For the disposable owner sandbox at `sarthaaksharma.atlassian.net`, generate and import the staged
+sanitized corpus using
+[`docs/runbooks/jira-owner-sandbox-population-v1.md`](docs/runbooks/jira-owner-sandbox-population-v1.md)
+before entering a Jira credential.
 
 ```bash
 make setup         # create the uv environment

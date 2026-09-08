@@ -13,6 +13,10 @@ Use a dedicated Atlassian account that has read access only to the Projects appr
 Fyralis receives exactly that account's visibility. Never paste the API token or vault passphrase
 into chat, a repository file, a command argument, shell history, logs, or an issue.
 
+For the fixed disposable `ATL`/`OPS` owner sandbox, populate and verify Jira first with
+[`jira-owner-sandbox-population-v1.md`](jira-owner-sandbox-population-v1.md). Population uses no
+credential and does not authorize the later live read.
+
 ## 1. Obtain an Atlassian API token
 
 1. Sign in to the Atlassian account that will authorize the controlled Jira Cloud trial.

@@ -59,6 +59,13 @@ dated journey entries are append-only and preserve what happened, including mist
   stable source/revision order while independent exact-Object bindings run concurrently. The
   resulting proof is local and synthetic; JIRA-T6 live-provider facts and all production gates
   remain open.
+- JIRA-T6 owner-sandbox population preparation is locally complete for the fixed disposable
+  `sarthaaksharma.atlassian.net` site and its `ATL`/`OPS` spaces. A tested deterministic generator
+  emits separate 20-issue canary and 1,000-issue load stages with 10,280 comments total, long
+  Unicode/multiline content, and a 120-comment issue in each space. It emits no user, email,
+  credential, attachment, status, timestamp, or custom-field data. No provider call, import,
+  credential processing, live capture, database write, or model call occurred; JIRA-T6 remains
+  externally gated.
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -14655,3 +14662,33 @@ Lifecycle accounting:
   batching, route/readiness fences and external gates.
 - Deferred: JIRA-T6 live-site/provider facts and any model egress; production Kafka/S3, access,
   readiness promotion, deployment, recovery and trial-lane retirement remain under existing TODOs.
+
+## 2026-09-08 — Prepared the staged Jira owner-sandbox population kit
+
+The requesting owner supplied the disposable Jira Cloud site and two intended space keys: Atlas
+Engineerings (`ATL`) and Atlas Operations (`OPS`). Tests preceded a deterministic standard-library
+CSV generator. Its default profile emits separate canary files with 10 issues and 30 comments per
+space, then separate load files with 500 issues and 5,110 comments per space. The first load issue
+in each space carries 120 comments and an 18,000-character description; the rest provide coherent
+sanitized status, dependency, risk, decision and metric text with multiline Unicode coverage.
+
+The files omit people, emails, assignees, reporters, credentials, attachments, timestamps,
+statuses and custom fields. That avoids invitations, license consumption, invented actor IDs and
+space-configuration mismatch. The operator guide requires the two-file canary to succeed before
+bulk import and one provider-native manual comment before capture so actor qualification does not
+depend on importer attribution. Default artifacts were generated outside the repository at
+`/home/sarthak/fyralis-jira-trial/population`; their exact counts, sizes and SHA-256 digests are in
+the local manifest.
+
+Lifecycle accounting:
+
+- Added: one deterministic population generator, focused tests, and an owner-sandbox import guide.
+- Modified: Jira plan/handoff/index documentation and the current implementation record.
+- Superseded: no runtime or contract. The population kit only replaces ad hoc manual sandbox data
+  entry for this fixed trial.
+- Retired or deleted: nothing.
+- Preserved: all Jira capture, normalization, Evidence, grounding, Think, production gates,
+  migrations, fixtures and historical proof.
+- Deferred: actual Jira CSV import, immutable Project-ID discovery, credentialed capture, live-site
+  qualification and any model egress remain JIRA-T6 work. Production hardening remains under the
+  existing TODO records.

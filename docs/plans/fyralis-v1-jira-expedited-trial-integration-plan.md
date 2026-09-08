@@ -529,6 +529,12 @@ This is a local scale claim, not live Jira throughput.
 
 ### JIRA-T6 — Owner sandbox and tester handoff
 
+Status: provider-free population preparation is complete for the disposable owner sandbox at
+`sarthaaksharma.atlassian.net`, with fixed `ATL` and `OPS` spaces. A deterministic generator emits
+separate canary/load CSVs without user fields or credentials; bulk data is generated outside the
+repository. This does not complete JIRA-T6 or authorize a provider read, customer data, model
+egress, or live Think.
+
 Requires separately supplied:
 
 - Jira Cloud site URL;
