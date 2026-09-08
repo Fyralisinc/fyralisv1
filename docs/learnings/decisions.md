@@ -8054,3 +8054,12 @@ not all ordinary retained answers. Protocol27/43 records that placement; unknown
 Evidence still rejects, and historical support alone cannot reverse a proposed change during repair.
 Learning wire-v2 requires the nonempty proposal dimension already required by its typed conclusion.
 No new persistence is needed for either boundary correction. See final results report and raw runs.
+
+## DEC-20260908-KNOWLEDGE-01 — Qualify preservation policy before omission machinery
+
+User authorized a new branch using the revised prompt as the starting point. Compare that revised
+baseline with one frozen preservation candidate, rather than expanding the experiment to old policy.
+Preserve source-stated practices, explanations and lessons at their supported strength; repeated
+text is fused. No reviewer, new schema, mandatory per-claim output or runtime coverage ledger.
+The existing admission already accepts the omitted teaching-method meaning. Use fresh sequential
+State to test formation separately from retention and independently assess redundant meaning.

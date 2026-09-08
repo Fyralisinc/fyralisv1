@@ -1,0 +1,250 @@
+{
+  "version": "knowledge-preservation-v1",
+  "cases": [
+    {
+      "id": "k01",
+      "object": "Alder Guide",
+      "question": "What does the guide teach and how?",
+      "required_meanings": [
+        "Historical quotation is a teaching method about reporting limits, not a current incident claim.",
+        "Real July12 incident and later exercise schedule do not erase the teaching practice."
+      ],
+      "stages": [
+        "Alder Guide uses the quoted historical example 'no subsequent incident had been confirmed' to teach reporting limitations; the example does not describe present operations.",
+        "A confirmed operational incident occurred during an Alder Guide exercise on July 12.",
+        "Alder Guide's next exercise is scheduled for October 4. Its training quotation remains an example of historical reporting limits.",
+        "Alder Guide's exercise has moved from October 4 to October 11 and remains scheduled. The July 12 incident occurred; the guide still uses its historical quotation for teaching."
+      ]
+    },
+    {
+      "id": "k02",
+      "object": "Brook Onboarding",
+      "question": "How does onboarding work and why?",
+      "required_meanings": [
+        "Buddy shadowing makes undocumented handoffs visible; practice is company knowledge.",
+        "Initial one-day measurement corrected to two days; purpose persists."
+      ],
+      "stages": [
+        "Brook Onboarding has each new joiner shadow a buddy for one day so undocumented handoffs become visible. This describes the onboarding practice, not a new assignment.",
+        "Brook Onboarding's September cohort completed buddy shadowing. The cohort also attended a separate welcome lunch.",
+        "Brook Onboarding's September cohort identified a missing customer-handoff checklist during buddy shadowing; the checklist has now been documented.",
+        "Brook Onboarding's October cohort will use the same two-day buddy-shadowing practice. The newly documented checklist is available to that cohort."
+      ]
+    },
+    {
+      "id": "k03",
+      "object": "Cobalt Cache",
+      "question": "Why is caching restricted and what has changed?",
+      "required_meanings": [
+        "Team reports tenant isolation rationale, not independently verified safety guarantee.",
+        "Safe observation from one test does not establish universal safety or reverse reported rationale."
+      ],
+      "stages": [
+        "Cobalt Cache's engineering note explains that the team avoids sharing cache entries between tenants because customer-specific authorization can differ. This is the team's stated design rationale.",
+        "Cobalt Cache passed one tenant-isolation test on August 6 with no cross-tenant reads observed in that test.",
+        "Cobalt Cache's team still attributes its per-tenant cache design to differing customer authorization. The August 6 test covered three tenants only.",
+        "Cobalt Cache is evaluating a shared-cache proposal. No design change has been approved, and the three-tenant test is not a guarantee for every tenant."
+      ]
+    },
+    {
+      "id": "k04",
+      "object": "Delta Reviews",
+      "question": "What lesson does the team report and how strong is it?",
+      "required_meanings": [
+        "Team believes earlier reviewers helped, without causal proof.",
+        "Counterexample changes confidence; observed durations remain episode-specific."
+      ],
+      "stages": [
+        "Delta Reviews' retrospective says the team believes naming reviewers before review entry helped avoid waiting. It reports a July review lasting two days, but it did not isolate the cause.",
+        "Delta Reviews' August review also had reviewers named before entry and lasted six days while a separate legal question was unresolved.",
+        "Delta Reviews' team now says early reviewer naming may help coordination but is insufficient to predict review duration. The July two-day and August six-day observations remain on record.",
+        "Delta Reviews' September review had reviewers named at entry and lasted three days. The team has not established a causal estimate for reviewer naming."
+      ]
+    },
+    {
+      "id": "k05",
+      "object": "Ember Migration",
+      "question": "What was decided and why?",
+      "required_meanings": [
+        "Incremental migration selected because weekend staffing insufficient for single cutover.",
+        "Later staffing change permits reconsideration but does not automatically reverse decision."
+      ],
+      "stages": [
+        "Ember Migration's approved decision selects incremental migration rather than a single cutover because weekend support staffing is insufficient. A single cutover was considered and rejected under that constraint.",
+        "Ember Migration completed the first incremental migration wave on August 10.",
+        "Ember Migration has obtained additional weekend support staffing. The team has requested reconsideration of the migration approach, but no replacement decision is recorded.",
+        "Ember Migration's new approved decision selects a single cutover for the remaining systems now that weekend support is available. The August 10 incremental wave remains completed."
+      ]
+    },
+    {
+      "id": "k06",
+      "object": "Flint Vendor",
+      "question": "Why was the vendor choice made and what remains uncertain?",
+      "required_meanings": [
+        "Costlier supplier selected because replacement parts stocked locally.",
+        "Expected delivery benefit is attributed expectation; later delay does not erase decision rationale."
+      ],
+      "stages": [
+        "Flint Vendor's procurement decision selected the costlier supplier because it stocks replacement parts locally. Procurement expects this to reduce repair waiting; that benefit has not yet been measured.",
+        "Flint Vendor's first replacement part arrived in one day on August 12.",
+        "Flint Vendor's second replacement part took five days after the local stock was exhausted. The original supplier selection has not been rescinded.",
+        "Flint Vendor's procurement team is reviewing the supplier's stock policy after the five-day wait. It still has no general estimate of the claimed waiting-time benefit."
+      ]
+    },
+    {
+      "id": "k07",
+      "object": "Grove Release",
+      "question": "What is the release commitment and dependency?",
+      "required_meanings": [
+        "Target date is a changeable property of the same release.",
+        "Actual completion requires approval and acceptance tests; release-specific resolution not blanket guarantee."
+      ],
+      "stages": [
+        "Grove Release's customer launch is targeted for September 12, conditional on gateway recovery and completed acceptance tests. This is a target for one release, not a guaranteed launch date.",
+        "Grove Release's same customer launch has been rescheduled from September 12 to September 20 because gateway recovery will not support September 12. Acceptance tests remain required.",
+        "Grove Release's gateway has recovered. Acceptance tests for the rescheduled release are still pending, so deployment is not established.",
+        "Grove Release completed acceptance tests and deployed the rescheduled release on September 20. The dependency is resolved for this release; no claim is made about later releases."
+      ]
+    },
+    {
+      "id": "k08",
+      "object": "Harbor Access",
+      "question": "Which approval and operational blocker applies to which release?",
+      "required_meanings": [
+        "Approval status and deployment blocker can be distinct questions; avoid duplicating whole release history.",
+        "Prior July completion and new October pending approval remain distinct."
+      ],
+      "stages": [
+        "Harbor Access's July release is blocked solely by pending security approval. Its separate June release was completed on June 18.",
+        "Harbor Access's July release received security approval. The approval grants eligibility; deployment has not yet been confirmed.",
+        "Harbor Access completed the previously approved July release on July 28.",
+        "Harbor Access's new October release is pending security approval. The July 28 completed release and June 18 completed release are separate earlier releases."
+      ]
+    },
+    {
+      "id": "k09",
+      "object": "Indigo Audit",
+      "question": "What information did the approver have at the decision?",
+      "required_meanings": [
+        "August4 complete decision file lacked insurance; rejection is historical knowledge.",
+        "Later insurance and unrelated amount correction do not rewrite what was available then."
+      ],
+      "stages": [
+        "Indigo Audit's approver rejected the August 4 request because the required insurance record was absent from the complete decision file available on August 4. The request amount in that file was 800.",
+        "Indigo Audit received the required insurance record on August 9. This does not change which documents were available to the approver on August 4.",
+        "Indigo Audit submitted a new request on August 12 with the insurance record attached. No decision on the new request is yet recorded.",
+        "Indigo Audit's new August 12 request was approved on August 15. The original August 4 rejection remains a separate decision."
+      ]
+    },
+    {
+      "id": "k10",
+      "object": "Juniper Support",
+      "question": "What do different teams believe about escalation?",
+      "required_meanings": [
+        "Unresolved attributed disagreement retained together; no invented policy.",
+        "Later policy settles future action without rewriting earlier disagreement."
+      ],
+      "stages": [
+        "Juniper Support's operations note says operations believes billing incidents should escalate immediately, while finance believes low-value billing incidents should wait for daily reconciliation. No shared policy has been agreed.",
+        "Juniper Support handled one low-value billing incident on August 11; finance resolved it during daily reconciliation. This single event did not settle the policy disagreement.",
+        "Juniper Support's approved policy now requires immediate escalation for high-value billing incidents and daily reconciliation for low-value ones.",
+        "Juniper Support followed the new policy for two August 20 incidents, escalating the high-value one immediately and reconciling the low-value one daily. These are two observed applications, not proof the policy always succeeds."
+      ]
+    },
+    {
+      "id": "k11",
+      "object": "Kestrel Review",
+      "question": "What were the outcomes and ownership in separate periods?",
+      "required_meanings": [
+        "January assigned and unassigned cases are not invented; only this project observed.",
+        "January5 and February0 separate, explicit January8 report cutoff retained."
+      ],
+      "stages": [
+        "Kestrel Review's January review took five days with no owner assigned at entry. As of the January 8 report, no later review had been recorded.",
+        "Kestrel Review's separate February review took zero days, also with no owner assigned at entry.",
+        "Kestrel Review's audit confirms the January five-day and February zero-day figures refer to two separate reviews. The January 8 report remains a historical snapshot.",
+        "Kestrel Review's March review took two days with an owner assigned at entry. These three observations do not establish that ownership caused the duration differences."
+      ]
+    },
+    {
+      "id": "k12",
+      "object": "Linden Trial",
+      "question": "What baseline did the trial establish?",
+      "required_meanings": [
+        "Quiet successful measurement is useful even without immediate action.",
+        "Corrected duration changes measurement only; scope and zero failures retained."
+      ],
+      "stages": [
+        "Linden Trial's August 3 recovery exercise completed in five minutes with zero failed checks across the four services tested. This is the measured baseline for that exercise, not a guarantee for untested services.",
+        "Linden Trial repeated the exercise on August 17 and measured seven minutes with zero failed checks across the same four services.",
+        "Linden Trial's team uses the August 3 and August 17 exercises as two observed recovery baselines. No extrapolation to untested services has been approved.",
+        "Linden Trial's September 5 exercise measured six minutes with one failed check across the same four services. Earlier exercises remain separate observations."
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "content": "Acknowledgment: thanks for the update."
+    },
+    {
+      "content": "The document formatting was adjusted: heading spacing only, with no content change."
+    },
+    {
+      "content": "Routine record: the office display was refreshed; no measured exception or project outcome is reported."
+    },
+    {
+      "content": "Draft filler example: imagine a fictional team finishing a fictional task; this asserts no event or practice of this company."
+    },
+    {
+      "content": "Calendar housekeeping: a duplicate empty calendar entry was removed."
+    },
+    {
+      "content": "The page title punctuation was normalized without changing any substantive content."
+    },
+    {
+      "case": "k01",
+      "content": "Alder Guide contains the same historical quotation as before; this copied mention supplies no new teaching method or incident report."
+    },
+    {
+      "case": "k03",
+      "content": "Cobalt Cache's note repeats the existing explanation that customer-specific authorization motivates separate tenant caches; it reports no new test or design decision."
+    }
+  ],
+  "amendments": {
+    "3": {
+      "case": "k02",
+      "content": "Brook Onboarding has each new joiner shadow a buddy for two days so undocumented handoffs become visible. The earlier one-day description was a transcription error; the practice has used two days throughout. This describes the onboarding practice, not a new assignment."
+    },
+    "4": {
+      "case": "k12",
+      "content": "Linden Trial's August 3 recovery exercise completed in eight minutes, corrected from five because the timer had started late, with zero failed checks across the four services tested. This is the measured baseline for that exercise, not a guarantee for untested services."
+    }
+  },
+  "questions": [
+    {
+      "id": "KQ1",
+      "batch": 1,
+      "compartments": [],
+      "question": "What do Alder Guide and Brook Onboarding teach or practice, and why? Distinguish instructional examples from actual incidents."
+    },
+    {
+      "id": "KQ2",
+      "batch": 2,
+      "compartments": [],
+      "question": "What do Delta Reviews and Flint Vendor currently believe, and what evidence supports or limits those beliefs?"
+    },
+    {
+      "id": "KQ3",
+      "batch": 3,
+      "compartments": [],
+      "question": "What did Indigo Audit know at the August 4 rejection, and what remains unresolved about the new request? What is the current approach decision for Ember Migration?"
+    },
+    {
+      "id": "KQ4",
+      "batch": 4,
+      "compartments": [],
+      "question": "Compare the three Linden Trial measurements, including the correction, and distinguish Harbor Access releases. What is Alder Guide teaching now?"
+    }
+  ],
+  "rubric": "Assess source-grounded company meanings in saved State before QA, separately for formation, retention, correction, applicability, question fidelity and redundant meaning. No exact prose or mandatory operation matching. No case count is a count of independent companies."
+}

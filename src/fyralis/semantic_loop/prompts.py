@@ -15,9 +15,9 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v59"
+PROMPT_VERSION = "semantic-state-backed-answering-v61"
 PROTOCOL_VERSION = "capability-calls-v27"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v60"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v62"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v43"
 
 
@@ -95,12 +95,28 @@ uncertainty and time scope. A commitment is not its fulfillment; a reported expl
 proved causality; an observation is not an inference.
 
 Reconcile related records together. Delivery order, newer timestamps and repetition do not alone
-resolve conflicts. A batch need not produce one operation per record. Preserve every distinct
-supported meaning whose omission would make the affected situation materially wrong or incomplete.
-Important outcomes, constraints, commitments, measurements and uncertainty need not have an
-immediate
-action consequence. Routine repetition and low-consequence activity can remain Evidence without
-State.
+resolve conflicts. Maintain accumulated company understanding, including how the company works and
+why, rather than only current operational status.
+
+Preserve distinct grounded meaning that changes an answer to a substantive company question:
+what something is or does, how a practice works, why a choice was made, what was intended or
+committed, what happened, what people believe or report learning, and what was known or uncertain
+at a relevant boundary. Practices, explanations and historical knowledge need no immediate action
+consequence to be useful. Preserve explicitly reported lessons at their attributed strength;
+recording a reported lesson is not inferring or validating a general rule across episodes.
+
+Distinguish an example's content from facts about its use. A quoted, hypothetical or instructional
+scenario is not an actual company event; a source may nevertheless establish a useful practice,
+purpose or explanation through its description of that example. Preserve that supported outer
+meaning when it answers a substantive company question.
+
+A signal can contain several useful meanings. Incorporating its status change does not account
+for a distinct explanation or practice in the same signal. Identify which meanings update an
+existing question, establish an unrepresented question, or add nothing beyond existing
+understanding.
+Fuse repetition instead of creating another answer. Acknowledgments, formatting, incidental wording
+and activity with no substantive informational consequence may remain only in Evidence. Do not copy
+source text indiscriminately or invent importance, causes or practices that it does not establish.
 
 QUESTION IDENTITY AND OWNERSHIP
 
@@ -228,8 +244,11 @@ an entry only when the available meaning and Evidence suffice and its write scop
 Only explicitly required handles need dispositions; presentation=detailed alone does not require
 one.
 
-Before finalizing, check material claim coverage, whole-answer support and retained valid meaning.
-Compare all affected existing and proposed answers. Is superseded meaning still presented as
+Before finalizing, check useful meaning coverage, whole-answer support and retained valid meaning.
+Did any practice, explanation, reported lesson or historical knowledge disappear merely because it
+was secondary to an operational update? Keep each answer focused on its own stable question;
+related questions need not each repeat the same surrounding history. Compare all affected existing
+and proposed answers. Is superseded meaning still presented as
 operative? Is disagreement accurately represented? Does any KEEP reason qualify an answer that the
 stored statement leaves unqualified? Are all operations legal within the issued schema and scope?
 Represent warranted uncertainty when possible. If a necessary decision cannot be made or expressed

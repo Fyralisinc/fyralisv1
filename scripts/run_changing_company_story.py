@@ -80,6 +80,7 @@ def source_digest():
                 "migrations",
                 "benchmarks/changing_company_story_v2",
                 "benchmarks/temporal_transfer_v1",
+                "benchmarks/knowledge_preservation_v1",
             ],
             cwd=ROOT,
         )

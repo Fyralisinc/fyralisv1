@@ -5,6 +5,11 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-08 knowledge-preservation candidate: implemented in isolated branch from d837c8ad.
+  Revised prompt61/62 broadens useful company meaning and narrows repetition. Wire27/43 unchanged.
+  A frozen twelve-case, four-stage82-record fixture and revised-baseline comparator are ready;
+  56 focused checks pass. Matched live qualification remains pending.
+
 - 2026-09-08 temporal trajectory execution completed in the isolated temporal-trajectories branch.
   Six live trajectories finished under old and revised policies, with documented recovery assistance.
   Both pass fresh January/February episode evolution; revised passes legacy ambiguity and strict

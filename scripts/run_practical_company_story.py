@@ -70,7 +70,9 @@ def main():
     parser.add_argument("--authorize-live", action="store_true")
     parser.add_argument("--preflight", type=Path)
     parser.add_argument("--resume", type=Path)
-    parser.add_argument("--policy", choices=("old", "revised"), default="revised")
+    parser.add_argument(
+        "--policy", choices=("old", "revised", "revised-baseline"), default="revised"
+    )
     parser.add_argument("--corpus", type=Path, default=story.CORPUS)
     args = parser.parse_args()
     story.CORPUS = args.corpus.resolve()
@@ -113,6 +115,14 @@ def main():
                 )
             )
         policy = use_current_repair_contract(load_module(frozen_policy, "trajectory_old_policy"))
+        runtime.trusted_instructions = policy.trusted_instructions
+    if args.policy == "revised-baseline":
+        from scripts.run_world_model_prompt_comparison import load_module
+
+        frozen_policy = run / "baseline-semantic-policy.py"
+        if not frozen_policy.exists():
+            shutil.copyfile(story.CORPUS / "baseline-semantic-policy.py", frozen_policy)
+        policy = load_module(frozen_policy, "knowledge_revised_baseline")
         runtime.trusted_instructions = policy.trusted_instructions
     # Record semantic policy separately from execution identity needed for inherited replay.
     identity = dict(
