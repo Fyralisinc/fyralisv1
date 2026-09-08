@@ -52,6 +52,13 @@ dated journey entries are append-only and preserve what happened, including mist
   reconciliation path. The protected handoff command now composes capture, normalization, import,
   preflight and scripted Think, and its controlled mock-server proof makes zero external model
   calls. Live Jira, scale, production readiness/authorization and live-model use remain unqualified.
+- JIRA-T5 is implemented locally: a deterministic generated multi-Project corpus exercises 1,000
+  issues, 10,000 comments, long and mixed ADF, repeated/same-name actors, pagination faults,
+  retry, restart, duplicate delivery, credential-free replay, reverse-order import, exact Think
+  preflight, one provider-free batch and a revision predecessor fence. Evidence appends stay in
+  stable source/revision order while independent exact-Object bindings run concurrently. The
+  resulting proof is local and synthetic; JIRA-T6 live-provider facts and all production gates
+  remain open.
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -14599,3 +14606,52 @@ Lifecycle accounting:
 - Deferred: JIRA-T5 local scale rehearsal; JIRA-T6 consenting-company capture and any live-model
   batch; production Kafka/S3, access overlays, route promotion, deployment and eventual trial-lane
   retirement. TODO-20260906-078 is completed; existing TODOs own the remaining work.
+
+## 2026-09-08 — Passed the full provider-free Jira scale rehearsal in JIRA-T5
+
+JIRA-T5 generates a deterministic multi-Project Jira corpus at run time and serves it through a
+fault-injecting loopback HTTP server. The accepted profile captured 1,000 issues and 10,000 comments,
+including a long issue, mixed ADF structures, repeated actors and distinct same-name actors. It
+exercised one `429`, one `503`, a nonterminal empty page, eight duplicate page overlaps and a durable
+capture restart before provider shutdown. Primary and reverse-staged spools sealed identically, and
+all later replay was credential-free.
+
+Tests preceded the harness and import change. Review rejected an initial approach that combined
+append and grounding inside concurrent tasks: although native revision chains were grouped, tenant
+Evidence sequence could still vary across independent items. The accepted importer appends the
+verified stable item/revision order serially, then runs only exact Object binding in bounded
+parallel batches. A second stopped assay exposed eager whole-corpus future submission and led to
+one-worker-width queuing. Neither stopped run is a pass.
+
+The first complete persistence/replay run then failed closed before route claim because one exact
+mandatory batch required 26,464 characters against the ordinary 20,000 bootstrap default. A focused
+21,000-character regression was added, and the provider-free scale harness now explicitly selects
+the existing typed 100,000-character maximum without changing normal defaults. The fresh full run
+passed: 11,000 initial Evidence, 1,010 source-scoped Objects, 34,000 bindings, 550 planned batches,
+a 2,750-call ceiling, one scripted batch, zero external calls and zero State effects. The revision
+probe scheduled correctly and waited for its predecessor because the one executed batch did not
+contain that issue. Exact metrics and limitations are in
+`docs/reports/jira-trial-scale-rehearsal-v1-20260908.md`.
+
+Closeout validation passed 143 focused Jira T0–T5/shared trial tests, 129 Evidence/workflow
+regressions, architecture and donor-import checks, the public contract snapshot, Ruff lint, strict
+mypy over 185 source files, strict harness mypy and formatting for all four changed Python files.
+The complete 1,793-test collection remains explicitly non-green with 155 failures outside the
+changed JIRA-T5 paths, concentrated in missing/stale historical evaluation artifacts and the known
+disposable pgvector-version doctor mismatch. Repository-wide formatting also remains non-green on
+77 pre-existing files. Neither baseline failure set is called green or modified in this boundary.
+
+Lifecycle accounting:
+
+- Added: generated scale corpus/mock server, strict content-free scale receipt and runner, focused
+  scale tests and a measured report.
+- Modified: temporary Jira canonical import to preserve serial Evidence order and use bounded
+  concurrency only for exact grounding; Jira plan/runbook/index and required learning records.
+- Superseded: unmeasured claims that the temporary Jira lane handles this corpus size. The new proof
+  remains local and does not assert live or production throughput.
+- Retired or deleted: nothing. Disposable failed and passing local resources are removed only after
+  their content-free evidence is recorded; historical repository evidence remains unchanged.
+- Preserved: Slack/Notion behavior, production Jira PR 0B–2D contracts, all migrations, downstream
+  batching, route/readiness fences and external gates.
+- Deferred: JIRA-T6 live-site/provider facts and any model egress; production Kafka/S3, access,
+  readiness promotion, deployment, recovery and trial-lane retirement remain under existing TODOs.

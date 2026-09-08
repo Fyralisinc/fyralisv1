@@ -8480,3 +8480,16 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   preflight/scripted commands through the protected Jira handoff script; require a fresh explicit
   company-read acknowledgment at capture before client construction; and retain live Jira,
   external model use and every production readiness gate as separate later boundaries.
+- JIRA-T5 implementation: generate one deterministic multi-Project Jira-shaped corpus at execution
+  time rather than checking in thousands of fixtures. Append canonical Evidence serially in stable
+  native-item/revision order so concurrency cannot change tenant Evidence sequence or current-head
+  semantics; use the configured bounded thread count only for independent exact-Object bindings. A
+  strict content-free receipt records counts, request amplification, bytes, traced memory, stage
+  timings and the full preflight call ceiling;
+  it is valid only after restart, credential-free replay, reverse-order replay, one provider-free
+  Think batch and the revision predecessor fence execute. This is local scale evidence, not live
+  Jira or production throughput qualification.
+  Long ADF made one exact mandatory batch 26,464 characters, so this assay explicitly selects the
+  existing contract's 100,000-character maximum instead of weakening or silently bypassing
+  preflight. Ordinary trial defaults remain unchanged; a real run must review its own frozen
+  mandatory-context and paid-call ceilings.

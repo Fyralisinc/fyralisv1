@@ -496,6 +496,21 @@ Gate:
 
 ### JIRA-T5 — Scale rehearsal
 
+Status: locally implemented at the provider-free gate. One deterministic generated corpus drives
+the controlled mock server, so thousands of immutable source fixtures are not checked into the
+repository. Canonical Evidence appends remain serial in stable native-item/revision order; only
+independent exact-Object binding work runs concurrently. The content-free receipt fails closed
+unless restart, credential-free replay, reverse-order replay, exactly one scripted Think batch and
+the revision predecessor fence all execute. Measured results are recorded in the versioned scale
+report; this does not qualify a real Jira site or production throughput.
+
+The accepted full profile passed with 2 Projects, 1,000 issues, 10,000 comments, 11,000 Evidence,
+1,010 exact Objects and 34,000 bindings. It planned 550 batches with a 2,750-physical-call ceiling;
+the largest mandatory batch was 26,464 characters. The provider-free assay therefore uses an
+explicit 100,000-character bootstrap ceiling, within the existing typed maximum, while ordinary
+trial defaults remain unchanged. Exact timings and resource metrics are in
+`docs/reports/jira-trial-scale-rehearsal-v1-20260908.md`.
+
 Use a controlled mock Jira server with at least:
 
 - multiple Projects;

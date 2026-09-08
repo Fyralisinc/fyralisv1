@@ -16,12 +16,13 @@ foundation -> evidence -> objects -> memory -> retrieval -> semantic_loop
 ```
 
 `ingestion` owns the versioned normalized-source wire contract, trusted append-command derivation,
-and pure source adapters, and depends only on public Foundation and Evidence contracts. Jira now
-has a local/provider-free Cloud credential, current-user and visible-Project discovery boundary that
-writes disabled reviewed selections; it does not yet capture an issue, write Evidence, or create a
-runtime intake path, and it has not contacted or qualified a live Jira site. Future production
-connectors must plug into the ingestion boundary; the existing synthetic and document proof paths
-remain directly Evidence-facing.
+and pure source adapters, and depends only on public Foundation and Evidence contracts. The
+temporary Jira Cloud trial lane now composes protected credential and Project selection, sealed
+issue/comment capture, deterministic normalization, canonical Evidence plus exact Project/issue/
+actor grounding, and provider-free Think rehearsal. Its local scale assay is synthetic; no live
+Jira site, production intake path or external model is qualified. Future production connectors
+must plug into the ingestion boundary; the existing synthetic and document proof paths remain
+directly Evidence-facing.
 `providers` plug into Semantic Loop contracts. `evaluation` depends only on public contracts and
 test doubles.
 
@@ -36,11 +37,11 @@ documentation, not the tester entry point.
 
 For the Jira Cloud workstream, start with
 [`docs/runbooks/jira-cloud-trial-handoff-v1.md`](docs/runbooks/jira-cloud-trial-handoff-v1.md).
-JIRA-T1 covers encrypted token entry, identity/Project discovery, reviewed disabled configuration,
-explicit activation and content-free diagnosis. JIRA-T2 now adds a provider-free, bounded,
-restart-safe issue/comment capture library and deterministic sealed V2 observation spool. The
-operator command still stops after diagnosis until JIRA-T4 composes the reviewed capture/import
-workflow; neither boundary proves live Jira compatibility.
+It covers encrypted token entry, identity/Project discovery, reviewed activation, restart-safe
+issue/comment capture, deterministic sealed normalization, canonical import, exact Think preflight
+and provider-free scripted Think. The companion scale rehearsal proves only controlled local
+behavior; JIRA-T6 facts and acknowledgments remain mandatory before any live Jira read or model
+egress.
 
 ```bash
 make setup         # create the uv environment

@@ -1,5 +1,6 @@
 import hashlib
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -112,17 +113,32 @@ class JiraTrialSourceImporterV3:
         )
         registered = self._register_objects(observations, tenant_id, objects)
         corpus = hashlib.sha256()
-        evidence_ids: list[str] = []
-        for observation, candidate in zip(observations, candidates, strict=True):
+        for candidate in candidates:
             corpus.update(stable_payload_digest(candidate).encode())
+        appended_items: list[tuple[NormalizedObservationV2, Evidence]] = []
+        for observation, candidate in zip(observations, candidates, strict=True):
             append_command = derive_evidence_append_command_v1(trusted_authority, candidate)
-            appended = ledger.append(
-                candidate,
-                str(append_command.command_id),
-            )
-            evidence_ids.append(str(appended.evidence.evidence_id))
+            appended = ledger.append(candidate, str(append_command.command_id))
+            appended_items.append((observation, appended.evidence))
             self._after_stage("evidence_appended")
-            self._bind_observation(appended.evidence, observation, principal, objects, registered)
+
+        def bind_item(item: tuple[NormalizedObservationV2, Evidence]) -> None:
+            observation, evidence = item
+            self._after_stage("evidence_binding_started")
+            self._bind_observation(evidence, observation, principal, objects, registered)
+
+        if selected.import_workers == 1:
+            for item in appended_items:
+                bind_item(item)
+        else:
+            with ThreadPoolExecutor(
+                max_workers=min(selected.import_workers, len(appended_items)),
+                thread_name_prefix="jira-trial-grounding",
+            ) as pool:
+                for start in range(0, len(appended_items), selected.import_workers):
+                    batch = appended_items[start : start + selected.import_workers]
+                    tuple(pool.map(bind_item, batch))
+        evidence_ids = [str(evidence.evidence_id) for _, evidence in appended_items]
 
         pending, bindings, projects, issues, actors = self._audit(tenant_id, tuple(evidence_ids))
         issue_count = sum(

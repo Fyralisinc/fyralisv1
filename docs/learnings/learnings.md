@@ -5534,3 +5534,20 @@ another source instance cannot satisfy the receipt being reviewed.
 Scope preflight to the trusted import receipt's source instance and require each source-specific
 resolver commitment independently. Keep all resolved Objects available to bootstrap after that
 gate, but do not confuse richer context with proof that the mandatory primary identities exist.
+
+## LRN-20260908-INGESTION-05 — Keep Evidence order serial; parallelize only independent grounding
+
+Two revisions of one item carry semantic order, and tenant Evidence sequence also determines stable
+downstream batch membership. Even concurrency across different items can therefore change semantic
+presentation order. Sort a verified corpus by immutable native item and source revision, append it
+serially, then use bounded concurrency only for independent exact-Object bindings. This preserves
+current-head, replay and Think ordering while still reducing the separable grounding cost.
+
+## LRN-20260908-INGESTION-06 — Long-source qualification must include exact Think preflight
+
+Transport and persistence success do not prove that a large source item can enter a model batch.
+The first full Jira scale run stored and replayed every record, then correctly failed because one
+long ADF issue produced 26,464 characters of mandatory context against a 20,000-character default.
+Keep this check before route claim and model invocation. A provider-free assay may explicitly use
+the already-typed 100,000-character maximum to exercise the rest of the flow, but a live operator
+must review the exact frozen context and cost ceiling rather than inherit that choice silently.

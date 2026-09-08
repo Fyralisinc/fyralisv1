@@ -1,8 +1,8 @@
 # Jira Cloud trial handoff — Project-scoped provider and provider-free flow
 
-- **Implemented boundary:** JIRA-T1 through JIRA-T4: protected credential/discovery, bounded
+- **Implemented boundary:** JIRA-T1 through JIRA-T5: protected credential/discovery, bounded
   issue/comment capture, V2 normalization, canonical import, exact grounding, Think preflight and
-  provider-free scripted Think
+  provider-free scripted Think, plus a controlled synthetic scale rehearsal
 - **Live-provider status:** not qualified; do not claim that this repository has contacted a Jira
   site merely because the mock-server tests pass
 - **Current stop:** the complete command sequence is locally qualified against sanitized loopback
@@ -190,3 +190,29 @@ restart cannot silently regroup Evidence.
 Stop after the provider-free receipt. A real-site capture still needs JIRA-T6 approval, and a live
 model batch needs separate data-egress and spend authorization. This trial does not satisfy the
 production Kafka/S3, access-overlay, readiness-promotion, deployment, recovery or security gates.
+
+## 10. Run the optional provider-free scale rehearsal
+
+This command never contacts Jira and uses only generated synthetic records. It requires a fresh
+artifact directory and an isolated migrated PostgreSQL database. The default corpus is two
+Projects, 1,000 issues and 10,000 comments, including a long ADF body, mixed ADF structures,
+pagination anomalies, retries and restart. Expect substantial local filesystem and database work.
+
+```bash
+export FYRALIS_JIRA_SCALE_DATABASE_URL='postgresql://fyralis_scale@127.0.0.1/fyralis_scale'
+
+FYRALIS_DATABASE_URL="$FYRALIS_JIRA_SCALE_DATABASE_URL" \
+  PYTHONPATH=src:. .venv/bin/python scripts/migrate.py
+
+PYTHONPATH=src:. .venv/bin/python scripts/run_jira_trial_scale_rehearsal.py \
+  --database-url-env FYRALIS_JIRA_SCALE_DATABASE_URL \
+  --artifact-root /home/tester/fyralis-jira-scale/artifacts \
+  --receipt /home/tester/fyralis-jira-scale/receipt.json
+```
+
+The receipt contains counts, sizes, timings and a corpus digest but no source content or
+credentials. It proves local/provider-free behavior only. Do not substitute it for the JIRA-T6
+company/site/account/Project approval or a live throughput qualification.
+
+The accepted local result and its limitations are recorded in
+[`../reports/jira-trial-scale-rehearsal-v1-20260908.md`](../reports/jira-trial-scale-rehearsal-v1-20260908.md).

@@ -1,4 +1,5 @@
 import json
+import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
@@ -314,3 +315,52 @@ def test_frozen_v3_receipt_contract_remains_strict() -> None:
         TrialCanonicalImportReceiptV3.model_validate(
             {**receipt.model_dump(mode="python"), "binding_count": 8}, strict=True
         )
+
+
+def test_jira_import_workers_bind_concurrently_without_reordering_appends(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    from tests.app.test_jira_trial_think_postgres import _comment_copy
+
+    comment = _observation("jira_comment.json")
+    spool = _spool(
+        tmp_path / "spool",
+        (comment, *(_comment_copy(comment, ordinal) for ordinal in range(1, 4))),
+    )
+    rendezvous = threading.Barrier(4)
+
+    def after_stage(stage: str) -> None:
+        if stage == "evidence_binding_started":
+            rendezvous.wait(timeout=5)
+
+    receipt = JiraTrialSourceImporterV3(
+        connection_factory,
+        clock=FrozenClock(instant),
+        after_stage=after_stage,
+    ).run(
+        spool,
+        tmp_path / "receipt.json",
+        limits=TrialImportLimitsV1(
+            max_observations=4,
+            max_evidence=4,
+            cohort_size=4,
+            assimilation_batch_size=2,
+            import_workers=4,
+        ),
+    )
+
+    assert receipt.evidence_count == 4
+    with connection_factory() as connection:
+        rows = connection.execute(
+            """
+            SELECT source_item_key, evidence_sequence
+            FROM evidence.items
+            WHERE tenant_id = %s
+            ORDER BY evidence_sequence
+            """,
+            (str(comment.authority_assertion.tenant_id),),
+        ).fetchall()
+    assert [str(row[0]) for row in rows] == sorted(str(row[0]) for row in rows)
+    assert [int(row[1]) for row in rows] == [1, 2, 3, 4]
