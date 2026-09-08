@@ -66,6 +66,13 @@ dated journey entries are append-only and preserve what happened, including mist
   credential, attachment, status, timestamp, or custom-field data. No provider call, import,
   credential processing, live capture, database write, or model call occurred; JIRA-T6 remains
   externally gated.
+- The first authorized JIRA-T6 owner-sandbox canary completed account/Project discovery and sealed
+  raw capture for the exact `ATL`/`OPS` Project IDs: 20 issues and 61 unrestricted comments. It
+  stopped before normalized sealing because Jira returned `author: null` for all 60 CSV-imported
+  comments and a normal account author for the single manual comment. A tests-first correction now
+  specifies preserving null-author comments without a fabricated Person or actor binding. Live
+  normalization resume, canonical import and provider-free Think proof remain pending; no model
+  egress occurred.
 - State-only Codex CLI assimilation now has an opt-in v51/v34 in-session Search path. One provider
   attempt owns one loopback-only, bearer-protected temporary MCP server and one Codex process; the
   process may call the existing bounded Fyralis Search repeatedly before returning a final-only
@@ -14692,3 +14699,33 @@ Lifecycle accounting:
 - Deferred: actual Jira CSV import, immutable Project-ID discovery, credentialed capture, live-site
   qualification and any model egress remain JIRA-T6 work. Production hardening remains under the
   existing TODO records.
+
+## 2026-09-08 — Corrected null-author Jira comments from the first live canary
+
+The owner explicitly authorized read-only processing of only `ATL` and `OPS` on the disposable
+Jira sandbox, with no model egress or live Think. Discovery bound the reviewed keys to immutable
+Project IDs `10003` and `10002` and excluded the unrelated visible `SAM1` Project. Capture sealed 20
+issues and 61 unrestricted comments before normalization. Content-free inspection showed exactly
+60 provider `author: null` comments from CSV import and one normal account-authored manual comment.
+
+The prior normalizer used a Python assertion requiring every comment author, so the valid sealed
+capture stopped safely before normalized sealing, Evidence, database effects or Think. Tests now
+require a nullable-but-present V2 comment author, reject a non-null author locator when its author
+is null, omit invented actor text, and prove that canonical import creates only Project/issue
+bindings for an anonymous comment. Existing authored-comment fixture bytes remain unchanged.
+
+Lifecycle accounting:
+
+- Modified: the Jira V2 trial reader/validator, normalizer, pure adapter and exact Object importer;
+  Jira plan, handoff, decision and learning records; focused contract/normalization/import tests.
+- Added: explicit null-author positive and forged-locator negative coverage. No new runtime type,
+  dependency, schema version, migration, configuration or provider request was added.
+- Superseded: the pre-live assumption that every accessible ordinary Jira comment carries an
+  immutable author. No serialized authored-comment contract or historical evidence was retired.
+- Deleted: the unsafe runtime assertion and unconditional actor creation/binding only.
+- Preserved: raw capture custody, source/tenant authority, exact Project and issue grounding,
+  restricted-comment exclusion, Evidence semantics, readiness, batching, Think gates, fixtures,
+  migrations and all historical receipts.
+- Deferred: resume and seal normalization from the retained capture, canonical import,
+  provider-free Think, bulk sandbox population and all model egress. Production Jira OAuth,
+  authorization overlays, Kafka/S3 and production readiness remain separately gated.

@@ -3,11 +3,11 @@
 - **Implemented boundary:** JIRA-T1 through JIRA-T5: protected credential/discovery, bounded
   issue/comment capture, V2 normalization, canonical import, exact grounding, Think preflight and
   provider-free scripted Think, plus a controlled synthetic scale rehearsal
-- **Live-provider status:** not qualified; do not claim that this repository has contacted a Jira
-  site merely because the mock-server tests pass
-- **Current stop:** the complete command sequence is locally qualified against sanitized loopback
-  fixtures. JIRA-T6 owner-sandbox facts and acknowledgments are still required before it may read a
-  real Jira site, and no live-model command is exposed here.
+- **Live-provider status:** partial owner-sandbox canary only; read-only discovery and raw capture
+  reached the authorized disposable Jira site, while normalization first stopped on null authors
+- **Current stop:** the sealed capture contains 20 issues and 61 unrestricted comments. The local
+  null-author correction must pass review and resume normalization before any canonical import.
+  No live-model command is exposed here.
 
 Use a dedicated Atlassian account that has read access only to the Projects approved for the trial.
 Fyralis receives exactly that account's visibility. Never paste the API token or vault passphrase
@@ -16,6 +16,10 @@ into chat, a repository file, a command argument, shell history, logs, or an iss
 For the fixed disposable `ATL`/`OPS` owner sandbox, populate and verify Jira first with
 [`jira-owner-sandbox-population-v1.md`](jira-owner-sandbox-population-v1.md). Population uses no
 credential and does not authorize the later live read.
+
+Jira may return CSV-imported comments with `author: null`. Fyralis preserves those unrestricted
+comments as Evidence grounded to their exact Project and issue, but creates no Person Object or
+actor binding for them. It never substitutes the importing account or an `Anonymous` pseudo-user.
 
 ## 1. Obtain an Atlassian API token
 

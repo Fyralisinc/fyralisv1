@@ -375,7 +375,6 @@ def normalize_jira_trial_capture_v2(
                     truncations["comment_character_bound"] += 1
                 comment_id = _identifier(comment.get("id"), "comment ID")
                 author = _user(comment.get("author"), "comment author")
-                assert author is not None
                 created = _instant(comment.get("created"), "comment creation")
                 updated = _instant(comment.get("updated"), "comment update")
                 revision = _revision(updated)
@@ -398,7 +397,7 @@ def normalize_jira_trial_capture_v2(
                     payload=comment_payload,
                     source_created_at=created,
                     source_updated_at=updated,
-                    author_locator=f"jira:user:{author.account_id}",
+                    author_locator=None if author is None else f"jira:user:{author.account_id}",
                     source_locator=(
                         f"{configuration.site_url}/browse/{issue_key}"
                         f"?focusedCommentId={comment_id}#comment-{comment_id}"

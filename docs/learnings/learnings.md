@@ -5561,3 +5561,12 @@ size, comment pagination, Unicode, long content, Projects and mutable issues syn
 add one ordinary provider-native comment manually to prove the real account/actor shape before the
 live capture. This keeps population safe without mistaking anonymous imported comments for Jira
 identity qualification.
+
+## LRN-20260908-INGESTION-08 — Accessible source content can outlive its actor attribution
+
+A real Jira Cloud sandbox returned `author: null` for every CSV-imported comment while returning a
+normal account Object for a manually written comment. Treating actor attribution as structurally
+mandatory discarded accessible comment meaning and turned a valid provider response into an
+assertion failure. Preserve unrestricted content under its exact source, Project and issue
+identities; attach a Person only when the provider supplies an immutable actor ID. Never invent an
+`Anonymous` identity, and test both absent and present attribution in the same capture.

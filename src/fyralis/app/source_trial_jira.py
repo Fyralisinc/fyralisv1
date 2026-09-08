@@ -201,7 +201,7 @@ class JiraTrialSourceImporterV3:
                     for actor in (payload.reporter, payload.assignee)
                     if actor is not None
                 )
-            else:
+            elif payload.author is not None:
                 identities.append(
                     ("jira.user.id", payload.author.account_id, ObjectKind.PERSON, "Jira user")
                 )
@@ -259,7 +259,7 @@ class JiraTrialSourceImporterV3:
                 for actor in (payload.reporter, payload.assignee)
                 if actor is not None
             )
-        else:
+        elif payload.author is not None:
             bindings.append(
                 (
                     "jira.user.id",

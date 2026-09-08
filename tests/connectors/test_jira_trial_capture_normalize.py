@@ -217,6 +217,34 @@ def test_jira_capture_normalizes_issue_and_unrestricted_comment_with_explicit_sk
     assert len(comment.raw_objects) == 2
 
 
+def test_jira_normalizer_preserves_an_unrestricted_comment_with_null_author(
+    tmp_path: Path,
+) -> None:
+    comments = json.loads(_fixture("comments_20001_page_1.json"))
+    comments["comments"][0]["author"] = None
+    responses = [
+        (200, {}, _fixture("myself.json")),
+        (200, {}, _fixture("issues_page_1.json")),
+        (200, {}, json.dumps(comments).encode()),
+    ]
+    custody = TrialFileCustody(tmp_path / "capture")
+    with mock_source(responses) as (base_url, _):
+        _client(base_url).capture(custody)
+    spool = JiraTrialObservationSpoolV2(tmp_path / "spool", custody.verify_sealed())
+
+    summary = normalize_jira_trial_capture_v2(custody, _config(), spool, limits=_limits())
+    spool.seal(skips=summary.skip_reasons, truncations=summary.truncation_reasons)
+    values = spool.read_verified()
+    comment = next(
+        item for item in values if isinstance(item.payload, JiraCommentObservationPayloadV2)
+    )
+
+    assert summary.staged == 2
+    assert isinstance(comment.payload, JiraCommentObservationPayloadV2)
+    assert comment.payload.author is None
+    assert comment.author_locator is None
+
+
 def test_unsupported_adf_is_counted_without_partial_evidence(tmp_path: Path) -> None:
     issues = json.loads(_fixture("issues_page_1.json"))
     issues["issues"][0]["fields"]["description"]["content"][0]["content"].append(

@@ -219,7 +219,7 @@ class JiraCommentObservationPayloadV2(Contract):
     issue_id: NonBlank
     issue_key: NonBlank
     project_id: NonBlank
-    author: JiraSourceUserV2
+    author: JiraSourceUserV2 | None
     body: NonBlank
     created_at: AwareDatetime
     updated_at: AwareDatetime
@@ -307,9 +307,13 @@ class NormalizedObservationV2(Contract):
                 raise ValueError("Jira issue snapshot cannot assert one author")
         else:
             expected_item = f"jira:comment:{payload.comment_id}"
-            expected_author = f"jira:user:{payload.author.account_id}"
-            if self.author_locator != expected_author:
-                raise ValueError("Jira comment author does not match payload")
+            if payload.author is None:
+                if self.author_locator is not None:
+                    raise ValueError("anonymous Jira comment cannot assert an author")
+            else:
+                expected_author = f"jira:user:{payload.author.account_id}"
+                if self.author_locator != expected_author:
+                    raise ValueError("Jira comment author does not match payload")
         if self.provider_item_id != expected_item:
             raise ValueError("Jira observation provider identity does not match payload")
         if self.immutable_event_id != f"{expected_item}:{self.provider_revision_id}":

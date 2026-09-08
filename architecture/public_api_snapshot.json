@@ -15077,7 +15077,14 @@
     "additionalProperties": false,
     "properties": {
       "author": {
-        "$ref": "#/$defs/JiraSourceUserV2"
+        "anyOf": [
+          {
+            "$ref": "#/$defs/JiraSourceUserV2"
+          },
+          {
+            "type": "null"
+          }
+        ]
       },
       "body": {
         "maxLength": 100000,
@@ -15879,7 +15886,14 @@
         "additionalProperties": false,
         "properties": {
           "author": {
-            "$ref": "#/$defs/JiraSourceUserV2"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/JiraSourceUserV2"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "body": {
             "maxLength": 100000,

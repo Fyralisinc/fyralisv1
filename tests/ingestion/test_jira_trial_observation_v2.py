@@ -136,6 +136,23 @@ def test_jira_v2_comment_revision_is_timezone_aware() -> None:
     assert value.source_updated_at == datetime.fromisoformat("2026-08-31T22:00:00+00:00")
 
 
+def test_jira_v2_preserves_a_comment_whose_provider_author_is_null() -> None:
+    fixture = json.loads(_bytes("jira_comment.json"))
+    fixture["payload"]["author"] = None
+    fixture["author_locator"] = None
+
+    value = NormalizedObservationV2.model_validate_json(json.dumps(fixture), strict=True)
+
+    assert isinstance(value.payload, JiraCommentObservationPayloadV2)
+    assert value.payload.author is None
+    assert value.author_locator is None
+    assert deserialize_normalized_observation(serialize_normalized_observation_v2(value)) == value
+
+    fixture["author_locator"] = "jira:user:invented"
+    with pytest.raises(ValueError, match="anonymous Jira comment"):
+        NormalizedObservationV2.model_validate_json(json.dumps(fixture), strict=True)
+
+
 def test_v2_spool_concurrent_duplicate_staging_has_one_winner(tmp_path: Path) -> None:
     value = deserialize_normalized_observation(_bytes("jira_issue.json"))
     assert isinstance(value, NormalizedObservationV2)

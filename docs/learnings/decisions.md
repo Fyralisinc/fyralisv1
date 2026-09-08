@@ -8493,3 +8493,12 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   existing contract's 100,000-character maximum instead of weakening or silently bypassing
   preflight. Ordinary trial defaults remain unchanged; a real run must review its own frozen
   mandatory-context and paid-call ceilings.
+- JIRA-T6 live-provider correction: Sarthak Sharma, requesting project/change owner, authorized on
+  2026-09-08 a read-only local capture of only Project IDs `10002` (`OPS`) and `10003` (`ATL`) from
+  the disposable `sarthaaksharma.atlassian.net` sandbox, with no model egress or live Think. The
+  sealed capture contained 20 issues and 61 unrestricted comments. Jira supplied `author: null`
+  for all 60 CSV-imported comments and a normal account author for the one manually written
+  comment. Preserve a null-author comment as Evidence with exact Project/issue grounding and no
+  Person/actor binding; never invent an account. This backward-compatible Jira V2 trial-reader
+  correction changes no existing authored-comment bytes and is made before any live canonical
+  import or production qualification.

@@ -64,8 +64,30 @@ def test_jira_comment_adapter_is_separate_message_evidence() -> None:
 
     assert candidate.kind == EvidenceKind.MESSAGE
     assert candidate.source_item_key == "jira:comment:30001"
+    assert value.payload.author is not None
     assert value.payload.author.display_name in candidate.content
     assert "jira:user:account-commenter" in candidate.content
+    assert value.payload.body in candidate.content
+
+
+def test_jira_comment_adapter_does_not_invent_an_actor_for_anonymous_comment() -> None:
+    value = _observation("jira_comment.json")
+    assert isinstance(value.payload, JiraCommentObservationPayloadV2)
+    anonymous = NormalizedObservationV2.model_validate(
+        {
+            **value.model_dump(mode="python"),
+            "payload": value.payload.model_copy(update={"author": None}),
+            "author_locator": None,
+        },
+        strict=True,
+    )
+
+    candidate = adapt_trial_jira_evidence_v2(
+        anonymous, AccessLabel(tenant_id=anonymous.authority_assertion.tenant_id)
+    )
+
+    assert candidate.author_locator is None
+    assert "Jira commenter:" not in candidate.content
     assert value.payload.body in candidate.content
 
 

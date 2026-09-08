@@ -142,8 +142,8 @@ The comparable-quality Jira slice includes:
    - created and updated timestamps;
    - reporter and assignee account IDs/display labels when visible;
 4. all visible ordinary comments, paginated separately;
-5. comment ID, author account ID/display label, body, created/updated timestamps, and containing
-   issue/Project identity;
+5. comment ID, body, created/updated timestamps, containing issue/Project identity, and author
+   account ID/display label when Jira supplies one;
 6. source locators back to the Jira issue/comment;
 7. explicit skip/truncation accounting.
 
@@ -198,10 +198,12 @@ Every visible Jira user becomes `ObjectKind.PERSON` using:
 source instance + jira.user.account_id + Atlassian accountId
 ```
 
-Comment authors bind to their comment Evidence. Reporter and assignee relationships are recorded
-separately in trial normalization/import receipts and exposed in Evidence text only through an
-explicit structured header. No cross-source Slack/Notion/Jira Person merge occurs during this
-workstream.
+Comment authors bind to their comment Evidence when Jira supplies an author. An unrestricted
+comment whose provider response contains `author: null` remains comment Evidence with exact Project
+and issue grounding but no invented Person or actor binding. Reporter and assignee relationships
+are recorded separately in trial normalization/import receipts and exposed in Evidence text only
+through an explicit structured header. No cross-source Slack/Notion/Jira Person merge occurs during
+this workstream.
 
 ### 6.4 Primary Object
 
@@ -305,7 +307,7 @@ that same generation; it does not claim continuous sync.
 
 Normalization performs no provider access. It reads the sealed raw capture and:
 
-- strictly parses project, issue, user, and comment shapes;
+- strictly parses project, issue, optional comment-author user, and comment shapes;
 - converts supported ADF nodes to deterministic plain text;
 - preserves paragraph, heading, list, quote, code, table, mention, emoji, and link text structure;
 - rejects duplicate JSON keys and invalid identifiers/timestamps;
@@ -534,6 +536,13 @@ Status: provider-free population preparation is complete for the disposable owne
 separate canary/load CSVs without user fields or credentials; bulk data is generated outside the
 repository. This does not complete JIRA-T6 or authorize a provider read, customer data, model
 egress, or live Think.
+
+The first authorized sandbox canary sealed 20 issues and 61 unrestricted comments, then stopped in
+normalization because all 60 CSV-imported comments had provider `author: null`; the one manually
+written comment had a normal Jira author Object. The corrected trial contract preserves anonymous
+comments without actor invention while retaining exact Project/issue grounding and strict authored
+comment matching. This is a live-provider compatibility finding, not completed end-to-end or
+production qualification.
 
 Requires separately supplied:
 

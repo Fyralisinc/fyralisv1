@@ -96,6 +96,8 @@ def _replace(
     if actor_account_id is not None:
         if payload.kind != "jira_comment":
             raise AssertionError("actor replacement helper expects a comment")
+        if payload.author is None:
+            raise AssertionError("actor replacement helper expects an authored comment")
         author = payload.author.model_copy(
             update={
                 "account_id": actor_account_id,
@@ -181,6 +183,40 @@ def test_jira_import_replays_with_exact_issue_project_actor_bindings(
     assert "Café deployment" not in (tmp_path / "first.json").read_text(encoding="utf-8")
 
 
+def test_jira_import_preserves_anonymous_comment_without_actor_object_or_binding(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    issue = _observation("jira_issue.json")
+    comment = _observation("jira_comment.json")
+    assert comment.payload.kind == "jira_comment"
+    anonymous = NormalizedObservationV2.model_validate(
+        {
+            **comment.model_dump(mode="python"),
+            "payload": comment.payload.model_copy(update={"author": None}),
+            "author_locator": None,
+        },
+        strict=True,
+    )
+    spool = _spool(tmp_path / "spool", (issue, anonymous))
+
+    receipt = JiraTrialSourceImporterV3(connection_factory, clock=FrozenClock(instant)).run(
+        spool, tmp_path / "receipt.json"
+    )
+
+    assert receipt.evidence_count == 2
+    assert receipt.object_count == 4
+    assert receipt.binding_count == 6
+    assert receipt.actor_binding_count == 2
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM objects.object_source_refs "
+            "WHERE reference_namespace = 'jira.user.id'"
+        ).fetchone() == (2,)
+
+
 def test_jira_issue_key_rename_keeps_one_issue_object_and_two_revisions(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     postgres_database_url: str,
@@ -217,6 +253,8 @@ def test_jira_actor_identity_is_source_scoped_and_tenant_scoped(
     tmp_path: Path,
 ) -> None:
     comment = _observation("jira_comment.json")
+    assert comment.payload.kind == "jira_comment"
+    assert comment.payload.author is not None
     same_name = _replace(
         comment,
         actor_account_id="account-other",

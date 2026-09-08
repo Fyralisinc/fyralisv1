@@ -132,9 +132,14 @@ def adapt_trial_jira_evidence_v2(
         )
         kind = EvidenceKind.TICKET
     elif isinstance(payload, JiraCommentObservationPayloadV2):
-        actors = [
-            f"Jira commenter: {payload.author.display_name} [jira:user:{payload.author.account_id}]"
-        ]
+        actors = (
+            []
+            if payload.author is None
+            else [
+                f"Jira commenter: {payload.author.display_name} "
+                f"[jira:user:{payload.author.account_id}]"
+            ]
+        )
         body = payload.body
         kind = EvidenceKind.MESSAGE
     else:
