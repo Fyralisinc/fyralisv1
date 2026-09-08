@@ -5,6 +5,11 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-08 temporal trajectories: isolated implementation in progress. KEEP Evidence receipts
+  now round-trip through the provider; protocol26/42 also expands the shared Evidence bound to64.
+  Initial clean/legacy live runs preserved three Learning blockers; targeted repairs and call-free
+  preflights pass. Recovery and transfer live qualification remain in progress, not proven.
+
 - Last updated: 2026-09-07
 - Scoped-claim prototype implemented and screened in24 new live packet calls under both policies.
   Neither scoped output nor normalization-only qualifies: revised formation recreates ambiguous
@@ -13571,3 +13576,20 @@ focused tests pass. Two harness errors were fixed and outputs recovered without 
 receipts remain immutable. Corrected accounting is20 proposals,3 compiler rejections,1 Search.
 Both proposed procedures have decisive recurring ambiguity failures. G2 fails; G3–G5 were not
 started. Report: docs/reports/scoped-claims-development-20260907.md. No production changes.
+
+## 2026-09-08 — Temporal trajectory baseline and bounded Learning recovery
+
+The approved trajectory plan runs clean formation independently of legacy repair and scores explicit
+historical retention separately. Both policies use the current provider and unchanged semantic wording.
+KEEP assessments are preserved through generated schema and parser. Two fresh runs stopped after B1
+State writes when a valid unresolved inquiry had no hypothesis-supporting cases. Old-policy legacy
+continuation stopped on source punctuation in three exact quotes. Revised-policy legacy continuation
+reached B8 State and failed a learned comparison's eighteen-record support closure against the former16
+limit. All original bundles remain frozen. Fixes distinguish inquiry grounds from belief support,
+offer only exact-source punctuation spans through existing journaled repair, and expand the existing
+shared bound plus database constraint to64 (migration033). No new reviewer or representation.
+
+152 provider/runtime/scientific checks and112 boundary checks pass; new full-story and transfer
+provider-free runs complete with no live calls. Recovery clones and further live runs are pending.
+The current public snapshot was regenerated, including previously stale Learning/default metadata.
+Historical migrations and failed runs were preserved. See trajectory plan and run artifacts.

@@ -2638,6 +2638,10 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
                                 item.token for item in request.required_state_review_entry_handles
                             ),
                         },
+                        "reconsidered_evidence_handles": {
+                            **evidence_array,
+                            "minItems": 0,
+                        },
                         "reason": {
                             "type": "string",
                             "minLength": 1,
@@ -3153,6 +3157,10 @@ def _parse_transport_call(
                 StateEntryKeep(
                     entry=_resolved(item, "entry", entries),
                     reason=_required_string(item, "reason"),
+                    reconsidered_evidence_handles=tuple(
+                        _resolved_token(token, evidence)
+                        for token in _string_list(item, "reconsidered_evidence_handles")
+                    ),
                 )
                 for item in _object_list(raw, "keep")
             ),

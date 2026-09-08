@@ -659,3 +659,10 @@ omits reconsidered_evidence_handles and parsing drops supplied handles. Preserve
 and add nonempty round-trip/repair coverage; do not silently treat current empty-handle tests as proof.
 This is not the cause of this screen's ambiguity. Prototype owner remains this isolated branch;
 retire unused evaluation adapters at successful selection, before production integration. DEC299.
+
+2026-09-08 temporal trajectory qualification resumed under the user-approved plan. Separate clean,
+legacy and historical-retention results replace legacy repair as a prerequisite for running clean
+formation. Scoped-claim and final-answer reproduction prototypes are no longer active candidates;
+retain archival source and failed receipts. Owner: codex/temporal-trajectories. Close the active consumer
+scan and archival documentation at trajectory closeout. Broad company coherence and uninterrupted
+execution remain unqualified pending live recovery, fresh continuation and transfer results.

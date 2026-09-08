@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import subprocess
 import traceback
 import uuid
 from datetime import UTC, datetime
@@ -47,7 +48,8 @@ class LearningControl(story.StoryLearningControl):
     def test_learning_hypothesis(self, request):
         if request.target_entry_version_id and len(request.trajectories) < 3:
             cases = request.trajectories
-            return fixture_output(request,
+            return fixture_output(
+                request,
                 decision="investigation",
                 grounding_trajectory_ids=tuple(c.trajectory_id for c in cases),
                 basis_entry_version_ids=tuple(e.entry_version_id for c in cases for e in c.entries),
@@ -68,17 +70,69 @@ def main():
     parser.add_argument("--authorize-live", action="store_true")
     parser.add_argument("--preflight", type=Path)
     parser.add_argument("--resume", type=Path)
+    parser.add_argument("--policy", choices=("old", "revised"), default="revised")
+    parser.add_argument("--corpus", type=Path, default=story.CORPUS)
     args = parser.parse_args()
+    story.CORPUS = args.corpus.resolve()
+    corpus_digest = sha(story.CORPUS / "manifest.json")
+    geometry_path = story.CORPUS / "trajectory.json"
+    geometry = (
+        json.loads(geometry_path.read_text())
+        if geometry_path.exists()
+        else {
+            "stages": [{"batch": b, "next_ordinal": b * 20 + 1 + (b >= 6)} for b in range(1, 9)],
+            "revision_ordinals": [101],
+        }
+    )
     live = args.authorize_live
     digest = story.source_digest()
     if live and not args.resume:
         assert args.preflight is not None
         proof = json.loads(args.preflight.read_text())
         assert proof["completed"] and proof["runtime_digest"] == digest
+        assert proof["corpus_manifest_sha256"] == corpus_digest
     run = args.resume or ROOT / (
-        ("live-" if live else "preflight-") + datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        ("live-" if live else "preflight-")
+        + args.policy
+        + "-"
+        + datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     )
     run.mkdir(parents=True, exist_ok=bool(args.resume))
+    from fyralis.semantic_loop import prompts, runtime
+
+    policy = prompts
+    if args.policy == "old":
+        from scripts.old_prompt_policy import use_current_repair_contract
+        from scripts.run_world_model_prompt_comparison import load_module
+
+        frozen_policy = run / "old-semantic-policy.py"
+        if not frozen_policy.exists():
+            frozen_policy.write_bytes(
+                subprocess.check_output(
+                    ["git", "show", "e8cce5cf:src/fyralis/semantic_loop/prompts.py"], cwd=story.ROOT
+                )
+            )
+        policy = use_current_repair_contract(load_module(frozen_policy, "trajectory_old_policy"))
+        runtime.trusted_instructions = policy.trusted_instructions
+    # Record semantic policy separately from execution identity needed for inherited replay.
+    identity = dict(
+        policy=args.policy,
+        prompt_version=policy.STATE_ONLY_PROMPT_VERSION,
+        protocol_version=prompts.STATE_ONLY_PROTOCOL_VERSION,
+    )
+    identity_path = run / "policy.json"
+    if identity_path.exists():
+        prior_policy = json.loads(identity_path.read_text())
+        assert prior_policy["policy"] == args.policy, "Resume semantic policy changed"
+        if prior_policy != identity:
+            assert args.resume
+            write(
+                run / ("policy-before-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ") + ".json"),
+                prior_policy,
+            )
+            write(identity_path, identity)
+    else:
+        write(identity_path, identity)
     config = story.CorpusExecutionConfig(
         assimilation_batch_size=20,
         bootstrap_max_characters=100_000,
@@ -103,6 +157,7 @@ def main():
         frozen = json.loads((run / "frozen.json").read_text())
         database = frozen["database"]
         assert frozen["config"] == config.model_dump(mode="json")
+        assert frozen.get("corpus_manifest_sha256", corpus_digest) == corpus_digest
         old = json.loads((run / "state.json").read_text())
         story.append(
             run / "recoveries.jsonl",
@@ -119,6 +174,8 @@ def main():
                 runtime_digest=digest,
                 config=config.model_dump(mode="json"),
                 live=live,
+                policy=args.policy,
+                corpus_manifest_sha256=corpus_digest,
                 transport_call_limit=None,
             ),
         )
@@ -182,7 +239,8 @@ def main():
     state = None
     print(json.dumps(dict(run=str(run), database=database, live=live)), flush=True)
     try:
-        for batch in range(1, 9):
+        for stage in geometry["stages"]:
+            batch = stage["batch"]
             executor = story.CompanyYearCorpusExecutor.compose(
                 connect,
                 config=config,
@@ -194,14 +252,18 @@ def main():
                 state_embedding_transport=embeddings,
             )
             checkpoint = run / f"checkpoint-{batch}.json"
-            if not checkpoint.exists():
-                if batch == 6:
-                    cursor = json.loads((run / "state.json").read_text())["next_ordinal"]
-                    if cursor == 101:
-                        executor.execute_runtime(
-                            story.CORPUS, corpus, company, (), max_records=1, **execution
-                        )
-                target = batch * 20 + 1 + (batch >= 6)
+            new_stage = not checkpoint.exists()
+            if new_stage:
+                cursor = (
+                    json.loads((run / "state.json").read_text())["next_ordinal"]
+                    if (run / "state.json").exists()
+                    else 1
+                )
+                if cursor in geometry["revision_ordinals"]:
+                    executor.execute_runtime(
+                        story.CORPUS, corpus, company, (), max_records=1, **execution
+                    )
+                target = stage["next_ordinal"]
                 cursor = (
                     json.loads((run / "state.json").read_text())["next_ordinal"]
                     if (run / "state.json").exists()
@@ -230,10 +292,12 @@ def main():
                 from types import SimpleNamespace
 
                 state = SimpleNamespace(**json.loads((run / "state.json").read_text()))
+            qa_attempted = False
             for question in (q for q in questions if q["batch"] == batch):
                 answer_path = run / (question["id"] + "-answer.json")
                 if answer_path.exists():
                     continue
+                qa_attempted = True
                 q = {**question, "bootstrap_max_characters": 100_000}
                 record = {**q, "answered": False}
                 try:
@@ -263,6 +327,11 @@ def main():
                     assert all(
                         "ORBIT-PRIVATE-714" not in p and "February 14" not in p for p in packets
                     ), "Private Evidence leaked to public QA"
+            if new_stage or qa_attempted:
+                write(
+                    run / f"checkpoint-{batch}-after-qa.json",
+                    story.inspect_database(connect, state.tenant_id),
+                )
             print(
                 json.dumps(
                     dict(
@@ -276,7 +345,7 @@ def main():
             )
         before = (model.calls, 0 if embeddings is None else embeddings.calls)
         replay = executor.execute_runtime(story.CORPUS, corpus, company, (), **execution)
-        assert replay.next_ordinal == 162 and before == (
+        assert replay.next_ordinal == geometry["stages"][-1]["next_ordinal"] and before == (
             model.calls,
             0 if embeddings is None else embeddings.calls,
         )
@@ -288,6 +357,8 @@ def main():
         story.dump_postgres_database(url, run / "latest.dump")
         receipt = dict(
             completed=completed,
+            policy=args.policy,
+            corpus_manifest_sha256=corpus_digest,
             failure=failure,
             runtime_digest=digest,
             source_unchanged=story.source_digest() == digest,

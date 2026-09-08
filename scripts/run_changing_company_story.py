@@ -72,10 +72,14 @@ def source_digest():
             [
                 "git",
                 "ls-files",
+                "--cached",
+                "--others",
+                "--exclude-standard",
                 "src",
                 "scripts",
                 "migrations",
                 "benchmarks/changing_company_story_v2",
+                "benchmarks/temporal_transfer_v1",
             ],
             cwd=ROOT,
         )
@@ -83,7 +87,7 @@ def source_digest():
         .splitlines()
     )
     return hashlib.sha256(
-        b"".join(path.encode() + b"\0" + (ROOT / path).read_bytes() for path in sorted(paths))
+        b"".join(path.encode() + b"\0" + (ROOT / path).read_bytes() for path in sorted(set(paths)))
     ).hexdigest()
 
 

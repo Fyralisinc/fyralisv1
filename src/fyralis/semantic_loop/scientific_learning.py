@@ -585,7 +585,9 @@ def validate_learning_basis(
                     raise ValueError(
                         "Learning assessment contains an unissued observation or unsupported quote"
                     )
-                if case.grounding or case.counterexample:
+                # An inquiry is grounded in the observed gap, not in a proven hypothesis.
+                # Learned conclusions still require establishing or contrary observations.
+                if output.decision == "investigation" or case.grounding or case.counterexample:
                     basis.add(ref.entry_version_id)
         if output.decision in {"investigation", "learned_belief"} and not basis:
             raise ValueError("Learning requires observed assessment support")

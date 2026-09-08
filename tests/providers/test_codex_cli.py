@@ -334,7 +334,8 @@ def test_codex_cli_provider_round_trips_typed_investigation_focus() -> None:
     assert response.calls[0].focus_objects == (RunHandle(kind=HandleKind.OBJECT, token="object-1"),)
 
 
-def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None:
+@pytest.mark.parametrize("assessment", [[], ["e1"]])
+def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessment) -> None:
     base = _request()
     atlas = base.context.resolved_objects[0].handle
     atlas_entry = ObjectLocalStateEntryHandle(token="atlas-status")
@@ -403,7 +404,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
             state_schema["properties"]["add"]["items"]["properties"]["basis_evidence_handles"][
                 "maxItems"
             ]
-            == 16
+            == 64
         )
         assert state_schema["properties"]["add"]["maxItems"] == 16
         assert "lifecycle" not in state_schema["properties"]["add"]["items"]["properties"]
@@ -436,6 +437,12 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
         }
         assert state_schema["properties"]["keep"]["items"]["properties"] == {
             "entry": {"type": "string", "enum": [atlas_entry.token]},
+            "reconsidered_evidence_handles": {
+                "type": "array",
+                "items": {"type": "string", "enum": ["e1"]},
+                "minItems": 0,
+                "maxItems": 64,
+            },
             "reason": {"type": "string", "minLength": 1, "maxLength": 500},
         }
         _output_path(command).write_text(
@@ -459,6 +466,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
                             "keep": [
                                 {
                                     "entry": atlas_entry.token,
+                                    "reconsidered_evidence_handles": assessment,
                                     "reason": "The prior deployment-review answer remains current.",
                                 }
                             ],
@@ -479,6 +487,10 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update() -> None
     assert response.calls[0].add[0].epistemic_form.value == "governing_fact"
     assert "origin" not in response.calls[0].add[0].model_dump()
     assert response.calls[0].keep[0].entry == atlas_entry
+    assert response.calls[0].keep[0].reconsidered_evidence_handles == tuple(
+        request.model_evidence_handles[0] for _ in assessment
+    )
+    assert type(response).model_validate_json(response.model_dump_json()) == response
     assert payload["object_local_states"] == [
         {
             "object": atlas.token,
@@ -1589,3 +1601,45 @@ def test_historical_coherence_findings_decode_without_invented_requirements():
     finding = StateCoherenceFinding.model_validate_json(json.dumps(raw))
     assert finding.change_required is None
     assert finding.model_dump(mode="json") == raw
+
+
+@pytest.mark.parametrize("assessment", [None, ["unissued"]])
+def test_keep_wire_rejects_missing_or_unissued_assessment(assessment):
+    base = _request()
+    entry = ObjectLocalStateEntryHandle(token="existing")
+    obj = base.context.resolved_objects[0].handle
+    request = base.model_copy(
+        update={
+            "object_local_states": (
+                ObjectLocalStateContext(
+                    object_handle=obj,
+                    entries=(
+                        ObjectLocalStateEntryContext(
+                            entry=entry, dimension="status", statement="Still pending."
+                        ),
+                    ),
+                ),
+            ),
+        }
+    )
+    keep = {"entry": entry.token, "reason": "Unchanged."}
+    if assessment is not None:
+        keep["reconsidered_evidence_handles"] = assessment
+    raw = {
+        "tool": "update_object_state",
+        "object": obj.token,
+        "add": [],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": [keep],
+    }
+    with pytest.raises((TypeError, ValueError)):
+        _parse_transport_call(raw, request)
+
+
+def test_completed_historical_keep_receipt_retains_empty_default():
+    from fyralis.semantic_loop import StateEntryKeep
+
+    historical = '{"entry":{"token":"retained"},"reason":"Unchanged."}'
+    assert StateEntryKeep.model_validate_json(historical).reconsidered_evidence_handles == ()

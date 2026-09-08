@@ -708,13 +708,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v57",
+            "default": "semantic-state-backed-answering-v59",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v24",
+            "default": "capability-calls-v26",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -771,8 +771,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v57",
-          "protocol_version": "capability-calls-v24",
+          "prompt_version": "semantic-state-backed-answering-v59",
+          "protocol_version": "capability-calls-v26",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -22039,7 +22039,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -22184,7 +22184,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -22555,7 +22555,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "title": "Basis Evidence Handles",
             "type": "array"
           },
@@ -22595,7 +22595,7 @@
           },
           "support_evidence_count": {
             "default": 1,
-            "maximum": 16,
+            "maximum": 64,
             "minimum": 1,
             "title": "Support Evidence Count",
             "type": "integer"
@@ -23224,7 +23224,7 @@
         "items": {
           "$ref": "#/$defs/RunHandle"
         },
-        "maxItems": 16,
+        "maxItems": 64,
         "minItems": 1,
         "title": "Basis Evidence Handles",
         "type": "array"
@@ -23366,7 +23366,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -23447,7 +23447,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -23590,7 +23590,7 @@
         "items": {
           "$ref": "#/$defs/RunHandle"
         },
-        "maxItems": 16,
+        "maxItems": 64,
         "title": "Basis Evidence Handles",
         "type": "array"
       },
@@ -23630,7 +23630,7 @@
       },
       "support_evidence_count": {
         "default": 1,
-        "maximum": 16,
+        "maximum": 64,
         "minimum": 1,
         "title": "Support Evidence Count",
         "type": "integer"
@@ -23906,7 +23906,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "title": "Basis Evidence Handles",
             "type": "array"
           },
@@ -23946,7 +23946,7 @@
           },
           "support_evidence_count": {
             "default": 1,
-            "maximum": 16,
+            "maximum": 64,
             "minimum": 1,
             "title": "Support Evidence Count",
             "type": "integer"
@@ -24219,7 +24219,7 @@
         "items": {
           "$ref": "#/$defs/RunHandle"
         },
-        "maxItems": 16,
+        "maxItems": 64,
         "minItems": 1,
         "title": "Basis Evidence Handles",
         "type": "array"
@@ -24840,6 +24840,160 @@
   },
   "fyralis.semantic_loop.learning.LearningModelOutput": {
     "$defs": {
+      "LearningAssessedCase": {
+        "additionalProperties": false,
+        "properties": {
+          "counterexample": {
+            "title": "Counterexample",
+            "type": "boolean"
+          },
+          "falsification_test": {
+            "title": "Falsification Test",
+            "type": "boolean"
+          },
+          "grounding": {
+            "title": "Grounding",
+            "type": "boolean"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "observations",
+          "grounding",
+          "falsification_test",
+          "counterexample"
+        ],
+        "title": "LearningAssessedCase",
+        "type": "object"
+      },
+      "LearningMeaningAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "case_separation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Case Separation",
+            "type": "string"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/$defs/LearningAssessedCase"
+            },
+            "maxItems": 12,
+            "title": "Cases",
+            "type": "array"
+          },
+          "claim_change": {
+            "enum": [
+              "new",
+              "retained",
+              "narrowed",
+              "strengthened",
+              "retired"
+            ],
+            "title": "Claim Change",
+            "type": "string"
+          },
+          "comparison_unit": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Comparison Unit",
+            "type": "string"
+          },
+          "contribution": {
+            "enum": [
+              "additional_understanding",
+              "already_represented"
+            ],
+            "title": "Contribution",
+            "type": "string"
+          },
+          "contribution_explanation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Contribution Explanation",
+            "type": "string"
+          },
+          "owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Object Id"
+          },
+          "owner_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Owner Reason",
+            "type": "string"
+          },
+          "related_entry_version_ids": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Related Entry Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "claim_change",
+          "comparison_unit",
+          "cases",
+          "case_separation",
+          "contribution",
+          "contribution_explanation",
+          "related_entry_version_ids",
+          "owner_object_id",
+          "owner_reason"
+        ],
+        "title": "LearningMeaningAssessment",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      },
       "ObjectLocalStateCloseDisposition": {
         "enum": [
           "resolved",
@@ -24852,6 +25006,17 @@
     },
     "additionalProperties": false,
     "properties": {
+      "assessment": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/LearningMeaningAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "basis_entry_version_ids": {
         "default": [],
         "items": {
@@ -25067,6 +25232,14 @@
             "title": "Object Id",
             "type": "string"
           },
+          "source_lineage_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Lineage Ids",
+            "type": "array"
+          },
           "state_effect_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "State Effect Digest",
@@ -25096,7 +25269,7 @@
       },
       "LearningTrajectory": {
         "additionalProperties": false,
-        "description": "A bounded episode trajectory frozen by trusted selection, not named by the model.",
+        "description": "An Object-history container; its legacy episode_id does not certify a business case.",
         "properties": {
           "access_scope_digest": {
             "pattern": "^[0-9a-f]{64}$",
@@ -25185,7 +25358,7 @@
           "$ref": "#/$defs/LearningTrajectory"
         },
         "maxItems": 12,
-        "minItems": 2,
+        "minItems": 1,
         "title": "Trajectories",
         "type": "array"
       }
@@ -25323,6 +25496,20 @@
         "additionalProperties": false,
         "description": "Digest-bound result of trusted shadow admission; ``would_write`` is always false.",
         "properties": {
+          "assessed_grounding_case_count": {
+            "anyOf": [
+              {
+                "maximum": 12,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assessed Grounding Case Count"
+          },
           "basis_entry_version_ids": {
             "items": {
               "minLength": 1,
@@ -25366,10 +25553,18 @@
             "type": "array"
           },
           "independent_episode_count": {
-            "maximum": 12,
-            "minimum": 0,
-            "title": "Independent Episode Count",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 12,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Independent Episode Count"
           },
           "natural_owner_id": {
             "title": "Natural Owner Id",
@@ -25387,17 +25582,6 @@
           },
           "rejection_reasons": {
             "items": {
-              "enum": [
-                "unknown_basis_trajectory",
-                "basis_entry_mismatch",
-                "overlapping_basis_entries",
-                "insufficient_independent_episodes",
-                "counterexample_review_mismatch",
-                "missing_independent_counterexample_search",
-                "counterexample_not_addressed",
-                "wrong_natural_owner",
-                "duplicate_active_synthesized_meaning"
-              ],
               "type": "string"
             },
             "title": "Rejection Reasons",
@@ -25425,7 +25609,8 @@
             "enum": [
               "shadow-learning-v1",
               "shadow-learning-v2",
-              "shadow-learning-v3"
+              "shadow-learning-v3",
+              "shadow-learning-v4"
             ],
             "title": "Shadow Learning Version",
             "type": "string"
@@ -25444,7 +25629,6 @@
           "disposition",
           "rejection_reasons",
           "natural_owner_id",
-          "independent_episode_count",
           "basis_trajectory_ids",
           "basis_entry_version_ids",
           "reviewed_counterexample_trajectory_ids",
@@ -25655,6 +25839,14 @@
             "title": "Object Id",
             "type": "string"
           },
+          "source_lineage_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Lineage Ids",
+            "type": "array"
+          },
           "state_effect_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "State Effect Digest",
@@ -25770,7 +25962,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Ids",
             "type": "array"
@@ -26311,7 +26503,7 @@
         "items": {
           "type": "string"
         },
-        "maxItems": 16,
+        "maxItems": 64,
         "minItems": 1,
         "title": "Basis Evidence Ids",
         "type": "array"
@@ -26455,7 +26647,7 @@
         "items": {
           "type": "string"
         },
-        "maxItems": 16,
+        "maxItems": 64,
         "title": "Support Evidence Ids",
         "type": "array"
       },
@@ -26780,7 +26972,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Ids",
             "type": "array"
@@ -26924,7 +27116,7 @@
             "items": {
               "type": "string"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "title": "Support Evidence Ids",
             "type": "array"
           },
@@ -27795,6 +27987,47 @@
   },
   "fyralis.semantic_loop.scientific_learning.LearningHypothesisBatchOutput": {
     "$defs": {
+      "LearningAssessedCase": {
+        "additionalProperties": false,
+        "properties": {
+          "counterexample": {
+            "title": "Counterexample",
+            "type": "boolean"
+          },
+          "falsification_test": {
+            "title": "Falsification Test",
+            "type": "boolean"
+          },
+          "grounding": {
+            "title": "Grounding",
+            "type": "boolean"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "observations",
+          "grounding",
+          "falsification_test",
+          "counterexample"
+        ],
+        "title": "LearningAssessedCase",
+        "type": "object"
+      },
       "LearningHypothesisBatchResult": {
         "additionalProperties": false,
         "properties": {
@@ -27818,6 +28051,17 @@
         "additionalProperties": false,
         "description": "One compact scientific judgment over issued Object-State histories.",
         "properties": {
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "basis_entry_version_ids": {
             "default": [],
             "items": {
@@ -27901,6 +28145,119 @@
           "reason"
         ],
         "title": "LearningHypothesisOutput",
+        "type": "object"
+      },
+      "LearningMeaningAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "case_separation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Case Separation",
+            "type": "string"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/$defs/LearningAssessedCase"
+            },
+            "maxItems": 12,
+            "title": "Cases",
+            "type": "array"
+          },
+          "claim_change": {
+            "enum": [
+              "new",
+              "retained",
+              "narrowed",
+              "strengthened",
+              "retired"
+            ],
+            "title": "Claim Change",
+            "type": "string"
+          },
+          "comparison_unit": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Comparison Unit",
+            "type": "string"
+          },
+          "contribution": {
+            "enum": [
+              "additional_understanding",
+              "already_represented"
+            ],
+            "title": "Contribution",
+            "type": "string"
+          },
+          "contribution_explanation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Contribution Explanation",
+            "type": "string"
+          },
+          "owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Object Id"
+          },
+          "owner_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Owner Reason",
+            "type": "string"
+          },
+          "related_entry_version_ids": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Related Entry Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "claim_change",
+          "comparison_unit",
+          "cases",
+          "case_separation",
+          "contribution",
+          "contribution_explanation",
+          "related_entry_version_ids",
+          "owner_object_id",
+          "owner_reason"
+        ],
+        "title": "LearningMeaningAssessment",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
         "type": "object"
       },
       "LearningProposal": {
@@ -28312,6 +28669,14 @@
             "title": "Object Id",
             "type": "string"
           },
+          "source_lineage_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Lineage Ids",
+            "type": "array"
+          },
           "state_effect_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "State Effect Digest",
@@ -28341,7 +28706,7 @@
       },
       "LearningTrajectory": {
         "additionalProperties": false,
-        "description": "A bounded episode trajectory frozen by trusted selection, not named by the model.",
+        "description": "An Object-history container; its legacy episode_id does not certify a business case.",
         "properties": {
           "access_scope_digest": {
             "pattern": "^[0-9a-f]{64}$",
@@ -28411,10 +28776,62 @@
   },
   "fyralis.semantic_loop.scientific_learning.LearningHypothesisBatchResult": {
     "$defs": {
+      "LearningAssessedCase": {
+        "additionalProperties": false,
+        "properties": {
+          "counterexample": {
+            "title": "Counterexample",
+            "type": "boolean"
+          },
+          "falsification_test": {
+            "title": "Falsification Test",
+            "type": "boolean"
+          },
+          "grounding": {
+            "title": "Grounding",
+            "type": "boolean"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "observations",
+          "grounding",
+          "falsification_test",
+          "counterexample"
+        ],
+        "title": "LearningAssessedCase",
+        "type": "object"
+      },
       "LearningHypothesisOutput": {
         "additionalProperties": false,
         "description": "One compact scientific judgment over issued Object-State histories.",
         "properties": {
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LearningMeaningAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "basis_entry_version_ids": {
             "default": [],
             "items": {
@@ -28500,6 +28917,119 @@
         "title": "LearningHypothesisOutput",
         "type": "object"
       },
+      "LearningMeaningAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "case_separation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Case Separation",
+            "type": "string"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/$defs/LearningAssessedCase"
+            },
+            "maxItems": 12,
+            "title": "Cases",
+            "type": "array"
+          },
+          "claim_change": {
+            "enum": [
+              "new",
+              "retained",
+              "narrowed",
+              "strengthened",
+              "retired"
+            ],
+            "title": "Claim Change",
+            "type": "string"
+          },
+          "comparison_unit": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Comparison Unit",
+            "type": "string"
+          },
+          "contribution": {
+            "enum": [
+              "additional_understanding",
+              "already_represented"
+            ],
+            "title": "Contribution",
+            "type": "string"
+          },
+          "contribution_explanation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Contribution Explanation",
+            "type": "string"
+          },
+          "owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Object Id"
+          },
+          "owner_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Owner Reason",
+            "type": "string"
+          },
+          "related_entry_version_ids": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Related Entry Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "claim_change",
+          "comparison_unit",
+          "cases",
+          "case_separation",
+          "contribution",
+          "contribution_explanation",
+          "related_entry_version_ids",
+          "owner_object_id",
+          "owner_reason"
+        ],
+        "title": "LearningMeaningAssessment",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      },
       "LearningProposal": {
         "additionalProperties": false,
         "description": "Small natural-language proposal; trusted code derives persistence mechanics.",
@@ -28582,6 +29112,160 @@
   },
   "fyralis.semantic_loop.scientific_learning.LearningHypothesisOutput": {
     "$defs": {
+      "LearningAssessedCase": {
+        "additionalProperties": false,
+        "properties": {
+          "counterexample": {
+            "title": "Counterexample",
+            "type": "boolean"
+          },
+          "falsification_test": {
+            "title": "Falsification Test",
+            "type": "boolean"
+          },
+          "grounding": {
+            "title": "Grounding",
+            "type": "boolean"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "observations",
+          "grounding",
+          "falsification_test",
+          "counterexample"
+        ],
+        "title": "LearningAssessedCase",
+        "type": "object"
+      },
+      "LearningMeaningAssessment": {
+        "additionalProperties": false,
+        "properties": {
+          "case_separation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Case Separation",
+            "type": "string"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/$defs/LearningAssessedCase"
+            },
+            "maxItems": 12,
+            "title": "Cases",
+            "type": "array"
+          },
+          "claim_change": {
+            "enum": [
+              "new",
+              "retained",
+              "narrowed",
+              "strengthened",
+              "retired"
+            ],
+            "title": "Claim Change",
+            "type": "string"
+          },
+          "comparison_unit": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Comparison Unit",
+            "type": "string"
+          },
+          "contribution": {
+            "enum": [
+              "additional_understanding",
+              "already_represented"
+            ],
+            "title": "Contribution",
+            "type": "string"
+          },
+          "contribution_explanation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Contribution Explanation",
+            "type": "string"
+          },
+          "owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Object Id"
+          },
+          "owner_reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Owner Reason",
+            "type": "string"
+          },
+          "related_entry_version_ids": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Related Entry Version Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "claim_change",
+          "comparison_unit",
+          "cases",
+          "case_separation",
+          "contribution",
+          "contribution_explanation",
+          "related_entry_version_ids",
+          "owner_object_id",
+          "owner_reason"
+        ],
+        "title": "LearningMeaningAssessment",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      },
       "LearningProposal": {
         "additionalProperties": false,
         "description": "Small natural-language proposal; trusted code derives persistence mechanics.",
@@ -28648,6 +29332,17 @@
     },
     "additionalProperties": false,
     "properties": {
+      "assessment": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/LearningMeaningAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "basis_entry_version_ids": {
         "default": [],
         "items": {
@@ -28897,6 +29592,56 @@
         "title": "LearningOwnerCandidate",
         "type": "object"
       },
+      "LearningReferenceIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "issued_references": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issued References",
+            "type": "array"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "rejected_reference": {
+            "title": "Rejected Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "rejected_reference",
+          "issued_references"
+        ],
+        "title": "LearningReferenceIssue",
+        "type": "object"
+      },
+      "LearningReferenceRepair": {
+        "additionalProperties": false,
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/$defs/LearningReferenceIssue"
+            },
+            "minItems": 1,
+            "title": "Issues",
+            "type": "array"
+          },
+          "rejected_response_json": {
+            "title": "Rejected Response Json",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rejected_response_json",
+          "issues"
+        ],
+        "title": "LearningReferenceRepair",
+        "type": "object"
+      },
       "LearningSearchRound": {
         "additionalProperties": false,
         "properties": {
@@ -28965,6 +29710,14 @@
             "title": "Object Id",
             "type": "string"
           },
+          "source_lineage_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Lineage Ids",
+            "type": "array"
+          },
           "state_effect_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "State Effect Digest",
@@ -28994,7 +29747,7 @@
       },
       "LearningTrajectory": {
         "additionalProperties": false,
-        "description": "A bounded episode trajectory frozen by trusted selection, not named by the model.",
+        "description": "An Object-history container; its legacy episode_id does not certify a business case.",
         "properties": {
           "access_scope_digest": {
             "pattern": "^[0-9a-f]{64}$",
@@ -29072,6 +29825,17 @@
         "minItems": 1,
         "title": "Owner Candidates",
         "type": "array"
+      },
+      "repair": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/LearningReferenceRepair"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "search_rounds": {
         "default": [],
@@ -29237,6 +30001,14 @@
             "title": "Object Id",
             "type": "string"
           },
+          "source_lineage_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Lineage Ids",
+            "type": "array"
+          },
           "state_effect_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "State Effect Digest",
@@ -29266,7 +30038,7 @@
       },
       "LearningTrajectory": {
         "additionalProperties": false,
-        "description": "A bounded episode trajectory frozen by trusted selection, not named by the model.",
+        "description": "An Object-history container; its legacy episode_id does not certify a business case.",
         "properties": {
           "access_scope_digest": {
             "pattern": "^[0-9a-f]{64}$",
@@ -29702,6 +30474,20 @@
         "additionalProperties": false,
         "description": "Digest-bound result of trusted shadow admission; ``would_write`` is always false.",
         "properties": {
+          "assessed_grounding_case_count": {
+            "anyOf": [
+              {
+                "maximum": 12,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Assessed Grounding Case Count"
+          },
           "basis_entry_version_ids": {
             "items": {
               "minLength": 1,
@@ -29745,10 +30531,18 @@
             "type": "array"
           },
           "independent_episode_count": {
-            "maximum": 12,
-            "minimum": 0,
-            "title": "Independent Episode Count",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 12,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Independent Episode Count"
           },
           "natural_owner_id": {
             "title": "Natural Owner Id",
@@ -29766,17 +30560,6 @@
           },
           "rejection_reasons": {
             "items": {
-              "enum": [
-                "unknown_basis_trajectory",
-                "basis_entry_mismatch",
-                "overlapping_basis_entries",
-                "insufficient_independent_episodes",
-                "counterexample_review_mismatch",
-                "missing_independent_counterexample_search",
-                "counterexample_not_addressed",
-                "wrong_natural_owner",
-                "duplicate_active_synthesized_meaning"
-              ],
               "type": "string"
             },
             "title": "Rejection Reasons",
@@ -29804,7 +30587,8 @@
             "enum": [
               "shadow-learning-v1",
               "shadow-learning-v2",
-              "shadow-learning-v3"
+              "shadow-learning-v3",
+              "shadow-learning-v4"
             ],
             "title": "Shadow Learning Version",
             "type": "string"
@@ -29823,7 +30607,6 @@
           "disposition",
           "rejection_reasons",
           "natural_owner_id",
-          "independent_episode_count",
           "basis_trajectory_ids",
           "basis_entry_version_ids",
           "reviewed_counterexample_trajectory_ids",
@@ -29872,7 +30655,7 @@
         "type": "array"
       },
       "provider_calls": {
-        "maximum": 2,
+        "maximum": 3,
         "minimum": 1,
         "title": "Provider Calls",
         "type": "integer"
@@ -30525,7 +31308,7 @@
         "items": {
           "$ref": "#/$defs/RunHandle"
         },
-        "maxItems": 16,
+        "maxItems": 64,
         "minItems": 1,
         "title": "Basis Evidence Handles",
         "type": "array"
@@ -30624,7 +31407,7 @@
         "items": {
           "$ref": "#/$defs/RunHandle"
         },
-        "maxItems": 16,
+        "maxItems": 64,
         "minItems": 1,
         "title": "Basis Evidence Handles",
         "type": "array"
@@ -30717,7 +31500,7 @@
         "items": {
           "$ref": "#/$defs/RunHandle"
         },
-        "maxItems": 16,
+        "maxItems": 64,
         "title": "Reconsidered Evidence Handles",
         "type": "array"
       }
@@ -30802,7 +31585,7 @@
         "items": {
           "$ref": "#/$defs/RunHandle"
         },
-        "maxItems": 16,
+        "maxItems": 64,
         "minItems": 1,
         "title": "Basis Evidence Handles",
         "type": "array"
@@ -30987,7 +31770,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -31030,7 +31813,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -31087,7 +31870,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "title": "Reconsidered Evidence Handles",
             "type": "array"
           }
@@ -31106,7 +31889,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -32570,7 +33353,7 @@
           },
           "support_evidence_count": {
             "default": 1,
-            "maximum": 16,
+            "maximum": 64,
             "minimum": 1,
             "title": "Support Evidence Count",
             "type": "integer"
@@ -32854,7 +33637,7 @@
       },
       "support_evidence_count": {
         "default": 1,
-        "maximum": 16,
+        "maximum": 64,
         "minimum": 1,
         "title": "Support Evidence Count",
         "type": "integer"
@@ -33241,13 +34024,13 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v57",
+        "default": "semantic-state-backed-answering-v59",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
       },
       "protocol_version": {
-        "default": "capability-calls-v24",
+        "default": "capability-calls-v26",
         "minLength": 1,
         "title": "Protocol Version",
         "type": "string"
@@ -33725,7 +34508,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -33768,7 +34551,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -33825,7 +34608,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "title": "Reconsidered Evidence Handles",
             "type": "array"
           }
@@ -33844,7 +34627,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -34895,7 +35678,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -34938,7 +35721,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -34995,7 +35778,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "title": "Reconsidered Evidence Handles",
             "type": "array"
           }
@@ -35014,7 +35797,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -37140,13 +37923,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v57",
+            "default": "semantic-state-backed-answering-v59",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v24",
+            "default": "capability-calls-v26",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -37239,8 +38022,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v57",
-          "protocol_version": "capability-calls-v24",
+          "prompt_version": "semantic-state-backed-answering-v59",
+          "protocol_version": "capability-calls-v26",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -39933,7 +40716,7 @@
           },
           "support_evidence_count": {
             "default": 1,
-            "maximum": 16,
+            "maximum": 64,
             "minimum": 1,
             "title": "Support Evidence Count",
             "type": "integer"
@@ -41176,7 +41959,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -41219,7 +42002,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -41276,7 +42059,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "title": "Reconsidered Evidence Handles",
             "type": "array"
           }
@@ -41295,7 +42078,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -42293,7 +43076,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -42336,7 +43119,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -42393,7 +43176,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "title": "Reconsidered Evidence Handles",
             "type": "array"
           }
@@ -42412,7 +43195,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -43378,7 +44161,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -43421,7 +44204,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"
@@ -43478,7 +44261,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "title": "Reconsidered Evidence Handles",
             "type": "array"
           }
@@ -43497,7 +44280,7 @@
             "items": {
               "$ref": "#/$defs/RunHandle"
             },
-            "maxItems": 16,
+            "maxItems": 64,
             "minItems": 1,
             "title": "Basis Evidence Handles",
             "type": "array"

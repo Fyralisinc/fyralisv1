@@ -1648,12 +1648,12 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
             item="support",
             content=f"Independent support observation {index}.",
         ).evidence_id
-        for index in range(17)
+        for index in range(65)
     )
     support_entries = tuple(entry for trajectory in support for entry in trajectory.entries)
     with connection_factory() as connection, connection.transaction():
         for index, entry in enumerate(support_entries):
-            basis = evidence[:9] if index == 0 else evidence[9:]
+            basis = evidence[:33] if index == 0 else evidence[33:]
             connection.execute(
                 """
                 UPDATE semantic_runs.object_local_state_entry_versions

@@ -8026,3 +8026,20 @@ plan's explicit unsuccessful-candidate stop gate, not a waiver of the remaining 
 Keep incomplete Search separate from finalization and preserve harness failures alongside separate
 provider-free recovery. Do not attribute assertion-part/schema mismatches or punctuation inheritance
 rejections to factual model error. See scoped-claims-development-20260907 for all24 calls and lifecycle.
+
+## DEC-20260908-300 — Qualify actual State trajectories before representation redesign
+
+- Status: accepted by user approval of temporal trajectory plan.
+- Decision: score clean formation/evolution, legacy repair and material historical preservation
+  independently; complete qualification still requires all. Carry each actual admitted State forward.
+  Initial baseline semantic wording stays unchanged. Retire scoped/final-answer prototypes from active
+  development; preserve their historical evidence. Conditional prompt changes require a localized failure.
+- Observed implementation extension: an inquiry can use exact observed pending cases as its grounds
+  without claiming that those cases support a hypothesis. Learned-belief assessment requirements stay
+  unchanged. The observed18-Evidence comparison requires raising the shared support capacity from16 to64,
+  including migration033 and protocol26/42. This is a bounded capacity fix, not unlimited support proof.
+- Recovery: only uniquely cloned failed-run databases may import verified saved model responses or
+  schedule the existing exact-reference repair. Original raw outputs, hashes and failed journals remain
+  preserved in source bundles. Such recovery is assisted qualification, not uninterrupted execution proof.
+- Evidence: docs/plans/fyralis-v1-temporal-trajectory-qualification-plan.md and temporal-trajectories-v1
+  baseline ledger, original practical run receipts, tests/semantic_loop/test_learning_temporal_recovery.py.

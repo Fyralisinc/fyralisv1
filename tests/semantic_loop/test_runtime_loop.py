@@ -4831,7 +4831,7 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
             item="atlas",
             content=f"Atlas status basis report {ordinal}.",
         )
-        for ordinal in range(1, 17)
+        for ordinal in range(1, 65)
     )
     for evidence in establishing:
         bind_objects(object_registry, evidence, (atlas,), viewer)
@@ -5022,7 +5022,7 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
     assert outcome.object_state_receipt is not None
     assert len(outcome.object_state_receipt.updates) == 19
     assert len(outcome.object_state_receipt.supports) == 1
-    assert provider.requests[0].object_local_states[0].entries[0].support_evidence_count == 16
+    assert provider.requests[0].object_local_states[0].entries[0].support_evidence_count == 64
     scope = provider.requests[1].repair_scope
     assert scope is not None
     assert scope.original_ordinals == (1,)

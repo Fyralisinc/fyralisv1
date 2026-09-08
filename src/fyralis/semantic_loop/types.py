@@ -1369,7 +1369,7 @@ class SemanticExecutionConfig(Contract):
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
     prompt_version: NonEmpty = "semantic-state-backed-answering-v59"
-    protocol_version: NonEmpty = "capability-calls-v24"
+    protocol_version: NonEmpty = "capability-calls-v26"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"
     bootstrap_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000

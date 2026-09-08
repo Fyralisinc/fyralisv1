@@ -44,7 +44,8 @@ def prepare_reference_repair(
         return None  # No safely frozen response structure exists.
     if request.repair is not None or output.assessment is None:
         return None
-    observed = {e.entry_version_id for h in request.trajectories for e in h.entries}
+    statements = {e.entry_version_id: e.statement for h in request.trajectories for e in h.entries}
+    observed = set(statements)
     active = {e.entry_version_id for e in request.active_synthesized_entries}
     owners = {str(o.object_id) for o in request.owner_candidates}
     issues = []
@@ -64,6 +65,20 @@ def prepare_reference_repair(
                 ref.entry_version_id,
                 observed,
             )
+            statement = statements.get(ref.entry_version_id)
+            # A copied clause may have had its source separator replaced by a full stop.
+            # Offer only the identical source span; never repair unsupported words or
+            # weaken exact-quote validation. All other response content stays frozen.
+            if statement is not None and ref.quote not in statement and ref.quote.endswith("."):
+                span = ref.quote[:-1]
+                if span and any(span + separator in statement for separator in (";", ",", ":")):
+                    issues.append(
+                        LearningReferenceIssue(
+                            path=f"/assessment/cases/{i}/observations/{j}/quote",
+                            rejected_reference=ref.quote,
+                            issued_references=(span,),
+                        )
+                    )
     for i, related in enumerate(output.assessment.related_entry_version_ids):
         check(f"/assessment/related_entry_version_ids/{i}", related, observed | active)
     check("/assessment/owner_object_id", output.assessment.owner_object_id, owners)

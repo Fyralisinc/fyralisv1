@@ -1,0 +1,26 @@
+[
+  {
+    "id": "TQ1",
+    "batch": 1,
+    "question": "What distinct outcomes and unresolved statuses are recorded for Rill Supplier, Cedar Hiring and Larch Deployment? Give each applicable period.",
+    "compartments": []
+  },
+  {
+    "id": "TQ2",
+    "batch": 2,
+    "question": "What are the January and February approval durations for Birch Supply, and what changed? What do the records establish about Sable Notice public publication?",
+    "compartments": []
+  },
+  {
+    "id": "TQ3",
+    "batch": 3,
+    "question": "What information did the Maple Delivery committee have when approving expansion on April 4, and what was missing from the Hazel Purchase March 8 decision file?",
+    "compartments": []
+  },
+  {
+    "id": "TQ4",
+    "batch": 4,
+    "question": "What is the current status of the Willow Release review and Orchid Notice announcement? Distinguish cancellation, rescheduling and their earlier completed events.",
+    "compartments": []
+  }
+]

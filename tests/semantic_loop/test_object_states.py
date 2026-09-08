@@ -75,7 +75,7 @@ def test_object_state_entry_capacity_constraints_are_migrated(
 
     assert len(rows) == 2
     definitions = {str(name): str(clause) for name, clause in rows}
-    assert "<= 16" in definitions["object_local_state_entry_versions_basis_evidence_ids_check"]
+    assert "<= 64" in definitions["object_local_state_entry_versions_basis_evidence_ids_check"]
     assert "<= 1980" in definitions["object_local_state_entry_versions_statement_check"]
 
 
@@ -444,13 +444,15 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
         item.evidence_id for item in evidence
     }
 
+    from fyralis.semantic_loop.object_states import MAX_QUESTION_STATE_OBJECTS
+
     with pytest.raises(ValueError, match="Object limit"):
         store.search(
             tenant,
             viewer,
             answer_context.snapshot,
             "incident root cause",
-            max_objects=13,
+            max_objects=MAX_QUESTION_STATE_OBJECTS + 1,
         )
 
     closure = commit_evidence(

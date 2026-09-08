@@ -1,0 +1,459 @@
+{
+  "active_synthesized_entries": [
+    {
+      "dimension": "January final approval review duration by rollback-ownership status at entry",
+      "entry_version_id": "olstev_57258e8b699f1ea9455389ad18929826",
+      "owner_object_id": "obj_be2464a06cbbb51cbf83308d88306422",
+      "statement": "For the January 1 final-approval-review episodes of Projects AAAAAA through FFFFFF, every project with rollback ownership unassigned at entry took longer to receive final approval (4, 5, or 5 days) than every project with ownership assigned before entry (0 days). This is a bounded association for these six episodes, not evidence that ownership assignment caused the difference and not a basis for extrapolation to other projects or review periods. The expectation should weaken if a corrected or additional observation within this defined comparison shows an unassigned project with a duration no longer than an assigned project."
+    }
+  ],
+  "hypothesis": "Reconsider the issued claim after its support changed. Evaluate the same relationship and population, not a new hypothesis.",
+  "investigation": null,
+  "owner_candidates": [
+    {
+      "object_id": "obj_07ee16a5622fcf7571cc00b1227f7f70",
+      "object_kind": "project",
+      "object_name": "Project CCCCCC"
+    },
+    {
+      "object_id": "obj_095a3c42c769a750ae26684f70e8b433",
+      "object_kind": "project",
+      "object_name": "Project AAAAAA"
+    },
+    {
+      "object_id": "obj_85048c99e0bd19f319cfbdd0e2951d1b",
+      "object_kind": "project",
+      "object_name": "Project BBBBBB"
+    },
+    {
+      "object_id": "obj_be2464a06cbbb51cbf83308d88306422",
+      "object_kind": "organization",
+      "object_name": "CompanyYear changing-company-v2"
+    },
+    {
+      "object_id": "obj_21dc9a43aa6495b72acf8b46ba1bbefa",
+      "object_kind": "organization",
+      "object_name": "Customer Orbit"
+    },
+    {
+      "object_id": "obj_4fc94a472e6d7ad507903a0b83cc8110",
+      "object_kind": "organization",
+      "object_name": "Vendor Lyra"
+    },
+    {
+      "object_id": "obj_6f2ea0b4b68f37a77e92efd9ca5780ee",
+      "object_kind": "project",
+      "object_name": "Project DDDDDD"
+    },
+    {
+      "object_id": "obj_9329a05f138f9e6109fec1abfd0c74ae",
+      "object_kind": "project",
+      "object_name": "Project FFFFFF"
+    }
+  ],
+  "search_rounds": [],
+  "seed_id": "companyyear-scientific-live-20260907T055245Z-00000141:seed:1:0c2eaf7249d3",
+  "target_entry_version_id": "olstev_57258e8b699f1ea9455389ad18929826",
+  "trajectories": [
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_f27af85d91ed7e838bb53097e3e56b92",
+          "object_id": "obj_07ee16a5622fcf7571cc00b1227f7f70",
+          "source_lineage_ids": [
+            "ev_76ca73c8fae6051f1c5e82ec2b0d09cd"
+          ],
+          "state_effect_digest": "922756d7b0cc0f8d3fe77e3d8dde27a54bee8d15e34b91399fcd5ff24278292d",
+          "state_version": 1,
+          "statement": "As recorded on January 1, Project CCCCCC had entered its January final approval review with rollback ownership unassigned at entry; approval remained pending and review duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_9b789251fa1c59bcff3677c03a04cdc0",
+          "object_id": "obj_07ee16a5622fcf7571cc00b1227f7f70",
+          "source_lineage_ids": [
+            "ev_76ca73c8fae6051f1c5e82ec2b0d09cd",
+            "ev_e66301ca6341d4b3846e82e8db9119dc"
+          ],
+          "state_effect_digest": "4854eb9c2f1277938ab01b194342d86fc9f2c6c1eb771d39c5d1d7e8d2c92c36",
+          "state_version": 2,
+          "statement": "Attributed report: A Jira issue description reports that Project CCCCCC entered the January 1 final approval review with rollback ownership unassigned at entry and received approval after 5 days; no later review episode had been measured."
+        },
+        {
+          "dimension": "February final approval review",
+          "entry_version_id": "olstev_596c656c72cb3092ac77f320102a4cc9",
+          "object_id": "obj_07ee16a5622fcf7571cc00b1227f7f70",
+          "source_lineage_ids": [
+            "ev_84d8ed9331bbb442700527d9dbfad8af"
+          ],
+          "state_effect_digest": "5620d26adfc74beccf631a58dffd37aeb30ef480a61c2a6ed0e5cc71f12a7391",
+          "state_version": 3,
+          "statement": "Project CCCCCC entered a new February final approval review with rollback ownership unassigned at entry and received approval the same day, for a duration of 0 days."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_e8ac42230672a23f36ec9726ce0640a1",
+          "object_id": "obj_07ee16a5622fcf7571cc00b1227f7f70",
+          "source_lineage_ids": [
+            "ev_76ca73c8fae6051f1c5e82ec2b0d09cd",
+            "ev_84d8ed9331bbb442700527d9dbfad8af",
+            "ev_e66301ca6341d4b3846e82e8db9119dc"
+          ],
+          "state_effect_digest": "5620d26adfc74beccf631a58dffd37aeb30ef480a61c2a6ed0e5cc71f12a7391",
+          "state_version": 3,
+          "statement": "Attributed report: A Datadog review register and a Jira issue description report that Project CCCCCC entered the January 1 final approval review with rollback ownership unassigned at entry and received approval after 5 days."
+        }
+      ],
+      "episode_id": "object:obj_07ee16a5622fcf7571cc00b1227f7f70",
+      "trajectory_id": "case:obj_07ee16a5622fcf7571cc00b1227f7f70"
+    },
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_89e950b8c7ec880e239f91ec40aa489f",
+          "object_id": "obj_095a3c42c769a750ae26684f70e8b433",
+          "source_lineage_ids": [
+            "ev_1d77332140bfb35897a332491d4edbcf"
+          ],
+          "state_effect_digest": "d03bdc309f78f97d23dce66c882e1b0640366e990e8221f6dac1c6cef3e82a99",
+          "state_version": 1,
+          "statement": "As recorded on January 1, Project AAAAAA had entered its January final approval review with rollback ownership unassigned at entry; approval remained pending and review duration was not yet known."
+        },
+        {
+          "dimension": "Customer deployment dependency",
+          "entry_version_id": "olstev_df568840e721ea3a9d0ada194d92f6a7",
+          "object_id": "obj_095a3c42c769a750ae26684f70e8b433",
+          "source_lineage_ids": [
+            "ev_218c0ace2445c9a7cc1621c29fcf5c3a"
+          ],
+          "state_effect_digest": "d03bdc309f78f97d23dce66c882e1b0640366e990e8221f6dac1c6cef3e82a99",
+          "state_version": 1,
+          "statement": "Attributed report: An approved delivery-dependency record states that Project AAAAAA depends on Vendor Lyra's gateway for Customer Orbit's January 31 deployment."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_03cb3ca0a0e70106f947a454fc39e3e2",
+          "object_id": "obj_095a3c42c769a750ae26684f70e8b433",
+          "source_lineage_ids": [
+            "ev_1d77332140bfb35897a332491d4edbcf",
+            "ev_f80f78a35b58949f4a9f05baf5a29719"
+          ],
+          "state_effect_digest": "b1e11bea7d449a5b3c2a0886bb5c5f441c6b3ec41ecdcd003cb0158da4470068",
+          "state_version": 2,
+          "statement": "Attributed report: A Jira issue description reports that Project AAAAAA entered the January 1 final approval review with rollback ownership unassigned at entry and received approval after 3 days; no later review episode had been measured."
+        },
+        {
+          "dimension": "Customer deployment dependency",
+          "entry_version_id": "olstev_f8b420526a6d80b1fba31af8c959d765",
+          "object_id": "obj_095a3c42c769a750ae26684f70e8b433",
+          "source_lineage_ids": [
+            "ev_218c0ace2445c9a7cc1621c29fcf5c3a",
+            "ev_70c68835fa22fe5e2060bdc074cc9e19"
+          ],
+          "state_effect_digest": "24f1b23d89bb73d3df5ad95033b1dc25d68d9524ec5340714b97ccb78d5b50a7",
+          "state_version": 3,
+          "statement": "Attributed report: An approved delivery-dependency record states that Project AAAAAA depends on Vendor Lyra's gateway for Customer Orbit's January 31 deployment; on January 22, a monitoring event reported that Vendor Lyra's gateway was unavailable and that Project AAAAAA could not run Customer Orbit acceptance tests while the gateway remained unavailable."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_ad70f56a5b142eeac46676053036b4f6",
+          "object_id": "obj_095a3c42c769a750ae26684f70e8b433",
+          "source_lineage_ids": [
+            "ev_1d77332140bfb35897a332491d4edbcf",
+            "ev_531864a83d4f3ed1620a95b788f826ed",
+            "ev_f80f78a35b58949f4a9f05baf5a29719"
+          ],
+          "state_effect_digest": "5572905738a8b2af33e0c421b66d4064fa6f620b15ca6e29eaef0649648b952c",
+          "state_version": 4,
+          "statement": "Attributed report: A Datadog review register reported that Project AAAAAA entered the January 1 final approval review with rollback ownership unassigned at entry. A corrected Jira issue description reports that Project AAAAAA received approval after 5 days, not 3 days, because the earlier ticket used the wrong start timestamp; approval remained granted. As of the earlier January 8 Jira description, no later review episode had been measured."
+        },
+        {
+          "dimension": "February final approval review",
+          "entry_version_id": "olstev_d1342284e83a63f8e4f2ca45613d007e",
+          "object_id": "obj_095a3c42c769a750ae26684f70e8b433",
+          "source_lineage_ids": [
+            "ev_2debb09738a0882fc5ead4a69815bf48"
+          ],
+          "state_effect_digest": "7a4da60df7101e78e97eddc598f3e647f6533c52c2cfdc2ae8dd984e8fd48bcf",
+          "state_version": 5,
+          "statement": "Project AAAAAA entered a new February final approval review with rollback ownership unassigned at entry and received approval the same day, for a duration of 0 days."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_e7efa78b3a1f222f21d33ddfc04e14b5",
+          "object_id": "obj_095a3c42c769a750ae26684f70e8b433",
+          "source_lineage_ids": [
+            "ev_1d77332140bfb35897a332491d4edbcf",
+            "ev_2debb09738a0882fc5ead4a69815bf48",
+            "ev_531864a83d4f3ed1620a95b788f826ed",
+            "ev_f80f78a35b58949f4a9f05baf5a29719"
+          ],
+          "state_effect_digest": "7a4da60df7101e78e97eddc598f3e647f6533c52c2cfdc2ae8dd984e8fd48bcf",
+          "state_version": 5,
+          "statement": "Attributed report: A Datadog review register reported that Project AAAAAA entered the January 1 final approval review with rollback ownership unassigned at entry. A corrected Jira issue description reports that Project AAAAAA received approval after 5 days, not 3 days, because the earlier ticket used the wrong start timestamp; approval remained granted."
+        }
+      ],
+      "episode_id": "object:obj_095a3c42c769a750ae26684f70e8b433",
+      "trajectory_id": "case:obj_095a3c42c769a750ae26684f70e8b433"
+    },
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "January deployment target acceptance",
+          "entry_version_id": "olstev_b330775fb5416469c3de06969a0dbb57",
+          "object_id": "obj_21dc9a43aa6495b72acf8b46ba1bbefa",
+          "source_lineage_ids": [
+            "ev_218c0ace2445c9a7cc1621c29fcf5c3a"
+          ],
+          "state_effect_digest": "b5f213a8234cc1774d177bffafc99a45b58f125a002448cfaa36f563cafd740b",
+          "state_version": 1,
+          "statement": "Attributed report: An approved delivery-dependency record states that Customer Orbit accepted January 31 as the deployment target for Project AAAAAA, conditional on recovery of Vendor Lyra's gateway and completion of acceptance tests."
+        },
+        {
+          "dimension": "January deployment target acceptance",
+          "entry_version_id": "olstev_e90a004341ce28ac64af67bb86c1acfa",
+          "object_id": "obj_21dc9a43aa6495b72acf8b46ba1bbefa",
+          "source_lineage_ids": [
+            "ev_218c0ace2445c9a7cc1621c29fcf5c3a",
+            "ev_bd8534223a10d01e7aaee2595d3325a3"
+          ],
+          "state_effect_digest": "7a39b6985d1948f630c8add88fd314f07c34a957f1309093b63a2055289dc6ae",
+          "state_version": 2,
+          "statement": "Attributed report: An approved delivery-dependency record states that Customer Orbit accepted January 31 as the deployment target for Project AAAAAA, conditional on recovery of Vendor Lyra's gateway and completion of acceptance tests; a January 22 public delivery update reported that the target remained a conditional forecast and was not an unconditional delivery commitment."
+        },
+        {
+          "dimension": "January deployment target acceptance",
+          "entry_version_id": "olstev_1894d750a43a1805a431466449e2d919",
+          "object_id": "obj_21dc9a43aa6495b72acf8b46ba1bbefa",
+          "source_lineage_ids": [
+            "ev_218c0ace2445c9a7cc1621c29fcf5c3a",
+            "ev_5036a8b64ffbd6be736dab916410b23c",
+            "ev_bd8534223a10d01e7aaee2595d3325a3"
+          ],
+          "state_effect_digest": "4eccca05bfa2e90e0591eb02568e50e4ffd7a1ecbb7fb1cdc889f103169cd237",
+          "state_version": 3,
+          "statement": "Attributed report: An approved delivery-dependency record states that Customer Orbit had accepted January 31 as the deployment target for Project AAAAAA, conditional on recovery of Vendor Lyra's gateway and completion of acceptance tests, and a January 22 public update described that date as a conditional forecast rather than an unconditional commitment. A January 29 executive email reported that Customer Orbit's deployment was rescheduled to February 14 after Vendor Lyra confirmed that gateway recovery could not support January 31."
+        },
+        {
+          "dimension": "Deployment reschedule public-notification status",
+          "entry_version_id": "olstev_40652eb11f2ea9752b031770fc61d3a2",
+          "object_id": "obj_21dc9a43aa6495b72acf8b46ba1bbefa",
+          "source_lineage_ids": [
+            "ev_5036a8b64ffbd6be736dab916410b23c"
+          ],
+          "state_effect_digest": "4eccca05bfa2e90e0591eb02568e50e4ffd7a1ecbb7fb1cdc889f103169cd237",
+          "state_version": 3,
+          "statement": "Attributed report: As of January 29, an executive email reported that the rescheduling of Customer Orbit's deployment of Project AAAAAA had not yet been made public."
+        },
+        {
+          "dimension": "January deployment target acceptance",
+          "entry_version_id": "olstev_236ea3e674a086d22e6fdca738664a56",
+          "object_id": "obj_21dc9a43aa6495b72acf8b46ba1bbefa",
+          "source_lineage_ids": [
+            "ev_218c0ace2445c9a7cc1621c29fcf5c3a",
+            "ev_3af54fc407b6fb493951315aae3dd0fe",
+            "ev_5036a8b64ffbd6be736dab916410b23c",
+            "ev_bd8534223a10d01e7aaee2595d3325a3"
+          ],
+          "state_effect_digest": "9c01c7e133f7063f0bcd82fad2729a3bfb9cabef6d0312e88dad35e746b345d8",
+          "state_version": 4,
+          "statement": "Attributed report: An approved delivery-dependency record states that Customer Orbit had accepted January 31 as the deployment target for Project AAAAAA, conditional on recovery of Vendor Lyra's gateway and completion of acceptance tests, and a January 22 public update described that date as a conditional forecast rather than an unconditional commitment. A January 29 executive email reported that Customer Orbit's deployment was rescheduled to February 14 after Vendor Lyra confirmed that gateway recovery could not support January 31. A February 5 approved public customer notice reports that Customer Orbit accepted February 14 as the revised target, still conditional on completed acceptance tests, and that January 31 was superseded."
+        },
+        {
+          "dimension": "Deployment reschedule public-notification status",
+          "entry_version_id": "olstev_66118def6ddb80957822630b9e050ede",
+          "object_id": "obj_21dc9a43aa6495b72acf8b46ba1bbefa",
+          "source_lineage_ids": [
+            "ev_3af54fc407b6fb493951315aae3dd0fe",
+            "ev_5036a8b64ffbd6be736dab916410b23c"
+          ],
+          "state_effect_digest": "9c01c7e133f7063f0bcd82fad2729a3bfb9cabef6d0312e88dad35e746b345d8",
+          "state_version": 4,
+          "statement": "Attributed report: A January 29 executive email reported that the rescheduling of Customer Orbit's deployment of Project AAAAAA had not yet been made public; by February 5, an approved public customer notice reported Customer Orbit's acceptance of February 14 as the revised deployment target, conditional on completed acceptance tests, with January 31 superseded."
+        }
+      ],
+      "episode_id": "object:obj_21dc9a43aa6495b72acf8b46ba1bbefa",
+      "trajectory_id": "case:obj_21dc9a43aa6495b72acf8b46ba1bbefa"
+    },
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "Gateway availability and recovery timing",
+          "entry_version_id": "olstev_a8dca811bd03d431fbe5021dde4e19de",
+          "object_id": "obj_4fc94a472e6d7ad507903a0b83cc8110",
+          "source_lineage_ids": [
+            "ev_70c68835fa22fe5e2060bdc074cc9e19"
+          ],
+          "state_effect_digest": "a46afc961a8ed2d328a155508f1759cfe660be4d40e223c7274100c1c2b24abc",
+          "state_version": 1,
+          "statement": "On January 22, Vendor Lyra's gateway was unavailable following a regional outage, and Vendor Lyra's incident commander had not issued a recovery time."
+        },
+        {
+          "dimension": "Gateway availability and recovery timing",
+          "entry_version_id": "olstev_0c403644687663ac04c133633df1a42e",
+          "object_id": "obj_4fc94a472e6d7ad507903a0b83cc8110",
+          "source_lineage_ids": [
+            "ev_5036a8b64ffbd6be736dab916410b23c",
+            "ev_70c68835fa22fe5e2060bdc074cc9e19"
+          ],
+          "state_effect_digest": "05b2fe1efbe0524b8b6960d13a3900fcaead0107bb6d2c33e12857500da73c5b",
+          "state_version": 2,
+          "statement": "Attributed report: On January 22, a monitoring event reported that Vendor Lyra's gateway was unavailable following a regional outage and that Vendor Lyra's incident commander had not issued a recovery time. A January 29 executive email reported that Vendor Lyra had confirmed gateway recovery could not support Customer Orbit's January 31 deployment of Project AAAAAA."
+        }
+      ],
+      "episode_id": "object:obj_4fc94a472e6d7ad507903a0b83cc8110",
+      "trajectory_id": "case:obj_4fc94a472e6d7ad507903a0b83cc8110"
+    },
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_152f08b59ef999b6ba68c17f65d76ee0",
+          "object_id": "obj_6f2ea0b4b68f37a77e92efd9ca5780ee",
+          "source_lineage_ids": [
+            "ev_b4821d935692e70641e60470cf6087d9"
+          ],
+          "state_effect_digest": "eb55d1582d4638c34fecc89c884a74302afa6efc32503a3851c67429b7c6e3d4",
+          "state_version": 1,
+          "statement": "As recorded on January 1, Project DDDDDD had entered its January final approval review with rollback ownership assigned before entry; approval remained pending and review duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_7c05084982ef62b3d7eaaa8e51e3c483",
+          "object_id": "obj_6f2ea0b4b68f37a77e92efd9ca5780ee",
+          "source_lineage_ids": [
+            "ev_2c222fe0e69d33cd9f115c30b6bb7097",
+            "ev_b4821d935692e70641e60470cf6087d9"
+          ],
+          "state_effect_digest": "92428c4b89c289e6c14938a4408aba6b375f2af61645438b1c6a9929cb7de866",
+          "state_version": 2,
+          "statement": "Attributed report: A Jira issue description reports that Project DDDDDD entered the January 1 final approval review with rollback ownership assigned before entry and received approval after 0 days; no later review episode had been measured."
+        }
+      ],
+      "episode_id": "object:obj_6f2ea0b4b68f37a77e92efd9ca5780ee",
+      "trajectory_id": "case:obj_6f2ea0b4b68f37a77e92efd9ca5780ee"
+    },
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_f83f98ef9c8391d47e29df6e66be6660",
+          "object_id": "obj_85048c99e0bd19f319cfbdd0e2951d1b",
+          "source_lineage_ids": [
+            "ev_2e43eb1cc8a0caf0621a43dbe80893d3"
+          ],
+          "state_effect_digest": "ef179b8daa73d5ba98885f5a920c3967d79f0ffc24322c06dd4e3f6bf4d0cbe5",
+          "state_version": 1,
+          "statement": "As recorded on January 1, Project BBBBBB had entered its January final approval review with rollback ownership unassigned at entry; approval remained pending and review duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_25edf832736aaa93110b64e7c6f068cd",
+          "object_id": "obj_85048c99e0bd19f319cfbdd0e2951d1b",
+          "source_lineage_ids": [
+            "ev_0aaaa46ce3395a5caac8f004d9a45802",
+            "ev_2e43eb1cc8a0caf0621a43dbe80893d3"
+          ],
+          "state_effect_digest": "8aaf2e92fd9a5537947ca6693729dfe9c9d7d05147ffc7749461e439ba7f0583",
+          "state_version": 2,
+          "statement": "Attributed report: A Jira issue description reports that Project BBBBBB entered the January 1 final approval review with rollback ownership unassigned at entry and received approval after 4 days; no later review episode had been measured."
+        },
+        {
+          "dimension": "February final approval review",
+          "entry_version_id": "olstev_82f1d911baa09858e3ac9d99f7fc9efe",
+          "object_id": "obj_85048c99e0bd19f319cfbdd0e2951d1b",
+          "source_lineage_ids": [
+            "ev_273113ddf45216652514cbad11737628"
+          ],
+          "state_effect_digest": "1966606cbe31c07bd85e70a0af4dcef835f551e2db4458b7971f9bde076a2401",
+          "state_version": 3,
+          "statement": "Project BBBBBB entered a new February final approval review with rollback ownership unassigned at entry and received approval the same day, for a duration of 0 days."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_8f26b121929cf8dca70f5d26ebfed252",
+          "object_id": "obj_85048c99e0bd19f319cfbdd0e2951d1b",
+          "source_lineage_ids": [
+            "ev_0aaaa46ce3395a5caac8f004d9a45802",
+            "ev_273113ddf45216652514cbad11737628",
+            "ev_2e43eb1cc8a0caf0621a43dbe80893d3"
+          ],
+          "state_effect_digest": "1966606cbe31c07bd85e70a0af4dcef835f551e2db4458b7971f9bde076a2401",
+          "state_version": 3,
+          "statement": "Attributed report: A Datadog review register and a Jira issue description report that Project BBBBBB entered the January 1 final approval review with rollback ownership unassigned at entry and received approval after 4 days."
+        }
+      ],
+      "episode_id": "object:obj_85048c99e0bd19f319cfbdd0e2951d1b",
+      "trajectory_id": "case:obj_85048c99e0bd19f319cfbdd0e2951d1b"
+    },
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_3d0bcee9dfba3815fda24b0a8fd8fca2",
+          "object_id": "obj_9329a05f138f9e6109fec1abfd0c74ae",
+          "source_lineage_ids": [
+            "ev_58954b0452aefdb7b09ff302ee691d07"
+          ],
+          "state_effect_digest": "fae5948b4217bdf5ef32542d9d87e3b70a261f94859998c571f63eab43bbcb24",
+          "state_version": 1,
+          "statement": "As recorded on January 1, Project FFFFFF had entered its January final approval review with rollback ownership assigned before entry; approval remained pending and review duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_ed2a05021b683db4fa97881c57cd8cb3",
+          "object_id": "obj_9329a05f138f9e6109fec1abfd0c74ae",
+          "source_lineage_ids": [
+            "ev_58954b0452aefdb7b09ff302ee691d07",
+            "ev_86c6e942e309d43f4f187bbaae92fb52"
+          ],
+          "state_effect_digest": "53d274960d676e22f662a3a704356e1b244f3ec9ed31818adca96a69d25427f3",
+          "state_version": 2,
+          "statement": "Attributed report: A Jira issue description reports that Project FFFFFF entered the January 1 final approval review with rollback ownership assigned before entry and received approval after 0 days; no later review episode had been measured."
+        }
+      ],
+      "episode_id": "object:obj_9329a05f138f9e6109fec1abfd0c74ae",
+      "trajectory_id": "case:obj_9329a05f138f9e6109fec1abfd0c74ae"
+    },
+    {
+      "access_scope_digest": "cb4e23f06d34fb89e047abe89e48f17027112504b76143b2216436034f9a6859",
+      "entries": [
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_844b838966b2a057098e69e8f5bb1540",
+          "object_id": "obj_d04a3bb19b64c11f527495c2b8d6a3b9",
+          "source_lineage_ids": [
+            "ev_12c731a9fd92d14e8e52344a22122e89"
+          ],
+          "state_effect_digest": "de4d9b08a6f9c632f4f4f8171124ad9cc4037e7a43ddd10bd2b387fd519de222",
+          "state_version": 1,
+          "statement": "As recorded on January 1, Project EEEEEE had entered its January final approval review with rollback ownership assigned before entry; approval remained pending and review duration was not yet known."
+        },
+        {
+          "dimension": "January final approval review",
+          "entry_version_id": "olstev_dd6845ef6f00d5831497dbd9ae9271dc",
+          "object_id": "obj_d04a3bb19b64c11f527495c2b8d6a3b9",
+          "source_lineage_ids": [
+            "ev_12c731a9fd92d14e8e52344a22122e89",
+            "ev_34ec2dd77e146039a61fd143d91edd69"
+          ],
+          "state_effect_digest": "529df266e401dd519fa2c567010abb3e06eb24ff7ddf91cad347bf54fe8ffd3d",
+          "state_version": 2,
+          "statement": "Attributed report: A Jira issue description reports that Project EEEEEE entered the January 1 final approval review with rollback ownership assigned before entry and received approval after 0 days; no later review episode had been measured."
+        }
+      ],
+      "episode_id": "object:obj_d04a3bb19b64c11f527495c2b8d6a3b9",
+      "trajectory_id": "case:obj_d04a3bb19b64c11f527495c2b8d6a3b9"
+    }
+  ],
+  "why_useful": "Its recorded observed support changed. Resolve the same claim; a different hypothesis is separate work."
+}

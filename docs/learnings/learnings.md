@@ -5539,3 +5539,12 @@ control is necessary to determine whether added structure helps. In this screen 
 Exact substring inheritance also makes punctuation changes require new Evidence. This is a protocol
 seam, not a false-fact detection. Align model schema, instructions and compiler invariants before
 promoting a wire; the prototype's mandatory assertion part was not fully expressed to the model.
+
+## LRN-20260908-TEMPORAL-01 — Grounds for a question are not proof of its answer
+
+Both clean live policies correctly identified that all review outcomes were pending and proposed an
+Investigation. A shared validator rejected those outputs because no assessed case supported or refuted
+the empirical hypothesis. Exact observed pending facts can ground an inquiry without becoming belief
+support. Preserve that distinction through validation, persistence and replay; do not make models mark
+unknown outcomes as support merely to satisfy the runtime. Regression controls retain the learned-belief
+rejection and verify inquiry persistence without synthesized State writes.
