@@ -81,6 +81,8 @@ class ReconciliationSignalType(Contract):
 
 
 class ReconciliationEvidence(Contract):
+    surface: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
+    parent_item_id: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     handle: RunHandle
     content: NonEmpty
     source_handle: RunHandle
@@ -92,6 +94,7 @@ class ReconciliationEvidence(Contract):
     revision_key: NonEmpty | None = None
     predecessor_revision_key: NonEmpty | None = None
     quality_flags: tuple[NonEmpty, ...] = ()
+    author_object_handle: RunHandle | None = Field(default=None, exclude_if=lambda v: v is None)
     bound_object_handles: tuple[RunHandle, ...] = ()
 
     @model_validator(mode="after")
@@ -100,6 +103,11 @@ class ReconciliationEvidence(Contract):
             raise ValueError("reconciliation Evidence requires an Evidence handle")
         if self.source_handle.kind != HandleKind.SOURCE_INSTANCE:
             raise ValueError("reconciliation Evidence requires a source handle")
+        if (
+            self.author_object_handle is not None
+            and self.author_object_handle.kind != HandleKind.OBJECT
+        ):
+            raise ValueError("reconciliation source author requires an Object handle")
         if any(handle.kind != HandleKind.OBJECT for handle in self.bound_object_handles):
             raise ValueError("reconciliation Evidence bindings require Object handles")
         if len(self.bound_object_handles) != len(set(self.bound_object_handles)):
@@ -234,6 +242,11 @@ class BeliefReconciliationRequest(Contract):
             raise ValueError("reconciliation targets must belong to the Object catalog")
         if any(not set(item.bound_object_handles) <= set(catalog) for item in self.evidence):
             raise ValueError("reconciliation Evidence references an unavailable Object")
+        if any(
+            e.author_object_handle is not None and e.author_object_handle not in catalog
+            for e in self.evidence
+        ):
+            raise ValueError("reconciliation Evidence references an unavailable author")
         stable_question_ids = tuple(item.stable_question_id for item in self.stable_questions)
         if len(stable_question_ids) != len(set(stable_question_ids)):
             raise ValueError("reconciliation stable questions must be unique")
@@ -549,10 +562,13 @@ def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationReq
             source_created_at=item.source_created_at,
             source_updated_at=item.source_updated_at,
             source_item_key=item.source_item_key,
+            surface=item.surface,
+            parent_item_id=item.parent_item_id,
             revision_key=item.revision_key,
             predecessor_revision_key=item.predecessor_revision_key,
             quality_flags=item.quality_flags,
             bound_object_handles=item.bound_object_handles,
+            author_object_handle=item.author_object_handle,
         )
         for item in visible
     )
@@ -564,7 +580,6 @@ def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationReq
             ReconciliationSignalType(
                 signal_type=item.signal_type,
                 description=item.description,
-
             )
             for item in signal_type_definitions(value.signal_type for value in evidence)
         ),
@@ -699,7 +714,6 @@ def compile_reconciliation(
                 active_statements.add(statement)
                 additions.append(
                     StateEntryAdd(
-
                         dimension=belief.topic,
                         lifecycle=(
                             belief.lifecycle

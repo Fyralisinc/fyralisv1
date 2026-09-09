@@ -319,6 +319,8 @@ def _evidence(item: dict[str, Any]) -> ReconciliationEvidence:
         source_created_at=_optional_datetime(item, "source_created_at"),
         source_updated_at=_optional_datetime(item, "source_updated_at"),
         source_item_key=cast(str | None, item.get("source_item_key")),
+        surface=cast(str | None, item.get("surface")),
+        parent_item_id=cast(str | None, item.get("parent_item_id")),
         revision_key=cast(str | None, item.get("revision_key")),
         predecessor_revision_key=cast(str | None, item.get("predecessor_revision_key")),
         quality_flags=tuple(cast(list[str], item["quality_flags"])),

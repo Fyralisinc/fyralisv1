@@ -1,0 +1,599 @@
+[
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U01",
+    "kind": "person",
+    "name": "Elena Markovic",
+    "surfaces": [
+      "Elena Markovic",
+      "@elena",
+      "U01",
+      "Elena"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U02",
+    "kind": "person",
+    "name": "Jonah Reed",
+    "surfaces": [
+      "Jonah Reed",
+      "@jonah",
+      "U02",
+      "Jonah"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U03",
+    "kind": "person",
+    "name": "Mina Patel",
+    "surfaces": [
+      "Mina Patel",
+      "@mina",
+      "U03",
+      "Mina"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U04",
+    "kind": "person",
+    "name": "Farah Qureshi",
+    "surfaces": [
+      "Farah Qureshi",
+      "@farah",
+      "U04",
+      "Farah"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U05",
+    "kind": "person",
+    "name": "Priya Nair",
+    "surfaces": [
+      "Priya Nair",
+      "@priya",
+      "U05",
+      "Priya"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U06",
+    "kind": "person",
+    "name": "Evan Brooks",
+    "surfaces": [
+      "Evan Brooks",
+      "@evan",
+      "U06",
+      "Evan"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U07",
+    "kind": "person",
+    "name": "Luis Ortega",
+    "surfaces": [
+      "Luis Ortega",
+      "@luis",
+      "U07",
+      "Luis"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U08",
+    "kind": "person",
+    "name": "Alex Chen",
+    "surfaces": [
+      "Alex Chen",
+      "@achen",
+      "U08"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U09",
+    "kind": "person",
+    "name": "Alex Morgan",
+    "surfaces": [
+      "Alex Morgan",
+      "@amorgan",
+      "U09"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U10",
+    "kind": "person",
+    "name": "Ilya Sokolov",
+    "surfaces": [
+      "Ilya Sokolov",
+      "@ilya",
+      "U10",
+      "Ilya"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U11",
+    "kind": "person",
+    "name": "Ben Okafor",
+    "surfaces": [
+      "Ben Okafor",
+      "@ben",
+      "U11",
+      "Ben"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U12",
+    "kind": "person",
+    "name": "Sara Kim",
+    "surfaces": [
+      "Sara Kim",
+      "@sara",
+      "U12",
+      "Sara"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U13",
+    "kind": "person",
+    "name": "Nikhil Rao",
+    "surfaces": [
+      "Nikhil Rao",
+      "@nikhil",
+      "U13",
+      "Nikhil"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U14",
+    "kind": "person",
+    "name": "Mei Tan",
+    "surfaces": [
+      "Mei Tan",
+      "@mei",
+      "U14",
+      "Mei"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U15",
+    "kind": "person",
+    "name": "Tomas Silva",
+    "surfaces": [
+      "Tomas Silva",
+      "@tomas",
+      "U15",
+      "Tomas"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U16",
+    "kind": "person",
+    "name": "Zoe Hart",
+    "surfaces": [
+      "Zoe Hart",
+      "@zoe",
+      "U16",
+      "Zoe"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U17",
+    "kind": "person",
+    "name": "Leo Martins",
+    "surfaces": [
+      "Leo Martins",
+      "@leo",
+      "U17",
+      "Leo"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U18",
+    "kind": "person",
+    "name": "Hana Park",
+    "surfaces": [
+      "Hana Park",
+      "@hana",
+      "U18",
+      "Hana"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U19",
+    "kind": "person",
+    "name": "Oscar Diaz",
+    "surfaces": [
+      "Oscar Diaz",
+      "@oscar",
+      "U19",
+      "Oscar"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U20",
+    "kind": "person",
+    "name": "Sofia Laurent",
+    "surfaces": [
+      "Sofia Laurent",
+      "@sofia",
+      "U20",
+      "Sofia"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U21",
+    "kind": "person",
+    "name": "Noah Williams",
+    "surfaces": [
+      "Noah Williams",
+      "@noah",
+      "U21",
+      "Noah"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U22",
+    "kind": "person",
+    "name": "Bea Collins",
+    "surfaces": [
+      "Bea Collins",
+      "@bea",
+      "U22",
+      "Bea"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U23",
+    "kind": "person",
+    "name": "Grace Liu",
+    "surfaces": [
+      "Grace Liu",
+      "@grace",
+      "U23",
+      "Grace"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U24",
+    "kind": "person",
+    "name": "Victor Allen",
+    "surfaces": [
+      "Victor Allen",
+      "@victor",
+      "U24",
+      "Victor"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "U25",
+    "kind": "person",
+    "name": "Camille Dubois",
+    "surfaces": [
+      "Camille Dubois",
+      "@camille",
+      "U25",
+      "Camille"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:20:00Z",
+    "definition_record": "N002",
+    "key": "morgan-bell",
+    "kind": "person",
+    "name": "Morgan Bell",
+    "surfaces": [
+      "Morgan Bell",
+      "Morgan"
+    ]
+  },
+  {
+    "available_at": "2026-08-25T14:00:00Z",
+    "definition_record": "N020",
+    "key": "rhea",
+    "kind": "person",
+    "name": "Rhea",
+    "surfaces": [
+      "Rhea"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:20:00Z",
+    "definition_record": "N002",
+    "key": "rook",
+    "kind": "organization",
+    "name": "Rook Systems",
+    "surfaces": [
+      "Rook Systems",
+      "Rook"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:20:00Z",
+    "definition_record": "N002",
+    "key": "juniper",
+    "kind": "organization",
+    "name": "Juniper Fleet",
+    "surfaces": [
+      "Juniper Fleet",
+      "Juniper"
+    ]
+  },
+  {
+    "available_at": "2026-07-02T10:20:00Z",
+    "definition_record": "J002",
+    "key": "tidal",
+    "kind": "organization",
+    "name": "Tidal Instruments",
+    "surfaces": [
+      "Tidal Instruments",
+      "Tidal"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:20:00Z",
+    "definition_record": "N002",
+    "key": "harbor",
+    "kind": "project",
+    "name": "Harbor",
+    "surfaces": [
+      "Harbor"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:20:00Z",
+    "definition_record": "N002",
+    "key": "anchor",
+    "kind": "project",
+    "name": "Anchor",
+    "surfaces": [
+      "Anchor"
+    ]
+  },
+  {
+    "available_at": "2026-07-02T13:10:00Z",
+    "definition_record": "N003",
+    "key": "quarry",
+    "kind": "project",
+    "name": "Quarry",
+    "surfaces": [
+      "Quarry"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:20:00Z",
+    "definition_record": "N002",
+    "key": "loom",
+    "kind": "project",
+    "name": "Loom",
+    "surfaces": [
+      "Loom"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:20:00Z",
+    "definition_record": "N002",
+    "key": "lens",
+    "kind": "project",
+    "name": "Lens",
+    "surfaces": [
+      "Lens"
+    ]
+  },
+  {
+    "available_at": "2026-07-02T13:10:00Z",
+    "definition_record": "N003",
+    "key": "relay",
+    "kind": "project",
+    "name": "Relay",
+    "surfaces": [
+      "Relay"
+    ]
+  },
+  {
+    "available_at": "2026-07-02T13:10:00Z",
+    "definition_record": "N003",
+    "key": "cedar",
+    "kind": "project",
+    "name": "Cedar",
+    "surfaces": [
+      "Cedar"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:00:00Z",
+    "definition_record": "N001",
+    "key": "page:people-directory",
+    "kind": "document",
+    "name": "People / who to ask",
+    "surfaces": [
+      "People / who to ask"
+    ]
+  },
+  {
+    "available_at": "2026-07-01T08:20:00Z",
+    "definition_record": "N002",
+    "key": "page:harbor-agreement",
+    "kind": "document",
+    "name": "Harbor: Juniper shadow pilot, working agreement",
+    "surfaces": [
+      "Harbor: Juniper shadow pilot, working agreement"
+    ]
+  },
+  {
+    "available_at": "2026-07-02T13:10:00Z",
+    "definition_record": "N003",
+    "key": "page:july-allocation",
+    "kind": "document",
+    "name": "July allocation",
+    "surfaces": [
+      "July allocation"
+    ]
+  },
+  {
+    "available_at": "2026-07-06T14:00:00Z",
+    "definition_record": "N004",
+    "key": "page:loom-exp-12",
+    "kind": "document",
+    "name": "Experiment 12: adaptive operator choice",
+    "surfaces": [
+      "Experiment 12: adaptive operator choice"
+    ]
+  },
+  {
+    "available_at": "2026-07-14T15:30:00Z",
+    "definition_record": "N006",
+    "key": "page:replay-recipe",
+    "kind": "document",
+    "name": "Replay recipe r3",
+    "surfaces": [
+      "Replay recipe r3"
+    ]
+  },
+  {
+    "available_at": "2026-07-15T16:30:00Z",
+    "definition_record": "N019",
+    "key": "page:loom-policy-review",
+    "kind": "document",
+    "name": "Switching policy review",
+    "surfaces": [
+      "Switching policy review"
+    ]
+  },
+  {
+    "available_at": "2026-07-20T16:00:00Z",
+    "definition_record": "N018",
+    "key": "page:epoch-fence-design",
+    "kind": "document",
+    "name": "Epoch fence review \u2014 working notes, July 20",
+    "surfaces": [
+      "Epoch fence review \u2014 working notes, July 20"
+    ]
+  },
+  {
+    "available_at": "2026-07-30T13:00:00Z",
+    "definition_record": "N009",
+    "key": "page:harbor-rollback",
+    "kind": "document",
+    "name": "Harbor rollback draft 4",
+    "surfaces": [
+      "Harbor rollback draft 4"
+    ]
+  },
+  {
+    "available_at": "2026-08-10T08:30:00Z",
+    "definition_record": "N011",
+    "key": "page:august-coverage",
+    "kind": "document",
+    "name": "Harbor coverage, August 10\u201321",
+    "surfaces": [
+      "Harbor coverage, August 10\u201321"
+    ]
+  },
+  {
+    "available_at": "2026-08-14T16:00:00Z",
+    "definition_record": "N012",
+    "key": "page:data-questions",
+    "kind": "document",
+    "name": "Juniper data questions \u2014 still open",
+    "surfaces": [
+      "Juniper data questions \u2014 still open"
+    ]
+  },
+  {
+    "available_at": "2026-08-18T16:00:00Z",
+    "definition_record": "N013",
+    "key": "page:trace-review",
+    "kind": "document",
+    "name": "Restricted staging trace review",
+    "surfaces": [
+      "Restricted staging trace review"
+    ]
+  },
+  {
+    "available_at": "2026-08-20T15:00:00Z",
+    "definition_record": "N014",
+    "key": "page:cedar-draft",
+    "kind": "document",
+    "name": "Cedar draft checklist",
+    "surfaces": [
+      "Cedar draft checklist"
+    ]
+  },
+  {
+    "available_at": "2026-08-25T14:00:00Z",
+    "definition_record": "N020",
+    "key": "page:juniper-review-0825",
+    "kind": "document",
+    "name": "Juniper review \u2014 selected notes",
+    "surfaces": [
+      "Juniper review \u2014 selected notes"
+    ]
+  },
+  {
+    "available_at": "2026-08-28T15:30:00Z",
+    "definition_record": "N016",
+    "key": "page:pilot-outcome",
+    "kind": "document",
+    "name": "Juniper pilot outcome, August 28",
+    "surfaces": [
+      "Juniper pilot outcome, August 28"
+    ]
+  },
+  {
+    "available_at": "2026-08-31T14:00:00Z",
+    "definition_record": "N017",
+    "key": "page:september-scratchpad",
+    "kind": "document",
+    "name": "September planning \u2014 proposals for discussion",
+    "surfaces": [
+      "September planning \u2014 proposals for discussion"
+    ]
+  }
+]

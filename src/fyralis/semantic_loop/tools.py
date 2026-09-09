@@ -18,8 +18,10 @@ from fyralis.semantic_loop.object_states import (
 NonEmpty = Annotated[str, Field(min_length=1)]
 
 OBJECT_STATE_ENTRY_CONTRACT = (
-    "The single fused current answer, or compact unresolved answer, to one independently changing "
-    "material question about the target Object. It is not an individual report. Explicitly name "
+    "The complete warranted answer to one independently maintained material question about the "
+    "target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed "
+    "versus confirmed status with the claim they qualify. Fuse reports answering the same "
+    "question. Explicitly name "
     "the target Object and every referenced actor with issued canonical names. Preserve semantic "
     "time: a useful latest-episode outcome or measurement need not be a present-tense condition."
 )
@@ -42,8 +44,9 @@ class StateEntryAdd(Contract):
             min_length=1,
             max_length=200,
             description=(
-                "A compact natural-language label for the independently changing Object-local "
-                "question answered by this entry."
+                "A specific natural-language question or precise label for one maintained "
+                "responsibility or situation, not a topic containing different questions. "
+                "Keep changeable answer values out of the question identity."
             ),
         ),
     ]
@@ -226,6 +229,19 @@ class RetireCall(Contract):
         return self
 
 
+class StateAddWithdrawal(Contract):
+    """Repair-only explanation; never a State mutation or identity."""
+
+    dimension: Annotated[str, Field(min_length=1, max_length=200)]
+    reason: Annotated[str, Field(min_length=1, max_length=1_000)]
+
+    @model_validator(mode="after")
+    def nonblank(self) -> "StateAddWithdrawal":
+        if not self.dimension.strip() or not self.reason.strip():
+            raise ValueError("State ADD withdrawal requires a dimension and explanation")
+        return self
+
+
 class UpdateObjectStateCall(Contract):
     tool: Literal["update_object_state"] = "update_object_state"
     object: RunHandle
@@ -234,14 +250,22 @@ class UpdateObjectStateCall(Contract):
     close: Annotated[tuple[StateEntryClosure, ...], Field(max_length=16)] = ()
     support: Annotated[tuple[StateEntrySupport, ...], Field(max_length=16)] = ()
     keep: tuple[StateEntryKeep, ...] = ()
+    withdraw_add: Annotated[tuple[StateAddWithdrawal, ...], Field(max_length=16)] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
 
     @model_validator(mode="after")
     def validate_call(self) -> "UpdateObjectStateCall":
         _is(self.object, HandleKind.OBJECT, "Object-local state target")
-        if not any((self.add, self.revise, self.close, self.support, self.keep)):
+        if not any((self.add, self.revise, self.close, self.support, self.keep, self.withdraw_add)):
             raise ValueError("Object-local state update requires an entry operation or review")
         if len(self.add) + len(self.revise) + len(self.close) + len(self.support) > 16:
             raise ValueError("Object-local state update exceeds the entry-operation limit")
+        withdrawn = [item.dimension for item in self.withdraw_add]
+        if len(withdrawn) != len(set(withdrawn)) or set(withdrawn) & {
+            item.dimension for item in self.add
+        }:
+            raise ValueError("State ADD withdrawals must be unique and disjoint from additions")
         targets = tuple(item.entry.token for item in self.revise) + tuple(
             item.entry.token for item in self.close
         )

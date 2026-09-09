@@ -377,7 +377,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
     assert first_outcome.memory_commit is None
     assert first_outcome.object_state_receipt is not None
     assert first_provider.requests[0].object_local_states == ()
-    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v5"
+    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v6"
     assert first_provider.requests[0].signal_types[0].model_dump(mode="json") == {
         "signal_type": "issue_tracker.issue.fields.description",
         "description": (
@@ -388,7 +388,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v61"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v66"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -597,6 +597,18 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
         content="Atlas expansion planning asks why the earlier launch slipped.",
     )
     bind_objects(object_registry, trigger, (atlas,), viewer)
+    object_registry.add_source_reference(
+        AddSourceReferenceRequest(
+            tenant_id=tenant,
+            object_id=atlas.object_id,
+            source_reference=SourceReferenceInput(
+                source_instance_id=trigger.candidate.source_instance_id,
+                namespace="later-history-trigger",
+                value="new-reference-after-state-formation",
+            ),
+        ),
+        "history-runtime-new-reference",
+    )
     context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -1302,7 +1314,7 @@ def test_one_local_repair_covers_all_independently_invalid_state_siblings(
     assert scope.original_ordinals == (2, 3)
     assert len(scope.invalid_calls) == 2
     assert tuple(item.ordinal for item in scope.frozen_siblings) == (1,)
-    assert "call_2:unresolved_reference[It]" in scope.issues[0].code
+    assert "call_2:object_state_target_not_named" in scope.issues[0].code
     assert "call_3:unresolved_reference[They]" in scope.issues[0].code
 
 
@@ -1425,7 +1437,7 @@ def test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_pr
     scope = provider.requests[1].repair_scope
     assert scope is not None
     assert scope.original_ordinals == (2, 3)
-    assert "call_2:unresolved_reference[Its]" in scope.issues[0].code
+    assert "call_2:object_state_target_not_named" in scope.issues[0].code
     assert "call_3:unresolved_reference[its,its]" in scope.issues[0].code
 
 
@@ -5051,7 +5063,7 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
         (
             "delivery readiness",
             SemanticDisposition.UNRESOLVED_NO_WRITE,
-            "state_reference_repair_changed_frozen_semantics",
+            "repair_add_unaccounted",
         ),
     ),
 )
@@ -5181,7 +5193,7 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
     assert scope is not None
     assert scope.original_ordinals == (1,)
     assert len(scope.frozen_siblings) == 19
-    assert "unresolved_reference[It]" in scope.issues[0].code
+    assert "object_state_target_not_named" in scope.issues[0].code
     loaded = state_store.load(
         tenant,
         viewer,

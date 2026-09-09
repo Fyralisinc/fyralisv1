@@ -1,5 +1,12 @@
 # Explicitly deferred work
 
+2026-09-09 — Automatic restructuring of already overbroad State and local-edit machinery remain
+deferred under the authorized question-continuity plan. Owner: State lifecycle implementation.
+Resume restructuring only when a current database requires conversion and the fresh-formation gate
+passes; prove representation-only lifecycle meaning, Evidence grounding, atomic replacement and
+historical interpretation first. Consider edits only after repeated preservation failures on
+correctly scoped questions. No schema, migration, split tool or extra model stage is added now.
+
 This ledger contains work that the user and plan explicitly postpone. It is not a duplicate roadmap:
 ordinary incomplete phases remain in `journey.md` and the implementation plan. Do not delete an
 entry; update its status and add resolution evidence when it is resumed or completed.
@@ -700,3 +707,133 @@ superseded context/limit expectations; the clean-checkout historical receipt tes
 source bundle; architecture has seven existing import violations and Ruff has four line-length
 violations. These are not repaired by branch consolidation. Exact failures and logs are in the
 consolidation manifest. Strict mypy passes; 819 runtime tests pass. No full-suite-green claim.
+
+### 2026-09-08 — Rook downstream execution after supplied-identity staging
+
+Preparation is complete on codex/rook-demo-known-identities: all 238 records and the supplied binding
+adapter pass provider-free ingestion/replay. Next: wire a dedicated downstream orchestration driver
+using this adapter, preserving existing worker/outbox routing, width-20 accounting, exact checkpoint
+cutoffs, normal Search/QA and automatic Learning. Do not reuse the company runner's alias binder.
+Freeze budgets/runtime hashes before live execution; no live run, assimilation test or identity
+resume occurred during staging. No cleanup is needed for compatibility paths; none were introduced.
+
+2026-09-08 Rook driver follow-through: dedicated downstream orchestration is implemented and its
+11 no-live controls pass. The earlier driver-wiring item is closed. Live semantic execution remains
+unrun; use the latest offline preflight and explicit finite caps. No automatic identity resume,
+production changes, compatibility cleanup or historical artifact deletion is required by this work.
+
+2026-09-08 first-18 pilot: live execution gate entered and stopped at the authorized July3 checkpoint.
+State qualification failed. Next: repair missing native_signal_type in the source adapter, review
+rejected target/basis associations and truncated repair diagnostics, then requalify the same pilot.
+Do not expand to later records based on operational completed=true or correct Evidence-only QA.
+
+2026-09-08 Rook repair closeout: missing source semantics and truncated diagnostics are fixed and
+live-tested on the same18 records. Remaining: ADD formation coverage during repair; deletion-policy
+and Tidal-pagination proposals disappeared while QA recovered them from source Evidence. QA Evidence
+Search and larger-run quality remain unqualified. Preserve both databases; no later ingestion yet.
+
+2026-09-08 Rook formation repair: fixture associations, source-context projection and structural ADD
+repair accountability are implemented in the isolated demo stage. Original State proposal passes
+provider-free admission with all15 meanings and qualifications preserved. Live-model formation quality,
+QA Evidence Search and later records remain unqualified. Next separately authorized gate is a fresh
+same-18 pilot using v2 preflight and existing bounded caps; do not resume either retained v1 database
+against changed inputs. No automatic identity work resumed. Original runs and the intermediate v2
+authoring snapshot are retained evidence, not active compatibility paths requiring deletion.
+
+2026-09-08 Rook v2 live gate attempted and incomplete: live-350fd82e6ee3 first call timed out.
+Remaining before live qualification: repair/prove bounded demo-clock lease recovery and retained
+attempt-cap accounting, then rerun the same18 scope. No State/QA/replay quality evidence from this
+attempt; identity resolution and later records remain outside scope. Preserve original database.
+
+2026-09-08 fresh v2 same18 live retry completed; targeted formation and three-question replay gate
+now have live evidence. Remaining company/author supplied-binding coverage, frozen-clock recovery,
+QA Evidence Search and longitudinal/later-record qualification. Earlier failure retained unchanged.
+
+2026-09-08 user approved first-week testing before binding/recovery repairs. Those repairs remain
+explicitly deferred; run bounded July8 checkpoint36 records with known limitations, no identity work.
+
+2026-09-08 first-week gate blocked at second-batch context assembly. Reproduce
+object_state_context_changed without providers in an isolated clone and capture the underlying
+conflict before repair/resume.36 stored/18 assimilated; Q004 and evolution remain unqualified.
+Known supplied bindings and clock recovery remain deferred; preserve live-d3a4d1bbfe54 evidence.
+
+2026-09-08 context reproduction complete: load_history rejects saved formation Object version after
+new source-reference registration advances registry version. Seven read-only failures reproduced.
+Repair remains: separate snapshot-visible identity/State-head validation from formation provenance,
+retain specific diagnostics, add two-stage and negative controls. No live rerun authorized/performed.
+
+2026-09-08 history-version repair complete and provider-free verified, including retained Rook
+read-only history loads and scripted lineage/replay. First-week live continuation, frozen-clock
+recovery and supplied binding gaps remain open. New runtime requires fresh matching preflight;
+original failed database/receipts remain preserved.
+
+2026-09-08 repaired-runtime live gate attempted but first-batch grounding repair exhausted after
+S104 Priya attribution lacked entry-specific person binding. Preserve live-b0bf86d2b2c6; examine
+supplied author associations and sequential diagnostics provider-free before another run. History
+repair live qualification, first-week evolution and clock recovery remain open.
+
+2026-09-08 provider-free Priya check complete: missing S104 author authority and short-circuit owner
+diagnostics jointly reproduce zero-State failure. Next repair remains reviewed author associations
+and complete independent ADD grounding diagnostics; preserve frozen valid neighbors. No live retry.
+
+2026-09-08 S104 supplied author binding and independent ADD grounding diagnostic repair complete,
+provider-free qualified. New v3 preflight ready for36-record checkpoint. Other company/author gaps,
+frozen-clock recovery and live first-week qualification remain open; no live retry this turn.
+
+2026-09-08 v3 first-batch author/diagnostic path live succeeds,17 State committed; Learning timeout
+stops first-week gate. Preserve live-1c05600f1d1e progress. Learning recovery, second-batch history/live
+evolution and QA remain open; no retry performed. Existing assimilation-clock issue is separate.
+
+2026-09-08 Learning recovery inspection: normal resume is blocked by explicit terminal failed-seed
+guard. Seed2 timeout attempt has no response, so resetting only seed status is also insufficient.
+Need bounded settled-timeout retry preserving failed attempt/frozen input/completed work and budget.
+No live call, status reset or original database change. See rook-learning-recovery-check-20260908.md.
+
+2026-09-08 Learning settled-timeout retry implemented and provider-free qualified (48 tests and
+actual Rook clone). Live recovery remains open; clone original failed DB, preserve original frozen
+bundle and physical counters. Never continue from scripted proof DB. Existing clock/binding gaps
+remain deferred. No live provider/embedding attempts spent on this repair.
+
+2026-09-08 first-week36-record live gate completed on original-data recovery clone. Learning timeout
+retry and second-batch history path now live exercised; Q001-Q004 reviewed and replay call-free.
+Remaining company/other-author bindings, assimilation frozen-clock recovery, QA Evidence Search,
+true20-member batches and later longitudinal coverage. No further expansion authorized by completion.
+
+2026-09-08 later longitudinal coverage resumed through an authorized July17 cap, but stopped
+July15 on repeated unbound Loom/N019 basis. July14 whole-proposal abstention also lost State
+updates while source-grounded QA passed.67 stored/60 checkpointed; Q001-Q008 replay call-free.
+QA Evidence Search and later ownership/research/restart checkpoints remain incomplete. Existing
+binding and repair boundaries need recorded-case diagnosis before further live coverage; no new
+identity work or frozen-clock repair performed. See rook-july17-continuation-20260908 report.
+
+2026-09-08 targeted July14/15 repair provider-free complete: v4 supplies explicit Notion project
+references; missing-trigger repair preserves siblings; activated-Investigation bookkeeping no longer
+masks abstention; driver stops before advancing.132 regression and32 overlapping final-consumer
+checks pass. Live July17/Search gate remains open and needs fresh v4 execution, not a resumed v3
+cursor. No live calls or general identity/frozen-clock work performed. See July grounding repair report.
+
+2026-09-08 fresh v4 live-bf3dc5c35bea stopped at first-call300-second provider timeout.
+18 stored, zero State/Learning/QA,1 model/0 embedding attempts; retryable batch and all receipts
+preserved. No automatic retry or expansion. July17/Search live gate remains incomplete and known
+clock/provider recovery boundary remains open. Execution company label now derives from manifest;
+preflight refreshed before run. See rook-v4-july17-live-20260908 report.
+
+2026-09-08 authorized fresh v4 retry saves18 first-batch State entries; Learning then rejects
+one quoted clause solely for initial capitalization (“The” vs issued “the”). All five observation
+IDs issued; four other quotes exact.5 model/3 embedding attempts, one State-history Search, no QA.
+State and failed response/dump preserved; no further retry or edit. July17/Search gate remains
+open pending targeted quote-validation repair. See rook-v4-july17-retry-20260908 report.
+
+2026-09-09 question-continuity implementation is present; qualification remains open. The current
+bounded semantic checks have settled and their exact negative cases are retained. Outstanding gates include
+legacy scope preservation, strict independent-question isolation, actual source-dependent Search
+recovery, source-complete/compact Q009 synthesis comparison, as-known QA cutoffs, narrower-State
+Learning/company fallback, remaining relevant regression adjudication and the staged 18/78/238
+demo. The full-company rerun has not started. Automatic restructuring/local-edit deferral at the
+top of this file remains unchanged. See state-question-continuity-repair-20260909.md.
+
+2026-09-09 bounded verification closes live native-author projection and actual missing-source
+Search recovery. The legacy scope/modality gate remains open after one rejected clarification
+experiment. Supported redundant wording is a nonblocking quality finding under the user-approved
+bounded follow-up. The conditional 18-record pilot has not started; no new runtime change was
+installed in this round. See rook-bounded-verification-20260909.md.

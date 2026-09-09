@@ -395,7 +395,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessmen
         assert state_schema["properties"]["object"]["enum"] == [atlas.token]
         assert state_schema["properties"]["add"]["items"]["properties"]["statement"][
             "description"
-        ].startswith("The single fused current answer")
+        ].startswith("The complete warranted answer")
         assert (
             state_schema["properties"]["add"]["items"]["properties"]["statement"]["maxLength"]
             == 1_980
@@ -772,6 +772,53 @@ def test_historical_object_state_projection_enforces_order_and_turn_bounds() -> 
     )
     with pytest.raises(ValidationError, match="at most eight historical Object States"):
         SemanticTurnRequest(**values)
+
+
+@pytest.mark.parametrize("has_author", [False, True])
+@pytest.mark.parametrize("visible", [False, True])
+def test_provider_preserves_native_author_as_a_separate_issued_object(has_author, visible) -> None:
+    request = _request()
+    author = RunHandle(kind=HandleKind.OBJECT, token="source-author")
+    context = request.context.model_copy(
+        update={
+            "resolved_objects": (
+                *request.context.resolved_objects,
+                ContextObject(handle=author, kind="person", canonical_name="Ari"),
+            ),
+            "visible_evidence": (
+                request.context.visible_evidence[0].model_copy(
+                    update={"author_object_handle": author if has_author else None}
+                ),
+            ),
+        }
+    )
+    provider = CodexCliProvider(CodexCliConfig())
+    request = request.model_copy(
+        update={
+            "context": context,
+            "model_evidence_handles": request.model_evidence_handles if visible else (),
+        }
+    )
+    rendered = provider.render_prompt(request)
+    payload = json.loads(
+        rendered.split("SEMANTIC_TURN_REQUEST_JSON_BEGIN\n", 1)[1].split(
+            "\nSEMANTIC_TURN_REQUEST_JSON_END", 1
+        )[0]
+    )
+    if not visible:
+        assert payload["record_catalog"]["evidence"] == []
+        assert all(obj["handle"] != "source-author" for obj in payload["record_catalog"]["objects"])
+        return
+    evidence = payload["record_catalog"]["evidence"][0]
+    assert evidence["bound_object_handles"] == ["object-1"]
+    if has_author:
+        assert evidence["author_object_handle"] == "source-author"
+        assert any(
+            obj["handle"] == "source-author" and obj["canonical_name"] == "Ari"
+            for obj in payload["record_catalog"]["objects"]
+        )
+    else:
+        assert "author_object_handle" not in evidence
 
 
 def test_codex_cli_provider_projects_only_semantic_context_into_the_prompt() -> None:

@@ -1,0 +1,53 @@
+{
+  "base_commit": "4eded8255397e51eeb45d9a50bb3e15d84c701cf",
+  "files": {
+    "bindings.json": "f0033cf18eaff6ec32a8854e0b2d1d5b5022313493df25c99d9c69991917c55f",
+    "identities.json": "b352f622027b4500a388817286c0dc820f53d1a41850485a231ba8d814cca723",
+    "questions.json": "bb301a2700b77a2bbd5c0f04cd630a6c6811ac96d27c016c08636ff45c13c270",
+    "schedule.json": "04414f13a1ccaa128ef293c503dab92b21a1e2d2a0b54af5f86d8494f5f21286"
+  },
+  "identity_mode": "supplied source-span and native project-channel references",
+  "no_explicit_mentions": [
+    "S016",
+    "S107",
+    "S126",
+    "S111",
+    "S045",
+    "S050",
+    "J021",
+    "S114",
+    "S070",
+    "S117",
+    "S118",
+    "S102"
+  ],
+  "object_count": 52,
+  "proof_boundary": "offline stage only; no runtime, identity, or model quality claim",
+  "question_count": 66,
+  "record_count": 238,
+  "source_counts": {
+    "jira": 40,
+    "notion": 20,
+    "slack": 134,
+    "standup": 44
+  },
+  "source_inputs": [
+    {
+      "path": "sources/jira.jsonl",
+      "sha256": "c40f57d7935fc1e297d3e2805405dfee17f027c61798ee787f4bdb700adc6199"
+    },
+    {
+      "path": "sources/notion.jsonl",
+      "sha256": "6488d3977d597e9b97502a847570c51b7ec7a5de4efc8450c6a7e0f535a256e4"
+    },
+    {
+      "path": "sources/slack.jsonl",
+      "sha256": "3df367cb2dc8a2490a8b4f5c3d2e037164dbbae01996cc61d5cd85ec0fbdf151"
+    },
+    {
+      "path": "sources/standup.jsonl",
+      "sha256": "7467cf379e73c52ce6e70f0ffb853642deb56672680d757c1b9e5b7a9851b2cc"
+    }
+  ],
+  "version": "rook-known-identity-v2"
+}

@@ -117,7 +117,7 @@ def test_object_state_update_is_an_evidence_bound_entry_delta() -> None:
 
     assert "origin" not in StateEntryAdd.model_json_schema()["properties"]
     statement_schema = StateEntryAdd.model_json_schema()["properties"]["statement"]
-    assert statement_schema["description"].startswith("The single fused current answer")
+    assert statement_schema["description"].startswith("The complete warranted answer")
     assert UpdateObjectStateCall.model_json_schema()["properties"]["add"]["maxItems"] == 16
     multi = UpdateObjectStateCall(
         object=atlas,

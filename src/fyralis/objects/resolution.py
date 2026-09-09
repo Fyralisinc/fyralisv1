@@ -8,6 +8,7 @@ from fyralis.foundation import ObjectId
 class GroundingCandidate:
     object_id: ObjectId
     names: tuple[str, ...]
+    is_person: bool = False
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,7 @@ _REFERENCE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _ALWAYS_UNRESOLVED_REFERENCES = frozenset({"former", "latter"})
+_PERSON_REFERENCES = frozenset({"he", "she", "him", "her", "his", "hers"})
 _SENTENCE_BOUNDARY_PATTERN = re.compile(r"[.!?\n]")
 
 
@@ -56,6 +58,7 @@ def exact_grounding_matches(
             continue
         matches.append(item)
     occupied = [(item.start, item.end) for item in matches]
+    person_ids = {candidate.object_id for candidate in candidates if candidate.is_person}
     for reference in _REFERENCE_PATTERN.finditer(meaning):
         if any(start <= reference.start() and reference.end() <= end for start, end in occupied):
             continue
@@ -64,6 +67,7 @@ def exact_grounding_matches(
             meaning,
             reference.start(),
             matches,
+            person_ids if normalized in _PERSON_REFERENCES else None,
         ):
             # The named Objects already carry canonical identity. A local pronoun is grammatical
             # reference, not evidence that the model introduced another Object. We deliberately do
@@ -86,11 +90,15 @@ def _has_prior_grounded_name(
     meaning: str,
     reference_start: int,
     matches: list[GroundingMatch],
+    required_ids: set[ObjectId] | None = None,
 ) -> bool:
     sentence_start = 0
     for boundary in _SENTENCE_BOUNDARY_PATTERN.finditer(meaning, 0, reference_start):
         sentence_start = boundary.end()
     return any(
-        item.object_ids and sentence_start <= item.start and item.end <= reference_start
+        item.object_ids
+        and sentence_start <= item.start
+        and item.end <= reference_start
+        and (required_ids is None or bool(set(item.object_ids) & required_ids))
         for item in matches
     )

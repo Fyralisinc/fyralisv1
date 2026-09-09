@@ -1,0 +1,1350 @@
+{
+  "july14": {
+    "provenance": "artifacts/evaluation/rook-july17-live-v1/live-1c05600f1d1e/physical-035",
+    "responses": [
+      {
+        "calls": [
+          {
+            "add": [
+              {
+                "dimension": "JF-9 skew-replay tail performance",
+                "lifecycle": "continuous",
+                "statement": "Reports for Loom's JF-9 replay using the unchanged Juniper Fleet capture with 92% single-facility-key traffic give p99 latency of 310 milliseconds for fixed scheduling and 740 milliseconds for adaptive scheduling; both exceeded Harbor's initial 250-millisecond planning target, and the result was described as a replay measurement rather than a production measurement.",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_8ca2c1b97efd3f4f10de9eb7"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_3077efe65e2383f88ad2dba3"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c34daf5ab86d852f8442bf4a"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_1b0839e99cb0019a77698931"
+                  }
+                ]
+              },
+              {
+                "dimension": "JF-9 tail-cause determination",
+                "lifecycle": "continuous",
+                "statement": "Loom's JF-9 tail cause remains unresolved: Ben Okafor's switching-cost explanation was reported as plausible but unisolated, Priya Nair observed an acknowledgment after an epoch change without establishing a connection, and Jonah Reed said a mechanism was needed before identifying a root cause.",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_3077efe65e2383f88ad2dba3"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c34daf5ab86d852f8442bf4a"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_1b0839e99cb0019a77698931"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_1fe09709b8444b8907536bf2"
+                  }
+                ]
+              }
+            ],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_f053e0ecc003dd63ab2db26504a5ce75"
+                },
+                "reason": "The new JF-9 work identifies Nikhil Rao as the issue assignee and Farah Qureshi as research owner but does not supersede Loom's broader July allocation among Farah Qureshi, Ben Okafor, Luis Ortega, Sara Kim, and Nikhil Rao.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_3077efe65e2383f88ad2dba3"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_a2ca0a68e5a18786ba7ae824"
+            },
+            "revise": [
+              {
+                "entry": {
+                  "token": "olste_eb54d0e46a25b2fa99149cf7826c0a67"
+                },
+                "statement": "Qualified synthesis: Noah Williams's Harbor working agreement describes Loom only as an option if its tail behavior is acceptable and not as a contractual Harbor feature. Farah Qureshi reported that Loom's speedup claim was paused while research continued, Luis Ortega reported that fixed scheduling remained the default with no customer behavior changed by the notebook work, and the corrected balanced-replay experiment reported only a 7% median improvement with \u00b16 percentage-point variation across five seeds and no p99 result. A later JF-9 replay using Juniper Fleet's 92% single-facility-key distribution reported p99 latency of 310 milliseconds for fixed scheduling and 740 milliseconds for adaptive scheduling, both above Harbor's initial 250-millisecond target; the cause remains unisolated, and Noah Williams described Loom selection and acceptance of the latency scope as separate decisions.",
+                "support_mode": "extend",
+                "epistemic_form": "qualified_synthesis",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c326b93bc7f3b1058675e5a6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0b1505eff3b37e49c2e6d061"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_17d5aa27dea74a2e097acffa"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_19c96426dc8dc0a3d823b8cd"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9b907321d7e80dd94c6637e8"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_f408750981e097f5643bb176"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_3077efe65e2383f88ad2dba3"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c34daf5ab86d852f8442bf4a"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_1b0839e99cb0019a77698931"
+                  }
+                ]
+              }
+            ],
+            "support": []
+          },
+          {
+            "add": [
+              {
+                "dimension": "Juniper Fleet hot-key capture distribution",
+                "lifecycle": "continuous",
+                "statement": "Reports about Lens's Juniper Fleet hot-key capture describe 92% of its traffic as belonging to one facility key; Morgan Bell reportedly characterized that distribution as a realistic shift change, and the team said it would run fixed and adaptive scheduling without rebalancing or normalizing the keys first.",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_8ca2c1b97efd3f4f10de9eb7"
+                  }
+                ]
+              }
+            ],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_02d89a88134a3fbfe017d61758f4fb77"
+                },
+                "reason": "The hot-key distribution and replay-checklist reports do not alter Mei Tan's documented 14:02\u201314:07 collector-input gap or the requirement not to interpret that gap as engine-processing lag.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_8ca2c1b97efd3f4f10de9eb7"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_168d872ef3253da3a3d5b008"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_7c611972f2e744dba487871c49a2e751"
+                },
+                "reason": "The new capture and recipe reports are consistent with Lens providing reproducible replay inputs and do not change the July staffing assignment to Sara Kim with Mei Tan supporting capture manifests.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_168d872ef3253da3a3d5b008"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_7f4033a1485542a9bccd925c"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_56a2aa3e4106437cecffaee3c6824e2e"
+                },
+                "reason": "The replay measurements do not establish completion of HBR-12 or change its reported To Do status and acceptance requirements.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_1b0839e99cb0019a77698931"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_e9b87caad94f593602e7c2e7194cb58e"
+                },
+                "reason": "The new evidence does not change Harbor's requirement for an honest freshness badge and visible paused-feed warning or the reported browser-time defect.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_28c060d0a1c743b36cbc879d595151fb"
+                },
+                "reason": "The JF-9 replay reinforces the existing caution around Loom claims but does not change the stored presentation guidance or establish approval for customer-facing performance claims.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_3077efe65e2383f88ad2dba3"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c34daf5ab86d852f8442bf4a"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_e3f70c60f8ce8bbf627a2adade576df7"
+                },
+                "reason": "The new technical reports do not change Harbor's established delivery, scope, customer-coordination, architecture, or proposed rollback responsibilities.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_e6c665d331db828d30c933f67c68de14"
+                },
+                "reason": "The new evidence provides no retention policy, deletion timeline, backup lifecycle, or debugging-trace authorization, so the stored open terms remain unchanged.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_5fdd047caab2e4f2dee2e19e32a1d676"
+                },
+                "reason": "The JF-9 results affect a pilot acceptance consideration but do not alter Harbor's conditional July 24 target, isolated shadow-pilot scope, or exclusions of operational-dashboard routing, multi-region scope, and general availability.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_3077efe65e2383f88ad2dba3"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_58dec4575f06009fe1da710c"
+            },
+            "revise": [
+              {
+                "entry": {
+                  "token": "olste_0bf93c1138aba727dccc87bc4fbd5792"
+                },
+                "statement": "Qualified synthesis: Noah Williams's Harbor working agreement reports initial Harbor pilot targets of p99 latency below 250 milliseconds on the agreed captured workload, result freshness below 2 seconds, and zero duplicate rows during the agreed restart sequence. A JF-9 replay on Juniper Fleet's reported 92% single-facility-key capture measured p99 latency of 310 milliseconds for fixed scheduling and 740 milliseconds for adaptive scheduling, so both configurations missed the initial latency target on that replay; the reports describe the result as non-production, leave its cause unisolated, and treat Loom selection and acceptance of the latency scope as separate decisions. Priya Nair added the epoch reset sequence to ANC-41, Hana Park accepted the handoff, and Hana Park reported beginning the acceptance run on July 9, but no visible report establishes acceptance of Anchor recovery or completion of Harbor's restart dependency. Lens's capture remains available with a documented 14:02\u201314:07 collector-input gap, while completion of the customer replay manifest is not established.",
+                "support_mode": "extend",
+                "epistemic_form": "qualified_synthesis",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c326b93bc7f3b1058675e5a6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0eecbffae9a1aa89bf560520"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_7d54552d0277e4399aa87fbd"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_bc0de35b3a3e992f3035ce4a"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_17d5aa27dea74a2e097acffa"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0a04769d0b92e49a5cac52e7"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_bbe2b240abe196c38907b945"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_8ca2c1b97efd3f4f10de9eb7"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_3077efe65e2383f88ad2dba3"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c34daf5ab86d852f8442bf4a"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_1b0839e99cb0019a77698931"
+                  }
+                ]
+              }
+            ],
+            "support": []
+          },
+          {
+            "add": [
+              {
+                "dimension": "epoch-change cancellation hypothesis",
+                "lifecycle": "continuous",
+                "statement": "Priya Nair reported that Anchor's cancellation callback can arrive after the epoch changes and that an acknowledgment was observed after an epoch change, but Priya Nair had not established whether this explains the JF-9 tail or only restart behavior; Luis Ortega was asked to review the acknowledgment and cancellation lifetime.",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_1fe09709b8444b8907536bf2"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_1b0839e99cb0019a77698931"
+                  }
+                ]
+              }
+            ],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_d9c853ca84707b9181b74313e571537d"
+                },
+                "reason": "The cancellation-path discussion does not change Priya Nair's July Anchor delivery responsibility or Evan Brooks's storage-review responsibility.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_1fe09709b8444b8907536bf2"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_7427f02ae6d531acc0e6c5e4a5919488"
+                },
+                "reason": "The new callback hypothesis does not revise Priya Nair's reported terminology problem or the variable-renaming response.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_1fe09709b8444b8907536bf2"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_3788e7935d7f2234248ab8c4ddda96e8"
+                },
+                "reason": "The observed epoch-change acknowledgment and unresolved callback hypothesis do not establish an Anchor acceptance outcome or completion of Harbor's restart dependency.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_1fe09709b8444b8907536bf2"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_1b0839e99cb0019a77698931"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_bfeee1a30141570c6bf9930d"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [
+              {
+                "dimension": "Tidal Instruments long-running example request",
+                "lifecycle": "continuous",
+                "statement": "A customer-channel report says Tidal Instruments asked why Relay's example materializes all rows into a list when Tidal Instruments' notebook runs for hours and requested an example that iterates while discarding rows; the report asks Bea Collins to consider the change after the cursor fix and does not establish that the example was changed.",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_a319c8dba7458c672fb6fb70"
+                  }
+                ]
+              }
+            ],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_ef3da93000f830cb128123d46239adae"
+                },
+                "reason": "The request directed to Bea Collins is consistent with, and does not change, the July allocation of Relay SDK delivery, examples, and customer checking.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_a319c8dba7458c672fb6fb70"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_97f3062b93f2b1b198905be0916dc652"
+                },
+                "reason": "Tidal Instruments' separate request for a memory-friendlier example does not report the pending pinned customer check's outcome or change the stored empty-page cursor-defect account.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_a319c8dba7458c672fb6fb70"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_5b4d66f9e925240ea860e825"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_e643d18f14b26cd2f5f91f9af8e7e4e8"
+                },
+                "reason": "The later JF-9 skew replay is a distinct workload and tail measurement, not another seed or correction to Experiment 12: adaptive operator choice's balanced-replay result, so the historical corrected measurement remains unchanged.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_3077efe65e2383f88ad2dba3"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c34daf5ab86d852f8442bf4a"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_1b0839e99cb0019a77698931"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_2b114b1ad0c4d0d4a545386c"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_5cc898db48c4606c7132a26bdb441085"
+                },
+                "reason": "QRY-31's completion leaves Evan Brooks as assignee and does not change the July allocation assigning Evan Brooks to drive Quarry.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_fdf45408121fe48d909dffad"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_0bb3be4b7e633667078d4cdf"
+            },
+            "revise": [
+              {
+                "entry": {
+                  "token": "olste_c437a28133a8b4a5bf52e08a262cfc03"
+                },
+                "statement": "Quarry's QRY-31 issue reports Done with Evan Brooks remaining assignee: the cold-tier rerun containing the tier setting and capture ID was accepted, making the result reviewable after the initial handoff lacked configuration. The report does not claim that the manifest itself improved cold-tier performance and supplies no performance value.",
+                "support_mode": "replace",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_fdf45408121fe48d909dffad"
+                  }
+                ]
+              }
+            ],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_5b8a8a35860afd37f018e31ec241acdd"
+                },
+                "reason": "The new Harbor and Loom replay evidence does not connect Cedar to Harbor or alter Cedar's reported experiment outcome and separation from Harbor integration.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_d3db350a53fa65d760349138455a3e3a"
+                },
+                "reason": "The new evidence does not change Cedar's July assignment to Ilya Sokolov or Farah Qureshi's protected research-time arrangement.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8f2491d44f64769fae8da49e"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_85a0e61e15352855fd2e96ae"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [
+              {
+                "dimension": "proposed acceptance-request checklist",
+                "lifecycle": "continuous",
+                "statement": "Replay recipe r3 proposes that acceptance requests attach the capture ID and checksum, key distribution, client version, tier setting, warm-up procedure, epoch-reset sequence, and one receiving reviewer who agreed to run the request; it calls for honest N/A markings when fields do not apply, rejects \u201clatest capture\u201d as a reproducible input, includes decode in timing runs, and says capture gaps should be documented rather than filled with zeroes and labeled as engine freshness. Replay recipe r3 presents this as a lightweight checklist intended to reduce reruns, not as proof that checklists prevent defects or as a requirement for a new service.",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_168d872ef3253da3a3d5b008"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_4aebd3ba0d0159f02ff7aa7d"
+                  }
+                ]
+              }
+            ],
+            "keep": [],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_7fac3fc34d9b9471a7858e50"
+            },
+            "revise": [],
+            "support": []
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "tool": "abstain",
+            "reason": "The Relay repair cannot be expressed within the issued scope: the current trigger evidence for the proposed \u201cTidal Instruments long-running example request\u201d is bound to Tidal Instruments and Bea Collins, not Relay, while repair requires preserving the same owning Object and dimension. No current trigger binds Relay, and attaching unrelated Evidence would be invalid; therefore the entire uncommitted proposal must be aborted."
+          }
+        ]
+      }
+    ],
+    "issues": "call_1:object_state_entry_basis_not_bound_to_target[add_2],call_5:object_state_target_not_bound_to_trigger",
+    "objects": {
+      "h_094fd5f8977dcedbb9c6863a": "Zoe Hart",
+      "h_0bb3be4b7e633667078d4cdf": "Quarry",
+      "h_26dfaf2d9ee11e50c9afe1f6": "Juniper Fleet",
+      "h_2b114b1ad0c4d0d4a545386c": "Experiment 12: adaptive operator choice",
+      "h_2ef59b14f52773dc3918c4e7": "Jonah Reed",
+      "h_30d6280f75206ae9978e709d": "Grace Liu",
+      "h_358279093bb4e2a85fabd136": "Alex Morgan",
+      "h_36d1cf7234a5018366d15554": "Leo Martins",
+      "h_3a1f4f02e8545a1b523b006a": "Rook Systems",
+      "h_58dec4575f06009fe1da710c": "Harbor",
+      "h_5996f54baab2f407dca506d4": "Sofia Laurent",
+      "h_5b4d66f9e925240ea860e825": "Relay",
+      "h_5e26e3fbf36c564b004fd7d7": "Alex Chen",
+      "h_6031f260e3be9f8ff601b552": "Evan Brooks",
+      "h_6a25418713a9738682285ec5": "Luis Ortega",
+      "h_7160c5c1e270b11c2e183f30": "Farah Qureshi",
+      "h_71b5421b7d1fc6be7be5fcaf": "July allocation",
+      "h_7f4033a1485542a9bccd925c": "Lens",
+      "h_7fac3fc34d9b9471a7858e50": "Replay recipe r3",
+      "h_85a0e61e15352855fd2e96ae": "Cedar",
+      "h_9f2226239ebda7630a544290": "Nikhil Rao",
+      "h_a2ca0a68e5a18786ba7ae824": "Loom",
+      "h_a612dd43e036bc5c4276f917": "Harbor: Juniper shadow pilot, working agreement",
+      "h_aab7918a52d36f40730f6e2c": "Morgan Bell",
+      "h_adef067e5a91be72f3063ec2": "Tidal Instruments",
+      "h_afcb595eb088afa69a3a27a1": "Hana Park",
+      "h_b1652508f66d1f69a018e307": "Priya Nair",
+      "h_b2236d2c638b73983e0e8bd5": "Mei Tan",
+      "h_b73111ba16d2bca93e8a70e4": "Noah Williams",
+      "h_b9fff0ae3e7f443c9f3a0063": "Oscar Diaz",
+      "h_bfeee1a30141570c6bf9930d": "Anchor",
+      "h_c5a387a114a83a209d0e0560": "Ilya Sokolov",
+      "h_ca10bec6756e4f0c754384d3": "Camille Dubois",
+      "h_d63143bcf1a0f628d2a1b8ac": "Sara Kim",
+      "h_dda3796df65f2bee66bc154b": "Bea Collins",
+      "h_e00e9516835ad8c92d1deadc": "Tomas Silva",
+      "h_e9056dbf7b7710384d813470": "Victor Allen",
+      "h_f2da0c98d69240c93ec6b823": "Ben Okafor"
+    },
+    "evidence": {
+      "h_07707dbf4ea69dfc8e9bd133": "J002",
+      "h_0a04769d0b92e49a5cac52e7": "S015",
+      "h_0a290fd05f54e82e7aad6582": "T003",
+      "h_0b1505eff3b37e49c2e6d061": "S018",
+      "h_0eecbffae9a1aa89bf560520": "J006",
+      "h_168d872ef3253da3a3d5b008": "replay-recipe",
+      "h_17d5aa27dea74a2e097acffa": "T007",
+      "h_18992163df5f513c2a9ee511": "july-allocation",
+      "h_19c96426dc8dc0a3d823b8cd": "S020",
+      "h_1b0839e99cb0019a77698931": "T010",
+      "h_1c01f62748d63901f407ef63": "T008",
+      "h_1fe09709b8444b8907536bf2": "S025",
+      "h_3077efe65e2383f88ad2dba3": "J009",
+      "h_4aebd3ba0d0159f02ff7aa7d": "S026",
+      "h_5851a71f8028514aa8da1a9e": "J007",
+      "h_5f9a1445d5544b7f17746196": "S011",
+      "h_7c0b38543325473819d18aea": "S014",
+      "h_7d54552d0277e4399aa87fbd": "J003",
+      "h_7f5c134131d9c09b66340b7d": "S013",
+      "h_80276995a76d94e8c5199f65": "J004",
+      "h_8ca2c1b97efd3f4f10de9eb7": "S023",
+      "h_8d34f57ef24b272fae55538f": "S006",
+      "h_8f2491d44f64769fae8da49e": "T009",
+      "h_9b907321d7e80dd94c6637e8": "J008",
+      "h_a319c8dba7458c672fb6fb70": "S109",
+      "h_ac340e850ede1903db840fd8": "T002",
+      "h_b5bd41519bbac25d3ed4b29f": "T006",
+      "h_bbe2b240abe196c38907b945": "J001",
+      "h_bc0de35b3a3e992f3035ce4a": "S017",
+      "h_bd274df85ed7d1d03b757be4": "S022",
+      "h_c326b93bc7f3b1058675e5a6": "harbor-agreement",
+      "h_c34daf5ab86d852f8442bf4a": "S024",
+      "h_d118e7a2c4761e493f58a356": "T005",
+      "h_da43698c25028481cad0d57e": "S019",
+      "h_f408750981e097f5643bb176": "S021",
+      "h_f9eb3e4428cd9a43413f8cc6": "S008",
+      "h_fdf45408121fe48d909dffad": "J010",
+      "h_ff859516f10d46d16bb9ff98": "T004"
+    }
+  },
+  "july15": {
+    "provenance": "artifacts/evaluation/rook-july17-live-v1/live-1c05600f1d1e/physical-038",
+    "responses": [
+      {
+        "calls": [
+          {
+            "add": [
+              {
+                "dimension": "adaptive switching policy assessment and evaluation protocol",
+                "lifecycle": "continuous",
+                "statement": "Switching policy review reports that Loom's current adaptive trigger reacts to queue length, while Nikhil Rao cautions that queue length can conflate an expensive key, an input burst, and an operator that is slower for the new distribution. Minimum-dwell and observed-processing-cost thresholds were considered but not adopted. Loom's next experiment is to compare against fixed scheduling on the same capture while examining switching count, state-transfer time, and tail latency; Nikhil Rao requested switch times over the p99 trace, Luis Ortega requires a cancellation-safe handoff before the next operator owns the subscription, and Priya Nair is investigating that boundary with Luis Ortega. Harbor may use fixed scheduling while Loom continues learning.",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0d009731a66fe95d714c8616"
+                  }
+                ]
+              }
+            ],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_eb54d0e46a25b2fa99149cf7826c0a67"
+                },
+                "reason": "Loom remains optional for Harbor, fixed scheduling remains available, and the new switching-policy evidence supplies no tail-latency or Juniper Fleet workload result that changes the retained applicability answer.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0d009731a66fe95d714c8616"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_a5d669a1b8551f061ebdcef4"
+            },
+            "revise": [
+              {
+                "entry": {
+                  "token": "olste_f053e0ecc003dd63ab2db26504a5ce75"
+                },
+                "statement": "The July allocation assigns Loom's research decision to Farah Qureshi, experiments to Ben Okafor, engine integration to Luis Ortega, and evaluation to Sara Kim and Nikhil Rao. Switching policy review further reports that Priya Nair is investigating Loom's cancellation-safe handoff boundary with Luis Ortega, while Farah Qureshi retains the research decision.",
+                "support_mode": "extend",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_3b4b9f92eb4c0763c87efc32"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  }
+                ]
+              }
+            ],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_02d89a88134a3fbfe017d61758f4fb77"
+                },
+                "reason": "The switching-policy review does not report a new Lens capture gap, correction, or final judgment, so Lens's documented Juniper Fleet collector-input gap and its interpretation remain unchanged.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_7c611972f2e744dba487871c49a2e751"
+                },
+                "reason": "The new evidence does not change Lens's July staffing or its role in providing Harbor's reproducible capture and run manifest.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_3c7b9237211f3b1e98c5ef14"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_56a2aa3e4106437cecffaee3c6824e2e"
+                },
+                "reason": "The new evidence concerns Loom evaluation and Anchor delivery allocation and does not establish completion or another status change for Harbor's HBR-12 mirror-feed work.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c8614d1864ca1633b75e06e6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9760c2fe16de9184a39971fc"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_0bf93c1138aba727dccc87bc4fbd5792"
+                },
+                "reason": "The new evidence does not report Hana Park's acceptance of Anchor recovery, completion of Harbor's restart dependency, or completion of the customer replay manifest; Harbor's pilot gates and dependency status therefore remain unchanged.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c8614d1864ca1633b75e06e6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9760c2fe16de9184a39971fc"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_e9b87caad94f593602e7c2e7194cb58e"
+                },
+                "reason": "The switching-policy review does not change Harbor's requirements or reported implementation concerns for freshness and paused-feed disclosure.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_28c060d0a1c743b36cbc879d595151fb"
+                },
+                "reason": "The new evidence remains consistent with treating adaptive execution as under evaluation and supplies no approved customer-facing quantitative claim that changes Harbor's retained presentation positioning.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0d009731a66fe95d714c8616"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_e3f70c60f8ce8bbf627a2adade576df7"
+                },
+                "reason": "Evan Brooks confirmed ownership of Anchor delivery, not Harbor engineering delivery. The new allocation therefore does not change Harbor's retained delivery, scope, customer-coordination, architecture, or rollback-responsibility answer.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c8614d1864ca1633b75e06e6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9760c2fe16de9184a39971fc"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0bc9569bf30c8125532dbcaa"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_e6c665d331db828d30c933f67c68de14"
+                },
+                "reason": "The new evidence contains no retention, deletion, backup-lifecycle, or debugging-trace terms, so Harbor's open captured-replay policy questions remain unchanged.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_5fdd047caab2e4f2dee2e19e32a1d676"
+                },
+                "reason": "The new evidence does not alter Harbor's conditional July 24 target, isolated shadow-pilot scope, selected-query and one-region limits, or absence of a general-availability claim.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c8614d1864ca1633b75e06e6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9760c2fe16de9184a39971fc"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_1f3fd0953c5526f13994c983"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_e643d18f14b26cd2f5f91f9af8e7e4e8"
+                },
+                "reason": "The switching-policy evidence defines follow-up analysis but supplies no replacement measurement for Experiment 12: adaptive operator choice; its corrected balanced-replay result, limitations, and completed timer alignment remain unchanged.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0d009731a66fe95d714c8616"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_f1af2d3b47619f2e5a6c11c1"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_c437a28133a8b4a5bf52e08a262cfc03"
+                },
+                "reason": "The QRY-32 handoff does not provide Nikhil Rao's final judgment on the distinct QRY-31 provenance-complete rerun, so Quarry's cold-tier readback measurement status remains unchanged.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_950c22b482bfed0683052447"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0bc9569bf30c8125532dbcaa"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_f4cdbb7c9af2d5f7d5c30b7d"
+            },
+            "revise": [
+              {
+                "entry": {
+                  "token": "olste_5cc898db48c4606c7132a26bdb441085"
+                },
+                "statement": "The July allocation assigns Evan Brooks to drive Quarry. For the bounded QRY-32 idle-readback-buffer task, Mei Tan accepted implementation while Evan Brooks takes Anchor delivery from July 16; Mei Tan explicitly did not accept the whole Quarry cold-tier roadmap, and Evan Brooks remains the design and storage-change reviewer.",
+                "support_mode": "extend",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_3b4b9f92eb4c0763c87efc32"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9760c2fe16de9184a39971fc"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_950c22b482bfed0683052447"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0bc9569bf30c8125532dbcaa"
+                  }
+                ]
+              }
+            ],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_5b8a8a35860afd37f018e31ec241acdd"
+                },
+                "reason": "Switching policy review explicitly continues to distinguish Cedar's join-synopsis prototype from Loom's candidate replacement operator and supplies no Cedar-to-Harbor integration change.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_d3db350a53fa65d760349138455a3e3a"
+                },
+                "reason": "Ilya Sokolov's advice being welcome in the Loom review does not alter Cedar's July assignment to Ilya Sokolov or Farah Qureshi's protected research-time arrangement.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_f8deeb99c2a1e225eb807c92"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_7427f02ae6d531acc0e6c5e4a5919488"
+                },
+                "reason": "The Anchor delivery-owner change does not correct or supersede Priya Nair's reported recovery-offset terminology problem and renaming work.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c8614d1864ca1633b75e06e6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9760c2fe16de9184a39971fc"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_3788e7935d7f2234248ab8c4ddda96e8"
+                },
+                "reason": "Changing Anchor's delivery owner does not establish that Hana Park accepted Anchor recovery or that Harbor's restart-acceptance dependency was completed, so the dependency answer remains unchanged.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c8614d1864ca1633b75e06e6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9760c2fe16de9184a39971fc"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0bc9569bf30c8125532dbcaa"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_d4cc1103c4332eaf0af390fb"
+            },
+            "revise": [
+              {
+                "entry": {
+                  "token": "olste_d9c853ca84707b9181b74313e571537d"
+                },
+                "statement": "The July allocation initially assigned Priya Nair to drive Anchor and Evan Brooks to review Anchor's storage changes. Evan Brooks subsequently confirmed that, from July 16, Evan Brooks will own Anchor delivery, including coordination with Hana Park and Tomas Silva, while continuing to review Anchor's storage changes.",
+                "support_mode": "extend",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_3b4b9f92eb4c0763c87efc32"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c8614d1864ca1633b75e06e6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9760c2fe16de9184a39971fc"
+                  }
+                ]
+              }
+            ],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_ef3da93000f830cb128123d46239adae"
+                },
+                "reason": "The allocation change concerns Anchor, Quarry, and Loom and does not change Relay's July SDK, example, or customer-check responsibilities.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_d8ecf4940f29c73b3ecd7352"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c8614d1864ca1633b75e06e6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9760c2fe16de9184a39971fc"
+                  }
+                ]
+              },
+              {
+                "entry": {
+                  "token": "olste_97f3062b93f2b1b198905be0916dc652"
+                },
+                "reason": "The new evidence provides no result from Tidal Instruments' repeated pinned-version check and no correction to Relay's SDK iterator diagnosis, patch scope, or example requirements.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_d8ecf4940f29c73b3ecd7352"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c8614d1864ca1633b75e06e6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_9760c2fe16de9184a39971fc"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_a0a40c22435debc880d13b00"
+            },
+            "revise": [],
+            "support": []
+          }
+        ]
+      },
+      {
+        "calls": [
+          {
+            "add": [
+              {
+                "dimension": "adaptive switching policy assessment and evaluation protocol",
+                "lifecycle": "continuous",
+                "statement": "Switching policy review reports that Loom's current adaptive trigger reacts to queue length, while Nikhil Rao cautions that queue length can conflate an expensive key, an input burst, and an operator that is slower for the new distribution. Minimum-dwell and observed-processing-cost thresholds were considered but not adopted. Loom's next experiment is to compare against fixed scheduling on the same capture while examining switching count, state-transfer time, and tail latency; Luis Ortega requires a cancellation-safe handoff before the next operator owns the subscription, and Priya Nair is investigating that boundary with Luis Ortega. Harbor may use fixed scheduling while Loom continues learning.",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  }
+                ]
+              }
+            ],
+            "keep": [
+              {
+                "entry": {
+                  "token": "olste_eb54d0e46a25b2fa99149cf7826c0a67"
+                },
+                "reason": "Loom remains optional for Harbor, fixed scheduling remains available, and the new switching-policy evidence supplies no tail-latency or Juniper Fleet workload result that changes the retained applicability answer.",
+                "reconsidered_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_0d009731a66fe95d714c8616"
+                  }
+                ]
+              }
+            ],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_a5d669a1b8551f061ebdcef4"
+            },
+            "revise": [
+              {
+                "entry": {
+                  "token": "olste_f053e0ecc003dd63ab2db26504a5ce75"
+                },
+                "statement": "The July allocation assigns Loom's research decision to Farah Qureshi, experiments to Ben Okafor, engine integration to Luis Ortega, and evaluation to Sara Kim and Nikhil Rao. Switching policy review further reports that Priya Nair is investigating Loom's cancellation-safe handoff boundary with Luis Ortega, while Farah Qureshi retains the research decision.",
+                "support_mode": "extend",
+                "epistemic_form": "attributed_report",
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_3b4b9f92eb4c0763c87efc32"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_c9a80be7467de3555131918d"
+                  }
+                ]
+              }
+            ],
+            "support": []
+          }
+        ]
+      }
+    ],
+    "issues": "call_1:object_state_entry_basis_not_bound_to_target[add_1]",
+    "objects": {
+      "h_0db19b80e0370618afe5731c": "Ben Okafor",
+      "h_18dac6d41590476be25ff2c0": "Oscar Diaz",
+      "h_19a9f1a6ee42f6809b536f76": "Noah Williams",
+      "h_1f3fd0953c5526f13994c983": "Harbor",
+      "h_201012109f3187345e0bb67c": "Alex Chen",
+      "h_20d72a26178db4361b6d5a48": "Sara Kim",
+      "h_20e4d39712874d0ccad0ee54": "Bea Collins",
+      "h_31ae5337b8253d83bc088302": "Luis Ortega",
+      "h_3a196a8af029bc38120b92f3": "Farah Qureshi",
+      "h_3c7b9237211f3b1e98c5ef14": "Lens",
+      "h_3d42d98ca088118b1f3b2358": "Victor Allen",
+      "h_3eca566f9125f5542fc90121": "Sofia Laurent",
+      "h_4098ffca4bbcbe21e6d8f2a4": "Rook Systems",
+      "h_4a76e2c16549a0eb24901796": "Jonah Reed",
+      "h_51b0546fbbb769a26294d4fb": "Mina Patel",
+      "h_6d40b90e47fb45c7a32f3a0c": "Tomas Silva",
+      "h_71f1fecb5fda6b1475aa3304": "Tidal Instruments",
+      "h_736045ae94da9415e287ee9b": "Harbor: Juniper shadow pilot, working agreement",
+      "h_7789eed2f008f898321dcd9b": "Alex Morgan",
+      "h_793295336a2ba475ac4b7cec": "Switching policy review",
+      "h_7c1a195925c8f9bb9858caf9": "July allocation",
+      "h_8fd23ee3e8e4e7934b1c68df": "Grace Liu",
+      "h_9cf905394c9c63d048d0721e": "Juniper Fleet",
+      "h_a0a40c22435debc880d13b00": "Relay",
+      "h_a5d669a1b8551f061ebdcef4": "Loom",
+      "h_a8244505e947c6aa743d1476": "Priya Nair",
+      "h_aa701173316df2dcacb1f961": "Ilya Sokolov",
+      "h_b61bd0b87e0ca82593a9c1b9": "Mei Tan",
+      "h_ba0a011db1119b9948655b67": "Evan Brooks",
+      "h_c98b37af6088768e501e7928": "Hana Park",
+      "h_ca91db3ad23fefda6d81ffff": "Zoe Hart",
+      "h_d4cc1103c4332eaf0af390fb": "Anchor",
+      "h_d5e99a1d58bb39ff2da23acc": "Leo Martins",
+      "h_d673245522ec288796b357b8": "Nikhil Rao",
+      "h_f1af2d3b47619f2e5a6c11c1": "Experiment 12: adaptive operator choice",
+      "h_f4cdbb7c9af2d5f7d5c30b7d": "Quarry",
+      "h_f8deeb99c2a1e225eb807c92": "Cedar",
+      "h_fe7a517c1541ba7d2afde384": "Morgan Bell"
+    },
+    "evidence": {
+      "h_08b4507e24e1460875aca316": "T002",
+      "h_0bc9569bf30c8125532dbcaa": "J011",
+      "h_0d009731a66fe95d714c8616": "S125",
+      "h_167570c7d6f6dee594732525": "S020",
+      "h_1e4cebe95d3ab95d1d18fee5": "S006",
+      "h_2436679485bb31e10c37f726": "S018",
+      "h_24be0cc06a08a84eecfd7215": "S013",
+      "h_25a8942f64bb9ef92ee4601b": "J004",
+      "h_2a384fdf6622ab3bb467bf3f": "J001",
+      "h_3718965c0521e09ccd2219e7": "S017",
+      "h_3a3ac98703247b6fea7025c8": "J002",
+      "h_3b4b9f92eb4c0763c87efc32": "july-allocation",
+      "h_488ce6bf1038680c2af60a7d": "J006",
+      "h_4fce82b14221634f19e0a92c": "T007",
+      "h_551bf7e9c057092e91cdeda1": "S011",
+      "h_577e66206884f2723111f266": "S015",
+      "h_60f092734f213febfa6d31c3": "S022",
+      "h_7cc3236bafde78d5344d5eff": "S019",
+      "h_8ec338aa0bbe80907f842f83": "T008",
+      "h_950c22b482bfed0683052447": "S029",
+      "h_9760c2fe16de9184a39971fc": "S028",
+      "h_a98cd56e601a7b3bdae45673": "J003",
+      "h_ae31b34cb10972657d00af7e": "T005",
+      "h_bcd4d44774b5cc59b1795307": "J008",
+      "h_c3d2f4e532ee95bf5e8625db": "J007",
+      "h_c82a93084ab160b7beb7656e": "S021",
+      "h_c8614d1864ca1633b75e06e6": "S027",
+      "h_c9a80be7467de3555131918d": "loom-policy-review",
+      "h_cacd628b8ab7e1d68e0bfe76": "T006",
+      "h_d8ecf4940f29c73b3ecd7352": "T011",
+      "h_d963a8f3805d1415421b59f1": "T004",
+      "h_e451bea78d15ddef28cbb1a9": "harbor-agreement",
+      "h_f6e6203b2e4a588070e9ad26": "S014"
+    }
+  }
+}

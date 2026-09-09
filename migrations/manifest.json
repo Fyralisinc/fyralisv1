@@ -82,7 +82,8 @@
         "semantic_runs/030_scientific_learning_v15.sql",
         "semantic_runs/031_learning_meaning_assessment.sql",
         "semantic_runs/032_learning_reference_repair.sql",
-        "semantic_runs/033_state_evidence_capacity.sql"
+        "semantic_runs/033_state_evidence_capacity.sql",
+        "semantic_runs/034_learning_inquiry_basis_repair.sql"
       ]
     },
     {

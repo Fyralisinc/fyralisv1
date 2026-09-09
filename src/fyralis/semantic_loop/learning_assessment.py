@@ -15,6 +15,22 @@ Text = Annotated[str, Field(min_length=1, max_length=2_000)]
 Reference = Annotated[str, Field(min_length=1, max_length=500)]
 
 
+def resolve_learning_quote(quote: str, statement: str) -> str | None:
+    """Resolve display whitespace/initial case to source wording; never fuzzy meaning.
+
+    Return the normalized source span so permitted formatting variants cannot become
+    independently counted observations. Original State and response bytes remain untouched.
+    """
+    quote = " ".join(quote.split())
+    statement = " ".join(statement.split())
+    if not quote:
+        return None
+    for candidate in (quote, quote[:1].lower() + quote[1:], quote[:1].upper() + quote[1:]):
+        if candidate in statement:
+            return candidate
+    return None
+
+
 class LearningObservation(Contract):
     entry_version_id: Reference
     quote: Text
@@ -86,17 +102,22 @@ def assess_learning_meaning(
     basis: set[str] = set()
     grounding_count = 0
     for case in assessment.cases:
-        refs = frozenset((item.entry_version_id, item.quote) for item in case.observations)
+        canonical_refs: set[tuple[str, str]] = set()
         for reference in case.observations:
             text = observed_statements.get(reference.entry_version_id)
             if text is None:
                 reasons.append("unissued_observation_state")
-            elif reference.quote not in text:
-                reasons.append("observation_quote_not_supported")
+            else:
+                canonical = resolve_learning_quote(reference.quote, text)
+                if canonical is None:
+                    reasons.append("observation_quote_not_supported")
+                else:
+                    canonical_refs.add((reference.entry_version_id, canonical))
             # Both establishing and explicitly contrary facts constrain the judgment.
             if case.grounding or case.counterexample:
                 basis.add(reference.entry_version_id)
         if case.grounding:
+            refs = frozenset(canonical_refs)
             if refs in fingerprints:
                 reasons.append("duplicate_grounding_observation")
             else:
@@ -141,7 +162,10 @@ to the case separation. Do not manufacture cases to meet a minimum count.
 
 Grounding and falsification may overlap. Mark actual contrary observations as counterexamples.
 A relevant case with unresolved decisive facts may have all three roles false; it contributes no
-grounding count or establishing basis. Do not relabel missing information as support or a test.
+grounding count or establishing basis for a learned conclusion. For an investigation, cite the
+actual observed gap in cases[].observations even when all three roles are false. Those observations
+motivate the inquiry without establishing its hypothesis. related_entry_version_ids alone is
+context, not an inquiry basis. Do not relabel missing information as support or a test.
 Use only the specific clauses establishing or constraining the judgment. Unselected histories need
 no bookkeeping. A new empirical claim needs at least two distinct assessed grounding cases and a
 real falsification test; this minimum does not establish causality or broad generalizability.

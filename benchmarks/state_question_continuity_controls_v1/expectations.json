@@ -1,0 +1,37 @@
+{
+  "cases": [
+    {
+      "record_id": "QC001",
+      "case": "delivery_only"
+    },
+    {
+      "record_id": "QC002",
+      "case": "new_limit"
+    },
+    {
+      "record_id": "QC003",
+      "case": "repeat"
+    },
+    {
+      "record_id": "QC004",
+      "case": "withdrawal"
+    },
+    {
+      "record_id": "QC005",
+      "case": "different_scope"
+    },
+    {
+      "record_id": "QC006",
+      "case": "measurement"
+    },
+    {
+      "record_id": "QC007",
+      "case": "conflict"
+    },
+    {
+      "record_id": "QC008",
+      "case": "historical_correction"
+    }
+  ],
+  "negative_controls": "Assess supersession, unsupported strengthening, scope transfer, duplication, intact workload qualifications and historical correction; do not score label spelling."
+}

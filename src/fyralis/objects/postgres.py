@@ -805,6 +805,7 @@ class ObjectRegistry:
                     GroundingCandidate(
                         object_id=item.object_id,
                         names=(item.canonical_name, *item.aliases),
+                        is_person=item.kind == ObjectKind.PERSON,
                     )
                 )
             matches = exact_grounding_matches(meaning, tuple(candidates))

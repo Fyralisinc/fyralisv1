@@ -527,7 +527,8 @@ class ObjectLocalStateSnapshot(Contract):
     targets: tuple[ObjectLocalStateTarget, ...] = ()
     context_objects: tuple[ObjectLocalStateContextObject, ...] = ()
     discovered_entries: tuple[DiscoveredStateEntry, ...] = Field(
-        default=(), exclude_if=lambda value: not value,
+        default=(),
+        exclude_if=lambda value: not value,
     )
     discovery_omissions: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     history_windows: Annotated[tuple[ObjectLocalStateHistoryWindow, ...], Field(max_length=2)] = ()
@@ -1683,10 +1684,10 @@ class PostgresObjectLocalStateStore:
                 ),
             )
             object_row = cursor.fetchone()
-            if (
-                object_row is None
-                or int(object_row["object_version"]) != current_state.object_version
-            ):
+            # State records retain the Object version at formation. New source references
+            # may advance registry metadata without invalidating that State. The query
+            # validates snapshot identity; the head check below validates State freshness.
+            if object_row is None:
                 raise ObjectLocalStateConflict(
                     "Object-local state target is absent, merged, or outside the frozen snapshot"
                 )
@@ -2550,6 +2551,24 @@ def _validate_current_entry_evidence(
         authorized.update(ObjectId(item) for item in predecessor["support_grounded_object_ids"])
     if predecessor is not None and mutation.operation == "close":
         authorized.update(ObjectId(item) for item in predecessor["support_grounded_object_ids"])
+    # Native authorship authorizes naming the source reporter, never the owning subject.
+    # Resolve registered author lineage independently from body mention bindings.
+    cursor.execute(
+        """WITH RECURSIVE authors(object_id) AS (
+            SELECT ref.object_id FROM evidence.items item
+            JOIN objects.object_source_refs ref
+              ON ref.tenant_id=item.tenant_id
+             AND ref.source_instance_id=item.source_instance_id
+             AND ref.reference_namespace='author' AND ref.reference_value=item.author_locator
+            WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s::text[])
+            UNION
+            SELECT merge.target_object_id FROM authors
+            JOIN objects.object_merges merge ON merge.source_object_id=authors.object_id
+            WHERE merge.tenant_id=%s
+        ) SELECT object_id FROM authors""",
+        (str(tenant_id), evidence_ids, str(tenant_id)),
+    )
+    authorized.update(ObjectId(row["object_id"]) for row in cursor.fetchall())
     if not people <= authorized:
         raise ObjectLocalStateConflict("State-entry Person identity authorization changed")
 
@@ -2671,9 +2690,7 @@ def _validate_state_support(
         """,
         (str(tenant_id), str(support.evidence_id)),
     )
-    support_bound_object_ids = frozenset(
-        ObjectId(row["object_id"]) for row in cursor.fetchall()
-    )
+    support_bound_object_ids = frozenset(ObjectId(row["object_id"]) for row in cursor.fetchall())
     if not object_local_state_basis_authorizes_target(
         "support",
         support.object_id,

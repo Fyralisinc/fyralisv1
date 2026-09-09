@@ -69,6 +69,17 @@ from fyralis.semantic_loop.learning import (
     PostgresLearningStateWriter,
     render_learning_prompt,
 )
+from fyralis.semantic_loop.learning_assessment import (
+    LearningAssessedCase,
+    LearningMeaningAssessment,
+    LearningObservation,
+)
+from fyralis.semantic_loop.learning_reference_repair import (
+    LearningReferenceRepair,
+    LearningReferenceRepairOutput,
+    apply_reference_repair,
+    reference_repair_schema,
+)
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_CHARACTERS,
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
@@ -120,6 +131,7 @@ from fyralis.semantic_loop.scientific_learning import (
     render_learning_discovery_prompt,
     render_learning_hypothesis_batch_prompt,
     render_learning_hypothesis_prompt,
+    validate_learning_assessment_references,
     validate_learning_hypothesis_batch_output,
 )
 from fyralis.semantic_loop.tools import (
@@ -132,6 +144,7 @@ from fyralis.semantic_loop.tools import (
     RetireCall,
     SameAsCall,
     SearchCall,
+    StateAddWithdrawal,
     StateEntryAdd,
     StateEntryClosure,
     StateEntryEpistemicForm,
@@ -243,6 +256,7 @@ __all__ = [
     "IssuedEvidence",
     "IssuedObject",
     "IssuedProposition",
+    "LearningAssessedCase",
     "LearningDiscoveryOutput",
     "LearningDiscoveryRequest",
     "LearningFrontierEntry",
@@ -251,11 +265,15 @@ __all__ = [
     "LearningHypothesisBatchResult",
     "LearningHypothesisOutput",
     "LearningHypothesisRequest",
+    "LearningMeaningAssessment",
     "LearningModel",
     "LearningModelOutput",
     "LearningModelRequest",
+    "LearningObservation",
     "LearningOwnerCandidate",
     "LearningProposal",
+    "LearningReferenceRepair",
+    "LearningReferenceRepairOutput",
     "LearningRunIndeterminate",
     "LearningRunOutcome",
     "LearningRunRequest",
@@ -343,6 +361,7 @@ __all__ = [
     "SemanticToolName",
     "SemanticTurnRequest",
     "SemanticTurnResponse",
+    "StateAddWithdrawal",
     "StateCoherenceFinding",
     "StateCoherenceReview",
     "StateCoherenceReviewCall",
@@ -358,6 +377,7 @@ __all__ = [
     "TriggerSemanticDisposition",
     "TrustedAdmission",
     "UpdateObjectStateCall",
+    "apply_reference_repair",
     "citation_tokens",
     "compile_reconciliation",
     "escape_reserved_citations",
@@ -366,10 +386,12 @@ __all__ = [
     "normalize_investigation_question",
     "parse_memory_tool_call",
     "reconciliation_request",
+    "reference_repair_schema",
     "render_learning_discovery_prompt",
     "render_learning_hypothesis_batch_prompt",
     "render_learning_hypothesis_prompt",
     "render_learning_prompt",
     "strip_citations",
+    "validate_learning_assessment_references",
     "validate_learning_hypothesis_batch_output",
 ]

@@ -42,6 +42,7 @@ from fyralis.semantic_loop.errors import (
     HandleAdmissionError,
     LifecycleAuthorityAdmissionError,
     ReferenceAdmissionError,
+    StateLanguageAdmissionErrors,
     TargetAdmissionError,
 )
 from fyralis.semantic_loop.investigations import (
@@ -85,6 +86,7 @@ class IssuedEvidence(Contract):
     handle: RunHandle
     evidence_id: EvidenceId
     bound_object_ids: tuple[ObjectId, ...] = ()
+    author_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def evidence_handle(self) -> "IssuedEvidence":
@@ -770,11 +772,17 @@ class TrustedAdmission:
                         "State-entry basis Evidence handle was not issued to this run"
                     ) from error
                 required_binding = basis_bound_object_ids or frozenset({target_object_id})
+                language_errors: list[GroundingAdmissionError | ReferenceAdmissionError] = []
                 if not any(required_binding & set(item.bound_object_ids) for item in basis):
-                    raise GroundingAdmissionError("object_state_entry_basis_not_bound_to_target")
+                    language_errors.append(
+                        GroundingAdmissionError("object_state_entry_basis_not_bound_to_target")
+                    )
                 authorized = {
                     *retained_authorized_object_ids,
                     *(object_id for item in basis for object_id in item.bound_object_ids),
+                }
+                source_authors = {
+                    item.author_object_id for item in basis if item.author_object_id is not None
                 }
                 language_grounding = self._object_grounder.ground(
                     context.tenant_id,
@@ -797,21 +805,29 @@ class TrustedAdmission:
                         else:
                             ambiguous.append(resolution.mention.text)
                     else:
-                        unresolved.append(resolution.mention.text)
+                        # "It" can refer to a review, clause or report rather than a company
+                        # Object. Its punctuation is not identity evidence. Explicit target
+                        # naming and named-Person authorization still apply; grant no binding.
+                        if resolution.mention.text.casefold() not in {"it", "its"}:
+                            unresolved.append(resolution.mention.text)
                 if ambiguous:
-                    raise GroundingAdmissionError("ambiguous_object", tuple(ambiguous))
+                    language_errors.append(
+                        GroundingAdmissionError("ambiguous_object", tuple(ambiguous))
+                    )
                 if unresolved:
-                    raise ReferenceAdmissionError(tuple(unresolved))
+                    language_errors.append(ReferenceAdmissionError(tuple(unresolved)))
                 if not language_grounded <= set(object_by_id):
-                    raise GroundingAdmissionError("object_outside_issued_context")
+                    language_errors.append(GroundingAdmissionError("object_outside_issued_context"))
                 if require_target_name and target_object_id not in language_grounded:
-                    raise GroundingAdmissionError("object_state_target_not_named")
+                    language_errors.append(GroundingAdmissionError("object_state_target_not_named"))
                 unauthorized_people = tuple(
                     sorted(
                         object_by_id[object_id].handle.token
                         for object_id in language_grounded
-                        if object_by_id[object_id].kind == ObjectKind.PERSON
+                        if object_id in object_by_id
+                        and object_by_id[object_id].kind == ObjectKind.PERSON
                         and object_id not in authorized
+                        and object_id not in source_authors
                     )
                 )
                 if unauthorized_people:
@@ -819,22 +835,83 @@ class TrustedAdmission:
                         sorted(
                             object_by_id[object_id].handle.token
                             for object_id in language_grounded
-                            if object_by_id[object_id].kind == ObjectKind.PERSON
+                            if object_id in object_by_id
+                            and object_by_id[object_id].kind == ObjectKind.PERSON
                             and object_id in predecessor_authorized_object_ids
                             and object_id not in authorized
                         )
                     )
                     if predecessor_people:
-                        raise GroundingAdmissionError(
-                            "object_state_revision_requires_extend",
-                            predecessor_people,
+                        language_errors.append(
+                            GroundingAdmissionError(
+                                "object_state_revision_requires_extend",
+                                predecessor_people,
+                            )
                         )
-                    raise GroundingAdmissionError(
-                        "person_identity_not_authorized",
-                        unauthorized_people,
+                    new_unauthorized = tuple(
+                        p for p in unauthorized_people if p not in predecessor_people
                     )
+                    if new_unauthorized:
+                        language_errors.append(
+                            GroundingAdmissionError(
+                                "person_identity_not_authorized",
+                                new_unauthorized,
+                            )
+                        )
+                if len(language_errors) == 1:
+                    raise language_errors[0]
+                if language_errors:
+                    raise StateLanguageAdmissionErrors(tuple(language_errors))
                 return cleaned, basis, language_grounded
 
+            grounding_errors: list[
+                tuple[int, GroundingAdmissionError | ReferenceAdmissionError]
+            ] = []
+            for index, addition in enumerate(call.add, start=1):
+                try:
+                    admit_language(
+                        addition.statement,
+                        addition.basis_evidence_handles,
+                        require_target_name=True,
+                        target_object_id=target.object_id,
+                        issued_evidence_by_handle=evidence_by_handle,
+                    )
+                except (GroundingAdmissionError, ReferenceAdmissionError) as grounding_error:
+                    if (
+                        isinstance(grounding_error, GroundingAdmissionError)
+                        and grounding_error.code == "object_registry_changed"
+                    ):
+                        raise
+                    grounding_errors.append((index, grounding_error))
+            if grounding_errors:
+                if all(
+                    isinstance(grounding_error, GroundingAdmissionError)
+                    and grounding_error.code == "object_state_entry_basis_not_bound_to_target"
+                    for _, grounding_error in grounding_errors
+                ):
+                    raise GroundingAdmissionError(
+                        "object_state_entry_basis_not_bound_to_target",
+                        tuple(f"add_{index}" for index, _ in grounding_errors),
+                    )
+                if len(grounding_errors) == 1:
+                    raise grounding_errors[0][1]
+                raise GroundingAdmissionError(
+                    "object_state_entry_grounding_failed",
+                    tuple(
+                        f"add_{index}:"
+                        + (
+                            issue.code
+                            if isinstance(issue, GroundingAdmissionError)
+                            else "unresolved_reference"
+                        )
+                        for index, grounding_error in grounding_errors
+                        for issue in (
+                            grounding_error.errors
+                            if isinstance(grounding_error, StateLanguageAdmissionErrors)
+                            else (grounding_error,)
+                        )
+                    ),
+                )
             operation_ordinal = 0
             for addition in call.add:
                 operation_ordinal += 1

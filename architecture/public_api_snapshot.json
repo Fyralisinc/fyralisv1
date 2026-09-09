@@ -708,13 +708,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v61",
+            "default": "semantic-state-backed-answering-v66",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v27",
+            "default": "capability-calls-v32",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -771,8 +771,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v61",
-          "protocol_version": "capability-calls-v27",
+          "prompt_version": "semantic-state-backed-answering-v66",
+          "protocol_version": "capability-calls-v32",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -16078,6 +16078,18 @@
       "ExposedEvidence": {
         "additionalProperties": false,
         "properties": {
+          "author_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Author Object Id"
+          },
           "bound_object_ids": {
             "default": [],
             "items": {
@@ -16458,6 +16470,17 @@
             "default": null,
             "title": "Author Locator"
           },
+          "author_object_handle": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunHandle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "bound_object_handles": {
             "default": [],
             "items": {
@@ -16521,6 +16544,19 @@
             },
             "title": "Heading Path",
             "type": "array"
+          },
+          "parent_item_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Item Id"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -16660,6 +16696,19 @@
             ],
             "default": null,
             "title": "Source Updated At"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Surface"
           }
         },
         "required": [
@@ -17401,6 +17450,17 @@
         "default": null,
         "title": "Author Locator"
       },
+      "author_object_handle": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RunHandle"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "bound_object_handles": {
         "default": [],
         "items": {
@@ -17464,6 +17524,19 @@
         },
         "title": "Heading Path",
         "type": "array"
+      },
+      "parent_item_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Parent Item Id"
       },
       "predecessor_revision_key": {
         "anyOf": [
@@ -17603,6 +17676,19 @@
         ],
         "default": null,
         "title": "Source Updated At"
+      },
+      "surface": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Surface"
       }
     },
     "required": [
@@ -18093,6 +18179,17 @@
             "default": null,
             "title": "Author Locator"
           },
+          "author_object_handle": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunHandle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "bound_object_handles": {
             "default": [],
             "items": {
@@ -18156,6 +18253,19 @@
             },
             "title": "Heading Path",
             "type": "array"
+          },
+          "parent_item_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Item Id"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -18295,6 +18405,19 @@
             ],
             "default": null,
             "title": "Source Updated At"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Surface"
           }
         },
         "required": [
@@ -18482,6 +18605,18 @@
     },
     "additionalProperties": false,
     "properties": {
+      "author_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Author Object Id"
+      },
       "bound_object_ids": {
         "default": [],
         "items": {
@@ -19847,6 +19982,17 @@
             "default": null,
             "title": "Author Locator"
           },
+          "author_object_handle": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunHandle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "bound_object_handles": {
             "default": [],
             "items": {
@@ -19910,6 +20056,19 @@
             },
             "title": "Heading Path",
             "type": "array"
+          },
+          "parent_item_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Item Id"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -20049,6 +20208,19 @@
             ],
             "default": null,
             "title": "Source Updated At"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Surface"
           }
         },
         "required": [
@@ -21052,6 +21224,18 @@
       "IssuedEvidence": {
         "additionalProperties": false,
         "properties": {
+          "author_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Author Object Id"
+          },
           "bound_object_ids": {
             "default": [],
             "items": {
@@ -21633,6 +21817,18 @@
     },
     "additionalProperties": false,
     "properties": {
+      "author_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Author Object Id"
+      },
       "bound_object_ids": {
         "default": [],
         "items": {
@@ -22618,6 +22814,17 @@
       "ReconciliationEvidence": {
         "additionalProperties": false,
         "properties": {
+          "author_object_handle": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunHandle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "bound_object_handles": {
             "default": [],
             "items": {
@@ -22633,6 +22840,19 @@
           },
           "handle": {
             "$ref": "#/$defs/RunHandle"
+          },
+          "parent_item_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Item Id"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -22720,6 +22940,19 @@
             ],
             "default": null,
             "title": "Source Updated At"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Surface"
           }
         },
         "required": [
@@ -23684,6 +23917,17 @@
     },
     "additionalProperties": false,
     "properties": {
+      "author_object_handle": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RunHandle"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "bound_object_handles": {
         "default": [],
         "items": {
@@ -23699,6 +23943,19 @@
       },
       "handle": {
         "$ref": "#/$defs/RunHandle"
+      },
+      "parent_item_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Parent Item Id"
       },
       "predecessor_revision_key": {
         "anyOf": [
@@ -23786,6 +24043,19 @@
         ],
         "default": null,
         "title": "Source Updated At"
+      },
+      "surface": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Surface"
       }
     },
     "required": [
@@ -25912,6 +26182,331 @@
       "episode_id",
       "access_scope_digest",
       "entries"
+    ]
+  },
+  "fyralis.semantic_loop.learning_assessment.LearningAssessedCase": {
+    "$defs": {
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "counterexample": {
+        "title": "Counterexample",
+        "type": "boolean"
+      },
+      "falsification_test": {
+        "title": "Falsification Test",
+        "type": "boolean"
+      },
+      "grounding": {
+        "title": "Grounding",
+        "type": "boolean"
+      },
+      "observations": {
+        "items": {
+          "$ref": "#/$defs/LearningObservation"
+        },
+        "maxItems": 64,
+        "minItems": 1,
+        "title": "Observations",
+        "type": "array"
+      },
+      "scope": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Scope",
+        "type": "string"
+      }
+    },
+    "required": [
+      "scope",
+      "observations",
+      "grounding",
+      "falsification_test",
+      "counterexample"
+    ]
+  },
+  "fyralis.semantic_loop.learning_assessment.LearningMeaningAssessment": {
+    "$defs": {
+      "LearningAssessedCase": {
+        "additionalProperties": false,
+        "properties": {
+          "counterexample": {
+            "title": "Counterexample",
+            "type": "boolean"
+          },
+          "falsification_test": {
+            "title": "Falsification Test",
+            "type": "boolean"
+          },
+          "grounding": {
+            "title": "Grounding",
+            "type": "boolean"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/LearningObservation"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Observations",
+            "type": "array"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "observations",
+          "grounding",
+          "falsification_test",
+          "counterexample"
+        ],
+        "title": "LearningAssessedCase",
+        "type": "object"
+      },
+      "LearningObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_version_id": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Entry Version Id",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_version_id",
+          "quote"
+        ],
+        "title": "LearningObservation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "case_separation": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Case Separation",
+        "type": "string"
+      },
+      "cases": {
+        "items": {
+          "$ref": "#/$defs/LearningAssessedCase"
+        },
+        "maxItems": 12,
+        "title": "Cases",
+        "type": "array"
+      },
+      "claim_change": {
+        "enum": [
+          "new",
+          "retained",
+          "narrowed",
+          "strengthened",
+          "retired"
+        ],
+        "title": "Claim Change",
+        "type": "string"
+      },
+      "comparison_unit": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Comparison Unit",
+        "type": "string"
+      },
+      "contribution": {
+        "enum": [
+          "additional_understanding",
+          "already_represented"
+        ],
+        "title": "Contribution",
+        "type": "string"
+      },
+      "contribution_explanation": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Contribution Explanation",
+        "type": "string"
+      },
+      "owner_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Owner Object Id"
+      },
+      "owner_reason": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Owner Reason",
+        "type": "string"
+      },
+      "related_entry_version_ids": {
+        "items": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 64,
+        "title": "Related Entry Version Ids",
+        "type": "array"
+      }
+    },
+    "required": [
+      "claim_change",
+      "comparison_unit",
+      "cases",
+      "case_separation",
+      "contribution",
+      "contribution_explanation",
+      "related_entry_version_ids",
+      "owner_object_id",
+      "owner_reason"
+    ]
+  },
+  "fyralis.semantic_loop.learning_assessment.LearningObservation": {
+    "additionalProperties": false,
+    "properties": {
+      "entry_version_id": {
+        "maxLength": 500,
+        "minLength": 1,
+        "title": "Entry Version Id",
+        "type": "string"
+      },
+      "quote": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Quote",
+        "type": "string"
+      }
+    },
+    "required": [
+      "entry_version_id",
+      "quote"
+    ]
+  },
+  "fyralis.semantic_loop.learning_reference_repair.LearningReferenceRepair": {
+    "$defs": {
+      "LearningReferenceIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "issued_references": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issued References",
+            "type": "array"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "rejected_reference": {
+            "title": "Rejected Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "rejected_reference",
+          "issued_references"
+        ],
+        "title": "LearningReferenceIssue",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "issues": {
+        "items": {
+          "$ref": "#/$defs/LearningReferenceIssue"
+        },
+        "minItems": 1,
+        "title": "Issues",
+        "type": "array"
+      },
+      "rejected_response_json": {
+        "title": "Rejected Response Json",
+        "type": "string"
+      }
+    },
+    "required": [
+      "rejected_response_json",
+      "issues"
+    ]
+  },
+  "fyralis.semantic_loop.learning_reference_repair.LearningReferenceRepairOutput": {
+    "$defs": {
+      "LearningReferenceReplacement": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "replacement": {
+            "title": "Replacement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "replacement"
+        ],
+        "title": "LearningReferenceReplacement",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "replacements": {
+        "items": {
+          "$ref": "#/$defs/LearningReferenceReplacement"
+        },
+        "title": "Replacements",
+        "type": "array"
+      }
+    },
+    "required": [
+      "replacements"
     ]
   },
   "fyralis.semantic_loop.object_states.ObjectLocalStateAffectedVersion": {
@@ -29470,6 +30065,26 @@
         "title": "ActiveSynthesizedEntry",
         "type": "object"
       },
+      "LearningInquiryBasisRepair": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "inquiry_observed_basis_missing",
+            "default": "inquiry_observed_basis_missing",
+            "title": "Code",
+            "type": "string"
+          },
+          "rejected_response_json": {
+            "title": "Rejected Response Json",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rejected_response_json"
+        ],
+        "title": "LearningInquiryBasisRepair",
+        "type": "object"
+      },
       "LearningInvestigationContext": {
         "additionalProperties": false,
         "description": "An issued scientific inquiry whose population is preserved on a fresh attempt.",
@@ -29832,10 +30447,14 @@
             "$ref": "#/$defs/LearningReferenceRepair"
           },
           {
+            "$ref": "#/$defs/LearningInquiryBasisRepair"
+          },
+          {
             "type": "null"
           }
         ],
-        "default": null
+        "default": null,
+        "title": "Repair"
       },
       "search_rounds": {
         "default": [],
@@ -31249,6 +31868,27 @@
       "questions"
     ]
   },
+  "fyralis.semantic_loop.tools.StateAddWithdrawal": {
+    "additionalProperties": false,
+    "properties": {
+      "dimension": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Dimension",
+        "type": "string"
+      },
+      "reason": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "dimension",
+      "reason"
+    ]
+  },
   "fyralis.semantic_loop.tools.StateEntryAdd": {
     "$defs": {
       "HandleKind": {
@@ -31314,7 +31954,7 @@
         "type": "array"
       },
       "dimension": {
-        "description": "A compact natural-language label for the independently changing Object-local question answered by this entry.",
+        "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
         "maxLength": 200,
         "minLength": 1,
         "title": "Dimension",
@@ -31329,7 +31969,7 @@
         "default": "continuous"
       },
       "statement": {
-        "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+        "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
         "maxLength": 1980,
         "minLength": 1,
         "title": "Statement",
@@ -31598,7 +32238,7 @@
         "default": "governing_fact"
       },
       "statement": {
-        "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+        "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
         "maxLength": 1980,
         "minLength": 1,
         "title": "Statement",
@@ -31763,6 +32403,30 @@
         "title": "RunHandle",
         "type": "object"
       },
+      "StateAddWithdrawal": {
+        "additionalProperties": false,
+        "description": "Repair-only explanation; never a State mutation or identity.",
+        "properties": {
+          "dimension": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Dimension",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "reason"
+        ],
+        "title": "StateAddWithdrawal",
+        "type": "object"
+      },
       "StateEntryAdd": {
         "additionalProperties": false,
         "properties": {
@@ -31776,7 +32440,7 @@
             "type": "array"
           },
           "dimension": {
-            "description": "A compact natural-language label for the independently changing Object-local question answered by this entry.",
+            "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Dimension",
@@ -31791,7 +32455,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -31902,7 +32566,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -32002,6 +32666,15 @@
         "default": "update_object_state",
         "title": "Tool",
         "type": "string"
+      },
+      "withdraw_add": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StateAddWithdrawal"
+        },
+        "maxItems": 16,
+        "title": "Withdraw Add",
+        "type": "array"
       }
     },
     "required": [
@@ -34024,13 +34697,13 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v61",
+        "default": "semantic-state-backed-answering-v66",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
       },
       "protocol_version": {
-        "default": "capability-calls-v27",
+        "default": "capability-calls-v32",
         "minLength": 1,
         "title": "Protocol Version",
         "type": "string"
@@ -34501,6 +35174,30 @@
         "title": "SameAsCall",
         "type": "object"
       },
+      "StateAddWithdrawal": {
+        "additionalProperties": false,
+        "description": "Repair-only explanation; never a State mutation or identity.",
+        "properties": {
+          "dimension": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Dimension",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "reason"
+        ],
+        "title": "StateAddWithdrawal",
+        "type": "object"
+      },
       "StateEntryAdd": {
         "additionalProperties": false,
         "properties": {
@@ -34514,7 +35211,7 @@
             "type": "array"
           },
           "dimension": {
-            "description": "A compact natural-language label for the independently changing Object-local question answered by this entry.",
+            "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Dimension",
@@ -34529,7 +35226,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -34640,7 +35337,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -34740,6 +35437,15 @@
             "default": "update_object_state",
             "title": "Tool",
             "type": "string"
+          },
+          "withdraw_add": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateAddWithdrawal"
+            },
+            "maxItems": 16,
+            "title": "Withdraw Add",
+            "type": "array"
           }
         },
         "required": [
@@ -34936,7 +35642,6 @@
     "additionalProperties": false,
     "properties": {
       "code": {
-        "maxLength": 160,
         "minLength": 1,
         "pattern": "^[^\\r\\n;]+$",
         "title": "Code",
@@ -35532,7 +36237,6 @@
         "additionalProperties": false,
         "properties": {
           "code": {
-            "maxLength": 160,
             "minLength": 1,
             "pattern": "^[^\\r\\n;]+$",
             "title": "Code",
@@ -35564,6 +36268,30 @@
         ],
         "title": "SemanticToolName",
         "type": "string"
+      },
+      "StateAddWithdrawal": {
+        "additionalProperties": false,
+        "description": "Repair-only explanation; never a State mutation or identity.",
+        "properties": {
+          "dimension": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Dimension",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "reason"
+        ],
+        "title": "StateAddWithdrawal",
+        "type": "object"
       },
       "StateCoherenceFinding": {
         "additionalProperties": false,
@@ -35684,7 +36412,7 @@
             "type": "array"
           },
           "dimension": {
-            "description": "A compact natural-language label for the independently changing Object-local question answered by this entry.",
+            "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Dimension",
@@ -35699,7 +36427,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -35810,7 +36538,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -35910,6 +36638,15 @@
             "default": "update_object_state",
             "title": "Tool",
             "type": "string"
+          },
+          "withdraw_add": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateAddWithdrawal"
+            },
+            "maxItems": 16,
+            "title": "Withdraw Add",
+            "type": "array"
           }
         },
         "required": [
@@ -37002,6 +37739,17 @@
             "default": null,
             "title": "Author Locator"
           },
+          "author_object_handle": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunHandle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "bound_object_handles": {
             "default": [],
             "items": {
@@ -37065,6 +37813,19 @@
             },
             "title": "Heading Path",
             "type": "array"
+          },
+          "parent_item_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Item Id"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -37204,6 +37965,19 @@
             ],
             "default": null,
             "title": "Source Updated At"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Surface"
           }
         },
         "required": [
@@ -37923,13 +38697,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v61",
+            "default": "semantic-state-backed-answering-v66",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v27",
+            "default": "capability-calls-v32",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -38022,8 +38796,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v61",
-          "protocol_version": "capability-calls-v27",
+          "prompt_version": "semantic-state-backed-answering-v66",
+          "protocol_version": "capability-calls-v32",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -38074,6 +38848,17 @@
             ],
             "default": null,
             "title": "Author Locator"
+          },
+          "author_object_handle": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunHandle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "bound_object_handles": {
             "default": [],
@@ -38138,6 +38923,19 @@
             },
             "title": "Heading Path",
             "type": "array"
+          },
+          "parent_item_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Item Id"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -38277,6 +39075,19 @@
             ],
             "default": null,
             "title": "Source Updated At"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Surface"
           }
         },
         "required": [
@@ -38590,6 +39401,17 @@
             "default": null,
             "title": "Author Locator"
           },
+          "author_object_handle": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunHandle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "bound_object_handles": {
             "default": [],
             "items": {
@@ -38653,6 +39475,19 @@
             },
             "title": "Heading Path",
             "type": "array"
+          },
+          "parent_item_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Item Id"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -38792,6 +39627,19 @@
             ],
             "default": null,
             "title": "Source Updated At"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Surface"
           }
         },
         "required": [
@@ -39724,6 +40572,17 @@
             "default": null,
             "title": "Author Locator"
           },
+          "author_object_handle": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunHandle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "bound_object_handles": {
             "default": [],
             "items": {
@@ -39787,6 +40646,19 @@
             },
             "title": "Heading Path",
             "type": "array"
+          },
+          "parent_item_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Item Id"
           },
           "predecessor_revision_key": {
             "anyOf": [
@@ -39926,6 +40798,19 @@
             ],
             "default": null,
             "title": "Source Updated At"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Surface"
           }
         },
         "required": [
@@ -41379,7 +42264,6 @@
         "additionalProperties": false,
         "properties": {
           "code": {
-            "maxLength": 160,
             "minLength": 1,
             "pattern": "^[^\\r\\n;]+$",
             "title": "Code",
@@ -41749,6 +42633,30 @@
         "title": "SemanticToolName",
         "type": "string"
       },
+      "StateAddWithdrawal": {
+        "additionalProperties": false,
+        "description": "Repair-only explanation; never a State mutation or identity.",
+        "properties": {
+          "dimension": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Dimension",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "reason"
+        ],
+        "title": "StateAddWithdrawal",
+        "type": "object"
+      },
       "StateCoherenceFinding": {
         "additionalProperties": false,
         "properties": {
@@ -41965,7 +42873,7 @@
             "type": "array"
           },
           "dimension": {
-            "description": "A compact natural-language label for the independently changing Object-local question answered by this entry.",
+            "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Dimension",
@@ -41980,7 +42888,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -42091,7 +42999,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -42191,6 +43099,15 @@
             "default": "update_object_state",
             "title": "Tool",
             "type": "string"
+          },
+          "withdraw_add": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateAddWithdrawal"
+            },
+            "maxItems": 16,
+            "title": "Withdraw Add",
+            "type": "array"
           }
         },
         "required": [
@@ -42963,6 +43880,30 @@
         "title": "SearchCall",
         "type": "object"
       },
+      "StateAddWithdrawal": {
+        "additionalProperties": false,
+        "description": "Repair-only explanation; never a State mutation or identity.",
+        "properties": {
+          "dimension": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Dimension",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "reason"
+        ],
+        "title": "StateAddWithdrawal",
+        "type": "object"
+      },
       "StateCoherenceFinding": {
         "additionalProperties": false,
         "properties": {
@@ -43082,7 +44023,7 @@
             "type": "array"
           },
           "dimension": {
-            "description": "A compact natural-language label for the independently changing Object-local question answered by this entry.",
+            "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Dimension",
@@ -43097,7 +44038,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -43208,7 +44149,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -43308,6 +44249,15 @@
             "default": "update_object_state",
             "title": "Tool",
             "type": "string"
+          },
+          "withdraw_add": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateAddWithdrawal"
+            },
+            "maxItems": 16,
+            "title": "Withdraw Add",
+            "type": "array"
           }
         },
         "required": [
@@ -44048,6 +44998,30 @@
         "title": "SearchCall",
         "type": "object"
       },
+      "StateAddWithdrawal": {
+        "additionalProperties": false,
+        "description": "Repair-only explanation; never a State mutation or identity.",
+        "properties": {
+          "dimension": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Dimension",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "reason"
+        ],
+        "title": "StateAddWithdrawal",
+        "type": "object"
+      },
       "StateCoherenceFinding": {
         "additionalProperties": false,
         "properties": {
@@ -44167,7 +45141,7 @@
             "type": "array"
           },
           "dimension": {
-            "description": "A compact natural-language label for the independently changing Object-local question answered by this entry.",
+            "description": "A specific natural-language question or precise label for one maintained responsibility or situation, not a topic containing different questions. Keep changeable answer values out of the question identity.",
             "maxLength": 200,
             "minLength": 1,
             "title": "Dimension",
@@ -44182,7 +45156,7 @@
             "default": "continuous"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -44293,7 +45267,7 @@
             "default": "governing_fact"
           },
           "statement": {
-            "description": "The single fused current answer, or compact unresolved answer, to one independently changing material question about the target Object. It is not an individual report. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
+            "description": "The complete warranted answer to one independently maintained material question about the target Object. Separate distinct responsibilities; keep scope, conditions, time and proposed versus confirmed status with the claim they qualify. Fuse reports answering the same question. Explicitly name the target Object and every referenced actor with issued canonical names. Preserve semantic time: a useful latest-episode outcome or measurement need not be a present-tense condition.",
             "maxLength": 1980,
             "minLength": 1,
             "title": "Statement",
@@ -44393,6 +45367,15 @@
             "default": "update_object_state",
             "title": "Tool",
             "type": "string"
+          },
+          "withdraw_add": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/StateAddWithdrawal"
+            },
+            "maxItems": 16,
+            "title": "Withdraw Add",
+            "type": "array"
           }
         },
         "required": [

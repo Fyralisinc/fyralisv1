@@ -63,6 +63,7 @@ from fyralis.semantic_loop import (
     SemanticToolName,
     SemanticTurnRequest,
     SemanticTurnResponse,
+    StateAddWithdrawal,
     StateEntryAdd,
     StateEntryClosure,
     StateEntryEpistemicForm,
@@ -426,7 +427,8 @@ class CodexCliProvider:
     ) -> LearningHypothesisOutput:
         """Test one queued hypothesis through a bounded stateless scientific turn."""
 
-        from fyralis.semantic_loop.learning_reference_repair import (
+        from fyralis.semantic_loop import (
+            LearningReferenceRepair,
             LearningReferenceRepairOutput,
             apply_reference_repair,
             reference_repair_schema,
@@ -435,7 +437,7 @@ class CodexCliProvider:
         response_bytes = self._run_structured_stage(
             prompt=render_learning_hypothesis_prompt(request),
             schema=reference_repair_schema(request.repair)
-            if request.repair
+            if isinstance(request.repair, LearningReferenceRepair)
             else _learning_hypothesis_schema(),
             stage_slug="learning-hypothesis",
             response_label="Learning hypothesis",
@@ -446,7 +448,7 @@ class CodexCliProvider:
                     request.repair,
                     LearningReferenceRepairOutput.model_validate_json(response_bytes),
                 )
-                if request.repair is not None
+                if isinstance(request.repair, LearningReferenceRepair)
                 else LearningHypothesisOutput.model_validate_json(response_bytes)
             )
         except ValidationError as error:
@@ -995,6 +997,12 @@ def _belief_reconciliation_payload(
                     )
                 ),
                 "arrival_time": item.recorded_at.isoformat(),
+                **({"surface": item.surface} if item.surface is not None else {}),
+                **(
+                    {"parent_item_id": item.parent_item_id}
+                    if item.parent_item_id is not None
+                    else {}
+                ),
                 "source_item_key": item.source_item_key,
                 "revision_key": item.revision_key,
                 "predecessor_revision_key": item.predecessor_revision_key,
@@ -1487,6 +1495,11 @@ def _compact_record_catalog(
         *(
             token
             for item in visible_evidence
+            if isinstance((token := _handle_token(item.get("author_object_handle"))), str)
+        ),
+        *(
+            token
+            for item in visible_evidence
             for token in _handle_tokens(item.get("bound_object_handles"))
             if isinstance(token, str)
         ),
@@ -1609,6 +1622,8 @@ def _compact_evidence(value: object) -> list[dict[str, object]]:
     evidence = value if isinstance(value, list) else []
     compact: list[dict[str, object]] = []
     optional = (
+        "surface",
+        "parent_item_id",
         "signal_type",
         "source_created_at",
         "source_updated_at",
@@ -1635,6 +1650,8 @@ def _compact_evidence(value: object) -> list[dict[str, object]]:
             "recorded_at": item.get("recorded_at"),
             "bound_object_handles": _handle_tokens(item.get("bound_object_handles")),
         }
+        if item.get("author_object_handle") is not None:
+            projected["author_object_handle"] = _handle_token(item["author_object_handle"])
         for key in optional:
             optional_value = item.get(key)
             if optional_value not in (None, [], ()):
@@ -2351,7 +2368,7 @@ def _learning_discovery_schema(request: LearningDiscoveryRequest) -> dict[str, o
 
 
 def _learning_assessment_schema() -> dict[str, object]:
-    from fyralis.semantic_loop.learning_assessment import LearningMeaningAssessment
+    from fyralis.semantic_loop import LearningMeaningAssessment
 
     raw = LearningMeaningAssessment.model_json_schema()
     definitions = raw.get("$defs", {})
@@ -2381,7 +2398,7 @@ def _validate_learning_hypothesis_references(
 ) -> None:
     """Enforce request-relative constraints outside the stable provider schema."""
 
-    from fyralis.semantic_loop.scientific_learning import validate_learning_assessment_references
+    from fyralis.semantic_loop import validate_learning_assessment_references
 
     validate_learning_assessment_references(request, output)
     issued = {item.trajectory_id for item in request.trajectories}
@@ -2558,6 +2575,10 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 200,
+                            "description": (
+                                "The specific maintained question, not a topic containing several "
+                                "responsibilities. Keep answer values out of question identity."
+                            ),
                         },
                         "epistemic_form": {
                             "type": "string",
@@ -2662,6 +2683,17 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
                 ),
             },
         )
+        if request.repair_scope is not None:
+            properties["withdraw_add"] = {
+                "type": "array",
+                "maxItems": 16,
+                "items": _object_schema(
+                    {
+                        "dimension": {"type": "string", "minLength": 1, "maxLength": 200},
+                        "reason": {"type": "string", "minLength": 1, "maxLength": 1000},
+                    }
+                ),
+            }
     elif tool == SemanticToolName.OPEN_INVESTIGATION:
         properties.update(
             focus_objects={
@@ -3115,6 +3147,13 @@ def _parse_transport_call(
         }
         return UpdateObjectStateCall(
             object=_resolved(raw, "object", objects),
+            withdraw_add=tuple(
+                StateAddWithdrawal(
+                    dimension=_required_string(item, "dimension"),
+                    reason=_required_string(item, "reason"),
+                )
+                for item in (_object_list(raw, "withdraw_add") if "withdraw_add" in raw else [])
+            ),
             add=tuple(
                 StateEntryAdd(
                     dimension=_required_string(item, "dimension"),

@@ -58,6 +58,7 @@ from fyralis.semantic_loop.errors import (
     SemanticModelPreflightError,
     SemanticModelProtocolError,
     SemanticRunConflict,
+    StateLanguageAdmissionErrors,
     TargetAdmissionError,
 )
 from fyralis.semantic_loop.investigations import (
@@ -387,14 +388,14 @@ class SemanticLoop:
                                     object_state_snapshot,
                                     discovered,
                                 )
-            except ObjectLocalStateConflict:
+            except ObjectLocalStateConflict as error:
                 outcome = self._failed(
                     request,
                     journal.semantic_calls,
                     journal.search_count,
                     journal.repair_count,
                     SemanticDisposition.FAILED_RETRYABLE,
-                    "object_state_context_changed",
+                    f"object_state_context_changed: {error}",
                 )
                 self._journal.mark_terminal(request, lease, outcome)
                 return outcome
@@ -998,6 +999,10 @@ class SemanticLoop:
                 "search_question_budget_exceeded",
                 turn.allowed_tools,
             )
+        if state.pending_repair is None and any(
+            isinstance(call, UpdateObjectStateCall) and call.withdraw_add for call in response.calls
+        ):
+            raise _StructuralResponse("state_add_withdrawal_outside_repair")
         if state.pending_repair is not None:
             pending = state.pending_repair
             try:
@@ -1252,7 +1257,7 @@ class SemanticLoop:
                 "investigation_decision_duplicated",
                 repair_tools,
             )
-        has_frontier_effects = bool(
+        has_frontier_effects = not aborting and bool(
             indexed_openings
             or indexed_decisions
             or activated
@@ -3100,6 +3105,11 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
     object_handles = {
         *target_handles,
         *(handle for item in selected_evidence for handle in item.bound_object_handles),
+        *(
+            item.author_object_handle
+            for item in selected_evidence
+            if item.author_object_handle is not None
+        ),
     }
     if not source_handles <= set(all_sources) or not object_handles <= set(all_objects):
         return turn
@@ -3220,7 +3230,7 @@ def _repair_needed(
         scope=SemanticRepairScope(
             original_ordinals=ordered,
             invalid_calls=invalid,
-            issues=(SemanticIssue(code=code[:160]),),
+            issues=(SemanticIssue(code=code),),
             frozen_siblings=frozen,
             allowed_replacement_tools=allowed,
         ),
@@ -3255,7 +3265,7 @@ def _repair_needed_for_issues(
         f"call_{ordinal}:{'|'.join(dict.fromkeys(by_ordinal[ordinal]))}"
         for ordinal in sorted(by_ordinal)
     )
-    return _repair_needed(calls, tuple(sorted(by_ordinal)), detail[:160], allowed_tools)
+    return _repair_needed(calls, tuple(sorted(by_ordinal)), detail, allowed_tools)
 
 
 def _pending_from_error(
@@ -3336,6 +3346,7 @@ def _recombine_repair(
         # Abort the entire uncommitted proposal, including otherwise valid siblings.
         return replacements
     if not _requires_constrained_object_state_reference_repair(pending):
+        _validate_repair_additions(pending, replacements)
         _validate_repair_change_dispositions(pending, replacements, trigger_evidence_handles)
     if pending.scope.issues[0].code == "answer_state_support_incomplete":
         original = pending.scope.invalid_calls[0]
@@ -3382,6 +3393,7 @@ def _recombine_repair(
         )
     if _requires_constrained_object_state_reference_repair(pending):
         _validate_constrained_object_state_reference_repair(pending, replacements)
+        _validate_repair_additions(pending, replacements)
     if _requires_constrained_investigation_reference_repair(pending):
         _validate_constrained_investigation_reference_repair(pending, replacements)
     invalid = set(pending.scope.original_ordinals)
@@ -3393,6 +3405,81 @@ def _recombine_repair(
         if ordinal not in invalid:
             combined.append(call)
     return SemanticTurnResponse(calls=tuple(combined)).calls
+
+
+def _validate_repair_additions(
+    pending: _PendingRepair, replacements: tuple[SemanticCall, ...]
+) -> None:
+    originals = {
+        (call.object, item.dimension): item
+        for call in pending.scope.invalid_calls
+        if isinstance(call, UpdateObjectStateCall)
+        for item in call.add
+    }
+    additions = {
+        (call.object, item.dimension): item
+        for call in replacements
+        if isinstance(call, UpdateObjectStateCall)
+        for item in call.add
+    }
+    withdrawals = [
+        (call.object, item.dimension)
+        for call in replacements
+        if isinstance(call, UpdateObjectStateCall)
+        for item in call.withdraw_add
+    ]
+    if (
+        len(withdrawals) != len(set(withdrawals))
+        or set(withdrawals) - originals.keys()
+        or set(withdrawals) & additions.keys()
+    ):
+        raise _StructuralResponse("repair_add_withdrawal_invalid")
+    if originals.keys() - additions.keys() - set(withdrawals):
+        raise _StructuralResponse("repair_add_unaccounted")
+    for ordinal, prior in zip(
+        pending.scope.original_ordinals, pending.scope.invalid_calls, strict=True
+    ):
+        match = re.search(
+            rf"(?:^|,)call_{ordinal}:(?:object_state_entry_basis_not_bound_to_target|"
+            r"object_state_entry_grounding_failed)"
+            r"\[(add_\d+(?::[a-z_]+)?(?:,add_\d+(?::[a-z_]+)?)*)\](?=,call_|$)",
+            pending.scope.issues[0].code,
+        )
+        missing_trigger = re.search(
+            rf"(?:^|,)call_{ordinal}:object_state_target_not_bound_to_trigger(?=,call_|$)",
+            pending.scope.issues[0].code,
+        )
+        if not isinstance(prior, UpdateObjectStateCall) or (match is None and not missing_trigger):
+            continue
+        invalid = (
+            set(range(1, len(prior.add) + 1))
+            if missing_trigger
+            else {
+                int(token.split(":", 1)[0].removeprefix("add_"))
+                for token in (match[1].split(",") if match is not None else ())
+            }
+        )
+        siblings = [
+            c
+            for c in replacements
+            if isinstance(c, UpdateObjectStateCall) and c.object == prior.object
+        ]
+        if len(siblings) != 1:
+            raise _StructuralResponse("repair_unaffected_operations_changed")
+        replacement = siblings[0]
+        for operation in ("revise", "close", "support", "keep"):
+            if getattr(prior, operation) != getattr(replacement, operation):
+                raise _StructuralResponse("repair_unaffected_operations_changed")
+        expected_dimensions = [
+            item.dimension
+            for item in prior.add
+            if (prior.object, item.dimension) not in withdrawals
+        ]
+        if [item.dimension for item in replacement.add] != expected_dimensions:
+            raise _StructuralResponse("repair_unaffected_operations_changed")
+        for index, item in enumerate(prior.add, start=1):
+            if index not in invalid and additions.get((prior.object, item.dimension)) != item:
+                raise _StructuralResponse("repair_unaffected_operations_changed")
 
 
 def _validate_repair_change_dispositions(
@@ -3936,6 +4023,7 @@ def _admission_context(
                 handle=item.handle,
                 evidence_id=item.evidence_id,
                 bound_object_ids=item.bound_object_ids,
+                author_object_id=item.author_object_id,
             )
             for item in state.exposure.evidence
             if item.handle in model_evidence
@@ -4062,6 +4150,8 @@ def _merge_exposure(first: CanonicalExposure, second: CanonicalExposure) -> Cano
 
 
 def _admission_error_code(error: SemanticAdmissionError) -> str:
+    if isinstance(error, StateLanguageAdmissionErrors):
+        return "|".join(_admission_error_code(item) for item in error.errors)
     if isinstance(error, ReferenceAdmissionError):
         return f"unresolved_reference[{','.join(error.spans)}]"
     if isinstance(error, LifecycleAuthorityAdmissionError):

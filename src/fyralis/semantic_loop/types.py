@@ -443,7 +443,7 @@ class ProtocolIssue(Contract):
 
 
 class SemanticIssue(Contract):
-    code: Annotated[str, Field(min_length=1, max_length=160, pattern=r"^[^\r\n;]+$")]
+    code: Annotated[str, Field(min_length=1, pattern=r"^[^\r\n;]+$")]
 
 
 class FrozenSemanticCall(Contract):
@@ -962,6 +962,11 @@ class SemanticTurnRequest(Contract):
                 for item in result.results.visible_evidence
             ):
                 raise ValueError("Search-delta Evidence references an unissued bound Object")
+            if any(
+                item.author_object_handle is not None and item.author_object_handle not in objects
+                for item in result.results.visible_evidence
+            ):
+                raise ValueError("Search-delta Evidence references an unissued author")
             for item in result.results.propositions:
                 if not set(item.object_handles) <= set(objects):
                     raise ValueError("Search-delta Proposition references an unissued Object")
@@ -1368,8 +1373,8 @@ def _semantic_call_from_json(value: object) -> SemanticCall:
 class SemanticExecutionConfig(Contract):
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v61"
-    protocol_version: NonEmpty = "capability-calls-v27"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v66"
+    protocol_version: NonEmpty = "capability-calls-v32"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"
     bootstrap_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000

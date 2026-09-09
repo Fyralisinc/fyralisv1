@@ -231,7 +231,9 @@ class CorpusExecutionConfig(Contract):
             prompt_version=STATE_ONLY_PROMPT_VERSION if state_only else PROMPT_VERSION,
             protocol_version=STATE_ONLY_PROTOCOL_VERSION if state_only else PROTOCOL_VERSION,
             bootstrap_max_characters=self.bootstrap_max_characters,
-            max_search_rounds=self.max_search_rounds if state_only or self.search_before_finalization else 0,
+            max_search_rounds=self.max_search_rounds
+            if state_only or self.search_before_finalization
+            else 0,
             max_questions_per_search=4,
             search_max_results=self.search_max_results,
             search_max_characters=self.search_max_characters,
@@ -675,7 +677,6 @@ class ProviderFreeCorpusModel:
                         object=object_handle,
                         add=(
                             StateEntryAdd(
-
                                 dimension="execution status",
                                 epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
                                 statement=statement,
@@ -732,7 +733,6 @@ class ProviderFreeCorpusModel:
                         object=object_handle,
                         add=(
                             StateEntryAdd(
-
                                 dimension="availability incident cause attribution",
                                 epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
                                 statement=statement,
@@ -1832,6 +1832,47 @@ class CompanyYearCorpusExecutor:
             self._append_runtime_traces(journal, updated)
         return updated
 
+    def _prepare_automatic_learning(
+        self,
+        state: CorpusExecutionState,
+        principal: PrincipalContext,
+        journal: CorpusExecutionJournal,
+        *,
+        fallback_owner_object_id: ObjectId | None,
+        through_ordinal: int,
+    ) -> None:
+        """Freeze the optional obligation before the mandatory ingestion cursor is released."""
+        loop = self._application.scientific_learning_loop
+        if loop is None or through_ordinal < 1:
+            return
+        learning_run_id = RunId(
+            f"companyyear-scientific-{_safe_token(state.execution_id)[:24]}-{through_ordinal:08d}"
+        )
+        self._automatic_learning_snapshot(
+            state, principal, journal, through_ordinal=through_ordinal
+        )
+        loop.prepare_frontier(
+            ScientificLearningFrontierRequest(
+                tenant_id=state.tenant_id,
+                learning_run_id=learning_run_id,
+                learning_scope="companyyear-automatic-scientific-v1",
+                principal=principal,
+            )
+        )
+        journal.append(
+            "automatic_learning_obligation",
+            "pending",
+            event_id=f"automatic-learning-obligation-{through_ordinal:08d}",
+            corpus_time=self._clock.now(),
+            ordinal=through_ordinal,
+            details={
+                "state": state.model_dump(mode="json"),
+                "fallback_owner_object_id": (
+                    str(fallback_owner_object_id) if fallback_owner_object_id is not None else None
+                ),
+            },
+        )
+
     def _run_automatic_learning(
         self,
         state: CorpusExecutionState,
@@ -1849,9 +1890,7 @@ class CompanyYearCorpusExecutor:
                 "automatic Scientific Learning requires the durable execution journal"
             )
         token = _safe_token(state.execution_id)
-        learning_run_id = RunId(
-            f"companyyear-scientific-{token[:24]}-{through_ordinal:08d}"
-        )
+        learning_run_id = RunId(f"companyyear-scientific-{token[:24]}-{through_ordinal:08d}")
         event_id = f"automatic-learning-{through_ordinal:08d}"
         started = perf_counter()
         try:
