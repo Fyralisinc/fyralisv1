@@ -220,3 +220,10 @@ all-noise gate therefore did not prove admission after positive State and mixed-
 coexisted. Preserve the database and complete artifact bundle as a rejected semantic scale receipt.
 Per user direction, make no post-run repair or rerun. Cutover, E040/E100, deployment and production
 remain blocked.
+
+## 2026-09-09 — Aggregate capacity policy superseded
+
+User authorized removing the8000-character aggregate per-Object cap after the Rook Harbor failure.
+The entry, provenance and selection budgets remain separate. See
+`fyralis-v1-state-cap-removal-and-repair-diagnostics.md`. Earlier capacity gates/results above remain
+historical evidence; they no longer specify the active aggregate State capacity policy.

@@ -5712,3 +5712,16 @@ questions. Relaxing admission alone is insufficient when persistence repeats the
 gate. Audit both layers and all operations; preserve provenance/access checks while testing model
 interpretation separately. Historical repair tests should inject retired diagnostics explicitly,
 so passing them cannot be mistaken for continued production enforcement of an obsolete rule.
+
+## 2026-09-09 — Stored State capacity and repair observability
+
+An aggregate per-Object character cap couples independently maintained State questions: a valid
+update can fail because unrelated answers already occupy the shared allowance. Keep stored knowledge
+capacity separate from bounded query/history/model selection. Removing a cap only at admission is
+insufficient; audit persistence transition validation, rendering, typed snapshots and history readers.
+
+A generic invalid-update code hides deterministic failures from repair. Preserve the validation
+reason and affected operation/field in the journaled diagnostic, so replay reconstructs identical
+feedback. Pydantic error rendering should omit rejected input while retaining field and constraint.
+More repair attempts cannot compensate for hiding the failed rule. Existing ABSTAIN is the explicit
+no-partial-write termination path when the model cannot make a valid supported correction.

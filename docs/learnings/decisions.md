@@ -8267,3 +8267,18 @@ visibility/quality, temporal order, person identity safeguards, concurrency and 
 owner-name/binding requirements; synthesized Learning admission is unchanged. No extra judge, model
 stage, new schema or expansion of eligible target selection. Version normal and State-only protocol
 fingerprints. Old diagnostic readers survive solely for historical repair replay fixtures.
+
+## 2026-09-09 — Uncapped aggregate Object State and actionable validation repair
+
+User explicitly removed the8000-character aggregate per-Object State ceiling after Harbor's15
+entries already used7614 characters. Remove this storage/admission constraint across rendering,
+read models, persistence and historical candidates. Maintain independently useful question answers;
+prompt/query/history selection budgets remain explicit and independent of stored knowledge size.
+Retain the1980-character per-entry bound and other provenance, scope, review and atomicity contracts.
+
+Preserve actual validation reasons, including entry/operation or field paths, in the existing
+journaled repair diagnostic. Model repair and interrupted reconstruction see the same reason.
+Avoid dumping rejected Pydantic input; show field and constraint instead. The model may correct the
+invalid proposal or use existing explicit ABSTAIN to terminate without partial State writes.
+No new model stage, schema, retry loop or SQL migration. Prior receipts and stopped runs are immutable;
+this implementation does not resume them across new protocol/prompt versions.

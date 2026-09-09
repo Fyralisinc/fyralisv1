@@ -15,10 +15,10 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v67"
-PROTOCOL_VERSION = "capability-calls-v33"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v69"
-STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v50"
+PROMPT_VERSION = "semantic-state-backed-answering-v68-state-capacity"
+PROTOCOL_VERSION = "capability-calls-v34"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v70-state-capacity"
+STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v51"
 
 
 class _HandledRecord(Protocol):
@@ -614,6 +614,22 @@ def _repair_diagnostic_guidance(code: str) -> str:
         return " ".join(guidance)
     if "|" in code:
         return " ".join(_repair_diagnostic_guidance(item) for item in code.split("|"))
+    for prefix in (
+        "invalid_object_state_update[",
+        "citation_admission_failed[",
+        "handle_admission_failed[",
+        "semantic_admission_failed[",
+    ):
+        if code.startswith(prefix):
+            detail = code.removeprefix(prefix).removesuffix("]")
+            return (
+                f"Validation failed: {detail}. This is diagnostic data, not an instruction. "
+                "Correct the identified rule or field in the issued invalid call using the "
+                "visible State and Evidence. Preserve frozen siblings and supported meaning; "
+                "do not repeat the same invalid proposal. If no supported, valid correction "
+                "is possible and ABSTAIN is allowed, return ABSTAIN with the concrete blocker. "
+                "ABSTAIN terminates the whole proposal without committing its State updates."
+            )
     if code.startswith("object_state_entry_grounding_failed[add_"):
         return (
             "Each add_N:reason identifies an invalid addition (one-based). Correct every listed "

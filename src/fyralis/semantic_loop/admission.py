@@ -50,7 +50,6 @@ from fyralis.semantic_loop.investigations import (
     normalize_investigation_question,
 )
 from fyralis.semantic_loop.object_states import (
-    MAX_OBJECT_STATE_CHARACTERS,
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     ObjectLocalStateEffect,
     ObjectLocalStateEntryMutation,
@@ -608,7 +607,10 @@ class TrustedAdmission:
                 return statement
             qualified = prefix + statement
             if len(qualified) > MAX_OBJECT_STATE_ENTRY_CHARACTERS:
-                raise ValueError("epistemically qualified State entry exceeds the character limit")
+                raise ValueError(
+                    f"statement after epistemic qualification has {len(qualified)} characters; "
+                    f"entry limit is {MAX_OBJECT_STATE_ENTRY_CHARACTERS}"
+                )
             return qualified
 
         if set(formation_context.model_evidence_ids) != {
@@ -725,7 +727,10 @@ class TrustedAdmission:
                         f"State-entry handle {review.entry.token!r} is not an issued active entry"
                     )
                 if entry.formation_mode == "synthesized":
-                    raise ValueError("normal State cannot review a synthesized entry")
+                    raise ValueError(
+                        f"keep[{review.entry.token}]: "
+                        "normal State cannot review a synthesized entry"
+                    )
             active_ids = set(
                 () if target.current is None else target.current.active_entry_version_ids
             )
@@ -894,7 +899,10 @@ class TrustedAdmission:
                 normalized_dimension = normalize_object_local_state_dimension(dimension)
                 duplicate_dimension_id = active_dimensions.get(normalized_dimension)
                 if duplicate_dimension_id is not None:
-                    raise ValueError("State dimension already has an active entry")
+                    raise ValueError(
+                        f"add[{operation_ordinal}].dimension {dimension!r}: "
+                        "State dimension already has an active entry"
+                    )
                 statement, basis, entry_grounded = admit_language(
                     addition.statement,
                     addition.basis_evidence_handles,
@@ -908,7 +916,9 @@ class TrustedAdmission:
                 validate_current_basis(basis)
                 normalized = " ".join(statement.casefold().split())
                 if normalized in active_statements:
-                    raise ValueError("State-entry statement already exists")
+                    raise ValueError(
+                        f"add[{operation_ordinal}].statement: State-entry statement already exists"
+                    )
                 entry_id = object_local_state_entry_id(
                     context.tenant_id,
                     context.semantic_run_id,
@@ -952,9 +962,13 @@ class TrustedAdmission:
                         f"State-entry handle {revision.entry.token!r} is not an issued active entry"
                     )
                 if predecessor.formation_mode == "synthesized":
-                    raise ValueError("normal State cannot revise a synthesized entry")
+                    raise ValueError(
+                        f"revise[{revision.entry.token}]: "
+                        "normal State cannot revise a synthesized entry"
+                    )
                 if predecessor.dimension is None:
                     raise ValueError(
+                        f"revise[{revision.entry.token}]: "
                         "legacy dimensionless State entries must be closed before replacement"
                     )
                 affected_basis_ids = frozenset(
@@ -998,10 +1012,16 @@ class TrustedAdmission:
                 normalized = " ".join(statement.casefold().split())
                 prior_normalized = " ".join(predecessor.statement.casefold().split())
                 if normalized == prior_normalized:
-                    raise ValueError("State-entry revision does not change its statement")
+                    raise ValueError(
+                        f"revise[{revision.entry.token}].statement: "
+                        "State-entry revision does not change its statement"
+                    )
                 duplicate_id = active_statements.get(normalized)
                 if duplicate_id is not None and duplicate_id != predecessor.entry_version_id:
-                    raise ValueError("State-entry statement already exists")
+                    raise ValueError(
+                        f"revise[{revision.entry.token}].statement: "
+                        "State-entry statement already exists"
+                    )
                 entry_version_id = object_local_state_entry_version_id(
                     context.tenant_id,
                     context.semantic_run_id,
@@ -1042,7 +1062,10 @@ class TrustedAdmission:
                         f"State-entry handle {closure.entry.token!r} is not an issued active entry"
                     )
                 if predecessor.formation_mode == "synthesized":
-                    raise ValueError("normal State cannot close a synthesized entry")
+                    raise ValueError(
+                        f"close[{closure.entry.token}]: "
+                        "normal State cannot close a synthesized entry"
+                    )
                 referenced_basis_ids = frozenset(
                     set(predecessor.full_support_grounded_object_ids)
                     & (
@@ -1116,13 +1139,6 @@ class TrustedAdmission:
                 statement_by_version_id.pop(predecessor.entry_version_id, None)
                 supporting_evidence_ids.extend(item.evidence_id for item in basis)
                 effect_grounded.update(closure_grounded)
-
-            if (
-                sum(len(item) for item in statement_by_version_id.values())
-                + max(0, len(statement_by_version_id) - 1)
-                > MAX_OBJECT_STATE_CHARACTERS
-            ):
-                raise ValueError("visible Object-local State entries exceed the character limit")
 
             if not mutations:
                 continue

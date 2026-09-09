@@ -860,3 +860,7 @@ semantic rerun in this change; full238 and legacy scope/modality deferrals remai
 semantic runtime owns retained readers for pre-v50 owner-binding diagnostics. Remove those readers
 only when historical frozen repair replay is retired and its compatibility tests are archived;
 there are no current admission/persistence producers. Preserve all original failure receipts.
+
+2026-09-09 full238 stage resumed: remaining160 records/53 questions launched from a preserved78-record
+clone with contextual ownership. Completion and semantic review remain pending; this is not a fresh
+238-record qualification of the new runtime. Legacy scope/modality repair remains deferred.

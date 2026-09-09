@@ -2,6 +2,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Protocol, cast
 
+from pydantic import ValidationError
+
 from fyralis.evidence import (
     SignalTypeCatalogError,
     SignalTypeDefinition,
@@ -1358,8 +1360,10 @@ class SemanticLoop:
                 except SemanticAdmissionError as error:
                     repair_issues.append((ordinal, _admission_error_code(error)))
                     continue
-                except ValueError:
-                    repair_issues.append((ordinal, "invalid_object_state_update"))
+                except ValueError as error:
+                    repair_issues.append(
+                        (ordinal, _validation_error_code("invalid_object_state_update", error))
+                    )
                     continue
         openings = []
         for ordinal, opening_call in indexed_openings:
@@ -4149,6 +4153,24 @@ def _merge_exposure(first: CanonicalExposure, second: CanonicalExposure) -> Cano
     )
 
 
+def _validation_error_code(code: str, error: Exception) -> str:
+    """Keep repair reasons in the journaled code, including after interrupted replay.
+
+    Pydantic's default string includes rejected input; report only field paths and
+    validation messages. Normalize the existing repair-code separators, not the facts.
+    """
+    if isinstance(error, ValidationError):
+        detail = " / ".join(
+            f"{'.'.join(map(str, issue['loc'])) or 'value'}: {issue['msg']}"
+            for issue in error.errors(include_input=False, include_url=False, include_context=False)
+        )
+    else:
+        detail = str(error)
+    detail = " ".join(detail.replace(";", ",").replace("|", "/").split())
+    detail = detail.replace(",call_", ", call_")
+    return f"{code}[{detail or type(error).__name__}]"
+
+
 def _admission_error_code(error: SemanticAdmissionError) -> str:
     if isinstance(error, StateLanguageAdmissionErrors):
         return "|".join(_admission_error_code(item) for item in error.errors)
@@ -4163,7 +4185,8 @@ def _admission_error_code(error: SemanticAdmissionError) -> str:
     if isinstance(error, GroundingAdmissionError):
         suffix = "" if not error.spans else f"[{','.join(error.spans)}]"
         return f"{error.code}{suffix}"
-    return {
+    code = {
         "CitationAdmissionError": "citation_admission_failed",
         "HandleAdmissionError": "handle_admission_failed",
     }.get(type(error).__name__, "semantic_admission_failed")
+    return _validation_error_code(code, error)

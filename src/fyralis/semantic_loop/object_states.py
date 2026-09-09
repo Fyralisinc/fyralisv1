@@ -31,7 +31,6 @@ Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 MAX_OBJECT_STATE_ENTRY_CHARACTERS = 1_980
 MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE = 64
-MAX_OBJECT_STATE_CHARACTERS = 8_000
 MAX_QUESTION_STATE_OBJECTS = 128
 MAX_QUESTION_STATE_ENTRIES = 256
 MAX_QUESTION_STATE_CHARACTERS = 100_000
@@ -381,9 +380,7 @@ class ObjectLocalStateRecord(Contract):
     object_version: Annotated[int, Field(ge=1)]
     state_version: Annotated[int, Field(ge=1)]
     state_contract_version: Literal[1, 2] = 1
-    summary: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_CHARACTERS)] | None = (
-        None
-    )
+    summary: Annotated[str, Field(min_length=1)] | None = None
     supporting_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1)]
     active_entry_version_ids: tuple[NonEmpty, ...] = ()
     active_entry_set_digest: Digest | None = None
@@ -463,7 +460,7 @@ class ObjectLocalStateHistoricalVersion(Contract):
 
     object_id: ObjectId
     state_version: Annotated[int, Field(ge=1)]
-    summary: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_CHARACTERS)]
+    summary: Annotated[str, Field(min_length=1)]
     effect_digest: Digest
     created_at: datetime
 
@@ -554,9 +551,7 @@ class ObjectLocalStateEffect(Contract):
     expected_state_version: Annotated[int, Field(ge=0)]
     expected_prior_effect_digest: Digest | None = None
     state_contract_version: Literal[1, 2] = 1
-    summary: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_CHARACTERS)] | None = (
-        None
-    )
+    summary: Annotated[str, Field(min_length=1)] | None = None
     supporting_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1)]
     grounded_object_ids: tuple[ObjectId, ...] = ()
     entry_mutations: tuple[ObjectLocalStateEntryMutation, ...] = ()
@@ -2159,8 +2154,6 @@ def render_object_local_state_entries(
     if not statements:
         return None
     rendered = "\n".join(statements)
-    if len(rendered) > MAX_OBJECT_STATE_CHARACTERS:
-        raise ValueError("visible Object-local State entries exceed the character limit")
     return rendered
 
 
@@ -2413,12 +2406,6 @@ def _validate_entry_effect_transition(
         raise ObjectLocalStateConflict(
             "one Object cannot hold two active entries for the same State dimension"
         )
-    statements = tuple(str(row["statement"]) for row in working.values())
-    if (
-        sum(len(item) for item in statements) + max(0, len(statements) - 1)
-        > MAX_OBJECT_STATE_CHARACTERS
-    ):
-        raise ObjectLocalStateConflict("active Object-local State exceeds the character limit")
 
 
 def _validate_current_entry_evidence(
