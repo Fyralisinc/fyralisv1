@@ -123,6 +123,13 @@ dated journey entries are append-only and preserve what happened, including mist
   Downstream driver is now wired; 11 no-live orchestration controls pass. Live semantic
   execution remains unrun; see rook-downstream-driver-20260908 report.
 
+- 2026-09-09 background Learning implemented on `codex/background-learning-five-batches`,
+  from main `4eded825`. CompanyYear ingestion no longer waits for Learning. An independent
+  composed worker consumes five completed batches (including the existing single-record path),
+  freezes its read cutoff and rejects stale belief publication. Migration034 and explicit scenario
+  wait boundaries are included. Focused provider-free verification passes; existing Rook runs/main
+  are unchanged and no live worker or production deployment is qualified. See background-learning report.
+
 - 2026-09-08 local main consolidated onto revised knowledge-preservation runtime `cb017922`,
   identical in runtime/migrations to the latest paired baseline. Checklist remains experimental.
   Identity/demo work checkpointed separately at `31b984bb`; nine superseded branch names archived,
@@ -14040,3 +14047,30 @@ retains the word but falsely upgrades its proposed scope to begun work. Candidat
 runtime unchanged. 7 model calls and 3 embedding requests across settled checks. No broad sweep,
 new architecture or pilot run. Extra supported wording is noncritical; changed scope/modality is
 not. All receipts and the failed candidate remain in rook-bounded-verification-v2.
+
+
+## 2026-09-09 — Decouple Learning and count five completed batches
+
+User authorized a new branch and five-batch cadence. Removed inline Learning from all three
+CompanyYear ingestion boundaries, added a durable independent worker and a standalone command,
+and updated active scenario checkpoints to use the same worker. The explicit historical lifecycle
+assay remains a named synchronous test protocol, with no production ingestion caller.
+
+The real default-ingestion test exposed that one-record processing writes job receipts, while
+larger batches write batch receipts. Count both without double-counting batch members. Publication
+and frontier capture use short database locks, never locks across model calls. Observed-State
+cutoffs are durable and included in replay identities; stale inspected Objects block belief writes.
+
+Proof: 101 focused release tests passed; separate frozen-history/publication and migration/contract
+checks pass. The earlier605-test broad scan included one changed test stub (fixed and rechecked),
+five failures reproduced on main and five missing historical-artifact cases. Preserve those
+historical gates. No live LLM, Rook continuation, merge to main or deployment was performed.
+
+## 2026-09-09 — Rook independent Learning merge preparation
+
+Preserved the dirty demo source in 3193b2d9 plus a source archive/patch, then merged the five-batch
+worker branch. Removed the old Rook inline preparation/drain and retained source-author, inquiry and
+quote repairs. Both historical migration 034 files remain; 035 freezes company fallback on worker
+jobs. Initial focused integration 43/43 passes; final worker/repair/Rook followup 44/44 passes.
+Architecture passes after moving helper imports through public packages. The user explicitly
+deferred the legacy-entry semantic issue for the fresh pilot. No main or old database changes.

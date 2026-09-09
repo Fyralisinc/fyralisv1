@@ -19,16 +19,11 @@ from fyralis.app.companyyear import (
     CorpusExecutionState,
     MutableCorpusClock,
 )
-from fyralis.app.companyyear_bundle import (
-    CorpusExecutionJournal,
-    dump_postgres_database,
-    iter_execution_events,
-)
+from fyralis.app.companyyear_bundle import dump_postgres_database
 from fyralis.evaluation.corpus import CorpusPartition
-from fyralis.foundation import ObjectId, PrincipalContext, PrincipalId, TenantId
+from fyralis.foundation import PrincipalContext, PrincipalId, TenantId
 from fyralis.objects import ObjectKind, RegisterObjectRequest
 from fyralis.providers import CodexCliConfig, CodexCliProvider, OpenAIEmbeddingTransport
-from fyralis.semantic_loop.learning import LearningRunIndeterminate
 from scripts import run_changing_company_story as shared
 from scripts.migrate import apply_migrations
 from scripts.prepare_rook_demo import ROOT, SOURCE, STAGE, source_rows, validate
@@ -116,30 +111,6 @@ class Embeddings:
         return vectors
 
 
-class DemoTransport(shared.RecordingTransport):
-    """One physical ledger with a separate cap for optional Learning calls."""
-
-    def __init__(self, root, limit, learning_limit):
-        super().__init__(root, limit=limit)
-        self.calls = len(list(root.glob("physical-*")))
-        self.learning_limit = learning_limit
-        self.learning_calls = sum(
-            any(p.name.startswith("learning-") for p in d.glob("*.schema.json"))
-            for d in root.glob("physical-*")
-        )
-
-    def __call__(self, command, prompt, workspace, timeout):
-        learning = Path(command[command.index("--output-schema") + 1]).name.startswith("learning-")
-        if learning and self.learning_calls >= self.learning_limit:
-            raise RuntimeError("Frozen optional Learning call budget exhausted")
-        before = self.calls
-        try:
-            return super().__call__(command, prompt, workspace, timeout)
-        finally:
-            if learning and self.calls > before:
-                self.learning_calls += 1
-
-
 class Runtime:
     """Thin evaluation adapter over existing downstream workers; no semantic decisions here."""
 
@@ -154,7 +125,6 @@ class Runtime:
             compartments=frozenset(state.worker_compartments),
             policy_version=1,
         )
-        self.journal = CorpusExecutionJournal(run / "events.jsonl", state.execution_id)
 
     def ingest(self, rows, at):
         app = self.executor.application
@@ -193,58 +163,15 @@ class Runtime:
             }
         )
         company = next(obj for obj in self.catalog if obj["key"] == "rook")
-        company_id = app.objects.register(
+        app.objects.register(
             RegisterObjectRequest(
                 tenant_id=self.state.tenant_id,
                 kind=ObjectKind(company["kind"]),
                 canonical_name=company["name"],
             ),
             "rook-fixed-register-rook",
-        ).object.object_id
-        self.executor._prepare_automatic_learning(
-            self.state,
-            self.worker,
-            self.journal,
-            fallback_owner_object_id=company_id,
-            through_ordinal=self.state.next_ordinal - 1,
         )
         return shared.inspect_database(self.connect, self.state.tenant_id)
-
-    def drain_learning(self):
-        """Drain durable optional work at the checkpoint; failures cannot undo ingestion."""
-        if not self.journal.path.exists():
-            return
-        for event in tuple(iter_execution_events(self.journal.path)):
-            if event.event_type != "automatic_learning_obligation":
-                continue
-            ordinal = event.ordinal
-            completed_id = f"automatic-learning-drain-{ordinal:08d}"
-            if self.journal._event(completed_id) is not None:
-                continue
-            state = CorpusExecutionState.model_validate_json(json.dumps(event.details["state"]))
-            owner = event.details["fallback_owner_object_id"]
-            status, detail = "completed", {}
-            try:
-                self.executor._run_automatic_learning(
-                    state,
-                    self.worker,
-                    self.journal,
-                    fallback_owner_object_id=ObjectId(owner) if owner else None,
-                    through_ordinal=ordinal,
-                )
-            except LearningRunIndeterminate:
-                # Unknown physical-call state requires explicit recovery, even for optional work.
-                raise
-            except Exception as error:
-                status, detail = "failed", {"error": type(error).__name__, "message": str(error)}
-            self.journal.append(
-                "automatic_learning_drain",
-                status,
-                event_id=completed_id,
-                corpus_time=self.clock.now(),
-                ordinal=ordinal,
-                details=detail,
-            )
 
     def check_semantic_outcomes(self):
         # Worker completion includes abstention. Do not qualify it as formed company State.
@@ -281,7 +208,6 @@ def drive(runtime, rows, ops, run, *, pause_after=None):
     """Only advance the checkpoint after durable work and its review artifact both succeed."""
     cursor_path = run / "cursor.json"
     cursor = read(cursor_path)["next_operation"] if cursor_path.exists() else 0
-    runtime.drain_learning()
     for index in range(cursor, len(ops)):
         op = ops[index]
         if op["kind"] == "ingest":
@@ -295,7 +221,6 @@ def drive(runtime, rows, ops, run, *, pause_after=None):
         write(
             cursor_path, dict(next_operation=index + 1, state=runtime.state.model_dump(mode="json"))
         )
-        runtime.drain_learning()
         if (
             pause_after is not None
             and runtime.state.next_ordinal > pause_after
@@ -338,7 +263,6 @@ def main():
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--max-calls", type=int)
     parser.add_argument("--max-embedding-calls", type=int)
-    parser.add_argument("--max-learning-calls", type=int)
     parser.add_argument("--through", help="Freeze inputs through this question cutoff (UTC)")
     parser.add_argument(
         "--pause-after", type=int, help="Pause after this record checkpoint and its questions"
@@ -350,7 +274,6 @@ def main():
             args.resume
             or args.max_calls is not None
             or args.max_embedding_calls is not None
-            or args.max_learning_calls is not None
             or args.pause_after is not None
         ):
             parser.error("Execution options require --authorize-live")
@@ -363,12 +286,8 @@ def main():
         or args.max_calls < 1
         or not args.max_embedding_calls
         or args.max_embedding_calls < 1
-        or args.max_learning_calls is None
-        or args.max_learning_calls < 0
     ):
-        parser.error(
-            "Live execution requires model, embedding and explicit optional Learning call caps"
-        )
+        parser.error("Live execution requires model and embedding call caps")
     if not args.preflight or any(
         read(args.preflight).get(k) != proof[k]
         for k in ("runtime_digest", "through", "selected_records")
@@ -401,7 +320,6 @@ def main():
         runtime_digest=proof["runtime_digest"],
         config=config.model_dump(mode="json"),
         embedding_cap=args.max_embedding_calls,
-        learning_cap=args.max_learning_calls,
         through=args.through,
         selected_records=len(rows),
     )
@@ -416,7 +334,8 @@ def main():
         write(run / "frozen.json", dict(**frozen, database=database))
     # Check provider credentials before creating a new database. Never log credentials.
     embeddings = Embeddings(run, args.max_embedding_calls, OpenAIEmbeddingTransport())
-    transport = DemoTransport(run, args.max_calls, args.max_learning_calls)
+    transport = shared.RecordingTransport(run, limit=args.max_calls)
+    transport.calls = len(list(run.glob("physical-*")))
     provider = CodexCliProvider(
         CodexCliConfig(model="gpt-5.6-sol", reasoning_effort="medium", timeout_seconds=300),
         runner=transport,
@@ -483,7 +402,11 @@ def main():
             failure=failure,
             database=database,
             physical_calls=transport.calls,
-            learning_physical_calls=transport.learning_calls,
+            learning_execution="independent_five_batch_worker",
+            learning_physical_calls=sum(
+                any(p.name.startswith("learning-") for p in d.glob("*.schema.json"))
+                for d in run.glob("physical-*")
+            ),
             embedding_calls=embeddings.calls,
             runtime_unchanged=fingerprint() == proof["runtime_digest"],
         )

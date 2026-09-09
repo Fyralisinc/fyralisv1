@@ -5682,3 +5682,24 @@ can be upgraded to work underway. A lexical retention check would pass the wrong
 what is retained, its scope, and its epistemic status together; reject a candidate that merely
 restores a keyword. A source-recovery guard belongs on the actual first provider payload after all
 State hydration, before spending the call.
+
+
+## 2026-09-09 — Count durable completion, and freeze committed State
+
+A scheduler over only the batch table misses the existing single-record ingestion path. Test the
+actual composition defaults as well as constructed receipts, and exclude batch members when
+counting completed individual jobs. Cadence and semantic frontier size are separate controls.
+
+An observed-State sequence watermark must represent committed writes, not merely allocated
+sequence numbers. Serialize frontier capture with short observed-publication transactions; never
+hold those locks during model calls. Timestamp-only history filtering is insufficient when ingestion
+and Learning share a replay clock. Preserve a sequence cutoff through discovery, history, Search,
+write admission and restart, then recheck the inspected Objects under publication locks.
+
+## 2026-09-09 — Worker merges must preserve input authority as well as scheduling
+
+Removing an inline Learning call can also remove its explicit company fallback. Freeze that caller
+input in the durable worker job so restart cannot change ownership context. Keep migration paths
+that were already applied on either branch; numerical filename prefixes alone are not identities.
+A one-batch pilot can prove ingestion does not invoke Learning but cannot prove a five-batch worker
+performs live synthesis.

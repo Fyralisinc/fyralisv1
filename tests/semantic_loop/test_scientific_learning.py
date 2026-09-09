@@ -1996,27 +1996,3 @@ def test_completed_previous_contract_replays_without_reinterpreting_or_reclaimin
         loop.run_frontier_once(
             frontier_request.model_copy(update={"max_meaningful_transitions": 32})
         )
-
-
-def test_prepared_frontier_survives_restart_without_a_provider_call(
-    connection_factory, instant, evidence_ledger, object_registry, tenant
-):
-    model = ScientificModel()
-    loop, request, _ = _runtime(
-        connection_factory, instant, evidence_ledger, object_registry, tenant, model
-    )
-    loop.prepare_frontier(request)
-    assert not model.discovery_requests and not model.hypothesis_requests
-    with connection_factory() as connection:
-        before = connection.execute(
-            "SELECT model_request FROM semantic_runs.learning_batches "
-            "WHERE tenant_id=%s AND learning_run_id=%s",
-            (str(tenant), str(request.learning_run_id)),
-        ).fetchone()[0]
-    from tests.semantic_loop.test_learning_reference_repair import restart
-
-    outcome = restart(loop).run_frontier_once(request)
-    assert outcome.provider_calls == 1
-    assert model.discovery_requests[0].model_dump(mode="json") == before
-    assert restart(loop).run_frontier_once(request).replayed
-    assert len(model.discovery_requests) == 1

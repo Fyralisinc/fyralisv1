@@ -15,6 +15,7 @@ from psycopg import sql
 
 from fyralis.app.companyyear import CorpusExecutionState
 from scripts import run_changing_company_story as story
+from scripts.background_learning_checkpoints import execute_checkpoint
 from scripts.run_story_stage_continuation import PreflightBoundary, sha, verify, write
 
 ROOT = story.ROOT / "artifacts/evaluation/correction-followthrough-v1"
@@ -128,8 +129,8 @@ def main():
     completed = preflight = False
     print(json.dumps({"run": str(run), "database": database}), flush=True)
     try:
-        current = executor.execute_runtime(
-            story.CORPUS, corpus, corpus.companies[0], (), max_records=1, **execution
+        current = execute_checkpoint(
+            executor, story.CORPUS, corpus, corpus.companies[0], (), max_records=1, **execution
         )
         assert current.next_ordinal == 102
         after = story.inspect_database(connect, current.tenant_id)
@@ -168,7 +169,10 @@ def main():
             ScientificLearningFrontierRequest(
                 tenant_id=current.tenant_id,
                 learning_run_id=RunId(event["details"]["learning_run_id"]),
-                learning_scope="companyyear-automatic-scientific-v1",
+                learning_scope=event["details"].get(
+                    "learning_scope", "companyyear-automatic-scientific-v1"
+                ),
+                observed_through_sequence=event["details"].get("observed_through_sequence"),
                 principal=worker,
             )
         )
@@ -190,11 +194,14 @@ def main():
             outcome = learning.run_next_seed(
                 ScientificLearningSeedRequest(
                     tenant_id=current.tenant_id,
-                    learning_scope="companyyear-automatic-scientific-v1",
+                    learning_scope=event["details"].get(
+                        "learning_scope", "companyyear-automatic-scientific-v1"
+                    ),
+                    observed_through_sequence=event["details"].get("observed_through_sequence"),
                     principal=worker,
                     snapshot=learning_snapshot,
                     seed_id=seed_id,
-                    fallback_owner_object_id=owner,
+                    fallback_owner_object_id=(None if "job_id" in event["details"] else owner),
                 )
             )
             assert outcome is not None and outcome.replayed

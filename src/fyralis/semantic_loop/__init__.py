@@ -101,6 +101,7 @@ from fyralis.semantic_loop.object_states import (
     make_object_local_state_entry_effect,
     make_object_local_state_entry_mutation,
 )
+from fyralis.semantic_loop.object_states import _access_scope_digest as state_access_scope_digest
 from fyralis.semantic_loop.postgres import PostgresRunJournal
 from fyralis.semantic_loop.prompts import (
     PROMPT_VERSION,
@@ -391,6 +392,7 @@ __all__ = [
     "render_learning_hypothesis_batch_prompt",
     "render_learning_hypothesis_prompt",
     "render_learning_prompt",
+    "state_access_scope_digest",
     "strip_citations",
     "validate_learning_assessment_references",
     "validate_learning_hypothesis_batch_output",

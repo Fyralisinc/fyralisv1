@@ -1035,8 +1035,6 @@ class CompanyYearCorpusExecutor:
             raise ValueError("max_records must be nonnegative")
         if self._config.canary_quality is not None and journal_path is None:
             raise ValueError("CompanyYear quality gates require a durable execution journal")
-        if self._application.scientific_learning_loop is not None and journal_path is None:
-            raise ValueError("automatic Scientific Learning requires a durable execution journal")
         journal = CorpusExecutionJournal(journal_path, execution_id) if journal_path else None
         sources = _read_models(corpus_dir / company.sources.path, LongHorizonSource)
         source_by_key = {item.source_key: item for item in sources}
@@ -1080,7 +1078,7 @@ class CompanyYearCorpusExecutor:
             worker = _worker_principal_from_state(state)
             self._clock.advance_to(_first_arrival(corpus_dir, company, state))
             catalog_started = perf_counter()
-            companyyear_object_id, entity_objects = self._register_catalog(
+            _companyyear_object_id, entity_objects = self._register_catalog(
                 state.tenant_id,
                 company.company.company_id,
                 sources,
@@ -1107,13 +1105,6 @@ class CompanyYearCorpusExecutor:
             quality_stopped = False
             state = self._drain_with_observation(state, worker, journal, "resume")
             _write_state(state_path, state)
-            self._run_automatic_learning(
-                state,
-                worker,
-                journal,
-                fallback_owner_object_id=companyyear_object_id,
-                through_ordinal=state.next_ordinal - 1,
-            )
 
             records = _paired_runtime_records(corpus_dir, company)
             for native, signal in records:
@@ -1246,13 +1237,6 @@ class CompanyYearCorpusExecutor:
                         quality_stopped = True
                         break
                     active_signal = None
-                    self._run_automatic_learning(
-                        state,
-                        worker,
-                        journal,
-                        fallback_owner_object_id=companyyear_object_id,
-                        through_ordinal=signal.ordinal,
-                    )
 
             active_signal = None
             if pending_in_chunk and not quality_stopped:
@@ -1304,14 +1288,6 @@ class CompanyYearCorpusExecutor:
                                 details=assessed_stop.model_dump(mode="json"),
                             )
                         quality_stopped = True
-                    if not quality_stopped:
-                        self._run_automatic_learning(
-                            state,
-                            worker,
-                            journal,
-                            fallback_owner_object_id=companyyear_object_id,
-                            through_ordinal=state.next_ordinal - 1,
-                        )
             completed_at = (
                 self._clock.now()
                 if not quality_stopped and state.next_ordinal == state.total_ordinals + 1
@@ -1832,48 +1808,7 @@ class CompanyYearCorpusExecutor:
             self._append_runtime_traces(journal, updated)
         return updated
 
-    def _prepare_automatic_learning(
-        self,
-        state: CorpusExecutionState,
-        principal: PrincipalContext,
-        journal: CorpusExecutionJournal,
-        *,
-        fallback_owner_object_id: ObjectId | None,
-        through_ordinal: int,
-    ) -> None:
-        """Freeze the optional obligation before the mandatory ingestion cursor is released."""
-        loop = self._application.scientific_learning_loop
-        if loop is None or through_ordinal < 1:
-            return
-        learning_run_id = RunId(
-            f"companyyear-scientific-{_safe_token(state.execution_id)[:24]}-{through_ordinal:08d}"
-        )
-        self._automatic_learning_snapshot(
-            state, principal, journal, through_ordinal=through_ordinal
-        )
-        loop.prepare_frontier(
-            ScientificLearningFrontierRequest(
-                tenant_id=state.tenant_id,
-                learning_run_id=learning_run_id,
-                learning_scope="companyyear-automatic-scientific-v1",
-                principal=principal,
-            )
-        )
-        journal.append(
-            "automatic_learning_obligation",
-            "pending",
-            event_id=f"automatic-learning-obligation-{through_ordinal:08d}",
-            corpus_time=self._clock.now(),
-            ordinal=through_ordinal,
-            details={
-                "state": state.model_dump(mode="json"),
-                "fallback_owner_object_id": (
-                    str(fallback_owner_object_id) if fallback_owner_object_id is not None else None
-                ),
-            },
-        )
-
-    def _run_automatic_learning(
+    def run_learning_checkpoint(
         self,
         state: CorpusExecutionState,
         principal: PrincipalContext,
@@ -1882,6 +1817,11 @@ class CompanyYearCorpusExecutor:
         fallback_owner_object_id: ObjectId | None,
         through_ordinal: int,
     ) -> None:
+        """Explicit historical qualification only; ingestion never calls this method.
+
+        Current scenario runners use the five-batch worker through execute_checkpoint.
+        Retained lifecycle assays may request this synchronous, exact-ordinal protocol.
+        """
         loop = self._application.scientific_learning_loop
         if loop is None or through_ordinal < 1:
             return

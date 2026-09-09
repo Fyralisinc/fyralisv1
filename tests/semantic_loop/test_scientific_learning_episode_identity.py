@@ -51,6 +51,7 @@ def test_history_container_identity_preserves_legacy_receipt_replay(monkeypatch:
         SimpleNamespace(
             tenant_id=TenantId("episode-identity-tenant"),
             principal=object(),
+            observed_through_sequence=None,
             snapshot=SimpleNamespace(
                 frozen_at=object(),
                 object_cutoff_version=12,

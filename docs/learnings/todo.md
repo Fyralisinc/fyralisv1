@@ -837,3 +837,8 @@ Search recovery. The legacy scope/modality gate remains open after one rejected 
 experiment. Supported redundant wording is a nonblocking quality finding under the user-approved
 bounded follow-up. The conditional 18-record pilot has not started; no new runtime change was
 installed in this round. See rook-bounded-verification-20260909.md.
+
+2026-09-09 the user explicitly set aside the legacy broad-State scope/modality issue and authorized
+the 18-record pilot after merging the independent Learning branch. Preserve the failed adjudications;
+this is a deferred quality limitation rather than an active pilot gate. Retire the demo per-checkpoint
+Learning handoff/drain in favor of the fixed five-batch worker. No short-tail Learning flush.

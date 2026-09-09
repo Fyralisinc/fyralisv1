@@ -8219,3 +8219,35 @@ reaffirmation are recorded without triggering a broad rerun. Loss of supported s
 of a proposed term to enacted work remains a critical semantic failure. Preserve the previous
 strict adjudication; record the new severity distinction separately. No new runtime architecture
 or automatic restructuring is authorized by this qualification distinction.
+
+
+## DEC-20260909-LEARNING-CADENCE — Independent Learning after five completed batches
+
+Accepted by explicit user request. Replace automatic per-drain scheduling with one independently
+run worker per tenant/access scope. Five additional completed Assimilation batches make a pass due;
+coalesce accumulated batches if the worker is behind. Completed single-record jobs count as
+one-record batches only when they are not members of a batch. Unfinished/failed ingestion does
+not count. Reconciliation alone does not advance this Assimilation cadence. Do not implicitly flush
+fewer than five trailing batches or invoke Learning at every QA checkpoint.
+
+A persisted worker receipt freezes the observed-State sequence cutoff and Retrieval snapshot.
+One worker lock excludes duplicate processing; failed passes retain failed receipts and wait for
+new work, rather than retrying on every poll. Short observed-publication/frontier locks establish a
+committed watermark; Object publication locks check inspected dependencies before learned-State
+writes. Existing hypotheses, four-seed/64-transition bounds and semantic admission remain intact.
+
+Supersedes the scheduling clause of DEC-20260831-239; its historical qualification stays historical.
+Current scenario runners may explicitly wait for the same worker when a test needs learned results.
+The renamed `run_learning_checkpoint` remains only for explicit historical component qualification,
+not a selectable automatic production mode. Preserve old migration/response bytes and omit absent
+new optional fields from serialization so historical request digests continue to replay.
+
+## 2026-09-09 — Merge independent Learning into the Rook demo
+
+The user authorized merging the five-batch worker before the fresh 18-record pilot. Supersede the
+demo-specific optional handoff and inline drain with the worker branch: completed Assimilation
+receipts make work due; Learning runs separately after five batches and never flushes a short tail.
+Preserve the demo company fallback as frozen worker-job input across restart (migration 035). Keep
+both already-existing 034 migrations unchanged; their full paths are distinct migration identities.
+The old legacy-State preservation failure is explicitly set aside for this pilot, not reclassified
+as passing. See the Rook worker integration plan for lifecycle/consumer accounting.

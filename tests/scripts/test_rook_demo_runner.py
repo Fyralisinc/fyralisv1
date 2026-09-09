@@ -79,9 +79,6 @@ class FakeRuntime:
         )
         return {"state_snapshot": "controlled"}
 
-    def drain_learning(self):
-        pass
-
     def ask(self, question, at):
         self.trace.append(("ask", question["question_id"]))
         if self.fail == "question":
@@ -181,7 +178,7 @@ def test_full_controlled_driver_and_completed_replay(tmp_path):
 
 
 @pytest.mark.parametrize("batch_status", ["complete", "retryable", "abstained"])
-def test_fixed_bindings_finish_before_workers_and_learning(
+def test_fixed_bindings_finish_before_workers_without_inline_learning(
     tmp_path, monkeypatch, batch_status, connection_factory, tenant
 ):
     from scripts import run_rook_demo as runner
@@ -201,9 +198,7 @@ def test_fixed_bindings_finish_before_workers_and_learning(
     company_request = RegisterObjectRequest(
         tenant_id=tenant, kind=ObjectKind.ORGANIZATION, canonical_name="Rook Systems"
     )
-    company_id = object_registry.register(
-        company_request, "rook-fixed-register-rook"
-    ).object.object_id
+    object_registry.register(company_request, "rook-fixed-register-rook")
     rows = source_rows()[:2]
 
     def fixed(row, *args, **kwargs):
@@ -227,14 +222,17 @@ def test_fixed_bindings_finish_before_workers_and_learning(
         trace.append(("drain", current.next_ordinal))
         return current
 
-    def learn(current, principal, journal, **kwargs):
-        trace.append(("prepare_learning", kwargs["through_ordinal"]))
-        assert kwargs["fallback_owner_object_id"] == company_id
+    def forbidden_learning(*args, **kwargs):
+        raise AssertionError("Ingestion must not invoke the independent Learning worker")
 
     executor = SimpleNamespace(
-        application=SimpleNamespace(evidence=object(), objects=object_registry),
+        application=SimpleNamespace(
+            evidence=object(),
+            objects=object_registry,
+            learning_worker=SimpleNamespace(run_once=forbidden_learning),
+        ),
         _drain_pending=drain,
-        _prepare_automatic_learning=learn,
+        run_learning_checkpoint=forbidden_learning,
     )
     runtime = runner.Runtime(executor, clock, original, tmp_path, None, lambda: (0, 0))
     if batch_status != "complete":
@@ -249,7 +247,6 @@ def test_fixed_bindings_finish_before_workers_and_learning(
         ("fixed", rows[0]["record_id"]),
         ("fixed", rows[1]["record_id"]),
         ("drain", 1),
-        ("prepare_learning", 2),
     ]
 
 
@@ -349,69 +346,6 @@ def test_qualification_rejects_abstention_only(disposition, stops, tmp_path):
             runtime.check_semantic_outcomes()
     else:
         runtime.check_semantic_outcomes()
-
-
-@pytest.mark.parametrize("crash", [False, True])
-def test_durable_optional_failure_never_rewinds_mandatory_cursor(tmp_path, crash):
-    from fyralis.app.companyyear_bundle import CorpusExecutionJournal
-    from scripts.run_rook_demo import Runtime
-
-    class Crash(BaseException):
-        pass
-
-    class OptionalRuntime(FakeRuntime):
-        drain_learning = Runtime.drain_learning
-
-        def __init__(self, *, first=False):
-            super().__init__()
-            self.journal = CorpusExecutionJournal(
-                tmp_path / "events.jsonl", self.state.execution_id
-            )
-            self.worker = object()
-            self.clock = SimpleNamespace(now=lambda: self.state.updated_at)
-            self.first = first
-            self.executor = SimpleNamespace(_run_automatic_learning=self.learn)
-
-        def learn(self, *args, **kwargs):
-            assert read(tmp_path / "cursor.json")["next_operation"] == 1
-            self.trace.append(("optional", kwargs["through_ordinal"]))
-            if self.first and crash:
-                raise Crash()
-            raise ValueError("Rejected unsupported Learning")
-
-        def ingest(self, rows, at):
-            result = super().ingest(rows, at)
-            self.journal.append(
-                "automatic_learning_obligation",
-                "pending",
-                event_id="obligation-1",
-                ordinal=1,
-                details={
-                    "state": self.state.model_dump(mode="json"),
-                    "fallback_owner_object_id": None,
-                },
-            )
-            return result
-
-    rows = source_rows()[:1]
-    ops = [dict(kind="ingest", indexes=[0], at=rows[0]["available_at"])]
-    runtime = OptionalRuntime(first=True)
-    if crash:
-        with pytest.raises(Crash):
-            drive(runtime, rows, ops, tmp_path)
-    else:
-        drive(runtime, rows, ops, tmp_path)
-    assert read(tmp_path / "cursor.json")["next_operation"] == 1
-    resumed = OptionalRuntime()
-    resumed.state = CorpusExecutionState.model_validate_json(
-        json.dumps(read(tmp_path / "cursor.json")["state"])
-    )
-    drive(resumed, rows, ops, tmp_path)
-    assert not any(kind == "ingest" for kind, _ in resumed.trace)
-    assert resumed.journal._event("automatic-learning-drain-00000001").status == "failed"
-    calls = len(resumed.trace)
-    drive(resumed, rows, ops, tmp_path)
-    assert len(resumed.trace) == calls
 
 
 def test_staged_pause_continues_same_cursor_without_rereading_sources(tmp_path):
