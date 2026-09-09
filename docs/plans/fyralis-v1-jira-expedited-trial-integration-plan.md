@@ -546,6 +546,15 @@ successfully. This is a small live-provider/provider-free pipeline qualification
 model, customer-data, OAuth, continuous-sync, authorization-overlay, or production qualification.
 See `docs/reports/jira-owner-sandbox-canary-v1-20260908.md`.
 
+The subsequent authorized bulk snapshot sealed 1,020 issues and 10,281 comments as 11,301
+observations with no skips or truncations, imported every observation as canonical Evidence with
+23,623 exact bindings, froze all 1,131 batches, and completed one provider-free batch with no
+external call or State effect. The 20,000-character bootstrap default rejected the long-document
+batch before claim; a tests-first handoff correction made the existing typed limit explicit and
+the passing receipt records 25,000. The full paid ceiling is 5,655 calls / 84,825,000 estimated
+input tokens, so model egress and a full paid drain remain prohibited absent separate approval.
+See `docs/reports/jira-owner-sandbox-live-scale-v1-20260909.md`.
+
 Requires separately supplied:
 
 - Jira Cloud site URL;

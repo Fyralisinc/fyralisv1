@@ -14757,3 +14757,33 @@ Lifecycle accounting:
   artifacts, credentials, production gates and historical proof.
 - Deferred: bulk Jira import and live pagination, mutation/revision probe, full provider-free drain,
   any live model use, and every production authorization/transport/OAuth/recovery gate.
+
+## 2026-09-09 — Passed the Jira owner-sandbox live-scale provider-free canary
+
+The authorized `ATL`/`OPS` bulk snapshot sealed 1,023 resources and normalized 1,020 issues plus
+10,281 comments into 11,301 observations with zero skips or truncations. A fresh disposable
+PostgreSQL database imported all 11,301 canonical Evidence, created 1,023 exact source Objects,
+wrote 23,623 bindings and scheduled 11,301 pending routes. The local import/grounding stage took
+roughly 49 minutes; observed progress identifies grounding writes, not Jira acquisition, as the
+current throughput bottleneck.
+
+The first Think preflight stopped safely because a 24,943-character mandatory batch exceeded the
+20,000-character default. Tests then drove a narrow handoff CLI option that preserves the default,
+uses the existing validated 100,000 maximum, keeps the State-only prompt/protocol fixed, and writes
+the selected value into the receipt. A reviewed 25,000 value froze 1,131 exact batches with a
+5,655-call / 84,825,000-input-token worst-case ceiling. Exactly one provider-free batch completed:
+10 routes published, 11,291 remained pending, and no external model call or State effect occurred.
+
+Lifecycle accounting:
+
+- Added: an explicit bounded preflight CLI input, focused tests and one content-free scale report.
+- Modified: the Jira handoff script/runbook, Jira plan and current engineering records.
+- Superseded: the assumption that the Jira handoff CLI's implicit 20,000-character bootstrap budget
+  could express every already-supported trial corpus. The runtime default and contract remain.
+- Retired or deleted: no source contract, migration, fixture or historical proof. The disposable
+  database is removed after validation; protected live artifacts remain outside the repository.
+- Preserved: exact tenant/source/Project/issue authority, immutable Evidence semantics, State-only
+  prompt/protocol, downstream batching, access/route gates, Slack/Notion paths and production gates.
+- Deferred: live mutation/revision testing, the remaining 1,130 provider-free batches, any model
+  egress, paid drain, customer site, production throughput optimization, OAuth, access overlays,
+  Kafka/S3, deployment and recovery qualification.

@@ -50,6 +50,7 @@ from fyralis.connectors.runtime import (
     JiraTrialObservationSpoolV2,
     TrialFileCustody,
 )
+from fyralis.semantic_loop import SemanticExecutionConfig
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PASSPHRASE_REFERENCE = "FYRALIS_TRIAL_VAULT_PASSPHRASE"
@@ -108,6 +109,7 @@ def _parser() -> argparse.ArgumentParser:
     preflight.add_argument("--output", type=Path, required=True)
     preflight.add_argument("--batch-size", type=int, default=10)
     preflight.add_argument("--prompt-character-limit", type=int, default=60_000)
+    preflight.add_argument("--bootstrap-max-characters", type=int, default=20_000)
     scripted = commands.add_parser(
         "think-scripted", help="drain frozen Jira batches through the local no-change model"
     )
@@ -153,6 +155,22 @@ def _database_url(reference: str) -> str:
     if not value:
         raise ValueError("configured database environment variable is absent or blank")
     return value
+
+
+def _think_controls(args: argparse.Namespace) -> TrialThinkControlsV1:
+    defaults = TrialThinkControlsV1()
+    semantic_config = SemanticExecutionConfig.model_validate(
+        {
+            **defaults.semantic_config.model_dump(mode="python"),
+            "bootstrap_max_characters": args.bootstrap_max_characters,
+        },
+        strict=True,
+    )
+    return TrialThinkControlsV1(
+        assimilation_batch_size=args.batch_size,
+        rendered_prompt_character_limit=args.prompt_character_limit,
+        semantic_config=semantic_config,
+    )
 
 
 def _discover(args: argparse.Namespace) -> None:
@@ -313,10 +331,7 @@ def _think_preflight(args: argparse.Namespace) -> None:
     TrialThinkPlannerV1(_connect(_database_url(args.database_url_env))).freeze(
         args.import_receipt,
         args.import_receipt_sha256,
-        TrialThinkControlsV1(
-            assimilation_batch_size=args.batch_size,
-            rendered_prompt_character_limit=args.prompt_character_limit,
-        ),
+        _think_controls(args),
         args.output,
     )
     print("Jira Think preflight written: content_logged=false")

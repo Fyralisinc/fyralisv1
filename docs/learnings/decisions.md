@@ -8509,3 +8509,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   external calls and wrote zero State. Preserve the remaining batches and prohibit model egress
   until separately authorized. This qualifies the small owner sandbox only; the generated bulk
   load and production gates remain open.
+- JIRA-T6 scale result: the authorized owner-sandbox bulk snapshot sealed and imported 11,301
+  Evidence with 23,623 exact bindings and no normalization skip/truncation. Preserve the 20,000
+  bootstrap default, but allow the operator to select the already-typed 256–100,000 bound before
+  preflight; record the choice in the frozen controls. This corpus explicitly used 25,000 after a
+  fail-closed 24,943-character result. One provider-free batch passed with zero external calls and
+  zero State effects. Do not infer approval for the frozen 5,655-call paid ceiling.

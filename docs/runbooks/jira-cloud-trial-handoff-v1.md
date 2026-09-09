@@ -167,14 +167,19 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_jira_trial_handoff.py think-prefli
   --import-receipt /home/tester/fyralis-jira-trial/import.json \
   --import-receipt-sha256 "$IMPORT_SHA256" \
   --output /home/tester/fyralis-jira-trial/preflight.json \
-  --batch-size 10
+  --batch-size 10 \
+  --bootstrap-max-characters 20000
 ```
 
 Preflight is provider-free and does not claim routes. It selects only the receipt's exact Jira
 source instance, requires both resolved Project and issue commitments for every Evidence item,
 checks mandatory bootstrap size, freezes exact batch membership and records the worst-case call and
 token ceilings. It contains identifiers and counts but no issue/comment bodies. Review it before
-running Think.
+running Think. The bootstrap default is 20,000 characters. If preflight reports that mandatory
+context does not fit, do not bypass it or reduce captured content silently. Select an explicit
+value no greater than the typed 100,000-character maximum, rerun preflight, and review the new
+receipt. The owner-sandbox scale corpus required 25,000; that is evidence for that corpus, not a
+new default.
 
 ## 9. Run provider-free scripted Think
 

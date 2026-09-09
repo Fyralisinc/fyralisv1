@@ -16,6 +16,9 @@
 - [`reports/jira-owner-sandbox-canary-v1-20260908.md`](reports/jira-owner-sandbox-canary-v1-20260908.md)
   records the first content-free live Jira canary and provider-free Think result, including the
   null-author provider finding and remaining qualification limits.
+- [`reports/jira-owner-sandbox-live-scale-v1-20260909.md`](reports/jira-owner-sandbox-live-scale-v1-20260909.md)
+  records the 11,301-observation owner-sandbox capture, canonical import, exact cost preflight and
+  one provider-free Think batch without exposing payloads or credentials.
 - [`learnings/journey.md`](learnings/journey.md) is the current implementation position and
   chronological engineering record.
 - [`learnings/decisions.md`](learnings/decisions.md) records material choices and rationale.
