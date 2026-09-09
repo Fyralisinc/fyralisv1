@@ -7,6 +7,12 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-09 mandatory-review lifecycle comparison:36 provider calls, zero transport failures.
+  Both policies retain obsolete E095 commitment/outlook in all6 reconstructions each; baseline
+  uses explicit KEEP, candidate omission. Both interpret completion as a condition. Explicit
+  cases improve meaning but fail some strict CLOSE requirements. No policy adoption or runtime
+  changes. See `docs/reports/narrow-review-lifecycle-20260909.md`.
+
 - 2026-09-09 isolated narrow-review pilot completed: same18-record seed plus18 new records per
   arm. Candidate assimilation38% faster but omits S106 cross-project reuse retained by baseline.
   No-quality-degradation gate not met; do not adopt. Full run unchanged. See
@@ -14157,3 +14163,11 @@ Both unchanged arms completed14 additional records, source reconciliation and3 Q
 21% lower. Numeric uncertainty is more explicit, but prior cross-project omission persists and one
 recommendation is misattributed to Noah instead of Farah. Both omit S107 tail-loss warning and S108
 keyboard PR. Adoption still withheld. See narrow-review-through50-20260909.md; no runtime changes.
+
+## 2026-09-09 — Mandatory review versus historical stale-State failure
+
+Ran unchanged historical lifecycle cases twice per policy plus focused/crowded E095 reconstructed
+contexts and actual-date controls:36 calls total. Both preserve independent obligations but fail
+E095 event interpretation; required decisions do not ensure correct KEEP. Strict raw scores and
+manual meaning assessment remain separate. No runtime changes or merge. Full Rook run independently
+stopped after167 records with semantic repair exhaustion, not timeout; original failure preserved.

@@ -29,3 +29,18 @@ unchanged. Preserve original arm databases/receipts and add separate through50 a
 accumulated trajectories, not independent repeated draws from identical State. No runtime/schema/
 contract/configuration-default changes or re-testing needed; assess frozen new-source checks before
 outputs and compare correction, scope, handoff and secondary coverage. Adoption remains withheld.
+
+User authorized a historical lifecycle follow-up after tracing mandatory review to90594f37/E095.
+Use unchanged SC19-SC24 fixtures plus E095's actual source text with its two prior gold State answers,
+in focused and crowded reconstructed contexts. Add up to12 unrelated CP080 entries to the crowded case (9 eligible entries were available).
+Run two repetitions per case/arm with current unchanged policy, gpt-5.6-sol/medium,300-second limit,
+48 physical-call cap including up to two timeout retries. Freeze case set and semantic assessment
+before results. Scope is model behavior, not original E100 replay or database persistence. Require
+stale-state removal and preservation of independent obligations; keep exact scorer results separate
+from manual meaning adjudication. No runtime, contracts, schemas, migrations, defaults or prompts
+change. Add artifacts/report only; preserve prior experiments and ongoing full run unchanged.
+
+Date sensitivity control: preserve the original assay-date outputs, then rerun the two E095
+contexts once per policy at the actual December4 arrival time. No policy/context text changes.
+Both still retain obsolete commitments. See narrow-review-lifecycle-20260909.md for strict versus
+manual assessment and model-only boundaries.
