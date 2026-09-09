@@ -8280,3 +8280,34 @@ serializing ingestion behind Learning.
 The pilot demonstrates reduced KEEP cost but a material cross-project State coverage loss versus
 baseline. Retain candidate branch for examination; do not activate it on the ongoing full demo.
 A single pair is not evidence that either policy universally dominates.
+
+## 2026-09-09 — Uncapped aggregate Object State and actionable validation repair
+
+User explicitly removed the8000-character aggregate per-Object State ceiling after Harbor's15
+entries already used7614 characters. Remove this storage/admission constraint across rendering,
+read models, persistence and historical candidates. Maintain independently useful question answers;
+prompt/query/history selection budgets remain explicit and independent of stored knowledge size.
+Retain the1980-character per-entry bound and other provenance, scope, review and atomicity contracts.
+
+Preserve actual validation reasons, including entry/operation or field paths, in the existing
+journaled repair diagnostic. Model repair and interrupted reconstruction see the same reason.
+Avoid dumping rejected Pydantic input; show field and constraint instead. The model may correct the
+invalid proposal or use existing explicit ABSTAIN to terminate without partial State writes.
+No new model stage, schema, retry loop or SQL migration. Prior receipts and stopped runs are immutable;
+this implementation does not resume them across new protocol/prompt versions.
+
+## 2026-09-09 — User-authorized optional KEEP adoption on main
+
+The user explicitly requested merging the latest narrow-review branch into main while preserving
+the current version. This supersedes the earlier decision to withhold adoption. Source is
+codex/narrow-review-pilot at c7244096. Preserve its historical quality findings, including missed
+secondary source meaning; adoption is a policy choice, not a claim of quality non-inferiority.
+
+Detailed direct entries require review only when their issued support overlaps trigger/previous
+Evidence. Other detailed direct entries remain optional, readable and writable. Affected-existing
+and referenced-close-only reviews remain required. Existing correction, grounding, atomicity and
+ABSTAIN rules remain. Preserve the newer aggregate-cap removal and precise repair diagnostics.
+
+Two independent backups retain pre-merge main and the current demo implementation. Integration
+uses a separate worktree; existing worktrees, dirty changes, databases and receipts remain intact.
+No remote push or live demo restart is part of this merge.

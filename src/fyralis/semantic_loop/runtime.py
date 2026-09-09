@@ -2,6 +2,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Protocol, cast
 
+from pydantic import ValidationError
+
 from fyralis.evidence import (
     SignalTypeCatalogError,
     SignalTypeDefinition,
@@ -1206,6 +1208,15 @@ class SemanticLoop:
                 for disposition in dispositions
             ):
                 invalid_review_ordinals.add(ordinal)
+        # Optional means a disposition may be omitted, not that an otherwise valid
+        # KEEP is forbidden. Only issued, detailed observed State can be reviewed.
+        keep_owner = {
+            entry.entry: context.object_handle
+            for context in turn.object_local_states
+            if context.write_scope in {"direct", "affected_existing", "referenced_close_only"}
+            for entry in context.entries
+            if entry.formation_mode == "observed" and entry.presentation == "detailed"
+        }
         for ordinal, call in indexed_object_states:
             handled = (
                 *(item.entry for item in call.keep),
@@ -1216,7 +1227,7 @@ class SemanticLoop:
             if any(
                 entry in required_review_owner and required_review_owner[entry] != call.object
                 for entry in handled
-            ) or any(item.entry not in required_reviews for item in call.keep):
+            ) or any(keep_owner.get(item.entry) != call.object for item in call.keep):
                 invalid_review_ordinals.add(ordinal)
         if missing_review_call:
             raise _repair_needed(
@@ -1366,8 +1377,10 @@ class SemanticLoop:
                 except SemanticAdmissionError as error:
                     repair_issues.append((ordinal, _admission_error_code(error)))
                     continue
-                except ValueError:
-                    repair_issues.append((ordinal, "invalid_object_state_update"))
+                except ValueError as error:
+                    repair_issues.append(
+                        (ordinal, _validation_error_code("invalid_object_state_update", error))
+                    )
                     continue
         openings = []
         for ordinal, opening_call in indexed_openings:
@@ -2527,7 +2540,11 @@ def _object_local_state_contexts(
                             for evidence_id in entry.corroborating_evidence_ids
                         )
                         if request.mode == RunMode.QUESTION
-                        else ()
+                        else _visible_state_basis_handles(
+                            request,
+                            entry.corroborating_evidence_ids,
+                            visible_evidence_handles,
+                        )
                     ),
                 )
                 for entry in item.current.active_entries
@@ -4162,6 +4179,24 @@ def _merge_exposure(first: CanonicalExposure, second: CanonicalExposure) -> Cano
     )
 
 
+def _validation_error_code(code: str, error: Exception) -> str:
+    """Keep repair reasons in the journaled code, including after interrupted replay.
+
+    Pydantic's default string includes rejected input; report only field paths and
+    validation messages. Normalize the existing repair-code separators, not the facts.
+    """
+    if isinstance(error, ValidationError):
+        detail = " / ".join(
+            f"{'.'.join(map(str, issue['loc'])) or 'value'}: {issue['msg']}"
+            for issue in error.errors(include_input=False, include_url=False, include_context=False)
+        )
+    else:
+        detail = str(error)
+    detail = " ".join(detail.replace(";", ",").replace("|", "/").split())
+    detail = detail.replace(",call_", ", call_")
+    return f"{code}[{detail or type(error).__name__}]"
+
+
 def _admission_error_code(error: SemanticAdmissionError) -> str:
     if isinstance(error, StateLanguageAdmissionErrors):
         return "|".join(_admission_error_code(item) for item in error.errors)
@@ -4176,7 +4211,8 @@ def _admission_error_code(error: SemanticAdmissionError) -> str:
     if isinstance(error, GroundingAdmissionError):
         suffix = "" if not error.spans else f"[{','.join(error.spans)}]"
         return f"{error.code}{suffix}"
-    return {
+    code = {
         "CitationAdmissionError": "citation_admission_failed",
         "HandleAdmissionError": "handle_admission_failed",
     }.get(type(error).__name__, "semantic_admission_failed")
+    return _validation_error_code(code, error)

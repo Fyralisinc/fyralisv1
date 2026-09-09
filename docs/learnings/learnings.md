@@ -5726,3 +5726,25 @@ ahead of all fixture data.
 A candidate can retain all prior State, correctly answer the scheduled question, and run38% faster
 yet omit a new cross-project observation. Compare all new-source meaning as well as the QA answer
 and unchanged-entry count. Empty-State pilots cannot evaluate mandatory-review overhead.
+
+## 2026-09-09 — Stored State capacity and repair observability
+
+An aggregate per-Object character cap couples independently maintained State questions: a valid
+update can fail because unrelated answers already occupy the shared allowance. Keep stored knowledge
+capacity separate from bounded query/history/model selection. Removing a cap only at admission is
+insufficient; audit persistence transition validation, rendering, typed snapshots and history readers.
+
+A generic invalid-update code hides deterministic failures from repair. Preserve the validation
+reason and affected operation/field in the journaled diagnostic, so replay reconstructs identical
+feedback. Pydantic error rendering should omit rejected input while retaining field and constraint.
+More repair attempts cannot compensate for hiding the failed rule. Existing ABSTAIN is the explicit
+no-partial-write termination path when the model cannot make a valid supported correction.
+
+## 2026-09-09 — Optional review must remain optional at validation
+
+Narrowing required review in the selector is insufficient if finalization rejects every KEEP
+outside that required set. Separate mandatory accounting from eligibility: optional KEEP may target
+only issued detailed observed entries under the right owner, but omission is permitted. Exercise
+both omission and voluntary review through the real runtime. A support-overlap selector must also
+receive already-visible corroborating handles; a manually constructed selector test alone misses
+an ordinary-turn projection that always empties them.

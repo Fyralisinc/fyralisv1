@@ -387,7 +387,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v67"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v69-optional-keep"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -1061,6 +1061,8 @@ No Helios approval work remains unresolved for this launch."""
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
             self.requests.append(request)
             required = set(request.required_state_review_entry_handles)
+            if not required:
+                return _no_change("No existing answer changed; no review is required.")
             return SemanticTurnResponse(
                 calls=tuple(
                     UpdateObjectStateCall(
@@ -4394,9 +4396,9 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
 
     class SupportProvider:
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
-            assert request.required_state_review_entry_handles == (
-                request.object_local_states[0].entries[0].entry,
-            )
+            # This independent source has no existing support overlap. The entry
+            # is optional to review, but an evidence-grounded SUPPORT is still valid.
+            assert request.required_state_review_entry_handles == ()
             return SemanticTurnResponse(
                 calls=(
                     UpdateObjectStateCall(
@@ -4451,14 +4453,14 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
 
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
             self.requests.append(request)
-            assert len(request.required_state_review_entry_handles) == 1
+            assert request.required_state_review_entry_handles == ()
             return SemanticTurnResponse(
                 calls=(
                     UpdateObjectStateCall(
                         object=request.object_state_target_handles[0],
                         keep=(
                             StateEntryKeep(
-                                entry=request.required_state_review_entry_handles[0],
+                                entry=request.object_local_states[0].entries[0].entry,
                                 reason=(
                                     "The contact update does not change Atlas's service-health "
                                     "answer."
@@ -4507,7 +4509,9 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
         BootstrapRequest(
             mode=BootstrapMode.ASSIMILATION,
             scope_id=RunId("runtime-support-fourth"),
-            trigger_evidence_id=fourth.evidence_id,
+            # Revisit corroborating support with the new item: this exact source
+            # overlap requires a review under the narrower policy.
+            trigger_evidence_ids=(fourth.evidence_id, second.evidence_id),
         ),
     )
 
@@ -4580,7 +4584,8 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
         BootstrapRequest(
             mode=BootstrapMode.ASSIMILATION,
             scope_id=RunId("runtime-support-fifth"),
-            trigger_evidence_id=fifth.evidence_id,
+            # Omitting a source-linked mandatory review must still fail atomically.
+            trigger_evidence_ids=(fifth.evidence_id, fourth.evidence_id),
         ),
     )
 

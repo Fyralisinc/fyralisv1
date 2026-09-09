@@ -81,7 +81,6 @@ from fyralis.semantic_loop.learning_reference_repair import (
     reference_repair_schema,
 )
 from fyralis.semantic_loop.object_states import (
-    MAX_OBJECT_STATE_CHARACTERS,
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     ObjectLocalStateAffectedVersion,
@@ -211,7 +210,6 @@ from fyralis.semantic_loop.types import (
 )
 
 __all__ = [
-    "MAX_OBJECT_STATE_CHARACTERS",
     "MAX_OBJECT_STATE_ENTRY_CHARACTERS",
     "MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE",
     "OBJECT_STATE_ENTRY_CONTRACT",

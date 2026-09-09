@@ -1,11 +1,16 @@
 # Implementation journey
 
-Latest bounded demo status (2026-09-09):78 records and13 questions complete; semantic review finds7 materially complete answers and6 partial answers, with all13 main conclusions correct. Confirmed loss of Priya's August7 assignment bound and cross-project Learning owner limitation. See `docs/reports/rook-v4-semantic-review-20260909.md`.
+Latest status (2026-09-09): optional KEEP integration passes 238 provider-free tests and is authorized for main; both prior versions are preserved. The Rook run remains stopped at checkpoint 167. See `docs/reports/optional-keep-main-merge-20260909.md`.
 
 This file has two layers: the current position is updated when implementation state changes, while
 dated journey entries are append-only and preserve what happened, including mistakes and recovery.
 
 ## Current implementation position
+
+- 2026-09-09 user authorized adopting optional KEEP on main. Integration combines the latest
+  narrow-review branch with aggregate-cap removal and repair diagnostics; prior main and current
+  demo code are preserved under backup refs. Historical quality findings remain unchanged.
+  See `docs/plans/fyralis-v1-optional-keep-main-merge.md`.
 
 - 2026-09-09 mandatory-review lifecycle comparison:36 provider calls, zero transport failures.
   Both policies retain obsolete E095 commitment/outlook in all6 reconstructions each; baseline
@@ -15,13 +20,18 @@ dated journey entries are append-only and preserve what happened, including mist
 
 - 2026-09-09 isolated narrow-review pilot completed: same18-record seed plus18 new records per
   arm. Candidate assimilation38% faster but omits S106 cross-project reuse retained by baseline.
-  No-quality-degradation gate not met; do not adopt. Full run unchanged. See
+  At that time the no-quality-degradation gate was not met and adoption was withheld. See
   `docs/reports/narrow-review-paired-pilot-20260909.md`.
 
 - 2026-09-09 Learning snapshot time now includes the frozen observed-State frontier when a
   worker clock lags ingestion. Eight worker tests and exact failed-source read-only verification
   pass. Fixed independent worker activated from isolated checkout; ongoing ingestion unchanged.
   New-job live completion remains unqualified. See `docs/reports/learning-snapshot-alignment-20260909.md`.
+
+- 2026-09-09 aggregate Object-State capacity removed across admission, persistence, rendering and
+  typed readers. Repair diagnostics preserve validation reasons and operation/field identifiers
+  through journal restart; correction and explicit no-write ABSTAIN are tested. The Rook run stays
+  stopped at checkpoint167. See `docs/plans/fyralis-v1-state-cap-removal-and-repair-diagnostics.md`.
 
 - 2026-09-09 contextual State ownership implemented: normal admission/persistence no longer require
   owner names or owner Evidence/trigger bindings. Issued targets, citation/access integrity, person
@@ -14171,3 +14181,73 @@ contexts and actual-date controls:36 calls total. Both preserve independent obli
 E095 event interpretation; required decisions do not ensure correct KEEP. Strict raw scores and
 manual meaning assessment remain separate. No runtime changes or merge. Full Rook run independently
 stopped after167 records with semantic repair exhaustion, not timeout; original failure preserved.
+
+## 2026-09-09 — Remaining 160 Rook records started
+
+Authorized full-demo continuation started from a database clone of the completed 78-record run.
+Verified the original 20-operation prefix and 78 stored Evidence items; preserved original artifacts
+and tenant identity. New work uses contextual ownership at dc6226aa. An evaluation-only adapter keeps
+public processing/cadence intact and handles three restricted records in their security scope.
+Independent public Learning remains every five batches. No runtime changes or completion claim.
+See `docs/reports/rook-remaining-160-20260909.md` for provenance, limits and proof boundaries.
+
+The continuation's first new batch abstained on required review entries with visible-support-only
+scope and no corroboration. Its immutable failure receipt is retained. The v2 evaluation harness
+records abstentions as quality failures and continues, per the user's prior no-stop instruction;
+real runtime/incomplete-work failures still stop. Application code and original outputs are unchanged.
+
+2026-09-09 Learning repair c41bacea activated from the isolated
+`../fyralis-learning-snapshot-fix` checkout using evaluation worker-v3. New Learning snapshots include
+the latest formation time in their frozen State frontier. Eight worker tests and the actual failed
+source-loading check pass. Failed job preserved; ingestion runtime/digest unchanged. See the repair
+checkout's `docs/reports/learning-snapshot-alignment-20260909.md`. New live job completion remains open.
+
+## 2026-09-09 — Resume full Rook after167 with recorded terminal failures
+
+User authorized continuation. Clone preserves183 stored Evidence,167-record cursor and the failed
+16-record batch; no State updates from that batch are relabeled successful. Existing continue-after-
+semantic-failure configuration and an evaluation-only terminal-status gate let the schedule proceed.
+Original broad-review runtime remains; fixed independent Learning continues. Timeout retries capped
+at two and all parent budget usage carried forward. See rook-after167-continuation-20260909.md.
+
+## 2026-09-09 — Exact167 checkpoint retry launched
+
+User corrected the requested restart point to167. Cloned the original failed run and reopened
+only its16-record terminal batch, retaining historical attempts and parent databases. Explicit
+run-local semantic repair limit4; normal recovery reached attempt2 and the first model call.
+No production runtime/default/schema changes. Completion remains pending. See
+`docs/reports/rook-retry167-repair4-20260909.md` for lifecycle and bounded budgets.
+
+2026-09-09 follow-up: user stopped the167 retry. Both workers and detached provider stopped;
+checkpoint/database dump preserved. Three complete responses proposed Harbor State over8000chars
+(8445,8422,8328 vs7614 current). Admission's size ValueError is hidden behind generic invalid update
+feedback. No retry State effects committed, no runtime fix applied. Full investigation in
+`docs/reports/rook-retry167-repair4-20260909.md`.
+
+## 2026-09-09 — Aggregate State cap removed; repair explains the failing rule
+
+Removed the per-Object 8,000-character aggregate cap across admission, persistence, rendering and
+State/history readers. Retained entry limits and independent retrieval budgets. Validation repairs
+preserve the actual reason and operation/field through journal reconstruction, and explain supported
+correction versus explicit ABSTAIN. All 214 selected provider-free tests, lint, strict type checks,
+architecture and public snapshot checks pass. The live Rook run remains stopped at 167.
+
+No SQL migration, new model stage, configuration flag or retry layer. Removed all runtime consumers
+of the obsolete aggregate constant; historical receipts/migrations preserved. Updated decisions,
+learnings, capacity-plan supersession and implementation report. No new TODO change was warranted.
+See `docs/reports/state-cap-removal-and-repair-diagnostics-20260909.md` for proof and lifecycle.
+
+## 2026-09-09 — Optional KEEP adopted on main with version backups
+
+User authorized merging codex/narrow-review-pilot at c7244096 into main and preserving current code.
+Backed up original main4eded825 and the demo snapshot0732754c under separate codex/backup-*-before-
+optional-keep-20260909 refs. Combined optional required-review selection with uncapped aggregate State,
+actionable repair diagnostics and Learning snapshot alignment. Preserved original dirty worktrees,
+receipts and databases.
+
+Integration repaired voluntary KEEP incorrectly being forbidden and ordinary-turn omission of
+already-visible corroborating handles needed for source-linked review. Optional omission and KEEP
+both pass; mandatory source-linked review, atomicity, repair and replay remain enforced. All238
+selected provider-free tests, lint, strict type, architecture and contract checks pass. No live run,
+remote push, new migration, compatibility flag or cleanup deferral. Updated decisions, learnings,
+TODO, source-plan supersession and the merge report. Historical quality losses remain evidence.

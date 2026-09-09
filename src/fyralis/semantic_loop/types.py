@@ -25,7 +25,6 @@ from fyralis.retrieval import (
     ContextSource,
 )
 from fyralis.semantic_loop.object_states import (
-    MAX_OBJECT_STATE_CHARACTERS,
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     ObjectLocalStateEntryHandle,
@@ -541,7 +540,7 @@ class HistoricalObjectStateContext(Contract):
     """One evaluator-supplied prior State interpretation; never current truth or Evidence."""
 
     state_version: Annotated[int, Field(ge=1)]
-    summary: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_CHARACTERS)]
+    summary: Annotated[str, Field(min_length=1)]
 
 
 class ObjectLocalStateEntryContext(Contract):
@@ -595,9 +594,7 @@ class ObjectLocalStateContext(Contract):
     object_handle: RunHandle
     write_scope: ObjectLocalStateWriteScope = "direct"
     entries: tuple[ObjectLocalStateEntryContext, ...] = ()
-    legacy_orientation: (
-        Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_CHARACTERS)] | None
-    ) = None
+    legacy_orientation: Annotated[str, Field(min_length=1)] | None = None
     historical_states: Annotated[tuple[HistoricalObjectStateContext, ...], Field(max_length=8)] = ()
 
     @model_validator(mode="before")
@@ -623,11 +620,6 @@ class ObjectLocalStateContext(Contract):
         entry_tokens = tuple(item.entry.token for item in self.entries)
         if len(entry_tokens) != len(set(entry_tokens)):
             raise ValueError("Object-local State entry handles must be unique")
-        rendered_characters = sum(len(item.statement) for item in self.entries) + max(
-            0, len(self.entries) - 1
-        )
-        if rendered_characters > MAX_OBJECT_STATE_CHARACTERS:
-            raise ValueError("active Object-local State entries exceed the character limit")
         versions = tuple(item.state_version for item in self.historical_states)
         if versions != tuple(sorted(set(versions))):
             raise ValueError("historical Object States must have unique ascending versions")
@@ -1373,8 +1365,8 @@ def _semantic_call_from_json(value: object) -> SemanticCall:
 class SemanticExecutionConfig(Contract):
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v68-narrow-review"
-    protocol_version: NonEmpty = "capability-calls-v34-narrow-review"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v69-optional-keep"
+    protocol_version: NonEmpty = "capability-calls-v35"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"
     bootstrap_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000

@@ -708,13 +708,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v68-narrow-review",
+            "default": "semantic-state-backed-answering-v69-optional-keep",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v34-narrow-review",
+            "default": "capability-calls-v35",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -771,8 +771,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v68-narrow-review",
-          "protocol_version": "capability-calls-v34-narrow-review",
+          "prompt_version": "semantic-state-backed-answering-v69-optional-keep",
+          "protocol_version": "capability-calls-v35",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -27010,7 +27010,6 @@
       "summary": {
         "anyOf": [
           {
-            "maxLength": 8000,
             "minLength": 1,
             "type": "string"
           },
@@ -28019,7 +28018,6 @@
       "summary": {
         "anyOf": [
           {
-            "maxLength": 8000,
             "minLength": 1,
             "type": "string"
           },
@@ -33414,7 +33412,6 @@
         "type": "integer"
       },
       "summary": {
-        "maxLength": 8000,
         "minLength": 1,
         "title": "Summary",
         "type": "string"
@@ -33932,7 +33929,6 @@
             "type": "integer"
           },
           "summary": {
-            "maxLength": 8000,
             "minLength": 1,
             "title": "Summary",
             "type": "string"
@@ -34142,7 +34138,6 @@
       "legacy_orientation": {
         "anyOf": [
           {
-            "maxLength": 8000,
             "minLength": 1,
             "type": "string"
           },
@@ -34723,13 +34718,13 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v68-narrow-review",
+        "default": "semantic-state-backed-answering-v69-optional-keep",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
       },
       "protocol_version": {
-        "default": "capability-calls-v34-narrow-review",
+        "default": "capability-calls-v35",
         "minLength": 1,
         "title": "Protocol Version",
         "type": "string"
@@ -38723,13 +38718,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v68-narrow-review",
+            "default": "semantic-state-backed-answering-v69-optional-keep",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v34-narrow-review",
+            "default": "capability-calls-v35",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -38822,8 +38817,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v68-narrow-review",
-          "protocol_version": "capability-calls-v34-narrow-review",
+          "prompt_version": "semantic-state-backed-answering-v69-optional-keep",
+          "protocol_version": "capability-calls-v35",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -41261,7 +41256,6 @@
             "type": "integer"
           },
           "summary": {
-            "maxLength": 8000,
             "minLength": 1,
             "title": "Summary",
             "type": "string"
@@ -41488,7 +41482,6 @@
           "legacy_orientation": {
             "anyOf": [
               {
-                "maxLength": 8000,
                 "minLength": 1,
                 "type": "string"
               },

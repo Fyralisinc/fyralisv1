@@ -16,7 +16,6 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract, ObjectId
-from fyralis.semantic_loop.object_states import MAX_OBJECT_STATE_CHARACTERS
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
@@ -51,7 +50,7 @@ class StateHistoryCandidate(Contract):
 
     object_id: ObjectId
     state_version: Annotated[int, Field(ge=1)]
-    summary: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_CHARACTERS)]
+    summary: Annotated[str, Field(min_length=1)]
     effect_digest: Digest
 
 
@@ -103,7 +102,7 @@ class StateHistorySelectionWindow(Contract):
 
 class SelectedHistoricalState(Contract):
     state_version: Annotated[int, Field(ge=1)]
-    summary: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_CHARACTERS)]
+    summary: Annotated[str, Field(min_length=1)]
     effect_digest: Digest
 
 

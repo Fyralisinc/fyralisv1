@@ -44,3 +44,10 @@ Date sensitivity control: preserve the original assay-date outputs, then rerun t
 contexts once per policy at the actual December4 arrival time. No policy/context text changes.
 Both still retain obsolete commitments. See narrow-review-lifecycle-20260909.md for strict versus
 manual assessment and model-only boundaries.
+
+## 2026-09-09 — Adoption authorized
+
+The user explicitly requested merging this branch into main and retaining the current version.
+This supersedes the earlier non-adoption instruction. Historical comparisons and their quality
+limitations remain unchanged. See `fyralis-v1-optional-keep-main-merge.md` for backup refs, combined
+cap-removal/diagnostic integration and validation.
