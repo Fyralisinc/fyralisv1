@@ -848,3 +848,9 @@ unrun. Learning correctly not due at one batch; live five-batch synthesis/compan
 unqualified. Preserve the company-policy withdrawal and compound-question findings from this run.
 The user-deferred legacy scope/modality repair remains deferred, not fixed by pilot completion.
 See rook-background-pilot-20260909.md.
+
+2026-09-09 completed authorized78-record checkpoint after independent-worker merge. Live cadence,
+overlap with later Assimilation, four Learning Search calls and Investigation completion observed.
+Zero learned-State writes means publication quality/company fallback admission remains unqualified.
+All13 QA replay-free, zeroQA Search. Preserve compound-question/modality and discovery-redundancy
+findings. Full238 and deferred legacy repair remain open. See rook-background-78-20260909.md.

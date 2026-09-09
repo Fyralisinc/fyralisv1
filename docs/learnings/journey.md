@@ -7,6 +7,13 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-09 fresh merged-worker checkpoint complete: 78 Evidence records, 13 QA, seven batches,
+  41 active State entries/70 versions. Independent Learning triggered after five batches and ran
+  alongside later Assimilation; four searched hypotheses became Investigations, zero learned writes.
+  Total 35 model/91 embedding requests; no timeout, terminal failure or runtime changes. All QA
+  replay call-free, zero QA Search. Staffing policy and August 7 proposal retained; compound State
+  questions and scope/modality limitations remain. See `docs/reports/rook-background-78-20260909.md`.
+
 - 2026-09-09 independent five-batch Learning merged into the demo branch at 501871c6.
   Fresh 18-record/3-question pilot completed: 23 State entries, 5 model and 4 embedding calls,
   call-free QA replay. Worker correctly not due at 1/5 batches. Deletion/Tidal retained, but a
@@ -14091,3 +14098,13 @@ The independent guarded worker reports not_due at one batch. Main is unchanged. 
 retains deletion/Tidal and planned qualifications but finds an explicit company-policy withdrawal
 and compound questions. This is a partial fixed-identity downstream proof with zero QA Search,
 not live concurrent Learning or full two-month qualification. Report records exact limitations.
+
+## 2026-09-09 — Completed 78-record checkpoint with live independent Learning
+
+Fresh live-0dbec93b9e9c completed 78 records and 13 questions. Seven batches and one reconciliation
+flow produced 41 active entries/70 versions. Four Assimilation repairs and one temporal reconciliation
+repair settled without manual intervention. Five-batch Learning overlapped the sixth/seventh batches,
+searched four hypotheses and retained four Investigations; no learned conclusion was published.
+All QA replay-free; total35 model/91 embedding calls; about34 minutes mandatory provider span.
+Policy retention and proposed August7 scope improve this sample, but compound questions and QA scope
+strengthening remain limitations. No source/runtime changes. Full238 remains unstarted.
