@@ -842,3 +842,9 @@ installed in this round. See rook-bounded-verification-20260909.md.
 the 18-record pilot after merging the independent Learning branch. Preserve the failed adjudications;
 this is a deferred quality limitation rather than an active pilot gate. Retire the demo per-checkpoint
 Learning handoff/drain in favor of the fixed five-batch worker. No short-tail Learning flush.
+
+2026-09-09 completed the authorized 18-record pilot after merge 501871c6. Next 78/238 stages remain
+unrun. Learning correctly not due at one batch; live five-batch synthesis/company fallback remains
+unqualified. Preserve the company-policy withdrawal and compound-question findings from this run.
+The user-deferred legacy scope/modality repair remains deferred, not fixed by pilot completion.
+See rook-background-pilot-20260909.md.

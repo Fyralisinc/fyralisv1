@@ -7,6 +7,13 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-09 independent five-batch Learning merged into the demo branch at 501871c6.
+  Fresh 18-record/3-question pilot completed: 23 State entries, 5 model and 4 embedding calls,
+  call-free QA replay. Worker correctly not due at 1/5 batches. Deletion/Tidal retained, but a
+  company staffing policy was withdrawn for unbound basis and compound questions remain.
+  Legacy scope/modality repair remains explicitly deferred. See
+  `docs/reports/rook-background-pilot-20260909.md`.
+
 - 2026-09-09 bounded follow-up: native-author attribution and actual missing-source Search recovery
   pass live. The legacy broad-State update still loses scope or strengthens proposed work to begun
   work; a one-change prompt candidate was rejected, leaving active runtime unchanged. 7 model
@@ -14074,3 +14081,13 @@ quote repairs. Both historical migration 034 files remain; 035 freezes company f
 jobs. Initial focused integration 43/43 passes; final worker/repair/Rook followup 44/44 passes.
 Architecture passes after moving helper imports through public packages. The user explicitly
 deferred the legacy-entry semantic issue for the fresh pilot. No main or old database changes.
+
+## 2026-09-09 — Merged worker and completed fresh 18-record pilot
+
+Merge 501871c6 preserves the prior demo work and retires inline Learning. Live-1e153c987846
+completed one 18-member batch, 23 observed entries, one Investigation and three QA with no timeout.
+Five model calls include one successful scoped repair; four embedding calls; all QA replay free.
+The independent guarded worker reports not_due at one batch. Main is unchanged. Semantic review
+retains deletion/Tidal and planned qualifications but finds an explicit company-policy withdrawal
+and compound questions. This is a partial fixed-identity downstream proof with zero QA Search,
+not live concurrent Learning or full two-month qualification. Report records exact limitations.
