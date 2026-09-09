@@ -224,7 +224,9 @@ def test_recorded_fifteen_additions_pass_corrected_sources_and_real_admission(
 @pytest.mark.parametrize(
     "action", ["correct", "withdraw", "omit", "weaken", "outside", "withdraw_only"]
 )
-def test_real_repair_runtime_and_transport(connection_factory, tenant, instant, action):
+def test_historical_owner_diagnostic_repair_runtime_and_transport(
+    connection_factory, tenant, instant, action
+):
     from fyralis.semantic_loop import StateEntryEpistemicForm
     from tests.retrieval.conftest import bind_objects, commit_evidence, register_object
 
@@ -345,12 +347,35 @@ def test_real_repair_runtime_and_transport(connection_factory, tenant, instant, 
                 addition.pop("lifecycle")
             return _parse_transport_response(request, json.dumps(raw).encode())
 
+    class HistoricalAdmission(TrustedAdmission):
+        """Inject the retired diagnostic to qualify replay of old repair scopes only."""
+
+        def bind_object_states(self, calls, context, *args, **kwargs):
+            from fyralis.semantic_loop.admission import GroundingAdmissionError
+
+            evidence = {e.handle: e for e in context.evidence}
+            objects = {o.handle: o.object_id for o in context.objects}
+            for call in calls:
+                bad = tuple(
+                    f"add_{i}"
+                    for i, addition in enumerate(call.add, 1)
+                    if not any(
+                        objects[call.object] in evidence[h].bound_object_ids
+                        for h in addition.basis_evidence_handles
+                    )
+                )
+                if bad:
+                    raise GroundingAdmissionError(
+                        "object_state_entry_basis_not_bound_to_target", bad
+                    )
+            return super().bind_object_states(calls, context, *args, **kwargs)
+
     provider = Provider()
     loop = SemanticLoop(
         provider,
         retrieval,
         retrieval,
-        TrustedAdmission(ledger, registry),
+        HistoricalAdmission(ledger, registry),
         MemoryLedger(connection_factory, clock=clock),
         PostgresRunJournal(connection_factory, clock=clock),
         object_state_store=PostgresObjectLocalStateStore(connection_factory, clock=clock),

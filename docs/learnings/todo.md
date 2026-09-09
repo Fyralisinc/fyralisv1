@@ -854,3 +854,9 @@ overlap with later Assimilation, four Learning Search calls and Investigation co
 Zero learned-State writes means publication quality/company fallback admission remains unqualified.
 All13 QA replay-free, zeroQA Search. Preserve compound-question/modality and discovery-redundancy
 findings. Full238 and deferred legacy repair remain open. See rook-background-78-20260909.md.
+
+2026-09-09 contextual State ownership implemented and provider-free qualification recorded. No live
+semantic rerun in this change; full238 and legacy scope/modality deferrals remain unchanged. The
+semantic runtime owns retained readers for pre-v50 owner-binding diagnostics. Remove those readers
+only when historical frozen repair replay is retired and its compatibility tests are archived;
+there are no current admission/persistence producers. Preserve all original failure receipts.

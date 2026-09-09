@@ -15,10 +15,10 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v66"
-PROTOCOL_VERSION = "capability-calls-v32"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v67"
-STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v49"
+PROMPT_VERSION = "semantic-state-backed-answering-v67"
+PROTOCOL_VERSION = "capability-calls-v33"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v69"
+STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v50"
 
 
 class _HandledRecord(Protocol):
@@ -127,6 +127,14 @@ and activity with no substantive informational consequence may remain only in Ev
 source text indiscriminately or invent importance, causes or practices that it does not establish.
 
 QUESTION IDENTITY AND OWNERSHIP
+
+Choose an eligible owning Object using the cited Evidence together with issued context. Explicit
+name matches and Evidence bindings are useful clues, not a requirement that each source name or
+bind its owner. Cite real issued Evidence for every claim; an existing citation alone does not
+establish relevance. Preserve attribution, uncertainty and the supported scope. If a project link
+is uncertain, retain the narrower supported observation under an eligible participant instead of
+inventing a project association or discarding the observation. The owning Object handle identifies
+the owner even when the answer does not repeat its name. Do not create or alter identity bindings.
 
 Choose the maintained question before composing its answer. Each entry answers one stable,
 independently maintained material question about its Object. Fuse reports that answer that same
@@ -614,6 +622,8 @@ def _repair_diagnostic_guidance(code: str) -> str:
             "in the entry's own cited Evidence; owner binding alone is insufficient. Preserve all "
             "unlisted additions and other operations exactly. Never invent associations."
         )
+    # Retained solely for frozen pre-v50 repair scopes; current ownership admission
+    # never emits these retired diagnostics.
     if code.startswith("object_state_entry_basis_not_bound_to_target[add_"):
         return (
             "The listed add_N indexes are one-based within this call's add array. Each failing "

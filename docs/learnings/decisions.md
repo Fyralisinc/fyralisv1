@@ -8251,3 +8251,19 @@ Preserve the demo company fallback as frozen worker-job input across restart (mi
 both already-existing 034 migrations unchanged; their full paths are distinct migration identities.
 The old legacy-State preservation failure is explicitly set aside for this pilot, not reclassified
 as passing. See the Rook worker integration plan for lifecycle/consumer accounting.
+
+## 2026-09-09 — Contextual ownership with citation integrity
+
+User authorized relaxing mechanical validation of State ownership. An issued, writable Object may
+own a State answer based on contextual interpretation even when the source does not bind that Object
+or the answer does not repeat its name. Remove direct-trigger ownership and basis-binding checks in
+normal admission/persistence, including corroborating SUPPORT; no new identity bindings are inferred.
+The model must justify the interpretation from accessible issued Evidence/context and preserve scope
+and uncertainty. Valid citation IDs are necessary provenance, not a proof of semantic entailment.
+
+Retain access checks, issued IDs, write-scope permissions, exact existing-entry targeting, source
+visibility/quality, temporal order, person identity safeguards, concurrency and replay. The
+`affected_existing` scope still permits only existing entries. This supersedes earlier normal-State
+owner-name/binding requirements; synthesized Learning admission is unchanged. No extra judge, model
+stage, new schema or expansion of eligible target selection. Version normal and State-only protocol
+fingerprints. Old diagnostic readers survive solely for historical repair replay fixtures.

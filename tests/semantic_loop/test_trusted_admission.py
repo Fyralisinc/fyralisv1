@@ -1,4 +1,5 @@
 import json
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -331,7 +332,7 @@ def test_investigation_requires_trigger_seed_and_action_local_person_identity(
         admission.bind_investigations((call,), no_trigger)
 
 
-def test_object_state_derives_formation_evidence_and_requires_target_bound_trigger(
+def test_object_state_derives_formation_evidence_with_contextual_owner(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
@@ -538,31 +539,29 @@ def test_object_state_derives_formation_evidence_and_requires_target_bound_trigg
     wrong_trigger = context.model_copy(
         update={"trigger_evidence_handles": (_evidence_handle("other"),)}
     )
-    with pytest.raises(GroundingAdmissionError) as unbound_trigger:
-        wrong_formation_context = formation_context.model_copy(
-            update={
-                "trigger_evidence_ids": (unrelated.evidence_id,),
-                "reconciliation_evidence_ids": (old.evidence_id, trigger.evidence_id),
-            }
-        )
-        admission.bind_object_states(
-            (
-                UpdateObjectStateCall(
-                    object=_object_handle("atlas"),
-                    add=(
-                        StateEntryAdd(
-                            dimension="deployment review status",
-                            statement="Atlas deployment stalled during legal review.",
-                            basis_evidence_handles=(_evidence_handle("old"),),
-                        ),
+    wrong_formation_context = formation_context.model_copy(
+        update={
+            "trigger_evidence_ids": (unrelated.evidence_id,),
+            "reconciliation_evidence_ids": (old.evidence_id, trigger.evidence_id),
+        }
+    )
+    admission.bind_object_states(
+        (
+            UpdateObjectStateCall(
+                object=_object_handle("atlas"),
+                add=(
+                    StateEntryAdd(
+                        dimension="deployment review status",
+                        statement="Atlas deployment stalled during legal review.",
+                        basis_evidence_handles=(_evidence_handle("old"),),
                     ),
                 ),
             ),
-            wrong_trigger,
-            ObjectLocalStateSnapshot(access_scope_digest="0" * 64, targets=(target,)),
-            wrong_formation_context,
-        )
-    assert unbound_trigger.value.code == "object_state_target_not_bound_to_trigger"
+        ),
+        wrong_trigger,
+        ObjectLocalStateSnapshot(access_scope_digest="0" * 64, targets=(target,)),
+        wrong_formation_context,
+    )
 
 
 def test_object_state_add_allows_a_distinct_dimension_above_the_old_six_entry_limit(
@@ -1573,7 +1572,12 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
     assert effect.entry_mutations[0].entry_id == entry.entry_id
     assert nimbus.object_id in effect.entry_mutations[0].grounded_object_ids
 
-    with pytest.raises(GroundingAdmissionError) as rejected_add:
+    expectation = (
+        pytest.raises(GroundingAdmissionError, match="object_state_affected_target_existing_only")
+        if write_scope == "affected_existing"
+        else nullcontext()
+    )
+    with expectation:
         admission.bind_object_states(
             (
                 UpdateObjectStateCall(
@@ -1591,11 +1595,6 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
             snapshot,
             formation,
         )
-    assert rejected_add.value.code == (
-        "object_state_affected_target_existing_only"
-        if write_scope == "affected_existing"
-        else "object_state_target_not_bound_to_trigger"
-    )
 
     unrelated_entry = entry.model_copy(
         update={
@@ -1630,7 +1629,11 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
         },
         trigger_evidence_token="trigger",
     )
-    with pytest.raises(GroundingAdmissionError):
+    with (
+        pytest.raises(GroundingAdmissionError)
+        if write_scope == "affected_existing"
+        else nullcontext()
+    ):
         admission.bind_object_states(
             (
                 UpdateObjectStateCall(
@@ -1655,7 +1658,10 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
             unrelated_context,
             unrelated_snapshot,
             formation.model_copy(
-                update={"model_evidence_ids": (trigger.evidence_id, prior.evidence_id)}
+                update={
+                    "model_evidence_ids": (trigger.evidence_id, prior.evidence_id),
+                    "reconciliation_evidence_ids": (prior.evidence_id,),
+                }
             ),
         )
 

@@ -7,6 +7,12 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-09 contextual State ownership implemented: normal admission/persistence no longer require
+  owner names or owner Evidence/trigger bindings. Issued targets, citation/access integrity, person
+  identity and State consistency checks remain. Source-derived S106 persists/replays without a
+  provider; fabricated citations reject. No live semantic rerun. See
+  `docs/reports/contextual-state-ownership-20260909.md`.
+
 - 2026-09-09 fresh merged-worker checkpoint complete: 78 Evidence records, 13 QA, seven batches,
   41 active State entries/70 versions. Independent Learning triggered after five batches and ran
   alongside later Assimilation; four searched hypotheses became Investigations, zero learned writes.
@@ -14108,3 +14114,14 @@ searched four hypotheses and retained four Investigations; no learned conclusion
 All QA replay-free; total35 model/91 embedding calls; about34 minutes mandatory provider span.
 Policy retention and proposed August7 scope improve this sample, but compound questions and QA scope
 strengthening remain limitations. No source/runtime changes. Full238 remains unstarted.
+
+## 2026-09-09 — Replace mechanical ownership rejection with contextual interpretation
+
+User authorized the simpler semantic boundary. Removed normal-State literal-owner-name, direct
+trigger-owner and basis-owner binding gates in admission and persistence, including SUPPORT. Shared
+State instructions require contextual support/qualified scope, with general v67/v33 and State-only
+v69/v50 fingerprints. No selector expansion, schema, migration, judge or extra call. Existing person,
+access, issued-source, temporal, write-scope and replay checks remain. Historical repair readers and
+fixtures are explicitly preserved; current producers and the obsolete shared helper are removed.
+100 focused provider-free tests pass; architecture/contracts/lint/format and type checks pass.
+Details are in the contextual ownership report. No old demo writes.

@@ -5703,3 +5703,12 @@ input in the durable worker job so restart cannot change ownership context. Keep
 that were already applied on either branch; numerical filename prefixes alone are not identities.
 A one-batch pilot can prove ingestion does not invoke Learning but cannot prove a five-batch worker
 performs live synthesis.
+
+## 2026-09-09 — A binding is not a semantic entailment test
+
+S106 was visible and interpretable, but a literal Evidence-to-project binding gate discarded its
+proposed representation. Mechanical source/ID integrity and semantic relevance are different
+questions. Relaxing admission alone is insufficient when persistence repeats the same owner-binding
+gate. Audit both layers and all operations; preserve provenance/access checks while testing model
+interpretation separately. Historical repair tests should inject retired diagnostics explicitly,
+so passing them cannot be mistaken for continued production enforcement of an obsolete rule.

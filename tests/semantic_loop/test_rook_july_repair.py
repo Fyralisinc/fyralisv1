@@ -176,16 +176,14 @@ def test_recorded_july15_addition_real_admission(connection_factory, tenant, ver
     )
     request = _request(tenant, viewer, context)
     outcome = loop.run(request)
-    if version == "v3":
-        assert outcome.error_code == "semantic_repair_exhausted", outcome
-    else:
-        assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, outcome
-        assert provider.count == 1
+    # Both source versions now admit contextual ownership; v4's explicit name is optional.
+    assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, outcome
+    assert provider.count == 1
     with connection_factory() as c:
         count = c.execute(
             "SELECT count(*) FROM semantic_runs.object_local_state_entry_versions"
         ).fetchone()[0]
-    assert count == (1 if version == "v4" else 0)
+    assert count == 1
     before = provider.count
     assert loop.run(request).replayed
     assert before == provider.count
