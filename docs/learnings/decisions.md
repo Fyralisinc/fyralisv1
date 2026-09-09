@@ -8274,3 +8274,9 @@ For newly claimed background Learning jobs, the snapshot frozen_at is at least t
 formation time in its observed frontier. Preserve canonical sequence cutoffs, caller clock,
 historical snapshots and restart identity. This handles independent lagging corpus clocks without
 serializing ingestion behind Learning.
+
+## 2026-09-09 — Withhold narrow-review adoption after paired pilot
+
+The pilot demonstrates reduced KEEP cost but a material cross-project State coverage loss versus
+baseline. Retain candidate branch for examination; do not activate it on the ongoing full demo.
+A single pair is not evidence that either policy universally dominates.

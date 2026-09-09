@@ -7,6 +7,11 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-09 isolated narrow-review pilot completed: same18-record seed plus18 new records per
+  arm. Candidate assimilation38% faster but omits S106 cross-project reuse retained by baseline.
+  No-quality-degradation gate not met; do not adopt. Full run unchanged. See
+  `docs/reports/narrow-review-paired-pilot-20260909.md`.
+
 - 2026-09-09 Learning snapshot time now includes the frozen observed-State frontier when a
   worker clock lags ingestion. Eight worker tests and exact failed-source read-only verification
   pass. Fixed independent worker activated from isolated checkout; ongoing ingestion unchanged.
@@ -14137,3 +14142,10 @@ Rook selected July28 State under a July24 worker clock. Align newly claimed snap
 latest included State formation time while preserving sequence limits and historical jobs. Eight
 worker tests and actual-source read-only reproduction/recovery pass. Switched only the idle worker
 to this isolated checkout; ingestion remains uninterrupted. No schema or public-contract changes.
+
+## 2026-09-09 — Narrow review paired pilot
+
+User requested isolated experiment and live quality comparison. Both arms completed;11 focused
+tests pass. Candidate removes20 KEEP decisions and reduces assimilation time156s to96s, but misses
+Ilya/Ben generator reuse. It improves explicit Harbor flag context. Preserve mixed results and both
+receipts; withhold merge/activation. No full company runtime changes.

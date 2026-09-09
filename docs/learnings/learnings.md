@@ -5720,3 +5720,9 @@ A snapshot that admits State by sequence must also include its formation time. C
 the same committed frontier and persist the aligned snapshot; do not weaken source visibility
 checks or rewrite failed receipts. Regression tests must exercise lagging clocks, not only clocks
 ahead of all fixture data.
+
+## 2026-09-09 — Efficiency gates must include secondary source coverage
+
+A candidate can retain all prior State, correctly answer the scheduled question, and run38% faster
+yet omit a new cross-project observation. Compare all new-source meaning as well as the QA answer
+and unchanged-entry count. Empty-State pilots cannot evaluate mandatory-review overhead.

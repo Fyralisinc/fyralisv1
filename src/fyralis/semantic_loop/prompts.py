@@ -15,10 +15,10 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v67"
-PROTOCOL_VERSION = "capability-calls-v33"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v69"
-STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v50"
+PROMPT_VERSION = "semantic-state-backed-answering-v68-narrow-review"
+PROTOCOL_VERSION = "capability-calls-v34-narrow-review"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v70-narrow-review"
+STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v51-narrow-review"
 
 
 class _HandledRecord(Protocol):
@@ -296,7 +296,9 @@ question is unrepresented. A presentation=catalog entry is compact orientation, 
 and needs no ritual KEEP. Never reconstruct omitted qualifications. Revise, support or close such
 an entry only when the available meaning and Evidence suffice and its write scope permits it.
 Only explicitly required handles need dispositions; presentation=detailed alone does not require
-one.
+one. Other entries are optional context: update them when new Evidence warrants it, but do not
+emit ritual KEEP decisions. Lack of new support for optional context is never a reason to abstain
+from useful changes elsewhere. Optional context does not expand its write permissions.
 
 Before finalizing, check useful meaning coverage, whole-answer support and retained valid meaning.
 Did any practice, explanation, reported lesson or historical knowledge disappear merely because it

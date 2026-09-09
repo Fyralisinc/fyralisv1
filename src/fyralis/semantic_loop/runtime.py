@@ -846,7 +846,15 @@ class SemanticLoop:
         required_state_review_entry_handles = (
             ()
             if request.mode == RunMode.QUESTION
-            else _required_state_review_entry_handles(object_local_states)
+            else _required_state_review_entry_handles(
+                object_local_states,
+                frozenset(request.context.trigger.evidence_handles)
+                | (
+                    frozenset()
+                    if request.context.trigger.previous_evidence_handle is None
+                    else frozenset((request.context.trigger.previous_evidence_handle,))
+                ),
+            )
         )
         remaining_search_rounds = (
             0
@@ -2169,8 +2177,9 @@ def _object_state_target_handles(
 
 def _required_state_review_entry_handles(
     contexts: tuple[ObjectLocalStateContext, ...],
+    changed_evidence_handles: frozenset[RunHandle],
 ) -> tuple[ObjectLocalStateEntryHandle, ...]:
-    """Return detailed observed entries whose currentness must be explicitly decided."""
+    """Require source-linked reviews; Object relevance alone does not mandate KEEP."""
 
     return tuple(
         entry.entry
@@ -2178,6 +2187,10 @@ def _required_state_review_entry_handles(
         if context.write_scope in {"direct", "affected_existing", "referenced_close_only"}
         for entry in context.entries
         if entry.formation_mode == "observed" and entry.presentation == "detailed"
+        if context.write_scope in {"affected_existing", "referenced_close_only"}
+        or changed_evidence_handles.intersection(
+            (*entry.supporting_evidence_handles, *entry.corroborating_evidence_handles)
+        )
     )
 
 

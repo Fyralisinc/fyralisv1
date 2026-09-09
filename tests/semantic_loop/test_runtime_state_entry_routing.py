@@ -79,8 +79,11 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
         tenant,
         source="runtime-routing-signal",
         item="status",
-        content=("Status changed for " + ", ".join(item.canonical_name for item in objects)
-                 if all_relevant else "Project 00 status changed."),
+        content=(
+            "Status changed for " + ", ".join(item.canonical_name for item in objects)
+            if all_relevant
+            else "Project 00 status changed."
+        ),
     )
     bind_objects(object_registry, trigger, objects if all_relevant else (objects[0],), viewer)
     context = retrieval.bootstrap(
@@ -137,8 +140,14 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
     entries = tuple(entry for item in routed for entry in item.entries)
     detailed = tuple(entry for entry in entries if entry.presentation == "detailed")
     catalog = tuple(entry for entry in entries if entry.presentation == "catalog")
-    required = _required_state_review_entry_handles(routed)
-    expected_required = {entry.entry for entry in detailed if entry.formation_mode == "observed"}
+    required = _required_state_review_entry_handles(routed, frozenset())
+    expected_required = {
+        entry.entry
+        for item in routed
+        if item.write_scope in {"affected_existing", "referenced_close_only"}
+        for entry in item.entries
+        if entry.formation_mode == "observed" and entry.presentation == "detailed"
+    }
 
     assert routed == replayed
     assert len(entries) == (30 if all_relevant else 4)
@@ -239,8 +248,13 @@ def test_selected_view_preserves_hidden_state_and_enforces_issued_handles(
             )
             assert len(entries) == 1
             assert entries[0].dimension == "approval"
-            keep = (
-                StateEntryKeep(entry=entries[0].entry, reason="Approval remains under review."),
+            keep = tuple(
+                StateEntryKeep(entry=entry, reason="Approval remains under review.")
+                for entry in (
+                    (entries[0].entry,)
+                    if action == "hidden_close_repair"
+                    else request.required_state_review_entry_handles
+                )
             )
             if action == "revise":
                 call = UpdateObjectStateCall(
