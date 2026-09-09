@@ -42,6 +42,7 @@ from fyralis.semantic_loop.errors import (
     HandleAdmissionError,
     LifecycleAuthorityAdmissionError,
     ReferenceAdmissionError,
+    StateLanguageAdmissionErrors,
     TargetAdmissionError,
 )
 from fyralis.semantic_loop.investigations import (
@@ -62,7 +63,6 @@ from fyralis.semantic_loop.object_states import (
     make_object_local_state_entry_mutation,
     make_object_local_state_support_mutation,
     normalize_object_local_state_dimension,
-    object_local_state_basis_authorizes_target,
     object_local_state_entry_id,
     object_local_state_entry_version_id,
     object_local_state_scope_allows,
@@ -85,6 +85,7 @@ class IssuedEvidence(Contract):
     handle: RunHandle
     evidence_id: EvidenceId
     bound_object_ids: tuple[ObjectId, ...] = ()
+    author_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def evidence_handle(self) -> "IssuedEvidence":
@@ -709,12 +710,6 @@ class TrustedAdmission:
                         raise GroundingAdmissionError("object_state_referenced_target_close_only")
                     raise GroundingAdmissionError("object_state_affected_target_existing_only")
 
-            if (
-                call.add
-                and target.write_scope == "direct"
-                and target.object_id not in trigger_object_ids
-            ):
-                raise GroundingAdmissionError("object_state_target_not_bound_to_trigger")
             current_entries = () if target.current is None else target.current.active_entries
             entry_by_token = {item.handle.token: item for item in current_entries}
             for review in call.keep:
@@ -755,10 +750,7 @@ class TrustedAdmission:
                 language: str,
                 basis_handles: tuple[RunHandle, ...],
                 *,
-                require_target_name: bool,
-                target_object_id: ObjectId,
                 issued_evidence_by_handle: dict[RunHandle, IssuedEvidence],
-                basis_bound_object_ids: frozenset[ObjectId] | None = None,
                 retained_authorized_object_ids: tuple[ObjectId, ...] = (),
                 predecessor_authorized_object_ids: tuple[ObjectId, ...] = (),
             ) -> tuple[str, tuple[IssuedEvidence, ...], set[ObjectId]]:
@@ -769,12 +761,13 @@ class TrustedAdmission:
                     raise HandleAdmissionError(
                         "State-entry basis Evidence handle was not issued to this run"
                     ) from error
-                required_binding = basis_bound_object_ids or frozenset({target_object_id})
-                if not any(required_binding & set(item.bound_object_ids) for item in basis):
-                    raise GroundingAdmissionError("object_state_entry_basis_not_bound_to_target")
+                language_errors: list[GroundingAdmissionError | ReferenceAdmissionError] = []
                 authorized = {
                     *retained_authorized_object_ids,
                     *(object_id for item in basis for object_id in item.bound_object_ids),
+                }
+                source_authors = {
+                    item.author_object_id for item in basis if item.author_object_id is not None
                 }
                 language_grounding = self._object_grounder.ground(
                     context.tenant_id,
@@ -797,21 +790,27 @@ class TrustedAdmission:
                         else:
                             ambiguous.append(resolution.mention.text)
                     else:
-                        unresolved.append(resolution.mention.text)
+                        # "It" can refer to a review, clause or report rather than a company
+                        # Object. Its punctuation is not identity evidence. Named-Person
+                        # authorization still applies; grant no binding.
+                        if resolution.mention.text.casefold() not in {"it", "its"}:
+                            unresolved.append(resolution.mention.text)
                 if ambiguous:
-                    raise GroundingAdmissionError("ambiguous_object", tuple(ambiguous))
+                    language_errors.append(
+                        GroundingAdmissionError("ambiguous_object", tuple(ambiguous))
+                    )
                 if unresolved:
-                    raise ReferenceAdmissionError(tuple(unresolved))
+                    language_errors.append(ReferenceAdmissionError(tuple(unresolved)))
                 if not language_grounded <= set(object_by_id):
-                    raise GroundingAdmissionError("object_outside_issued_context")
-                if require_target_name and target_object_id not in language_grounded:
-                    raise GroundingAdmissionError("object_state_target_not_named")
+                    language_errors.append(GroundingAdmissionError("object_outside_issued_context"))
                 unauthorized_people = tuple(
                     sorted(
                         object_by_id[object_id].handle.token
                         for object_id in language_grounded
-                        if object_by_id[object_id].kind == ObjectKind.PERSON
+                        if object_id in object_by_id
+                        and object_by_id[object_id].kind == ObjectKind.PERSON
                         and object_id not in authorized
+                        and object_id not in source_authors
                     )
                 )
                 if unauthorized_people:
@@ -819,22 +818,72 @@ class TrustedAdmission:
                         sorted(
                             object_by_id[object_id].handle.token
                             for object_id in language_grounded
-                            if object_by_id[object_id].kind == ObjectKind.PERSON
+                            if object_id in object_by_id
+                            and object_by_id[object_id].kind == ObjectKind.PERSON
                             and object_id in predecessor_authorized_object_ids
                             and object_id not in authorized
                         )
                     )
                     if predecessor_people:
-                        raise GroundingAdmissionError(
-                            "object_state_revision_requires_extend",
-                            predecessor_people,
+                        language_errors.append(
+                            GroundingAdmissionError(
+                                "object_state_revision_requires_extend",
+                                predecessor_people,
+                            )
                         )
-                    raise GroundingAdmissionError(
-                        "person_identity_not_authorized",
-                        unauthorized_people,
+                    new_unauthorized = tuple(
+                        p for p in unauthorized_people if p not in predecessor_people
                     )
+                    if new_unauthorized:
+                        language_errors.append(
+                            GroundingAdmissionError(
+                                "person_identity_not_authorized",
+                                new_unauthorized,
+                            )
+                        )
+                if len(language_errors) == 1:
+                    raise language_errors[0]
+                if language_errors:
+                    raise StateLanguageAdmissionErrors(tuple(language_errors))
                 return cleaned, basis, language_grounded
 
+            grounding_errors: list[
+                tuple[int, GroundingAdmissionError | ReferenceAdmissionError]
+            ] = []
+            for index, addition in enumerate(call.add, start=1):
+                try:
+                    admit_language(
+                        addition.statement,
+                        addition.basis_evidence_handles,
+                        issued_evidence_by_handle=evidence_by_handle,
+                    )
+                except (GroundingAdmissionError, ReferenceAdmissionError) as grounding_error:
+                    if (
+                        isinstance(grounding_error, GroundingAdmissionError)
+                        and grounding_error.code == "object_registry_changed"
+                    ):
+                        raise
+                    grounding_errors.append((index, grounding_error))
+            if grounding_errors:
+                if len(grounding_errors) == 1:
+                    raise grounding_errors[0][1]
+                raise GroundingAdmissionError(
+                    "object_state_entry_grounding_failed",
+                    tuple(
+                        f"add_{index}:"
+                        + (
+                            issue.code
+                            if isinstance(issue, GroundingAdmissionError)
+                            else "unresolved_reference"
+                        )
+                        for index, grounding_error in grounding_errors
+                        for issue in (
+                            grounding_error.errors
+                            if isinstance(grounding_error, StateLanguageAdmissionErrors)
+                            else (grounding_error,)
+                        )
+                    ),
+                )
             operation_ordinal = 0
             for addition in call.add:
                 operation_ordinal += 1
@@ -849,8 +898,6 @@ class TrustedAdmission:
                 statement, basis, entry_grounded = admit_language(
                     addition.statement,
                     addition.basis_evidence_handles,
-                    require_target_name=True,
-                    target_object_id=target.object_id,
                     issued_evidence_by_handle=evidence_by_handle,
                 )
                 statement = admit_epistemic_form(
@@ -918,27 +965,16 @@ class TrustedAdmission:
                         else reached - {target.object_id}
                     )
                 )
-                if (
-                    target.write_scope == "affected_existing"
-                    or target.object_id not in trigger_object_ids
-                ) and not affected_basis_ids:
+                if target.write_scope == "affected_existing" and not affected_basis_ids:
                     raise GroundingAdmissionError("object_state_affected_entry_not_authorized")
-                if (
-                    target.write_scope == "affected_existing"
-                    or target.object_id not in trigger_object_ids
-                ) and not (set(revision.basis_evidence_handles) & trigger_handles):
+                if target.write_scope == "affected_existing" and not (
+                    set(revision.basis_evidence_handles) & trigger_handles
+                ):
                     raise GroundingAdmissionError("object_state_affected_basis_requires_trigger")
                 statement, basis, entry_grounded = admit_language(
                     revision.statement,
                     revision.basis_evidence_handles,
-                    require_target_name=True,
-                    target_object_id=target.object_id,
                     issued_evidence_by_handle=evidence_by_handle,
-                    basis_bound_object_ids=(
-                        affected_basis_ids | {target.object_id}
-                        if target.object_id in trigger_object_ids
-                        else affected_basis_ids
-                    ),
                     retained_authorized_object_ids=(
                         predecessor.full_support_grounded_object_ids
                         if revision.support_mode == ObjectLocalStateRevisionSupportMode.EXTEND
@@ -1020,22 +1056,14 @@ class TrustedAdmission:
                     or target.object_id not in trigger_object_ids
                 ) and not referenced_basis_ids:
                     raise GroundingAdmissionError("object_state_referenced_closure_not_authorized")
-                if (
-                    target.write_scope == "affected_existing"
-                    or target.object_id not in trigger_object_ids
-                ) and not (set(closure.basis_evidence_handles) & trigger_handles):
+                if target.write_scope == "affected_existing" and not (
+                    set(closure.basis_evidence_handles) & trigger_handles
+                ):
                     raise GroundingAdmissionError("object_state_affected_basis_requires_trigger")
                 reason, basis, reason_grounded = admit_language(
                     closure.reason,
                     closure.basis_evidence_handles,
-                    require_target_name=False,
-                    target_object_id=target.object_id,
                     issued_evidence_by_handle=evidence_by_handle,
-                    basis_bound_object_ids=(
-                        referenced_basis_ids | {target.object_id}
-                        if target.object_id in trigger_object_ids
-                        else referenced_basis_ids
-                    ),
                     retained_authorized_object_ids=(predecessor.full_support_grounded_object_ids),
                 )
                 validate_current_basis(basis, predecessor.full_support_evidence_ids)
@@ -1161,13 +1189,6 @@ class TrustedAdmission:
                     )
                 if item.evidence_handle not in trigger_handles:
                     raise GroundingAdmissionError("object_state_support_requires_trigger")
-                if not object_local_state_basis_authorizes_target(
-                    "support",
-                    target.object_id,
-                    frozenset(evidence.bound_object_ids),
-                    frozenset(entry.full_support_grounded_object_ids),
-                ):
-                    raise GroundingAdmissionError("object_state_entry_basis_not_bound_to_target")
                 if evidence.evidence_id in {
                     *entry.full_support_evidence_ids,
                     *entry.corroborating_evidence_ids,

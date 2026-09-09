@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from fyralis.foundation import Contract, EvidenceId, ObjectId
-from fyralis.retrieval.fusion import rank_fusion_score
+from fyralis.retrieval import rank_fusion_score
 from fyralis.semantic_loop.object_states import (
     ObjectLocalStateEntryHandle,
     ObjectLocalStateEntryRecord,

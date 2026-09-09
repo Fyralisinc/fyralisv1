@@ -200,7 +200,7 @@ def test_restart_resumes_journal_without_repeating_completed_calls_or_writes(
     frontier = loop.run_frontier_once(frontier_request)
     seed = seed.model_copy(update={"seed_id": frontier.seed_ids[0]})
     method = {
-        "pending": "_resume_reference_repair",
+        "pending": "_resume_hypothesis_repair",
         "acknowledged": "_apply_final_output",
         "written": "_complete_seed",
     }[boundary]

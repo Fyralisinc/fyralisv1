@@ -13,6 +13,7 @@ from fyralis.retrieval.errors import (
     RetrievalNotFound,
     RetrievalStaleSnapshot,
 )
+from fyralis.retrieval.fusion import rank_fusion_score
 from fyralis.retrieval.optional_vectors import (
     EMBEDDING_DIMENSIONS,
     EmbeddingProjectionResult,
@@ -106,4 +107,5 @@ __all__ = [
     "WhyRetrieved",
     "anchors_from_contexts",
     "make_run_handle",
+    "rank_fusion_score",
 ]

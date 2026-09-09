@@ -157,6 +157,7 @@ class _EvidenceRecord:
     attributes: tuple[tuple[str, str], ...]
     object_ids: frozenset[ObjectId]
     binding_ids: frozenset[str]
+    author_object_id: ObjectId | None = None
     document_key: str | None = None
     document_title: str | None = None
     document_revision_key: str | None = None
@@ -164,6 +165,13 @@ class _EvidenceRecord:
     section_ordinal: int | None = None
     section_kind: str | None = None
     heading_path: tuple[str, ...] = ()
+
+    @property
+    def context_object_ids(self) -> frozenset[ObjectId]:
+        """Display authorship without treating it as an Evidence participant binding."""
+        return self.object_ids | (
+            frozenset({self.author_object_id}) if self.author_object_id is not None else frozenset()
+        )
 
 
 @dataclass(frozen=True)
@@ -1056,6 +1064,7 @@ class PostgresRetrieval:
                 handle=handle,
                 evidence_id=item.evidence_id,
                 bound_object_ids=tuple(sorted(item.object_ids, key=str)),
+                author_object_id=item.author_object_id,
             )
             for item in state.evidence.values()
             if (
@@ -1089,7 +1098,10 @@ class PostgresRetrieval:
                         object_id
                         for object_id in item.bound_object_ids
                         if object_id in exposed_object_ids
-                    )
+                    ),
+                    "author_object_id": item.author_object_id
+                    if item.author_object_id in exposed_object_ids
+                    else None,
                 }
             )
             for item in evidence
@@ -1169,7 +1181,7 @@ class PostgresRetrieval:
         if set(state.evidence) != set(evidence_ids):
             raise RetrievalHandleError("exact Evidence hydration is incomplete or unauthorized")
         object_ids = frozenset(
-            object_id for item in state.evidence.values() for object_id in item.object_ids
+            object_id for item in state.evidence.values() for object_id in item.context_object_ids
         )
         source_keys = {
             (item.source_id, item.descriptor_version) for item in state.evidence.values()
@@ -1611,8 +1623,8 @@ def _assemble_context(
         *object_filter,
         *(
             object_id
-            for evidence_id in required_evidence_ids
-            for object_id in state.evidence[evidence_id].object_ids
+            for evidence_id in selected_evidence
+            for object_id in state.evidence[evidence_id].context_object_ids
         ),
     }
     selected_propositions: list[PropositionId] = []
@@ -1690,7 +1702,11 @@ def _assemble_context(
             if object_id in state.objects
         }
         next_evidence = {*selected_evidence, *dependency_evidence}
-        next_objects = {*selected_objects, *dependency_objects}
+        next_objects = {
+            *selected_objects,
+            *dependency_objects,
+            *(oid for eid in dependency_evidence for oid in state.evidence[eid].context_object_ids),
+        }
         next_propositions = {*selected_propositions, *ordered_group}
         next_cost = _context_cost(state, next_evidence, next_objects, next_propositions)
         if (
@@ -1807,7 +1823,7 @@ def _assemble_context(
                 document_omitted_results += 1
                 continue
         next_evidence = {*selected_evidence, evidence_id}
-        next_objects = {*selected_objects, *evidence.object_ids}
+        next_objects = {*selected_objects, *evidence.context_object_ids}
         next_cost = _context_cost(
             state,
             next_evidence,
@@ -2533,6 +2549,31 @@ def _resolve_context_handles(
     return canonical_ids
 
 
+def _load_source_authors(
+    cursor: Any,
+    tenant_id: TenantId,
+    snapshot: RetrievalSnapshot,
+    evidence_rows: list[dict[str, Any]],
+) -> dict[EvidenceId, ObjectId]:
+    """Resolve only registered native author references for already visible Evidence."""
+    if not evidence_rows:
+        return {}
+    cursor.execute(
+        """SELECT item.evidence_id, ref.object_id
+        FROM evidence.items item JOIN objects.object_source_refs ref
+          ON ref.tenant_id=item.tenant_id AND ref.source_instance_id=item.source_instance_id
+         AND ref.reference_namespace='author' AND ref.reference_value=item.author_locator
+        WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s::text[])
+          AND ref.created_registry_version <= %s""",
+        (
+            str(tenant_id),
+            [str(row["evidence_id"]) for row in evidence_rows],
+            snapshot.object_cutoff_version,
+        ),
+    )
+    return {EvidenceId(row["evidence_id"]): ObjectId(row["object_id"]) for row in cursor.fetchall()}
+
+
 def _load_candidate_state(
     cursor: Any,
     tenant_id: TenantId,
@@ -2665,6 +2706,7 @@ def _load_candidate_state(
         snapshot,
         (EvidenceId(row["evidence_id"]) for row in evidence_rows),
     )
+    authors = _load_source_authors(cursor, tenant_id, snapshot, evidence_rows)
     visible_evidence_ids = [str(row["evidence_id"]) for row in evidence_rows]
     bound_raw: dict[EvidenceId, set[ObjectId]] = {}
     binding_ids: dict[EvidenceId, set[str]] = {}
@@ -2708,6 +2750,7 @@ def _load_candidate_state(
     raw_object_ids = {
         *required_object_ids,
         *proposition_object_ids,
+        *authors.values(),
         *(item for values in bound_raw.values() for item in values),
     }
     merge_targets = _load_merge_lineage(
@@ -2779,6 +2822,12 @@ def _load_candidate_state(
                 if _representative_object_id(item, merge_targets) in objects
             ),
             binding_ids=frozenset(binding_ids.get(evidence_id, set())),
+            author_object_id=(
+                _representative_object_id(authors[evidence_id], merge_targets)
+                if evidence_id in authors
+                and _representative_object_id(authors[evidence_id], merge_targets) in objects
+                else None
+            ),
             **document_metadata.get(evidence_id, {}),
         )
         for row in evidence_rows
@@ -2869,6 +2918,7 @@ def _load_state(
         snapshot,
         (EvidenceId(row["evidence_id"]) for row in evidence_rows),
     )
+    authors = _load_source_authors(cursor, tenant_id, snapshot, evidence_rows)
 
     cursor.execute(
         """
@@ -2968,6 +3018,12 @@ def _load_state(
             attributes=tuple((str(item[0]), str(item[1])) for item in row["attributes"]),
             object_ids=frozenset(bound_objects.get(evidence_id, set())),
             binding_ids=frozenset(binding_ids.get(evidence_id, set())),
+            author_object_id=(
+                _representative_object_id(authors[evidence_id], merge_targets)
+                if evidence_id in authors
+                and _representative_object_id(authors[evidence_id], merge_targets) in objects
+                else None
+            ),
             **document_metadata.get(evidence_id, {}),
         )
         for row in evidence_rows
@@ -3653,10 +3709,18 @@ def _context_evidence(
         source_handle=_source_handle(tenant_id, snapshot, evidence),
         source_locator=evidence.source_locator,
         signal_type=_signal_type(evidence.attributes),
+        surface=dict(evidence.attributes).get("surface"),
+        parent_item_id=dict(evidence.attributes).get("parent_item_id"),
         recorded_at=evidence.recorded_at,
         source_created_at=evidence.source_created_at,
         source_updated_at=evidence.source_updated_at,
         author_locator=evidence.author_locator,
+        author_object_handle=(
+            _handle(tenant_id, snapshot, HandleKind.OBJECT, str(evidence.author_object_id))
+            if evidence.author_object_id is not None
+            and evidence.author_object_id in visible_object_ids
+            else None
+        ),
         source_item_key=evidence.source_item_key,
         revision_key=evidence.revision_key,
         predecessor_revision_key=evidence.predecessor_revision_key,

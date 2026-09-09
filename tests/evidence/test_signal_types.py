@@ -21,10 +21,12 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         for item in native_source_profiles()
     }
 
-    assert catalog.version == "signal-types-v5"
+    assert catalog.version == "signal-types-v6"
     assert len(catalog.digest) == 64
     assert len(profile_keys) == 48
-    assert {item.signal_type for item in catalog.definitions} == profile_keys
+    assert {item.signal_type for item in catalog.definitions} == profile_keys | {
+        f"rook_fixture.{source}.content" for source in ("slack", "standup", "jira", "notion")
+    }
     ceilings = {item.signal_type: item.epistemic_ceiling for item in catalog.definitions}
     assert (
         ceilings["meeting_transcript.recording.transcript.summary"]
@@ -63,5 +65,6 @@ def test_document_reports_have_no_surviving_act_only_origination_policy() -> Non
     assert "Material reports may establish qualified State answers" in description
     assert "describing or proposing an act does not establish that the act occurred" in description
     assert signal_type_epistemic_ceiling(key) == SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
-    assert all("Origination requires" not in item.description
-               for item in signal_type_catalog().definitions)
+    assert all(
+        "Origination requires" not in item.description for item in signal_type_catalog().definitions
+    )

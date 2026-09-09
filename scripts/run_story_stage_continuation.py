@@ -20,6 +20,7 @@ from psycopg import sql
 from fyralis.answering import QuestionNotAnswered
 from fyralis.app.companyyear import CorpusExecutionState
 from scripts import run_changing_company_story as story
+from scripts.background_learning_checkpoints import execute_checkpoint
 from scripts.old_prompt_policy import use_current_repair_contract
 
 ROOT = story.ROOT / "artifacts/evaluation/story-stage-continuation-v1"
@@ -258,11 +259,11 @@ def main():
             executor = compose()
             if candidate or batch > 7:
                 if batch == 6:
-                    current = executor.execute_runtime(
-                        story.CORPUS, corpus, company, (), max_records=1, **execution
+                    current = execute_checkpoint(
+                        executor, story.CORPUS, corpus, company, (), max_records=1, **execution
                     )
-                current = executor.execute_runtime(
-                    story.CORPUS, corpus, company, (), max_records=20, **execution
+                current = execute_checkpoint(
+                    executor, story.CORPUS, corpus, company, (), max_records=20, **execution
                 )
             snapshot = story.inspect_database(connect, current.tenant_id)
             assert (
@@ -311,7 +312,7 @@ def main():
                     assert "ORBIT-PRIVATE-714" not in json.dumps(record.get("answer", {}))
             story.review_checkpoint(run, batch)
         before = model.calls
-        replay = executor.execute_runtime(story.CORPUS, corpus, company, (), **execution)
+        replay = execute_checkpoint(executor, story.CORPUS, corpus, company, (), **execution)
         assert replay.next_ordinal == 162 and model.calls == before
         completed = True
     except PreflightBoundary:

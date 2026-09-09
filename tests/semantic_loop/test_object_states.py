@@ -9,7 +9,14 @@ from psycopg.rows import dict_row
 
 from fyralis.evidence import Evidence, EvidenceLedger, RevisionCapability
 from fyralis.foundation import FrozenClock, PrincipalContext, RunId, TenantId
-from fyralis.objects import AddAliasRequest, Object, ObjectKind, ObjectRegistry
+from fyralis.objects import (
+    AddAliasRequest,
+    AddSourceReferenceRequest,
+    Object,
+    ObjectKind,
+    ObjectRegistry,
+    SourceReferenceInput,
+)
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, ContextBundle, PostgresRetrieval
 from fyralis.semantic_loop import (
     PostgresObjectLocalStateStore,
@@ -388,9 +395,7 @@ def test_question_state_search_returns_only_matching_active_dimension_with_full_
             ),
         ),
     )
-    unrelated = register_object(
-        object_registry, tenant, "Service Other", "question-unrelated-seed"
-    )
+    unrelated = register_object(object_registry, tenant, "Service Other", "question-unrelated-seed")
     answer_context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -875,6 +880,37 @@ def test_object_state_is_append_only_replayable_and_access_scoped(
             "is_current": True,
         },
     )
+
+    # Normal later ingestion advances registry metadata, not saved State provenance.
+    reference = object_registry.add_source_reference(
+        AddSourceReferenceRequest(
+            tenant_id=tenant,
+            object_id=atlas.object_id,
+            source_reference=SourceReferenceInput(
+                source_instance_id=second.candidate.source_instance_id,
+                namespace="history-regression",
+                value="later-record",
+            ),
+        ),
+        "history-later-reference",
+    )
+    assert reference.object.object_version > second_version.object_version
+    later_context = _start_run(
+        retrieval, journal, tenant, viewer, second, "object-state-later-reference"
+    )
+    assert store.load_history(tenant, viewer, later_context.snapshot, second_version) == history
+    assert store.load_version(tenant, viewer, atlas.object_id, 2) == second_version
+    with pytest.raises(ObjectLocalStateConflict, match="outside the frozen snapshot"):
+        store.load_history(tenant, viewer, second_context.snapshot, second_version)
+    with pytest.raises(ObjectLocalStateConflict, match="changed at the snapshot"):
+        store.load_history(tenant, viewer, later_context.snapshot, first_version)
+    with pytest.raises(ObjectLocalStateConflict, match="changed at the snapshot"):
+        store.load_history(
+            tenant,
+            viewer,
+            later_context.snapshot,
+            second_version.model_copy(update={"effect_digest": "0" * 64}),
+        )
 
     private_context = _start_run(
         retrieval,
@@ -1460,12 +1496,14 @@ def test_entry_support_is_atomic_replayable_and_does_not_create_a_state_version(
     }
 
 
+@pytest.mark.parametrize("context_enrichment", [False, True])
 def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
+    context_enrichment: bool,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -1532,6 +1570,7 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
         evidence: Evidence,
         run_id: str,
         statement: str,
+        extra_basis: tuple[Evidence, ...] = (),
     ) -> ObjectLocalStateEffect:
         bind_objects(object_registry, evidence, (atlas,), viewer)
         context = _start_run(retrieval, journal, tenant, viewer, evidence, run_id)
@@ -1543,7 +1582,7 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
             entry_version=2,
             entry_version_id=f"{run_id}-v2",
             statement=statement,
-            basis_evidence_ids=(evidence.evidence_id,),
+            basis_evidence_ids=(evidence.evidence_id, *(e.evidence_id for e in extra_basis)),
             grounded_object_ids=(atlas.object_id,),
             predecessor_version_id="atlas-status-v1",
             close_disposition=None,
@@ -1555,15 +1594,16 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
             expected_object_version=atlas.object_version,
             expected_state_version=1,
             expected_prior_effect_digest=current.effect_digest,
-            supporting_evidence_ids=(evidence.evidence_id,),
+            supporting_evidence_ids=(evidence.evidence_id, *(e.evidence_id for e in extra_basis)),
             grounded_object_ids=(atlas.object_id,),
             entry_mutations=(mutation,),
             active_entry_version_ids=(mutation.entry_version_id,),
             access_scope_digest=context.snapshot.access_scope_digest,
             formation_context=ObjectLocalStateFormationContext(
                 turn_request_digest="6" * 64,
-                model_evidence_ids=(evidence.evidence_id,),
+                model_evidence_ids=(evidence.evidence_id, *(e.evidence_id for e in extra_basis)),
                 trigger_evidence_ids=(evidence.evidence_id,),
+                reconciliation_evidence_ids=tuple(e.evidence_id for e in extra_basis),
             ),
         )
 
@@ -1622,6 +1662,15 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
                 ),
             ),
         )
+
+    if context_enrichment:
+        meaning = "Atlas is currently in review; an older report records its earlier queued status."
+        effect = attempted_revision(older, "older-context", meaning, extra_basis=(initial,))
+        store.apply_effects(tenant, RunId("older-context"), viewer, (effect,))
+        enriched = store.load_version(tenant, viewer, atlas.object_id, 2)
+        assert enriched.active_entries[0].statement == meaning
+        assert enriched.active_entries[0].effective_at == current_time
+        return
 
     correction = commit_evidence(
         evidence_ledger,

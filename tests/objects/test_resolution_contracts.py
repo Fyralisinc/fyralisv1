@@ -47,6 +47,25 @@ def test_grounding_rejects_a_reference_without_a_prior_local_name() -> None:
     )
 
 
+def test_a_named_project_does_not_close_a_person_pronoun():
+    matches = exact_grounding_matches(
+        "Atlas exists; she approved it.",
+        (GroundingCandidate(object_id=ObjectId("atlas"), names=("Atlas",)),),
+    )
+    assert [m.text for m in matches if not m.object_ids] == ["she"]
+
+
+def test_a_local_person_pronoun_grants_no_additional_identity():
+    matches = exact_grounding_matches(
+        "Maya Chen says she reviewed Atlas.",
+        (
+            GroundingCandidate(object_id=ObjectId("maya"), names=("Maya Chen",), is_person=True),
+            GroundingCandidate(object_id=ObjectId("atlas"), names=("Atlas",)),
+        ),
+    )
+    assert [m.text for m in matches] == ["Maya Chen", "Atlas"]
+
+
 def test_grounding_does_not_carry_object_identity_across_a_sentence_boundary() -> None:
     matches = exact_grounding_matches(
         "Atlas is blocked. Its owner needs review.",

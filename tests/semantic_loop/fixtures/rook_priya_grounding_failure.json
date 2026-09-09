@@ -1,0 +1,223 @@
+[
+  {
+    "calls": [
+      {
+        "tool": "update_object_state",
+        "object": "Harbor",
+        "add": [
+          {
+            "dimension": "Juniper shadow-pilot scope and timing",
+            "epistemic_form": "attributed_report",
+            "statement": "Noah Williams's Harbor working agreement reports that Harbor's Juniper Fleet shadow pilot targets July 24 conditional on acceptance, covers one region and selected SQL queries, mirrors telemetry into isolated Rook Systems output while Juniper Fleet's operational dashboards retain their existing backend, and carries no multi-region or general-availability claim.",
+            "basis_evidence_handles": [
+              "N002"
+            ]
+          },
+          {
+            "dimension": "Juniper shadow-pilot acceptance gates",
+            "epistemic_form": "attributed_report",
+            "statement": "Noah Williams's Harbor working agreement reports initial Harbor acceptance targets of p99 below 250 ms on the agreed captured workload, result freshness below two seconds, and zero duplicate rows in the agreed restart sequence; Anchor supplies replay and checkpoint recovery, Lens supplies a reproducible capture and run manifest, and Loom is only an option if its tail behavior is acceptable. The agreement reports that the restart sequence was still owed to Hana Park.",
+            "basis_evidence_handles": [
+              "N002"
+            ]
+          },
+          {
+            "dimension": "Juniper shadow-pilot accountability",
+            "epistemic_form": "attributed_report",
+            "statement": "Noah Williams's Harbor working agreement assigns Harbor engineering delivery to Alex Chen, scope and acceptance wording to Noah Williams, customer-feed coordination to Grace Liu, and architecture sponsorship to Jonah Reed. The agreement describes Tomas Silva only as the proposed rollback owner whose acceptance is required before the runbook is called complete.",
+            "basis_evidence_handles": [
+              "N002"
+            ]
+          },
+          {
+            "dimension": "Juniper mirror-feed implementation status",
+            "epistemic_form": "attributed_report",
+            "statement": "Alex Chen's HBR-12 issue reports that Harbor's Juniper Fleet mirror-feed work was To Do, assigned to Alex Chen, and blocked by Anchor restart acceptance and the customer replay manifest; selected queries, a visible feed-paused state, and no operational-dashboard route are acceptance requirements, while July 24 is a planning target rather than release authorization. Alex Chen separately reported that the adapter compiled and paused-state wiring was the current work, with Mei Tan's capture shape still needed.",
+            "basis_evidence_handles": [
+              "J001",
+              "T001"
+            ]
+          },
+          {
+            "dimension": "Pilot console freshness and pause communication",
+            "epistemic_form": "attributed_report",
+            "statement": "Noah Williams's Harbor working agreement requires an honest freshness badge and a visible warning when the feed is paused. Sofia Laurent reports that Harbor's console should retain explicit words as well as color because Morgan Bell interpreted both amber stale and grey paused states as broken, and that the badge should state the time represented by the last result; Oscar Diaz reported that the grey paused badge survived reload but still used browser time.",
+            "basis_evidence_handles": [
+              "N002",
+              "T003",
+              "S007"
+            ]
+          },
+          {
+            "dimension": "Pilot replay-data retention and deletion policy",
+            "epistemic_form": "attributed_report",
+            "statement": "Noah Williams's Harbor working agreement reports that retention and deletion wording, including which Juniper Fleet traces Rook Systems may retain for debugging, remained open. Grace Liu reported that Morgan Bell asked how long deletion from caches and backups takes and that Grace Liu had supplied no duration; Mei Tan reported that future replay-job selection can be stopped but that the backup lifecycle requires the actual policy from Zoe Hart rather than inference from worker time-to-live.",
+            "basis_evidence_handles": [
+              "N002",
+              "S004",
+              "S005"
+            ]
+          }
+        ],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": []
+      },
+      {
+        "tool": "update_object_state",
+        "object": "Relay",
+        "add": [
+          {
+            "dimension": "Tidal Instruments empty-page cursor defect",
+            "epistemic_form": "attributed_report",
+            "statement": "Alex Morgan reports that Relay has a reproducible Tidal Instruments SDK iterator defect in which the cursor is reused after an empty page even when has_more is true. Alex Morgan's REL-17 issue reports the patch as In Progress and assigned to Alex Morgan, characterizes it as an SDK issue rather than a streaming-engine data-loss report, and requires Bea Collins to preserve and review the empty-page documentation example.",
+            "basis_evidence_handles": [
+              "J002",
+              "S006"
+            ]
+          }
+        ],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": []
+      },
+      {
+        "tool": "update_object_state",
+        "object": "Anchor",
+        "add": [
+          {
+            "dimension": "Checkpoint-restart acceptance readiness",
+            "epistemic_form": "attributed_report",
+            "statement": "Priya Nair's ANC-41 issue reports that Anchor's checkpoint-restart acceptance work was In Progress and assigned to Priya Nair; Hana Park needs the epoch reset point and source rewind behavior before accepting the test, the existing attachment's instruction to restart three times is insufficient, the work is a Harbor dependency, and the issue must not close merely on patch merge.",
+            "basis_evidence_handles": [
+              "J003"
+            ]
+          },
+          {
+            "dimension": "Recovery offset terminology",
+            "epistemic_form": "attributed_report",
+            "statement": "Priya Nair reports that Anchor's recovery documentation uses \u201clast offset\u201d for two different concepts\u2014source read offset and published checkpoint offset\u2014and that Priya Nair was renaming local variables to distinguish them.",
+            "basis_evidence_handles": [
+              "S104"
+            ]
+          }
+        ],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": []
+      },
+      {
+        "tool": "update_object_state",
+        "object": "Cedar",
+        "add": [
+          {
+            "dimension": "Uniform-key experiment result",
+            "epistemic_form": "attributed_report",
+            "statement": "Ilya Sokolov reports that Cedar's uniform-key run finished and produced a usefully uneventful plot, while the cost of updating the synopsis was non-negligible; Farah Qureshi requested that this update cost appear on the same plot.",
+            "basis_evidence_handles": [
+              "T003",
+              "S008"
+            ]
+          },
+          {
+            "dimension": "Relationship to Harbor",
+            "epistemic_form": "attributed_report",
+            "statement": "The July allocation reports that Cedar is not on Harbor's release checklist, Farah Qureshi reported no Harbor integration work for Cedar during the week of July 3, 2026, and Ilya Sokolov explicitly declined to present the Cedar prototype as a replacement join path for Harbor.",
+            "basis_evidence_handles": [
+              "N003",
+              "T003",
+              "S008"
+            ]
+          }
+        ],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": []
+      },
+      {
+        "tool": "update_object_state",
+        "object": "Rook Systems",
+        "add": [
+          {
+            "dimension": "Engineering delivery-owner change rule",
+            "epistemic_form": "attributed_report",
+            "statement": "Mina Patel's July allocation states that helping on another team's ticket does not automatically change the delivery owner at Rook Systems and that staffing changes must be recorded in writing.",
+            "basis_evidence_handles": [
+              "N003"
+            ]
+          }
+        ],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": []
+      },
+      {
+        "tool": "open_investigation",
+        "focus_objects": [
+          "Harbor",
+          "Juniper Fleet"
+        ],
+        "question": "For Harbor's Juniper Fleet shadow pilot, what policy governs deletion of captured replays from caches and backups, how long deletion takes, and which Juniper Fleet traces Rook Systems may retain for debugging?",
+        "materiality": "The unresolved policy affects customer commitments, data handling, debugging scope, and whether Harbor's pilot wording can be completed accurately.",
+        "resolution_need": "Obtain the applicable policy from Zoe Hart or another authorized Rook Systems source, including cache and backup deletion timelines, retention scope, exceptions, and approved customer-facing wording.",
+        "seed_evidence_handles": [
+          "N002",
+          "S004",
+          "S005"
+        ]
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "tool": "update_object_state",
+        "object": "Anchor",
+        "add": [
+          {
+            "dimension": "Checkpoint-restart acceptance readiness",
+            "epistemic_form": "attributed_report",
+            "statement": "Priya Nair's ANC-41 issue reports that Anchor's checkpoint-restart acceptance work was In Progress and assigned to Priya Nair; Hana Park needs the epoch reset point and source rewind behavior before accepting the test, the existing attachment's instruction to restart three times is insufficient, the work is a Harbor dependency, and the issue must not close merely on patch merge.",
+            "basis_evidence_handles": [
+              "J003",
+              "N003"
+            ]
+          },
+          {
+            "dimension": "Recovery offset terminology",
+            "epistemic_form": "attributed_report",
+            "statement": "Priya Nair reports that Anchor's recovery documentation uses \u201clast offset\u201d for two different concepts\u2014source read offset and published checkpoint offset\u2014and that Priya Nair was renaming local variables to distinguish them.",
+            "basis_evidence_handles": [
+              "S104"
+            ]
+          }
+        ],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": [],
+        "withdraw_add": []
+      },
+      {
+        "tool": "update_object_state",
+        "object": "Rook Systems",
+        "add": [],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": [],
+        "withdraw_add": [
+          {
+            "dimension": "Engineering delivery-owner change rule",
+            "reason": "The July allocation reports the delivery-owner and written-staffing-change rule, but the issued Evidence is not bound to Rook Systems, and no other issued Evidence can ground this proposed Rook Systems addition."
+          }
+        ]
+      }
+    ]
+  }
+]

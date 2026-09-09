@@ -173,6 +173,8 @@ class BudgetReport(Contract):
 
 
 class ContextEvidence(Contract):
+    surface: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
+    parent_item_id: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     handle: RunHandle
     content: NonEmpty
     source_handle: RunHandle
@@ -185,6 +187,7 @@ class ContextEvidence(Contract):
     source_created_at: datetime | None = None
     source_updated_at: datetime | None = None
     author_locator: NonEmpty | None = None
+    author_object_handle: RunHandle | None = Field(default=None, exclude_if=lambda v: v is None)
     source_item_key: NonEmpty | None = None
     revision_key: NonEmpty | None = None
     predecessor_revision_key: NonEmpty | None = None
@@ -204,6 +207,8 @@ class ContextEvidence(Contract):
         _is(self.source_handle, HandleKind.SOURCE_INSTANCE, "source")
         for handle in self.bound_object_handles:
             _is(handle, HandleKind.OBJECT, "bound Object")
+        if self.author_object_handle is not None:
+            _is(self.author_object_handle, HandleKind.OBJECT, "source author")
         _unique(self.bound_object_handles, "Evidence bound Object handles")
         if self.quality_flags != tuple(sorted(set(self.quality_flags))):
             raise ValueError("Evidence quality flags must be unique and ordered")
@@ -253,6 +258,8 @@ class EvidenceHydration(Contract):
                 raise ValueError("hydrated Evidence references an unissued source")
             if not set(item.bound_object_handles) <= set(objects):
                 raise ValueError("hydrated Evidence references an unissued Object")
+            if item.author_object_handle is not None and item.author_object_handle not in objects:
+                raise ValueError("hydrated Evidence references an unissued author")
         return self
 
 
@@ -536,6 +543,11 @@ class ContextBundle(Contract):
                 raise ValueError("Context Evidence references an unissued source handle")
             if not set(evidence_item.bound_object_handles) <= set(objects):
                 raise ValueError("Context Evidence references an unissued bound Object")
+            if (
+                evidence_item.author_object_handle is not None
+                and evidence_item.author_object_handle not in objects
+            ):
+                raise ValueError("Context Evidence references an unissued author")
         if not set(self.retrieval_coverage.searched_sources) <= set(sources):
             raise ValueError("searched source is absent from source context")
         for proposition_item in propositions.values():
@@ -787,6 +799,7 @@ class ExposedEvidence(Contract):
     handle: RunHandle
     evidence_id: EvidenceId
     bound_object_ids: tuple[ObjectId, ...] = ()
+    author_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def evidence_handle(self) -> "ExposedEvidence":

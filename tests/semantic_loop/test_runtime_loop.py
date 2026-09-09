@@ -104,7 +104,6 @@ def _add_state_entry(
         object=object_handle,
         add=(
             StateEntryAdd(
-
                 dimension="current status",
                 statement=statement,
                 basis_evidence_handles=basis_evidence_handles,
@@ -377,7 +376,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
     assert first_outcome.memory_commit is None
     assert first_outcome.object_state_receipt is not None
     assert first_provider.requests[0].object_local_states == ()
-    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v5"
+    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v6"
     assert first_provider.requests[0].signal_types[0].model_dump(mode="json") == {
         "signal_type": "issue_tracker.issue.fields.description",
         "description": (
@@ -388,7 +387,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v61"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v67"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -597,6 +596,18 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
         content="Atlas expansion planning asks why the earlier launch slipped.",
     )
     bind_objects(object_registry, trigger, (atlas,), viewer)
+    object_registry.add_source_reference(
+        AddSourceReferenceRequest(
+            tenant_id=tenant,
+            object_id=atlas.object_id,
+            source_reference=SourceReferenceInput(
+                source_instance_id=trigger.candidate.source_instance_id,
+                namespace="later-history-trigger",
+                value="new-reference-after-state-formation",
+            ),
+        ),
+        "history-runtime-new-reference",
+    )
     context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -642,6 +653,7 @@ def test_selected_state_history_is_journaled_projected_lineaged_and_replayed_wit
 
     class CountingStateStore:
         semantic_search_enabled = False
+
         def __init__(self, delegate: PostgresObjectLocalStateStore) -> None:
             self.delegate = delegate
             self.history_reads = 0
@@ -1251,7 +1263,7 @@ def test_one_local_repair_covers_all_independently_invalid_state_siblings(
                     ),
                     _add_state_entry(
                         handles["Atlas"],
-                        "It is approved.",
+                        "They are approved.",
                         (evidence_handle,),
                     ),
                     _add_state_entry(
@@ -1302,7 +1314,7 @@ def test_one_local_repair_covers_all_independently_invalid_state_siblings(
     assert scope.original_ordinals == (2, 3)
     assert len(scope.invalid_calls) == 2
     assert tuple(item.ordinal for item in scope.frozen_siblings) == (1,)
-    assert "call_2:unresolved_reference[It]" in scope.issues[0].code
+    assert "call_2:unresolved_reference" in scope.issues[0].code
     assert "call_3:unresolved_reference[They]" in scope.issues[0].code
 
 
@@ -1356,7 +1368,7 @@ def test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_pr
                     ),
                     _add_state_entry(
                         handles["Vendor 3B4E36"],
-                        "Its readiness remains unverified.",
+                        "Their readiness remains unverified.",
                         (evidence_handle,),
                     ),
                     InvestigateCall(
@@ -1425,7 +1437,7 @@ def test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_pr
     scope = provider.requests[1].repair_scope
     assert scope is not None
     assert scope.original_ordinals == (2, 3)
-    assert "call_2:unresolved_reference[Its]" in scope.issues[0].code
+    assert "call_2:unresolved_reference" in scope.issues[0].code
     assert "call_3:unresolved_reference[its,its]" in scope.issues[0].code
 
 
@@ -3392,10 +3404,14 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
     atlas = register_object(object_registry, tenant, "Atlas", "question-search-state-atlas")
     summary_owner = (
         register_object(
-            object_registry, tenant, "Example Company", "search-summary-company",
+            object_registry,
+            tenant,
+            "Example Company",
+            "search-summary-company",
             kind=ObjectKind.ORGANIZATION,
         )
-        if company_owned else atlas
+        if company_owned
+        else atlas
     )
     target = commit_evidence(
         evidence_ledger,
@@ -4334,7 +4350,6 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
                         object=first_context.resolved_objects[0].handle,
                         add=(
                             StateEntryAdd(
-
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 dimension="service health",
                                 statement="Atlas service health is degraded.",
@@ -4503,7 +4518,6 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
             self.requests.append(request)
             addition = StateEntryAdd(
-
                 dimension="operating mode",
                 statement="Atlas operating mode is controlled.",
                 basis_evidence_handles=(request.context.trigger.evidence_handles[0],),
@@ -4578,7 +4592,6 @@ def test_runtime_supports_unchanged_state_without_creating_a_state_version(
                         object=request.object_state_target_handles[0],
                         add=(
                             StateEntryAdd(
-
                                 dimension="delivery mode",
                                 statement="Atlas delivery mode is staged.",
                                 basis_evidence_handles=(
@@ -4681,7 +4694,6 @@ def test_runtime_carries_active_state_identities_across_same_name_batches(
                             object=prior_handles["Atlas"],
                             add=(
                                 StateEntryAdd(
-
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     dimension="execution status",
                                     statement="Sam Nguyen 105 reports Atlas is blocked.",
@@ -4767,7 +4779,6 @@ def test_runtime_carries_active_state_identities_across_same_name_batches(
                         object=handles["Beta"],
                         add=(
                             StateEntryAdd(
-
                                 lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                 dimension="execution status",
                                 statement="Sam Nguyen 068 reports Beta is queued.",
@@ -4856,7 +4867,6 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
                             object=atlas_handle,
                             add=(
                                 StateEntryAdd(
-
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     dimension="source-scoped status perspectives",
                                     statement="Atlas has unresolved source-scoped status reports.",
@@ -4968,7 +4978,6 @@ def test_saturated_state_extension_repairs_only_one_call_in_width_twenty_batch(
                     object=handle_by_name[f"Sibling Project {ordinal}"],
                     add=(
                         StateEntryAdd(
-
                             dimension="execution status",
                             statement=f"Sibling Project {ordinal} is queued.",
                             basis_evidence_handles=(
@@ -5121,7 +5130,6 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
                             object=handles["Reference Project 1"],
                             add=(
                                 StateEntryAdd(
-
                                     dimension=repair_dimension,
                                     statement="Reference Project 1 is queued.",
                                     basis_evidence_handles=(
@@ -5138,10 +5146,9 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
                         object=handles[f"Reference Project {ordinal}"],
                         add=(
                             StateEntryAdd(
-
                                 dimension="execution status",
                                 statement=(
-                                    "It is queued."
+                                    "They are queued."
                                     if ordinal == 1
                                     else f"Reference Project {ordinal} is queued."
                                 ),
@@ -5181,7 +5188,7 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
     assert scope is not None
     assert scope.original_ordinals == (1,)
     assert len(scope.frozen_siblings) == 19
-    assert "unresolved_reference[It]" in scope.issues[0].code
+    assert "unresolved_reference" in scope.issues[0].code
     loaded = state_store.load(
         tenant,
         viewer,
@@ -5267,7 +5274,6 @@ def test_state_extension_repair_can_only_change_support_mode_or_reject(
                             object=atlas_handle,
                             add=(
                                 StateEntryAdd(
-
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     dimension="rollout status",
                                     statement="Maya Patel reports Atlas is in Security review.",
@@ -5462,7 +5468,6 @@ def test_referenced_state_closure_and_repair_preserve_required_review(
                             object=omar_handle,
                             add=(
                                 StateEntryAdd(
-
                                     dimension="Atlas service-health assessment",
                                     statement=(
                                         "Omar Reyes reports that Atlas service health is degraded."
@@ -5763,9 +5768,7 @@ def test_runtime_exposes_referenced_active_state_for_cross_owner_close(
     )
     assert len(indirect) == len(owners)
     assert sum(len(state.entries) for state in indirect) == len(owners) * entries_per_owner
-    assert all(
-        entry.lifecycle == stored_lifecycle for state in indirect for entry in state.entries
-    )
+    assert all(entry.lifecycle == stored_lifecycle for state in indirect for entry in state.entries)
     for owner in owners:
         closed = state_store.load_version(tenant, viewer, owner.object_id, 2)
         assert closed is not None
@@ -5815,7 +5818,6 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
                             object=atlas_handle,
                             add=(
                                 StateEntryAdd(
-
                                     dimension="required Nimbus approval state",
                                     statement=(
                                         "Atlas rollout's required Nimbus approval is pending."

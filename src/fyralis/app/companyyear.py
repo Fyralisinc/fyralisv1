@@ -231,7 +231,9 @@ class CorpusExecutionConfig(Contract):
             prompt_version=STATE_ONLY_PROMPT_VERSION if state_only else PROMPT_VERSION,
             protocol_version=STATE_ONLY_PROTOCOL_VERSION if state_only else PROTOCOL_VERSION,
             bootstrap_max_characters=self.bootstrap_max_characters,
-            max_search_rounds=self.max_search_rounds if state_only or self.search_before_finalization else 0,
+            max_search_rounds=self.max_search_rounds
+            if state_only or self.search_before_finalization
+            else 0,
             max_questions_per_search=4,
             search_max_results=self.search_max_results,
             search_max_characters=self.search_max_characters,
@@ -675,7 +677,6 @@ class ProviderFreeCorpusModel:
                         object=object_handle,
                         add=(
                             StateEntryAdd(
-
                                 dimension="execution status",
                                 epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
                                 statement=statement,
@@ -732,7 +733,6 @@ class ProviderFreeCorpusModel:
                         object=object_handle,
                         add=(
                             StateEntryAdd(
-
                                 dimension="availability incident cause attribution",
                                 epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
                                 statement=statement,
@@ -1035,8 +1035,6 @@ class CompanyYearCorpusExecutor:
             raise ValueError("max_records must be nonnegative")
         if self._config.canary_quality is not None and journal_path is None:
             raise ValueError("CompanyYear quality gates require a durable execution journal")
-        if self._application.scientific_learning_loop is not None and journal_path is None:
-            raise ValueError("automatic Scientific Learning requires a durable execution journal")
         journal = CorpusExecutionJournal(journal_path, execution_id) if journal_path else None
         sources = _read_models(corpus_dir / company.sources.path, LongHorizonSource)
         source_by_key = {item.source_key: item for item in sources}
@@ -1080,7 +1078,7 @@ class CompanyYearCorpusExecutor:
             worker = _worker_principal_from_state(state)
             self._clock.advance_to(_first_arrival(corpus_dir, company, state))
             catalog_started = perf_counter()
-            companyyear_object_id, entity_objects = self._register_catalog(
+            _companyyear_object_id, entity_objects = self._register_catalog(
                 state.tenant_id,
                 company.company.company_id,
                 sources,
@@ -1107,13 +1105,6 @@ class CompanyYearCorpusExecutor:
             quality_stopped = False
             state = self._drain_with_observation(state, worker, journal, "resume")
             _write_state(state_path, state)
-            self._run_automatic_learning(
-                state,
-                worker,
-                journal,
-                fallback_owner_object_id=companyyear_object_id,
-                through_ordinal=state.next_ordinal - 1,
-            )
 
             records = _paired_runtime_records(corpus_dir, company)
             for native, signal in records:
@@ -1246,13 +1237,6 @@ class CompanyYearCorpusExecutor:
                         quality_stopped = True
                         break
                     active_signal = None
-                    self._run_automatic_learning(
-                        state,
-                        worker,
-                        journal,
-                        fallback_owner_object_id=companyyear_object_id,
-                        through_ordinal=signal.ordinal,
-                    )
 
             active_signal = None
             if pending_in_chunk and not quality_stopped:
@@ -1304,14 +1288,6 @@ class CompanyYearCorpusExecutor:
                                 details=assessed_stop.model_dump(mode="json"),
                             )
                         quality_stopped = True
-                    if not quality_stopped:
-                        self._run_automatic_learning(
-                            state,
-                            worker,
-                            journal,
-                            fallback_owner_object_id=companyyear_object_id,
-                            through_ordinal=state.next_ordinal - 1,
-                        )
             completed_at = (
                 self._clock.now()
                 if not quality_stopped and state.next_ordinal == state.total_ordinals + 1
@@ -1832,7 +1808,7 @@ class CompanyYearCorpusExecutor:
             self._append_runtime_traces(journal, updated)
         return updated
 
-    def _run_automatic_learning(
+    def run_learning_checkpoint(
         self,
         state: CorpusExecutionState,
         principal: PrincipalContext,
@@ -1841,6 +1817,11 @@ class CompanyYearCorpusExecutor:
         fallback_owner_object_id: ObjectId | None,
         through_ordinal: int,
     ) -> None:
+        """Explicit historical qualification only; ingestion never calls this method.
+
+        Current scenario runners use the five-batch worker through execute_checkpoint.
+        Retained lifecycle assays may request this synchronous, exact-ordinal protocol.
+        """
         loop = self._application.scientific_learning_loop
         if loop is None or through_ordinal < 1:
             return
@@ -1849,9 +1830,7 @@ class CompanyYearCorpusExecutor:
                 "automatic Scientific Learning requires the durable execution journal"
             )
         token = _safe_token(state.execution_id)
-        learning_run_id = RunId(
-            f"companyyear-scientific-{token[:24]}-{through_ordinal:08d}"
-        )
+        learning_run_id = RunId(f"companyyear-scientific-{token[:24]}-{through_ordinal:08d}")
         event_id = f"automatic-learning-{through_ordinal:08d}"
         started = perf_counter()
         try:

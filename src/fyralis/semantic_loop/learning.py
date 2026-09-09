@@ -276,6 +276,12 @@ class ShadowLearningReceipt(Contract):
 class LearningStateTransition(Contract):
     """One explicitly invoked synthesized transition that already passed trusted admission."""
 
+    observed_through_sequence: Annotated[int, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    observed_object_ids: tuple[ObjectId, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     tenant_id: TenantId
     learning_invocation_id: RunId
     principal: PrincipalContext
@@ -603,6 +609,8 @@ class PostgresLearningStateWriter:
             transition.principal,
             (transition.effect,),
             write_authority="synthesized",
+            observed_through_sequence=transition.observed_through_sequence,
+            observed_object_ids=transition.observed_object_ids,
         )
         outcome = LearningStateWriteOutcome(
             tenant_id=transition.tenant_id,

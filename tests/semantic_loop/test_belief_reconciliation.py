@@ -772,6 +772,8 @@ def test_reconciliation_request_projects_state_only_assimilation_and_source_revi
                     content="Alice moves Atlas to blocked.",
                     source_handle=SOURCE,
                     source_locator="jira://ATLAS-1/2",
+                    surface="Atlas project board",
+                    parent_item_id="parent-comment",
                     signal_type=SIGNAL_TYPE,
                     recorded_at=NOW,
                     source_updated_at=NOW,
@@ -828,6 +830,12 @@ def test_reconciliation_request_projects_state_only_assimilation_and_source_revi
     assert request.objects[0].beliefs[0].belief == B1
     assert request.objects[0].beliefs[0].support_evidence_count == 8
     assert request.evidence[-1].source_item_key == "ATLAS-1"
+    assert request.evidence[-1].surface == "Atlas project board"
+    assert request.evidence[-1].parent_item_id == "parent-comment"
+    from fyralis.providers.codex_cli import _belief_reconciliation_payload
+    evidence_packet = _belief_reconciliation_payload(request)["evidence"]
+    assert evidence_packet[-1]["surface"] == "Atlas project board"
+    assert evidence_packet[-1]["parent_item_id"] == "parent-comment"
     assert request.trigger_evidence_handles == (E2,)
 
     class Reconciler:

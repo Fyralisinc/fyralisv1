@@ -105,25 +105,6 @@ def object_local_state_scope_allows(
     return operation in {"keep", "close"}
 
 
-def object_local_state_basis_authorizes_target(
-    operation: Literal["add", "revise", "close", "support"],
-    target_object_id: ObjectId,
-    basis_bound_object_ids: frozenset[ObjectId],
-    predecessor_grounded_object_ids: frozenset[ObjectId] = frozenset(),
-) -> bool:
-    """Authorize an owner directly for ADD or through one exact existing entry.
-
-    Existing-entry provenance identifies the belief that may be reconsidered. Current Evidence
-    still has to overlap that entry's grounded relationship; it never grants indirect ADD.
-    """
-
-    if target_object_id in basis_bound_object_ids:
-        return True
-    return operation in {"revise", "close", "support"} and bool(
-        basis_bound_object_ids & predecessor_grounded_object_ids
-    )
-
-
 class ObjectLocalStateLifecycle(StrEnum):
     """Whether a belief persists until revised or represents a closable episode."""
 
@@ -527,7 +508,8 @@ class ObjectLocalStateSnapshot(Contract):
     targets: tuple[ObjectLocalStateTarget, ...] = ()
     context_objects: tuple[ObjectLocalStateContextObject, ...] = ()
     discovered_entries: tuple[DiscoveredStateEntry, ...] = Field(
-        default=(), exclude_if=lambda value: not value,
+        default=(),
+        exclude_if=lambda value: not value,
     )
     discovery_omissions: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     history_windows: Annotated[tuple[ObjectLocalStateHistoryWindow, ...], Field(max_length=2)] = ()
@@ -736,6 +718,8 @@ class ObjectLocalStateStore(Protocol):
         *,
         supports: tuple[ObjectLocalStateSupportMutation, ...] = (),
         write_authority: Literal["observed", "synthesized"] = "observed",
+        observed_through_sequence: int | None = None,
+        observed_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateReceipt: ...
 
     def load_version(
@@ -1329,6 +1313,8 @@ class PostgresObjectLocalStateStore:
         *,
         supports: tuple[ObjectLocalStateSupportMutation, ...] = (),
         write_authority: Literal["observed", "synthesized"] = "observed",
+        observed_through_sequence: int | None = None,
+        observed_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateReceipt:
         if principal.tenant_id != tenant_id:
             raise ObjectLocalStateConflict("Object-local state Principal and tenant must match")
@@ -1398,6 +1384,38 @@ class PostgresObjectLocalStateStore:
                     )
                 return _receipt(replay_rows, replay_support_rows)
 
+            # Serialize observed publication with frontier capture so a lower sequence cannot
+            # commit after a worker has frozen a higher watermark. No model call holds this lock.
+            if write_authority == "observed":
+                cursor.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                    (f"observed-state-frontier:{tenant_id}",),
+                )
+            # Canonical ordering includes read dependencies. Locks last only for publication,
+            # never for model calls, and are shared by Assimilation and Learning writers.
+            locked_ids = sorted({item.object_id for item in effects} | set(observed_object_ids))
+            for object_id in locked_ids:
+                cursor.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                    (f"state-object:{tenant_id}:{object_id}",),
+                )
+            if observed_through_sequence is not None:
+                cursor.execute(
+                    """SELECT 1 FROM semantic_runs.object_local_state_entry_versions
+                       WHERE tenant_id=%s AND access_scope_digest=%s
+                         AND formation_mode='observed' AND object_id=ANY(%s)
+                         AND learning_sequence>%s LIMIT 1""",
+                    (
+                        str(tenant_id),
+                        scope_digest,
+                        list(observed_object_ids),
+                        observed_through_sequence,
+                    ),
+                )
+                if cursor.fetchone() is not None:
+                    raise ObjectLocalStateConflict(
+                        "Learning observed context changed before publication"
+                    )
             now = self._clock.now()
             inserted: list[dict[str, Any]] = []
             for effect in effects:
@@ -1683,10 +1701,10 @@ class PostgresObjectLocalStateStore:
                 ),
             )
             object_row = cursor.fetchone()
-            if (
-                object_row is None
-                or int(object_row["object_version"]) != current_state.object_version
-            ):
+            # State records retain the Object version at formation. New source references
+            # may advance registry metadata without invalidating that State. The query
+            # validates snapshot identity; the head check below validates State freshness.
+            if object_row is None:
                 raise ObjectLocalStateConflict(
                     "Object-local state target is absent, merged, or outside the frozen snapshot"
                 )
@@ -2284,7 +2302,6 @@ def _validate_entry_effect_transition(
                 cursor,
                 tenant_id,
                 principal,
-                effect.object_id,
                 mutation,
                 predecessor=predecessor,
             )
@@ -2408,7 +2425,6 @@ def _validate_current_entry_evidence(
     cursor: Any,
     tenant_id: TenantId,
     principal: PrincipalContext,
-    target_object_id: ObjectId,
     mutation: ObjectLocalStateEntryMutation,
     *,
     predecessor: dict[str, Any] | None,
@@ -2518,20 +2534,6 @@ def _validate_current_entry_evidence(
         (EvidenceId(row["evidence_id"]), ObjectId(row["object_id"])) for row in cursor.fetchall()
     }
     authorized = {object_id for _, object_id in bindings}
-    predecessor_grounded = frozenset(
-        ()
-        if predecessor is None
-        else (ObjectId(item) for item in predecessor["support_grounded_object_ids"])
-    )
-    if not object_local_state_basis_authorizes_target(
-        mutation.operation,
-        target_object_id,
-        frozenset(authorized),
-        predecessor_grounded,
-    ):
-        raise ObjectLocalStateConflict(
-            "State-entry target is no longer bound to its basis Evidence"
-        )
     cursor.execute(
         """
         SELECT object_id
@@ -2550,6 +2552,24 @@ def _validate_current_entry_evidence(
         authorized.update(ObjectId(item) for item in predecessor["support_grounded_object_ids"])
     if predecessor is not None and mutation.operation == "close":
         authorized.update(ObjectId(item) for item in predecessor["support_grounded_object_ids"])
+    # Native authorship authorizes naming the source reporter, never the owning subject.
+    # Resolve registered author lineage independently from body mention bindings.
+    cursor.execute(
+        """WITH RECURSIVE authors(object_id) AS (
+            SELECT ref.object_id FROM evidence.items item
+            JOIN objects.object_source_refs ref
+              ON ref.tenant_id=item.tenant_id
+             AND ref.source_instance_id=item.source_instance_id
+             AND ref.reference_namespace='author' AND ref.reference_value=item.author_locator
+            WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s::text[])
+            UNION
+            SELECT merge.target_object_id FROM authors
+            JOIN objects.object_merges merge ON merge.source_object_id=authors.object_id
+            WHERE merge.tenant_id=%s
+        ) SELECT object_id FROM authors""",
+        (str(tenant_id), evidence_ids, str(tenant_id)),
+    )
+    authorized.update(ObjectId(row["object_id"]) for row in cursor.fetchall())
     if not people <= authorized:
         raise ObjectLocalStateConflict("State-entry Person identity authorization changed")
 
@@ -2604,7 +2624,7 @@ def _validate_state_support(
     ):
         raise ObjectLocalStateConflict("State-entry support target is no longer active")
 
-    establishing_ids, establishing_object_ids = _entry_support_closure(cursor, tenant_id, entry)
+    establishing_ids, _ = _entry_support_closure(cursor, tenant_id, entry)
     if support.evidence_id in establishing_ids:
         raise ObjectLocalStateConflict("State-entry support duplicates establishing Evidence")
     cursor.execute(
@@ -2655,32 +2675,6 @@ def _validate_state_support(
         for evidence_id in establishing_ids
     ):
         raise ObjectLocalStateConflict("State-entry support must be independently sourced")
-    cursor.execute(
-        """
-        SELECT object.object_id
-        FROM objects.current_evidence_bindings AS binding
-        JOIN objects.evidence_binding_decisions AS decision
-          ON decision.tenant_id = binding.tenant_id
-         AND decision.binding_id = binding.binding_id
-         AND decision.resolution_kind = 'resolved'
-        JOIN objects.evidence_binding_objects AS object
-          ON object.tenant_id = binding.tenant_id
-         AND object.binding_id = binding.binding_id
-        WHERE binding.tenant_id = %s
-          AND binding.evidence_id = %s
-        """,
-        (str(tenant_id), str(support.evidence_id)),
-    )
-    support_bound_object_ids = frozenset(
-        ObjectId(row["object_id"]) for row in cursor.fetchall()
-    )
-    if not object_local_state_basis_authorizes_target(
-        "support",
-        support.object_id,
-        support_bound_object_ids,
-        frozenset(establishing_object_ids),
-    ):
-        raise ObjectLocalStateConflict("State-entry support is not bound to its target Object")
 
 
 def _reliable_effective_at(rows: list[dict[str, Any]]) -> datetime | None:

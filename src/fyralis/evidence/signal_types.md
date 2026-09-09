@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v5`
+Catalog-Version: `signal-types-v6`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -268,3 +268,27 @@ revision, not necessarily current product behavior outside the article's stated 
 
 The body of an Apple or Google app-store review. It establishes what one reviewer reported and must
 remain attributed user feedback rather than global product truth.
+
+## `rook_fixture.slack.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+The authored body of a synthetic Slack message or edited revision. Preserve the named author, channel, parent and uncertainty; a reported status is not independently verified execution.
+
+## `rook_fixture.standup.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+The selected speaker-attributed excerpt of a synthetic engineering standup. It is not exhaustive attendance or a verbatim full meeting; preserve individual speakers and reported uncertainty.
+
+## `rook_fixture.jira.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+The authored text of a synthetic Jira creation, change or comment event. Only explicitly included fields and statements are available; do not infer unseen structured transitions or global project status.
+
+## `rook_fixture.notion.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+The complete selected authored page body of a synthetic Notion revision. Preserve document scope and effective dates; proposals and reported arrangements do not by themselves establish execution.

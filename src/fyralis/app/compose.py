@@ -6,6 +6,7 @@ from typing import Any
 from psycopg import Connection
 
 from fyralis.answering import QuestionAnsweringService
+from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.connectors import PostgresDocumentCheckpoints, SyntheticConnector
 from fyralis.evaluation import CanonicalReaderFake, ReferenceMemory
 from fyralis.evidence import EvidenceLedger
@@ -74,6 +75,7 @@ class RuntimeApplication:
     learning: PostgresLearningStateWriter
     learning_loop: PostgresLearningLoop | None
     scientific_learning_loop: PostgresScientificLearningLoop | None
+    learning_worker: BackgroundLearningWorker | None
     semantic_loop: SemanticLoop
     assimilation_jobs: PostgresAssimilationJobs
     assimilation_batches: PostgresAssimilationBatches
@@ -270,6 +272,11 @@ def compose_runtime(
         learning=learning,
         learning_loop=learning_loop,
         scientific_learning_loop=scientific_learning_loop,
+        learning_worker=(
+            None
+            if scientific_learning_loop is None
+            else BackgroundLearningWorker(connect, scientific_learning_loop, retrieval, clock=clock)
+        ),
         semantic_loop=semantic_loop,
         assimilation_jobs=assimilation_jobs,
         assimilation_batches=assimilation_batches,

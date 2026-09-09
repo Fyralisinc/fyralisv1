@@ -57,6 +57,7 @@ from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     ObjectLocalStateCloseDisposition,
+    ObjectLocalStateConflict,
     ObjectLocalStateStore,
     _access_scope_digest,
     _current_evidence_visible,
@@ -68,6 +69,13 @@ from .learning_assessment import (
     LEARNING_MEANING_GUIDANCE,
     LearningMeaningAssessment,
     assess_learning_meaning,
+    resolve_learning_quote,
+)
+from .learning_inquiry_repair import (
+    INQUIRY_BASIS_REPAIR_GUIDANCE,
+    LearningInquiryBasisRepair,
+    prepare_inquiry_basis_repair,
+    validate_inquiry_basis_repair,
 )
 from .learning_reference_repair import (
     LearningReferenceRepair,
@@ -78,9 +86,9 @@ from .learning_reference_repair import (
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
-SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v17"] = "scientific-learning-v17"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v20"] = (
-    "scientific-learning-prompt-v20"
+SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v18"] = "scientific-learning-v18"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v21"] = (
+    "scientific-learning-prompt-v21"
 )
 _MAX_FRONTIER_CARRYOVER = 16
 
@@ -217,7 +225,7 @@ class LearningSearchRound(Contract):
 
 
 class LearningHypothesisRequest(Contract):
-    repair: LearningReferenceRepair | None = Field(
+    repair: LearningReferenceRepair | LearningInquiryBasisRepair | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     seed_id: NonEmpty
@@ -535,8 +543,10 @@ def validate_learning_hypothesis_batch_output(
 def validate_learning_assessment_references(
     request: LearningHypothesisRequest, output: LearningHypothesisOutput
 ) -> None:
-    if request.repair is not None:
+    if isinstance(request.repair, LearningReferenceRepair):
         validate_repair_preserves_content(request.repair, output)
+    elif isinstance(request.repair, LearningInquiryBasisRepair):
+        validate_inquiry_basis_repair(output)
     validate_learning_basis(request.trajectories, output)
     if output.decision in {"investigation", "learned_belief"} and output.assessment is None:
         raise ValueError("Current Learning response requires a claim assessment")
@@ -564,6 +574,12 @@ def validate_learning_assessment_references(
             raise ValueError("Learning assessment referenced an unissued owner")
 
 
+_SETTLED_LEARNING_RETRY_ERRORS = (
+    "provider_call_failed:CodexCliTimeout",
+    "provider_call_failed:CodexCliProtocolError",
+)
+
+
 def validate_learning_basis(
     trajectories: tuple[LearningTrajectory, ...], output: LearningHypothesisOutput
 ) -> tuple[str, ...]:
@@ -580,7 +596,7 @@ def validate_learning_basis(
             for ref in case.observations:
                 if (
                     ref.entry_version_id not in observed
-                    or ref.quote not in observed[ref.entry_version_id]
+                    or resolve_learning_quote(ref.quote, observed[ref.entry_version_id]) is None
                 ):
                     raise ValueError(
                         "Learning assessment contains an unissued observation or unsupported quote"
@@ -628,6 +644,9 @@ class ScientificLearningModel(Protocol):
 
 
 class ScientificLearningFrontierRequest(Contract):
+    observed_through_sequence: Annotated[int, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     tenant_id: TenantId
     learning_run_id: RunId
     learning_scope: NonEmpty
@@ -658,6 +677,9 @@ class ScientificLearningFrontierOutcome(Contract):
 
 
 class ScientificLearningSeedRequest(Contract):
+    observed_through_sequence: Annotated[int, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     tenant_id: TenantId
     learning_scope: NonEmpty
     principal: PrincipalContext
@@ -950,11 +972,23 @@ class PostgresScientificLearningLoop:
                             request.tenant_id, seed["seed_id"], "provider_call_indeterminate"
                         )
                         raise LearningRunIndeterminate("Learning hypothesis call was inflight")
-                    output = self._resume_reference_repair(
+                    output = self._resume_hypothesis_repair(
                         _LearningHypothesisAttempt(
-                            request, seed["seed_id"], attempt_number, model_request
+                            request, seed["seed_id"], int(prior["attempt_number"]), model_request
                         )
                     )
+                elif prior["status"] == "failed":
+                    if (
+                        prior["error_code"] not in _SETTLED_LEARNING_RETRY_ERRORS
+                        or prior["repair_journal"] is not None
+                        or int(prior["attempt_number"]) > 2
+                        or prior["request_digest"] != _digest(model_request.model_dump(mode="json"))
+                    ):
+                        raise SemanticRunConflict(
+                            "Learning settled-failure retry changed its frozen request"
+                        )
+                    # Logical rounds remain 1/2; physical attempt 3 preserves the failed row.
+                    output = self._call_hypothesis_model(request, seed["seed_id"], 3, model_request)
                 else:
                     output = LearningHypothesisOutput.model_validate_json(
                         json.dumps(prior["response_json"])
@@ -964,9 +998,15 @@ class PostgresScientificLearningLoop:
                     request, seed["seed_id"], attempt_number, model_request
                 )
             output = normalize_learning_hypothesis(model_request, output)
-            provider_calls = attempt_number + self._completed_reference_repairs(
-                request.tenant_id, seed["seed_id"]
-            )
+            with self._connect() as connection:
+                call_row = connection.execute(
+                    "SELECT semantic_calls FROM semantic_runs.runs "
+                    "WHERE tenant_id=%s AND semantic_run_id=%s",
+                    (str(request.tenant_id), seed["seed_id"]),
+                ).fetchone()
+            if call_row is None:
+                raise SemanticJournalError("Learning call accounting is absent")
+            provider_calls = int(call_row[0])
             if output.decision != "search":
                 if seed.get("state_transition") is not None:
                     payload = seed["state_transition"]
@@ -1052,7 +1092,11 @@ class PostgresScientificLearningLoop:
             if existing is not None:
                 if existing["contract_version"] != SCIENTIFIC_LEARNING_VERSION and not (
                     existing["contract_version"]
-                    in {"scientific-learning-v15", "scientific-learning-v16"}
+                    in {
+                        "scientific-learning-v15",
+                        "scientific-learning-v16",
+                        "scientific-learning-v17",
+                    }
                     and existing["status"] == "completed"
                 ):
                     raise SemanticRunConflict(
@@ -1154,9 +1198,17 @@ class PostgresScientificLearningLoop:
                 WHERE entry.tenant_id=%s AND entry.access_scope_digest=%s
                   AND entry.formation_mode='observed' AND entry.dimension IS NOT NULL
                   AND entry.learning_sequence>%s
+                  AND entry.learning_sequence<=%s
                 ORDER BY entry.learning_sequence LIMIT 256
                 """,
-                (str(request.tenant_id), scope_digest, start),
+                (
+                    str(request.tenant_id),
+                    scope_digest,
+                    start,
+                    request.observed_through_sequence
+                    if request.observed_through_sequence is not None
+                    else 9223372036854775807,
+                ),
             )
             raw = list(cursor.fetchall())
             visible_carry = [
@@ -1650,7 +1702,8 @@ class PostgresScientificLearningLoop:
                   AND (batch.contract_version=%s OR
                        (%s AND seed.status='completed'
                            AND batch.contract_version IN (
-                               'scientific-learning-v15','scientific-learning-v16'))) {where}
+                               'scientific-learning-v15','scientific-learning-v16',
+                               'scientific-learning-v17'))) {where}
                   AND seed.status IN {statuses}
                 ORDER BY seed.created_at, seed.seed_ordinal LIMIT 1 FOR UPDATE OF seed
                 """,
@@ -1665,7 +1718,38 @@ class PostgresScientificLearningLoop:
             if seed is None:
                 return None, False
             if seed["status"] == "failed":
-                raise SemanticRunConflict(f"Learning seed previously failed: {seed['error_code']}")
+                retryable = cursor.execute(
+                    "SELECT 1 FROM semantic_runs.attempts WHERE tenant_id=%s "
+                    "AND semantic_run_id=%s AND status='failed' "
+                    "AND error_code IN ('provider_call_failed:CodexCliTimeout', "
+                    "'provider_call_failed:CodexCliProtocolError') "
+                    "AND response_json IS NULL AND repair_journal IS NULL "
+                    "AND attempt_number IN (1,2) "
+                    "AND NOT EXISTS (SELECT 1 FROM semantic_runs.attempts retry "
+                    "WHERE retry.tenant_id=%s AND retry.semantic_run_id=%s "
+                    "AND retry.attempt_number>2)",
+                    (
+                        str(request.tenant_id),
+                        seed["seed_id"],
+                        str(request.tenant_id),
+                        seed["seed_id"],
+                    ),
+                ).fetchone()
+                if seed["error_code"] not in _SETTLED_LEARNING_RETRY_ERRORS or not retryable:
+                    raise SemanticRunConflict(
+                        f"Learning seed previously failed: {seed['error_code']}"
+                    )
+                cursor.execute(
+                    "UPDATE semantic_runs.learning_seeds SET status='testing', error_code=NULL, "
+                    "updated_at=%s WHERE tenant_id=%s AND seed_id=%s",
+                    (self._clock.now(), str(request.tenant_id), seed["seed_id"]),
+                )
+                cursor.execute(
+                    "UPDATE semantic_runs.runs SET status='active', terminal_outcome=NULL, "
+                    "updated_at=%s WHERE tenant_id=%s AND semantic_run_id=%s",
+                    (self._clock.now(), str(request.tenant_id), seed["seed_id"]),
+                )
+                seed["status"] = "testing"
             replay = seed["status"] != "queued"
             if seed["status"] == "queued":
                 cursor.execute(
@@ -1758,6 +1842,7 @@ class PostgresScientificLearningLoop:
                  AND effect.effect_id=entry.formation_effect_id
                 WHERE entry.tenant_id=%s AND entry.entry_version_id=ANY(%s)
                   AND entry.formation_mode='observed'
+                  AND entry.learning_sequence<=%s
                   AND effect.created_at<=%s AND effect.object_version<=%s
                   AND NOT EXISTS (
                       SELECT 1 FROM evidence.items basis
@@ -1769,6 +1854,9 @@ class PostgresScientificLearningLoop:
                 (
                     str(request.tenant_id),
                     list(entry_version_ids),
+                    request.observed_through_sequence
+                    if request.observed_through_sequence is not None
+                    else 9223372036854775807,
                     request.snapshot.frozen_at,
                     request.snapshot.object_cutoff_version,
                     request.snapshot.evidence_cutoff_sequence,
@@ -1794,6 +1882,7 @@ class PostgresScientificLearningLoop:
                  AND effect.effect_id=entry.formation_effect_id
                 WHERE entry.tenant_id=%s AND entry.formation_mode='observed'
                   AND entry.dimension IS NOT NULL
+                  AND entry.learning_sequence<=%s
                   AND effect.created_at<=%s AND effect.object_version<=%s
                   AND NOT EXISTS (
                       SELECT 1 FROM evidence.items basis
@@ -1807,6 +1896,9 @@ class PostgresScientificLearningLoop:
                 """,
                 (
                     str(request.tenant_id),
+                    request.observed_through_sequence
+                    if request.observed_through_sequence is not None
+                    else 9223372036854775807,
                     request.snapshot.frozen_at,
                     request.snapshot.object_cutoff_version,
                     request.snapshot.evidence_cutoff_sequence,
@@ -1865,6 +1957,7 @@ class PostgresScientificLearningLoop:
                   ON effect.tenant_id=entry.tenant_id AND effect.effect_id=entry.formation_effect_id
                 WHERE entry.tenant_id=%s AND entry.entry_id=%s AND entry.formation_mode='observed'
                   AND entry.learning_sequence IS NOT NULL
+                  AND entry.learning_sequence<=%s
                   AND effect.created_at<=%s AND effect.object_version<=%s
                   AND NOT EXISTS (
                       SELECT 1 FROM evidence.items basis
@@ -1877,6 +1970,9 @@ class PostgresScientificLearningLoop:
                 (
                     str(request.tenant_id),
                     entry_id,
+                    request.observed_through_sequence
+                    if request.observed_through_sequence is not None
+                    else 9223372036854775807,
                     request.snapshot.frozen_at,
                     request.snapshot.object_cutoff_version,
                     request.snapshot.evidence_cutoff_sequence,
@@ -2284,10 +2380,15 @@ class PostgresScientificLearningLoop:
             if raw is None and output is not None:
                 raw = output.model_dump_json().encode()
             repair = (
-                prepare_reference_repair(model_request, raw) if isinstance(raw, bytes) else None
+                (
+                    prepare_reference_repair(model_request, raw)
+                    or prepare_inquiry_basis_repair(model_request, raw)
+                )
+                if isinstance(raw, bytes)
+                else None
             )
-            if repair is not None and self._prepare_reference_repair(attempt, repair):
-                return self._resume_reference_repair(attempt)
+            if repair is not None and self._prepare_hypothesis_repair(attempt, repair):
+                return self._resume_hypothesis_repair(attempt)
             self._fail_hypothesis_attempts(
                 (attempt,), f"provider_call_failed:{type(error).__name__}"
             )
@@ -2295,18 +2396,10 @@ class PostgresScientificLearningLoop:
         self._acknowledge_batched_hypothesis_outputs(((attempt, output),))
         return output
 
-    def _completed_reference_repairs(self, tenant_id: TenantId, seed_id: str) -> int:
-        with self._connect() as connection:
-            row = connection.execute(
-                "SELECT count(*) FROM semantic_runs.attempts WHERE tenant_id=%s "
-                "AND semantic_run_id=%s AND repair_journal->>'status'='completed'",
-                (str(tenant_id), seed_id),
-            ).fetchone()
-        assert row is not None
-        return int(row[0])
-
-    def _prepare_reference_repair(
-        self, attempt: _LearningHypothesisAttempt, repair: LearningReferenceRepair
+    def _prepare_hypothesis_repair(
+        self,
+        attempt: _LearningHypothesisAttempt,
+        repair: LearningReferenceRepair | LearningInquiryBasisRepair,
     ) -> bool:
         request = attempt.model_request.model_copy(update={"repair": repair})
         payload = request.model_dump(mode="json")
@@ -2352,7 +2445,7 @@ class PostgresScientificLearningLoop:
             )
         return True
 
-    def _resume_reference_repair(
+    def _resume_hypothesis_repair(
         self, attempt: _LearningHypothesisAttempt
     ) -> LearningHypothesisOutput:
         tenant = str(attempt.request.tenant_id)
@@ -2365,7 +2458,7 @@ class PostgresScientificLearningLoop:
             assert row is not None and row[0] is not None
             journal = row[0]
             if journal["status"] != "pending":
-                raise LearningRunIndeterminate("Learning reference repair was already inflight")
+                raise LearningRunIndeterminate("Learning hypothesis repair was already inflight")
             if _digest(journal["request_json"]) != journal["request_digest"]:
                 raise SemanticJournalError("Learning repair request digest changed")
             repair_request = LearningHypothesisRequest.model_validate_json(
@@ -2402,7 +2495,7 @@ class PostgresScientificLearningLoop:
                     (json.dumps(journal), tenant, attempt.seed_id, attempt.attempt_number),
                 )
             self._fail_hypothesis_attempts(
-                (attempt,), f"reference_repair_failed:{type(error).__name__}"
+                (attempt,), f"hypothesis_repair_failed:{type(error).__name__}"
             )
             raise
         self._acknowledge_batched_hypothesis_outputs(((attempt, output),))
@@ -2417,7 +2510,24 @@ class PostgresScientificLearningLoop:
                 """,
                 (str(tenant_id), seed_id),
             )
-            return {int(row["attempt_number"]): row for row in cursor.fetchall()}
+            rows = cursor.fetchall()
+            attempts = {
+                int(row["attempt_number"]): row for row in rows if int(row["attempt_number"]) <= 2
+            }
+            for row in rows:
+                if int(row["attempt_number"]) <= 2:
+                    continue
+                matches = [
+                    number
+                    for number, prior in attempts.items()
+                    if prior["status"] == "failed"
+                    and prior["error_code"] in _SETTLED_LEARNING_RETRY_ERRORS
+                    and prior["request_digest"] == row["request_digest"]
+                ]
+                if int(row["attempt_number"]) != 3 or len(matches) != 1:
+                    raise SemanticJournalError("Learning retry has no unique frozen round")
+                attempts[matches[0]] = row
+            return attempts
 
     def _execute_search(
         self,
@@ -2428,7 +2538,7 @@ class PostgresScientificLearningLoop:
         questions: tuple[str, ...],
         focus_object_ids: tuple[ObjectId, ...],
     ) -> LearningSearchRound:
-        search_request = {
+        search_request: dict[str, Any] = {
             "questions": questions,
             "snapshot": request.snapshot.model_dump(mode="json"),
             "focus_object_ids": focus_object_ids,
@@ -2462,6 +2572,17 @@ class PostgresScientificLearningLoop:
                 if entry.formation_mode == "observed"
             )
         )[:12]
+        if request.observed_through_sequence is not None and entry_ids:
+            search_request["observed_through_sequence"] = request.observed_through_sequence
+            with self._connect() as connection:
+                visible = connection.execute(
+                    """SELECT entry_version_id FROM semantic_runs.object_local_state_entry_versions
+                       WHERE tenant_id=%s AND entry_version_id=ANY(%s)
+                         AND learning_sequence<=%s""",
+                    (str(request.tenant_id), list(entry_ids), request.observed_through_sequence),
+                ).fetchall()
+            allowed = {row[0] for row in visible}
+            entry_ids = tuple(item for item in entry_ids if item in allowed)
         trajectories = (
             self._load_trajectories(request, entry_ids, focus_object_ids) if entry_ids else ()
         )
@@ -2851,6 +2972,22 @@ class PostgresScientificLearningLoop:
             proposal,
             admission,
         )
+        if request.observed_through_sequence is not None:
+            transition = transition.model_copy(
+                update={
+                    "observed_through_sequence": request.observed_through_sequence,
+                    "observed_object_ids": tuple(
+                        sorted(
+                            {
+                                entry.object_id
+                                for history in model_request.trajectories
+                                for entry in history.entries
+                            }
+                            | {owner.object_id for owner in model_request.owner_candidates}
+                        )
+                    ),
+                }
+            )
         payload = transition.model_dump(mode="json", exclude_unset=True)
         with self._connect() as connection, connection.transaction():
             changed = connection.execute(
@@ -2882,7 +3019,19 @@ class PostgresScientificLearningLoop:
         provider_calls: int,
         search_count: int,
     ) -> ScientificLearningSeedOutcome:
-        state_write = self._state_writer.apply(transition)
+        try:
+            state_write = self._state_writer.apply(transition)
+        except ObjectLocalStateConflict as error:
+            if str(error) != "Learning observed context changed before publication":
+                raise
+            return self._nonwriting_outcome(
+                request,
+                seed_id,
+                provider_calls,
+                search_count,
+                str(error),
+                disposition="admission_rejected",
+            )
         if model_request.investigation is not None:
             self._decide_inquiry(
                 request,
@@ -3276,7 +3425,7 @@ Return only the schema. Empty arrays and null proposal fields are used when irre
 
 def render_learning_hypothesis_prompt(request: LearningHypothesisRequest) -> str:
     payload = request.model_dump(mode="json")
-    if request.repair is not None:
+    if isinstance(request.repair, LearningReferenceRepair):
         return (
             "Repair only the issued invalid reference fields in this rejected Learning response. "
             "Return only replacements: each path exactly once, choosing an exact issued reference "
@@ -3288,6 +3437,11 @@ def render_learning_hypothesis_prompt(request: LearningHypothesisRequest) -> str
         )
     return (
         _LEARNING_HYPOTHESIS_INSTRUCTIONS
+        + (
+            INQUIRY_BASIS_REPAIR_GUIDANCE
+            if isinstance(request.repair, LearningInquiryBasisRepair)
+            else ""
+        )
         + """
 
 FROZEN HYPOTHESIS CONTEXT
@@ -3328,6 +3482,14 @@ def _digest(value: object) -> str:
 
 
 def _seed_context_digest(request: ScientificLearningSeedRequest) -> str:
+    if request.observed_through_sequence is not None:
+        return _digest(
+            {
+                "snapshot": request.snapshot.model_dump(mode="json"),
+                "fallback_owner_object_id": request.fallback_owner_object_id,
+                "observed_through_sequence": request.observed_through_sequence,
+            }
+        )
     if request.fallback_owner_object_id is None:
         return _digest({"snapshot": request.snapshot.model_dump(mode="json")})
     return _digest(

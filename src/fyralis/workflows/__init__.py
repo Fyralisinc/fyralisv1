@@ -4,6 +4,7 @@ from fyralis.workflows.api import (
     ReconciliationCoverageReader,
 )
 from fyralis.workflows.batch_store import PostgresAssimilationBatches
+from fyralis.workflows.batch_store import _digest as workflow_digest
 from fyralis.workflows.batching import (
     AssimilationBatchPolicy,
     BatchClaim,
@@ -98,4 +99,5 @@ __all__ = [
     "SemanticRunner",
     "WorkflowFaultInjector",
     "WorkflowResult",
+    "workflow_digest",
 ]

@@ -5576,3 +5576,153 @@ State loading and embedding discovery both omitted aliases; fixing only the form
 counterfactual but failed actual checkpoint composition. Align frozen identity payloads and version
 cached results. A runner's completed batch receipt also does not prove every question succeeded;
 inspect per-question answered/replay fields. Preserve partial repairs and failed receipts as evidence.
+
+## 2026-09-08 — Rook adapter preflight missed mandatory State source semantics
+
+Typed Evidence ingestion and no-call component composition can pass while every State write lacks
+required native_signal_type. Include an admission-boundary control for a new source adapter before
+live assimilation. Operational batch completion via abstention can leave zero State; score formation
+separately from source-grounded QA and record unexercised Search/embedding/Learning paths explicitly.
+
+## 2026-09-08 — Successful local repair can omit new knowledge
+
+A call-level repair can satisfy grounding by dropping only the difficult ADD entries and preserving
+its other entries. This creates no failed batch or missing historical revision, but initial formation
+is incomplete. Compare proposed additions with committed State and final Evidence-only answers.
+Do not call this retention failure or infer completeness from completed=true.
+
+## 2026-09-08 — Grounding repair must preserve neighboring meanings
+
+Known-identity inputs need independent association checks: longest nonoverlap matching suppressed
+Harbor inside its agreement title; body-only matching omitted Relay channel context. Registering a
+native author source reference alone also did not bind Mei's first-person statement for State
+admission. Reviewed explicit references fix the supplied fixture without resuming discovery.
+
+The initial model already proposed the missing meanings. Whole-call repair dropped both additions
+and weakened surviving numerical/role qualifications. Check committed State against the proposal,
+not only row counts or final QA. Operation locations, frozen neighbors and explicit ADD withdrawal
+accounting prevent this mechanical loss path without forcing unsupported knowledge to survive.
+Provider-free replay of the original State proposal proves admission/persistence, not model selection.
+
+## 2026-09-08 — Frozen demo clocks can prevent retryable lease recovery
+
+A provider timeout consumes wall time but not MutableCorpusClock time. Retryable outbox work whose
+lease is retained can therefore remain unclaimable forever on same-timestamp resume. Prove lease
+expiry recovery under the injected clock; preserve source timestamps and source membership bounds.
+This recovery failure is distinct from the unknown internal cause of a provider timeout.
+
+## 2026-09-08 — State provenance version is not current Object version
+
+Adding a source reference advances registry Object version without invalidating already formed State.
+A history reader must not confuse that formation-time version with current snapshot identity or
+State-head authority. Test loading history after ordinary new-reference ingestion; an empty-State
+pilot and individual current-State loads do not exercise this boundary. Preserve underlying conflict
+messages so deterministic invariant errors are distinguishable from real concurrent changes.
+
+## 2026-09-08 — Frozen repair neighbors require complete independent ADD diagnostics
+
+Reporting only a missing owner can freeze a different ADD whose person grounding also fails. Gather
+independent grounding failures before defining the repairable indexes. Preserve strict admission and
+unchanged valid neighbors rather than increasing repair attempts to discover known failures serially.
+
+## 2026-09-08 — Logical Learning rounds differ from physical attempts
+
+A known timeout can consume a physical call without producing a response. Preserve that attempt
+and append a bounded retry tied to the exact request digest; do not overwrite failure history or
+count only successful logical rounds. Completed responses/searches should replay; indeterminate
+inflight crashes must remain distinct from caught, durably settled timeouts.
+
+## 2026-09-08 — Housekeeping must not mask model abstention
+
+Rook July14 returned ABSTAIN, but automatic unchanged KEEP_OPEN Investigation effects created a
+receipt which won outcome classification and reported completed_with_investigations. A successful
+worker status and source-grounded QA hid missing State formation. Test abstention with active
+frontier context, not only empty-context abstention. Abort must preserve its explicit outcome and
+avoid treating automatic bookkeeping as semantic progress. Qualification must inspect outcomes.
+
+## 2026-09-08 — Separate quotation presentation from substantive support
+
+An extracted clause often starts with a capital letter even when its source follows a semicolon.
+Literal substring validation stopped a supported Rook Learning investigation over exactly that
+change. Tolerate initial case and whitespace while retaining word/number/negation/issued-ID checks.
+A retained real response passing the corrected validator can be replayed against its exact request;
+preserve the failed attempt and avoid resampling completed reasoning solely for presentation.
+
+
+## 2026-09-09 — Review continuing qualifications and actual Search hydration
+
+Rook Anchor role version2 preserved Priya's proposed assignment through August7; version3 updated effective ownership but lost that bound. Correct ownership does not imply a complete temporal representation: revision review must check unchanged, still-applicable qualifications. In SEARCH01 the Evidence handle was already issued but the exact source wording appeared only after Search; handle visibility alone cannot establish whether Search contributed answer-bearing content. Evidence: `docs/reports/rook-v4-semantic-review-20260909.md` and the versioned semantic-review snapshots.
+
+
+## 2026-09-09 — Verify fallback composition before redesigning ownership
+
+Rook's live no-owner responses omitted the company because the demo runner passed None, despite normal CompanyYear wiring and core candidate reservation already supporting company fallback. Inspect actual owner candidates and the caller argument before interpreting a model's no-owner rationale as an architectural gap. The corrected runner test verifies the existing registry ID reaches Learning.
+
+## 2026-09-09 — Semantic boundaries and proof placement
+
+- A stable question label does not enforce a stable semantic boundary. A person may have several
+  unrelated assignments; concurrent activity is not a condition on a role unless the source says so.
+  Inspect persisted successors and unchanged entry versions rather than prompt text alone.
+- Better decomposition reduces unnecessary rewriting but does not eliminate within-question
+  preservation duties. Confirming an activity can leave its proposed duration and work scope
+  unconfirmed; correction and withdrawal must remain expressible.
+- Test the actual final provider payload. A field can survive typed Retrieval and trusted admission
+  yet be dropped by a compact renderer. Referenced identity records need the same projection closure.
+- A bootstrap-only miss does not prove information was absent from the model. State hydration can
+  add source Evidence before deliberation. Establish recovery causality from the physical first
+  request, returned Search material, and final cited answer.
+- Separate runtime reproducibility from semantic quality and a whole-suite environment audit.
+  Do not repeatedly expand a narrow live experiment to compensate for missing fixtures or unrelated
+  historical qualification failures; preserve those failures and state the proof boundary.
+
+## 2026-09-09 — Retention and modality must be checked together
+
+A revision can retain a previously omitted term while becoming less accurate: proposed work scope
+can be upgraded to work underway. A lexical retention check would pass the wrong answer. Evaluate
+what is retained, its scope, and its epistemic status together; reject a candidate that merely
+restores a keyword. A source-recovery guard belongs on the actual first provider payload after all
+State hydration, before spending the call.
+
+
+## 2026-09-09 — Count durable completion, and freeze committed State
+
+A scheduler over only the batch table misses the existing single-record ingestion path. Test the
+actual composition defaults as well as constructed receipts, and exclude batch members when
+counting completed individual jobs. Cadence and semantic frontier size are separate controls.
+
+An observed-State sequence watermark must represent committed writes, not merely allocated
+sequence numbers. Serialize frontier capture with short observed-publication transactions; never
+hold those locks during model calls. Timestamp-only history filtering is insufficient when ingestion
+and Learning share a replay clock. Preserve a sequence cutoff through discovery, history, Search,
+write admission and restart, then recheck the inspected Objects under publication locks.
+
+## 2026-09-09 — Worker merges must preserve input authority as well as scheduling
+
+Removing an inline Learning call can also remove its explicit company fallback. Freeze that caller
+input in the durable worker job so restart cannot change ownership context. Keep migration paths
+that were already applied on either branch; numerical filename prefixes alone are not identities.
+A one-batch pilot can prove ingestion does not invoke Learning but cannot prove a five-batch worker
+performs live synthesis.
+
+## 2026-09-09 — A binding is not a semantic entailment test
+
+S106 was visible and interpretable, but a literal Evidence-to-project binding gate discarded its
+proposed representation. Mechanical source/ID integrity and semantic relevance are different
+questions. Relaxing admission alone is insufficient when persistence repeats the same owner-binding
+gate. Audit both layers and all operations; preserve provenance/access checks while testing model
+interpretation separately. Historical repair tests should inject retired diagnostics explicitly,
+so passing them cannot be mistaken for continued production enforcement of an obsolete rule.
+
+## 2026-09-09 — Frozen sequence and time must describe the same frontier
+
+An independent demo clock can lag committed ingestion even when sequence watermarks are correct.
+A snapshot that admits State by sequence must also include its formation time. Capture both from
+the same committed frontier and persist the aligned snapshot; do not weaken source visibility
+checks or rewrite failed receipts. Regression tests must exercise lagging clocks, not only clocks
+ahead of all fixture data.
+
+## 2026-09-09 — Efficiency gates must include secondary source coverage
+
+A candidate can retain all prior State, correctly answer the scheduled question, and run38% faster
+yet omit a new cross-project observation. Compare all new-source meaning as well as the QA answer
+and unchanged-entry count. Empty-State pilots cannot evaluate mandatory-review overhead.

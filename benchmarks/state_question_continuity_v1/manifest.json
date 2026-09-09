@@ -1,0 +1,9 @@
+{
+  "version": "state-question-continuity-v1",
+  "files": {
+    "README.md": "fed8517d3503d0a19dad1a191d88d08c60c7f3a5664b89f7b3a2aa6ad728f160",
+    "expectations.json": "5a2597cc440529b7f20ec81f15227e5b1e32ca19f7b063224af62bee1b4d60d8",
+    "scenarios.json": "3ff7001d35d67e0d932e318211e82dc7d36a789e10ea7310c64ebdc1ec86f864",
+    "sources.json": "c233e5bc0d5721478dd0ac94acc13f7ed85ea5d2caa67e038a9ead4509008a87"
+  }
+}

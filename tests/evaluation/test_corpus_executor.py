@@ -21,6 +21,7 @@ from fyralis.app.companyyear import (
     _read_models,
     _score_question,
     _stable_text_score,
+    _worker_principal_from_state,
     companyyear_bootstrap_preflight,
     corpus_execution_receipt,
     runtime_checkpoint_schedule,
@@ -723,7 +724,7 @@ def test_native_runtime_execution_is_resumable_and_provider_free(
     assert "current_facts" not in state_text
 
 
-def test_companyyear_runs_scientific_learning_automatically_and_replays(
+def test_companyyear_ingestion_and_replay_do_not_invoke_learning(
     connection_factory: Callable[[], Connection[Any]],
     postgres_database_url: str,
     tmp_path: Path,
@@ -748,20 +749,18 @@ def test_companyyear_runs_scientific_learning_automatically_and_replays(
     completed = executor.execute_runtime(tmp_path, corpus, company, (), **execution)
     replayed = executor.execute_runtime(tmp_path, corpus, company, (), **execution)
     events = tuple(iter_execution_events(journal_path))
-    learning = tuple(
-        item for item in events if item.event_type == "automatic_learning_checkpoint"
-    )
+    learning = tuple(item for item in events if item.event_type == "automatic_learning_checkpoint")
 
     assert completed.completed_at is not None
     assert replayed.next_ordinal == completed.next_ordinal
-    assert [item.ordinal for item in learning] == [1, 2]
+    assert learning == ()
     assert all(item.status == "completed" for item in learning)
     assert all(item.details["frontier"]["disposition"] == "no_work" for item in learning)
     assert provider.learning_discovery_requests == []
     assert provider.learning_hypothesis_requests == []
 
 
-def test_automatic_learning_failure_preserves_committed_assimilation(
+def test_learning_provider_failure_cannot_interrupt_ingestion(
     connection_factory: Callable[[], Connection[Any]],
     postgres_database_url: str,
     tmp_path: Path,
@@ -782,19 +781,18 @@ def test_automatic_learning_failure_preserves_committed_assimilation(
         raise RuntimeError("injected automatic Learning failure")
 
     monkeypatch.setattr(loop, "run_frontier_once", fail_frontier)
-    with pytest.raises(RuntimeError, match="injected automatic Learning failure"):
-        executor.execute_runtime(
-            tmp_path,
-            corpus,
-            company,
-            (),
-            runtime_digest="d" * 64,
-            database_identity=hashlib.sha256(postgres_database_url.encode()).hexdigest(),
-            state_path=state_path,
-            execution_id="automatic-learning-failure-proof",
-            max_records=1,
-            journal_path=journal_path,
-        )
+    executor.execute_runtime(
+        tmp_path,
+        corpus,
+        company,
+        (),
+        runtime_digest="d" * 64,
+        database_identity=hashlib.sha256(postgres_database_url.encode()).hexdigest(),
+        state_path=state_path,
+        execution_id="automatic-learning-failure-proof",
+        max_records=1,
+        journal_path=journal_path,
+    )
 
     saved = json.loads(state_path.read_text(encoding="utf-8"))
     counts = tenant_table_counts(connection_factory, TenantId(saved["tenant_id"]))
@@ -802,15 +800,12 @@ def test_automatic_learning_failure_preserves_committed_assimilation(
 
     assert saved["next_ordinal"] == 2
     assert counts["evidence.items"] == 1
-    assert any(
-        item.event_type == "automatic_learning_checkpoint" and item.status == "failed"
-        for item in events
-    )
-    assert any(item.event_type == "run_failed" for item in events)
+    assert not any(item.event_type == "automatic_learning_checkpoint" for item in events)
+    assert not any(item.event_type == "run_failed" for item in events)
     assert not any(item.event_type == "signal_failed" for item in events)
 
 
-def test_automatic_learning_processes_every_discovered_seed_with_frozen_snapshot(
+def test_explicit_checkpoint_processes_every_seed_with_frozen_snapshot(
     connection_factory: Callable[[], Connection[Any]],
     postgres_database_url: str,
     tmp_path: Path,
@@ -878,10 +873,23 @@ def test_automatic_learning_processes_every_discovered_seed_with_frozen_snapshot
         execution_id="automatic-learning-seed-proof",
         journal_path=journal_path,
     )
+    with connection_factory() as connection:
+        owner = connection.execute(
+            "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
+            "AND object_kind='organization'",
+            (str(state.tenant_id),),
+        ).fetchone()
+    assert owner is not None
+    for checkpoint_state in (state, replayed):
+        executor.run_learning_checkpoint(
+            checkpoint_state,
+            _worker_principal_from_state(checkpoint_state),
+            CorpusExecutionJournal(journal_path, state.execution_id),
+            fallback_owner_object_id=owner[0],
+            through_ordinal=state.next_ordinal - 1,
+        )
     events = tuple(iter_execution_events(journal_path))
-    checkpoint = next(
-        item for item in events if item.event_type == "automatic_learning_checkpoint"
-    )
+    checkpoint = next(item for item in events if item.event_type == "automatic_learning_checkpoint")
 
     assert state.completed_at is not None
     assert replayed.next_ordinal == state.next_ordinal

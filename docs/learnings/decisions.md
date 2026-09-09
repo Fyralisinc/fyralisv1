@@ -8089,3 +8089,194 @@ results. Do not integrate the checklist or unrelated dirty identity work implici
 latter as `codex/identity-demo-wip-20260908` at `31b984bb`. Retain paired-checklist and prompt-cache
 experiments; archive superseded branch names without deleting worktrees or evidence. No production
 qualification or remote publication is implied. See the dated consolidation manifest.
+
+## DEC-20260908-ROOK-STAGE — Isolate downstream understanding with supplied identities
+
+Use selected main runtime, unchanged Rook sources and separate explicit identity metadata/source spans.
+The existing source-reference binding API supplies authority without calling automatic text resolution
+or importing IdentityService. Introduce identities only at source availability. Fixed catalog categories
+are experimental assumptions, not discovery results. Do not supply expected State, role transitions,
+answer keys or evaluator evidence lists to the runtime. Preserve ambiguous referents without guessing.
+
+This lane excludes discovery/coreference completeness and raw connector qualification. Source-only
+preparation and actual ingestion/replay pass; assimilation, Search, QA, Learning and semantic quality
+require a separately orchestrated run. No selector, schema or production runtime modifications.
+
+### DEC-20260908-ROOK-STAGE execution wiring — 2026-09-08
+
+Reuse existing CompanyYear runtime composition, workers and Learning helpers in one evaluation driver.
+Do not reuse its alias-ingestion loop. Exact question cutoffs take precedence over filling a batch:
+flush available records at the cutoff, report smaller batches explicitly, and never pad or ingest
+future records. This fixture's question density produces 25 chunks of 5–18 records; it does not prove
+full-batch performance. Persist a cursor only after work and its immutable review artifact succeed.
+Original provider attempts count against frozen budgets even on failure; incomplete batches and failed
+questions stop progress. No live semantic qualification is implied by controlled orchestration tests.
+
+## DEC-20260908-ROOK-REPAIR — Preserve exact source semantics and complete diagnostics
+
+Register four precise synthetic-source projections with attributed-report ceilings, rather than
+mislabel standup excerpts or Jira events as another provider's native projection. Preserve source text
+and supplied identity bindings. Semantic diagnostics are a trusted aggregate bounded by admitted call
+counts and context budgets; do not truncate them mid-error at a short single-code limit. Protocol28/44
+and default config align the changed contract. No migration or alternative repair path. A repaired
+call may still omit proposed new meanings; operational completion does not qualify formation coverage.
+
+## DEC-20260908-ROOK-FORMATION — Supplied context and accountable ADD repair
+
+Version2 replaces version1 as the active Rook identity fixture; preserve version1 and all live receipts.
+A named document does not consume embedded project/person/organization references in its title.
+Native project-channel references explicitly associate the containing record through the existing
+source-reference binding API using an exact whole-record span; no invented body mention or business
+ownership is supplied. Two reviewed unquoted first-person spans (S004/S005) bind to their native
+authors. These are author-time fixture facts, not runtime coreference rules or gold State injection.
+Expose source surface and parent item ID through the typed Evidence context and physical packet.
+
+For missing-owner ADD failures, identify every failing add_N before language admission. At least one
+cited record must bind the owner; do not require all records to do so or weaken grounding. Freeze
+unlisted additions and other operations in the rejected call. Every new ADD in a rejected call must
+survive with its exact Object/dimension or have an explicit withdraw_add reason. Withdrawals are
+repair-only, noncanonical, persisted in existing attempt JSON, and cannot establish State. No new
+table, identity service, model stage or semantic coverage ledger. Generic semantic correctness of a
+withdrawal reason remains a live quality question; structural accountability is not a truth judge.
+Protocols29/45 select the changed contract. Historical omitted fields deserialize as empty; old
+receipts are preserved, with no old-protocol live resume guarantee. No live rerun is part of this turn.
+
+## 2026-09-08 — History read authority versus formation provenance
+
+Object version on a persisted State remains formation provenance. History reads validate the
+snapshot-visible Object and current State head separately; adding source references does not require
+rewriting State or matching formation Object version to current registry version. Keep write-time
+concurrency checks and rejection of absent/merged/out-of-snapshot identities. Preserve concrete
+context conflict details using the existing error field and generic prefix. No new schema or flag.
+
+## 2026-09-08 — Independent ADD grounding diagnostics and supplied v3
+
+Check independent ADD grounding before issuing a repair scope; mixed failures identify each invalid
+index and reason. Preserve owner-only/single-error diagnostics and freeze valid neighbors. Do not
+increase repair budget or partially commit a rejected response. New v3 adds reviewed S104 first-person
+author binding only; historical v2 and corpus remain immutable. No automatic author inference.
+
+## 2026-09-08 — One append-only physical Learning timeout retry
+
+Explicit continuation may retry one settled CodexCliTimeout per seed, only without response or
+reference-repair journal. Append attempt3 and require exact original request digest; retain logical
+round/Search bounds and failed attempt. Never retry unknown inflight, semantic or repeated failures.
+Replay maps retry to the original round by digest; physical accounting comes from durable run calls.
+No new schema or flag; current seed/run statuses advance while historical failed attempt stays intact.
+
+## 2026-09-08 — Rook v4 associations and honest abstention
+
+Explicit native Notion `Project / page` labels may supply whole-record project references in the
+reviewed demo fixture, using the existing reference contract. No customer-channel inference or
+automatic identity rule. V4 supersedes the active v3 selector; historical fixtures remain frozen.
+Missing-trigger ADD repair preserves all non-ADD operations and accounts for every withdrawn ADD.
+ABSTAIN aborts automatic Investigation bookkeeping as well as the proposal, preserving no-write
+outcome/trigger accounting. The demo stops on that outcome before Learning/checkpoint advancement.
+No schema or new flag; prompt/protocol versions62/30 and State-only63/46 select the revised behavior.
+
+## 2026-09-08 — Learning quote formatting and bounded protocol recovery
+
+Learning observation IDs remain strictly issued and quote wording remains source-grounded. Ignore
+whitespace layout and clause-initial capitalization only; do not ignore negation, numbers, acronyms
+or other changed words. Keep original response bytes for audit. A settled provider protocol rejection
+may use the existing one appended recovery attempt with its exact frozen request, alongside timeout
+recovery; failed/inflight/unknown and exhausted-retry guards remain. For this authorized continuation,
+revalidate the retained actual live response without external resampling, record its provenance and
+count the replay against the physical-attempt budget. No fabricated response or new schema.
+
+## DEC-20260909-QUESTION-CONTINUITY — Prove question formation before edit machinery
+
+Accepted for implementation: keep existing State operations and storage. Separate independently
+maintained responsibilities while preserving each claim's conditions, modality and temporal scope.
+Reuse dimension as a precise natural-language question; do not add an ontology, split tool or judge.
+Freeze baseline runtime and source receipts, compare persisted trajectories, then qualify answering
+and independent runtime repairs before the demo. A broad entry's representational conversion must
+not masquerade as a company event. See the question-granularity-and-qualification repair plan for
+the lifecycle inventory, gates and cleanup. Live qualification requires new receipts.
+
+## DEC-20260909-AUTHOR-PROJECTION-AND-LEARNING-REPAIR
+
+A registered native source author is attribution authority for that source, not an automatic body
+subject, owner binding, or sole participant in plural activity. Carry the author handle through
+authorized Evidence, store validation, and the final compact provider catalog; expose its Object
+only when the associated Evidence or another ordinary authorized route is model-visible. Maintain
+registry cutoffs and validate issued identity rather than trusting display metadata.
+
+Use the existing bounded Learning repair journal for an empty-observation inquiry rejection. Actual
+gap observations can warrant investigation without supplying comparative-belief support. One
+canonical narrow quote resolver is shared across validators. Contract v18/prompt v21 and migration
+034 admit this repair; retain completed historical receipts without resuming unfinished old contracts.
+
+In the supplied-identity demo, durably prepare the optional Learning obligation before committing
+the ingestion cursor, then drain it under separate status and call budget. Settled optional failure
+does not invalidate mandatory State completion; unknown in-flight work still requires recovery.
+This uses the existing journal/frontier and is not a second queue or an independent worker.
+
+## 2026-09-09 — Bounded pilot promotion distinguishes wording from changed meaning
+
+For the user-approved bounded follow-up, supported extra wording and redundant reviewer
+reaffirmation are recorded without triggering a broad rerun. Loss of supported scope or promotion
+of a proposed term to enacted work remains a critical semantic failure. Preserve the previous
+strict adjudication; record the new severity distinction separately. No new runtime architecture
+or automatic restructuring is authorized by this qualification distinction.
+
+
+## DEC-20260909-LEARNING-CADENCE — Independent Learning after five completed batches
+
+Accepted by explicit user request. Replace automatic per-drain scheduling with one independently
+run worker per tenant/access scope. Five additional completed Assimilation batches make a pass due;
+coalesce accumulated batches if the worker is behind. Completed single-record jobs count as
+one-record batches only when they are not members of a batch. Unfinished/failed ingestion does
+not count. Reconciliation alone does not advance this Assimilation cadence. Do not implicitly flush
+fewer than five trailing batches or invoke Learning at every QA checkpoint.
+
+A persisted worker receipt freezes the observed-State sequence cutoff and Retrieval snapshot.
+One worker lock excludes duplicate processing; failed passes retain failed receipts and wait for
+new work, rather than retrying on every poll. Short observed-publication/frontier locks establish a
+committed watermark; Object publication locks check inspected dependencies before learned-State
+writes. Existing hypotheses, four-seed/64-transition bounds and semantic admission remain intact.
+
+Supersedes the scheduling clause of DEC-20260831-239; its historical qualification stays historical.
+Current scenario runners may explicitly wait for the same worker when a test needs learned results.
+The renamed `run_learning_checkpoint` remains only for explicit historical component qualification,
+not a selectable automatic production mode. Preserve old migration/response bytes and omit absent
+new optional fields from serialization so historical request digests continue to replay.
+
+## 2026-09-09 — Merge independent Learning into the Rook demo
+
+The user authorized merging the five-batch worker before the fresh 18-record pilot. Supersede the
+demo-specific optional handoff and inline drain with the worker branch: completed Assimilation
+receipts make work due; Learning runs separately after five batches and never flushes a short tail.
+Preserve the demo company fallback as frozen worker-job input across restart (migration 035). Keep
+both already-existing 034 migrations unchanged; their full paths are distinct migration identities.
+The old legacy-State preservation failure is explicitly set aside for this pilot, not reclassified
+as passing. See the Rook worker integration plan for lifecycle/consumer accounting.
+
+## 2026-09-09 — Contextual ownership with citation integrity
+
+User authorized relaxing mechanical validation of State ownership. An issued, writable Object may
+own a State answer based on contextual interpretation even when the source does not bind that Object
+or the answer does not repeat its name. Remove direct-trigger ownership and basis-binding checks in
+normal admission/persistence, including corroborating SUPPORT; no new identity bindings are inferred.
+The model must justify the interpretation from accessible issued Evidence/context and preserve scope
+and uncertainty. Valid citation IDs are necessary provenance, not a proof of semantic entailment.
+
+Retain access checks, issued IDs, write-scope permissions, exact existing-entry targeting, source
+visibility/quality, temporal order, person identity safeguards, concurrency and replay. The
+`affected_existing` scope still permits only existing entries. This supersedes earlier normal-State
+owner-name/binding requirements; synthesized Learning admission is unchanged. No extra judge, model
+stage, new schema or expansion of eligible target selection. Version normal and State-only protocol
+fingerprints. Old diagnostic readers survive solely for historical repair replay fixtures.
+
+## 2026-09-09 — Learning job time follows committed observed State
+
+For newly claimed background Learning jobs, the snapshot frozen_at is at least the maximum
+formation time in its observed frontier. Preserve canonical sequence cutoffs, caller clock,
+historical snapshots and restart identity. This handles independent lagging corpus clocks without
+serializing ingestion behind Learning.
+
+## 2026-09-09 — Withhold narrow-review adoption after paired pilot
+
+The pilot demonstrates reduced KEEP cost but a material cross-project State coverage loss versus
+baseline. Retain candidate branch for examination; do not activate it on the ongoing full demo.
+A single pair is not evidence that either policy universally dominates.

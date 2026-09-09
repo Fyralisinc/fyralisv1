@@ -83,6 +83,24 @@ def test_duplicate_case_references_do_not_inflate_count():
     assert "duplicate_grounding_observation" in result.rejection_reasons
 
 
+def test_permitted_quote_formatting_also_passes_downstream_assessment():
+    result = check(
+        assessment(
+            [
+                case(quote="first release\nwaited two days."),
+                case(quote="second release was approved immediately."),
+            ]
+        )
+    )
+    assert result.rejection_reasons == ()
+
+
+def test_quote_formatting_does_not_manufacture_an_independent_case():
+    result = check(assessment([case(), case(quote="first release\nwaited two days.")]))
+    assert result.assessed_grounding_case_count == 1
+    assert "duplicate_grounding_observation" in result.rejection_reasons
+
+
 @pytest.mark.parametrize(
     "entry,quote,reason",
     [

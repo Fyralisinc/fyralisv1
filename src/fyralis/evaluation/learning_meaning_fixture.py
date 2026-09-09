@@ -8,14 +8,12 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fyralis.semantic_loop.learning_assessment import (
+from fyralis.semantic_loop import (
     LearningAssessedCase,
-    LearningMeaningAssessment,
-    LearningObservation,
-)
-from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisOutput,
     LearningHypothesisRequest,
+    LearningMeaningAssessment,
+    LearningObservation,
     LearningProposal,
 )
 
