@@ -7,6 +7,11 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-09 Learning snapshot time now includes the frozen observed-State frontier when a
+  worker clock lags ingestion. Eight worker tests and exact failed-source read-only verification
+  pass. Fixed independent worker activated from isolated checkout; ongoing ingestion unchanged.
+  New-job live completion remains unqualified. See `docs/reports/learning-snapshot-alignment-20260909.md`.
+
 - 2026-09-09 contextual State ownership implemented: normal admission/persistence no longer require
   owner names or owner Evidence/trigger bindings. Issued targets, citation/access integrity, person
   identity and State consistency checks remain. Source-derived S106 persists/replays without a
@@ -14125,3 +14130,10 @@ access, issued-source, temporal, write-scope and replay checks remain. Historica
 fixtures are explicitly preserved; current producers and the obsolete shared helper are removed.
 100 focused provider-free tests pass; architecture/contracts/lint/format and type checks pass.
 Details are in the contextual ownership report. No old demo writes.
+
+## 2026-09-09 — Independent Learning snapshot alignment
+
+Rook selected July28 State under a July24 worker clock. Align newly claimed snapshot time to the
+latest included State formation time while preserving sequence limits and historical jobs. Eight
+worker tests and actual-source read-only reproduction/recovery pass. Switched only the idle worker
+to this isolated checkout; ingestion remains uninterrupted. No schema or public-contract changes.

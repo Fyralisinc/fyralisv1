@@ -5712,3 +5712,11 @@ questions. Relaxing admission alone is insufficient when persistence repeats the
 gate. Audit both layers and all operations; preserve provenance/access checks while testing model
 interpretation separately. Historical repair tests should inject retired diagnostics explicitly,
 so passing them cannot be mistaken for continued production enforcement of an obsolete rule.
+
+## 2026-09-09 — Frozen sequence and time must describe the same frontier
+
+An independent demo clock can lag committed ingestion even when sequence watermarks are correct.
+A snapshot that admits State by sequence must also include its formation time. Capture both from
+the same committed frontier and persist the aligned snapshot; do not weaken source visibility
+checks or rewrite failed receipts. Regression tests must exercise lagging clocks, not only clocks
+ahead of all fixture data.

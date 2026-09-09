@@ -101,14 +101,20 @@ class BackgroundLearningWorker:
                 (f"observed-state-frontier:{principal.tenant_id}",),
             )
             cursor.execute(
-                """SELECT COALESCE(MAX(learning_sequence),0) AS watermark
-                   FROM semantic_runs.object_local_state_entry_versions
-                   WHERE tenant_id=%s AND access_scope_digest=%s AND formation_mode='observed'""",
+                """SELECT COALESCE(MAX(entry.learning_sequence),0) AS watermark,
+                          MAX(effect.created_at) AS latest_formation_at
+                   FROM semantic_runs.object_local_state_entry_versions entry
+                   JOIN semantic_runs.object_local_state_effects effect
+                     ON effect.tenant_id=entry.tenant_id
+                    AND effect.effect_id=entry.formation_effect_id
+                   WHERE entry.tenant_id=%s AND entry.access_scope_digest=%s
+                     AND entry.formation_mode='observed'""",
                 (str(principal.tenant_id), scope),
             )
             row = cursor.fetchone()
             assert row is not None
             watermark = int(row["watermark"])
+            latest_formation_at = row["latest_formation_at"]
             cursor.execute(
                 """SELECT evidence_id FROM evidence.items
                    WHERE tenant_id=%s AND access_compartments <@ %s::text[]
@@ -131,6 +137,10 @@ class BackgroundLearningWorker:
                 trigger_evidence_id=EvidenceId(evidence["evidence_id"]),
             ),
         ).snapshot
+        # Independent corpus clocks can lag committed ingestion. The time bound must
+        # include every State version admitted by the frozen observed watermark.
+        if latest_formation_at is not None and latest_formation_at > snapshot.frozen_at:
+            snapshot = snapshot.model_copy(update={"frozen_at": latest_formation_at})
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """INSERT INTO semantic_runs.background_learning_jobs

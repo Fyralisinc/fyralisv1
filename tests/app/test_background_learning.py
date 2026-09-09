@@ -244,3 +244,44 @@ def test_real_ingestion_five_batches_then_learning_and_pending_tail(
     assert final.completed_at is not None
     assert worker.run_once(principal)["status"] == "not_due"
     assert model.calls == 1
+
+
+def test_lagging_worker_clock_aligns_snapshot_and_replays_after_restart(
+    connection_factory, stage, instant
+):
+    """Rook: discovery sees committed State newer than the worker checkpoint clock."""
+    from datetime import datetime, timedelta
+
+    _, loop, principal, model = stage
+    old_clock = FrozenClock(instant - timedelta(days=4))
+    worker = BackgroundLearningWorker(
+        connection_factory,
+        loop,
+        PostgresRetrieval(connection_factory, clock=old_clock),
+        clock=old_clock,
+    )
+    _batches(connection_factory, principal, 1, 5)
+    job = worker._claim(principal, _access_scope_digest(principal), _digest(principal))
+    with connection_factory() as c:
+        latest = c.execute(
+            """SELECT max(effect.created_at)
+               FROM semantic_runs.object_local_state_entry_versions entry
+               JOIN semantic_runs.object_local_state_effects effect
+                 ON effect.tenant_id=entry.tenant_id AND effect.effect_id=entry.formation_effect_id
+               WHERE entry.tenant_id=%s AND entry.formation_mode='observed'""",
+            (str(principal.tenant_id),),
+        ).fetchone()[0]
+    assert datetime.fromisoformat(job["snapshot"]["frozen_at"]) >= latest
+    # A restart must retain the aligned snapshot even with another lagging clock.
+    restarted = BackgroundLearningWorker(
+        connection_factory,
+        loop,
+        PostgresRetrieval(connection_factory, clock=old_clock),
+        clock=old_clock,
+    )
+    result = restarted.run_once(principal)
+    assert result["status"] == "completed", result
+    assert result["snapshot"] == job["snapshot"]
+    assert result["seed_outcomes"][0]["search_count"] == 1
+    assert len(model.hypothesis_requests) >= 1
+    assert restarted.run_once(principal)["status"] == "not_due"

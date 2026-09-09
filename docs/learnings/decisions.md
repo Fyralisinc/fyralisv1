@@ -8267,3 +8267,10 @@ visibility/quality, temporal order, person identity safeguards, concurrency and 
 owner-name/binding requirements; synthesized Learning admission is unchanged. No extra judge, model
 stage, new schema or expansion of eligible target selection. Version normal and State-only protocol
 fingerprints. Old diagnostic readers survive solely for historical repair replay fixtures.
+
+## 2026-09-09 — Learning job time follows committed observed State
+
+For newly claimed background Learning jobs, the snapshot frozen_at is at least the maximum
+formation time in its observed frontier. Preserve canonical sequence cutoffs, caller clock,
+historical snapshots and restart identity. This handles independent lagging corpus clocks without
+serializing ingestion behind Learning.
