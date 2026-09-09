@@ -68,8 +68,8 @@ small checkpoint, not an exhaustive quality score or a guarantee of complete ans
 - Q007 separates accepting a test handoff from passing recovery acceptance.
 - Q008 preserves the JF-9 92% hot-key workload, fixed/adaptive p99 of 310/740 ms, non-production
   scope, and uncertainty about the causal explanation.
-- Q009a keeps acceptance of the ownership handoff on July 15 distinct from effectiveness July 16.
-- Q008a treats switching as one hypothesis; it does not attribute the entire tail to switching.
+- Q066 keeps acceptance of the ownership handoff on July 15 distinct from effectiveness July 16.
+- Q063 treats switching as one hypothesis; it does not attribute the entire tail to switching.
 - Q009 keeps Evan's delivery role, Priya's review/pairing role, Farah's research leadership, and the
   unconfirmed August 7 proposal. Its wording groups cancellation, epoch and callback diagnosis as
   current work; that is broader than the more careful persisted distinction between the original
