@@ -14149,3 +14149,11 @@ User requested isolated experiment and live quality comparison. Both arms comple
 tests pass. Candidate removes20 KEEP decisions and reduces assimilation time156s to96s, but misses
 Ilya/Ben generator reuse. It improves explicit Harbor flag context. Preserve mixed results and both
 receipts; withhold merge/activation. No full company runtime changes.
+
+## 2026-09-09 — Narrow review extension to50 records
+
+Both unchanged arms completed14 additional records, source reconciliation and3 QA each. Cumulative
+7 calls/four new QA per arm after a shared18-record seed. Candidate cumulative model time388s vs491s,
+21% lower. Numeric uncertainty is more explicit, but prior cross-project omission persists and one
+recommendation is misattributed to Noah instead of Farah. Both omit S107 tail-loss warning and S108
+keyboard PR. Adoption still withheld. See narrow-review-through50-20260909.md; no runtime changes.

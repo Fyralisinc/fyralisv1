@@ -22,3 +22,10 @@ empty-State ingestion cannot test review narrowing. Inspect all new-source cover
 qualifications, not just the one scheduled answer. Freeze assessment criteria before outputs.
 Success requires no additional material loss, missed correction or unsupported strengthening versus
 baseline, plus measurable reduction in forced review output. One pair is bounded evidence only.
+
+User authorized extension after mixed pilot results. Continue each arm's own36-record database clone
+through50 records/July10 and three further scheduled questions. Policies and runtime fingerprints
+unchanged. Preserve original arm databases/receipts and add separate through50 artifacts. This tests
+accumulated trajectories, not independent repeated draws from identical State. No runtime/schema/
+contract/configuration-default changes or re-testing needed; assess frozen new-source checks before
+outputs and compare correction, scope, handoff and secondary coverage. Adoption remains withheld.
