@@ -28,9 +28,7 @@ RESTART_AFTER = 100
 EXPECTED_BATCH_COUNT = 10
 SEMANTIC_CALL_LIMIT = 50
 LEARNING_CALL_LIMIT = 70
-REQUIRED_SOURCE_KEYS = frozenset(
-    {"issue_tracker", "executive_email", "wiki", "document_drive"}
-)
+REQUIRED_SOURCE_KEYS = frozenset({"issue_tracker", "executive_email", "wiki", "document_drive"})
 SLACK_SOURCE_KEYS = frozenset({"team_chat", "incident_chat"})
 
 
@@ -39,8 +37,7 @@ class _ProviderFreeScientificModel(chronological._ProviderFreeScientificModel):
 
     def discover_learning(self, request: Any) -> LearningDiscoveryOutput:
         if any(
-            item.dimension == chronological.STATUS_DIMENSION
-            for item in request.frontier_entries
+            item.dimension == chronological.STATUS_DIMENSION for item in request.frontier_entries
         ):
             return super().discover_learning(request)
         self.discovery_requests.append(request)
@@ -78,17 +75,13 @@ def _quality_review(run_dir: Path) -> bool:
             formation_counts[row["formation_mode"]] += 1
             operation_counts[row["operation"]] += 1
             if row["formation_mode"] == "observed":
-                observed[row["entry_id"]].append(
-                    (int(row["entry_version"]), row["operation"])
-                )
+                observed[row["entry_id"]].append((int(row["entry_version"]), row["operation"]))
 
     revised_lineages = sum(
-        any(operation == "revise" for _, operation in versions)
-        for versions in observed.values()
+        any(operation == "revise" for _, operation in versions) for versions in observed.values()
     )
     closed_lineages = sum(
-        any(operation == "close" for _, operation in versions)
-        for versions in observed.values()
+        any(operation == "close" for _, operation in versions) for versions in observed.values()
     )
     seed_count = sum(len(frontier.get("seed_ids", [])) for frontier in frontiers)
     valid_outcomes = all(
@@ -113,14 +106,15 @@ def _quality_review(run_dir: Path) -> bool:
         ),
         "observed_state_created": formation_counts["observed"] >= 16,
         "state_history_revised_or_closed": revised_lineages >= 8 or closed_lineages >= 1,
-        "automatic_learning_checkpointed_every_boundary": (
-            len(frontiers) == EXPECTED_BATCH_COUNT + 1
-        ),
+        "automatic_learning_cadence_respected": receipt.get("invariants", {}).get(
+            "automatic_learning_cadence_respected"
+        )
+        is True,
         "learning_frontier_never_saturated": max(frontier_widths, default=0) < 64,
         "automatic_learning_discovered_work": learning.get("discovery_request_count", 0) >= 1,
         "at_least_one_hypothesis_tested": learning.get("hypothesis_request_count", 0) >= 1,
-        "hypothesis_calls_are_batched": receipt.get("invariants", {}).get(
-            "automatic_learning_hypotheses_batched"
+        "hypothesis_seed_work_complete": receipt.get("invariants", {}).get(
+            "automatic_learning_seed_work_complete"
         )
         is True,
         "every_seed_has_terminal_outcome": seed_count == len(outcomes),

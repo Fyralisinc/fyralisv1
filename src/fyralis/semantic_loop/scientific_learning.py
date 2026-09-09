@@ -57,6 +57,7 @@ from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     ObjectLocalStateCloseDisposition,
+    ObjectLocalStateConflict,
     ObjectLocalStateStore,
     _access_scope_digest,
     _current_evidence_visible,
@@ -628,6 +629,9 @@ class ScientificLearningModel(Protocol):
 
 
 class ScientificLearningFrontierRequest(Contract):
+    observed_through_sequence: Annotated[int, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     tenant_id: TenantId
     learning_run_id: RunId
     learning_scope: NonEmpty
@@ -658,6 +662,9 @@ class ScientificLearningFrontierOutcome(Contract):
 
 
 class ScientificLearningSeedRequest(Contract):
+    observed_through_sequence: Annotated[int, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     tenant_id: TenantId
     learning_scope: NonEmpty
     principal: PrincipalContext
@@ -1154,9 +1161,17 @@ class PostgresScientificLearningLoop:
                 WHERE entry.tenant_id=%s AND entry.access_scope_digest=%s
                   AND entry.formation_mode='observed' AND entry.dimension IS NOT NULL
                   AND entry.learning_sequence>%s
+                  AND entry.learning_sequence<=%s
                 ORDER BY entry.learning_sequence LIMIT 256
                 """,
-                (str(request.tenant_id), scope_digest, start),
+                (
+                    str(request.tenant_id),
+                    scope_digest,
+                    start,
+                    request.observed_through_sequence
+                    if request.observed_through_sequence is not None
+                    else 9223372036854775807,
+                ),
             )
             raw = list(cursor.fetchall())
             visible_carry = [
@@ -1758,6 +1773,7 @@ class PostgresScientificLearningLoop:
                  AND effect.effect_id=entry.formation_effect_id
                 WHERE entry.tenant_id=%s AND entry.entry_version_id=ANY(%s)
                   AND entry.formation_mode='observed'
+                  AND entry.learning_sequence<=%s
                   AND effect.created_at<=%s AND effect.object_version<=%s
                   AND NOT EXISTS (
                       SELECT 1 FROM evidence.items basis
@@ -1769,6 +1785,9 @@ class PostgresScientificLearningLoop:
                 (
                     str(request.tenant_id),
                     list(entry_version_ids),
+                    request.observed_through_sequence
+                    if request.observed_through_sequence is not None
+                    else 9223372036854775807,
                     request.snapshot.frozen_at,
                     request.snapshot.object_cutoff_version,
                     request.snapshot.evidence_cutoff_sequence,
@@ -1794,6 +1813,7 @@ class PostgresScientificLearningLoop:
                  AND effect.effect_id=entry.formation_effect_id
                 WHERE entry.tenant_id=%s AND entry.formation_mode='observed'
                   AND entry.dimension IS NOT NULL
+                  AND entry.learning_sequence<=%s
                   AND effect.created_at<=%s AND effect.object_version<=%s
                   AND NOT EXISTS (
                       SELECT 1 FROM evidence.items basis
@@ -1807,6 +1827,9 @@ class PostgresScientificLearningLoop:
                 """,
                 (
                     str(request.tenant_id),
+                    request.observed_through_sequence
+                    if request.observed_through_sequence is not None
+                    else 9223372036854775807,
                     request.snapshot.frozen_at,
                     request.snapshot.object_cutoff_version,
                     request.snapshot.evidence_cutoff_sequence,
@@ -1865,6 +1888,7 @@ class PostgresScientificLearningLoop:
                   ON effect.tenant_id=entry.tenant_id AND effect.effect_id=entry.formation_effect_id
                 WHERE entry.tenant_id=%s AND entry.entry_id=%s AND entry.formation_mode='observed'
                   AND entry.learning_sequence IS NOT NULL
+                  AND entry.learning_sequence<=%s
                   AND effect.created_at<=%s AND effect.object_version<=%s
                   AND NOT EXISTS (
                       SELECT 1 FROM evidence.items basis
@@ -1877,6 +1901,9 @@ class PostgresScientificLearningLoop:
                 (
                     str(request.tenant_id),
                     entry_id,
+                    request.observed_through_sequence
+                    if request.observed_through_sequence is not None
+                    else 9223372036854775807,
                     request.snapshot.frozen_at,
                     request.snapshot.object_cutoff_version,
                     request.snapshot.evidence_cutoff_sequence,
@@ -2428,7 +2455,7 @@ class PostgresScientificLearningLoop:
         questions: tuple[str, ...],
         focus_object_ids: tuple[ObjectId, ...],
     ) -> LearningSearchRound:
-        search_request = {
+        search_request: dict[str, Any] = {
             "questions": questions,
             "snapshot": request.snapshot.model_dump(mode="json"),
             "focus_object_ids": focus_object_ids,
@@ -2462,6 +2489,17 @@ class PostgresScientificLearningLoop:
                 if entry.formation_mode == "observed"
             )
         )[:12]
+        if request.observed_through_sequence is not None and entry_ids:
+            search_request["observed_through_sequence"] = request.observed_through_sequence
+            with self._connect() as connection:
+                visible = connection.execute(
+                    """SELECT entry_version_id FROM semantic_runs.object_local_state_entry_versions
+                       WHERE tenant_id=%s AND entry_version_id=ANY(%s)
+                         AND learning_sequence<=%s""",
+                    (str(request.tenant_id), list(entry_ids), request.observed_through_sequence),
+                ).fetchall()
+            allowed = {row[0] for row in visible}
+            entry_ids = tuple(item for item in entry_ids if item in allowed)
         trajectories = (
             self._load_trajectories(request, entry_ids, focus_object_ids) if entry_ids else ()
         )
@@ -2851,6 +2889,22 @@ class PostgresScientificLearningLoop:
             proposal,
             admission,
         )
+        if request.observed_through_sequence is not None:
+            transition = transition.model_copy(
+                update={
+                    "observed_through_sequence": request.observed_through_sequence,
+                    "observed_object_ids": tuple(
+                        sorted(
+                            {
+                                entry.object_id
+                                for history in model_request.trajectories
+                                for entry in history.entries
+                            }
+                            | {owner.object_id for owner in model_request.owner_candidates}
+                        )
+                    ),
+                }
+            )
         payload = transition.model_dump(mode="json", exclude_unset=True)
         with self._connect() as connection, connection.transaction():
             changed = connection.execute(
@@ -2882,7 +2936,19 @@ class PostgresScientificLearningLoop:
         provider_calls: int,
         search_count: int,
     ) -> ScientificLearningSeedOutcome:
-        state_write = self._state_writer.apply(transition)
+        try:
+            state_write = self._state_writer.apply(transition)
+        except ObjectLocalStateConflict as error:
+            if str(error) != "Learning observed context changed before publication":
+                raise
+            return self._nonwriting_outcome(
+                request,
+                seed_id,
+                provider_calls,
+                search_count,
+                str(error),
+                disposition="admission_rejected",
+            )
         if model_request.investigation is not None:
             self._decide_inquiry(
                 request,
@@ -3328,6 +3394,14 @@ def _digest(value: object) -> str:
 
 
 def _seed_context_digest(request: ScientificLearningSeedRequest) -> str:
+    if request.observed_through_sequence is not None:
+        return _digest(
+            {
+                "snapshot": request.snapshot.model_dump(mode="json"),
+                "fallback_owner_object_id": request.fallback_owner_object_id,
+                "observed_through_sequence": request.observed_through_sequence,
+            }
+        )
     if request.fallback_owner_object_id is None:
         return _digest({"snapshot": request.snapshot.model_dump(mode="json")})
     return _digest(

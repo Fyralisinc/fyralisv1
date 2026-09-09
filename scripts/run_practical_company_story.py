@@ -19,6 +19,7 @@ from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.providers import OpenAIEmbeddingTransport
 from fyralis.semantic_loop import RunCapability
 from scripts import run_changing_company_story as story
+from scripts.background_learning_checkpoints import execute_checkpoint
 from scripts.run_story_stage_continuation import sha, write
 
 ROOT = story.ROOT / "artifacts/evaluation/practical-company-story-v1"
@@ -270,8 +271,8 @@ def main():
                     else 1
                 )
                 if cursor in geometry["revision_ordinals"]:
-                    executor.execute_runtime(
-                        story.CORPUS, corpus, company, (), max_records=1, **execution
+                    execute_checkpoint(
+                        executor, story.CORPUS, corpus, company, (), max_records=1, **execution
                     )
                 target = stage["next_ordinal"]
                 cursor = (
@@ -279,7 +280,8 @@ def main():
                     if (run / "state.json").exists()
                     else 1
                 )
-                state = executor.execute_runtime(
+                state = execute_checkpoint(
+                    executor,
                     story.CORPUS,
                     corpus,
                     company,
@@ -354,7 +356,7 @@ def main():
                 flush=True,
             )
         before = (model.calls, 0 if embeddings is None else embeddings.calls)
-        replay = executor.execute_runtime(story.CORPUS, corpus, company, (), **execution)
+        replay = execute_checkpoint(executor, story.CORPUS, corpus, company, (), **execution)
         assert replay.next_ordinal == geometry["stages"][-1]["next_ordinal"] and before == (
             model.calls,
             0 if embeddings is None else embeddings.calls,

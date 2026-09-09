@@ -135,7 +135,7 @@ def test_companyyear_runs_four_frontier_seeds_in_one_ordered_batch(
         return snapshot
 
     monkeypatch.setattr(executor, "_automatic_learning_snapshot", frozen_snapshot)
-    executor._run_automatic_learning(
+    executor.run_learning_checkpoint(
         state,
         principal,
         journal,

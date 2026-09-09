@@ -20,6 +20,7 @@ from fyralis.evaluation.long_horizon import LongHorizonMaterializedCorpus
 from fyralis.foundation import TenantId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import RunCapability
+from scripts.background_learning_checkpoints import execute_checkpoint
 from scripts.run_changing_company_story import (
     CORPUS,
     LIMIT,
@@ -226,9 +227,11 @@ def main():
                 scientific_learning_model=model,
             )
             if batch == 6:
-                executor.execute_runtime(CORPUS, corpus, company, (), max_records=1, **execution)
-            current = executor.execute_runtime(
-                CORPUS, corpus, company, (), max_records=20, **execution
+                execute_checkpoint(
+                    executor, CORPUS, corpus, company, (), max_records=1, **execution
+                )
+            current = execute_checkpoint(
+                executor, CORPUS, corpus, company, (), max_records=20, **execution
             )
             snapshot = inspect_database(connect, current.tenant_id)
             write(run / f"checkpoint-{batch}.json", snapshot)
@@ -253,7 +256,7 @@ def main():
             (run / f"checkpoint-{batch}-state.json").write_bytes((run / "state.json").read_bytes())
             review_checkpoint(run, batch)
         before = model.calls
-        replay = executor.execute_runtime(CORPUS, corpus, company, (), **execution)
+        replay = execute_checkpoint(executor, CORPUS, corpus, company, (), **execution)
         assert replay.next_ordinal == 162 and model.calls == before
         completed = True
     except PreflightReached:

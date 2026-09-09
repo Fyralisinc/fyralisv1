@@ -8089,3 +8089,25 @@ results. Do not integrate the checklist or unrelated dirty identity work implici
 latter as `codex/identity-demo-wip-20260908` at `31b984bb`. Retain paired-checklist and prompt-cache
 experiments; archive superseded branch names without deleting worktrees or evidence. No production
 qualification or remote publication is implied. See the dated consolidation manifest.
+
+
+## DEC-20260909-LEARNING-CADENCE — Independent Learning after five completed batches
+
+Accepted by explicit user request. Replace automatic per-drain scheduling with one independently
+run worker per tenant/access scope. Five additional completed Assimilation batches make a pass due;
+coalesce accumulated batches if the worker is behind. Completed single-record jobs count as
+one-record batches only when they are not members of a batch. Unfinished/failed ingestion does
+not count. Reconciliation alone does not advance this Assimilation cadence. Do not implicitly flush
+fewer than five trailing batches or invoke Learning at every QA checkpoint.
+
+A persisted worker receipt freezes the observed-State sequence cutoff and Retrieval snapshot.
+One worker lock excludes duplicate processing; failed passes retain failed receipts and wait for
+new work, rather than retrying on every poll. Short observed-publication/frontier locks establish a
+committed watermark; Object publication locks check inspected dependencies before learned-State
+writes. Existing hypotheses, four-seed/64-transition bounds and semantic admission remain intact.
+
+Supersedes the scheduling clause of DEC-20260831-239; its historical qualification stays historical.
+Current scenario runners may explicitly wait for the same worker when a test needs learned results.
+The renamed `run_learning_checkpoint` remains only for explicit historical component qualification,
+not a selectable automatic production mode. Preserve old migration/response bytes and omit absent
+new optional fields from serialization so historical request digests continue to replay.

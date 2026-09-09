@@ -1,0 +1,221 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+
+import pytest
+from psycopg.types.json import Jsonb
+
+from fyralis.app.learning_worker import BackgroundLearningWorker
+from fyralis.evidence import EvidenceLedger
+from fyralis.foundation import FrozenClock, PrincipalId
+from fyralis.objects import ObjectRegistry
+from fyralis.retrieval import PostgresRetrieval
+from fyralis.semantic_loop.object_states import _access_scope_digest
+from fyralis.workflows.batch_store import _digest
+from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
+
+
+def _batches(connect, principal, start, end):
+    """Committed scheduling receipts; semantic behavior uses the real State fixture."""
+    with connect() as c:
+        for n in range(start, end + 1):
+            c.execute(
+                """INSERT INTO workflow_assimilation.batches
+                   (tenant_id,batch_id,workflow_id,policy_id,target_size,member_digest,
+                    principal_digest,config_digest,status,current_attempt,semantic_run_id,
+                    terminal_outcome,created_at,updated_at,completed_at)
+                   VALUES (%s,%s,%s,'fixed-count',20,%s,%s,%s,'complete',1,%s,%s,
+                           now(),now(),now())""",
+                (
+                    str(principal.tenant_id),
+                    f"batch-{n}",
+                    f"workflow-{n}",
+                    "a" * 64,
+                    _digest(principal),
+                    "b" * 64,
+                    f"semantic-{n}",
+                    Jsonb({"disposition": "completed"}),
+                ),
+            )
+
+
+@pytest.fixture
+def stage(connection_factory, instant, tenant):
+    evidence_ledger = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    object_registry = ObjectRegistry(
+        connection_factory, evidence_ledger, clock=FrozenClock(instant)
+    )
+    model = ScientificModel(search_first=True)
+    loop, _, seed = _runtime(
+        connection_factory, instant, evidence_ledger, object_registry, tenant, model
+    )
+    worker = BackgroundLearningWorker(
+        connection_factory, loop, PostgresRetrieval(connection_factory)
+    )
+    return worker, loop, seed.principal, model
+
+
+def test_fifth_batch_triggers_once_and_restart_keeps_cadence(connection_factory, stage):
+    worker, loop, principal, model = stage
+    _batches(connection_factory, principal, 1, 4)
+    assert worker.run_once(principal)["status"] == "not_due"
+    assert not model.discovery_requests
+    _batches(connection_factory, principal, 5, 5)
+    result = worker.run_once(principal)
+    assert result["status"] == "completed", result
+    assert result["through_batch_count"] == 5
+    assert len(model.discovery_requests) == 1
+    assert result["seed_outcomes"][0]["search_count"] == 1
+    assert worker.run_once(principal)["status"] == "not_due"
+    _batches(connection_factory, principal, 6, 9)
+    restarted = BackgroundLearningWorker(
+        connection_factory, loop, PostgresRetrieval(connection_factory)
+    )
+    assert restarted.run_once(principal)["status"] == "not_due"
+    _batches(connection_factory, principal, 10, 12)
+    result = restarted.run_once(principal)
+    assert result["status"] == "completed"
+    assert result["through_batch_count"] == 12  # coalesces backlog; no three redundant calls
+    assert result["frontier"]["disposition"] == "no_work"
+    assert len(model.discovery_requests) == 1
+
+
+def test_claim_restart_reuses_frozen_job(connection_factory, stage):
+    worker, loop, principal, model = stage
+    _batches(connection_factory, principal, 1, 5)
+    job = worker._claim(principal, _access_scope_digest(principal), _digest(principal))
+    _batches(connection_factory, principal, 6, 8)
+    restarted = BackgroundLearningWorker(
+        connection_factory, loop, PostgresRetrieval(connection_factory)
+    )
+    result = restarted.run_once(principal)
+    assert result["status"] == "completed", result
+    assert result["job_id"] == job["job_id"]
+    assert result["through_batch_count"] == 5
+    assert len(model.discovery_requests) == 1
+    assert restarted.run_once(principal)["status"] == "not_due"
+
+
+def test_busy_worker_does_not_lock_ingestion_and_excludes_duplicate_worker(
+    connection_factory,
+    stage,
+    monkeypatch,
+):
+    worker, loop, principal, model = stage
+    _batches(connection_factory, principal, 1, 5)
+    entered, release = Event(), Event()
+    original = model.discover_learning
+
+    def slow(request):
+        entered.set()
+        assert release.wait(10)
+        return original(request)
+
+    monkeypatch.setattr(model, "discover_learning", slow)
+    second = BackgroundLearningWorker(
+        connection_factory, loop, PostgresRetrieval(connection_factory)
+    )
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(worker.run_once, principal)
+        try:
+            assert entered.wait(5)
+            assert second.run_once(principal)["status"] == "busy"
+            _batches(connection_factory, principal, 6, 10)
+            with connection_factory() as c:
+                assert c.execute(
+                    "SELECT count(*) FROM workflow_assimilation.batches"
+                ).fetchone() == (10,)
+        finally:
+            release.set()
+        assert future.result(timeout=10)["status"] == "completed"
+    assert len(model.discovery_requests) == 1
+    assert second.run_once(principal)["through_batch_count"] == 10
+
+
+def test_failure_is_durable_and_does_not_retry_every_poll(connection_factory, stage, monkeypatch):
+    worker, _, principal, model = stage
+    _batches(connection_factory, principal, 1, 5)
+
+    def failed(_):
+        raise RuntimeError("deliberate provider failure")
+
+    monkeypatch.setattr(model, "discover_learning", failed)
+    result = worker.run_once(principal)
+    assert result["status"] == "failed"
+    assert result["error"] == "deliberate provider failure"
+    assert worker.run_once(principal)["status"] == "not_due"
+    _batches(connection_factory, principal, 6, 9)
+    assert worker.run_once(principal)["status"] == "not_due"
+    with connection_factory() as c:
+        assert c.execute(
+            "SELECT status FROM semantic_runs.background_learning_jobs"
+        ).fetchall() == [("failed",)]
+
+
+def test_different_principal_does_not_consume_another_principals_batches(connection_factory, stage):
+    worker, _, principal, model = stage
+    _batches(connection_factory, principal, 1, 5)
+    other = principal.model_copy(update={"principal_id": PrincipalId("other-worker")})
+    assert worker.run_once(other)["status"] == "not_due"
+    assert not model.discovery_requests
+
+
+def test_real_ingestion_five_batches_then_learning_and_pending_tail(
+    connection_factory,
+    postgres_database_url,
+    tmp_path,
+):
+    import hashlib
+
+    from fyralis.app.companyyear import (
+        CompanyYearCorpusExecutor,
+        CorpusExecutionConfig,
+        _worker_principal_from_state,
+    )
+    from fyralis.semantic_loop import LearningDiscoveryOutput, RunCapability
+    from tests.app.test_companyyear_learning_lifecycle import _automatic_lifecycle_corpus
+
+    class DismissModel:
+        calls = 0
+
+        def discover_learning(self, request):
+            self.calls += 1
+            return LearningDiscoveryOutput()
+
+        def test_learning_hypothesis(self, request):
+            raise AssertionError("No hypothesis was proposed")
+
+    model = DismissModel()
+    corpus, company = _automatic_lifecycle_corpus(tmp_path, revise_sources=False)
+    executor = CompanyYearCorpusExecutor.compose(
+        connection_factory,
+        config=CorpusExecutionConfig(assimilation_batch_size=1),
+        normal_write_capabilities=frozenset({RunCapability.OBJECT_STATE}),
+        scientific_learning_model=model,
+    )
+    execution = dict(
+        runtime_digest="a" * 64,
+        database_identity=hashlib.sha256(postgres_database_url.encode()).hexdigest(),
+        state_path=tmp_path / "state.json",
+        execution_id="background-actual-batches",
+    )
+    # Learning configuration no longer requires an ingestion journal.
+    four = executor.execute_runtime(tmp_path, corpus, company, (), max_records=4, **execution)
+    worker = executor.application.learning_worker
+    assert worker is not None
+    principal = _worker_principal_from_state(four)
+    assert worker.run_once(principal)["status"] == "not_due"
+    assert model.calls == 0
+    executor.execute_runtime(tmp_path, corpus, company, (), max_records=1, **execution)
+    assert model.calls == 0
+    result = worker.run_once(principal)
+    with connection_factory() as c:
+        batches = c.execute(
+            "SELECT batch_id,status,principal_digest FROM workflow_assimilation.batches"
+        ).fetchall()
+    assert result["status"] == "completed", (result, batches, _digest(principal))
+    assert result["through_batch_count"] == 5
+    assert model.calls == 1
+    final = executor.execute_runtime(tmp_path, corpus, company, (), **execution)
+    assert final.completed_at is not None
+    assert worker.run_once(principal)["status"] == "not_due"
+    assert model.calls == 1

@@ -527,7 +527,8 @@ class ObjectLocalStateSnapshot(Contract):
     targets: tuple[ObjectLocalStateTarget, ...] = ()
     context_objects: tuple[ObjectLocalStateContextObject, ...] = ()
     discovered_entries: tuple[DiscoveredStateEntry, ...] = Field(
-        default=(), exclude_if=lambda value: not value,
+        default=(),
+        exclude_if=lambda value: not value,
     )
     discovery_omissions: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     history_windows: Annotated[tuple[ObjectLocalStateHistoryWindow, ...], Field(max_length=2)] = ()
@@ -736,6 +737,8 @@ class ObjectLocalStateStore(Protocol):
         *,
         supports: tuple[ObjectLocalStateSupportMutation, ...] = (),
         write_authority: Literal["observed", "synthesized"] = "observed",
+        observed_through_sequence: int | None = None,
+        observed_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateReceipt: ...
 
     def load_version(
@@ -1329,6 +1332,8 @@ class PostgresObjectLocalStateStore:
         *,
         supports: tuple[ObjectLocalStateSupportMutation, ...] = (),
         write_authority: Literal["observed", "synthesized"] = "observed",
+        observed_through_sequence: int | None = None,
+        observed_object_ids: tuple[ObjectId, ...] = (),
     ) -> ObjectLocalStateReceipt:
         if principal.tenant_id != tenant_id:
             raise ObjectLocalStateConflict("Object-local state Principal and tenant must match")
@@ -1398,6 +1403,38 @@ class PostgresObjectLocalStateStore:
                     )
                 return _receipt(replay_rows, replay_support_rows)
 
+            # Serialize observed publication with frontier capture so a lower sequence cannot
+            # commit after a worker has frozen a higher watermark. No model call holds this lock.
+            if write_authority == "observed":
+                cursor.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                    (f"observed-state-frontier:{tenant_id}",),
+                )
+            # Canonical ordering includes read dependencies. Locks last only for publication,
+            # never for model calls, and are shared by Assimilation and Learning writers.
+            locked_ids = sorted({item.object_id for item in effects} | set(observed_object_ids))
+            for object_id in locked_ids:
+                cursor.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                    (f"state-object:{tenant_id}:{object_id}",),
+                )
+            if observed_through_sequence is not None:
+                cursor.execute(
+                    """SELECT 1 FROM semantic_runs.object_local_state_entry_versions
+                       WHERE tenant_id=%s AND access_scope_digest=%s
+                         AND formation_mode='observed' AND object_id=ANY(%s)
+                         AND learning_sequence>%s LIMIT 1""",
+                    (
+                        str(tenant_id),
+                        scope_digest,
+                        list(observed_object_ids),
+                        observed_through_sequence,
+                    ),
+                )
+                if cursor.fetchone() is not None:
+                    raise ObjectLocalStateConflict(
+                        "Learning observed context changed before publication"
+                    )
             now = self._clock.now()
             inserted: list[dict[str, Any]] = []
             for effect in effects:
@@ -2671,9 +2708,7 @@ def _validate_state_support(
         """,
         (str(tenant_id), str(support.evidence_id)),
     )
-    support_bound_object_ids = frozenset(
-        ObjectId(row["object_id"]) for row in cursor.fetchall()
-    )
+    support_bound_object_ids = frozenset(ObjectId(row["object_id"]) for row in cursor.fetchall())
     if not object_local_state_basis_authorizes_target(
         "support",
         support.object_id,

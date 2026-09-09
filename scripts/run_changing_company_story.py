@@ -49,6 +49,7 @@ from fyralis.semantic_loop import (
 from fyralis.semantic_loop import (
     LearningHypothesisOutput as LearningHypothesisOutput,
 )
+from scripts.background_learning_checkpoints import execute_checkpoint
 from scripts.changing_story_prefix import SavedPrefixProvider
 from scripts.evaluate_changing_company_story import evaluate
 from scripts.migrate import apply_migrations
@@ -353,11 +354,13 @@ class StoryLearningControl:
     def test_learning_hypothesis(self, request):
         cases = request.trajectories
         if len(cases) < 3:
-            return fixture_output(request,
+            return fixture_output(
+                request,
                 decision="no_candidate",
                 reason="Insufficient independent comparison cases in this control.",
             )
-        return fixture_output(request,
+        return fixture_output(
+            request,
             decision="learned_belief",
             basis_entry_version_ids=tuple(
                 sorted({entry.entry_version_id for case in cases[:2] for entry in case.entries})
@@ -624,11 +627,11 @@ def main():
             )
             if batch == 6:
                 # Drain the native correction through Reconciliation before the next normal batch.
-                state = executor.execute_runtime(
-                    CORPUS, corpus, company, (), max_records=1, **execution
+                state = execute_checkpoint(
+                    executor, CORPUS, corpus, company, (), max_records=1, **execution
                 )
-            state = executor.execute_runtime(
-                CORPUS, corpus, company, (), max_records=20, **execution
+            state = execute_checkpoint(
+                executor, CORPUS, corpus, company, (), max_records=20, **execution
             )
             snapshot = inspect_database(connect, state.tenant_id)
             assert len(snapshot["batches"]) == batch and all(
@@ -713,7 +716,7 @@ def main():
                 review_checkpoint(run, batch)
         if not args.prepare_only:
             before = model.calls
-            replay = executor.execute_runtime(CORPUS, corpus, company, (), **execution)
+            replay = execute_checkpoint(executor, CORPUS, corpus, company, (), **execution)
             replay_free = before == model.calls and replay.next_ordinal == 162
     except Exception as error:
         failure = {

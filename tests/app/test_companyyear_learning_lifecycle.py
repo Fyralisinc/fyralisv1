@@ -5,8 +5,12 @@ from pathlib import Path
 
 from psycopg import Connection
 
-from fyralis.app.companyyear import CompanyYearCorpusExecutor, CorpusExecutionConfig
-from fyralis.app.companyyear_bundle import iter_execution_events
+from fyralis.app.companyyear import (
+    CompanyYearCorpusExecutor,
+    CorpusExecutionConfig,
+    _worker_principal_from_state,
+)
+from fyralis.app.companyyear_bundle import CorpusExecutionJournal, iter_execution_events
 from fyralis.evaluation.corpus import CorpusPartition
 from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.evaluation.long_horizon import (
@@ -113,7 +117,7 @@ class AutomaticLifecycleModel:
         )
 
 
-def test_companyyear_automatically_writes_then_revises_fallback_belief_after_drains(
+def test_explicit_learning_checkpoints_write_and_revise_without_inline_ingestion_calls(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     postgres_database_url: str,
     tmp_path: Path,
@@ -138,6 +142,24 @@ def test_companyyear_automatically_writes_then_revises_fallback_belief_after_dra
 
     partial = executor.execute_runtime(tmp_path, corpus, company, (), max_records=3, **execution)
     assert partial.next_ordinal == 4
+    assert not model.discovery_requests and not model.hypothesis_requests
+
+    def checkpoint(state):
+        with connection_factory() as c:
+            owner = c.execute(
+                "SELECT object_id FROM objects.objects "
+                "WHERE tenant_id=%s AND object_kind='organization'",
+                (str(state.tenant_id),),
+            ).fetchone()
+        executor.run_learning_checkpoint(
+            state,
+            _worker_principal_from_state(state),
+            CorpusExecutionJournal(journal_path, state.execution_id),
+            fallback_owner_object_id=owner[0],
+            through_ordinal=state.next_ordinal - 1,
+        )
+
+    checkpoint(partial)
     calls_before_recovery = (len(model.discovery_requests), len(model.hypothesis_requests))
     recovered = executor.execute_runtime(tmp_path, corpus, company, (), max_records=0, **execution)
     assert recovered.next_ordinal == 4
@@ -149,6 +171,7 @@ def test_companyyear_automatically_writes_then_revises_fallback_belief_after_dra
         ).fetchone()
         assert counts == (3,)
     completed = executor.execute_runtime(tmp_path, corpus, company, (), **execution)
+    checkpoint(completed)
     calls_after_completion = (
         len(model.discovery_requests),
         len(model.hypothesis_requests),
@@ -225,6 +248,8 @@ def test_companyyear_automatically_writes_then_revises_fallback_belief_after_dra
 
 def _automatic_lifecycle_corpus(
     output_dir: Path,
+    *,
+    revise_sources: bool = True,
 ) -> tuple[LongHorizonMaterializedCorpus, LongHorizonMaterializedCompany]:
     base = _corpus()
     base_company = next(
@@ -297,12 +322,16 @@ def _automatic_lifecycle_corpus(
                 f"Jordan Lee reports {project.canonical_name} is in review. "
                 f"{vendor.canonical_name} still owns its review workflow."
             ),
-            predecessor=initial_signal.revision_key,
-            supersedes=initial_signal.signal_id,
+            predecessor=initial_signal.revision_key if revise_sources else None,
+            supersedes=initial_signal.signal_id if revise_sources else None,
             entity_ids=(author.entity_id, project.entity_id, vendor.entity_id),
         ).model_copy(
             update={
-                "source_item_key": initial_signal.source_item_key,
+                "source_item_key": (
+                    initial_signal.source_item_key
+                    if revise_sources
+                    else f"{project.entity_id}-later-status"
+                ),
                 "source_key": initial_signal.source_key,
                 "source_instance_id": initial_signal.source_instance_id,
                 "source_locator": f"https://confluence.example/{project.entity_id}/v2",
@@ -363,7 +392,7 @@ def _automatic_lifecycle_corpus(
             "semantic_event_count": 6,
             "checkpoint_count": 1,
             "question_count": 1,
-            "revision_count": 3,
+            "revision_count": 3 if revise_sources else 0,
         }
     )
     company = base_company.model_copy(

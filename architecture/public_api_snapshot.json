@@ -30332,6 +30332,19 @@
         "title": "Min Meaningful Transitions",
         "type": "integer"
       },
+      "observed_through_sequence": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Observed Through Sequence"
+      },
       "principal": {
         "$ref": "#/$defs/PrincipalContext"
       },
@@ -30917,6 +30930,19 @@
         "minLength": 1,
         "title": "Learning Scope",
         "type": "string"
+      },
+      "observed_through_sequence": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Observed Through Sequence"
       },
       "principal": {
         "$ref": "#/$defs/PrincipalContext"

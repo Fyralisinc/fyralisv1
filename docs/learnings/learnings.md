@@ -5576,3 +5576,16 @@ State loading and embedding discovery both omitted aliases; fixing only the form
 counterfactual but failed actual checkpoint composition. Align frozen identity payloads and version
 cached results. A runner's completed batch receipt also does not prove every question succeeded;
 inspect per-question answered/replay fields. Preserve partial repairs and failed receipts as evidence.
+
+
+## 2026-09-09 — Count durable completion, and freeze committed State
+
+A scheduler over only the batch table misses the existing single-record ingestion path. Test the
+actual composition defaults as well as constructed receipts, and exclude batch members when
+counting completed individual jobs. Cadence and semantic frontier size are separate controls.
+
+An observed-State sequence watermark must represent committed writes, not merely allocated
+sequence numbers. Serialize frontier capture with short observed-publication transactions; never
+hold those locks during model calls. Timestamp-only history filtering is insufficient when ingestion
+and Learning share a replay clock. Preserve a sequence cutoff through discovery, history, Search,
+write admission and restart, then recheck the inspected Objects under publication locks.
