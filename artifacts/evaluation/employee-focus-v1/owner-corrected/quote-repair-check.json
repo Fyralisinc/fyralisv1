@@ -1,0 +1,7 @@
+{
+  "changed_paths": [
+    "/assessment/cases/1/observations/0/quote"
+  ],
+  "semantic_claims_unchanged": true,
+  "comparison": "normalized typed output accounts for omitted default arrays"
+}

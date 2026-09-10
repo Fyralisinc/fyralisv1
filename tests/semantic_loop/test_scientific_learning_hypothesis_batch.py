@@ -128,3 +128,22 @@ def test_batch_terminal_references_stay_within_each_seed() -> None:
     )
 
     validate_learning_hypothesis_batch_output(batch, exact)
+
+
+def test_company_fallback_orientation_survives_batch_and_old_requests() -> None:
+    original = _request("seed-company", _trajectory(1))
+    raw = original.model_dump(mode="json")
+    assert "is_company_fallback" not in raw["owner_candidates"][0]
+    assert LearningHypothesisRequest.model_validate_json(original.model_dump_json()) == original
+    company = LearningOwnerCandidate(
+        object_id=ObjectId("company"),
+        object_name="Company",
+        object_kind="organization",
+        is_company_fallback=True,
+    )
+    marked = original.model_copy(update={"owner_candidates": (*original.owner_candidates, company)})
+    unmarked = original.model_copy(update={"seed_id": "old"})
+    batch = batch_learning_hypothesis_requests((marked, unmarked))
+    assert batch.individual_requests() == (marked, unmarked)
+    assert batch.individual_requests()[0].owner_candidates[-1].is_company_fallback
+    assert not batch.individual_requests()[1].owner_candidates[0].is_company_fallback

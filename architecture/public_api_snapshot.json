@@ -708,13 +708,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v69-optional-keep",
+            "default": "semantic-state-backed-answering-v72-related-updates",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v35",
+            "default": "capability-calls-v38",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -771,8 +771,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v69-optional-keep",
-          "protocol_version": "capability-calls-v35",
+          "prompt_version": "semantic-state-backed-answering-v72-related-updates",
+          "protocol_version": "capability-calls-v38",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,
@@ -28384,6 +28384,37 @@
         "title": "LearningInvestigationContext",
         "type": "object"
       },
+      "LearningOwnerCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "is_company_fallback": {
+            "default": false,
+            "title": "Is Company Fallback",
+            "type": "boolean"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "object_kind": {
+            "minLength": 1,
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "object_name": {
+            "minLength": 1,
+            "title": "Object Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_id",
+          "object_name",
+          "object_kind"
+        ],
+        "title": "LearningOwnerCandidate",
+        "type": "object"
+      },
       "LearningSeedProposal": {
         "additionalProperties": false,
         "description": "One potentially reusable hypothesis discovered from a frontier.",
@@ -28487,6 +28518,15 @@
         "title": "Learning Run Id",
         "type": "string"
       },
+      "new_entry_version_ids": {
+        "default": [],
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": "New Entry Version Ids",
+        "type": "array"
+      },
       "open_investigation_questions": {
         "default": [],
         "items": {
@@ -28512,6 +28552,14 @@
         },
         "maxItems": 16,
         "title": "Resumable Investigations",
+        "type": "array"
+      },
+      "subject_candidates": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/LearningOwnerCandidate"
+        },
+        "title": "Subject Candidates",
         "type": "array"
       }
     },
@@ -29212,6 +29260,11 @@
       "LearningOwnerCandidate": {
         "additionalProperties": false,
         "properties": {
+          "is_company_fallback": {
+            "default": false,
+            "title": "Is Company Fallback",
+            "type": "boolean"
+          },
           "object_id": {
             "title": "Object Id",
             "type": "string"
@@ -30182,6 +30235,11 @@
       "LearningOwnerCandidate": {
         "additionalProperties": false,
         "properties": {
+          "is_company_fallback": {
+            "default": false,
+            "title": "Is Company Fallback",
+            "type": "boolean"
+          },
           "object_id": {
             "title": "Object Id",
             "type": "string"
@@ -30508,6 +30566,11 @@
   "fyralis.semantic_loop.scientific_learning.LearningOwnerCandidate": {
     "additionalProperties": false,
     "properties": {
+      "is_company_fallback": {
+        "default": false,
+        "title": "Is Company Fallback",
+        "type": "boolean"
+      },
       "object_id": {
         "title": "Object Id",
         "type": "string"
@@ -34718,13 +34781,13 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v69-optional-keep",
+        "default": "semantic-state-backed-answering-v72-related-updates",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
       },
       "protocol_version": {
-        "default": "capability-calls-v35",
+        "default": "capability-calls-v38",
         "minLength": 1,
         "title": "Protocol Version",
         "type": "string"
@@ -38718,13 +38781,13 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v69-optional-keep",
+            "default": "semantic-state-backed-answering-v72-related-updates",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
           },
           "protocol_version": {
-            "default": "capability-calls-v35",
+            "default": "capability-calls-v38",
             "minLength": 1,
             "title": "Protocol Version",
             "type": "string"
@@ -38817,8 +38880,8 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v69-optional-keep",
-          "protocol_version": "capability-calls-v35",
+          "prompt_version": "semantic-state-backed-answering-v72-related-updates",
+          "protocol_version": "capability-calls-v38",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
           "search_max_characters": 20000,

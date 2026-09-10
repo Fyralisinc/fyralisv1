@@ -1,0 +1,13 @@
+{
+  "main": "96ffd9574e940dc2fc1741b03e49589adb296991",
+  "merged_source": "c72440964df55ce90b74c87285e35ff4f8d07e2d",
+  "backups": {
+    "codex/backup-main-before-optional-keep-20260909": "4eded8255397e51eeb45d9a50bb3e15d84c701cf",
+    "codex/backup-demo-before-optional-keep-20260909": "0732754c8a7def3961e9242d4413b251eb2b53fc"
+  },
+  "validated_source_hashes_match_main": true,
+  "tests_passed": 238,
+  "live_run_restarted": false,
+  "remote_push": false,
+  "main_worktree": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep"
+}

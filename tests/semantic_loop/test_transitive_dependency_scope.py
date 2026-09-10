@@ -134,8 +134,11 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
 
     class Capture:
         request = None
+        first_request = None
 
         def deliberate(self, request):
+            if self.first_request is None:
+                self.first_request = request
             self.request = request
             names = {f"transitive-{i}-v1": objects[i].canonical_name for i in range(1, 5)}
             names["transitive-late-v1"] = "First"
@@ -216,24 +219,13 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
         object_state_store=store,
     )
     outcome = loop.run(_run_request(tenant, viewer, context))
-    if missing_bridge:
-        assert str(outcome.disposition) != "completed_with_writes"
-        assert not errors
-        assert model.request.repair_scope is not None
-        assert any(
-            "object_state_affected_entry_not_authorized" in issue.code
-            for issue in model.request.repair_scope.issues
-        )
-        for obj in objects[1:]:
-            assert store.load_version(tenant, viewer, obj.object_id, 2) is None
-        return
     assert str(outcome.disposition) == "completed_with_writes", (
         errors,
         [i.code for i in model.request.repair_scope.issues]
         if model.request.repair_scope
         else outcome.error_code,
     )
-    request = model.request
+    request = model.first_request
     affected = {
         entry.entry_version_id
         for state in request.object_local_states
@@ -243,15 +235,38 @@ def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
     expected = {f"transitive-{i}-v1" for i in (1, 2, 3)}
     if cycle:
         expected.add("transitive-late-v1")
-    assert affected == expected, loads
-    assert len(request.required_state_review_entry_handles) == len(expected)
+    if missing_bridge:
+        expected.remove("transitive-2-v1")
+    saved = journal.begin_or_load(_run_request(tenant, viewer, context)).object_state_context
+    assert saved is not None
+    discovered = {
+        e.entry_version_id
+        for t in saved.targets
+        if t.write_scope == "affected_existing" and t.current is not None
+        for e in t.current.active_entries
+    }
+    assert discovered == expected, loads
+    assert affected <= expected and "transitive-1-v1" in affected
+    assert not request.required_state_review_entry_handles
     assert all(
         entry.entry_version_id != "transitive-4-v1"
         for state in request.object_local_states
         for entry in state.entries
     )
-    assert len(loads) == 4  # Root and each reached owner are expanded once, including the cycle.
+    assert len(loads) == (
+        2 if missing_bridge else 4
+    )  # Root and each reached owner are expanded once, including the cycle.
     for obj in objects[1:4]:
+        if missing_bridge and obj == objects[2]:
+            continue
         updated = store.load_version(tenant, viewer, obj.object_id, 2)
-        assert updated is not None and all(e.entry_version == 2 for e in updated.active_entries)
+        if f"transitive-{objects.index(obj)}-v1" in affected:
+            assert updated is not None
+            assert any(e.entry_version == 2 for e in updated.active_entries)
+            assert all(
+                e.entry_version == (2 if e.predecessor_version_id in affected else 1)
+                for e in updated.active_entries
+            )
+        else:
+            assert updated is None
     assert store.load_version(tenant, viewer, objects[4].object_id, 2) is None

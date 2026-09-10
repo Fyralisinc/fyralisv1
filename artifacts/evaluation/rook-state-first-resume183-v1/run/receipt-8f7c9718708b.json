@@ -1,0 +1,14 @@
+{
+  "completed": false,
+  "database": "fyralis_rook_state183_29c029d0db",
+  "embedding_calls": 7,
+  "failure": {
+    "error": "CorpusExecutionError('assimilation terminated as failed')",
+    "traceback": "Traceback (most recent call last):\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/scripts/run_rook_demo.py\", line 386, in main\n    drive(runtime, rows, ops, run, pause_after=args.pause_after)\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/scripts/run_rook_demo.py\", line 214, in drive\n    value = runtime.ingest([rows[i] for i in op[\"indexes\"]], op[\"at\"])\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/artifacts/evaluation/rook-state-first-resume183-v1/launch.py\", line 33, in ingest\n    results.append(super().ingest(chunk,chunk[-1]['available_at']))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/scripts/run_rook_demo.py\", line 154, in ingest\n    self.state = self.executor._drain_pending(self.state, self.worker)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/src/fyralis/app/companyyear.py\", line 2083, in _drain_pending\n    raise CorpusExecutionError(f\"assimilation terminated as {status.value}\")\nfyralis.app.companyyear.CorpusExecutionError: assimilation terminated as failed\n"
+  },
+  "learning_execution": "independent_five_batch_worker",
+  "learning_physical_calls": 0,
+  "mandatory_status": "failed",
+  "physical_calls": 6,
+  "runtime_unchanged": true
+}

@@ -1,0 +1,5 @@
+# S094 repair and continuation
+
+User authorized removing Object-overlap as a hard update gate for issued related entries, operation-specific repair guidance, bounded malformed-repair correction, exact tests and continuation.
+
+Remove the affected_existing revision/closure overlap gates while retaining current-trigger basis, issued-entry/scope, person/access, grounding and atomicity checks. Preserve legacy closure checks elsewhere. Modify prompt generation using actual rejected ADD presence. Add entry-specific diagnostics to remaining affected-trigger checks. Add a journaled bounded correction for malformed ADD withdrawals, preserving the original rejected calls and frozen siblings across restart; no new database schema or migration. Existing repair budget controls this correction. Preserve historical diagnostics/readers, receipts and old runs. Version prompts/protocol/public defaults. Add tests and exact saved-source replay; resume only after checks in a new clone from proven progress. No flags or dual runtime.

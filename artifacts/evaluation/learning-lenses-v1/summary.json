@@ -1,0 +1,31 @@
+{
+  "decision": "Retain v22; lens candidate not adopted because discovery screen shows no clear incremental benefit. No broader investigation run.",
+  "physical_calls": 8,
+  "logical_calls": 8,
+  "timeouts": 0,
+  "retries": 0,
+  "repairs": 0,
+  "provider_free_tests": 65,
+  "production_search_calls": 0,
+  "db_writes": 0,
+  "hypothesis_tests": 0,
+  "persisted_insights": 0,
+  "token_usage": "not captured by this recorder; characters are not tokens",
+  "metrics": {
+    "baseline": {
+      "seeds": 10,
+      "elapsed_seconds": 213.10290524899028,
+      "prompt_characters": 105369
+    },
+    "candidate": {
+      "seeds": 11,
+      "elapsed_seconds": 217.87394441699143,
+      "prompt_characters": 108781
+    }
+  },
+  "limits": [
+    "one sample per arm, nonblinded self-review",
+    "two real Rook-run State subsets; two synthetic source projections, not independent real-company observations",
+    "discovery only, no insight yield or persistence/QA quality proof"
+  ]
+}

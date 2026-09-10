@@ -1,4 +1,4 @@
-"""Falsification-first Learning over observed Object-State histories.
+"""Evidence-first Learning over observed Object-State histories.
 
 Assimilation writes narrow current State.  This explicitly scheduled loop reads a bounded frontier,
 discovers a few durable hypotheses, and tests each queued seed independently.  Only trusted code
@@ -87,8 +87,8 @@ Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
 SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v18"] = "scientific-learning-v18"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v21"] = (
-    "scientific-learning-prompt-v21"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v25"] = (
+    "scientific-learning-prompt-v25"
 )
 _MAX_FRONTIER_CARRYOVER = 16
 
@@ -153,6 +153,13 @@ class LearningInvestigationContext(Contract):
     target_entry_version_id: NonEmpty | None = None
 
 
+class LearningOwnerCandidate(Contract):
+    object_id: ObjectId
+    object_name: NonEmpty
+    object_kind: NonEmpty
+    is_company_fallback: bool = Field(default=False, exclude_if=lambda value: not value)
+
+
 class LearningDiscoveryRequest(Contract):
     learning_run_id: RunId
     frontier_entries: Annotated[
@@ -168,6 +175,9 @@ class LearningDiscoveryRequest(Contract):
 
     # Runtime-issued maintenance; Discovery cannot omit these exact dependent claims.
     required_challenges: tuple[LearningSeedProposal, ...] = ()
+    # Optional orientation for novel subject selection, not new source/owner authority.
+    new_entry_version_ids: tuple[NonEmpty, ...] = ()
+    subject_candidates: tuple[LearningOwnerCandidate, ...] = ()
 
     @field_validator("open_investigation_questions", mode="before")
     @classmethod
@@ -185,6 +195,19 @@ class LearningDiscoveryRequest(Contract):
             sorted(set(self.open_investigation_questions))
         ):
             raise ValueError("Learning open Investigation questions must be unique and ordered")
+        issued = {entry.entry_version_id: entry for entry in self.frontier_entries}
+        if len(set(self.new_entry_version_ids)) != len(self.new_entry_version_ids) or not set(
+            self.new_entry_version_ids
+        ) <= issued.keys():
+            raise ValueError("Learning new State must be uniquely issued in the frontier")
+        fresh_objects = {
+            object_id
+            for entry_id in self.new_entry_version_ids
+            for object_id in (issued[entry_id].object_id, *issued[entry_id].grounded_object_ids)
+        }
+        candidate_ids = [candidate.object_id for candidate in self.subject_candidates]
+        if len(set(candidate_ids)) != len(candidate_ids) or not set(candidate_ids) <= fresh_objects:
+            raise ValueError("Learning subjects must be unique Objects linked to new State")
         return self
 
 
@@ -209,12 +232,6 @@ class LearningDiscoveryOutput(Contract):
         if any(item is not None for item in targeted[first_novel:]):
             raise ValueError("Learning belief challenges must precede novel hypotheses")
         return self
-
-
-class LearningOwnerCandidate(Contract):
-    object_id: ObjectId
-    object_name: NonEmpty
-    object_kind: NonEmpty
 
 
 class LearningSearchRound(Contract):
@@ -1289,7 +1306,18 @@ class PostgresScientificLearningLoop:
                     SELECT 1 FROM semantic_runs.learning_seeds pending
                     WHERE pending.tenant_id=inquiry.tenant_id
                       AND pending.seed_json->>'resume_investigation_id'=inquiry.investigation_id
-                      AND (pending.status IN ('queued','testing')
+                      AND ((pending.status IN ('queued','testing') AND NOT EXISTS (
+                              SELECT 1 FROM semantic_runs.background_learning_jobs job
+                              WHERE job.tenant_id=pending.tenant_id
+                                AND job.job_id=pending.learning_run_id AND job.status='failed'
+                                AND pending.state_transition IS NULL
+                                AND NOT EXISTS (
+                                    SELECT 1 FROM semantic_runs.attempts attempt
+                                    WHERE attempt.tenant_id=pending.tenant_id
+                                      AND attempt.semantic_run_id=pending.semantic_run_id
+                                      AND attempt.status='inflight'
+                                )
+                           ))
                            OR (inquiry.status='resolved' AND pending.status='completed'))
                   )
                 ORDER BY inquiry.created_at, inquiry.investigation_id LIMIT 100
@@ -1426,6 +1454,13 @@ class PostgresScientificLearningLoop:
                         target_entry_version_id=target["entry_version_id"],
                     )
                 )
+            subject_rows = cursor.execute(
+                """SELECT object_id, canonical_name, object_kind FROM objects.objects
+                   WHERE tenant_id=%s AND object_id=ANY(%s)
+                     AND object_kind IN ('person','project','organization')
+                   ORDER BY object_id""",
+                (str(request.tenant_id), sorted(new_objects)),
+            ).fetchall()
             model_request = LearningDiscoveryRequest(
                 learning_run_id=request.learning_run_id,
                 frontier_entries=tuple(
@@ -1447,6 +1482,15 @@ class PostgresScientificLearningLoop:
                 resumable_investigations=resumable,
                 active_synthesized_entries=active_synthesized_entries,
                 required_challenges=tuple(required_challenges),
+                new_entry_version_ids=tuple(row["entry_version_id"] for row in chosen_new),
+                subject_candidates=tuple(
+                    LearningOwnerCandidate(
+                        object_id=ObjectId(row["object_id"]),
+                        object_name=row["canonical_name"],
+                        object_kind=row["object_kind"],
+                    )
+                    for row in subject_rows
+                ),
             )
             row = self._insert_frontier_batch(
                 cursor,
@@ -2109,6 +2153,9 @@ class PostgresScientificLearningLoop:
                     object_id=item,
                     object_name=by_id[item]["canonical_name"],
                     object_kind=by_id[item]["object_kind"],
+                    is_company_fallback=(
+                        item == company and by_id[item]["object_kind"] == "organization"
+                    ),
                 )
                 for item in ordered_ids
                 if item in by_id
@@ -3364,13 +3411,21 @@ def _bounded_case_entries(
 
 def render_learning_discovery_prompt(request: LearningDiscoveryRequest) -> str:
     payload = request.model_dump(mode="json")
-    return """Discover at most four consequential, falsifiable hypotheses from new observed Object
-State. Do not summarize the frontier and do not claim a hypothesis is already true.
+    return """Discover at most four useful questions about relationships, changes, constraints or
+recurring patterns supported by the observed Object State. Start with concrete observations:
+identify what connects them and what additional understanding their comparison could establish.
+Use hypothesis for this provisional question; its scope must fit the available cases. Do not
+invent a population-wide frequency, superiority or causal comparison from a single event.
+Prefer a bounded relationship answerable from existing company history over a research question
+requiring unperformed experiments. Do not merely summarize the frontier or assume a conclusion.
 
 First examine the issued active synthesized beliefs. If new State may materially weaken, narrow,
 retire, or revise one, emit that challenge before any novel hypothesis and set its exact
 target_entry_version_id. Next examine resumable_investigations: when the new State addresses its
-resolution need, resume that inquiry before inventing a new hypothesis. Set resume_investigation_id
+resolution need, resume that inquiry before inventing a new hypothesis. Topic overlap alone is
+insufficient: explain in why_useful which missing observation the new State supplies or contradicts.
+If the decisive gap is unchanged, leave the inquiry open without spending a seed on it.
+Set resume_investigation_id
 to its issued identity and retain its exact question and original focus population. Include new
 frontier evidence for the resumption; the complete prior cases are fetched for hypothesis testing.
 A resolved inquiry may have been answered locally by Assimilation before Learning ran. Give that
@@ -3380,14 +3435,31 @@ closure reason is orientation, not evidence. Do not reopen a resolved inquiry or
 answer automatically warrants a learned belief. For a resolved inquiry choose learned_belief
 or no_candidate; a distinct further uncertainty requires its own new discovery question.
 Then use remaining capacity for novel hypotheses with a null target and null resume identity.
+Within that remaining capacity, consider at most ONE focused question about an issued
+subject_candidates Object: a person, project, or organization whose customer relationship is
+established by the observed State. Organization kind alone does not establish a customer.
+Choose only when new_entry_version_ids contain a consequential change that could alter our
+understanding of that subject: responsibility, scope, a decision or assumption, an outcome,
+acceptance condition, or dependency. Carryover and a repeated mention are not fresh triggers.
+Use the subject's grounded links across project-owned State, not only State it owns. Do not rank
+subjects by mention count, visibility, or title. State the chosen subject naturally in hypothesis;
+in why_useful explain the particular new observation, the connection worth investigating, and
+what would confirm or weaken it. A role list, copied status, or unchanged gap is not enough.
+Revisit an earlier subject only when new observations could materially revise its understanding
+or resolve its recorded uncertainty. Do not manufacture a finding or repeat an existing question.
+Use the other available capacity for general company discovery; no subject or category quota
+must be filled. Relationships, decisions and recurring patterns can connect subjects without
+inventing Objects for them. Subject metadata is orientation, not additional evidence; every seed
+still cites issued frontier State and routes only through Objects grounded in those cited entries.
 Do not propose a copied operational status or source-stated rule as new Learning. Seek a material
 comparison or relationship that adds understanding, and preserve all source qualifications,
 including whether a notification was public rather than whether it occurred.
 
 Each seed must reference one to twelve issued trigger State versions and only their issued Objects.
-The hypothesis itself must state its population and tested relationship naturally. Existing open
-Investigation questions suppress broader, narrower, or reworded duplicates. An issued resumption
-is the explicit exception: revisit the same question as its requested facts arrive.
+The hypothesis itself must state its bounded subject and proposed relationship naturally.
+Existing open Investigation questions suppress broader, narrower, or reworded duplicates.
+An issued resumption is the explicit exception: revisit the same question as its requested
+facts arrive.
 You do not need to
 account for unselected frontier entries; trusted code carries a bounded subset forward once.
 
@@ -3400,6 +3472,14 @@ _LEARNING_HYPOTHESIS_INSTRUCTIONS = (
     + """
 Test the issued hypothesis over observed State. Prior synthesized statements and inquiry notes are
 orientation, never observed proof. Source-lineage IDs expose overlap, not independent cases.
+First reconstruct the actual cases and their conditions, then determine the most useful conclusion
+they warrant. Examine exceptions and alternative explanations. A bounded descriptive relationship
+among known facts can add understanding without establishing comparative frequency or causality.
+Do not add stronger claims merely to make the result sound scientific. For a new question, consider
+a narrower supported answer before requesting experiments the records cannot supply; explain its
+limits explicitly. The existing grounding and falsification requirements still apply.
+For an existing inquiry, a narrower finding does not settle its broader original question: leave
+that inquiry unresolved unless its actual resolution need is answered. Do not silently replace it.
 Return assessment for investigation or learned_belief. Search/no_candidate may leave it null.
 Quote exact observed clauses; trusted code derives establishing State lineage from those references.
 History trajectory_id and episode_id are legacy container identities, never observation counts.

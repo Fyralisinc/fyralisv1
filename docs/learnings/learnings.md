@@ -5748,3 +5748,100 @@ only issued detailed observed entries under the right owner, but omission is per
 both omission and voluntary review through the real runtime. A support-overlap selector must also
 receive already-visible corroborating handles; a manually constructed selector test alone misses
 an ordinary-turn projection that always empties them.
+
+
+## 2026-09-09 — Relationship discovery and source hydration are separate decisions
+
+A transitive relationship expansion can identify useful State without justifying loading every
+supporting source or making each entry a mandatory review. In the saved failure,38 related entries
+required130 distinct sources and tripped a100-record cap even though every source was readable.
+Budget optional context independently, preserve source-linked review, and request source detail when
+needed. Broad exception labels must preserve the underlying constraint; a deterministic recall
+limit should not masquerade as unavailable Evidence. Provider-free context reachability does not
+establish that a live model will retrieve every source needed for a qualified revision.
+
+
+## 2026-09-09 — Shared validation repairs need a consumer audit
+
+State admission already tolerated grammatical it/its and seed authors, while investigation admission
+retained old rules. S080 alternated between those rejections through four repairs. Put grammatical
+handling in shared grounding and test both original failed outputs and negative identity controls.
+Use genuinely unresolved person references in repair tests; grammatical clauses are not valid
+fixtures for an Object identity failure.
+
+
+## 2026-09-09 — Repair malformed replacements against the original proposal
+
+A rejected replacement is not a new semantic baseline. Journal its correction diagnostic while
+retaining the original repair scope, change obligations and frozen siblings. Otherwise restart can
+silently promote an attempted withdrawal into accepted intent. Repair guidance should describe
+operations actually present; a revision-only proposal should not receive ADD withdrawal guidance.
+
+
+## 2026-09-09 — Research questions can consume Learning without adding understanding
+
+Rook produced thirteen completed investigation decisions, not rejected learned-belief proposals.
+Several questions required unperformed comparisons. Start discovery with actual observations and
+let their scope determine the claim; topic-related updates alone do not resolve missing evidence.
+Treat a worker failure and its seed reservations together: a settled failed job with no pending
+write must not suppress fresh investigation discovery forever. Preserve immutable failure history.
+
+
+## 2026-09-09 — Attention labels can duplicate existing evidence-first guidance
+
+The lens candidate and evidence-first baseline independently found the same cross-project
+exceptions and minority delivery dependency. A richer topic list did not establish richer learning,
+and an extra question can consume work without adding an answerable connection. Compare against
+the actual repaired baseline, freeze inputs before outputs, and judge discoveries separately from
+tested or persisted insights. One nonblinded comparison cannot establish a universal prompt effect.
+
+
+## 2026-09-09 — Employee mentions do not establish employee understanding
+
+A person can appear in many project histories while discovery keeps asking project-level questions.
+In the Luis assay, added early history improved a targeted role synthesis but did not make generic
+discovery select his trajectory. Separate data availability, question selection and explanatory
+value; don't claim that grounded biographical reconstruction or pure assessment acceptance proves
+deep learning. Inspect actual post-seed history expansion before attributing every miss to retrieval.
+
+
+## 2026-09-09 — Evaluation owners can confound discovery quality
+
+A generic cross-project comparison declined because the assay omitted the existing company owner,
+while employee-focused comparisons had suitable employee owners. Repeat paired assessments with
+equal owner pools before attributing that difference to semantic quality. Preserve original results.
+Subject-focused discovery improved employee attention in two cases, but bounded analogies are not
+proof of unique employee expertise, causal impact or deep explanatory value. Actual Search execution
+is also insufficient: compare newly retrieved entries with the final establishing basis.
+
+
+## 2026-09-09 — Carryover is context, not a new focused-investigation trigger
+
+The same State may be exposed again as bounded carryover. Derive subject candidates from fresh
+visible versions, and distinguish those IDs in the model request; otherwise old employee/customer
+mentions can repeatedly nominate a subject. Registered organization kind still does not establish
+a customer relationship. Keep importance and novelty judgments semantic rather than replacing
+them with mention-count scoring or a mandatory per-category quota.
+
+
+## 2026-09-09 — An issued owner can still be semantically overlooked
+
+In the real focused-Learning worker test, the Relay/Harbor comparison was judged supported and
+useful but rejected for no company owner, even though Rook Systems was explicitly issued. Two
+other bounded comparisons used that same owner successfully. Distinguish missing owner context
+from model refusal or oversight before changing wiring. A company may own a bounded cross-project
+comparison without that comparison establishing a company-wide rule; clarifying this distinction
+is a candidate repair, not yet live-qualified. Successful learned publication and explicit QA use
+do not by themselves prove improved answers or Search-based discovery: the paired observed-only
+answer was also correct, and neither Learning nor QA searched in this test. Preserve those proof
+boundaries. See artifacts/evaluation/focused-learning-e2e-v1/report.md.
+
+
+## 2026-09-09 — Labeling the company role resolves the observed owner ambiguity
+
+Explicit company-fallback orientation plus ownership-versus-scope guidance recovered the frozen
+Relay/Harbor comparison without expanding its claim. A Harbor-specific control searched and kept
+Harbor ownership. These single live samples support the narrow repair, not universal reliability.
+Preserve normal uncertainty behavior: a control requesting Search is not itself a regression or
+a reason to force a belief. Its30 newly found State versions were not cited in the final assessment,
+so Search activity alone still does not establish a novel evidentiary contribution.

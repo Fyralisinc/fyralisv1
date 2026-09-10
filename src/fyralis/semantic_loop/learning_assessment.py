@@ -178,7 +178,14 @@ Search if a missing material comparison can be recovered. Otherwise preserve act
 
 Choose the owner from issued candidates by whose property, behavior or question the claim concerns.
 An incidental common participant is not the owner just because several histories reference it.
-Use an issued company owner only for a genuinely company-scoped conclusion. Never invent an owner.
+An owner candidate marked is_company_fallback is the configured company owner. Use it for a
+supported cross-project or cross-person conclusion when no more specific issued owner fits.
+Where a conclusion belongs is distinct from how broadly it applies: the company can own a
+comparison limited to two projects without that comparison establishing a company-wide rule.
+Keep the supported scope and qualifications; this fallback supplies neither evidence nor license
+to generalize. Prefer a more specific owner for a claim about that project's or person's own
+property. Do not reject a supported cross-project conclusion for lack of an owner when the issued
+company fallback fits. Never infer the company fallback from organization kind or invent an owner.
 If no issued candidate appropriately owns a new conclusion, return no_candidate and identify the
 missing owner context in the reason. Do not propose an unwritable learned_belief with a null owner
 or turn this representational limitation into an empirical Investigation.

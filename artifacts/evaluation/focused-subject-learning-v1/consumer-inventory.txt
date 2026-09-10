@@ -1,0 +1,103 @@
+tests/evaluation/test_scientific_learning_retained_shadow.py:14:    LearningDiscoveryRequest,
+tests/evaluation/test_scientific_learning_retained_shadow.py:62:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+tests/app/test_companyyear_learning_lifecycle.py:30:    LearningDiscoveryRequest,
+tests/app/test_companyyear_learning_lifecycle.py:48:        self.discovery_requests: list[LearningDiscoveryRequest] = []
+tests/app/test_companyyear_learning_lifecycle.py:51:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+architecture/public_api_snapshot.json:28186:  "fyralis.semantic_loop.scientific_learning.LearningDiscoveryRequest": {
+tests/providers/test_codex_cli.py:43:    LearningDiscoveryRequest,
+tests/providers/test_codex_cli.py:1444:    discovery_request = LearningDiscoveryRequest(
+scripts/run_scientific_learning_retained_shadow.py:26:    LearningDiscoveryRequest,
+scripts/run_scientific_learning_retained_shadow.py:34:    render_learning_discovery_prompt,
+scripts/run_scientific_learning_retained_shadow.py:162:        request: LearningDiscoveryRequest | LearningHypothesisRequest,
+scripts/run_scientific_learning_retained_shadow.py:205:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+scripts/run_scientific_learning_retained_shadow.py:209:            render_learning_discovery_prompt(request),
+scripts/run_scientific_learning_live_assay.py:28:    LearningDiscoveryRequest,
+scripts/run_scientific_learning_live_assay.py:35:    render_learning_discovery_prompt,
+scripts/run_scientific_learning_live_assay.py:60:    request: LearningDiscoveryRequest | LearningHypothesisRequest
+scripts/run_scientific_learning_live_assay.py:192:    routine_frontier = LearningDiscoveryRequest(
+scripts/run_scientific_learning_live_assay.py:855:        if isinstance(fixture.request, LearningDiscoveryRequest):
+scripts/run_scientific_learning_live_assay.py:856:            prompt = render_learning_discovery_prompt(fixture.request)
+tests/semantic_loop/test_focused_subject_learning.py:11:    LearningDiscoveryRequest,
+tests/semantic_loop/test_focused_subject_learning.py:27:    return LearningDiscoveryRequest(
+tests/semantic_loop/test_focused_subject_learning.py:52:    restored = LearningDiscoveryRequest.model_validate(raw, strict=False)
+tests/semantic_loop/test_focused_subject_learning.py:74:        LearningDiscoveryRequest.model_validate(raw, strict=False)
+scripts/run_scientific_learning_world_model.py:32:    LearningDiscoveryRequest,
+scripts/run_scientific_learning_world_model.py:36:    render_learning_discovery_prompt,
+scripts/run_scientific_learning_world_model.py:63:        self.discovery_requests: list[LearningDiscoveryRequest] = []
+scripts/run_scientific_learning_world_model.py:67:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+scripts/run_scientific_learning_world_model.py:74:                render_learning_discovery_prompt(request),
+scripts/run_scientific_learning_world_model.py:96:        request: LearningDiscoveryRequest | LearningHypothesisRequest,
+tests/semantic_loop/test_scientific_learning.py:34:    LearningDiscoveryRequest,
+tests/semantic_loop/test_scientific_learning.py:48:    render_learning_discovery_prompt,
+tests/semantic_loop/test_scientific_learning.py:76:        self.discovery_requests: list[LearningDiscoveryRequest] = []
+tests/semantic_loop/test_scientific_learning.py:79:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+tests/semantic_loop/test_scientific_learning.py:178:        self.discovery_requests: list[LearningDiscoveryRequest] = []
+tests/semantic_loop/test_scientific_learning.py:181:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+tests/semantic_loop/test_scientific_learning.py:336:    request = LearningDiscoveryRequest(
+tests/semantic_loop/test_scientific_learning.py:367:    request = LearningDiscoveryRequest(
+tests/semantic_loop/test_scientific_learning.py:386:    prompt = render_learning_discovery_prompt(request)
+tests/semantic_loop/test_scientific_learning.py:393:    request = LearningDiscoveryRequest(
+tests/semantic_loop/test_scientific_learning.py:461:    request = LearningDiscoveryRequest(
+tests/semantic_loop/test_scientific_learning.py:512:    request = LearningDiscoveryRequest(
+tests/semantic_loop/test_scientific_learning.py:648:        def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+scripts/run_companyyear_learning_lifecycle_assay.py:31:    LearningDiscoveryRequest,
+scripts/run_companyyear_learning_lifecycle_assay.py:35:    render_learning_discovery_prompt,
+scripts/run_companyyear_learning_lifecycle_assay.py:54:        self.discovery_requests: list[LearningDiscoveryRequest] = []
+scripts/run_companyyear_learning_lifecycle_assay.py:57:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+scripts/run_companyyear_learning_lifecycle_assay.py:64:                render_learning_discovery_prompt(request),
+scripts/run_companyyear_learning_lifecycle_assay.py:86:        request: LearningDiscoveryRequest | LearningHypothesisRequest,
+tests/evaluation/test_scientific_learning_live_assay.py:5:from fyralis.semantic_loop import LearningDiscoveryRequest, LearningHypothesisRequest
+tests/evaluation/test_scientific_learning_live_assay.py:33:    assert isinstance(fixtures["SL01"].request, LearningDiscoveryRequest)
+src/fyralis/evaluation/scientific_learning_world_model.py:40:    LearningDiscoveryRequest,
+src/fyralis/evaluation/scientific_learning_world_model.py:165:    discovery_requests: list[LearningDiscoveryRequest]
+src/fyralis/evaluation/scientific_learning_world_model.py:168:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput: ...
+src/fyralis/evaluation/scientific_learning_world_model.py:179:        self.discovery_requests: list[LearningDiscoveryRequest] = []
+src/fyralis/evaluation/scientific_learning_world_model.py:182:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+src/fyralis/evaluation/scientific_learning_world_model.py:732:    request: LearningDiscoveryRequest | LearningHypothesisRequest,
+src/fyralis/evaluation/scientific_learning_world_model.py:738:            if isinstance(request, LearningDiscoveryRequest)
+tests/semantic_loop/test_scientific_learning_seed_batch_runtime.py:14:    LearningDiscoveryRequest,
+tests/semantic_loop/test_scientific_learning_seed_batch_runtime.py:27:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+scripts/run_changing_company_story.py:46:    render_learning_discovery_prompt,
+scripts/run_changing_company_story.py:189:            render_learning_discovery_prompt(request),
+scripts/run_full_system_e2e_100.py:80:    LearningDiscoveryRequest,
+scripts/run_full_system_e2e_100.py:90:    render_learning_discovery_prompt,
+scripts/run_full_system_e2e_100.py:165:        self.discovery_requests: list[LearningDiscoveryRequest] = []
+scripts/run_full_system_e2e_100.py:169:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+scripts/run_full_system_e2e_100.py:200:        self.discovery_requests: list[LearningDiscoveryRequest] = []
+scripts/run_full_system_e2e_100.py:205:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+scripts/run_full_system_e2e_100.py:210:            prompt=render_learning_discovery_prompt(request),
+scripts/run_scientific_learning_lifecycle_assay.py:24:    LearningDiscoveryRequest,
+scripts/run_scientific_learning_lifecycle_assay.py:32:    render_learning_discovery_prompt,
+scripts/run_scientific_learning_lifecycle_assay.py:75:    LearningDiscoveryRequest,
+scripts/run_scientific_learning_lifecycle_assay.py:120:    discovery = LearningDiscoveryRequest(
+scripts/run_scientific_learning_lifecycle_assay.py:161:def _oracle_discovery(request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+scripts/run_scientific_learning_lifecycle_assay.py:284:    discovery_prompt = render_learning_discovery_prompt(discovery)
+scripts/run_scientific_learning_lifecycle_assay.py:331:    model_request = cast(LearningDiscoveryRequest | LearningHypothesisRequest, request)
+scripts/run_scientific_learning_lifecycle_assay.py:333:        render_learning_discovery_prompt(model_request)
+scripts/run_scientific_learning_lifecycle_assay.py:334:        if isinstance(model_request, LearningDiscoveryRequest)
+src/fyralis/providers/fake.py:5:    LearningDiscoveryRequest,
+src/fyralis/providers/fake.py:32:        self.learning_discovery_requests: list[LearningDiscoveryRequest] = []
+src/fyralis/providers/fake.py:47:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+src/fyralis/providers/codex_cli.py:36:    LearningDiscoveryRequest,
+src/fyralis/providers/codex_cli.py:74:    render_learning_discovery_prompt,
+src/fyralis/providers/codex_cli.py:406:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
+src/fyralis/providers/codex_cli.py:410:            prompt=render_learning_discovery_prompt(request),
+src/fyralis/providers/codex_cli.py:2313:def _learning_discovery_schema(request: LearningDiscoveryRequest) -> dict[str, object]:
+src/fyralis/semantic_loop/__init__.py:114:    LearningDiscoveryRequest,
+src/fyralis/semantic_loop/__init__.py:131:    render_learning_discovery_prompt,
+src/fyralis/semantic_loop/__init__.py:260:    "LearningDiscoveryRequest",
+src/fyralis/semantic_loop/__init__.py:389:    "render_learning_discovery_prompt",
+src/fyralis/semantic_loop/scientific_learning.py:90:SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v24"] = (
+src/fyralis/semantic_loop/scientific_learning.py:162:class LearningDiscoveryRequest(Contract):
+src/fyralis/semantic_loop/scientific_learning.py:189:    def ordered_frontier(self) -> LearningDiscoveryRequest:
+src/fyralis/semantic_loop/scientific_learning.py:655:    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput: ...
+src/fyralis/semantic_loop/scientific_learning.py:749:    request: LearningDiscoveryRequest, output: LearningDiscoveryOutput
+src/fyralis/semantic_loop/scientific_learning.py:804:    request: LearningDiscoveryRequest, output: LearningDiscoveryOutput
+src/fyralis/semantic_loop/scientific_learning.py:933:        model_request = LearningDiscoveryRequest.model_validate_json(
+src/fyralis/semantic_loop/scientific_learning.py:1463:            model_request = LearningDiscoveryRequest(
+src/fyralis/semantic_loop/scientific_learning.py:1515:        model_request: LearningDiscoveryRequest | None,
+src/fyralis/semantic_loop/scientific_learning.py:1613:        self, request: LearningDiscoveryRequest, output: LearningDiscoveryOutput
+src/fyralis/semantic_loop/scientific_learning.py:1638:                for item in LearningDiscoveryRequest.model_validate_json(
+src/fyralis/semantic_loop/scientific_learning.py:1846:            discovery = LearningDiscoveryRequest.model_validate_json(json.dumps(row[0]))
+src/fyralis/semantic_loop/scientific_learning.py:2274:                        SCIENTIFIC_LEARNING_PROMPT_VERSION,
+src/fyralis/semantic_loop/scientific_learning.py:3408:def render_learning_discovery_prompt(request: LearningDiscoveryRequest) -> str:

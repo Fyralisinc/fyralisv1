@@ -437,35 +437,30 @@ class SemanticLoop:
             self._journal.mark_terminal(request, lease, outcome)
             return outcome
         state_context = request.context
-        if object_state_snapshot is not None and self._evidence_hydrator is not None:
+        if (
+            request.mode == RunMode.QUESTION
+            and object_state_snapshot is not None
+            and self._evidence_hydrator is not None
+        ):
             try:
                 state_context = self._hydrate_discovered_state(
                     request,
                     state_context,
                     object_state_snapshot,
                 )
-                recall_evidence_ids = _referenced_state_recall_evidence_ids(object_state_snapshot)
-                if recall_evidence_ids:
-                    hydration = self._evidence_hydrator.hydrate_evidence(
-                        request.tenant_id,
-                        request.principal,
-                        request.context.snapshot,
-                        recall_evidence_ids,
-                    )
-                    state_context = _merge_evidence_hydration(state_context, hydration)
                 exposure = self._exposure_resolver.expose(
                     request.tenant_id,
                     request.principal,
                     state_context,
                 )
-            except (ObjectLocalStateConflict, RetrievalError):
+            except (ObjectLocalStateConflict, RetrievalError) as error:
                 outcome = self._failed(
                     request,
                     journal.semantic_calls,
                     journal.search_count,
                     journal.repair_count,
                     SemanticDisposition.FAILED_RETRYABLE,
-                    "object_state_basis_unavailable",
+                    _validation_error_code("object_state_basis_unavailable", error),
                 )
                 self._journal.mark_terminal(request, lease, outcome)
                 return outcome
@@ -524,6 +519,15 @@ class SemanticLoop:
                 self._journal.mark_terminal(request, lease, outcome)
                 return outcome
             if attempt.error_code is not None:
+                if (
+                    attempt.error_code.startswith("repair_response_invalid:")
+                    and state.pending_repair is not None
+                ):
+                    state.pending_repair = _repair_response_feedback(
+                        state.pending_repair, attempt.error_code
+                    )
+                    state.semantic_repairs += 1
+                    continue
                 try:
                     state.pending_repair = _pending_from_error(
                         attempt.response.calls,
@@ -731,6 +735,14 @@ class SemanticLoop:
             state.pending_repair = error.pending
             return None
         except _StructuralResponse as error:
+            if state.pending_repair is not None and error.code == "repair_add_withdrawal_invalid":
+                diagnostic = "repair_response_invalid:" + error.code
+                self._journal.mark_attempt_error(request, lease, attempt_number, diagnostic)
+                state.semantic_repairs += 1
+                state.pending_repair = _repair_response_feedback(state.pending_repair, diagnostic)
+                if state.semantic_repairs <= request.config.max_semantic_repairs:
+                    return None
+                error = _StructuralResponse("semantic_repair_exhausted")
             outcome = self._failed(
                 request,
                 attempt_number,
@@ -924,6 +936,13 @@ class SemanticLoop:
                     item.historical_states for item in object_local_states
                 ),
                 state_only=state_only,
+                repair_has_additions=bool(
+                    state.pending_repair
+                    and any(
+                        isinstance(call, UpdateObjectStateCall) and call.add
+                        for call in state.pending_repair.scope.invalid_calls
+                    )
+                ),
             ),
             context=safe_context,
             model_evidence_handles=model_evidence_handles,
@@ -2200,8 +2219,7 @@ def _required_state_review_entry_handles(
         if context.write_scope in {"direct", "affected_existing", "referenced_close_only"}
         for entry in context.entries
         if entry.formation_mode == "observed" and entry.presentation == "detailed"
-        if context.write_scope in {"affected_existing", "referenced_close_only"}
-        or changed_evidence_handles.intersection(
+        if changed_evidence_handles.intersection(
             (*entry.supporting_evidence_handles, *entry.corroborating_evidence_handles)
         )
     )
@@ -2428,7 +2446,6 @@ def _object_local_state_contexts(
             if target.current is not None
             for entry in target.current.active_entries
             if entry.formation_mode == "synthesized"
-            or target.write_scope in {"affected_existing", "referenced_close_only"}
         )
         trigger_handles = set(request.context.trigger.evidence_handles)
         evidence_by_handle = {item.handle: item for item in state.exposure.evidence}
@@ -2669,28 +2686,8 @@ def _initial_model_evidence_handles(
     )
 
 
-MAX_REFERENCED_STATE_RECALL_EVIDENCE = 100
+MAX_REFERENCED_STATE_RECALL_EVIDENCE = 200
 MAX_REFERENCED_STATE_RECALL_CHARACTERS = 100_000
-
-
-def _referenced_state_recall_evidence_ids(
-    snapshot: ObjectLocalStateSnapshot,
-) -> tuple[EvidenceId, ...]:
-    evidence_ids = tuple(
-        dict.fromkeys(
-            evidence_id
-            for target in snapshot.targets
-            if target.write_scope in {"affected_existing", "referenced_close_only"}
-            and target.current is not None
-            for entry in target.current.active_entries
-            for evidence_id in entry.full_support_evidence_ids
-        )
-    )
-    if len(evidence_ids) > MAX_REFERENCED_STATE_RECALL_EVIDENCE:
-        raise ObjectLocalStateConflict(
-            "referenced State basis exceeds the configured Evidence recall limit"
-        )
-    return evidence_ids
 
 
 def _merge_evidence_hydration(
@@ -3034,9 +3031,22 @@ def _repair_tools(
     )
 
 
+def _repair_response_feedback(pending: _PendingRepair, diagnostic: str) -> _PendingRepair:
+    # Keep the original proposal/obligations, not the malformed replacement, as repair authority.
+    scope = pending.scope.model_copy(
+        update={
+            "issues": (
+                pending.scope.issues[0],
+                SemanticIssue(code=diagnostic),
+            )
+        }
+    )
+    return _PendingRepair(pending.original_calls, scope, pending.error_code)
+
+
 def _repair_instruction_code(state: _ExecutionState) -> str | None:
     if state.pending_repair is not None:
-        return state.pending_repair.scope.issues[0].code
+        return ",".join(issue.code for issue in state.pending_repair.scope.issues)
     if state.protocol_issues:
         return state.protocol_issues[0].code
     return None

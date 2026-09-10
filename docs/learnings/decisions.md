@@ -8311,3 +8311,84 @@ ABSTAIN rules remain. Preserve the newer aggregate-cap removal and precise repai
 Two independent backups retain pre-merge main and the current demo implementation. Integration
 uses a separate worktree; existing worktrees, dirty changes, databases and receipts remain intact.
 No remote push or live demo restart is part of this merge.
+
+
+## 2026-09-09 — State relevance does not mandate exhaustive Evidence review
+
+For assimilation/reconciliation, expose relevant State without automatically hydrating its history
+or all affected-entry support. Apply source-overlap review accounting equally to direct and related
+observed entries. This supersedes mandatory review based only on affected_existing or legacy
+referenced_close_only scope. Retain scope permissions, correction checks, provenance and atomicity.
+Search retrieves missing Evidence as needed; State itself remains orientation, not independent
+Evidence. Related targets no longer bypass State routing budgets merely due to their scope.
+Raise existing historical recall count budget to200; retain character budgets. No new tool, schema,
+flag or compatibility path. Question answering remains source-grounded with existing hydration.
+
+
+## 2026-09-09 — Grammatical reference is not unresolved Object identity
+
+Handle it/its consistently in shared exact grounding, rather than with operation-local exceptions.
+Do not infer referents or bindings. Preserve exact-name and person identity enforcement. For
+investigations, issued native authors of seed Evidence are authorized identities, matching State
+admission. No new author resolution is performed. This supersedes the State-only grammatical bypass.
+
+
+## 2026-09-09 — Issued related-entry changes use Evidence relevance, not Object overlap
+
+User explicitly authorized removing Object-overlap as a hard update requirement for issued related
+State. Preserve discovery and scope selection, current-trigger support, identity/access, citation,
+State consistency and atomicity. This supersedes the affected_existing revision/closure overlap gate.
+Keep legacy/direct closure rules outside that scope. Native authors must not become broad graph
+roots merely to work around a relevance failure.
+
+Malformed ADD withdrawals during repair receive bounded correction within the existing semantic
+repair budget. Preserve original obligations and frozen siblings through journal replay using an
+explicit repair_response_invalid attempt diagnostic. This is an active journal reader, not a
+transient compatibility mode. Other structural errors retain existing policy.
+
+
+## 2026-09-09 — Evidence-first Learning and failed resumption eligibility
+
+Discover useful relationships from concrete observed cases before choosing claim scope. Prefer
+answerable bounded questions; do not manufacture comparative frequency or causal claims from
+single events. Testing considers supported narrower answers to new questions and explicitly keeps
+an existing broader inquiry unresolved unless its actual resolution need is met. Resume only when
+new observations address that need, not merely its topic. Retain empirical grounding, falsification,
+source/access checks and the existing model/output contracts. Prompt v22 replaces v21 guidance.
+
+A failed background job's unfinished seed does not reserve its inquiry indefinitely when no
+inflight attempt or journaled State transition exists. Preserve failed rows and make the original
+question eligible for a fresh, scoped discovery attempt. Active jobs and unfinished effects retain
+their reservation. No automatic retry, historical status rewrite, new schema or compatibility flag.
+
+
+## 2026-09-09 — Retain v22 after optional-lens discovery screen
+
+A named optional lens guide is not adopted merely because its generated questions sound useful.
+Against evidence-first v22, eight paired discovery calls showed largely equivalent topics and one
+extra sparse-case uncertainty. Retain v22; archive v23 as a candidate, not an active alternate path.
+This is a bounded screening decision, not proof of general non-benefit or a new admission rule.
+
+
+## 2026-09-09 — Focused subjects share existing Learning discovery capacity
+
+User authorized focused investigation of existing people, projects and customers. Add optional
+registry-backed subject orientation from newly visible State and use at most one novel discovery
+slot when a meaningful change warrants it. Preserve general discovery and maintenance priority.
+No separate per-subject loop, quota, mention-count ranking or new Object categories. Organization
+kind is not customer identity; the observed relationship must establish that interpretation.
+Selection remains model judgment; structural validators check issued State/identity only. Additive
+input fields retain empty defaults for saved requests; contract v18 remains, prompt advances to v24.
+This supersedes retaining generic-only v22 as the active default, not the earlier negative result
+for a generic lens list. Existing history/Search/writer/cadence remain unchanged.
+
+
+## 2026-09-09 — Company fallback identifies ownership, not universal scope
+
+The configured company owner is explicitly marked in Learning owner candidates. Supported bounded
+cross-project/cross-person findings may use it when no more-specific owner fits, without becoming
+company-wide rules. Never infer this role from organization kind alone. This is orientation for
+model selection, not automatic reassignment, additional Evidence or a new semantic validator.
+Prompt v25 supersedes v24; omitted/false orientation preserves frozen request serialization.
+The exact failed packet and specific-project control passed bounded live assessment; no new
+persistence, complete-worker or production claim follows.

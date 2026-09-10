@@ -1,0 +1,148 @@
+{
+  "execution_state": {
+    "checkpoints": [],
+    "company_id": "rook-known-identity-v4",
+    "completed_at": null,
+    "configuration_digest": "c126b7d5983fc2bb40665acf742d2b12780fa9dd47a28def71332219afca686d",
+    "corpus_digest": "95656a23e93e8fd871d02bec0bb6eb718ae69a917247536c3e937f0fe35e3515",
+    "counters": {
+      "assimilation_failures": 0,
+      "assimilation_routes": 0,
+      "assimilation_workflows": 20,
+      "bindings_ambiguous": 0,
+      "bindings_created": 0,
+      "bindings_unresolved": 0,
+      "evidence_appends": 0,
+      "evidence_duplicates": 0,
+      "evidence_insertions": 0,
+      "native_records_read": 0,
+      "no_semantic_routes": 0,
+      "question_errors": 0,
+      "questions": 0,
+      "reconciliation_failures": 0,
+      "reconciliation_routes": 0,
+      "reconciliation_scopes": 5,
+      "searches": 4,
+      "semantic_calls": 36
+    },
+    "database_identity": "8e570f7061baf24cf87abf6b60412acef158d56aa78d69fd8e5ce421b514d6e5",
+    "execution_id": "live-0dbec93b9e9c",
+    "next_ordinal": 199,
+    "partition": "open",
+    "quality_stop": null,
+    "runtime_digest": "95656a23e93e8fd871d02bec0bb6eb718ae69a917247536c3e937f0fe35e3515",
+    "schema_version": 1,
+    "started_at": "2026-07-01T08:00:00Z",
+    "tenant_id": "live-0dbec93b9e9c",
+    "total_ordinals": 238,
+    "updated_at": "2026-08-19T23:59:59Z",
+    "worker_compartments": []
+  },
+  "operation": {
+    "at": "2026-08-19T23:59:59Z",
+    "kind": "question",
+    "question": {
+      "cutoff": "2026-08-19T23:59:59Z",
+      "principal_compartments": [],
+      "question": "Did the tooltip fix repair missing telemetry or make the engine faster?",
+      "question_id": "Q032",
+      "temporal_mode": "as_known"
+    }
+  },
+  "result": {
+    "answer": {
+      "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 198 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "question": "Did the tooltip fix repair missing telemetry or make the engine faster?",
+      "question_run_id": "live-0dbec93b9e9c-Q032",
+      "rendered_text": "Neither. The tooltip fix was a static wording change: it did not repair the missing customer-source intervals, change ingestion or runtime behavior, or improve engine freshness/performance. [Evidence ev_f8623907f1500d0fe6c8c89fdb95e494] [Evidence ev_e6b35e08ce2be68f47cbc032dcef38fb]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 198 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "replayed": false,
+      "resolved_object_names": [
+        "Epoch fence review \u2014 working notes, July 20",
+        "Jonah Reed",
+        "Hana Park",
+        "Farah Qureshi",
+        "Alex Morgan",
+        "Relay",
+        "Lens",
+        "Oscar Diaz",
+        "Bea Collins",
+        "Leo Martins",
+        "Priya Nair",
+        "Ilya Sokolov",
+        "Morgan Bell",
+        "Harbor",
+        "Evan Brooks",
+        "Tidal Instruments",
+        "Mina Patel",
+        "Juniper Fleet",
+        "Luis Ortega",
+        "Grace Liu",
+        "Sofia Laurent",
+        "Anchor",
+        "Ben Okafor",
+        "Mei Tan",
+        "Cedar",
+        "Alex Chen"
+      ],
+      "searches": 0,
+      "segments": [
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_f8623907f1500d0fe6c8c89fdb95e494",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e2e649b761227f4f13e5ea58"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_e6b35e08ce2be68f47cbc032dcef38fb",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_326d680f5f8dc3a4a3753aea"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "Neither. The tooltip fix was a static wording change: it did not repair the missing customer-source intervals, change ingestion or runtime behavior, or improve engine freshness/performance."
+        }
+      ],
+      "semantic_calls": 1,
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "1e3203e056e12feceb451cfb53ec748082e2d374bef8fc7cefa2014beb606e14",
+        "binding_cutoff_sequence": 829,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 198,
+        "frozen_at": "2026-08-20T05:44:59+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 927,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "live-0dbec93b9e9c-Q032",
+        "semantic_cutoff_version": 0
+      },
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    "replay_call_free": true
+  }
+}

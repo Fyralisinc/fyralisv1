@@ -1,0 +1,271 @@
+{
+  "execution_state": {
+    "checkpoints": [],
+    "company_id": "rook-known-identity-v4",
+    "completed_at": null,
+    "configuration_digest": "41ff91e319d61cafcef44524d15988b1fe8422efbb19c599ba067bcf6d84444e",
+    "corpus_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+    "counters": {
+      "assimilation_failures": 0,
+      "assimilation_routes": 0,
+      "assimilation_workflows": 26,
+      "bindings_ambiguous": 0,
+      "bindings_created": 0,
+      "bindings_unresolved": 0,
+      "evidence_appends": 0,
+      "evidence_duplicates": 0,
+      "evidence_insertions": 0,
+      "native_records_read": 0,
+      "no_semantic_routes": 0,
+      "question_errors": 0,
+      "questions": 0,
+      "reconciliation_failures": 0,
+      "reconciliation_routes": 0,
+      "reconciliation_scopes": 5,
+      "searches": 4,
+      "semantic_calls": 42
+    },
+    "database_identity": "3aca26caf2d2fcf703b42dfc4fc2cbace2175b9e86137d37f916a7e55c9767b3",
+    "execution_id": "live-0dbec93b9e9c",
+    "next_ordinal": 239,
+    "partition": "open",
+    "quality_stop": null,
+    "runtime_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+    "schema_version": 1,
+    "started_at": "2026-07-01T08:00:00Z",
+    "tenant_id": "live-0dbec93b9e9c",
+    "total_ordinals": 238,
+    "updated_at": "2026-08-31T23:59:59Z",
+    "worker_compartments": []
+  },
+  "operation": {
+    "at": "2026-08-31T23:59:59Z",
+    "kind": "question",
+    "question": {
+      "cutoff": "2026-08-31T23:59:59Z",
+      "principal_compartments": [],
+      "question": "Describe Priya\u2019s work and accountability across the two months.",
+      "question_id": "Q038",
+      "temporal_mode": "as_known"
+    }
+  },
+  "result": {
+    "answer": {
+      "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "question": "Describe Priya\u2019s work and accountability across the two months.",
+      "question_run_id": "live-0dbec93b9e9c-Q038",
+      "rendered_text": "In July, Priya began as the reported Anchor driver, documented the explicit epoch-reset sequence needed for acceptance, and investigated the cancellation/epoch boundary with Luis. Effective July 16, delivery and acceptance coordination transferred to Evan; Priya remained the technical reviewer, authored the stale-epoch publication fence for ANC-44, and stayed responsible for that implementation until the patch merged and the issue closed on July 23. Her work did not make her Loom\u2019s research owner or leave her accountable for Anchor delivery. [Evidence ev_155e220a29770a67e30465a621c77087] [Evidence ev_45b6f45c09828672cd24a0be664d8bc4] [Evidence ev_ad817d04ae5432d0afb4917fa3a95620] [Evidence ev_e53540977f0f8a049dbfb0a5b3e1e988] [Evidence ev_fc2e78103ffca58aa2029a4176c932a4]\nIn August, Priya completed the time-bounded diagnosis loan on August 7 and returned to systems design and review. She remained available for context and continued reviewing epoch-related work, but Evan retained Anchor delivery ownership and his release tasks were not reassigned to her. [Evidence ev_c7c4e8d6f5ecd66da73e34aa57cc0176] [Evidence ev_eaeb01130c5ad1181418c1a2f7d34bc3] [Evidence ev_346ed4cddf1ea28a39d44147a89a0dd4] [Evidence ev_22b879f5093b07fda31cac57c7117de2]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "replayed": false,
+      "resolved_object_names": [
+        "Epoch fence review \u2014 working notes, July 20",
+        "Jonah Reed",
+        "Hana Park",
+        "Farah Qureshi",
+        "Alex Morgan",
+        "Relay",
+        "People / who to ask",
+        "Lens",
+        "Quarry",
+        "Camille Dubois",
+        "Victor Allen",
+        "Zoe Hart",
+        "Oscar Diaz",
+        "Tomas Silva",
+        "Sara Kim",
+        "Bea Collins",
+        "Leo Martins",
+        "Priya Nair",
+        "Ilya Sokolov",
+        "Harbor coverage, August 10\u201321",
+        "Harbor",
+        "Loom",
+        "Noah Williams",
+        "July allocation",
+        "Evan Brooks",
+        "Tidal Instruments",
+        "Mina Patel",
+        "Luis Ortega",
+        "Nikhil Rao",
+        "Grace Liu",
+        "Sofia Laurent",
+        "Anchor",
+        "Switching policy review",
+        "Ben Okafor",
+        "Mei Tan",
+        "Elena Markovic",
+        "Cedar",
+        "Alex Chen"
+      ],
+      "searches": 0,
+      "segments": [
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_155e220a29770a67e30465a621c77087",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_d7d679ee84dc41245e331006"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_45b6f45c09828672cd24a0be664d8bc4",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5812f9891568734c74c11228"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_ad817d04ae5432d0afb4917fa3a95620",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f68b159b080f12afda0f2e1f"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_e53540977f0f8a049dbfb0a5b3e1e988",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e6fe3ae8fa1852a5b86a084c"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_fc2e78103ffca58aa2029a4176c932a4",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_0e363ac360030c4391b446f2"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "In July, Priya began as the reported Anchor driver, documented the explicit epoch-reset sequence needed for acceptance, and investigated the cancellation/epoch boundary with Luis. Effective July 16, delivery and acceptance coordination transferred to Evan; Priya remained the technical reviewer, authored the stale-epoch publication fence for ANC-44, and stayed responsible for that implementation until the patch merged and the issue closed on July 23. Her work did not make her Loom\u2019s research owner or leave her accountable for Anchor delivery."
+        },
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_c7c4e8d6f5ecd66da73e34aa57cc0176",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_7b25581816712f3a9c7a4fa3"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_eaeb01130c5ad1181418c1a2f7d34bc3",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_286bcb30736441b6265c9b88"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_346ed4cddf1ea28a39d44147a89a0dd4",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_56b76860d9e6a0611d5d7ed9"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_22b879f5093b07fda31cac57c7117de2",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_6c790a4dff1e1a111eea8902"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "In August, Priya completed the time-bounded diagnosis loan on August 7 and returned to systems design and review. She remained available for context and continued reviewing epoch-related work, but Evan retained Anchor delivery ownership and his release tasks were not reassigned to her."
+        }
+      ],
+      "semantic_calls": 1,
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "bf72d437cd7ac59f276ba5a6110bdcb6217a57169e8b000fb78f06fea9c2eec6",
+        "binding_cutoff_sequence": 996,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 238,
+        "frozen_at": "2026-09-01T05:44:59+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 1102,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "live-0dbec93b9e9c-Q038",
+        "semantic_cutoff_version": 0
+      },
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    "replay_call_free": true
+  }
+}

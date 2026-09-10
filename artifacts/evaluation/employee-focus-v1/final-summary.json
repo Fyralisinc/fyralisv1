@@ -1,0 +1,64 @@
+{
+  "decision": "Focused objective changes employee coverage and produces modest qualified comparisons; not proven superior overall or ready for automatic activation",
+  "physical_calls": 14,
+  "logical_discovery_calls": 4,
+  "logical_assessment_calls": 8,
+  "quote_only_repair_calls": 2,
+  "timeouts": 0,
+  "transport_retries": 0,
+  "owner_correction": "Company owner omitted in initial harness; four assessment calls repeated with common company/employee pools. Original generic Mei no_candidate is NOT a semantic failure.",
+  "search_calls": 4,
+  "search_lane": "production lexical State search + production trajectory loading, read-only adapter",
+  "provider_seconds": 857.683,
+  "runtime_unchanged": true,
+  "database_writes": 0,
+  "final_results": [
+    {
+      "employee": "luis",
+      "arm": "generic",
+      "decision": "learned_belief",
+      "assessment_rejections": [],
+      "grounding_cases": 2,
+      "additional_search_entries": 0,
+      "additional_search_entries_in_basis": [],
+      "owner": "obj_e3e51b6cf53051167b936aaeaaf83005"
+    },
+    {
+      "employee": "luis",
+      "arm": "focused",
+      "decision": "learned_belief",
+      "assessment_rejections": [],
+      "grounding_cases": 3,
+      "additional_search_entries": 1,
+      "additional_search_entries_in_basis": [],
+      "owner": "obj_e7c53fb9c05443f00c26a04511ff34a2"
+    },
+    {
+      "employee": "mei",
+      "arm": "generic",
+      "decision": "learned_belief",
+      "assessment_rejections": [],
+      "grounding_cases": 3,
+      "additional_search_entries": 16,
+      "additional_search_entries_in_basis": [],
+      "owner": "obj_e3e51b6cf53051167b936aaeaaf83005"
+    },
+    {
+      "employee": "mei",
+      "arm": "focused",
+      "decision": "learned_belief",
+      "assessment_rejections": [],
+      "grounding_cases": 3,
+      "additional_search_entries": 5,
+      "additional_search_entries_in_basis": [],
+      "owner": "obj_f343a632dd669456ef00430f7aa0a9b7"
+    }
+  ],
+  "proof_limits": [
+    "one paired discovery sample per selected employee, nonblinded review",
+    "employee subject plus novelty objective changed together",
+    "Search proactive after model-generated question, not autonomous Search choice",
+    "semantic assessment not publication/QA/deep employee understanding",
+    "no sparse focused-discovery control"
+  ]
+}

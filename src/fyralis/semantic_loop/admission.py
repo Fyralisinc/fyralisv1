@@ -795,11 +795,7 @@ class TrustedAdmission:
                         else:
                             ambiguous.append(resolution.mention.text)
                     else:
-                        # "It" can refer to a review, clause or report rather than a company
-                        # Object. Its punctuation is not identity evidence. Named-Person
-                        # authorization still applies; grant no binding.
-                        if resolution.mention.text.casefold() not in {"it", "its"}:
-                            unresolved.append(resolution.mention.text)
+                        unresolved.append(resolution.mention.text)
                 if ambiguous:
                     language_errors.append(
                         GroundingAdmissionError("ambiguous_object", tuple(ambiguous))
@@ -971,20 +967,13 @@ class TrustedAdmission:
                         f"revise[{revision.entry.token}]: "
                         "legacy dimensionless State entries must be closed before replacement"
                     )
-                affected_basis_ids = frozenset(
-                    set(predecessor.full_support_grounded_object_ids)
-                    & (
-                        trigger_object_ids
-                        if target.object_id in trigger_object_ids
-                        else reached - {target.object_id}
-                    )
-                )
-                if target.write_scope == "affected_existing" and not affected_basis_ids:
-                    raise GroundingAdmissionError("object_state_affected_entry_not_authorized")
                 if target.write_scope == "affected_existing" and not (
                     set(revision.basis_evidence_handles) & trigger_handles
                 ):
-                    raise GroundingAdmissionError("object_state_affected_basis_requires_trigger")
+                    raise GroundingAdmissionError(
+                        "object_state_affected_basis_requires_trigger",
+                        (f"revise:{revision.entry.token}",),
+                    )
                 statement, basis, entry_grounded = admit_language(
                     revision.statement,
                     revision.basis_evidence_handles,
@@ -1075,14 +1064,20 @@ class TrustedAdmission:
                     )
                 )
                 if (
-                    target.write_scope in {"affected_existing", "referenced_close_only"}
-                    or target.object_id not in trigger_object_ids
+                    target.write_scope != "affected_existing"
+                    and (
+                        target.write_scope == "referenced_close_only"
+                        or target.object_id not in trigger_object_ids
+                    )
                 ) and not referenced_basis_ids:
                     raise GroundingAdmissionError("object_state_referenced_closure_not_authorized")
                 if target.write_scope == "affected_existing" and not (
                     set(closure.basis_evidence_handles) & trigger_handles
                 ):
-                    raise GroundingAdmissionError("object_state_affected_basis_requires_trigger")
+                    raise GroundingAdmissionError(
+                        "object_state_affected_basis_requires_trigger",
+                        (f"close:{closure.entry.token}",),
+                    )
                 reason, basis, reason_grounded = admit_language(
                     closure.reason,
                     closure.basis_evidence_handles,
@@ -1363,6 +1358,11 @@ class TrustedAdmission:
                 for evidence_id in seed_ids
                 for object_id in evidence_by_id[evidence_id].bound_object_ids
             }
+            authorized.update(
+                author_id
+                for evidence_id in seed_ids
+                if (author_id := evidence_by_id[evidence_id].author_object_id) is not None
+            )
             unauthorized_people = tuple(
                 sorted(
                     object_by_id[object_id].handle.token

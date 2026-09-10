@@ -1,0 +1,475 @@
+.......................................F.....F..F....................FFF [ 51%]
+F..........F.......................................................      [100%]
+=================================== FAILURES ===================================
+____ test_generated_meaning_grounding_does_not_inherit_unmentioned_objects _____
+
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10d7a5f10>
+tenant = 'tenant-a'
+
+    def test_generated_meaning_grounding_does_not_inherit_unmentioned_objects(
+        object_registry: ObjectRegistry,
+        tenant: TenantId,
+    ) -> None:
+        maya = _register(object_registry, tenant, "Maya", "ground-maya", kind=ObjectKind.PERSON)
+        ravi = _register(object_registry, tenant, "Ravi", "ground-ravi", kind=ObjectKind.PERSON)
+        atlas = _register(object_registry, tenant, "Atlas", "ground-atlas")
+        handles = tuple(
+            RunHandle(kind=HandleKind.OBJECT, token=str(item.object.object_id))
+            for item in (maya, ravi, atlas)
+        )
+        grounded = object_registry.ground(tenant, "Ravi owns Atlas.", handles)
+        grounded_ids = {
+            handle.token for resolution in grounded.resolutions for handle in resolution.object_handles
+        }
+        assert str(ravi.object.object_id) in grounded_ids
+        assert str(atlas.object.object_id) in grounded_ids
+        assert str(maya.object.object_id) not in grounded_ids
+        assert grounded.is_complete
+    
+        pronoun = object_registry.ground(tenant, "It is blocked.", handles)
+>       assert len(pronoun.resolutions) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = len(())
+E        +    where () = GroundingResult(meaning='It is blocked.', resolutions=(), object_registry_version=3).resolutions
+
+tests/objects/test_postgres_registry.py:573: AssertionError
+________ test_grounding_rejects_a_reference_without_a_prior_local_name _________
+
+    def test_grounding_rejects_a_reference_without_a_prior_local_name() -> None:
+        matches = exact_grounding_matches(
+            "It is blocked. Atlas needs review.",
+            (GroundingCandidate(object_id=ObjectId("atlas"), names=("Atlas",)),),
+        )
+    
+>       assert tuple((item.text, item.object_ids) for item in matches) == (
+            ("It", ()),
+            ("Atlas", (ObjectId("atlas"),)),
+        )
+E       AssertionError: assert (('Atlas', ('atlas',)),) == (('It', ()), ..., ('atlas',)))
+E         
+E         At index 0 diff: ('Atlas', ('atlas',)) != ('It', ())
+E         Right contains one more item: ('Atlas', ('atlas',))
+E         Use -v to get more diff
+
+tests/objects/test_resolution_contracts.py:44: AssertionError
+___ test_grounding_does_not_carry_object_identity_across_a_sentence_boundary ___
+
+    def test_grounding_does_not_carry_object_identity_across_a_sentence_boundary() -> None:
+        matches = exact_grounding_matches(
+            "Atlas is blocked. Its owner needs review.",
+            (GroundingCandidate(object_id=ObjectId("atlas"), names=("Atlas",)),),
+        )
+    
+>       assert tuple((item.text, item.object_ids) for item in matches) == (
+            ("Atlas", (ObjectId("atlas"),)),
+            ("Its", ()),
+        )
+E       AssertionError: assert (('Atlas', ('atlas',)),) == (('Atlas', ('..., ('Its', ()))
+E         
+E         Right contains one more item: ('Its', ())
+E         Use -v to get more diff
+
+tests/objects/test_resolution_contracts.py:75: AssertionError
+_ test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_prose _
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10e971b20>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10e981310>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10e981940>
+memory_ledger = <fyralis.memory.postgres.MemoryLedger object at 0x10e982f60>
+tenant = 'tenant-a'
+
+    def test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_prose(
+        connection_factory: Callable[[], Connection[tuple[object, ...]]],
+        instant: datetime,
+        evidence_ledger: EvidenceLedger,
+        object_registry: ObjectRegistry,
+        memory_ledger: MemoryLedger,
+        tenant: TenantId,
+    ) -> None:
+        retrieval = PostgresRetrieval(connection_factory)
+        viewer = principal(tenant)
+        project = register_object(object_registry, tenant, "Project BC87A6", "mixed-project")
+        vendor = register_object(object_registry, tenant, "Vendor 3B4E36", "mixed-vendor")
+        product = register_object(object_registry, tenant, "Product 01D98D", "mixed-product")
+        trigger = commit_evidence(
+            evidence_ledger,
+            tenant,
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+            source="mixed-repair-plan",
+            item="plan-and-incident",
+            content=(
+                "Project BC87A6 depends on Vendor 3B4E36. Product 01D98D has an active "
+                "availability incident attributed to network saturation."
+            ),
+        )
+        bind_objects(object_registry, trigger, (project, vendor, product), viewer)
+        context = retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=RunId("mixed-state-investigation-repair"),
+                trigger_evidence_id=trigger.evidence_id,
+            ),
+        )
+        handles = {item.canonical_name: item.handle for item in context.resolved_objects}
+        evidence_handle = context.trigger.evidence_handles[0]
+        provider = ScriptedProvider(
+            (
+                SemanticTurnResponse(
+                    calls=(
+                        _add_state_entry(
+                            handles["Product 01D98D"],
+                            (
+                                "Product 01D98D has an active availability incident attributed to "
+                                "network saturation."
+                            ),
+                            (evidence_handle,),
+                        ),
+                        _add_state_entry(
+                            handles["Vendor 3B4E36"],
+                            "Their readiness remains unverified.",
+                            (evidence_handle,),
+                        ),
+                        InvestigateCall(
+                            focus_objects=(handles["Project BC87A6"],),
+                            question="Has Project BC87A6 received the accountable review?",
+                            materiality=(
+                                "The latest visible plan remains unresolved; its validity constrains "
+                                "delivery and its schedule remains uncertain."
+                            ),
+                            resolution_need="Obtain the later accountable review and linked records.",
+                            seed_evidence_handles=(evidence_handle,),
+                        ),
+                    )
+                ),
+                SemanticTurnResponse(
+                    calls=(
+                        _add_state_entry(
+                            handles["Vendor 3B4E36"],
+                            "Vendor 3B4E36 readiness remains unverified.",
+                            (evidence_handle,),
+                        ),
+                        InvestigateCall(
+                            focus_objects=(handles["Project BC87A6"],),
+                            question="Has Project BC87A6 received the accountable review?",
+                            materiality="The unresolved Project BC87A6 plan constrains delivery.",
+                            resolution_need="Obtain the later accountable review and linked records.",
+                            seed_evidence_handles=(evidence_handle,),
+                        ),
+                    )
+                ),
+            )
+        )
+        state_store = PostgresObjectLocalStateStore(
+            connection_factory,
+            clock=FrozenClock(instant),
+        )
+        investigation_store = PostgresInvestigationStore(
+            connection_factory,
+            clock=FrozenClock(instant),
+        )
+    
+        outcome = SemanticLoop(
+            provider,
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+            investigation_store,
+            state_store,
+        ).run(
+            _run_request(
+                tenant,
+                viewer,
+                context,
+                config=SemanticExecutionConfig(max_search_rounds=0),
+            )
+        )
+    
+>       assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+E       AssertionError: assert <SemanticDisp...ved_no_write'> == <SemanticDisp..._with_writes'>
+E         
+E         - completed_with_writes
+E         + unresolved_no_write
+
+tests/semantic_loop/test_runtime_loop.py:1433: AssertionError
+_____ test_repair_exhaustion_drops_only_invalid_noncanonical_investigation _____
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10e90e660>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10e951d60>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10e953ec0>
+memory_ledger = <fyralis.memory.postgres.MemoryLedger object at 0x10e952db0>
+tenant = 'tenant-a'
+
+    def test_repair_exhaustion_drops_only_invalid_noncanonical_investigation(
+        connection_factory: Callable[[], Connection[tuple[object, ...]]],
+        instant: datetime,
+        evidence_ledger: EvidenceLedger,
+        object_registry: ObjectRegistry,
+        memory_ledger: MemoryLedger,
+        tenant: TenantId,
+    ) -> None:
+        retrieval = PostgresRetrieval(connection_factory)
+        context, viewer, evidence_handle = _seed_assimilation(
+            retrieval,
+            evidence_ledger,
+            object_registry,
+            tenant,
+            run_id="drop-invalid-noncanonical-repair",
+        )
+        atlas = context.resolved_objects[0].handle
+    
+        def invalid_investigation() -> InvestigateCall:
+            return InvestigateCall(
+                focus_objects=(atlas,),
+                question="Does Atlas require a later accountable review?",
+                materiality="Its unresolved status may change the delivery decision.",
+                resolution_need="Obtain the later accountable review and linked records.",
+                seed_evidence_handles=(evidence_handle,),
+            )
+    
+        provider = ScriptedProvider(
+            (
+                SemanticTurnResponse(
+                    calls=(
+                        RememberCall(statement=f"Atlas is approved. ⟦{evidence_handle.token}⟧"),
+                        invalid_investigation(),
+                    )
+                ),
+                SemanticTurnResponse(calls=(invalid_investigation(),)),
+            )
+        )
+        journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+        loop = SemanticLoop(
+            provider,
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            journal,
+            PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)),
+        )
+        request = _run_request(
+            tenant,
+            viewer,
+            context,
+            config=SemanticExecutionConfig(max_search_rounds=0),
+        )
+    
+        outcome = loop.run(request)
+    
+        assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+>       assert outcome.semantic_repairs == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = SemanticRunOutcome(tenant_id='tenant-a', semantic_run_id='drop-invalid-noncanonical-repair', mode=<RunMode.ASSIMILATE:...disposition=<TriggerSemanticDisposition.CONTRIBUTED: 'contributed'>),), rejected_noncanonical_calls=(), replayed=False).semantic_repairs
+
+tests/semantic_loop/test_runtime_loop.py:1504: AssertionError
+______ test_investigation_reference_repair_cannot_regenerate_frozen_state ______
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10d6d7ec0>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10e953350>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10e950440>
+memory_ledger = <fyralis.memory.postgres.MemoryLedger object at 0x10e951e20>
+tenant = 'tenant-a'
+
+    def test_investigation_reference_repair_cannot_regenerate_frozen_state(
+        connection_factory: Callable[[], Connection[tuple[object, ...]]],
+        instant: datetime,
+        evidence_ledger: EvidenceLedger,
+        object_registry: ObjectRegistry,
+        memory_ledger: MemoryLedger,
+        tenant: TenantId,
+    ) -> None:
+        retrieval = PostgresRetrieval(connection_factory)
+        context, viewer, evidence_handle = _seed_assimilation(
+            retrieval,
+            evidence_ledger,
+            object_registry,
+            tenant,
+            run_id="investigation-repair-frozen-state",
+        )
+        atlas = context.resolved_objects[0].handle
+        state_update = _add_state_entry(atlas, "Atlas is approved.", (evidence_handle,))
+        invalid_investigation = InvestigateCall(
+            focus_objects=(atlas,),
+            question="Does Atlas require a later accountable review?",
+            materiality="Its unresolved status may change the delivery decision.",
+            resolution_need="Obtain the later accountable review and linked records.",
+            seed_evidence_handles=(evidence_handle,),
+        )
+        corrected_investigation = invalid_investigation.model_copy(
+            update={
+                "materiality": ("Atlas's unresolved status may change the Atlas delivery decision.")
+            }
+        )
+        provider = ScriptedProvider(
+            (
+                SemanticTurnResponse(calls=(state_update, invalid_investigation)),
+                SemanticTurnResponse(calls=(state_update, corrected_investigation)),
+            )
+        )
+        state_store = PostgresObjectLocalStateStore(
+            connection_factory,
+            clock=FrozenClock(instant),
+        )
+        journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+        loop = SemanticLoop(
+            provider,
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            journal,
+            PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)),
+            state_store,
+        )
+        request = _run_request(
+            tenant,
+            viewer,
+            context,
+            config=SemanticExecutionConfig(max_search_rounds=0),
+        )
+    
+        outcome = loop.run(request)
+    
+        assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+>       assert outcome.semantic_repairs == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = SemanticRunOutcome(tenant_id='tenant-a', semantic_run_id='investigation-repair-frozen-state', mode=<RunMode.ASSIMILATE...disposition=<TriggerSemanticDisposition.CONTRIBUTED: 'contributed'>),), rejected_noncanonical_calls=(), replayed=False).semantic_repairs
+
+tests/semantic_loop/test_runtime_loop.py:1589: AssertionError
+_______ test_investigation_reference_repair_rewrites_only_invalid_prose ________
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10e970cc0>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10e981310>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10d7a5b80>
+memory_ledger = <fyralis.memory.postgres.MemoryLedger object at 0x10e939f40>
+tenant = 'tenant-a'
+
+    def test_investigation_reference_repair_rewrites_only_invalid_prose(
+        connection_factory: Callable[[], Connection[tuple[object, ...]]],
+        instant: datetime,
+        evidence_ledger: EvidenceLedger,
+        object_registry: ObjectRegistry,
+        memory_ledger: MemoryLedger,
+        tenant: TenantId,
+    ) -> None:
+        retrieval = PostgresRetrieval(connection_factory)
+        context, viewer, evidence_handle = _seed_assimilation(
+            retrieval,
+            evidence_ledger,
+            object_registry,
+            tenant,
+            run_id="investigation-reference-prose-repair",
+        )
+        atlas = context.resolved_objects[0].handle
+        state_update = _add_state_entry(atlas, "Atlas is approved.", (evidence_handle,))
+        invalid_investigation = InvestigateCall(
+            focus_objects=(atlas,),
+            question="Does Atlas require a later accountable review?",
+            materiality="Its unresolved status may change the delivery decision.",
+            resolution_need="Obtain the later accountable review and linked records.",
+            seed_evidence_handles=(evidence_handle,),
+        )
+        corrected_investigation = invalid_investigation.model_copy(
+            update={
+                "materiality": ("Atlas's unresolved status may change the Atlas delivery decision.")
+            }
+        )
+        provider = ScriptedProvider(
+            (
+                SemanticTurnResponse(calls=(state_update, invalid_investigation)),
+                SemanticTurnResponse(calls=(corrected_investigation,)),
+            )
+        )
+        state_store = PostgresObjectLocalStateStore(
+            connection_factory,
+            clock=FrozenClock(instant),
+        )
+    
+        outcome = SemanticLoop(
+            provider,
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+            PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)),
+            state_store,
+        ).run(
+            _run_request(
+                tenant,
+                viewer,
+                context,
+                config=SemanticExecutionConfig(max_search_rounds=0),
+            )
+        )
+    
+        assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+>       assert outcome.semantic_repairs == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = SemanticRunOutcome(tenant_id='tenant-a', semantic_run_id='investigation-reference-prose-repair', mode=<RunMode.ASSIMIL...disposition=<TriggerSemanticDisposition.CONTRIBUTED: 'contributed'>),), rejected_noncanonical_calls=(), replayed=False).semantic_repairs
+
+tests/semantic_loop/test_runtime_loop.py:1669: AssertionError
+_ test_authoritative_grounder_returns_exact_pronoun_diagnostic_before_clean_retry _
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10d68a700>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10d65f500>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10d65f9b0>
+memory_ledger = <fyralis.memory.postgres.MemoryLedger object at 0x10d65cc50>
+tenant = 'tenant-a'
+
+    def test_authoritative_grounder_returns_exact_pronoun_diagnostic_before_clean_retry(
+        connection_factory: Callable[[], Connection[tuple[object, ...]]],
+        instant: datetime,
+        evidence_ledger: EvidenceLedger,
+        object_registry: ObjectRegistry,
+        memory_ledger: MemoryLedger,
+        tenant: TenantId,
+    ) -> None:
+        retrieval = PostgresRetrieval(connection_factory)
+        context, viewer, evidence_handle = _seed_assimilation(
+            retrieval,
+            evidence_ledger,
+            object_registry,
+            tenant,
+            run_id="loop-reference-repair",
+        )
+        provider = ScriptedProvider(
+            (
+                _final_actions(RememberCall(statement=f"It is approved. ⟦{evidence_handle.token}⟧")),
+                _final_actions(RememberCall(statement=f"Atlas is approved. ⟦{evidence_handle.token}⟧")),
+            )
+        )
+    
+        outcome = _loop(
+            provider,
+            retrieval,
+            evidence_ledger,
+            object_registry,
+            memory_ledger,
+            PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+        ).run(_run_request(tenant, viewer, context))
+    
+        assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+>       assert outcome.repairs == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = SemanticRunOutcome(tenant_id='tenant-a', semantic_run_id='loop-reference-repair', mode=<RunMode.ASSIMILATE: 'assimilat...disposition=<TriggerSemanticDisposition.CONTRIBUTED: 'contributed'>),), rejected_noncanonical_calls=(), replayed=False).repairs
+
+tests/semantic_loop/test_runtime_loop.py:2413: AssertionError
+=========================== short test summary info ============================
+FAILED tests/objects/test_postgres_registry.py::test_generated_meaning_grounding_does_not_inherit_unmentioned_objects
+FAILED tests/objects/test_resolution_contracts.py::test_grounding_rejects_a_reference_without_a_prior_local_name
+FAILED tests/objects/test_resolution_contracts.py::test_grounding_does_not_carry_object_identity_across_a_sentence_boundary
+FAILED tests/semantic_loop/test_runtime_loop.py::test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_prose
+FAILED tests/semantic_loop/test_runtime_loop.py::test_repair_exhaustion_drops_only_invalid_noncanonical_investigation
+FAILED tests/semantic_loop/test_runtime_loop.py::test_investigation_reference_repair_cannot_regenerate_frozen_state
+FAILED tests/semantic_loop/test_runtime_loop.py::test_investigation_reference_repair_rewrites_only_invalid_prose
+FAILED tests/semantic_loop/test_runtime_loop.py::test_authoritative_grounder_returns_exact_pronoun_diagnostic_before_clean_retry

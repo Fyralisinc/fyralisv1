@@ -1629,11 +1629,7 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
         },
         trigger_evidence_token="trigger",
     )
-    with (
-        pytest.raises(GroundingAdmissionError)
-        if write_scope == "affected_existing"
-        else nullcontext()
-    ):
+    with nullcontext():
         admission.bind_object_states(
             (
                 UpdateObjectStateCall(
@@ -2234,13 +2230,13 @@ def test_authoritative_grounding_accepts_canonical_it_and_local_pronouns(
 
     with pytest.raises(ReferenceAdmissionError) as captured:
         admission.bind(
-            (RememberCall(statement="It approved Atlas. ⟦e1⟧"),),
+            (RememberCall(statement="They approved Atlas. ⟦e1⟧"),),
             context_without_it,
         )
-    assert captured.value.spans == ("It",)
+    assert captured.value.spans == ("They",)
 
     for statement, span in (
-        ("Its approval covers Atlas. ⟦e1⟧", "Its"),
+        ("Their approval covers Atlas. ⟦e1⟧", "Their"),
         ("The former approved Atlas. ⟦e1⟧", "former"),
     ):
         with pytest.raises(ReferenceAdmissionError) as unresolved_reference:
@@ -2252,12 +2248,12 @@ def test_authoritative_grounding_accepts_canonical_it_and_local_pronouns(
             (
                 RetireCall(
                     target=target_handle,
-                    reason="It withdrew Atlas approval. ⟦e1⟧",
+                    reason="They withdrew Atlas approval. ⟦e1⟧",
                 ),
             ),
             retirement_context.model_copy(update={"objects": (context.objects[1],)}),
         )
-    assert retirement_error.value.spans == ("It",)
+    assert retirement_error.value.spans == ("They",)
 
 
 def test_replace_regrounds_actor_and_binds_only_an_issued_target(

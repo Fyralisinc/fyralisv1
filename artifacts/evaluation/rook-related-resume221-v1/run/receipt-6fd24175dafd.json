@@ -1,0 +1,11 @@
+{
+  "completed": true,
+  "database": "fyralis_rook_related221_c46cc323c8",
+  "embedding_calls": 47,
+  "failure": null,
+  "learning_execution": "independent_five_batch_worker",
+  "learning_physical_calls": 0,
+  "mandatory_status": "complete",
+  "physical_calls": 30,
+  "runtime_unchanged": true
+}

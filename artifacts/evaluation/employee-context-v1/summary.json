@@ -1,0 +1,31 @@
+{
+  "employee": "Luis Ortega",
+  "checkpoint_sequence": 196,
+  "historical_public_state_versions": 191,
+  "employee_linked_history_versions": 41,
+  "distinct_employee_linked_state_questions": 12,
+  "ordinary_employee_linked_versions": 15,
+  "expanded_employee_linked_versions": 35,
+  "added_versions": 20,
+  "discovery_seeds_per_arm": 4,
+  "explicit_full_employee_trajectory_selected_per_arm": {
+    "ordinary": false,
+    "history": false
+  },
+  "controlled_tests": {
+    "ordinary": "learned_belief; narrower Harbor/Loom description",
+    "history": "learned_belief; Loom integration, Anchor diagnosis, Harbor ownership synthesis"
+  },
+  "meaning_assessment_rejections": {
+    "ordinary": [],
+    "history": []
+  },
+  "physical_calls": 4,
+  "timeouts": 0,
+  "retries": 0,
+  "elapsed_model_seconds": 339.45634212507866,
+  "runtime_unchanged": true,
+  "production_search_calls": 0,
+  "database_writes": 0,
+  "proof": "Frozen packet assay, nonblinded review, one sample per arm. Targeted questions are evaluator supplied. History arm changes quantity and employee salience. Not production selection, persistence, autonomous employee understanding or QA qualification."
+}

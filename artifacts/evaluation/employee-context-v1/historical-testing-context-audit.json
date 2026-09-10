@@ -1,0 +1,201 @@
+[
+  {
+    "path": "artifacts/evaluation/rook-grammar-resume188-v1/learning/physical-002/prompt.txt",
+    "seed_id": "background-learning-f5ffeb4326644d3fb139ab8e563a858c:seed:1:0d6ff0786b23",
+    "hypothesis": "Across Loom replays of realistic skewed workloads, do p99 latency spikes begin after adaptive-operator migrations and increase with switching count or state-transfer time relative to fixed scheduling on the same capture?",
+    "entries": 54,
+    "luis_mentions": 14,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-grammar-resume188-v1/learning/physical-005/prompt.txt",
+    "seed_id": "background-learning-f5ffeb4326644d3fb139ab8e563a858c:seed:2:fb92cd663d4a",
+    "hypothesis": "Across Harbor customer-feed pause tests, a persistent textual PAUSED label paired with the last-result timestamp will correspond to cessation of isolated-result advancement after refresh more reliably than a color-only state indication.",
+    "entries": 58,
+    "luis_mentions": 14,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-grammar-resume188-v1/learning/physical-004/prompt.txt",
+    "seed_id": "background-learning-f5ffeb4326644d3fb139ab8e563a858c:seed:2:fb92cd663d4a",
+    "hypothesis": "Across Harbor customer-feed pause tests, a persistent textual PAUSED label paired with the last-result timestamp will correspond to cessation of isolated-result advancement after refresh more reliably than a color-only state indication.",
+    "entries": 46,
+    "luis_mentions": 14,
+    "owners_with_luis": [
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-grammar-resume188-v1/learning/physical-003/prompt.txt",
+    "seed_id": "background-learning-f5ffeb4326644d3fb139ab8e563a858c:seed:1:0d6ff0786b23",
+    "hypothesis": "Across Loom replays of realistic skewed workloads, do p99 latency spikes begin after adaptive-operator migrations and increase with switching count or state-transfer time relative to fixed scheduling on the same capture?",
+    "entries": 57,
+    "luis_mentions": 14,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-grammar-resume188-v1/learning/physical-008/prompt.txt",
+    "seed_id": "background-learning-f5ffeb4326644d3fb139ab8e563a858c:seed:4:2f6ceab203bc",
+    "hypothesis": "For Loom subscriptions exposed to concentrated expensive keys or transient input bursts, does a queue-length-only switching trigger produce more non-beneficial migrations and worse tail latency than observed-processing-cost or minimum-dwell policies evaluated against fixed scheduling on identical captures?",
+    "entries": 53,
+    "luis_mentions": 14,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-grammar-resume188-v1/learning/physical-006/prompt.txt",
+    "seed_id": "background-learning-f5ffeb4326644d3fb139ab8e563a858c:seed:3:9b7658c43d10",
+    "hypothesis": "Across repeated fixed-scheduling Harbor runs on the pinned Juniper Fleet workload, the disclosed JF-9 hot-key query will account for most p99 latency-gate failures, while the non-JF-9 query set remains below 250 ms p99 latency and two seconds freshness under the same manifest.",
+    "entries": 62,
+    "luis_mentions": 14,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-grammar-resume188-v1/learning/physical-007/prompt.txt",
+    "seed_id": "background-learning-f5ffeb4326644d3fb139ab8e563a858c:seed:3:9b7658c43d10",
+    "hypothesis": "Across repeated fixed-scheduling Harbor runs on the pinned Juniper Fleet workload, the disclosed JF-9 hot-key query will account for most p99 latency-gate failures, while the non-JF-9 query set remains below 250 ms p99 latency and two seconds freshness under the same manifest.",
+    "entries": 64,
+    "luis_mentions": 14,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-grammar-resume188-v1/learning/physical-009/prompt.txt",
+    "seed_id": "background-learning-f5ffeb4326644d3fb139ab8e563a858c:seed:4:2f6ceab203bc",
+    "hypothesis": "For Loom subscriptions exposed to concentrated expensive keys or transient input bursts, does a queue-length-only switching trigger produce more non-beneficial migrations and worse tail latency than observed-processing-cost or minimum-dwell policies evaluated against fixed scheduling on identical captures?",
+    "entries": 60,
+    "luis_mentions": 14,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-related-resume221-v1/learning/physical-002/prompt.txt",
+    "seed_id": "background-learning-263900d901b9a939b4ce51d53512f2ac:seed:1:28e6d0158c3a",
+    "hypothesis": "Across bounded Harbor customer-pilot reviews with acknowledged out-of-scope limitations, sending the exact limitation list and obtaining the designated operational stakeholder\u2019s acknowledgment will produce pilot-outcome acceptance more often than a positive review meeting without that explicit acknowledgment, even when the disclosed limitation remains unresolved.",
+    "entries": 50,
+    "luis_mentions": 16,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_e7c53fb9c05443f00c26a04511ff34a2",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-related-resume221-v1/learning/physical-005/prompt.txt",
+    "seed_id": "background-learning-263900d901b9a939b4ce51d53512f2ac:seed:2:22061dd40567",
+    "hypothesis": "Across Harbor console evaluations involving incomplete source data, wording that states the bounded processing claim and exposes both the collector window and last-result timestamp will be interpreted correctly by Juniper Fleet operators more often than wording such as \u201ccaught up\u201d that implies source completeness.",
+    "entries": 74,
+    "luis_mentions": 19,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_e7c53fb9c05443f00c26a04511ff34a2",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-related-resume221-v1/learning/physical-004/prompt.txt",
+    "seed_id": "background-learning-263900d901b9a939b4ce51d53512f2ac:seed:2:22061dd40567",
+    "hypothesis": "Across Harbor console evaluations involving incomplete source data, wording that states the bounded processing claim and exposes both the collector window and last-result timestamp will be interpreted correctly by Juniper Fleet operators more often than wording such as \u201ccaught up\u201d that implies source completeness.",
+    "entries": 51,
+    "luis_mentions": 16,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_e7c53fb9c05443f00c26a04511ff34a2",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-related-resume221-v1/learning/physical-003/prompt.txt",
+    "seed_id": "background-learning-263900d901b9a939b4ce51d53512f2ac:seed:1:28e6d0158c3a",
+    "hypothesis": "Across bounded Harbor customer-pilot reviews with acknowledged out-of-scope limitations, sending the exact limitation list and obtaining the designated operational stakeholder\u2019s acknowledgment will produce pilot-outcome acceptance more often than a positive review meeting without that explicit acknowledgment, even when the disclosed limitation remains unresolved.",
+    "entries": 68,
+    "luis_mentions": 19,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_e7c53fb9c05443f00c26a04511ff34a2",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-related-resume221-v1/learning/physical-006/prompt.txt",
+    "seed_id": "background-learning-263900d901b9a939b4ce51d53512f2ac:seed:3:42203664083a",
+    "hypothesis": "Across temporary Harbor engineering-ownership handbacks that span customer reviews, an acknowledgment-gated transfer after the returning owner reads changed decision notes will yield fewer prematurely reassigned or dropped open items than ownership reverting automatically on the owner\u2019s return date.",
+    "entries": 63,
+    "luis_mentions": 19,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_e7c53fb9c05443f00c26a04511ff34a2",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  },
+  {
+    "path": "artifacts/evaluation/rook-related-resume221-v1/learning/physical-007/prompt.txt",
+    "seed_id": "background-learning-263900d901b9a939b4ce51d53512f2ac:seed:3:42203664083a",
+    "hypothesis": "Across temporary Harbor engineering-ownership handbacks that span customer reviews, an acknowledgment-gated transfer after the returning owner reads changed decision notes will yield fewer prematurely reassigned or dropped open items than ownership reverting automatically on the owner\u2019s return date.",
+    "entries": 73,
+    "luis_mentions": 19,
+    "owners_with_luis": [
+      "obj_29faf6765d5e317940a97c522673610f",
+      "obj_a63b7499a21c0afca0c7046da77d35f9",
+      "obj_a928b01b1d5f6d25169de3887b55d3c0",
+      "obj_e7c53fb9c05443f00c26a04511ff34a2",
+      "obj_ec27be9d6721c7737e1138c34d19cc6e",
+      "obj_f92036e385854c192e8b52a2b4ea354e"
+    ]
+  }
+]

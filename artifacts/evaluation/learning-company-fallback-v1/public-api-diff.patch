@@ -1,0 +1,50 @@
+--- artifacts/evaluation/learning-company-fallback-v1/pre-change-public-api.json
++++ architecture/public_api_snapshot.json
+@@ -28387,6 +28387,11 @@
+       "LearningOwnerCandidate": {
+         "additionalProperties": false,
+         "properties": {
++          "is_company_fallback": {
++            "default": false,
++            "title": "Is Company Fallback",
++            "type": "boolean"
++          },
+           "object_id": {
+             "title": "Object Id",
+             "type": "string"
+@@ -29255,6 +29260,11 @@
+       "LearningOwnerCandidate": {
+         "additionalProperties": false,
+         "properties": {
++          "is_company_fallback": {
++            "default": false,
++            "title": "Is Company Fallback",
++            "type": "boolean"
++          },
+           "object_id": {
+             "title": "Object Id",
+             "type": "string"
+@@ -30225,6 +30235,11 @@
+       "LearningOwnerCandidate": {
+         "additionalProperties": false,
+         "properties": {
++          "is_company_fallback": {
++            "default": false,
++            "title": "Is Company Fallback",
++            "type": "boolean"
++          },
+           "object_id": {
+             "title": "Object Id",
+             "type": "string"
+@@ -30551,6 +30566,11 @@
+   "fyralis.semantic_loop.scientific_learning.LearningOwnerCandidate": {
+     "additionalProperties": false,
+     "properties": {
++      "is_company_fallback": {
++        "default": false,
++        "title": "Is Company Fallback",
++        "type": "boolean"
++      },
+       "object_id": {
+         "title": "Object Id",
+         "type": "string"

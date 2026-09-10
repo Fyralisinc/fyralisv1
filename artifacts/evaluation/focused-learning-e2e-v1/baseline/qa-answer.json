@@ -1,0 +1,216 @@
+{
+  "tenant_id": "live-0dbec93b9e9c",
+  "question_run_id": "focused-learning-e2e-ownership-qa",
+  "question": "What can we conclude about project ownership from the August changes in Harbor and Quarry, and what remains uncertain?",
+  "segments": [
+    {
+      "text": "Harbor had an explicit temporary ownership transfer: Luis Ortega acted as engineering owner during Alex Chen\u2019s leave and through the August 25 review, while Noah Williams remained product owner. An explicit handback took effect August 26, returning engineering ownership to Alex Chen; Luis remained a runtime contributor. The available August records therefore leave no material uncertainty about Harbor\u2019s engineering or product ownership after the handback.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_8dc2316fbba9064472593a5a"
+          },
+          "evidence_id": "ev_eaeb01130c5ad1181418c1a2f7d34bc3",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_3b756fb7917f994cd44e5693"
+          },
+          "evidence_id": "ev_904ab8b05aadf7b641b0a9bafefbf5f6",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    },
+    {
+      "text": "Quarry\u2019s August work does not support an equivalent project-ownership transfer. Mei Tan owned the bounded QRY-32 implementation, not Quarry\u2019s full cold-tier roadmap; Evan Brooks remained the reported design and delivery contact. What remains less definite is the complete division of responsibilities beyond that bounded task: the records establish Evan\u2019s design/delivery role and reject full-project ownership by Mei, but do not enumerate every Quarry responsibility.",
+      "factual": true,
+      "citations": [
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_18962d6b6dbc0b693d243c9d"
+          },
+          "evidence_id": "ev_155e220a29770a67e30465a621c77087",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_3ba31ea756d8682d3d855f8b"
+          },
+          "evidence_id": "ev_1d8512379c4aae9504e992a873998414",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_3ad9a386d242307c21dd52ef"
+          },
+          "evidence_id": "ev_227a54e6385c8af650864efea33a2bd2",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_25b5cd0a6406bbc4c5ab10e2"
+          },
+          "evidence_id": "ev_50ca35ecd69dc3d7cce5caeabc514bf6",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_d5fe8e6a0d10a9cc27fc9f61"
+          },
+          "evidence_id": "ev_8b0bfacf58fb47695df88aae308f0c59",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_149fed9fc0791f37294e3904"
+          },
+          "evidence_id": "ev_8c3f6decf8ab207d11d477a76a230a58",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        },
+        {
+          "handle": {
+            "kind": "evidence",
+            "token": "h_98d117748585d1d6cdfa9026"
+          },
+          "evidence_id": "ev_dd0bca96f5f08ce57c808f836f6b52e4",
+          "document_key": null,
+          "document_title": null,
+          "document_revision_key": null,
+          "section_key": null,
+          "section_ordinal": null,
+          "section_kind": null,
+          "heading_path": [],
+          "source_locator": null
+        }
+      ]
+    }
+  ],
+  "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+  "rendered_text": "Harbor had an explicit temporary ownership transfer: Luis Ortega acted as engineering owner during Alex Chen\u2019s leave and through the August 25 review, while Noah Williams remained product owner. An explicit handback took effect August 26, returning engineering ownership to Alex Chen; Luis remained a runtime contributor. The available August records therefore leave no material uncertainty about Harbor\u2019s engineering or product ownership after the handback. [Evidence ev_eaeb01130c5ad1181418c1a2f7d34bc3] [Evidence ev_904ab8b05aadf7b641b0a9bafefbf5f6]\nQuarry\u2019s August work does not support an equivalent project-ownership transfer. Mei Tan owned the bounded QRY-32 implementation, not Quarry\u2019s full cold-tier roadmap; Evan Brooks remained the reported design and delivery contact. What remains less definite is the complete division of responsibilities beyond that bounded task: the records establish Evan\u2019s design/delivery role and reject full-project ownership by Mei, but do not enumerate every Quarry responsibility. [Evidence ev_155e220a29770a67e30465a621c77087] [Evidence ev_1d8512379c4aae9504e992a873998414] [Evidence ev_227a54e6385c8af650864efea33a2bd2] [Evidence ev_50ca35ecd69dc3d7cce5caeabc514bf6] [Evidence ev_8b0bfacf58fb47695df88aae308f0c59] [Evidence ev_8c3f6decf8ab207d11d477a76a230a58] [Evidence ev_dd0bca96f5f08ce57c808f836f6b52e4]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+  "snapshot": {
+    "scope_id": "focused-learning-e2e-ownership-qa",
+    "frozen_at": "2026-09-10T06:53:00.341387+05:45",
+    "evidence_cutoff_sequence": 238,
+    "semantic_cutoff_version": 0,
+    "object_cutoff_version": 1102,
+    "binding_cutoff_sequence": 996,
+    "document_catalog_version": 0,
+    "document_entitlement_version": 0,
+    "access_policy_version": 1,
+    "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+    "compiler_version": "deterministic-query-v3",
+    "program_version": "retrieval-algebra-v3",
+    "fusion_version": "integer-rrf-v4",
+    "candidate_backend": null,
+    "candidate_backend_omission": null
+  },
+  "resolved_object_names": [
+    "Epoch fence review \u2014 working notes, July 20",
+    "Jonah Reed",
+    "Hana Park",
+    "Farah Qureshi",
+    "Alex Morgan",
+    "Relay",
+    "Lens",
+    "Quarry",
+    "Zoe Hart",
+    "Oscar Diaz",
+    "Tomas Silva",
+    "Sara Kim",
+    "Bea Collins",
+    "Leo Martins",
+    "Priya Nair",
+    "Ilya Sokolov",
+    "Morgan Bell",
+    "Harbor coverage, August 10\u201321",
+    "Harbor",
+    "Loom",
+    "Noah Williams",
+    "July allocation",
+    "Juniper pilot outcome, August 28",
+    "Juniper data questions \u2014 still open",
+    "Evan Brooks",
+    "Mina Patel",
+    "Rook Systems",
+    "Juniper Fleet",
+    "Luis Ortega",
+    "Nikhil Rao",
+    "Grace Liu",
+    "Sofia Laurent",
+    "Anchor",
+    "Switching policy review",
+    "Ben Okafor",
+    "Mei Tan",
+    "Cedar",
+    "Alex Chen"
+  ],
+  "semantic_calls": 1,
+  "searches": 0,
+  "replayed": false
+}

@@ -1,0 +1,227 @@
+{
+  "execution_state": {
+    "checkpoints": [],
+    "company_id": "rook-known-identity-v4",
+    "completed_at": null,
+    "configuration_digest": "41ff91e319d61cafcef44524d15988b1fe8422efbb19c599ba067bcf6d84444e",
+    "corpus_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+    "counters": {
+      "assimilation_failures": 0,
+      "assimilation_routes": 0,
+      "assimilation_workflows": 24,
+      "bindings_ambiguous": 0,
+      "bindings_created": 0,
+      "bindings_unresolved": 0,
+      "evidence_appends": 0,
+      "evidence_duplicates": 0,
+      "evidence_insertions": 0,
+      "native_records_read": 0,
+      "no_semantic_routes": 0,
+      "question_errors": 0,
+      "questions": 0,
+      "reconciliation_failures": 0,
+      "reconciliation_routes": 0,
+      "reconciliation_scopes": 5,
+      "searches": 4,
+      "semantic_calls": 40
+    },
+    "database_identity": "3aca26caf2d2fcf703b42dfc4fc2cbace2175b9e86137d37f916a7e55c9767b3",
+    "execution_id": "live-0dbec93b9e9c",
+    "next_ordinal": 223,
+    "partition": "open",
+    "quality_stop": null,
+    "runtime_digest": "ba61970ca22fd8c90d5399c09e2db6e1e340eccb8d1c3fbb3812bbc149742bf8",
+    "schema_version": 1,
+    "started_at": "2026-07-01T08:00:00Z",
+    "tenant_id": "live-0dbec93b9e9c",
+    "total_ordinals": 238,
+    "updated_at": "2026-08-26T23:59:59Z",
+    "worker_compartments": []
+  },
+  "operation": {
+    "at": "2026-08-26T23:59:59Z",
+    "kind": "question",
+    "question": {
+      "cutoff": "2026-08-26T23:59:59Z",
+      "principal_compartments": [],
+      "question": "What changed in the Harbor handback today, and what did not change?",
+      "question_id": "Q036",
+      "temporal_mode": "as_known"
+    }
+  },
+  "result": {
+    "answer": {
+      "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 222 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "question": "What changed in the Harbor handback today, and what did not change?",
+      "question_run_id": "live-0dbec93b9e9c-Q036",
+      "rendered_text": "Changed today: Harbor engineering ownership was explicitly handed back from Luis Ortega to Alex Chen, and the HBR-58 assignee changed from Luis to Alex. The work remains In Progress. Alex\u2019s August 24 return alone had not transferred ownership; Luis stayed acting owner through the August 25 review until both sides confirmed the handback on August 26. [Evidence ev_fbe6da82d202542bdc4bf22ea3e5b7d9] [Evidence ev_81a0c15305e22c6647beb94a6378ed83] [Evidence ev_904ab8b05aadf7b641b0a9bafefbf5f6]\nDid not change: Luis remains Harbor\u2019s runtime integration contributor; Noah Williams remains product owner; Grace Liu remains the customer-enablement/coordination contact. Alex Morgan\u2019s Relay ownership and Evan Brooks\u2019s Anchor ownership also remain unchanged. [Evidence ev_fbe6da82d202542bdc4bf22ea3e5b7d9] [Evidence ev_3a9a580392e40025a781c961175bfcbe] [Evidence ev_904ab8b05aadf7b641b0a9bafefbf5f6]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 222 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "replayed": false,
+      "resolved_object_names": [
+        "Epoch fence review \u2014 working notes, July 20",
+        "Jonah Reed",
+        "Hana Park",
+        "Farah Qureshi",
+        "Alex Morgan",
+        "Relay",
+        "Lens",
+        "Quarry",
+        "Camille Dubois",
+        "Zoe Hart",
+        "Oscar Diaz",
+        "Tomas Silva",
+        "Sara Kim",
+        "Bea Collins",
+        "Leo Martins",
+        "Priya Nair",
+        "Ilya Sokolov",
+        "Morgan Bell",
+        "Harbor coverage, August 10\u201321",
+        "Juniper review \u2014 selected notes",
+        "Harbor",
+        "Loom",
+        "Rhea",
+        "Noah Williams",
+        "July allocation",
+        "Replay recipe r3",
+        "Evan Brooks",
+        "Mina Patel",
+        "Rook Systems",
+        "Juniper Fleet",
+        "Luis Ortega",
+        "Nikhil Rao",
+        "Grace Liu",
+        "Sofia Laurent",
+        "Anchor",
+        "Ben Okafor",
+        "Mei Tan",
+        "Cedar",
+        "Alex Chen"
+      ],
+      "searches": 0,
+      "segments": [
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_19664dc5f0aef020c5a6150c"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_81a0c15305e22c6647beb94a6378ed83",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5f6fe51047be6a1b1506ea75"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_904ab8b05aadf7b641b0a9bafefbf5f6",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_c9e3f92da9d4fdb30ff42bb8"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "Changed today: Harbor engineering ownership was explicitly handed back from Luis Ortega to Alex Chen, and the HBR-58 assignee changed from Luis to Alex. The work remains In Progress. Alex\u2019s August 24 return alone had not transferred ownership; Luis stayed acting owner through the August 25 review until both sides confirmed the handback on August 26."
+        },
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_19664dc5f0aef020c5a6150c"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_3a9a580392e40025a781c961175bfcbe",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_344c0ce0ed2246c8be674634"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_904ab8b05aadf7b641b0a9bafefbf5f6",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_c9e3f92da9d4fdb30ff42bb8"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "Did not change: Luis remains Harbor\u2019s runtime integration contributor; Noah Williams remains product owner; Grace Liu remains the customer-enablement/coordination contact. Alex Morgan\u2019s Relay ownership and Evan Brooks\u2019s Anchor ownership also remain unchanged."
+        }
+      ],
+      "semantic_calls": 1,
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "c3ed79b4653f4d8c2fd4c789a4d16ff020215e44863ff2d31597e927b32338b8",
+        "binding_cutoff_sequence": 938,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 222,
+        "frozen_at": "2026-08-27T05:44:59+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 1041,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "live-0dbec93b9e9c-Q036",
+        "semantic_cutoff_version": 0
+      },
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    "replay_call_free": true
+  }
+}

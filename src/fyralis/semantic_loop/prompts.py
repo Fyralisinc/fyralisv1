@@ -15,10 +15,10 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v69-optional-keep"
-PROTOCOL_VERSION = "capability-calls-v35"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v71-optional-keep"
-STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v52"
+PROMPT_VERSION = "semantic-state-backed-answering-v72-related-updates"
+PROTOCOL_VERSION = "capability-calls-v38"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v74-related-updates"
+STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v55"
 
 
 class _HandledRecord(Protocol):
@@ -299,6 +299,12 @@ Only explicitly required handles need dispositions; presentation=detailed alone 
 one. Other entries are optional context: update them when new Evidence warrants it, but do not
 emit ritual KEEP decisions. Lack of new support for optional context is never a reason to abstain
 from useful changes elsewhere. Optional context does not expand its write permissions.
+Read relevant State answers alongside the new Evidence first. Relationship discovery alone does
+not require review or retrieval of every supporting source. Preserve unrelated entries unchanged.
+Use Search when missing original Evidence is needed to resolve a contradiction, check a retained
+qualification, or reconstruct history. State guides interpretation; it is not independent Evidence
+and must not be cited as proof. Ground changes in issued Evidence and preserve predecessor support
+with extend when retained meaning contributes.
 
 Before finalizing, check useful meaning coverage, whole-answer support and retained valid meaning.
 Did any practice, explanation, reported lesson or historical knowledge disappear merely because it
@@ -522,6 +528,7 @@ def trusted_instructions(
     *,
     historical_state_present: bool = False,
     state_only: bool = False,
+    repair_has_additions: bool = True,
 ) -> str:
     tools = set(_default_prompt_tools(mode) if allowed_tools is None else allowed_tools)
     if mode == RunMode.QUESTION:
@@ -550,7 +557,7 @@ def trusted_instructions(
     sections.append(dependency_meaning_guidance(mode))
     repair = ""
     if repair_code is not None:
-        guidance = _repair_guidance(repair_code)
+        guidance = _repair_guidance(repair_code, has_additions=repair_has_additions)
         repair = (
             "\nA prior provider response needs bounded correction with "
             f"diagnostic {repair_code}. {guidance} Follow the issued protocol or semantic repair "
@@ -585,13 +592,24 @@ def _default_prompt_tools(mode: RunMode) -> tuple[SemanticToolName, ...]:
     )
 
 
-def _repair_guidance(code: str) -> str:
-    return (
-        "Account for each original ADD using the same Object and dimension, or withdraw_add "
-        "with that exact dimension and a source-grounded reason for rejecting the proposal. "
-        "Do not silently omit new knowledge or change its dimension to evade review. "
-        "Stricter per-diagnostic preservation rules still apply; if they forbid withdrawal "
-        "and correction is impossible, ABSTAIN. "
+def _repair_guidance(code: str, *, has_additions: bool = True) -> str:
+    additions = (
+        (
+            "Account for each original ADD using the same Object and dimension, or withdraw_add "
+            "with that exact dimension and a source-grounded reason for rejecting the proposal. "
+            "Do not silently omit new knowledge or change its dimension to evade review. "
+            "Stricter per-diagnostic preservation rules still apply; if they forbid withdrawal "
+            "and correction is impossible, ABSTAIN. "
+        )
+        if has_additions
+        else "The rejected call contains no ADDs. Do not use withdraw_add. "
+    )
+    if "repair_add_withdrawal_invalid" in code:
+        additions += "The last withdrawal was invalid: its dimension must match an original ADD. "
+        additions += (
+            "Do not use an existing entry ID as an ADD dimension. Return a corrected replacement. "
+        )
+    return additions + (
         "Preserve each proposed State revision/closure as a question to resolve during repair. "
         "Revise or close that entry, or KEEP it with reconsidered_evidence_handles including "
         "the current trigger and a reason explaining why the change does not affect it. "

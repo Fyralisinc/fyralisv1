@@ -1,0 +1,234 @@
+{
+  "execution_state": {
+    "checkpoints": [],
+    "company_id": "rook-known-identity-v4",
+    "completed_at": null,
+    "configuration_digest": "e0a4ede101dc128147809d0e9d71851d2d1faf1daa97fa9fc4679079ac981eda",
+    "corpus_digest": "54193734611ecf9397d1f862b5a70d25c4b2cc5fa6a9bae6fcf7baf4e454196b",
+    "counters": {
+      "assimilation_failures": 0,
+      "assimilation_routes": 0,
+      "assimilation_workflows": 16,
+      "bindings_ambiguous": 0,
+      "bindings_created": 0,
+      "bindings_unresolved": 0,
+      "evidence_appends": 0,
+      "evidence_duplicates": 0,
+      "evidence_insertions": 0,
+      "native_records_read": 0,
+      "no_semantic_routes": 0,
+      "question_errors": 0,
+      "questions": 0,
+      "reconciliation_failures": 0,
+      "reconciliation_routes": 0,
+      "reconciliation_scopes": 5,
+      "searches": 4,
+      "semantic_calls": 32
+    },
+    "database_identity": "cda4830664291f8126f8ba902d0ee6bac590dfbe1941809615d7ac4e58994703",
+    "execution_id": "live-0dbec93b9e9c",
+    "next_ordinal": 184,
+    "partition": "open",
+    "quality_stop": null,
+    "runtime_digest": "54193734611ecf9397d1f862b5a70d25c4b2cc5fa6a9bae6fcf7baf4e454196b",
+    "schema_version": 1,
+    "started_at": "2026-07-01T08:00:00Z",
+    "tenant_id": "live-0dbec93b9e9c",
+    "total_ordinals": 238,
+    "updated_at": "2026-08-14T23:59:59Z",
+    "worker_compartments": []
+  },
+  "operation": {
+    "at": "2026-08-14T23:59:59Z",
+    "kind": "question",
+    "question": {
+      "cutoff": "2026-08-14T23:59:59Z",
+      "principal_compartments": [],
+      "question": "Why is the deletion question back, and what answer is currently justified?",
+      "question_id": "Q029",
+      "temporal_mode": "as_known"
+    }
+  },
+  "result": {
+    "answer": {
+      "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 183 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "question": "Why is the deletion question back, and what answer is currently justified?",
+      "question_run_id": "live-0dbec93b9e9c-Q029",
+      "rendered_text": "The deletion question is back because Morgan Bell first raised it on July 2 and repeated it on August 13 after the backup portion was never answered; the renewed question concerns all retained copies, not merely quarantine or the replay-worker cache. [Evidence ev_5ffee860ee683b1881d10b66a5b3636a] [Evidence ev_af0a43d0f869139ae38d77088db06dac] [Evidence ev_f8c90cbddbab0977f56e988c65f94184]\nThe currently justified answer is limited: quarantining a capture prevents new replay jobs from selecting it, and the replay-worker cache expires after 24 hours. Neither fact establishes when backups or every retained copy are purged. [Evidence ev_b98666b117f1e193d9a5eccb2d50983a] [Evidence ev_002506537b26a721ac653a709218fc24]\nTherefore, no 24-hour or 72-hour end-to-end deletion promise is justified. Full backup-purge timing and permitted debugging-trace retention remain unresolved while Zoe Hart checks the storage policy. The agreed shadow-scope acceptance may proceed with the question visibly open only if Morgan acknowledges that boundary. [Evidence ev_616b896bc33a1e4d19804836532a0d46] [Evidence ev_002506537b26a721ac653a709218fc24]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 183 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "replayed": false,
+      "resolved_object_names": [
+        "Hana Park",
+        "Farah Qureshi",
+        "Zoe Hart",
+        "Oscar Diaz",
+        "Tomas Silva",
+        "Bea Collins",
+        "Leo Martins",
+        "Ilya Sokolov",
+        "Morgan Bell",
+        "Harbor",
+        "Noah Williams",
+        "Juniper data questions \u2014 still open",
+        "Evan Brooks",
+        "Tidal Instruments",
+        "Mina Patel",
+        "Rook Systems",
+        "Juniper Fleet",
+        "Luis Ortega",
+        "Nikhil Rao",
+        "Grace Liu",
+        "Sofia Laurent",
+        "Ben Okafor",
+        "Mei Tan",
+        "Cedar",
+        "Alex Chen"
+      ],
+      "searches": 0,
+      "segments": [
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_5ffee860ee683b1881d10b66a5b3636a",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_65a3b7b464c07e95e9d6074e"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_af0a43d0f869139ae38d77088db06dac",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e4d7360388a043e62dbdd148"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_f8c90cbddbab0977f56e988c65f94184",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_80439252454cfc17e5b25a6e"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "The deletion question is back because Morgan Bell first raised it on July 2 and repeated it on August 13 after the backup portion was never answered; the renewed question concerns all retained copies, not merely quarantine or the replay-worker cache."
+        },
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_b98666b117f1e193d9a5eccb2d50983a",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_68c1e42a166a4650da78e59a"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_002506537b26a721ac653a709218fc24",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_3be7eb6b61a72e3e234b3b46"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "The currently justified answer is limited: quarantining a capture prevents new replay jobs from selecting it, and the replay-worker cache expires after 24 hours. Neither fact establishes when backups or every retained copy are purged."
+        },
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_616b896bc33a1e4d19804836532a0d46",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_b63ddf52f94f4816e77e7fcf"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_002506537b26a721ac653a709218fc24",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_3be7eb6b61a72e3e234b3b46"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "Therefore, no 24-hour or 72-hour end-to-end deletion promise is justified. Full backup-purge timing and permitted debugging-trace retention remain unresolved while Zoe Hart checks the storage policy. The agreed shadow-scope acceptance may proceed with the question visibly open only if Morgan acknowledges that boundary."
+        }
+      ],
+      "semantic_calls": 1,
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "dba94d7d3a4a044ff63922ad888257460f475bd95101be1a5f95deab8d8ec569",
+        "binding_cutoff_sequence": 786,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 183,
+        "frozen_at": "2026-08-15T05:44:59+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 880,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "live-0dbec93b9e9c-Q029",
+        "semantic_cutoff_version": 0
+      },
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    "replay_call_free": true
+  }
+}

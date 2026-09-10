@@ -1,0 +1,55 @@
+{
+  "assessment": {
+    "claim_change": "new",
+    "comparison_unit": "A project-specific customer-facing work item or pilot milestone, comparing its formal closure or acceptance status after internal readiness/review completion but before and after the particular customer-side confirmation required for that item.",
+    "cases": [
+      {
+        "scope": "Relay REL-24 compatibility fix as of August 27: a patch candidate existed, but the relevant Tidal Instruments confirmation had not been received and the issue remained open.",
+        "observations": [
+          {
+            "entry_version_id": "olstev_6c0bb0706c44270c767ddafade2fc766",
+            "quote": "On August 27, Alex Morgan reported that REL-24 remained open pending the relevant check; Grace Liu reported that a patch candidate existed but Tidal Instruments had not yet confirmed the compatibility fix."
+          }
+        ],
+        "grounding": true,
+        "falsification_test": true,
+        "counterexample": false
+      },
+      {
+        "scope": "Harbor's August 25–28 Juniper Fleet shadow-pilot outcome: the customer review was completed, acceptance was withheld pending operations-lead acknowledgment of the limitations, and acceptance followed on August 28 with those limitations acknowledged.",
+        "observations": [
+          {
+            "entry_version_id": "olstev_aaf802722a410aed0138d1467e45d43a",
+            "quote": "Harbor's August 25 customer review was completed, but Juniper Fleet initially withheld acceptance pending acknowledgment by its operations lead of the exact limitation list. On August 28, Grace Liu reported that Morgan Bell and Juniper Fleet's operations lead accepted the agreed Harbor shadow-pilot scope: the mirrored feed remains enabled with fixed scheduling, the JF-9 exception is acknowledged, and the unresolved backup-deletion question remains visibly open and acknowledged."
+          }
+        ],
+        "grounding": true,
+        "falsification_test": true,
+        "counterexample": false
+      }
+    ],
+    "case_separation": "These are two distinct customer-facing occurrences: Relay REL-24 with Tidal Instruments and Harbor's shadow-pilot review with Juniper Fleet. Each has its own work item or milestone, internal precursor, customer-side confirmation, and formal status. Relay's history is context_truncated, and no post-confirmation REL-24 closure is observed, so that case establishes only that the candidate was insufficient while confirmation was absent—not that confirmation would itself be sufficient. Harbor shows acceptance after acknowledgment, but does not isolate customer acknowledgment as a cause or support a rule beyond these two items. No contrary case shows either item formally closed before its relevant customer confirmation.",
+    "contribution": "additional_understanding",
+    "contribution_explanation": "Observed State already records each project's status separately, and the existing Harbor belief explains Harbor's bounded acceptance. The added understanding is the cross-project comparison: in both observed items, an internal precursor—a Relay patch candidate or Harbor's completed review—coexisted with an open or unaccepted status while the item-specific customer confirmation remained outstanding. This is a bounded descriptive relationship, not a claim that customer confirmation is universally required or sufficient for closure.",
+    "related_entry_version_ids": [
+      "olstev_6c0bb0706c44270c767ddafade2fc766",
+      "olstev_aaf802722a410aed0138d1467e45d43a",
+      "olstev_b1fae6744eae5ad275c49974a53fd48c"
+    ],
+    "owner_object_id": "obj_e3e51b6cf53051167b936aaeaaf83005",
+    "owner_reason": "The conclusion compares closure behavior across the Relay and Harbor projects, so neither project alone is the appropriate owner. Rook Systems is explicitly issued as the company fallback and can own this two-project comparison without extending it into a company-wide rule."
+  },
+  "decision": "learned_belief",
+  "reason": "Two distinct project-level cases ground the bounded comparison, and each directly tests the ordering that would be contradicted by formal closure before the relevant customer confirmation. No such counterexample is observed.",
+  "search_questions": [],
+  "grounding_trajectory_ids": [],
+  "falsification_trajectory_ids": [],
+  "counterexample_trajectory_ids": [],
+  "proposal": {
+    "text": "Across the two observed customer-facing items, internal readiness or review completion was not itself closure: REL-24 remained open while Tidal Instruments had not confirmed the compatibility fix, and Harbor's completed August 25 review remained unaccepted until Juniper Fleet's operations lead acknowledged the exact limitations on August 28. This comparison is limited to these two items; it does not show that customer confirmation is generally sufficient for closure, and REL-24's post-confirmation outcome is not observed.",
+    "dimension": "Across REL-24 and Harbor’s August 25 review, did internal readiness or a positive review remain insufficient for closure until the relevant customer-side confirmation was received?",
+    "resolution_test": null,
+    "target_entry_version_id": null,
+    "retire": false
+  }
+}

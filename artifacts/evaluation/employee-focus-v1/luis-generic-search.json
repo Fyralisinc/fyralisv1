@@ -1,0 +1,1009 @@
+{
+  "question": "Across the documented Anchor diagnosis loan and Harbor leave coverage, did ending the time-bounded assignment leave or restore ordinary delivery ownership while retaining the temporary assignee in a narrower technical-contributor or reviewer role?",
+  "focus_object_ids": [
+    "obj_83c8632d2f2a75c1336a05204ede8c8f",
+    "obj_a63b7499a21c0afca0c7046da77d35f9",
+    "obj_bb52a69f68901c1bf978bedc4fdaf101",
+    "obj_e7c53fb9c05443f00c26a04511ff34a2",
+    "obj_ec27be9d6721c7737e1138c34d19cc6e",
+    "obj_f92036e385854c192e8b52a2b4ea354e"
+  ],
+  "result": {
+    "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+    "selection_truncated": true,
+    "targets": [
+      {
+        "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "object_version": 1076,
+        "object_kind": "project",
+        "canonical_name": "Harbor",
+        "aliases": [],
+        "write_scope": "direct",
+        "state_access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "current": {
+          "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+          "object_version": 1076,
+          "state_version": 24,
+          "state_contract_version": 2,
+          "summary": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen was on scheduled leave; Noah Williams remained product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions, maintaining coverage during Alex Chen's absence, and preparing a handback document. Alex Chen returned on August 24, but Luis Ortega remained acting Harbor engineering owner through the August 25 review while Alex Chen received context. After the review, Luis Ortega proposed a handback effective August 26. On August 26, Alex Chen explicitly accepted the handback and resumed Harbor engineering ownership; Luis Ortega remained a runtime contributor, while Noah Williams's product role and Grace Liu's customer-coordination role remained unchanged. Mina Patel had previously reported that the handoff required acknowledgment from both Luis Ortega and Alex Chen; Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work remained outside Luis Ortega's Harbor engineering-ownership coverage, as did the separately described Anchor responsibility.\nAttributed report: Harbor's initial technical targets were p99 latency below 250 ms on the agreed captured workload, result freshness below two seconds, and zero duplicate result rows in the agreed restart sequence. The accepted scope explicitly places JF-9 outside the latency set while keeping it visible. The first requested fixed-scheduling run on pinned manifest jf-20260731-b passed for the agreed non-JF-9 queries with p99 latency of 228 ms and freshness of 1.4 seconds. Hana Park separately reported 30 of 30 prescribed single-region restart runs with zero observed duplicate rows for the tested capture and sequence; that result does not establish universal exactly-once correctness or a second region. After the rollback drill passed and Morgan Bell accepted the written scope, the Juniper Fleet mirrored feed was enabled at 11:12 UTC on August 7; feed setup did not itself establish general availability, pilot-outcome acceptance, or purchase.\nAttributed report: Tomas Silva owns execution of Harbor's Rook Systems rollback and held the rollback watch when the Juniper Fleet mirrored feed was enabled on August 7. Grace Liu holds the Juniper Fleet customer-side feed switch, while Zoe Hart's administrative disable is a separate last-resort action. In the August 5 drill, Grace Liu paused the mirrored feed, isolated results stopped advancing, Oscar Diaz witnessed PAUSED after refresh, and Tomas Silva rolled back the Rook Systems deployment; Zoe Hart's administrative disable was available but unused, and no operational dashboard was routed to Rook Systems.",
+          "supporting_evidence_ids": [
+            "ev_8e2baa2e4ce34cc5dde9872c68cac7f4",
+            "ev_3cc9054d8ffbfbc173bd1e70a597f4c9",
+            "ev_a6b9f69451810a119e32fd0e6f7fdc6c",
+            "ev_1b103a8387b67cf9ca2542dffe40c6bb",
+            "ev_17cfbd302ebc6e45c4b714116ae5658b"
+          ],
+          "active_entry_version_ids": [
+            "olstev_23c928f26df0b7b8d2690794e1aa162c",
+            "olstev_30535c4dbf92478aba97e22f3d003634",
+            "olstev_35d6a2a2018c529e5ab956d176fbc65e",
+            "olstev_40b929098eab18e16081b0d78209ee5c",
+            "olstev_48e6a99772f1fcf346df928b3b87954e",
+            "olstev_63b2b09571169649ac79af5f581c857f",
+            "olstev_89c081aa6d1770f2801b2d69eb8f134c",
+            "olstev_8ab428d808d26d40dc7953db5c9c2e45",
+            "olstev_aaf802722a410aed0138d1467e45d43a",
+            "olstev_ab0f92b679d4ab14c8a3ffa9e1bb0042",
+            "olstev_ac2159cbbc4ab9a7b2f0f740dc564759",
+            "olstev_b11124f6f52fe4a448afd969f91b8a31",
+            "olstev_ba0fac7db037a4f4fd087a73855d9792",
+            "olstev_c61d119c12447422aaf505b4d9966e11",
+            "olstev_c82ea46b13620c6c5dea288ac3b92330",
+            "olstev_d323f661d572c1bc39af1d3eff665888",
+            "olstev_e7ab3560d13a6b73794144ae2141cacd",
+            "olstev_e8520509512d74849631204f7592a475",
+            "olstev_eee63ea109cb6d950aa644f81c1f6784"
+          ],
+          "active_entry_set_digest": "dfc8bd18b12dc27a691e3a30c83ef4508d82f15833d60c771cbf697cafb1c0a3",
+          "active_entries": [
+            {
+              "handle": {
+                "token": "olste_e85d081e7ce4e1031ede660c5ff20192"
+              },
+              "entry_id": "olste_e85d081e7ce4e1031ede660c5ff20192",
+              "entry_version": 10,
+              "entry_version_id": "olstev_35d6a2a2018c529e5ab956d176fbc65e",
+              "dimension": "Who owns Harbor engineering delivery?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Alex Chen ordinarily owns Harbor engineering delivery. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 while Alex Chen was on scheduled leave; Noah Williams remained product owner. Luis Ortega reported receiving the handover material and Grace Liu's customer questions, maintaining coverage during Alex Chen's absence, and preparing a handback document. Alex Chen returned on August 24, but Luis Ortega remained acting Harbor engineering owner through the August 25 review while Alex Chen received context. After the review, Luis Ortega proposed a handback effective August 26. On August 26, Alex Chen explicitly accepted the handback and resumed Harbor engineering ownership; Luis Ortega remained a runtime contributor, while Noah Williams's product role and Grace Liu's customer-coordination role remained unchanged. Mina Patel had previously reported that the handoff required acknowledgment from both Luis Ortega and Alex Chen; Mina Patel arbitrates staffing rather than day-to-day implementation. Alex Morgan's Relay work remained outside Luis Ortega's Harbor engineering-ownership coverage, as did the separately described Anchor responsibility.",
+              "basis_evidence_ids": [
+                "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+                "ev_81a0c15305e22c6647beb94a6378ed83",
+                "ev_3a9a580392e40025a781c961175bfcbe"
+              ],
+              "grounded_object_ids": [
+                "obj_35807b466cdcd52301836ec1ab8fb1dc",
+                "obj_387fe071c3fdacfc8c94d100ef202646",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_ac33affba956ff6c6c138fea1166f46f",
+                "obj_d612828aac70aa0b02de523bb5527955",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e",
+                "obj_f92036e385854c192e8b52a2b4ea354e"
+              ],
+              "support_evidence_ids": [
+                "ev_036c94f562480bc1ee32de2598d487f6",
+                "ev_1014906586c7dd456eae9b7be6559c38",
+                "ev_155e220a29770a67e30465a621c77087",
+                "ev_198e9cfe94d4fa91cdcbca7f99190a92",
+                "ev_1d98499fa29aeee204771b73a0d00771",
+                "ev_22b879f5093b07fda31cac57c7117de2",
+                "ev_2d282445cc32da82ba7d4d4e9a8ebd2d",
+                "ev_346ed4cddf1ea28a39d44147a89a0dd4",
+                "ev_370b40b51fadfaf93fe1dacaaf843a78",
+                "ev_3a9a580392e40025a781c961175bfcbe",
+                "ev_44cc7f7d12ce255bab3fcb165f2bcbf4",
+                "ev_72cfe1e9843f85b255d782b536ec3eec",
+                "ev_736443d4a697f7a8cb2af102051dc8a4",
+                "ev_81a0c15305e22c6647beb94a6378ed83",
+                "ev_8e2baa2e4ce34cc5dde9872c68cac7f4",
+                "ev_901d7c940a8fe04cd91f3b2c7026c4c4",
+                "ev_a363fad1102b06c4b962bdfe001d766c",
+                "ev_ad1c306113b19ad99c17f585236c52b4",
+                "ev_aecc0ee1ece3e79bde8a259ff9fd3e9e",
+                "ev_b4c10d4c66557af812b059efc902f458",
+                "ev_c91b701c701fe7d8018fd4dfb9bb4f04",
+                "ev_cc864c0f33266f5af6b7be86b7fd165e",
+                "ev_e033b53e8da6805c4f64b520b166503d",
+                "ev_e1640c7b6e9e534dc4d74b9d2959ea81",
+                "ev_eaeb01130c5ad1181418c1a2f7d34bc3",
+                "ev_ecf79f96a74e1d5ddb2d21b40fd9b638",
+                "ev_efd67f645de952778999f0361d43d2a3",
+                "ev_fbe6da82d202542bdc4bf22ea3e5b7d9"
+              ],
+              "support_grounded_object_ids": [
+                "obj_35807b466cdcd52301836ec1ab8fb1dc",
+                "obj_387fe071c3fdacfc8c94d100ef202646",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_ac33affba956ff6c6c138fea1166f46f",
+                "obj_accc28712db596323c056f0e6ddebdb1",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_d612828aac70aa0b02de523bb5527955",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e",
+                "obj_f92036e385854c192e8b52a2b4ea354e"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_8b443ca004b183e86563c068e06ccc79",
+              "entry_version_digest": "e204e8d3e07debab9c89c6fb02bf49db4c4369fdea10657678066393f4b48881",
+              "created_at": "2026-08-26T15:45:00+05:45",
+              "effective_at": "2026-08-26T15:30:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "handle": {
+                "token": "olste_6a567efe2358acf49c2c8a0b71ce4d55"
+              },
+              "entry_id": "olste_6a567efe2358acf49c2c8a0b71ce4d55",
+              "entry_version": 11,
+              "entry_version_id": "olstev_b11124f6f52fe4a448afd969f91b8a31",
+              "dimension": "What initial technical acceptance targets are reported for Harbor's Juniper Fleet pilot?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Harbor's initial technical targets were p99 latency below 250 ms on the agreed captured workload, result freshness below two seconds, and zero duplicate result rows in the agreed restart sequence. The accepted scope explicitly places JF-9 outside the latency set while keeping it visible. The first requested fixed-scheduling run on pinned manifest jf-20260731-b passed for the agreed non-JF-9 queries with p99 latency of 228 ms and freshness of 1.4 seconds. Hana Park separately reported 30 of 30 prescribed single-region restart runs with zero observed duplicate rows for the tested capture and sequence; that result does not establish universal exactly-once correctness or a second region. After the rollback drill passed and Morgan Bell accepted the written scope, the Juniper Fleet mirrored feed was enabled at 11:12 UTC on August 7; feed setup did not itself establish general availability, pilot-outcome acceptance, or purchase.",
+              "basis_evidence_ids": [
+                "ev_5938cb02a8ce163698d01317e93bcea0",
+                "ev_dd7fcb2d180adc64405cbc12146cc40e",
+                "ev_9ff0726bc67268e0be0b0d8ebdc40063"
+              ],
+              "grounded_object_ids": [
+                "obj_1741ee67e4ba2c10cee1622fd7375395",
+                "obj_8d3cead87f447dd13ddfc2de073d332b",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d"
+              ],
+              "support_evidence_ids": [
+                "ev_02d4bbd81e9b369d877dbf8439bc7c2b",
+                "ev_2292ccff76829af332ed72c0c1463a1d",
+                "ev_283f9d2f21f6b9e45aa3003046a0063d",
+                "ev_2862ea1274fe69d3b87cccf60cc58151",
+                "ev_3751b752a19e6a5dcf78e920b16c3ad3",
+                "ev_399fc4cf5047c14e087ef036b36bf3e9",
+                "ev_45b6f45c09828672cd24a0be664d8bc4",
+                "ev_468bbf9f425e5a7355608d7d73a8e471",
+                "ev_4732529744f93b90604d776656134d00",
+                "ev_4bb4373fffa9360bc3fd49fe25bc70aa",
+                "ev_542982777c8707858012ebcdc7957439",
+                "ev_5719f0158a9575cdac4d487e7cb7ee9a",
+                "ev_5938cb02a8ce163698d01317e93bcea0",
+                "ev_5c629f396cfc72f4ce71435abcdb18f0",
+                "ev_5dd5afa96ee178fcdc0b9ef2085c96bc",
+                "ev_5f0e5d2b7b1ed4177029e542e8e9beb7",
+                "ev_6ea54994182375b8741f316150df5f90",
+                "ev_72cfe1e9843f85b255d782b536ec3eec",
+                "ev_98f59974c9a4686ad64d3874b361d106",
+                "ev_9e0e935ceb88713b7e1f7af7d8d6e869",
+                "ev_9ff0726bc67268e0be0b0d8ebdc40063",
+                "ev_a0df0977616dee4a697ba165e0327358",
+                "ev_ae37992db1608e18379e25c499fdf222",
+                "ev_b9125c1d7705e70acaeef405ca9c2d60",
+                "ev_bc22c73c1deffdba937b168e0c730b52",
+                "ev_beae07b7169e44a186c3b72c6703fd15",
+                "ev_d22ac666757ba6905cba9069f2f1c383",
+                "ev_d3043a5fb58542551e083bf8ad41c384",
+                "ev_d389ecca0e50c3975e2390ecfd0719cb",
+                "ev_dd7fcb2d180adc64405cbc12146cc40e",
+                "ev_ddec9de9d54a7b237ac0ccbe6ef7ee55",
+                "ev_f03c72a56e89da28f182394881ab2784",
+                "ev_fc2e78103ffca58aa2029a4176c932a4"
+              ],
+              "support_grounded_object_ids": [
+                "obj_1741ee67e4ba2c10cee1622fd7375395",
+                "obj_83c8632d2f2a75c1336a05204ede8c8f",
+                "obj_8d3cead87f447dd13ddfc2de073d332b",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d",
+                "obj_e7ebd7d905eb34336ae31b7ed537d5a1",
+                "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_7b34083f0db621452cee9244de030b38",
+              "entry_version_digest": "a78b41ddc76137431c30efdb11cc20325dcdaf08be6d06ef5b9808ce17fb5ac4",
+              "created_at": "2026-08-07T19:55:00+05:45",
+              "effective_at": "2026-08-07T17:15:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "handle": {
+                "token": "olste_b8d6ba7739eb4a56b864e4e2fafb71d7"
+              },
+              "entry_id": "olste_b8d6ba7739eb4a56b864e4e2fafb71d7",
+              "entry_version": 8,
+              "entry_version_id": "olstev_ac2159cbbc4ab9a7b2f0f740dc564759",
+              "dimension": "What rollback ownership is proposed for Harbor's Juniper Fleet pilot?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Tomas Silva owns execution of Harbor's Rook Systems rollback and held the rollback watch when the Juniper Fleet mirrored feed was enabled on August 7. Grace Liu holds the Juniper Fleet customer-side feed switch, while Zoe Hart's administrative disable is a separate last-resort action. In the August 5 drill, Grace Liu paused the mirrored feed, isolated results stopped advancing, Oscar Diaz witnessed PAUSED after refresh, and Tomas Silva rolled back the Rook Systems deployment; Zoe Hart's administrative disable was available but unused, and no operational dashboard was routed to Rook Systems.",
+              "basis_evidence_ids": [
+                "ev_1d98499fa29aeee204771b73a0d00771",
+                "ev_dd7fcb2d180adc64405cbc12146cc40e"
+              ],
+              "grounded_object_ids": [
+                "obj_66305fd167044c512ef0feca3959f5ea",
+                "obj_6f87834e32010451573bd97e644273c7",
+                "obj_70f40216bc9b92a48054261a6b986eaf",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_e3e51b6cf53051167b936aaeaaf83005",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d",
+                "obj_e8184d73bc7a74c5e89986fab4cbbee1"
+              ],
+              "support_evidence_ids": [
+                "ev_01ec9ff0da31899981e1b3077f551d06",
+                "ev_1d98499fa29aeee204771b73a0d00771",
+                "ev_2292ccff76829af332ed72c0c1463a1d",
+                "ev_2862ea1274fe69d3b87cccf60cc58151",
+                "ev_4732529744f93b90604d776656134d00",
+                "ev_542982777c8707858012ebcdc7957439",
+                "ev_5719f0158a9575cdac4d487e7cb7ee9a",
+                "ev_5c629f396cfc72f4ce71435abcdb18f0",
+                "ev_ae37992db1608e18379e25c499fdf222",
+                "ev_b0150731a8cfd21d9b7a73f7471eda6e",
+                "ev_b9125c1d7705e70acaeef405ca9c2d60",
+                "ev_b95757754bfa33c5f5608bcca8c8babb",
+                "ev_bbaf589f8770351380999f130d521acf",
+                "ev_c656d25dfb793fc8c9e3c4291486b788",
+                "ev_d22ac666757ba6905cba9069f2f1c383",
+                "ev_d3043a5fb58542551e083bf8ad41c384",
+                "ev_d45579e88178a6bf310c5d6377c063de",
+                "ev_dd7fcb2d180adc64405cbc12146cc40e",
+                "ev_fc7b6319a13a44b640302ba55fb5fac7"
+              ],
+              "support_grounded_object_ids": [
+                "obj_1741ee67e4ba2c10cee1622fd7375395",
+                "obj_4f089f3399a1123530d1e77c04af6a4c",
+                "obj_66305fd167044c512ef0feca3959f5ea",
+                "obj_6f87834e32010451573bd97e644273c7",
+                "obj_70f40216bc9b92a48054261a6b986eaf",
+                "obj_7d59a6beeb929b1ceedc0dafc70d6a55",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_e3e51b6cf53051167b936aaeaaf83005",
+                "obj_e4100e3f192bcbc39d160ef2bc99917d",
+                "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_89497f6d26800827119093ab54944076",
+              "entry_version_digest": "8ba6b3936141df24525e77bee0b4bb9bb281789703dd7c6c6ed26eb116ec93ef",
+              "created_at": "2026-08-07T19:55:00+05:45",
+              "effective_at": "2026-08-07T17:05:00+05:45",
+              "basis_quality_flags": []
+            }
+          ],
+          "formation_context": {
+            "turn_request_digest": "f6043a8f7b7e3176ccf199d658db3b080cd1a0f7c7b10879fa9a1d358573004d",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "model_evidence_ids": [
+              "ev_5aa853b327b699ccdc16dc0d74c5d9b3",
+              "ev_1986d530c8a3b8ee67044873ad05cf71",
+              "ev_c224fc198a47be3f903b608a7fc857d8",
+              "ev_323d5c9986d155ef567779ecbfb45f4e",
+              "ev_63f6e713638a371a6ac7809d15eb113d",
+              "ev_3cc9054d8ffbfbc173bd1e70a597f4c9",
+              "ev_a6b9f69451810a119e32fd0e6f7fdc6c",
+              "ev_c5321637255bd31103ce9c5929cad1c1",
+              "ev_2ec9a52e312565d1025f676bcbe53494",
+              "ev_1b103a8387b67cf9ca2542dffe40c6bb",
+              "ev_17cfbd302ebc6e45c4b714116ae5658b",
+              "ev_8e2baa2e4ce34cc5dde9872c68cac7f4",
+              "ev_e90bf2a55a12dedfcf4afafc9c12f838",
+              "ev_04a083b63ff0a2e3b1fb441b5a9839f1"
+            ],
+            "trigger_evidence_ids": [
+              "ev_5aa853b327b699ccdc16dc0d74c5d9b3",
+              "ev_1986d530c8a3b8ee67044873ad05cf71",
+              "ev_c224fc198a47be3f903b608a7fc857d8",
+              "ev_323d5c9986d155ef567779ecbfb45f4e",
+              "ev_63f6e713638a371a6ac7809d15eb113d",
+              "ev_3cc9054d8ffbfbc173bd1e70a597f4c9",
+              "ev_a6b9f69451810a119e32fd0e6f7fdc6c",
+              "ev_c5321637255bd31103ce9c5929cad1c1",
+              "ev_2ec9a52e312565d1025f676bcbe53494",
+              "ev_1b103a8387b67cf9ca2542dffe40c6bb",
+              "ev_17cfbd302ebc6e45c4b714116ae5658b"
+            ],
+            "previous_evidence_id": null,
+            "reconciliation_evidence_ids": [],
+            "search_evidence_ids": [
+              "ev_8e2baa2e4ce34cc5dde9872c68cac7f4",
+              "ev_e90bf2a55a12dedfcf4afafc9c12f838",
+              "ev_04a083b63ff0a2e3b1fb441b5a9839f1"
+            ],
+            "visible_propositions": [],
+            "investigation_context_digest": "dc90d8df670b42ffe5414df96831d9d9b60b957a852f3932112f66ef356064ed",
+            "historical_state_inputs": [
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 2,
+                "effect_digest": "f1cdf370e9ef893e427c70957639a17cea0cc74b1663135d4b74425403aa301f"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 3,
+                "effect_digest": "e5bd04de3c336fc7305b18e23f3c5c7f2a825cd27474db43e39ded165f43992d"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 4,
+                "effect_digest": "3f2d165c94362247a413eee491dbe7217c512f636127e41b38a300b118c7376e"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 6,
+                "effect_digest": "2435896255383c10abcdef8f53563d75fe873c8175933957050d8f6912875321"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 7,
+                "effect_digest": "fbc5db8587acdf68028fb480fafced72641e1aefe842a23497277c7511fb8add"
+              }
+            ],
+            "governing_synthesized_entry_version_ids": []
+          },
+          "formation_context_digest": "ef95e7055809e12f159d31d31727ff096c543df67628c397a1b6b2cd2f5ee1cc",
+          "effect_digest": "4a4b4589817cb1a6a707d107477b4524a25bfe1451680e08c138342259e8c0bb",
+          "created_at": "2026-08-28T21:55:00+05:45"
+        }
+      },
+      {
+        "object_id": "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "object_version": 974,
+        "object_kind": "project",
+        "canonical_name": "Anchor",
+        "aliases": [],
+        "write_scope": "direct",
+        "state_access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "current": {
+          "object_id": "obj_ec27be9d6721c7737e1138c34d19cc6e",
+          "object_version": 974,
+          "state_version": 16,
+          "state_contract_version": 2,
+          "summary": "Attributed report: Evan Brooks is Anchor delivery owner and owns delivery and acceptance coordination. Priya Nair remained an expert technical reviewer and completed a time-bounded assignment with Luis Ortega investigating the Loom/Anchor cancellation boundary through August 7; Luis Ortega handled callback-lifetime reproduction and Priya Nair authored the fence. On August 7, Priya Nair reported that the temporary diagnosis loan was ending and that Priya Nair would return to systems design and review, remain available for context, and should not be assigned Evan Brooks's Anchor release tasks. Hana Park owns acceptance results, and Leo Martins's trace-capture assistance did not make Leo Martins the feature owner. The temporary investigation did not transfer Loom research ownership from Farah Qureshi or constitute an organizational change.\nAttributed report: Anchor's ANC-51 documentation follow-up was completed with Bea Collins assigned, and the sequence description was corrected to match the accepted reset order. Evan Brooks and the ANC-51 issue explicitly reported that this documentation closeout did not change the underlying ANC-46 30-run result, add an engine change or deployment, supply a new acceptance run, or establish multi-region failover.\nAttributed report: Priya Nair reported that Anchor's recovery documentation uses \u201clast offset\u201d for both the source read offset and the published checkpoint offset, and that Priya Nair was renaming local variables to distinguish them.",
+          "supporting_evidence_ids": [
+            "ev_ad73e0fa1e9467d42e36b40a59f0c05e"
+          ],
+          "active_entry_version_ids": [
+            "olstev_7d434224b3260852bff9ba2822ecec4b",
+            "olstev_8776f712282009566b310d890c45762e",
+            "olstev_8b5386d35d3038bf56ebcc2d2ee4a77d",
+            "olstev_9d7067dd6e24dce3d3280bcb7bd14198",
+            "olstev_a76a70974287a0c542d2b77d43b4160f",
+            "olstev_b74c55bfbec393359576c84323d36750",
+            "olstev_c0c91baadf1030035f2d4a0971d91be1"
+          ],
+          "active_entry_set_digest": "64788fa0dabb7659f22f5e978e25b2392ca9894a8f93414755d1b6414973d892",
+          "active_entries": [
+            {
+              "handle": {
+                "token": "olste_834fd727fb2d3260a26df83f24f8905f"
+              },
+              "entry_id": "olste_834fd727fb2d3260a26df83f24f8905f",
+              "entry_version": 7,
+              "entry_version_id": "olstev_a76a70974287a0c542d2b77d43b4160f",
+              "dimension": "Who owns and reviews Anchor work in the July allocation?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Evan Brooks is Anchor delivery owner and owns delivery and acceptance coordination. Priya Nair remained an expert technical reviewer and completed a time-bounded assignment with Luis Ortega investigating the Loom/Anchor cancellation boundary through August 7; Luis Ortega handled callback-lifetime reproduction and Priya Nair authored the fence. On August 7, Priya Nair reported that the temporary diagnosis loan was ending and that Priya Nair would return to systems design and review, remain available for context, and should not be assigned Evan Brooks's Anchor release tasks. Hana Park owns acceptance results, and Leo Martins's trace-capture assistance did not make Leo Martins the feature owner. The temporary investigation did not transfer Loom research ownership from Farah Qureshi or constitute an organizational change.",
+              "basis_evidence_ids": [
+                "ev_1d98499fa29aeee204771b73a0d00771",
+                "ev_c7c4e8d6f5ecd66da73e34aa57cc0176"
+              ],
+              "grounded_object_ids": [
+                "obj_1741ee67e4ba2c10cee1622fd7375395",
+                "obj_27dace57f021bd681fa7d8fd35199f95",
+                "obj_82b1c7f6cf888f6e7022a9930a438c35",
+                "obj_83c8632d2f2a75c1336a05204ede8c8f",
+                "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e"
+              ],
+              "support_evidence_ids": [
+                "ev_155e220a29770a67e30465a621c77087",
+                "ev_1d8512379c4aae9504e992a873998414",
+                "ev_1d98499fa29aeee204771b73a0d00771",
+                "ev_273b64b0f858341cdf29a8009e6372ba",
+                "ev_2cd73781f8259bc68f5432aca06117ad",
+                "ev_312c1fbf2dcf99ed4b61f412c221cdb0",
+                "ev_50ca35ecd69dc3d7cce5caeabc514bf6",
+                "ev_8c3f6decf8ab207d11d477a76a230a58",
+                "ev_98f59974c9a4686ad64d3874b361d106",
+                "ev_ad817d04ae5432d0afb4917fa3a95620",
+                "ev_bf26300e12e1f2e7e63a33093709bd1a",
+                "ev_c0435100add42c763a83f786d3d9d2ba",
+                "ev_c7c4e8d6f5ecd66da73e34aa57cc0176",
+                "ev_dd0bca96f5f08ce57c808f836f6b52e4",
+                "ev_ddec9de9d54a7b237ac0ccbe6ef7ee55",
+                "ev_e53540977f0f8a049dbfb0a5b3e1e988",
+                "ev_fc2e78103ffca58aa2029a4176c932a4"
+              ],
+              "support_grounded_object_ids": [
+                "obj_1741ee67e4ba2c10cee1622fd7375395",
+                "obj_27dace57f021bd681fa7d8fd35199f95",
+                "obj_4276928746a977687908820540cadb3b",
+                "obj_70f40216bc9b92a48054261a6b986eaf",
+                "obj_82b1c7f6cf888f6e7022a9930a438c35",
+                "obj_83c8632d2f2a75c1336a05204ede8c8f",
+                "obj_a928b01b1d5f6d25169de3887b55d3c0",
+                "obj_accc28712db596323c056f0e6ddebdb1",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_d612828aac70aa0b02de523bb5527955",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e",
+                "obj_f343a632dd669456ef00430f7aa0a9b7"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_0b488e3825b9f139a2022aa3985f4365",
+              "entry_version_digest": "f859ab425e8e0bc517b37059203981f15f5502d400f7efef56af0894eee24c31",
+              "created_at": "2026-08-07T19:55:00+05:45",
+              "effective_at": "2026-08-07T19:55:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "handle": {
+                "token": "olste_acd676905a5d9acc2bf0e9fd5c85182b"
+              },
+              "entry_id": "olste_acd676905a5d9acc2bf0e9fd5c85182b",
+              "entry_version": 1,
+              "entry_version_id": "olstev_8776f712282009566b310d890c45762e",
+              "dimension": "What did Anchor's ANC-51 documentation follow-up change?",
+              "lifecycle": "continuous",
+              "support_mode": "replace",
+              "statement": "Attributed report: Anchor's ANC-51 documentation follow-up was completed with Bea Collins assigned, and the sequence description was corrected to match the accepted reset order. Evan Brooks and the ANC-51 issue explicitly reported that this documentation closeout did not change the underlying ANC-46 30-run result, add an engine change or deployment, supply a new acceptance run, or establish multi-region failover.",
+              "basis_evidence_ids": [
+                "ev_46fcf2cdc5b52fba18663de5050a50a3",
+                "ev_0449f9a5486271a341fe360eb3c0817d"
+              ],
+              "grounded_object_ids": [
+                "obj_7d59a6beeb929b1ceedc0dafc70d6a55",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e"
+              ],
+              "support_evidence_ids": [
+                "ev_0449f9a5486271a341fe360eb3c0817d",
+                "ev_46fcf2cdc5b52fba18663de5050a50a3"
+              ],
+              "support_grounded_object_ids": [
+                "obj_7d59a6beeb929b1ceedc0dafc70d6a55",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": null,
+              "entry_version_digest": "404e861ab6004e4b4c437b0d075939fe8896e0c39f6bc59a96371aaebce58d75",
+              "created_at": "2026-08-21T21:15:00+05:45",
+              "effective_at": "2026-08-21T16:45:00+05:45",
+              "basis_quality_flags": []
+            },
+            {
+              "handle": {
+                "token": "olste_20012efa00ab41d8577d2cc6d0b04148"
+              },
+              "entry_id": "olste_20012efa00ab41d8577d2cc6d0b04148",
+              "entry_version": 1,
+              "entry_version_id": "olstev_b74c55bfbec393359576c84323d36750",
+              "dimension": "What ambiguity was identified in Anchor's recovery documentation?",
+              "lifecycle": "continuous",
+              "support_mode": "replace",
+              "statement": "Attributed report: Priya Nair reported that Anchor's recovery documentation uses \u201clast offset\u201d for both the source read offset and the published checkpoint offset, and that Priya Nair was renaming local variables to distinguish them.",
+              "basis_evidence_ids": [
+                "ev_1e83f61fd12d049bdb00ab9aa7c5303f"
+              ],
+              "grounded_object_ids": [
+                "obj_83c8632d2f2a75c1336a05204ede8c8f",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e"
+              ],
+              "support_evidence_ids": [
+                "ev_1e83f61fd12d049bdb00ab9aa7c5303f"
+              ],
+              "support_grounded_object_ids": [
+                "obj_83c8632d2f2a75c1336a05204ede8c8f",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": null,
+              "entry_version_digest": "5da16e55c59d8a079534acba72c2053eff03ed55ec929e0c54a41ef1bc278606",
+              "created_at": "2026-07-03T20:57:00+05:45",
+              "effective_at": "2026-07-03T20:57:00+05:45",
+              "basis_quality_flags": []
+            }
+          ],
+          "formation_context": {
+            "turn_request_digest": "9e79fbf654fafacea8f1223365c5a7e9c973756b077a4aee56bad561ccdb337d",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "model_evidence_ids": [
+              "ev_22b879f5093b07fda31cac57c7117de2",
+              "ev_736443d4a697f7a8cb2af102051dc8a4",
+              "ev_ad73e0fa1e9467d42e36b40a59f0c05e",
+              "ev_aecc0ee1ece3e79bde8a259ff9fd3e9e",
+              "ev_984c77af5d2d4054f0b9d363a139d28c"
+            ],
+            "trigger_evidence_ids": [
+              "ev_22b879f5093b07fda31cac57c7117de2",
+              "ev_736443d4a697f7a8cb2af102051dc8a4",
+              "ev_ad73e0fa1e9467d42e36b40a59f0c05e",
+              "ev_aecc0ee1ece3e79bde8a259ff9fd3e9e",
+              "ev_984c77af5d2d4054f0b9d363a139d28c"
+            ],
+            "previous_evidence_id": null,
+            "reconciliation_evidence_ids": [],
+            "search_evidence_ids": [],
+            "visible_propositions": [],
+            "investigation_context_digest": "6cccc494f19e5dc04735a2952a82ca7bd2f962330d4f19b02cfdb58cc8b303bf",
+            "historical_state_inputs": [
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 5,
+                "effect_digest": "e0e60c32ac58718e024ee111531604534c44b6243f25227aac8c6c0a38387a52"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 6,
+                "effect_digest": "2435896255383c10abcdef8f53563d75fe873c8175933957050d8f6912875321"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 7,
+                "effect_digest": "fbc5db8587acdf68028fb480fafced72641e1aefe842a23497277c7511fb8add"
+              },
+              {
+                "object_id": "obj_4276928746a977687908820540cadb3b",
+                "state_version": 5,
+                "effect_digest": "5d9661807021ce7beecb47c53a5d76516a14de777762e88d41e6f271d9842d73"
+              },
+              {
+                "object_id": "obj_4276928746a977687908820540cadb3b",
+                "state_version": 6,
+                "effect_digest": "205cf77e7600c9758b6e3b081ba2115722361c78dcc516a257631a98c764947b"
+              }
+            ],
+            "governing_synthesized_entry_version_ids": []
+          },
+          "formation_context_digest": "636c5eb0f4c20461fe5933a9840979634fad50a125276b76e152756a3e3effee",
+          "effect_digest": "49e3c8a2319a8b51a26c05fcb2d9132ff6ce88fdc502de7c434380ad221ab3a8",
+          "created_at": "2026-08-24T21:50:00+05:45"
+        }
+      },
+      {
+        "object_id": "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "object_version": 1034,
+        "object_kind": "person",
+        "canonical_name": "Luis Ortega",
+        "aliases": [],
+        "write_scope": "direct",
+        "state_access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "current": {
+          "object_id": "obj_e7c53fb9c05443f00c26a04511ff34a2",
+          "object_version": 1034,
+          "state_version": 3,
+          "state_contract_version": 2,
+          "summary": "Attributed report: Luis Ortega committed on August 24 to remain a Harbor runtime contributor after acting engineering ownership was explicitly handed back to Alex Chen following the August 25 review. After that review, Luis Ortega proposed a handback effective August 26. On August 26, Alex Chen explicitly accepted the handback and resumed Harbor engineering ownership, and Luis Ortega remained a Harbor runtime contributor.",
+          "supporting_evidence_ids": [
+            "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+            "ev_81a0c15305e22c6647beb94a6378ed83",
+            "ev_3a9a580392e40025a781c961175bfcbe"
+          ],
+          "active_entry_version_ids": [
+            "olstev_555335df406fa0c33b1c60599f5c5b5c"
+          ],
+          "active_entry_set_digest": "9523002803e7b0c8c9c3c3ce46225ca0e6be60593edf42b1eaf5dbbb6a58b319",
+          "active_entries": [
+            {
+              "handle": {
+                "token": "olste_50a99987366ed8be96fc03991d6cc968"
+              },
+              "entry_id": "olste_50a99987366ed8be96fc03991d6cc968",
+              "entry_version": 3,
+              "entry_version_id": "olstev_555335df406fa0c33b1c60599f5c5b5c",
+              "dimension": "What Harbor role will Luis Ortega retain after the ownership handback?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Luis Ortega committed on August 24 to remain a Harbor runtime contributor after acting engineering ownership was explicitly handed back to Alex Chen following the August 25 review. After that review, Luis Ortega proposed a handback effective August 26. On August 26, Alex Chen explicitly accepted the handback and resumed Harbor engineering ownership, and Luis Ortega remained a Harbor runtime contributor.",
+              "basis_evidence_ids": [
+                "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+                "ev_81a0c15305e22c6647beb94a6378ed83",
+                "ev_3a9a580392e40025a781c961175bfcbe"
+              ],
+              "grounded_object_ids": [
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_f92036e385854c192e8b52a2b4ea354e"
+              ],
+              "support_evidence_ids": [
+                "ev_198e9cfe94d4fa91cdcbca7f99190a92",
+                "ev_22b879f5093b07fda31cac57c7117de2",
+                "ev_2d282445cc32da82ba7d4d4e9a8ebd2d",
+                "ev_3a9a580392e40025a781c961175bfcbe",
+                "ev_81a0c15305e22c6647beb94a6378ed83",
+                "ev_fbe6da82d202542bdc4bf22ea3e5b7d9"
+              ],
+              "support_grounded_object_ids": [
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_f92036e385854c192e8b52a2b4ea354e"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_3093f4180f4b0d3b5530fa930075b81c",
+              "entry_version_digest": "a230c5b6eaa2b51aebd8cfda3faa2893270a0936321b6206ade4c51456ae99a1",
+              "created_at": "2026-08-26T15:45:00+05:45",
+              "effective_at": "2026-08-26T15:30:00+05:45",
+              "basis_quality_flags": []
+            }
+          ],
+          "formation_context": {
+            "turn_request_digest": "89fe88794f252265ef94dbbd14f1e55b0a775333d919bb5f899be6425aa91562",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "model_evidence_ids": [
+              "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+              "ev_81a0c15305e22c6647beb94a6378ed83",
+              "ev_3a9a580392e40025a781c961175bfcbe"
+            ],
+            "trigger_evidence_ids": [
+              "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+              "ev_81a0c15305e22c6647beb94a6378ed83",
+              "ev_3a9a580392e40025a781c961175bfcbe"
+            ],
+            "previous_evidence_id": null,
+            "reconciliation_evidence_ids": [],
+            "search_evidence_ids": [],
+            "visible_propositions": [],
+            "investigation_context_digest": null,
+            "historical_state_inputs": [
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 5,
+                "effect_digest": "e0e60c32ac58718e024ee111531604534c44b6243f25227aac8c6c0a38387a52"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 6,
+                "effect_digest": "2435896255383c10abcdef8f53563d75fe873c8175933957050d8f6912875321"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 7,
+                "effect_digest": "fbc5db8587acdf68028fb480fafced72641e1aefe842a23497277c7511fb8add"
+              },
+              {
+                "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+                "state_version": 2,
+                "effect_digest": "47593c0871742482212a4dd8fd12d7b574f5e3a278f4ad7e350d6146305f82d3"
+              },
+              {
+                "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+                "state_version": 3,
+                "effect_digest": "74ac86043cb2ecf029bf7e7fde64b79d87ae86d83cc6313cd9e6ba6266ae029e"
+              },
+              {
+                "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+                "state_version": 4,
+                "effect_digest": "279b0d022a743869fe0146841fab07e308ca548b52283b9bb04bd03fdc4a047c"
+              }
+            ],
+            "governing_synthesized_entry_version_ids": []
+          },
+          "formation_context_digest": "fbbdbbd04f0ec5b585c821188dde0c2149f3666c1e5dceb734f83d22aa03b21e",
+          "effect_digest": "fd31382287d2400fcc02d81064010585db3862758c1f24d86c468296dfd0b31e",
+          "created_at": "2026-08-26T15:45:00+05:45"
+        }
+      },
+      {
+        "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+        "object_version": 1033,
+        "object_kind": "person",
+        "canonical_name": "Alex Chen",
+        "aliases": [],
+        "write_scope": "direct",
+        "state_access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "current": {
+          "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+          "object_version": 1033,
+          "state_version": 8,
+          "state_contract_version": 2,
+          "summary": "Attributed report: Alex Chen was on scheduled leave from August 10 through August 21 and returned on August 24. Alex Morgan reported being at work during that leave period, and full names were required because Alex Morgan had previously received calendar invitations intended for Alex Chen. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 and remained acting owner through the August 25 review after Alex Chen returned. Alex Chen had reported that ownership would transfer only through an explicit handback, consistent with Mina Patel's prior statement that the handoff required acknowledgment from both Luis Ortega and Alex Chen. On August 26, Alex Chen explicitly accepted the handback and resumed Harbor engineering ownership, while Luis Ortega remained a runtime contributor. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remained outside Luis Ortega's Harbor coverage.",
+          "supporting_evidence_ids": [
+            "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+            "ev_81a0c15305e22c6647beb94a6378ed83",
+            "ev_3a9a580392e40025a781c961175bfcbe"
+          ],
+          "active_entry_version_ids": [
+            "olstev_95b6f9b8adc36ac589bec33b21ee46d7"
+          ],
+          "active_entry_set_digest": "c41014d59228beb2b6ace3ff5b7a4fc247fcbaea4dbc46e0e4f10ebbe2fb0b2a",
+          "active_entries": [
+            {
+              "handle": {
+                "token": "olste_d14a0301e3704b33cd7d0c9092d79ceb"
+              },
+              "entry_id": "olste_d14a0301e3704b33cd7d0c9092d79ceb",
+              "entry_version": 8,
+              "entry_version_id": "olstev_95b6f9b8adc36ac589bec33b21ee46d7",
+              "dimension": "What August leave availability is reported for Alex Chen?",
+              "lifecycle": "continuous",
+              "support_mode": "extend",
+              "statement": "Attributed report: Alex Chen was on scheduled leave from August 10 through August 21 and returned on August 24. Alex Morgan reported being at work during that leave period, and full names were required because Alex Morgan had previously received calendar invitations intended for Alex Chen. Luis Ortega accepted and began acting Harbor engineering ownership on August 10 and remained acting owner through the August 25 review after Alex Chen returned. Alex Chen had reported that ownership would transfer only through an explicit handback, consistent with Mina Patel's prior statement that the handoff required acknowledgment from both Luis Ortega and Alex Chen. On August 26, Alex Chen explicitly accepted the handback and resumed Harbor engineering ownership, while Luis Ortega remained a runtime contributor. Alex Morgan's Relay work and Evan Brooks's Anchor responsibility remained outside Luis Ortega's Harbor coverage.",
+              "basis_evidence_ids": [
+                "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+                "ev_81a0c15305e22c6647beb94a6378ed83",
+                "ev_3a9a580392e40025a781c961175bfcbe"
+              ],
+              "grounded_object_ids": [
+                "obj_35807b466cdcd52301836ec1ab8fb1dc",
+                "obj_387fe071c3fdacfc8c94d100ef202646",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_d612828aac70aa0b02de523bb5527955",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e",
+                "obj_f92036e385854c192e8b52a2b4ea354e"
+              ],
+              "support_evidence_ids": [
+                "ev_036c94f562480bc1ee32de2598d487f6",
+                "ev_1d98499fa29aeee204771b73a0d00771",
+                "ev_22b879f5093b07fda31cac57c7117de2",
+                "ev_346ed4cddf1ea28a39d44147a89a0dd4",
+                "ev_370b40b51fadfaf93fe1dacaaf843a78",
+                "ev_3a9a580392e40025a781c961175bfcbe",
+                "ev_736443d4a697f7a8cb2af102051dc8a4",
+                "ev_81a0c15305e22c6647beb94a6378ed83",
+                "ev_875108bffcc9bc6450f8e937ae1801f7",
+                "ev_98f59974c9a4686ad64d3874b361d106",
+                "ev_a0734769b82983cca7976fe6759e99c0",
+                "ev_a363fad1102b06c4b962bdfe001d766c",
+                "ev_ad1c306113b19ad99c17f585236c52b4",
+                "ev_c91b701c701fe7d8018fd4dfb9bb4f04",
+                "ev_dd0bca96f5f08ce57c808f836f6b52e4",
+                "ev_e1640c7b6e9e534dc4d74b9d2959ea81",
+                "ev_eaeb01130c5ad1181418c1a2f7d34bc3",
+                "ev_ecf79f96a74e1d5ddb2d21b40fd9b638",
+                "ev_efd67f645de952778999f0361d43d2a3",
+                "ev_fbe6da82d202542bdc4bf22ea3e5b7d9"
+              ],
+              "support_grounded_object_ids": [
+                "obj_35807b466cdcd52301836ec1ab8fb1dc",
+                "obj_387fe071c3fdacfc8c94d100ef202646",
+                "obj_468e328b6b8cdc1a4fc8f38642eded96",
+                "obj_a63b7499a21c0afca0c7046da77d35f9",
+                "obj_accc28712db596323c056f0e6ddebdb1",
+                "obj_bb52a69f68901c1bf978bedc4fdaf101",
+                "obj_d612828aac70aa0b02de523bb5527955",
+                "obj_e7c53fb9c05443f00c26a04511ff34a2",
+                "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+                "obj_ec27be9d6721c7737e1138c34d19cc6e",
+                "obj_f92036e385854c192e8b52a2b4ea354e"
+              ],
+              "corroborating_evidence_ids": [],
+              "formation_mode": "observed",
+              "basis_state_entry_version_ids": [],
+              "learning_receipt_digest": null,
+              "predecessor_version_id": "olstev_3865ab1cd1d9395aa0091c56a685bd9e",
+              "entry_version_digest": "c64f9e3df9ea16cd96dd19222f0dda205aaf3c88b0a8d9f174d5a87939c48563",
+              "created_at": "2026-08-26T15:45:00+05:45",
+              "effective_at": "2026-08-26T15:30:00+05:45",
+              "basis_quality_flags": []
+            }
+          ],
+          "formation_context": {
+            "turn_request_digest": "89fe88794f252265ef94dbbd14f1e55b0a775333d919bb5f899be6425aa91562",
+            "formation_mode": "observed",
+            "learning_receipt_digest": null,
+            "model_evidence_ids": [
+              "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+              "ev_81a0c15305e22c6647beb94a6378ed83",
+              "ev_3a9a580392e40025a781c961175bfcbe"
+            ],
+            "trigger_evidence_ids": [
+              "ev_fbe6da82d202542bdc4bf22ea3e5b7d9",
+              "ev_81a0c15305e22c6647beb94a6378ed83",
+              "ev_3a9a580392e40025a781c961175bfcbe"
+            ],
+            "previous_evidence_id": null,
+            "reconciliation_evidence_ids": [],
+            "search_evidence_ids": [],
+            "visible_propositions": [],
+            "investigation_context_digest": null,
+            "historical_state_inputs": [
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 5,
+                "effect_digest": "e0e60c32ac58718e024ee111531604534c44b6243f25227aac8c6c0a38387a52"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 6,
+                "effect_digest": "2435896255383c10abcdef8f53563d75fe873c8175933957050d8f6912875321"
+              },
+              {
+                "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+                "state_version": 7,
+                "effect_digest": "fbc5db8587acdf68028fb480fafced72641e1aefe842a23497277c7511fb8add"
+              },
+              {
+                "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+                "state_version": 2,
+                "effect_digest": "47593c0871742482212a4dd8fd12d7b574f5e3a278f4ad7e350d6146305f82d3"
+              },
+              {
+                "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+                "state_version": 3,
+                "effect_digest": "74ac86043cb2ecf029bf7e7fde64b79d87ae86d83cc6313cd9e6ba6266ae029e"
+              },
+              {
+                "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+                "state_version": 4,
+                "effect_digest": "279b0d022a743869fe0146841fab07e308ca548b52283b9bb04bd03fdc4a047c"
+              }
+            ],
+            "governing_synthesized_entry_version_ids": []
+          },
+          "formation_context_digest": "fbbdbbd04f0ec5b585c821188dde0c2149f3666c1e5dceb734f83d22aa03b21e",
+          "effect_digest": "297a18cf2597240bbcccd50f069e453a848e111ac99b190ee212a60ccc42957d",
+          "created_at": "2026-08-26T15:45:00+05:45"
+        }
+      }
+    ],
+    "context_objects": [
+      {
+        "object_id": "obj_1741ee67e4ba2c10cee1622fd7375395",
+        "object_kind": "person",
+        "canonical_name": "Hana Park",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_27dace57f021bd681fa7d8fd35199f95",
+        "object_kind": "person",
+        "canonical_name": "Farah Qureshi",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_35807b466cdcd52301836ec1ab8fb1dc",
+        "object_kind": "person",
+        "canonical_name": "Alex Morgan",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+        "object_kind": "project",
+        "canonical_name": "Relay",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_66305fd167044c512ef0feca3959f5ea",
+        "object_kind": "person",
+        "canonical_name": "Zoe Hart",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_6f87834e32010451573bd97e644273c7",
+        "object_kind": "person",
+        "canonical_name": "Oscar Diaz",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_70f40216bc9b92a48054261a6b986eaf",
+        "object_kind": "person",
+        "canonical_name": "Tomas Silva",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_7d59a6beeb929b1ceedc0dafc70d6a55",
+        "object_kind": "person",
+        "canonical_name": "Bea Collins",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_82b1c7f6cf888f6e7022a9930a438c35",
+        "object_kind": "person",
+        "canonical_name": "Leo Martins",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_83c8632d2f2a75c1336a05204ede8c8f",
+        "object_kind": "person",
+        "canonical_name": "Priya Nair",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_8d3cead87f447dd13ddfc2de073d332b",
+        "object_kind": "person",
+        "canonical_name": "Morgan Bell",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "object_kind": "project",
+        "canonical_name": "Harbor",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_a928b01b1d5f6d25169de3887b55d3c0",
+        "object_kind": "project",
+        "canonical_name": "Loom",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_ac33affba956ff6c6c138fea1166f46f",
+        "object_kind": "person",
+        "canonical_name": "Noah Williams",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_bb52a69f68901c1bf978bedc4fdaf101",
+        "object_kind": "person",
+        "canonical_name": "Evan Brooks",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_d612828aac70aa0b02de523bb5527955",
+        "object_kind": "person",
+        "canonical_name": "Mina Patel",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_e3e51b6cf53051167b936aaeaaf83005",
+        "object_kind": "organization",
+        "canonical_name": "Rook Systems",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_e4100e3f192bcbc39d160ef2bc99917d",
+        "object_kind": "organization",
+        "canonical_name": "Juniper Fleet",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_e7c53fb9c05443f00c26a04511ff34a2",
+        "object_kind": "person",
+        "canonical_name": "Luis Ortega",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_e8184d73bc7a74c5e89986fab4cbbee1",
+        "object_kind": "person",
+        "canonical_name": "Grace Liu",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "object_kind": "project",
+        "canonical_name": "Anchor",
+        "aliases": []
+      },
+      {
+        "object_id": "obj_f92036e385854c192e8b52a2b4ea354e",
+        "object_kind": "person",
+        "canonical_name": "Alex Chen",
+        "aliases": []
+      }
+    ],
+    "history_windows": []
+  },
+  "semantic_embeddings_enabled": false
+}

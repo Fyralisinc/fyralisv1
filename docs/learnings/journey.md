@@ -1,6 +1,6 @@
 # Implementation journey
 
-Latest status (2026-09-09): optional KEEP integration passes 238 provider-free tests and is authorized for main; both prior versions are preserved. The Rook run remains stopped at checkpoint 167. See `docs/reports/optional-keep-main-merge-20260909.md`.
+Latest status (2026-09-09): Explicit Learning company-fallback orientation implemented as prompt v25. The original failed Relay/Harbor packet now selects Rook Systems; the Harbor control searches then retains Harbor ownership. Both proposals pass reference/meaning assessment;94 regression/integration tests pass. Three live calls, no new State publication, original DB changes or main merge. The prior complete-worker Search qualification remains open. See artifacts/evaluation/learning-company-fallback-v1/report.md.
 
 This file has two layers: the current position is updated when implementation state changes, while
 dated journey entries are append-only and preserve what happened, including mistakes and recovery.
@@ -14251,3 +14251,150 @@ both pass; mandatory source-linked review, atomicity, repair and replay remain e
 selected provider-free tests, lint, strict type, architecture and contract checks pass. No live run,
 remote push, new migration, compatibility flag or cleanup deferral. Updated decisions, learnings,
 TODO, source-plan supersession and the merge report. Historical quality losses remain evidence.
+
+## 2026-09-09 — Main demo resumed from exact167 checkpoint
+
+User authorized live continuation after optional-KEEP merge. New run
+`artifacts/evaluation/rook-main-resume167-v1/run` clones the original167-checkpoint database and
+reopens only its failed16-record batch. Database `fyralis_rook_main167_d8308960d8` retains183 stored
+Evidence and all historical attempts. Both workers use committed main96ffd957; semantic repair
+limit4, remaining mandatory budgets148 model/434 embedding calls, bounded timeout retries.
+Normal workflow recovery reached attempt2 and its first provider call. Completion remains pending.
+All earlier runs, databases and source fixtures are preserved. No runtime edits in this launch.
+
+
+## 2026-09-09 — State-first assimilation context
+
+Removed exhaustive affected-State source recall and initial non-question discovery hydration.
+Related entries remain available, with source-linked review accounting and ordinary bounded State
+routing instead of compulsory related-owner detail. Explicit Search retains historical hydration;
+its Evidence count budget rises from100 to200. Question hydration remains, with precise failure
+reasons preserved. Protocol/prompt/default/public snapshot versions updated.
+
+140 provider-free tests pass, including real runtime related-State omission/preservation/replay,
+source corrections, cross-owner revision and Search. Ruff, focused strict mypy, architecture and
+public contract checks pass. Saved failed context projects47 State entries (38 related),15 bootstrap
+Evidence bodies, zero mandatory reviews; all original receipts and databases preserved. No live
+run or semantic quality claim. See artifacts/evaluation/state-first-context-v1/ and
+ docs/plans/fyralis-v1-state-first-context.md.
+
+
+## 2026-09-09 — Shared grammatical references and investigation author authority
+
+Moved it/its behavior into shared exact grounding and removed the State-only bypass. These words
+alone neither introduce Objects nor grant identity. Investigation admission now honors issued native
+source authors alongside seed bindings.140 tests exercised with all final cases passing (three
+stale diagnostic assertions corrected and rerun); recorded five failed outputs pass read-only and
+missing-author-authority control rejects. No schema/migration/flag. Existing Memory person policy,
+source grounding, scope and atomicity preserved. See artifacts/evaluation/grammatical-references-v1/.
+Original run reached committed188 then failed S080; continuation skips proven completed records
+in a new clone and reopens only S080. Live completion remains pending.
+
+
+## 2026-09-09 — Related-entry eligibility and malformed repair recovery
+
+Removed Object-overlap authorization for REVISE/CLOSE on already-issued affected_existing entries.
+Current-trigger basis, issued scopes, person/access/citation rules and atomicity remain. Legacy/direct
+closure rules retained. Source relevance is model interpretation, not a graph-overlap admission test.
+
+Repair prompts omit ADD-accounting guidance when there are no proposed ADDs. Remaining trigger-basis
+errors identify operation/entry. Wrong ADD withdrawal is corrected within the existing semantic
+budget; journal restart retains original rejected calls and frozen siblings rather than promoting
+malformed replacements into authority. No schema or migration. Historical error guidance retained
+for old receipts. Exact S094 two-revision admission passes read-only. Dedicated recovery tests cover
+uninterrupted and restarted correction, and regression checks preserve grounding and scope controls.
+See artifacts/evaluation/s094-repair-v1/ and docs/plans/fyralis-v1-s094-repair.md.
+
+
+## 2026-09-09 — Evidence-first Learning
+
+Replaced hypothesis-first discovery guidance with concrete-case, answerable-relationship discovery
+and scoped testing. Resumption requires information addressing the actual gap. Failed worker seeds
+with no inflight call or journaled effect no longer block a fresh inquiry; original failures remain.
+65 focused regressions, Ruff, mypy and contract checks pass. Six live saved-State packet calls yield
+two learned proposals passing unchanged assessment (five and two grounding cases), preserve the
+single-drill unknown, and replace four unnecessary resumptions with fresh bounded questions.
+This is bounded semantic qualification, not fresh production Search, persistence or assimilation.
+See artifacts/evaluation/evidence-first-learning-v1/report.md and the associated plan.
+
+
+## 2026-09-09 — Investigative lenses screened; simpler baseline retained
+
+Implemented optional discovery guide as v23, preserving v22 bytes and all prior dirty work.
+Four paired discovery packets produced 10 baseline and 11 candidate questions in eight calls,
+without retries or failures. Rook cross-project questions and independent-fixture questions were
+substantially equivalent; sparse candidate created another unanswerable-with-packet question.
+No clear incremental benefit, so restored exact v22 bytes and retained candidate patch/receipts.
+65 regression cases, scoped lint/type and payload/AST isolation checks passed. Nonblinded single
+samples and synthetic source projections limit conclusions. No hypothesis tests or database work.
+Lifecycle, consumer inventory, per-question adjudication and proof limits are in
+artifacts/evaluation/learning-lenses-v1. No compatibility paths remain to clean up.
+
+
+## 2026-09-09 — Employee visibility, discovery and synthesis are separate
+
+Audited final Rook Learning checkpoint read-only:41 Luis-linked State versions across12 questions,
+15 visible in ordinary44-entry frontier. Added20 earlier versions within64-entry bound for a
+four-call comparison. Generic discovery still chose project/assignment patterns; explicit equal
+employee questions produced narrower ordinary context and fuller Loom/Anchor/Harbor synthesis
+with expanded history. Both proposed learned beliefs pass meaning assessment, but neither proves
+deep explanatory value beyond roles. Actual production hypothesis loading already expands related
+history after question selection; controlled packets are not a production-selector test. No runtime
+change, Search, writes, QA or assimilation. Frozen receipts and limits in employee-context-v1.
+
+
+## 2026-09-09 — Subject-focused employee discovery assay
+
+Two frozen paired employee packets show that an explicit employee objective changes attention and
+produces scoped cross-project comparisons. Generic discovery still produces useful company findings.
+Initial generic Mei no_candidate was caused by the harness omitting company ownership, not a lack
+of meaning; all assessments were repeated with equal owner pools including company and employee.
+Two rejected quotations required frozen reference-only repairs. Preserve all original receipts and
+use final-summary.json for corrected results.14 physical calls,4 read-only lexical State searches,
+zero new Search entries in final establishing basis. No runtime or database change. Deep explanatory
+value, automatic subject selection, sparse controls and publication/QA remain unqualified.
+
+
+## 2026-09-09 — Optional focused people/project/customer discovery
+
+Added fresh-State IDs and registered subject candidates to the existing discovery request. Candidate
+projection uses owning and grounded links from fresh visible rows, excluding carryover-only links
+and unlinked/system Objects. Prompt v24 reserves no mandatory work: consider at most one meaningful
+subject question, retain maintenance priorities and general capacity, skip unchanged gaps. Seventy-two
+focused tests and four live discovery controls pass. No migrations, new worker, extra model call,
+new Object types or admission-policy change. Public request snapshot updated additively; old receipts
+load without newly invented candidates. No cleanup compatibility paths remain. Full multi-subject
+selection quality and downstream persistence/QA remain unqualified.
+
+
+## 2026-09-09 — Focused Learning real-worker publication and QA check
+
+Restored the immutable full demo checkpoint into isolated candidate/control databases. Rewound only
+the candidate last Learning pass (exported rows preserved), then used the actual five-batch worker.
+It claimed qualifying completed batch26 from20 (29 attempted ingestion batches include nonqualifying
+outcomes), observed frontier166–198, 30 fresh visible/16 carryover entries and27 mixed candidates.
+Five model calls in409seconds produced three synthesized State entries and one no-candidate decision.
+The rejection incorrectly claimed no company owner was available although Rook Systems was issued.
+Two QA calls compared the same neutral ownership question: the candidate explicitly used the learned
+entry and retained bounded scope; the observed-only control was also correct and more detailed.
+Candidate support closure rendered41 citations versus9 for control. All Learning/QA replay assertions
+passed with no calls or journal/effect changes. All198 observed State versions and original DB
+fingerprints remain unchanged. No Search occurred, so discovered-material use is not qualified and
+main was not merged. No runtime/test/schema/config changes or ingestion occurred this turn. Added
+evaluation artifacts; learnings updated; decisions/TODO unchanged because no architectural decision
+or new agreed deferral was introduced. See artifacts/evaluation/focused-learning-e2e-v1/report.md.
+
+
+## 2026-09-09 — Explicit company fallback for bounded cross-project Learning
+
+Added an optional serialized-only-when-true marker on the existing owner candidate; production
+projection sets it from the configured registered organization fallback. Shared v25 guidance
+distinguishes ownership from generalization and retains more-specific owners. Output, admission,
+writer, cadence and migrations are unchanged. Batch/old-byte and DB projection coverage plus
+existing focused consumers total94 passing tests. The failed live comparison now chooses company
+ownership with bounded scope; Harbor control requested Search and then kept Harbor. Three calls,
+no repairs; both final proposals pass reference/meaning checks. Read-only Search found30 extra
+versions but no newly found entry entered the final establishing assessment. No publication or
+main merge is implied by this component check. Preserved originals, prior changes and failed
+receipts. Added evaluation report and updated API snapshot/decisions/learnings; TODO unchanged
+because no new deferral or temporary cleanup path was introduced.

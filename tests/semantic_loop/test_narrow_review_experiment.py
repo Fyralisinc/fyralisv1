@@ -11,8 +11,10 @@ from fyralis.semantic_loop.types import ObjectLocalStateContext, ObjectLocalStat
     [
         ("direct", False, False),
         ("direct", True, True),
-        ("affected_existing", False, True),
-        ("referenced_close_only", False, True),
+        ("affected_existing", False, False),
+        ("affected_existing", True, True),
+        ("referenced_close_only", False, False),
+        ("referenced_close_only", True, True),
         ("visible_support_only", True, False),
     ],
 )

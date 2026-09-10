@@ -1,0 +1,968 @@
+FFF..................................................................... [ 48%]
+..................................F.......F............................. [ 96%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence[False-False] _
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10b3d74c0>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10a877710>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10a8778c0>
+memory_ledger = <fyralis.memory.postgres.MemoryLedger object at 0x10a877950>
+tenant = 'tenant-a', cycle = False, missing_bridge = False
+
+    @pytest.mark.parametrize("cycle,missing_bridge", [(False, False), (True, False), (False, True)])
+    def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        memory_ledger,
+        tenant,
+        cycle,
+        missing_bridge,
+    ):
+        viewer = principal(tenant)
+        retrieval = PostgresRetrieval(connection_factory)
+        journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+        store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
+        objects = tuple(
+            register_object(object_registry, tenant, name, "transitive-" + name)
+            for name in ("Root", "First", "Second", "Third", "Unrelated")
+        )
+        policy = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source="policy",
+            item="relations",
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+            content="First depends on Root; Second depends on First; Third depends on Second. "
+            + ("First also depends on Third. " if cycle else "")
+            + "Unrelated has an independent fixed commitment.",
+        )
+        bind_objects(object_registry, policy, objects, viewer)
+        context = _start_run(retrieval, journal, tenant, viewer, policy, "transitive-seed")
+        effects = []
+        for i in range(1, 5):
+            owner = objects[i]
+            ids = (owner.object_id,) if i == 4 else (owner.object_id, objects[i - 1].object_id)
+            target = store.load(tenant, viewer, context.snapshot, (owner.object_id,)).targets[0]
+            mutation = make_object_local_state_entry_mutation(
+                operation_ordinal=1,
+                operation="add",
+                dimension="Current dependency",
+                entry_id=f"transitive-{i}",
+                entry_version=1,
+                entry_version_id=f"transitive-{i}-v1",
+                statement=f"{owner.canonical_name} retains its approved condition.",
+                basis_evidence_ids=(policy.evidence_id,),
+                grounded_object_ids=ids,
+                predecessor_version_id=None,
+                close_disposition=None,
+                close_reason=None,
+            )
+            mutations = (mutation,)
+            if i == 1 and cycle:
+                late = make_object_local_state_entry_mutation(
+                    operation_ordinal=2,
+                    operation="add",
+                    dimension="Third dependency",
+                    entry_id="transitive-late",
+                    entry_version=1,
+                    entry_version_id="transitive-late-v1",
+                    statement="First also depends on Third.",
+                    basis_evidence_ids=(policy.evidence_id,),
+                    grounded_object_ids=(owner.object_id, objects[3].object_id),
+                    predecessor_version_id=None,
+                    close_disposition=None,
+                    close_reason=None,
+                )
+                mutations = (*mutations, late)
+                ids = (*ids, objects[3].object_id)
+            effects.append(
+                make_object_local_state_entry_effect(
+                    effect_ordinal=i,
+                    object_id=owner.object_id,
+                    expected_object_version=target.object_version,
+                    expected_state_version=0,
+                    expected_prior_effect_digest=None,
+                    supporting_evidence_ids=(policy.evidence_id,),
+                    grounded_object_ids=ids,
+                    entry_mutations=mutations,
+                    active_entry_version_ids=tuple(m.entry_version_id for m in mutations),
+                    access_scope_digest=context.snapshot.access_scope_digest,
+                    formation_context=ObjectLocalStateFormationContext(
+                        turn_request_digest="9" * 64,
+                        model_evidence_ids=(policy.evidence_id,),
+                        trigger_evidence_ids=(policy.evidence_id,),
+                    ),
+                )
+            )
+        store.apply_effects(tenant, RunId("transitive-seed"), viewer, tuple(effects))
+        change = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source="change",
+            item="root",
+            content="Root changed now.",
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+        )
+        bind_objects(object_registry, change, (objects[0],), viewer)
+        context = retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=RunId("transitive-change"),
+                trigger_evidence_id=change.evidence_id,
+            ),
+        )
+    
+        class Capture:
+            request = None
+    
+            def deliberate(self, request):
+                self.request = request
+                names = {f"transitive-{i}-v1": objects[i].canonical_name for i in range(1, 5)}
+                names["transitive-late-v1"] = "First"
+                return SemanticTurnResponse(
+                    calls=tuple(
+                        UpdateObjectStateCall(
+                            object=state.object_handle,
+                            revise=tuple(
+                                StateEntryRevision(
+                                    entry=entry.entry,
+                                    support_mode=ObjectLocalStateRevisionSupportMode.EXTEND,
+                                    statement=(
+                                        f"{names[entry.entry_version_id]} updated {entry.dimension} "
+                                        "following Root's change."
+                                    ),
+                                    basis_evidence_handles=tuple(
+                                        dict.fromkeys(
+                                            (
+                                                *request.context.trigger.evidence_handles,
+                                                *entry.supporting_evidence_handles,
+                                            )
+                                        )
+                                    ),
+                                )
+                                for entry in state.entries
+                            ),
+                        )
+                        for state in request.object_local_states
+                        if state.write_scope == "affected_existing"
+                    )
+                )
+    
+        model = Capture()
+        errors = []
+        deliberate = model.deliberate
+    
+        def record_model(request):
+            try:
+                return deliberate(request)
+            except Exception as error:
+                errors.append(repr(error))
+                raise
+    
+        model.deliberate = record_model
+        loads = []
+        load_referenced = store.load_referenced_active
+    
+        def record_load(*args, **kwargs):
+            result = load_referenced(*args, **kwargs)
+            if missing_bridge:
+                if not loads:
+                    extra = load_referenced(
+                        tenant,
+                        viewer,
+                        context.snapshot,
+                        (objects[2].object_id,),
+                        exclude_object_ids=(objects[0].object_id,),
+                    )
+                    result = _merge_state_discovery(result, extra)
+                result = result.model_copy(
+                    update={
+                        "targets": tuple(
+                            t for t in result.targets if t.object_id != objects[2].object_id
+                        )
+                    }
+                )
+            loads.append((args[-1], [(t.canonical_name, t.write_scope) for t in result.targets]))
+            return result
+    
+        store.load_referenced_active = record_load
+        loop = SemanticLoop(
+            model,
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            journal,
+            object_state_store=store,
+        )
+        outcome = loop.run(_run_request(tenant, viewer, context))
+        if missing_bridge:
+            assert str(outcome.disposition) != "completed_with_writes"
+            assert not errors
+            assert model.request.repair_scope is not None
+            assert any(
+                "object_state_affected_entry_not_authorized" in issue.code
+                for issue in model.request.repair_scope.issues
+            )
+            for obj in objects[1:]:
+                assert store.load_version(tenant, viewer, obj.object_id, 2) is None
+            return
+        assert str(outcome.disposition) == "completed_with_writes", (
+            errors,
+            [i.code for i in model.request.repair_scope.issues]
+            if model.request.repair_scope
+            else outcome.error_code,
+        )
+        request = model.request
+        affected = {
+            entry.entry_version_id
+            for state in request.object_local_states
+            if state.write_scope == "affected_existing"
+            for entry in state.entries
+        }
+        expected = {f"transitive-{i}-v1" for i in (1, 2, 3)}
+        if cycle:
+            expected.add("transitive-late-v1")
+>       assert affected == expected, loads
+E       AssertionError: [(('obj_60f3dd1ea7ca2d2080fdd560e249330b',), [('First', 'affected_existing')]), (('obj_0bbca95a9caa83a40ca562b03b8c562...ng'), ('Second', 'affected_existing')]), (('obj_2aaa4ef93ac250b56c9f10a8e824df1c',), [('Third', 'affected_existing')])]
+E       assert {'transitive-1-v1'} == {'transitive-...nsitive-3-v1'}
+E         
+E         Extra items in the right set:
+E         'transitive-2-v1'
+E         'transitive-3-v1'
+E         Use -v to get more diff
+
+tests/semantic_loop/test_transitive_dependency_scope.py:246: AssertionError
+_ test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence[True-False] _
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10b3c6c00>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10a877770>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10b33f290>
+memory_ledger = <fyralis.memory.postgres.MemoryLedger object at 0x10b33e750>
+tenant = 'tenant-a', cycle = True, missing_bridge = False
+
+    @pytest.mark.parametrize("cycle,missing_bridge", [(False, False), (True, False), (False, True)])
+    def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        memory_ledger,
+        tenant,
+        cycle,
+        missing_bridge,
+    ):
+        viewer = principal(tenant)
+        retrieval = PostgresRetrieval(connection_factory)
+        journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+        store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
+        objects = tuple(
+            register_object(object_registry, tenant, name, "transitive-" + name)
+            for name in ("Root", "First", "Second", "Third", "Unrelated")
+        )
+        policy = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source="policy",
+            item="relations",
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+            content="First depends on Root; Second depends on First; Third depends on Second. "
+            + ("First also depends on Third. " if cycle else "")
+            + "Unrelated has an independent fixed commitment.",
+        )
+        bind_objects(object_registry, policy, objects, viewer)
+        context = _start_run(retrieval, journal, tenant, viewer, policy, "transitive-seed")
+        effects = []
+        for i in range(1, 5):
+            owner = objects[i]
+            ids = (owner.object_id,) if i == 4 else (owner.object_id, objects[i - 1].object_id)
+            target = store.load(tenant, viewer, context.snapshot, (owner.object_id,)).targets[0]
+            mutation = make_object_local_state_entry_mutation(
+                operation_ordinal=1,
+                operation="add",
+                dimension="Current dependency",
+                entry_id=f"transitive-{i}",
+                entry_version=1,
+                entry_version_id=f"transitive-{i}-v1",
+                statement=f"{owner.canonical_name} retains its approved condition.",
+                basis_evidence_ids=(policy.evidence_id,),
+                grounded_object_ids=ids,
+                predecessor_version_id=None,
+                close_disposition=None,
+                close_reason=None,
+            )
+            mutations = (mutation,)
+            if i == 1 and cycle:
+                late = make_object_local_state_entry_mutation(
+                    operation_ordinal=2,
+                    operation="add",
+                    dimension="Third dependency",
+                    entry_id="transitive-late",
+                    entry_version=1,
+                    entry_version_id="transitive-late-v1",
+                    statement="First also depends on Third.",
+                    basis_evidence_ids=(policy.evidence_id,),
+                    grounded_object_ids=(owner.object_id, objects[3].object_id),
+                    predecessor_version_id=None,
+                    close_disposition=None,
+                    close_reason=None,
+                )
+                mutations = (*mutations, late)
+                ids = (*ids, objects[3].object_id)
+            effects.append(
+                make_object_local_state_entry_effect(
+                    effect_ordinal=i,
+                    object_id=owner.object_id,
+                    expected_object_version=target.object_version,
+                    expected_state_version=0,
+                    expected_prior_effect_digest=None,
+                    supporting_evidence_ids=(policy.evidence_id,),
+                    grounded_object_ids=ids,
+                    entry_mutations=mutations,
+                    active_entry_version_ids=tuple(m.entry_version_id for m in mutations),
+                    access_scope_digest=context.snapshot.access_scope_digest,
+                    formation_context=ObjectLocalStateFormationContext(
+                        turn_request_digest="9" * 64,
+                        model_evidence_ids=(policy.evidence_id,),
+                        trigger_evidence_ids=(policy.evidence_id,),
+                    ),
+                )
+            )
+        store.apply_effects(tenant, RunId("transitive-seed"), viewer, tuple(effects))
+        change = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source="change",
+            item="root",
+            content="Root changed now.",
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+        )
+        bind_objects(object_registry, change, (objects[0],), viewer)
+        context = retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=RunId("transitive-change"),
+                trigger_evidence_id=change.evidence_id,
+            ),
+        )
+    
+        class Capture:
+            request = None
+    
+            def deliberate(self, request):
+                self.request = request
+                names = {f"transitive-{i}-v1": objects[i].canonical_name for i in range(1, 5)}
+                names["transitive-late-v1"] = "First"
+                return SemanticTurnResponse(
+                    calls=tuple(
+                        UpdateObjectStateCall(
+                            object=state.object_handle,
+                            revise=tuple(
+                                StateEntryRevision(
+                                    entry=entry.entry,
+                                    support_mode=ObjectLocalStateRevisionSupportMode.EXTEND,
+                                    statement=(
+                                        f"{names[entry.entry_version_id]} updated {entry.dimension} "
+                                        "following Root's change."
+                                    ),
+                                    basis_evidence_handles=tuple(
+                                        dict.fromkeys(
+                                            (
+                                                *request.context.trigger.evidence_handles,
+                                                *entry.supporting_evidence_handles,
+                                            )
+                                        )
+                                    ),
+                                )
+                                for entry in state.entries
+                            ),
+                        )
+                        for state in request.object_local_states
+                        if state.write_scope == "affected_existing"
+                    )
+                )
+    
+        model = Capture()
+        errors = []
+        deliberate = model.deliberate
+    
+        def record_model(request):
+            try:
+                return deliberate(request)
+            except Exception as error:
+                errors.append(repr(error))
+                raise
+    
+        model.deliberate = record_model
+        loads = []
+        load_referenced = store.load_referenced_active
+    
+        def record_load(*args, **kwargs):
+            result = load_referenced(*args, **kwargs)
+            if missing_bridge:
+                if not loads:
+                    extra = load_referenced(
+                        tenant,
+                        viewer,
+                        context.snapshot,
+                        (objects[2].object_id,),
+                        exclude_object_ids=(objects[0].object_id,),
+                    )
+                    result = _merge_state_discovery(result, extra)
+                result = result.model_copy(
+                    update={
+                        "targets": tuple(
+                            t for t in result.targets if t.object_id != objects[2].object_id
+                        )
+                    }
+                )
+            loads.append((args[-1], [(t.canonical_name, t.write_scope) for t in result.targets]))
+            return result
+    
+        store.load_referenced_active = record_load
+        loop = SemanticLoop(
+            model,
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            journal,
+            object_state_store=store,
+        )
+        outcome = loop.run(_run_request(tenant, viewer, context))
+        if missing_bridge:
+            assert str(outcome.disposition) != "completed_with_writes"
+            assert not errors
+            assert model.request.repair_scope is not None
+            assert any(
+                "object_state_affected_entry_not_authorized" in issue.code
+                for issue in model.request.repair_scope.issues
+            )
+            for obj in objects[1:]:
+                assert store.load_version(tenant, viewer, obj.object_id, 2) is None
+            return
+        assert str(outcome.disposition) == "completed_with_writes", (
+            errors,
+            [i.code for i in model.request.repair_scope.issues]
+            if model.request.repair_scope
+            else outcome.error_code,
+        )
+        request = model.request
+        affected = {
+            entry.entry_version_id
+            for state in request.object_local_states
+            if state.write_scope == "affected_existing"
+            for entry in state.entries
+        }
+        expected = {f"transitive-{i}-v1" for i in (1, 2, 3)}
+        if cycle:
+            expected.add("transitive-late-v1")
+>       assert affected == expected, loads
+E       AssertionError: [(('obj_60f3dd1ea7ca2d2080fdd560e249330b',), [('First', 'affected_existing')]), (('obj_0bbca95a9caa83a40ca562b03b8c562...ing')]), (('obj_2aaa4ef93ac250b56c9f10a8e824df1c',), [('First', 'affected_existing'), ('Third', 'affected_existing')])]
+E       assert {'transitive-1-v1'} == {'transitive-...tive-late-v1'}
+E         
+E         Extra items in the right set:
+E         'transitive-2-v1'
+E         'transitive-late-v1'
+E         'transitive-3-v1'
+E         Use -v to get more diff
+
+tests/semantic_loop/test_transitive_dependency_scope.py:246: AssertionError
+_ test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence[False-True] _
+
+connection_factory = <function connection_factory.<locals>.connect at 0x10c3579c0>
+instant = datetime.datetime(2026, 8, 9, 12, 0, tzinfo=datetime.timezone.utc)
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10b3c13d0>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10b3c3c20>
+memory_ledger = <fyralis.memory.postgres.MemoryLedger object at 0x10b3c0e30>
+tenant = 'tenant-a', cycle = False, missing_bridge = True
+
+    @pytest.mark.parametrize("cycle,missing_bridge", [(False, False), (True, False), (False, True)])
+    def test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence(
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        memory_ledger,
+        tenant,
+        cycle,
+        missing_bridge,
+    ):
+        viewer = principal(tenant)
+        retrieval = PostgresRetrieval(connection_factory)
+        journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+        store = PostgresObjectLocalStateStore(connection_factory, clock=FrozenClock(instant))
+        objects = tuple(
+            register_object(object_registry, tenant, name, "transitive-" + name)
+            for name in ("Root", "First", "Second", "Third", "Unrelated")
+        )
+        policy = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source="policy",
+            item="relations",
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+            content="First depends on Root; Second depends on First; Third depends on Second. "
+            + ("First also depends on Third. " if cycle else "")
+            + "Unrelated has an independent fixed commitment.",
+        )
+        bind_objects(object_registry, policy, objects, viewer)
+        context = _start_run(retrieval, journal, tenant, viewer, policy, "transitive-seed")
+        effects = []
+        for i in range(1, 5):
+            owner = objects[i]
+            ids = (owner.object_id,) if i == 4 else (owner.object_id, objects[i - 1].object_id)
+            target = store.load(tenant, viewer, context.snapshot, (owner.object_id,)).targets[0]
+            mutation = make_object_local_state_entry_mutation(
+                operation_ordinal=1,
+                operation="add",
+                dimension="Current dependency",
+                entry_id=f"transitive-{i}",
+                entry_version=1,
+                entry_version_id=f"transitive-{i}-v1",
+                statement=f"{owner.canonical_name} retains its approved condition.",
+                basis_evidence_ids=(policy.evidence_id,),
+                grounded_object_ids=ids,
+                predecessor_version_id=None,
+                close_disposition=None,
+                close_reason=None,
+            )
+            mutations = (mutation,)
+            if i == 1 and cycle:
+                late = make_object_local_state_entry_mutation(
+                    operation_ordinal=2,
+                    operation="add",
+                    dimension="Third dependency",
+                    entry_id="transitive-late",
+                    entry_version=1,
+                    entry_version_id="transitive-late-v1",
+                    statement="First also depends on Third.",
+                    basis_evidence_ids=(policy.evidence_id,),
+                    grounded_object_ids=(owner.object_id, objects[3].object_id),
+                    predecessor_version_id=None,
+                    close_disposition=None,
+                    close_reason=None,
+                )
+                mutations = (*mutations, late)
+                ids = (*ids, objects[3].object_id)
+            effects.append(
+                make_object_local_state_entry_effect(
+                    effect_ordinal=i,
+                    object_id=owner.object_id,
+                    expected_object_version=target.object_version,
+                    expected_state_version=0,
+                    expected_prior_effect_digest=None,
+                    supporting_evidence_ids=(policy.evidence_id,),
+                    grounded_object_ids=ids,
+                    entry_mutations=mutations,
+                    active_entry_version_ids=tuple(m.entry_version_id for m in mutations),
+                    access_scope_digest=context.snapshot.access_scope_digest,
+                    formation_context=ObjectLocalStateFormationContext(
+                        turn_request_digest="9" * 64,
+                        model_evidence_ids=(policy.evidence_id,),
+                        trigger_evidence_ids=(policy.evidence_id,),
+                    ),
+                )
+            )
+        store.apply_effects(tenant, RunId("transitive-seed"), viewer, tuple(effects))
+        change = commit_evidence(
+            evidence_ledger,
+            tenant,
+            source="change",
+            item="root",
+            content="Root changed now.",
+            attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
+        )
+        bind_objects(object_registry, change, (objects[0],), viewer)
+        context = retrieval.bootstrap(
+            tenant,
+            viewer,
+            BootstrapRequest(
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=RunId("transitive-change"),
+                trigger_evidence_id=change.evidence_id,
+            ),
+        )
+    
+        class Capture:
+            request = None
+    
+            def deliberate(self, request):
+                self.request = request
+                names = {f"transitive-{i}-v1": objects[i].canonical_name for i in range(1, 5)}
+                names["transitive-late-v1"] = "First"
+                return SemanticTurnResponse(
+                    calls=tuple(
+                        UpdateObjectStateCall(
+                            object=state.object_handle,
+                            revise=tuple(
+                                StateEntryRevision(
+                                    entry=entry.entry,
+                                    support_mode=ObjectLocalStateRevisionSupportMode.EXTEND,
+                                    statement=(
+                                        f"{names[entry.entry_version_id]} updated {entry.dimension} "
+                                        "following Root's change."
+                                    ),
+                                    basis_evidence_handles=tuple(
+                                        dict.fromkeys(
+                                            (
+                                                *request.context.trigger.evidence_handles,
+                                                *entry.supporting_evidence_handles,
+                                            )
+                                        )
+                                    ),
+                                )
+                                for entry in state.entries
+                            ),
+                        )
+                        for state in request.object_local_states
+                        if state.write_scope == "affected_existing"
+                    )
+                )
+    
+        model = Capture()
+        errors = []
+        deliberate = model.deliberate
+    
+        def record_model(request):
+            try:
+                return deliberate(request)
+            except Exception as error:
+                errors.append(repr(error))
+                raise
+    
+        model.deliberate = record_model
+        loads = []
+        load_referenced = store.load_referenced_active
+    
+        def record_load(*args, **kwargs):
+            result = load_referenced(*args, **kwargs)
+            if missing_bridge:
+                if not loads:
+                    extra = load_referenced(
+                        tenant,
+                        viewer,
+                        context.snapshot,
+                        (objects[2].object_id,),
+                        exclude_object_ids=(objects[0].object_id,),
+                    )
+                    result = _merge_state_discovery(result, extra)
+                result = result.model_copy(
+                    update={
+                        "targets": tuple(
+                            t for t in result.targets if t.object_id != objects[2].object_id
+                        )
+                    }
+                )
+            loads.append((args[-1], [(t.canonical_name, t.write_scope) for t in result.targets]))
+            return result
+    
+        store.load_referenced_active = record_load
+        loop = SemanticLoop(
+            model,
+            retrieval,
+            retrieval,
+            TrustedAdmission(evidence_ledger, object_registry),
+            memory_ledger,
+            journal,
+            object_state_store=store,
+        )
+        outcome = loop.run(_run_request(tenant, viewer, context))
+        if missing_bridge:
+>           assert str(outcome.disposition) != "completed_with_writes"
+E           AssertionError: assert 'completed_with_writes' != 'completed_with_writes'
+E            +  where 'completed_with_writes' = str(<SemanticDisposition.COMPLETED_WITH_WRITES: 'completed_with_writes'>)
+E            +    where <SemanticDisposition.COMPLETED_WITH_WRITES: 'completed_with_writes'> = SemanticRunOutcome(tenant_id='tenant-a', semantic_run_id='transitive-change', mode=<RunMode.ASSIMILATE: 'assimilate'>,...disposition=<TriggerSemanticDisposition.CONTRIBUTED: 'contributed'>),), rejected_noncanonical_calls=(), replayed=False).disposition
+
+tests/semantic_loop/test_transitive_dependency_scope.py:220: AssertionError
+_ test_affected_existing_state_revises_through_predecessor_relationship_but_cannot_add[affected_existing] _
+
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10b52a930>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10b528e30>
+tenant = 'tenant-a', write_scope = 'affected_existing'
+
+    @pytest.mark.parametrize("write_scope", ["direct", "affected_existing"])
+    def test_affected_existing_state_revises_through_predecessor_relationship_but_cannot_add(
+        evidence_ledger: EvidenceLedger,
+        object_registry: ObjectRegistry,
+        tenant: TenantId,
+        write_scope: str,
+    ) -> None:
+        security = register_object(
+            object_registry,
+            tenant,
+            "Security Team",
+            "affected-revise-security",
+            kind=ObjectKind.ORGANIZATION,
+        )
+        atlas = register_object(object_registry, tenant, "Atlas", "affected-revise-atlas")
+        nimbus = register_object(object_registry, tenant, "Nimbus", "affected-revise-nimbus")
+        prior = commit_evidence(
+            evidence_ledger,
+            tenant,
+            "affected-revise-prior",
+            "Security Team reports Atlas rollout is blocked by pending Nimbus approval.",
+        )
+        trigger = commit_evidence(
+            evidence_ledger,
+            tenant,
+            "affected-revise-trigger",
+            "Nimbus approval is now conditional rather than pending.",
+        )
+        now = datetime(2026, 8, 31, tzinfo=UTC)
+        entry = ObjectLocalStateEntryRecord(
+            handle=ObjectLocalStateEntryHandle(token="security-atlas-blocker"),
+            entry_id="security-atlas-blocker",
+            entry_version=1,
+            entry_version_id="security-atlas-blocker-v1",
+            dimension="Nimbus approval dependency",
+            statement="Security Team reports Atlas rollout is blocked by pending Nimbus approval.",
+            basis_evidence_ids=(prior.evidence_id,),
+            grounded_object_ids=(security.object_id, atlas.object_id, nimbus.object_id),
+            support_evidence_ids=(prior.evidence_id,),
+            support_grounded_object_ids=(security.object_id, atlas.object_id, nimbus.object_id),
+            entry_version_digest="a" * 64,
+            created_at=now,
+        )
+        current = ObjectLocalStateRecord.model_construct(
+            object_id=security.object_id,
+            object_version=security.object_version,
+            state_version=1,
+            state_contract_version=2,
+            summary=entry.statement,
+            supporting_evidence_ids=(prior.evidence_id,),
+            active_entry_version_ids=(entry.entry_version_id,),
+            active_entry_set_digest=object_local_state_active_entry_set_digest(
+                (entry.entry_version_id,)
+            ),
+            active_entries=(entry,),
+            formation_context=None,
+            formation_context_digest=None,
+            effect_digest="b" * 64,
+            created_at=now,
+        )
+        context = _context(
+            tenant,
+            object_registry,
+            "affected-revise",
+            evidence=(("trigger", trigger),),
+            objects=(
+                ("security", security.object_id),
+                ("atlas", atlas.object_id),
+                ("nimbus", nimbus.object_id),
+            ),
+            bound_objects_by_evidence_token={"trigger": (nimbus.object_id,)},
+            trigger_evidence_token="trigger",
+        )
+        snapshot = ObjectLocalStateSnapshot(
+            access_scope_digest="0" * 64,
+            targets=(
+                ObjectLocalStateTarget(
+                    object_id=security.object_id,
+                    object_version=security.object_version,
+                    write_scope=write_scope,
+                    current=current,
+                ),
+            ),
+        )
+        formation = ObjectLocalStateFormationContext(
+            turn_request_digest="c" * 64,
+            model_evidence_ids=(trigger.evidence_id,),
+            trigger_evidence_ids=(trigger.evidence_id,),
+        )
+        admission = TrustedAdmission(evidence_ledger, object_registry)
+    
+        effect = admission.bind_object_states(
+            (
+                UpdateObjectStateCall(
+                    object=_object_handle("security"),
+                    revise=(
+                        StateEntryRevision(
+                            entry=entry.handle,
+                            support_mode=ObjectLocalStateRevisionSupportMode.REPLACE,
+                            statement=(
+                                "Security Team reports Atlas rollout is conditionally blocked by "
+                                "Nimbus approval."
+                            ),
+                            basis_evidence_handles=(_evidence_handle("trigger"),),
+                        ),
+                    ),
+                ),
+            ),
+            context,
+            snapshot,
+            formation,
+        )[0]
+    
+        assert effect.entry_mutations[0].operation == "revise"
+        assert effect.entry_mutations[0].entry_id == entry.entry_id
+        assert nimbus.object_id in effect.entry_mutations[0].grounded_object_ids
+    
+        expectation = (
+            pytest.raises(GroundingAdmissionError, match="object_state_affected_target_existing_only")
+            if write_scope == "affected_existing"
+            else nullcontext()
+        )
+        with expectation:
+            admission.bind_object_states(
+                (
+                    UpdateObjectStateCall(
+                        object=_object_handle("security"),
+                        add=(
+                            StateEntryAdd(
+                                dimension="new indirect belief",
+                                statement="Security Team has a new indirect belief about Nimbus.",
+                                basis_evidence_handles=(_evidence_handle("trigger"),),
+                            ),
+                        ),
+                    ),
+                ),
+                context,
+                snapshot,
+                formation,
+            )
+    
+        unrelated_entry = entry.model_copy(
+            update={
+                "grounded_object_ids": (security.object_id, atlas.object_id),
+                "support_grounded_object_ids": (security.object_id, atlas.object_id),
+            }
+        )
+        unrelated_snapshot = snapshot.model_copy(
+            update={
+                "targets": (
+                    snapshot.targets[0].model_copy(
+                        update={
+                            "current": current.model_copy(update={"active_entries": (unrelated_entry,)})
+                        }
+                    ),
+                )
+            }
+        )
+        unrelated_context = _context(
+            tenant,
+            object_registry,
+            "unrelated-trigger-old-owner-basis",
+            evidence=(("trigger", trigger), ("prior", prior)),
+            objects=(
+                ("security", security.object_id),
+                ("atlas", atlas.object_id),
+                ("nimbus", nimbus.object_id),
+            ),
+            bound_objects_by_evidence_token={
+                "trigger": (nimbus.object_id,),
+                "prior": (security.object_id,),
+            },
+            trigger_evidence_token="trigger",
+        )
+        with (
+>           pytest.raises(GroundingAdmissionError)
+            if write_scope == "affected_existing"
+            else nullcontext()
+        ):
+E       Failed: DID NOT RAISE <class 'fyralis.semantic_loop.errors.GroundingAdmissionError'>
+
+tests/semantic_loop/test_trusted_admission.py:1633: Failed
+_____ test_authoritative_grounding_accepts_canonical_it_and_local_pronouns _____
+
+evidence_ledger = <fyralis.evidence.postgres.EvidenceLedger object at 0x10b4711f0>
+object_registry = <fyralis.objects.postgres.ObjectRegistry object at 0x10b470f20>
+tenant = 'tenant-a'
+
+    def test_authoritative_grounding_accepts_canonical_it_and_local_pronouns(
+        evidence_ledger: EvidenceLedger,
+        object_registry: ObjectRegistry,
+        tenant: TenantId,
+    ) -> None:
+        information_technology = register_object(
+            object_registry,
+            tenant,
+            "IT",
+            "canonical-it",
+            kind=ObjectKind.ORGANIZATION,
+        )
+        atlas = register_object(object_registry, tenant, "Atlas", "canonical-it-atlas")
+        evidence = commit_evidence(
+            evidence_ledger,
+            tenant,
+            "canonical-it-evidence",
+            "IT approved Atlas.",
+        )
+        context = _context(
+            tenant,
+            object_registry,
+            "canonical-it-run",
+            evidence=(("e1", evidence),),
+            objects=(("it", information_technology.object_id), ("atlas", atlas.object_id)),
+        )
+        admission = TrustedAdmission(evidence_ledger, object_registry)
+    
+        bound = admission.bind(
+            (RememberCall(statement="IT approved Atlas. ⟦e1⟧"),),
+            context,
+        )
+    
+        edit = bound.batch.edits[0]
+        assert isinstance(edit, Remember)
+        assert edit.object_ids == tuple(
+            sorted((information_technology.object_id, atlas.object_id), key=str)
+        )
+    
+        target_handle = _proposition_handle("canonical-it-target")
+        retirement_context = context.model_copy(
+            update={
+                "propositions": (
+                    IssuedProposition(
+                        handle=target_handle,
+                        proposition_id="canonical-it-target-id",
+                        proposition_version=1,
+                        meaning="Atlas approval is active.",
+                        object_ids=(atlas.object_id,),
+                        basis_evidence_ids=(evidence.evidence_id,),
+                        is_current=True,
+                    ),
+                ),
+                "mutable_proposition_handles": (target_handle,),
+                "corroboration_proposition_handles": (target_handle,),
+            }
+        )
+        retirement = admission.bind(
+            (
+                RetireCall(
+                    target=target_handle,
+                    reason="IT withdrew Atlas approval. ⟦e1⟧",
+                ),
+            ),
+            retirement_context,
+        )
+        assert isinstance(retirement.batch.edits[0], Retire)
+    
+        context_without_it = context.model_copy(update={"objects": (context.objects[1],)})
+        local_reference = admission.bind(
+            (RememberCall(statement="Atlas moved its launch date. ⟦e1⟧"),),
+            context_without_it,
+        )
+        local_edit = local_reference.batch.edits[0]
+        assert isinstance(local_edit, Remember)
+        assert local_edit.object_ids == (atlas.object_id,)
+    
+>       with pytest.raises(ReferenceAdmissionError) as captured:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'fyralis.semantic_loop.errors.ReferenceAdmissionError'>
+
+tests/semantic_loop/test_trusted_admission.py:2235: Failed
+=========================== short test summary info ============================
+FAILED tests/semantic_loop/test_transitive_dependency_scope.py::test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence[False-False]
+FAILED tests/semantic_loop/test_transitive_dependency_scope.py::test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence[True-False]
+FAILED tests/semantic_loop/test_transitive_dependency_scope.py::test_runtime_reaches_three_hops_but_not_unrelated_shared_evidence[False-True]
+FAILED tests/semantic_loop/test_trusted_admission.py::test_affected_existing_state_revises_through_predecessor_relationship_but_cannot_add[affected_existing]
+FAILED tests/semantic_loop/test_trusted_admission.py::test_authoritative_grounding_accepts_canonical_it_and_local_pronouns

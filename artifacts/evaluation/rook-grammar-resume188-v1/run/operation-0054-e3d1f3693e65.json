@@ -1,0 +1,142 @@
+{
+  "execution_state": {
+    "checkpoints": [],
+    "company_id": "rook-known-identity-v4",
+    "completed_at": null,
+    "configuration_digest": "c126b7d5983fc2bb40665acf742d2b12780fa9dd47a28def71332219afca686d",
+    "corpus_digest": "95656a23e93e8fd871d02bec0bb6eb718ae69a917247536c3e937f0fe35e3515",
+    "counters": {
+      "assimilation_failures": 0,
+      "assimilation_routes": 0,
+      "assimilation_workflows": 19,
+      "bindings_ambiguous": 0,
+      "bindings_created": 0,
+      "bindings_unresolved": 0,
+      "evidence_appends": 0,
+      "evidence_duplicates": 0,
+      "evidence_insertions": 0,
+      "native_records_read": 0,
+      "no_semantic_routes": 0,
+      "question_errors": 0,
+      "questions": 0,
+      "reconciliation_failures": 0,
+      "reconciliation_routes": 0,
+      "reconciliation_scopes": 5,
+      "searches": 4,
+      "semantic_calls": 35
+    },
+    "database_identity": "8e570f7061baf24cf87abf6b60412acef158d56aa78d69fd8e5ce421b514d6e5",
+    "execution_id": "live-0dbec93b9e9c",
+    "next_ordinal": 194,
+    "partition": "open",
+    "quality_stop": null,
+    "runtime_digest": "95656a23e93e8fd871d02bec0bb6eb718ae69a917247536c3e937f0fe35e3515",
+    "schema_version": 1,
+    "started_at": "2026-07-01T08:00:00Z",
+    "tenant_id": "live-0dbec93b9e9c",
+    "total_ordinals": 238,
+    "updated_at": "2026-08-18T23:59:59Z",
+    "worker_compartments": []
+  },
+  "operation": {
+    "at": "2026-08-18T23:59:59Z",
+    "kind": "question",
+    "question": {
+      "cutoff": "2026-08-18T23:59:59Z",
+      "principal_compartments": [],
+      "question": "Why are shared trace links paused? Answer for an ordinary company employee.",
+      "question_id": "Q030",
+      "temporal_mode": "as_known"
+    }
+  },
+  "result": {
+    "answer": {
+      "coverage_statement": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 193 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "question": "Why are shared trace links paused? Answer for an ordinary company employee.",
+      "question_run_id": "live-0dbec93b9e9c-Q030",
+      "rendered_text": "Shared trace links are paused because an access review is underway. For debugging, use the approved per-run local bundle instead. This pause affects trace sharing only; it does not pause the Harbor customer feed. [Evidence ev_118f1600fb34bd5dcf5eba11518d8e0f] [Evidence ev_76dc9fbbb9ac45467192e07f99e4e96b]\nNo known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 193 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; State discovery: result_budget; State discovery: historical_evidence_budget. Search results were truncated by the configured Retrieval budget.",
+      "replayed": false,
+      "resolved_object_names": [
+        "Hana Park",
+        "Farah Qureshi",
+        "Zoe Hart",
+        "Oscar Diaz",
+        "Tomas Silva",
+        "Sara Kim",
+        "Bea Collins",
+        "Priya Nair",
+        "Morgan Bell",
+        "Harbor",
+        "Noah Williams",
+        "Evan Brooks",
+        "Mina Patel",
+        "Rook Systems",
+        "Juniper Fleet",
+        "Luis Ortega",
+        "Nikhil Rao",
+        "Grace Liu",
+        "Sofia Laurent",
+        "Ben Okafor"
+      ],
+      "searches": 0,
+      "segments": [
+        {
+          "citations": [
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_118f1600fb34bd5dcf5eba11518d8e0f",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_b388e2951e30e22d01743295"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            },
+            {
+              "document_key": null,
+              "document_revision_key": null,
+              "document_title": null,
+              "evidence_id": "ev_76dc9fbbb9ac45467192e07f99e4e96b",
+              "handle": {
+                "kind": "evidence",
+                "token": "h_68be622f65e91a2dfc066094"
+              },
+              "heading_path": [],
+              "section_key": null,
+              "section_kind": null,
+              "section_ordinal": null,
+              "source_locator": null
+            }
+          ],
+          "factual": true,
+          "text": "Shared trace links are paused because an access review is underway. For debugging, use the approved per-run local bundle instead. This pause affects trace sharing only; it does not pause the Harbor customer feed."
+        }
+      ],
+      "semantic_calls": 1,
+      "snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "1b94399f5aa58d59d36a745758acf2d00a68a425ec9f03012d67c8e99ff917df",
+        "binding_cutoff_sequence": 814,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 193,
+        "frozen_at": "2026-08-19T05:44:59+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 912,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "live-0dbec93b9e9c-Q030",
+        "semantic_cutoff_version": 0
+      },
+      "tenant_id": "live-0dbec93b9e9c"
+    },
+    "replay_call_free": true
+  }
+}

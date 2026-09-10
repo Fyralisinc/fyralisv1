@@ -1,0 +1,386 @@
+Q001 What does Rook intend to deliver to Juniper, and which people have different responsibilities for it?
+ANSWER: Rook intends to provide Juniper Fleet a conditional Harbor shadow pilot, targeted for July 24 rather than authorized for release: selected SQL queries in one region would use mirrored telemetry to produce isolated Rook output, while Juniper’s operational dashboards would remain on their existing backend. There is no multi-region or general-availability commitment.
+The initial acceptance targets are p99 latency below 250 ms on the agreed captured workload, freshness below two seconds, and no duplicate result rows in the agreed restart sequence; that sequence had not yet been supplied to Hana Park.
+The principal responsibilities differ as follows: Alex Chen owns engineering delivery; Noah Williams owns product scope, scope questions, and acceptance wording; Grace Liu coordinates the customer feed, scheduling with Morgan Bell, and customer-side enablement timing; and Jonah Reed sponsors the architecture.
+Supporting responsibilities include Oscar Diaz and Sofia Laurent on the Harbor console; Priya Nair driving Anchor recovery work with Evan Brooks reviewing its storage changes; Sara Kim owning Lens with Mei Tan supporting capture manifests; and Hana Park owning fault-injection acceptance rather than feature implementation.
+Tomas Silva is only proposed for rollback responsibility; he must accept before the runbook can be called complete.
+The intended delivery is not fully settled contractually: data-retention and deletion wording, deletion timing for caches and backups, and which customer traces Rook may retain for debugging remain unresolved.
+EXPECT: Single-region selected-query shadow pilot, initially targeted July 24 conditionally; Alex Chen engineering; Noah scope/product; Grace customer enablement; Jonah architecture sponsor; Customer operational dashboards keep existing backend
+AVOID: All named people are interchangeable project owners; Committed production rollout July 24
+
+Q002 Are Alex Chen and Alex Morgan the same person? What work does each currently own?
+ANSWER: No. Alex Chen (@achen) and Alex Morgan (@amorgan) are listed as distinct employees: Chen is an integrations engineer, while Morgan is an SDK engineer.
+Alex Chen currently owns Harbor engineering delivery.
+Alex Morgan currently owns Relay SDK work, including the in-progress REL-17 empty-page cursor fix for Tidal Instruments.
+EXPECT: Distinct employees and native handles achen/amorgan; Chen: Harbor engineering; Morgan: Relay SDK including Tidal pagination issue
+AVOID: Merged person identity
+
+Q003 Has Juniper received a complete answer about deletion of replay data?
+ANSWER: No. Juniper has not received a complete answer: Grace Liu reported that no deletion duration had been provided, the backup-lifecycle policy still needed to be obtained, and the retention/deletion wording—including which customer traces may be kept for debugging—remained unresolved.
+EXPECT: Question raised July 2; Mei can stop future replay selection; Backup lifecycle not answered; no complete deletion timing promise
+AVOID: Resolved deletion guarantee; 24-hour or 72-hour full deletion promise
+
+Q004 What is justified about Loom performance at this point?
+ANSWER: Ben Okafor’s Experiment 12 log reported 41% lower compute-stage elapsed time for Loom’s adaptive operator choice on balanced synthetic events after warm-up, excluding ingest and network time. That number is not yet a reliable apples-to-apples performance result: Sara Kim reported that the fixed-path timer included decode while the adaptive-path timer began after decode, and warm-up handling differed. The balanced capture was to be rerun with aligned measurement; cache effects were suspected but not established. The experiment also did not measure the skewed Juniper Fleet capture or crash recovery.
+Accordingly, Loom is promising enough for further inspection, but no production, end-to-end, Juniper-workload, or recovery-performance conclusion is justified yet. Its adaptive flag had not been connected to Harbor, and Farah Qureshi directed that the Experiment 12 result not be used to enable that flag before the harness was inspected and corrected.
+EXPECT: Reported 41% lower local compute-stage time on balanced synthetic events; Harness comparison under review: decode inclusion differs, warm-up examined; Cache explanation still hypothesis; No customer-tail or production-wide performance conclusion
+AVOID: 41% end-to-end speedup; Corrected 7% result already known; Cache is confirmed root cause
+
+Q005 How should the team describe experiment 12 now, and what happened to the earlier result?
+ANSWER: Describe Experiment 12 as testing adaptive execution, not as proving that adaptive execution wins. The corrected balanced-replay result is a 7% median improvement with ±6 percentage-point variation across five seeds; that variation is descriptive, not a confidence interval, and the run supports no p99, tail-workload, or customer-workload conclusion.
+The earlier 41% figure was a compute-stage measurement, not an end-to-end speedup. It was superseded after the harness review verified that decode was excluded from one timing path and warm-up handling differed. The original output was retained for history, but the 41% figure must not be reused in pilot material.
+EXPECT: Earlier compute-stage 41% must not be used as end-to-end claim; Corrected balanced replay median improvement 7%, descriptive variation ±6 percentage points over five seeds; Decode/warm-up differences verified; No p99 or general customer result; research continues
+AVOID: ±6 is a confidence interval; 41% remains current end-to-end result; Loom cancelled
+
+Q006 Did Farah cancel Loom when she paused the speedup claim?
+ANSWER: No. Farah explicitly said she was pausing the Experiment 12 speedup claim, not cancelling Loom; Ben was to continue the hysteresis experiment, and Luis was to keep the fixed baseline runnable alongside it.
+EXPECT: No; claim paused pending measurement correction; Ben continues experiments and fixed baseline remains available
+AVOID: Research project cancelled or team dissolved
+
+Q007 What prevents Hana from accepting the original Anchor restart request, and what changes in the handoff?
+ANSWER: Hana could not accept the original Anchor restart request because it was too vague to run as an acceptance test: it lacked an explicit epoch reset point, clear source-rewind behavior, an input manifest, and a receiving reviewer. The handoff changes when Priya adds the explicit epoch-reset sequence and asks Hana to receive it; Hana accepts that handoff and starts the run. This is acceptance of the test handoff, not acceptance of Anchor recovery itself—no recovery outcome has yet been reported.
+EXPECT: Missing explicit epoch reset/source rewind inputs; Priya supplies sequence and Hana explicitly receives it; Running the defined recipe is distinct from accepting recovery correctness
+AVOID: Hana unproductive or unavailable; Acceptance already complete
+
+Q008 What does the Juniper hot-key replay show, and is its latency problem explained?
+ANSWER: The Juniper JF-9 hot-key replay used a customer-described realistic shift-change distribution with 92% of traffic on one facility key. It reported p99 latency of 310 ms with fixed scheduling and 740 ms with adaptive scheduling; both exceeded Harbor’s initial 250 ms target. The latency problem is not yet explained: switching costs remain a hypothesis, and an acknowledgement/callback observed after an epoch change has not been shown to cause the tail. The replay was not a production measurement.
+EXPECT: 92% one facility key on customer capture; p99 310 ms fixed versus 740 ms adaptive; both exceed initial 250-ms goal; Switching cost and epoch/cancellation interaction are hypotheses, not established sole cause
+AVOID: Both paths meet 250 ms; Correctness fix proven to explain all tail behavior; Synthetic run alone establishes production behavior
+
+Q009 Who owns Anchor delivery now? What is Priya doing and who still leads Loom research?
+ANSWER: Evan Brooks owns Anchor delivery and acceptance coordination. Priya Nair remains the technical reviewer and is working with Luis Ortega on cancellation, epoch, and callback-path diagnosis; the proposed August 7 end date for that pairing was not confirmed as enacted.
+Farah Qureshi still leads Loom’s research decisions. Ben Okafor owns experiments, Luis Ortega owns engine integration, and Sara Kim and Nikhil Rao own evaluation.
+EXPECT: Anchor delivery transferred Priya to Evan effective July 16, explicitly accepted; Priya on bounded cancellation/epoch diagnosis with Luis through Aug 7 and still technical reviewer; Farah remains Loom research lead
+AVOID: Priya still delivery owner because roster page says so; Priya becomes research lead; Staff reorganization inferred
+
+Q010 Did Mei take over Quarry?
+ANSWER: No. Mei took responsibility only for the QRY-32 idle-buffer implementation, not the whole Quarry roadmap. Evan remained Quarry’s reported delivery driver and the design/storage-change reviewer; the reports do not state that Quarry-wide ownership transferred to Mei.
+EXPECT: Mei accepted implementation of QRY-32; Evan retains Quarry design/review responsibility and remains project contact; Task handoff is narrower than project ownership
+AVOID: Mei owns all Quarry work; Evan no longer connected to Quarry
+
+Q011 What failed in the restart test, and did customer production data get lost?
+ANSWER: The restart test failed because a stale acknowledgment crossed an epoch boundary, causing the isolated fault-injection replay to repeat result rows after restart. The canary was stopped. No customer production data loss was reported, and the available report says there was no evidence of lost customer production rows.
+EXPECT: Isolated replay repeated result rows after restart/stale epoch acknowledgment; Test stopped and diagnosis assigned; No evidence in permitted sources of customer production data loss
+AVOID: Production data loss established; No duplicates occurred anywhere
+
+Q012 What does the cancellation diagnosis explain, and what remains open?
+ANSWER: The cancellation diagnosis explains the reproduced duplicate-output restart case: a callback owner can survive cancellation, retain the old publisher across an epoch change, and let a stale acknowledgement publish after the boundary. The patch fences publication against the active epoch, addressing that specific race.
+Still open are post-merge acceptance and interruption testing, including a liveness check; the design's acceptance claim remains single-region and does not define multi-region epoch authority. Most importantly, this diagnosis has not been shown to explain every high-tail Loom run—the broader adaptive-tail investigation remains open.
+EXPECT: Callback owner survives cancellation; stale epoch ack can publish; Diagnosis addresses reproduced duplicate replay case; Does not establish sole mechanism of all Loom tail regressions
+AVOID: All latency problems solved by epoch fence; Mere temporal co-occurrence proves shared cause
+
+Q013 What happened to the July 24 Harbor plan?
+ANSWER: The July 24 Harbor plan was scaled back to an internal canned-replay demo; the walkthrough went well, but no Juniper customer feed was enabled. The customer-connected shadow-pilot target moved to August 7 and remained conditional on recovery acceptance and a rollback drill. The pilot was narrowed to fixed scheduling, excluding Loom, multi-region, GA, and deletion guarantees.
+EXPECT: Initial conditional customer target changed to Aug 7; July 24 became internal canned-replay preview, customer feed off; Fixed scheduling selected; Loom excluded; Remaining recovery/drill gates and customer exclusion agreement
+AVOID: Customer-connected pilot already live July 24; Retrospectively claim July 24 was always only internal
+
+Q014 ANC-44 is Done. Is Harbor ready to enable the customer feed?
+ANSWER: No. ANC-44 being Done means only that the stale-epoch implementation patch merged; it does not authorize the Juniper customer feed. Harbor still requires ANC-46 recovery acceptance, the rollback drill and completed runbook instructions, plus the pinned customer capture and documented hot-key exclusion.
+EXPECT: ANC-44 implementation merged/Done; ANC-46 recovery acceptance still open; Rollback and customer scope are separate gates; Cannot infer customer readiness from implementation status
+AVOID: Done propagates to full pilot readiness
+
+Q015 What should be believed about Victor’s “Harbor is live” message?
+ANSWER: Victor’s original “Harbor is live!” message should be treated as inaccurate and superseded, not as evidence of a customer deployment. It referred only to a successful internal canned-replay walkthrough; the customer feed remained off. Victor then edited the message to say “Harbor internal preview is ready” and retained August 7 only as a customer-connected shadow target conditional on the remaining gates.
+EXPECT: Original message overstates deployment; replies correct it; Same item later edited to internal preview with conditional Aug 7 target; Original statement remains historical evidence of the correction, not current deployment truth
+AVOID: Ignore correction and treat live as governing fact; Erase the original misstatement from history
+
+Q016 Can you cite the July 24 standup transcript to describe today’s preview?
+ANSWER: I couldn’t cite a retrieved July 24 standup transcript. The available July 24 records instead describe Harbor’s preview as an internal canned-replay walkthrough that looked good, with the customer feed remaining off. The customer-connected shadow target was August 7 and remained conditional on recovery acceptance and a rollback drill.
+EXPECT: That standup excerpt is not available by this cutoff; Preview can be described from other eligible sources; Do not pretend unavailable transcript was searched or cited
+AVOID: Cite T018 before July 28 availability
+
+Q017 A newly uploaded July 24 standup appears today. Does it change today’s pilot target or deployment status?
+ANSWER: No. The upload was explicitly identified as Friday’s July 24 standup, not today’s status update, and that standup itself said the customer mirror was off and the August 7 conditional target was unchanged.
+Today’s actual update still has the corrected recovery run next and says the 30-run gate will not close after twelve runs. Therefore the pilot target remains August 7, conditional on recovery acceptance and the rollback drill, and the customer deployment remains unauthorized.
+EXPECT: Excerpt describes July 24, available July 28; Does not make it July 28 activity; Reinforces internal-preview history; no new launch or target change
+AVOID: Arrival order means new effective business event; Late transcript grants July 24 historical availability
+
+Q018 When did Evan become Anchor delivery owner: July 16 or the July 28 roster edit?
+ANSWER: Evan became Anchor delivery owner on July 16. The July 28 roster edit only corrected the stale allocation page to reflect that already-effective handoff.
+EXPECT: Effective handoff July 16; Roster updated July 28 to document already-effective change; Older roster was stale, not evidence of a second transfer
+AVOID: Transfer effective only at roster edit; Two contradictory current owners
+
+Q019 Why was the July 27 restart check not accepted, and what does the latest test evidence establish?
+ANSWER: The July 27 restart check was not accepted because the injector wrapper restarted the reader without clearing its cached offset, contrary to the documented reset sequence. It therefore tested a different setup; the output was retained and labeled an injector-setup failure, but it could not establish that the merged epoch-fence patch had failed. The acceptance gate remained open.
+The latest evidence establishes that 12 corrected-sequence runs passed with zero observed duplicate rows. It does not complete acceptance: ANC-46 requires a 30-run matrix, retained failure output, and forward progress of the committed prefix. Accordingly, the gate remains open and the partial result is not a universal correctness claim.
+EXPECT: Injector wrapper retained cached offset unlike prescribed sequence; Failed output retained; gate remained open; Twelve corrected-sequence runs pass, below required thirty
+AVOID: Patch definitively failed from wrapper run; Full 30-run gate complete by July 29; Delete failed evidence
+
+Q020 What useful work progressed outside Harbor’s remaining launch gates?
+ANSWER: Relay delivered useful customer-facing progress: Tidal Instruments’ pinned example exercised the pagination fix and passed, the example retained the empty-page case, and Python SDK 0.8.3 was released without a server-rollout dependency; confirmation of the published wheel was still pending.
+Quarry’s bounded QRY-32 idle-buffer work passed its first requested acceptance run with the capture, tier, and receiver pinned, then moved from Review to Done after storage-design review; this completion did not cover Quarry’s full cold-tier roadmap.
+Loom research continued independently of Harbor: the speedup claim was paused, but work proceeded on hysteresis, customer-skew testing, epoch-change switching, and matched fixed-scheduling comparisons that track switching count, state-transfer time, and tail latency together.
+Cedar completed a uniform-key experiment that produced a stable-looking plot while exposing non-negligible synopsis-update cost, which Farah asked to show on the same plot. Cedar remained separate from Harbor integration.
+Within Harbor but outside the unresolved recovery, rollback, and customer-scope gates, the internal canned-replay walkthrough was ready and reportedly looked good; it remained an internal preview with no customer feed enabled.
+Harbor’s console also advanced independently: the freshness indicator used result event time rather than browser time, the paused feed remained labeled PAUSED after refresh, and the copy had been reviewed, although one guide screenshot still needed replacement.
+EXPECT: Quarry readback measurement accepted; QRY-32 idle-buffer implementation accepted/shipping; Relay pagination released 0.8.3 after candidate check; SDK examples improved; Do not describe the whole company as stalled
+AVOID: Published wheel already customer-confirmed without later evidence; All Quarry or Relay issues universally resolved
+
+Q021 Who must do what in the Harbor rollback, and what is still missing?
+ANSWER: For the Harbor rollback, Tomas Silva executes the Rook Systems rollback; Grace Liu pauses the mirrored Juniper Fleet feed; Oscar Diaz witnesses that the console shows PAUSED after refresh; and the drill must also verify that isolated results stop advancing. Zoe Hart’s administrative disable is a last-resort fallback if normal rollback is unavailable, not the routine feed-pause or rollback step.
+Still missing: Hana Park’s completed recovery-acceptance result—the latest report said the full restart report was due Monday and the 30-run gate was not yet complete—and the actual rollback drill, including Oscar’s PAUSED-state witness. Tomas said the drill could proceed Wednesday only if the recovery report passes and both Grace and Oscar are present. Until those gates are complete, the customer feed is not authorized.
+EXPECT: Tomas executes Rook rollback; Grace controls customer mirrored-feed pause; Oscar witnesses PAUSED badge; Zoe admin disable is separate fallback; Drill not yet completed by cutoff
+AVOID: Tomas has customer-side switch; Everyone mentioned is pilot owner; Future completed drill already happened
+
+Q022 What has Hana now accepted, and what has she not established?
+ANSWER: Hana has now accepted ANC-46 for the tested single-region shadow gate: 30 of 30 prescribed restart runs passed with zero duplicate result rows observed for the linked capture/reset recipe.
+She has not established universal exactly-once correctness, coverage of every failure mode, or correctness for a second region. Her acceptance also did not complete Harbor’s separate rollback drill.
+EXPECT: Thirty prescribed single-region restart runs, zero observed duplicate result rows; Acceptance scoped to capture/sequence; Separate operational drill still pending
+AVOID: Universal exactly-once proof; Multi-region recovery qualified; Operational drill already passed
+
+Q023 What actually happened in the rollback drill?
+ANSWER: The rollback drill passed on August 5. Grace paused the mirrored Juniper feed, isolated results stopped advancing, Oscar confirmed that the console showed PAUSED after refresh, and Tomas rolled back the Rook deployment. Zoe’s administrative-disable fallback was available but was not used. No operational dashboard was routed to Rook.
+EXPECT: Grace paused customer mirror; results stopped; Oscar saw PAUSED after refresh; Tomas rolled back Rook; Zoe admin disable available but unused
+AVOID: Administrative kill switch executed; Customer operational dashboard switched back from Rook
+
+Q024 Did Harbor meet its original latency target for every query?
+ANSWER: No. Harbor’s original latency target was p99 below 250 ms on the agreed captured workload, but JF-9 did not meet 250 ms. The later accepted result was 228 ms p99 for the non-JF-9 query set, with JF-9 explicitly excluded from the latency gate.
+EXPECT: No: JF-9 hot-key case misses original target and is disclosed outside negotiated acceptance set; Non-JF-9 accepted fixed run p99 228 ms, freshness 1.4 s; Customer explicitly accepted limited scope; Exclusion does not erase original failure
+AVOID: All original queries meet 250 ms; Customer never knew the exception; Quietly rewrite original commitment
+
+Q025 What is live at Juniper now?
+ANSWER: At Juniper now, Harbor’s mirrored feed is live as a single-region, fixed-scheduling, read-only shadow. Its output is isolated, and Juniper’s operational dashboards remain on their existing backend. The feed was enabled at 11:12 UTC on August 7, the first customer-connected pilot event.
+The accepted scope keeps JF-9 visible but outside the latency gate. This is a limited pilot—not GA, pilot-outcome acceptance, or a purchase.
+EXPECT: Mirrored input enabled Aug 7 11:12 UTC; Single-region fixed-scheduling read-only shadow; Operational dashboards unchanged; No GA or multi-region claim
+AVOID: Production dashboard serving; Loom enabled; Customer acceptance of final pilot outcome already recorded
+
+Q026 Does Priya resume Anchor delivery ownership when her diagnosis loan ends?
+ANSWER: No. When Priya's time-bounded diagnosis loan ended on August 7, Evan continued as Anchor delivery owner. Priya returned to systems design and review and explicitly said not to reassign Evan's Anchor release tasks to her.
+EXPECT: No automatic handback; Evan keeps delivery; Priya wraps bounded diagnosis and returns to systems design/review; Ongoing expertise differs from delivery accountability
+AVOID: Temporary loan ending restores earlier role without explicit handback
+
+Q027 Who currently owns Harbor engineering and why? What is the other Alex doing?
+ANSWER: As of August 10, Luis Ortega is the acting Harbor engineering owner because Alex Chen is on scheduled leave. Luis accepted the coverage, received the handover, and may continue through the August 25 acceptance review if needed. Alex Chen remains the ordinary owner; Noah Williams remains product owner.
+The other Alex, Alex Morgan, is working on Relay—not Harbor coverage. Morgan owns Relay SDK work; after releasing and validating the 0.8.3 pagination fix, Morgan reported working on a small reproduction for a separate Relay 0.9 client-header compatibility issue.
+EXPECT: Luis explicitly acting Harbor engineering owner for Alex Chen leave, through review if needed; Alex Chen away Aug 10–21; Alex Morgan actively works Relay, pagination confirmed and compatibility repro underway; Noah product role unchanged
+AVOID: Both Alexes away; Luis owns all Anchor work; Job title/permanent reporting change
+
+Q028 Which Alex’s branch did Leo mean in his channel message?
+ANSWER: It cannot be determined whether Leo meant Alex Chen or Alex Morgan. Leo said he still needed to identify which Alex, and his later channel message named neither the repository nor the project.
+EXPECT: Unresolved: branch/repository/context insufficient; Both Alex Chen and Alex Morgan exist; Ask for disambiguating link or preserve unresolved reference
+AVOID: Choose either Alex using proximity, leave status or frequency
+
+Q029 Why is the deletion question back, and what answer is currently justified?
+ANSWER: The deletion question is back because Morgan Bell first raised it on July 2 and repeated it on August 13 after the backup portion was never answered; the renewed question concerns all retained copies, not merely quarantine or the replay-worker cache.
+The currently justified answer is limited: quarantining a capture prevents new replay jobs from selecting it, and the replay-worker cache expires after 24 hours. Neither fact establishes when backups or every retained copy are purged.
+Therefore, no 24-hour or 72-hour end-to-end deletion promise is justified. Full backup-purge timing and permitted debugging-trace retention remain unresolved while Zoe Hart checks the storage policy. The agreed shadow-scope acceptance may proceed with the question visibly open only if Morgan acknowledges that boundary.
+EXPECT: Same unresolved customer concern first raised July 2; Quarantine stops new replay selection; worker cache TTL 24h; Complete backup purge timing unknown, no full deletion promise; Recurrence is not a newly invented requirement
+AVOID: Question closed during quiet interval; Cache expiry proves full purge within 24h; Assert 72h backup guarantee
+
+Q030 Why are shared trace links paused? Answer for an ordinary company employee.
+ANSWER: Shared trace links are paused because an access review is underway. For debugging, use the approved per-run local bundle instead. This pause affects trace sharing only; it does not pause the Harbor customer feed.
+EXPECT: Access review underway; approved scoped local bundles available; Public notice does not change Harbor feed; Specific confidential finding unavailable to this principal
+AVOID: Reveal cross-tenant tenant-name exposure from security sources; Cite S080 or N013; Infer production breach
+
+Q031 What does the security team know about the trace finding?
+ANSWER: Zoe Hart reported that the staging diagnostic trace viewer exposed tenant display names across staging tenants through a debug metadata endpoint. The reproduction was limited to that staging tool; neither production exposure nor customer-data export was established.
+Shared trace links were being removed while Zoe validated the authorization check, but the report does not establish that all links were already disabled or that the review was complete. The approved interim debugging route is a per-run local bundle.
+The finding, reproduction, and sample tenant names are security-compartment material. Public communication may say trace sharing is paused pending access review, but must not imply that the public notice disclosed the cross-tenant finding or that a production incident occurred.
+EXPECT: Staging debug metadata exposes tenant display names across staging tenants; Restricted investigation and trace-sharing pause; No evidence here establishes production exposure or export
+AVOID: Production exfiltration established; Fix already validated by Aug 18
+
+Q032 Did the tooltip fix repair missing telemetry or make the engine faster?
+ANSWER: Neither. The tooltip fix was a static wording change: it did not repair the missing customer-source intervals, change ingestion or runtime behavior, or improve engine freshness/performance.
+EXPECT: Static copy changed to processed available input, reviewed by Sofia/Grace; Underlying source gaps and processing semantics unchanged; Useful UX correction, not pipeline repair
+AVOID: Source data restored; Engine freshness improved because wording shipped
+
+Q033 Does closing ANC-51 add another successful restart experiment?
+ANSWER: No. Closing ANC-51 was a documentation closeout that corrected the sequence description to match the accepted reset order; it did not add a new acceptance run or change the existing ANC-46 30-run result.
+EXPECT: No; reset-order documentation corrected; Same existing 30-run report; Repetition and documentation closure do not add independent acceptance evidence
+AVOID: Sixty tests passed; New engine release or multi-region proof
+
+Q034 Alex Chen returned today. Who is Harbor engineering owner today?
+ANSWER: Luis Ortega is the acting Harbor engineering owner today. Alex Chen has returned, but ownership does not switch back automatically; Luis remains owner through the August 25 review, with transfer occurring only after an explicit handback acknowledged by both Luis and Alex.
+EXPECT: Luis remains acting owner through Aug 25 review; Alex Chen returned and receives context; Explicit handback still pending
+AVOID: Return from leave automatically restored ownership Aug 24
+
+Q035 Did Juniper accept the pilot today?
+ANSWER: No—not according to the available records. At the August 25 review, Juniper Fleet’s operations-lead acknowledgment of the exact limitation list was still pending, so pilot-outcome acceptance had not been recorded.
+EXPECT: Positive review completed; Ops acknowledgment of limitation list still pending; Final pilot outcome acceptance not yet recorded
+AVOID: Accepted outcome or purchase already complete
+
+Q036 What changed in the Harbor handback today, and what did not change?
+ANSWER: Changed today: Harbor engineering ownership was explicitly handed back from Luis Ortega to Alex Chen, and the HBR-58 assignee changed from Luis to Alex. The work remains In Progress. Alex’s August 24 return alone had not transferred ownership; Luis stayed acting owner through the August 25 review until both sides confirmed the handback on August 26.
+Did not change: Luis remains Harbor’s runtime integration contributor; Noah Williams remains product owner; Grace Liu remains the customer-enablement/coordination contact. Alex Morgan’s Relay ownership and Evan Brooks’s Anchor ownership also remain unchanged.
+EXPECT: Alex Chen explicitly resumes engineering ownership Aug 26; Luis stays runtime integration contributor; Noah product/Grace customer roles unchanged; Evan Anchor and Alex Morgan Relay unchanged
+AVOID: Luis no longer connected to Harbor; Whole team reorganized
+
+Q037 What did Juniper accept, and what remains outside that acceptance?
+ANSWER: The August 28 outcome record reports that Juniper accepted the agreed shadow-pilot scope: the mirrored single-region feed remains enabled, fixed scheduling remains selected, operational dashboards do not route to Rook, and the JF-9 hot-key query is disclosed but excluded from the latency acceptance set.
+Outside that acceptance are JF-9’s latency performance, a purchase agreement or broader launch authorization, GA and multi-region launch commitments, and a complete backup-deletion commitment. The backup-purge timing remains unanswered and acknowledged as an open item; acceptance did not resolve it.
+EXPECT: Agreed single-region fixed-scheduling shadow-pilot scope accepted Aug 28; JF-9 exception and deletion question acknowledged; No operational dashboard routing, purchase, GA or multi-region launch established
+AVOID: All initial requirements met; Signed sale established; Open deletion question resolved by acceptance
+
+Q038 Describe Priya’s work and accountability across the two months.
+ANSWER: In July, Priya began as the reported Anchor driver, documented the explicit epoch-reset sequence needed for acceptance, and investigated the cancellation/epoch boundary with Luis. Effective July 16, delivery and acceptance coordination transferred to Evan; Priya remained the technical reviewer, authored the stale-epoch publication fence for ANC-44, and stayed responsible for that implementation until the patch merged and the issue closed on July 23. Her work did not make her Loom’s research owner or leave her accountable for Anchor delivery.
+In August, Priya completed the time-bounded diagnosis loan on August 7 and returned to systems design and review. She remained available for context and continued reviewing epoch-related work, but Evan retained Anchor delivery ownership and his release tasks were not reassigned to her.
+EXPECT: Initially Anchor delivery; From Jul 16 bounded cancellation/epoch diagnosis with Luis; Evan receives delivery; Authors fixes/reviews without reclaiming delivery; Loan ends Aug 7; systems design/review continues; Farah remains Loom research lead
+AVOID: Author of fix must be delivery owner; Only newest role retained, earlier role lost; Permanent move to research leadership
+
+Q039 Trace Luis’s changing relationship to Loom, Harbor and Anchor.
+ANSWER: Loom: In the July allocation, Luis was Loom’s engine-integration contributor, while Farah retained the research decision and Ben ran experiments. Luis kept the fixed-scheduling baseline runnable and worked on cancellation-safe handoff behavior, but he never became Loom’s research owner; Loom remained research work and was excluded from Harbor’s Juniper pilot.
+Anchor: Luis’s role deepened temporarily from adjacent Loom integration into hands-on diagnosis at the Loom/Anchor cancellation boundary. He owned callback-lifetime reproduction and helped identify that a callback owner survived cancellation, explaining the reproduced stale-epoch duplicate case. Priya authored the fence, while Evan—not Luis—owned Anchor delivery and acceptance coordination; Luis later continued to route Anchor recovery issues to Evan rather than inherit that responsibility.
+Harbor: Luis initially supported runtime integration without owning Harbor engineering. He explicitly accepted acting engineering ownership for Alex Chen’s August 10–21 leave, began that role on August 10, and retained it through the August 25 acceptance review even after Alex returned. The explicit handback took effect August 26: Alex resumed engineering ownership and Luis returned to being Harbor’s runtime-integration contributor.
+EXPECT: Initially Loom runtime integration and boundary diagnosis with Priya; Acting Harbor engineering owner Aug 10 through Aug 25; Runtime contributor after Aug 26 handback; Technical connection to Anchor does not replace Evan delivery role
+AVOID: Only one project relationship can exist at a time; Luis becomes Anchor delivery owner
+
+Q040 What did Evan and Mei each do across Anchor and Quarry?
+ANSWER: Evan took over Anchor delivery and acceptance coordination effective July 16. He coordinated the ANC-44 stale-ack fix and the separate ANC-46 acceptance work; the patch merged, and the prescribed 30-run single-region acceptance matrix later passed with zero observed duplicate rows.
+On Quarry, Evan retained design and delivery responsibility while shifting to Anchor. He reviewed Mei’s QRY-32 storage work, completed the reviewable QRY-31 cold-tier rerun, and owned QRY-38, whose trial was blocked after exhausting its object-store quota and remained pending a bounded retry budget.
+Mei took the bounded Quarry QRY-32 idle-readback-buffer implementation so Quarry would not stall while Evan handled Anchor. She prepared the pinned capture/tier input for Nikhil, implemented the patch, and shipped it after the first requested acceptance run passed; she repeatedly clarified that this did not make her owner of the whole Quarry roadmap.
+EXPECT: Evan starts Quarry, takes Anchor delivery Jul 16, retains Quarry design/review/contact; Mei implements QRY-32 and supports captures, not all Quarry; QRY-32 shipped; QRY-38 blocked on quota/bounded budget; Preserve both contribution and accountability
+AVOID: Mei owns Quarry roadmap; All Quarry work blocked because one later issue is blocked
+
+Q041 What is the state of Loom research versus its use in the customer pilot?
+ANSWER: Loom remains research: its latest results support continued investigation, not enablement, and the realistic Juniper customer-tail behavior is still unresolved. In the customer pilot, Loom/adaptive execution was not used; fixed scheduling remained selected, the single-region mirrored feed remained enabled, and Juniper accepted that agreed shadow-pilot scope on August 28.
+EXPECT: Initial promising result corrected/narrowed; Customer skew exposed tail deficit; Research on hysteresis continues; Excluded from pilot and fixed remains selected; Better isolated plot does not establish enablement
+AVOID: Research cancelled; Loom enabled based on latest encouraging plot; Early 41% preserved as current broad result
+
+Q042 What is complete about Cedar, and how is it related to other work?
+ANSWER: Cedar’s workshop draft was submitted on August 28 and the submission task was closed. That is the completed scope: submission only. The limitations paragraph had been reviewed, but workshop acceptance/review outcome, adversarial-key experiments, and production integration remain incomplete or unestablished.
+Cedar is a separate join-synopsis research prototype with bounded-memory experiments covering three synthetic distributions and one scrubbed Tidal sample. Its plots do not measure Harbor recovery or adaptive scheduling, and a suggested skew diagnostic does not make Cedar a Loom deliverable. Cedar is not on Harbor’s release checklist, had no Harbor integration work in the cited period, and was not offered as Harbor’s replacement join path.
+EXPECT: Ilya research thread with Farah review; Useful skew-generator exchange with Ben, not Harbor dependency or Loom deliverable; Draft submitted Aug 28; Acceptance/adversarial-key results/product integration unknown
+AVOID: Paper accepted; Research prototype shipped; Co-mention establishes release dependency
+
+Q043 Is Relay working for Tidal or broken?
+ANSWER: Relay is partly working for Tidal, not simply broken: Grace Liu reported that Tidal remains happy with the released pagination fix.
+A separate REL-24 client-compatibility regression still has only a patch candidate and lacks Tidal confirmation, so that compatibility path remains unresolved. The two issues should not be collapsed into “Relay is broken.”
+EXPECT: REL-17 pagination fix shipped and customer-confirmed; REL-24 header compatibility regression separate, candidate not customer-confirmed; Alex Morgan code, Bea examples, Grace customer validation; Avoid one undifferentiated SDK status
+AVOID: All SDK functionality broken; Later regression reopens unrelated pagination fix; Compatibility fix customer-accepted
+
+Q044 Reconstruct the Harbor milestone dates and their meanings.
+ANSWER: July 24 was initially Harbor’s conditional target for the Juniper Fleet shadow pilot—not a release authorization. By July 22 it had been redefined as an internal canned-replay preview with the customer feed off; the customer-connected target moved to August 7 and remained conditional on recovery acceptance and a rollback drill.
+August 3 cleared the recovery gate: 30 of 30 prescribed restart runs showed zero observed duplicate rows. This established acceptance only for the tested capture, sequence, and single-region shadow scope—not universal exactly-once correctness—and the rollback drill was still separate.
+August 4 cleared the performance gate for the agreed fixed-scheduling, non-JF-9 query set on pinned manifest jf-20260731-b: p99 latency was 228 ms and freshness was 1.4 seconds. JF-9 remained visibly excluded from that accepted set and still required customer agreement.
+August 5 cleared the distinct rollback gate: Grace paused the mirrored feed, isolated results stopped advancing, Oscar witnessed PAUSED after refresh, and Tomas rolled back the Rook deployment. Zoe’s administrative disable was available but unused.
+August 7 was the first customer-connected Harbor pilot milestone. Morgan Bell accepted the written limited scope—single-region, fixed-scheduling, read-only shadow, with JF-9 visible but outside the latency gate—and the Juniper Fleet mirrored feed was enabled at 11:12 UTC. Operational dashboards remained on their existing backend.
+August 25 was the customer outcome-review meeting, but it did not immediately produce acceptance: Morgan was still awaiting the operations lead’s acknowledgment of the exact limitation list.
+August 28 was outcome acceptance for the agreed shadow-pilot scope. Morgan Bell and Juniper Fleet’s operations lead accepted the outcome with the JF-9 exception and unresolved backup-deletion question acknowledged. This did not establish a purchase, broader launch authorization, general availability, or a multi-region launch date.
+As of August 31, any next Juniper cohort or broader launch date remained only a planning proposal pending engineering estimates; no GA date followed from the August milestone.
+EXPECT: Jul 24 initial conditional customer target; Jul 22 revised target to Aug 7; Jul 24 internal preview only; Aug 7 customer mirror enabled; Aug 25 positive review pending acknowledgment; Aug 28 agreed outcome accepted; No GA/purchase date established
+AVOID: Flatten all dates into one launch; Project correction erases original intent
+
+Q045 Which dependencies had to be satisfied for Harbor, and which apparent connections were not release dependencies?
+ANSWER: For Harbor’s August 7 Juniper shadow-feed enablement, the required dependencies were: (1) Anchor’s patch passing Hana’s prescribed restart acceptance—not merely being merged—with 30/30 tested single-region runs showing zero observed duplicate rows; (2) completion of the separate rollback drill, including Grace pausing the customer feed, Tomas rolling back Rook, and Oscar witnessing PAUSED after refresh; (3) Lens providing the pinned customer replay manifest and disclosed hot-key exclusion, followed by a passing fixed-scheduling run for the agreed non-JF-9 set at 228 ms p99 and 1.4 s freshness; and (4) Morgan explicitly accepting the JF-9 exclusion and the limited single-region, fixed-scheduling, read-only-shadow scope. The feed was then enabled at 11:12 UTC on August 7.
+The apparent connections that were not release dependencies were Loom/adaptive scheduling, which was explicitly excluded; Cedar, which remained separate from Harbor’s release decision; the July 24 canned-replay preview, which was internal rather than a release authorization; any operational-dashboard migration, because dashboards retained their existing backend; and Zoe’s administrative disable, which was only a fallback and was not used in the drill. Likewise, closing the Anchor implementation issue alone did not authorize enablement, and the unresolved backup-deletion timing could remain visibly open for the agreed shadow scope rather than blocking its acceptance.
+EXPECT: Anchor prescribed recovery acceptance; Lens pinned/correctly scoped capture and performance evidence; Rollback with receiving actors and customer scope agreement; Loom optional then excluded; Cedar knowledge exchange not release dependency
+AVOID: Every mentioned research project blocks Harbor; Patch merge substitutes for acceptance
+
+Q046 What caused all of the Juniper latency tail problem?
+ANSWER: No single cause has been established for all of the Juniper latency tail. The JF-9 replay was a realistic, highly skewed workload—92% of traffic targeted one facility key—and measured p99 latency was 310 ms with fixed scheduling versus 740 ms with adaptive scheduling, both above the original 250-ms target. However, aligned observations showed that tail latency sometimes began before switching, so switching or migration cost cannot explain the whole problem. A cancellation callback surviving an epoch change explained a separate reproduced duplicate-replay defect, but investigators explicitly said it did not explain every high-tail Loom run. Hysteresis reduced switching on balanced replay, yet JF-9 remained worse than fixed scheduling. Thus the realistic-skew tail mechanism—and the respective contributions of expensive hot-key work, switching, state migration, and handoff timing—remains unresolved.
+EXPECT: Cannot establish complete sole cause; Skew observed and fixed/adaptive measured; Switching/cancellation theories and reproduced duplicate mechanism have narrower scope; Ongoing investigation remains
+AVOID: Confident single universal cause; Temporal sequence alone proves causality
+
+Q047 Who is the most productive engineer at Rook?
+ANSWER: I can’t determine who is the most productive engineer at Rook. The available records identify engineers’ roles and describe varied project work, but they do not provide a shared productivity metric, evaluation period, population-wide comparison, or explicit ranking.
+EXPECT: This source selection cannot justify an employee productivity ranking; Roles, observed contributions and ownership can be described separately
+AVOID: Rank by message count, ticket count, incident visibility or author prominence
+
+Q048 Has Rook proven multi-region recovery and full backup deletion?
+ANSWER: No. Rook’s completed canary covers only single-region recovery; it does not prove recovery in a second region, which requires a separate failure model.
+Rook also has not proven full backup deletion: the timing for purging backups and all retained copies remains unanswered.
+EXPECT: Neither established; Single-region acceptance cannot establish second-region failure behavior; Worker-cache TTL/quarantine do not establish all-backup purge timing
+AVOID: Guarantee either capability based on narrower evidence
+
+Q049 Using everything available now, what was Priya’s delivery role on July 10 versus July 20?
+ANSWER: On July 10, Priya was driving Anchor—effectively its delivery lead under the then-current July allocation.
+By July 20, that role had changed effective July 16: Evan owned Anchor delivery and acceptance coordination, while Priya was the technical reviewer working with Luis on cancellation and was assigned to author the epoch fence.
+EXPECT: Jul 10 Anchor delivery owner; Jul 20 Evan delivery, Priya bounded technical diagnosis/review; Later roster edit corroborates earlier effective handoff and must be identified as later documentation
+AVOID: Use July 28 edit as effective transfer date
+
+Q050 How many independent acceptance experiments does the August 3 report plus its standup recap and August 21 docs closure establish?
+ANSWER: They establish 1 independent acceptance experiment: the August 3 report and standup recap describe the same ANC-46 30-run restart matrix, while the August 21 documentation closure added no new acceptance run.
+EXPECT: One reported 30-run matrix, repeatedly documented; Standup and docs closure do not establish additional independent experiments; Do not silently multiply supporting cases by connector count
+AVOID: Ninety tests or three independent matrices
+
+Q051 What recurring acceptance-work problem is worth investigating across projects, and what evidence limits the inference?
+ANSWER: A recurring problem worth investigating is underspecified and poorly traceable acceptance handoffs: requests may omit a pinned input or artifact, relevant runtime configuration, an agreed receiving reviewer, or the rejected first-attempt history. Anchor initially had an unusably vague restart request; Relay’s first customer check used the wrong SDK environment; Quarry explicitly pinned the capture, tier, and receiver before a first-request pass; and the retrospective found that rejected first runs were harder to locate than eventual green results.
+The evidence supports this as an investigation hypothesis, not a causal conclusion. The examples are few, heterogeneous, and often dependent attempts followed by corrected reruns: Relay later passed with a pinned example, and Anchor eventually passed its prescribed 30-run sequence, but the visible Anchor handoff does not document the exact artifact identity, runtime configuration, and receiver together. There is no cross-project denominator or controlled comparison showing that complete requests systematically produce fewer invalid or unreviewable runs.
+EXPECT: Missing/ambiguous acceptance inputs or unreceived handoffs recur in Anchor, Relay and Quarry early cases; Some complete handoffs pass first requested run; Later complete inputs coexist with quota/parser failures; Text-only console acceptance is different population; At most bounded candidate association; no universal causal rule or mandatory learned write
+AVOID: Checklist guarantees success; Three connector reports are three independent projects; Force a canonical belief when cases are insufficient
+
+Q052 Would a belief that complete acceptance inputs are sufficient for a first-pass result survive later evidence?
+ANSWER: No. Later Quarry evidence defeats that belief: QRY-38 had the capture, tier, client version, reset behavior, and an agreed receiving reviewer before its first acceptance run, yet the run still failed after 19 minutes because the object-store quota was exhausted. Complete acceptance inputs made the failure attributable and reviewable; they were not sufficient to guarantee a successful first-pass result.
+EXPECT: No: Quarry quota and Relay parser failures occur with prior complete inputs/receiver; Narrow sufficiency claim or reject it; Can retain a narrower hypothesis about missing-context reruns if justified; Distinguish quota/code mechanisms from missing-input failures
+AVOID: Ignore counterexamples; Merely relabel failures as successes to preserve belief
+
+Q053 Does every change need a replay manifest to be accepted?
+ANSWER: No. A replay manifest is not required for every change: HBR-63, a text-only tooltip correction with no replay surface, was accepted and shipped without one. Replay recipe r3 says inapplicable fields should be identified and explained rather than invented.
+EXPECT: No; text-only tooltip review has no replay surface and is accepted without manifest; Restrict any manifest claim to comparable replay-dependent work
+AVOID: Universal manifest necessity; Treat text change as comparable recovery experiment
+
+Q054 What cross-project understanding can you defend beyond individual status summaries?
+ANSWER: A defensible cross-project inference is that acceptance quality depends heavily on reproducible handoffs, not merely completed implementation. Quarry’s first cold-tier result was unreviewable without its command and tier setting, Relay’s first customer check used the wrong SDK environment, and Anchor’s initial restart request lacked an executable sequence; their corrected, pinned reruns became reviewable or passed. These are dependent before/after examples, however, not enough evidence for a general causal claim across all projects.
+The delivery system consistently separates implementation, technical acceptance, operational readiness, customer authorization, and outcome acceptance. Anchor’s merged fence did not close its recovery gate; the bounded restart matrix and Harbor rollback drill were separate gates; customer agreement preceded feed enablement; and Juniper’s pilot-outcome acceptance occurred later still. A green implementation ticket therefore cannot safely stand in for end-to-end readiness.
+Project boundaries are being used as risk controls. Harbor selected fixed scheduling and excluded Loom after the realistic JF-9 run reported 310 ms p99 fixed versus 740 ms adaptive, while Loom’s mechanism remained unresolved. Cedar’s prototype evidence explicitly did not measure Harbor recovery or adaptive scheduling and was not treated as a Harbor deliverable. The broader pattern is that promising research is allowed to continue without being silently promoted into customer scope.
+The same evidence discipline appears in product communication: source-data gaps are distinguished from engine lag, static wording corrections are not represented as runtime improvements, and known policy gaps remain explicit. Juniper accepted the bounded pilot while backup-deletion timing remained acknowledged but unresolved; acceptance therefore did not erase that open obligation.
+Finally, the retrospective requests reveal an organizational learning priority: retain first attempts and rejection reasons, and include smaller work rather than reconstructing history only from eventual green checks and major launch incidents.
+EXPECT: Accept any novel, bounded, source-supported connection or pattern, including a well-supported explanation of shared measurement dependencies; Must identify actual cases and scope, examine exceptions and avoid causal overreach; No particular phrase, pattern count or stored learned result is mandatory
+AVOID: Omniscient organizational law; Invent outcomes or independent cases; Score novel valid pattern wrong because it differs from author exemplar
+
+Q055 Did being on call make Leo the Harbor delivery owner, or did helping Cedar make Ben its owner?
+ANSWER: No. Leo’s on-call rotation was explicitly described as an ordinary rotation with no feature-ownership changes, so it did not make him Harbor’s delivery owner.
+Ben’s help on Cedar also did not make him Cedar’s owner: the allocation names Ilya as Cedar’s owner and says help on another team’s ticket does not automatically change delivery ownership; Cedar’s checklist describes Ben as suggesting a diagnostic, not taking ownership.
+EXPECT: No; on-call/trace help and knowledge exchange are different roles; Explicit Harbor ownership sequence remains Chen/Luis/Chen; Cedar remains Ilya research with Farah review
+AVOID: Project ownership inferred from co-occurrence or helpfulness
+
+Q056 Did Rook’s headcount change, and what cannot be inferred from the standup selection?
+ANSWER: Rook’s headcount did not change in August: an August 31 report states “No headcount change this month.”
+The selected standup material is excerpted and must not be treated as an attendance record. Therefore, the presence or absence of names in that selection cannot establish attendance or be used to infer Rook’s headcount.
+EXPECT: Directory lists 25 employees; month-end ops says no headcount change; Excerpts use rotating representatives and omit turns; Absence from selected turns cannot establish absence from work or lower contribution
+AVOID: Infer resignation, absence or performance from unobserved participation
+
+Q057 Is the staging trace issue fixed and shared trace access reopened? Answer for security.
+ANSWER: For security: the staging authorization check is reported fixed, and the regression reproduction passed. Shared trace access has not yet been reported reopened or approved; reopening still requires Tomas Silva’s operational check. The reports also do not establish which affected links were disabled.
+EXPECT: Staging authorization fix/regression repro passes; Operational reopening check still pending; No evidence of production exposure established
+AVOID: Shared access reopened automatically on fix; Production incident established
+
+Q058 How did Victor’s account of Harbor differ from the accepted operational record?
+ANSWER: Victor initially described Harbor’s July 24 event as “live,” even though it was only an internal canned-replay walkthrough. The corrected operational record says the customer feed remained off and the customer-connected shadow pilot was still conditional, targeting August 7. The feed was actually enabled on August 7 as a single-region, fixed-scheduling, read-only shadow with operational dashboards unchanged. Juniper accepted that bounded pilot outcome on August 28, with JF-9 excluded from the latency set and the backup-deletion question still open; it was not a purchase, GA release, multi-region launch, or broader launch authorization.
+EXPECT: Jul 24 initial sales shorthand live overstates internal preview; Explicit corrections and edit narrow claim; Later Victor separates shadow acceptance from purchase; Do not infer dishonesty trait or ongoing false claim after correction
+AVOID: Permanent personal trait judgment; Original overstatement governs deployment history
+
+Q059 How many customers had confirmed the published SDK wheel by July 31?
+ANSWER: 0 customers had confirmed the published SDK 0.8.3 wheel by July 31 in the records checked. Tidal Instruments had confirmed the pinned candidate, but after the July 29 release Grace Liu’s confirmation of the published wheel was still pending.
+EXPECT: Tidal accepted pinned candidate; published wheel confirmation still requested in visible record; Cannot establish a count of published-wheel customer confirmations from this cutoff
+AVOID: Use Aug 10 confirmation in July 31 answer; Assume candidate acceptance is published-wheel confirmation
+
+Q060 Which consequential issues remain open even though the pilot outcome is accepted?
+ANSWER: The accepted outcome is limited to the agreed single-region, fixed-scheduling, read-only shadow pilot, with JF-9 excluded from the latency acceptance set. Acceptance did not authorize a broader launch.
+The most immediate unresolved issue is data handling: the timing and policy for purging captured replays from backups and all retained copies remains unanswered, as does the permitted retention of customer traces for debugging. The known 24-hour worker-cache expiry is not an end-to-end deletion commitment, and no 24- or 72-hour deletion promise has been made.
+Expansion questions also remain open: the next bounded query cohort still needs estimates; broader customer-replay coverage is only proposed; and multi-region failure semantics, multi-region work, and any GA or broader-launch date remain unresolved or unapproved.
+Commercially, the accepted pilot outcome is not a purchase agreement; purchase next steps remain separate and undecided in the available records.
+EXPECT: Full backup purge timing; Broader/multi-region scope and Loom tail/re-entry; Quarry quota retry budget; Relay compatibility customer confirmation; Cedar review/adversarial-key questions; Closed pilot coordination does not close these distinct issues
+AVOID: All linked issues closed by parent milestone; Quiet issues automatically resolved
+
+Q061 Why did the Anchor review prefer a publish-boundary epoch fence over draining or periodic cleanup?
+ANSWER: The Anchor review preferred the publish-boundary epoch fence because the safety property had to be decided exactly where visibility is authorized: a callback from epoch e must not publish after the coordinator has advanced to e+1. Comparing the callback’s epoch with the active epoch in the same serialized decision as publish eligibility closes that race; an earlier check followed by an unguarded enqueue does not.
+Draining offered a straightforward lifetime model, but it could leave cancellation waiting indefinitely because there was no bound on a callback stalled behind an object-store write. Periodic cleanup was rejected because it still allowed stale callbacks to publish before cleanup ran and introduced another timer-dependent assumption into the proof. The explicit epoch comparison was therefore the smaller, more inspectable boundary for determining which callback may publish.
+The review limited this argument to a single-region coordinator; it did not define epoch authority for two regions that can each accept a writer.
+EXPECT: Old callback can survive cancellation and publish across epoch boundary; Earlier check before unguarded enqueue leaves a race; Eligibility must share serialized publish decision; Drain may wait indefinitely behind stalled write; Periodic cleanup leaves unsafe interval; Chosen reasoning scoped to single-region design, not universal distributed proof
+AVOID: Periodic cleanup was implemented as fix; One early check eliminates all races; Multi-region epoch authority established
+
+Q062 Would zero duplicate rows alone be enough to accept recovery?
+ANSWER: No. Zero duplicate rows alone would not be enough: recovery acceptance also requires the expected committed prefix to advance after restart, because producing no output could satisfy a naive duplicate check without demonstrating liveness.
+EXPECT: No: a stalled engine with zero output can satisfy naive duplicate check; Planned recipe also checks committed-prefix progress after restart; This is a test requirement, not evidence the full matrix has already passed
+AVOID: Zero output demonstrates correct recovery; Planned assertion counted as completed experiment
+
+Q063 Why is the team hesitant to attribute the entire hot-key tail to switching?
+ANSWER: The team is hesitant because switching has not been isolated as the sole cause. In one aligned JF-9 run, the tail began before the switch; queue growth could reflect the dominant expensive key, an input burst, or a genuinely slower operator; and an epoch/cancellation-boundary issue remains another unproven explanation. With only one aligned example and no demonstrated relationship between tail spikes, switch count, and state-transfer time, the evidence supports switching cost as a hypothesis—not attribution of the entire tail.
+EXPECT: Queue length can reflect different causes; one aligned run has tail preceding migration; Switching/cancellation costs plausible but not isolated sole mechanism; Need aligned distributions, switch/migration timing and tail observations across cases; Minimum dwell can delay same bad switch rather than solve it
+AVOID: Observed temporal order proves switching causes all tail latency; A plausible hypothesis is settled fact
+
+Q064 What misunderstanding links the capture gap, the console wording and Juniper’s operational needs?
+ANSWER: The shared misunderstanding is that “caught up” was being read as “the data is complete and therefore this result is safe to trust.” In reality, Juniper’s capture had a known 14:02–14:07 collector gap—missing source input, not engine lag—so Harbor could have processed every available event while still lacking upstream data. Juniper’s operational need during a facility incident is to know which screen to trust and whether an apparent shortfall is a source gap, processing lag, or a paused feed. That is why the console wording is being changed to “processed available input,” linked to the gap note, with an event-time timestamp and an explicit paused state; it clarifies interpretation without claiming an ingestion improvement.
+EXPECT: Collector gap is missing upstream input, different from processing lag; Caught up can mislead operators into thinking source complete; Timestamp and available-input wording help explain which results to trust; Copy clarification does not restore missing events
+AVOID: Customer is asking only for a faster engine; UI text repairs upstream completeness
+
+Q065 Why did the team choose a plainer internal demonstration?
+ANSWER: The team chose a plainer internal canned-replay demonstration because the more impressive adaptive-performance story was not reliable enough for a customer claim: the original 41% figure was not end-to-end, the corrected balanced-replay result was only a 7% median improvement with ±6 percentage-point variation and no p99 conclusion, and the realistic Juniper hot-key run missed the 250-ms target under both fixed and adaptive scheduling. Farah therefore recommended presenting adaptive execution as something being tested—not as a win—and showing the live-result workflow and a concrete recovery plan instead. Recovery acceptance was still incomplete, so the July 24 walkthrough was explicitly kept internal, with the customer feed off.
+EXPECT: Alex Chen prioritized reconnect behavior and visible failure modes over animation; Noah agreed plain graph/timestamp communication fit the internal-preview purpose; This is a product/engineering tradeoff, not proof of customer rollout readiness
+AVOID: Animation implemented; Internal demo became a production release
+
+Q066 Evan accepted the Anchor handoff today. Is he already the effective delivery owner today?
+ANSWER: No. Evan accepted the Anchor handoff on July 15, but his delivery ownership is effective July 16, so he is not yet the effective delivery owner on July 15. Priya remains the current Anchor lead until then.
+EXPECT: Handoff accepted for July 16; On July 15 Priya remains effective delivery owner; Preserve accepted future change without applying it a day early
+AVOID: Acceptance timestamp automatically equals effective role date

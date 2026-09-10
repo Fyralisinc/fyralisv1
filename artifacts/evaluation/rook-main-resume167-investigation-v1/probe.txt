@@ -1,0 +1,5 @@
+preceding_hydration {'successful_hits': 23, 'omitted_hits': 107, 'unique_evidence': 86, 'characters': 99834}
+affected {'objects': 9, 'entries': 38, 'unique_evidence': 130, 'limit': 100}
+per_object [{'name': 'Experiment 12: adaptive operator choice', 'entries': 2, 'evidence': 15}, {'name': 'Lens', 'entries': 5, 'evidence': 10}, {'name': 'Harbor', 'entries': 16, 'evidence': 85}, {'name': 'Loom', 'entries': 3, 'evidence': 18}, {'name': 'July allocation', 'entries': 2, 'evidence': 1}, {'name': 'Replay recipe r3', 'entries': 1, 'evidence': 2}, {'name': 'Anchor', 'entries': 5, 'evidence': 46}, {'name': 'Alex Chen', 'entries': 1, 'evidence': 13}, {'name': 'Cedar', 'entries': 3, 'evidence': 3}]
+reproduced_exception ObjectLocalStateConflict referenced State basis exceeds the configured Evidence recall limit
+all_referenced_evidence_readable 130 characters 42679

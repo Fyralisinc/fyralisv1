@@ -1,0 +1,6 @@
+{
+  "stage": "before any provider call",
+  "failure": "AssertionError: selected routine record S091 had leadership access compartment",
+  "repair": "Excluded restricted source records from projection; sparse packet contains only S001, S021, S041",
+  "runtime_changed_for_failure": false
+}

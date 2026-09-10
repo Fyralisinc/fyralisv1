@@ -1,0 +1,61 @@
+{
+  "caps": "119 model /355 embedding remaining; independent Learning105 model /224 embedding.",
+  "exact_members": [
+    {
+      "batch_id": "6ef701ed0a908f57c8ee0cdaf7a8b3a3",
+      "event_digest": "f9c4e3a138f0c3079315b2a6cff2153d98d6bc2274e7c747be0e73a6d147a7a9",
+      "event_id": "route_6de0d3622e7f39a2d92ed6cec5917bcc",
+      "evidence_id": "ev_fff9da12d6f67972153da9be46f57d99",
+      "ordinal": 1,
+      "routed_at": "2026-08-26 19:45:00+05:45",
+      "tenant_id": "live-0dbec93b9e9c"
+    }
+  ],
+  "parent_checkpoint": 217,
+  "parent_database": "fyralis_rook_grammar188_470618fe2c",
+  "parent_run": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/artifacts/evaluation/rook-grammar-resume188-v1/run",
+  "policy": "Authorized related-entry and bounded-repair continuation. Skip S093/J038/T041/N015 whose downstream processing completed. Reopen only S094 and preserve original receipts and completed State.",
+  "reopened_batch": {
+    "batch_id": "6ef701ed0a908f57c8ee0cdaf7a8b3a3",
+    "completed_at": "2026-08-26 19:45:00+05:45",
+    "config_digest": "13888c336741aa89e823632febbd1ef668a89d55e873c1fb5573c3d3a374f13d",
+    "created_at": "2026-08-26 19:45:00+05:45",
+    "current_attempt": 1,
+    "last_error_code": "repair_add_withdrawal_invalid",
+    "member_digest": "55640e6c94182141a3fef2715a94c983496fa3f56d8de5a8cb315359c0bf1062",
+    "policy_id": "fixed-count-v1:20",
+    "principal_digest": "2a4baca9846c49c94914ca612bf99a313c6305d63c227dc9daf57c0e4d8e5d7c",
+    "semantic_run_id": "assimilation-batch:2b4332724eeef06c4613797b1c1bacab:1",
+    "status": "failed",
+    "target_size": 20,
+    "tenant_id": "live-0dbec93b9e9c",
+    "terminal_outcome": {
+      "abstain": null,
+      "answer": null,
+      "answer_citations": [],
+      "answer_search_coverage": null,
+      "disposition": "unresolved_no_write",
+      "error_code": "repair_add_withdrawal_invalid",
+      "investigation_receipt": null,
+      "memory_commit": null,
+      "mode": "assimilate",
+      "no_change": null,
+      "object_state_receipt": null,
+      "protocol_corrections": 0,
+      "rejected_noncanonical_calls": [],
+      "repairs": 1,
+      "replayed": false,
+      "searches": 0,
+      "semantic_calls": 2,
+      "semantic_repairs": 1,
+      "semantic_run_id": "assimilation-batch:2b4332724eeef06c4613797b1c1bacab:1",
+      "tenant_id": "live-0dbec93b9e9c",
+      "trigger_accounting": []
+    },
+    "updated_at": "2026-08-26 19:45:00+05:45",
+    "workflow_id": "assimilation-batch:6ef701ed0a908f57c8ee0cdaf7a8b3a3"
+  },
+  "resumed_after_committed_record": 221,
+  "semantic_repairs": 4,
+  "stored_evidence": 222
+}

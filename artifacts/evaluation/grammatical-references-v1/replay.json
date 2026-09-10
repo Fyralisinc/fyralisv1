@@ -1,0 +1,26 @@
+[
+  {
+    "attempt": "physical-002",
+    "accepted": true
+  },
+  {
+    "control": "author authority removed",
+    "rejected": "person_identity_not_authorized: h_184242385a241e52a87ca1e7"
+  },
+  {
+    "attempt": "physical-003",
+    "accepted": true
+  },
+  {
+    "attempt": "physical-004",
+    "accepted": true
+  },
+  {
+    "attempt": "physical-005",
+    "accepted": true
+  },
+  {
+    "attempt": "physical-006",
+    "accepted": true
+  }
+]

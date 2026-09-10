@@ -19,8 +19,11 @@ class GroundingMatch:
     object_ids: tuple[ObjectId, ...]
 
 
+# Grammatical it/its may refer to a clause, defect or report, not a registered Object.
+# Do not infer an identity or an unresolved Object from those words alone. Explicit
+# registered names still use exact matching below.
 _REFERENCE_PATTERN = re.compile(
-    r"(?<!\w)(?:he|she|they|it|him|her|them|his|hers|their|theirs|its|former|latter)(?!\w)",
+    r"(?<!\w)(?:he|she|they|him|her|them|his|hers|their|theirs|former|latter)(?!\w)",
     re.IGNORECASE,
 )
 _ALWAYS_UNRESOLVED_REFERENCES = frozenset({"former", "latter"})

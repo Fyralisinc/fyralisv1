@@ -1,0 +1,22 @@
+{
+  "status": "implemented in codex/evidence-first-learning; uncommitted working tree",
+  "prompt_version": "v24",
+  "contract_version": "v18",
+  "provider_free_tests": 72,
+  "live_discovery_calls": 4,
+  "retries": 0,
+  "timeouts": 0,
+  "model_seconds": 252.83840249897912,
+  "controls": {
+    "person": 3,
+    "project": 4,
+    "customer": 4,
+    "unchanged": 0
+  },
+  "schemas": "additive optional request orientation only; no DB migration",
+  "proof_limits": [
+    "Live controls isolate each eligible category rather than test competition among all candidates",
+    "Focused slot selection and meaningful-change judgment are prompt guidance, not a new semantic hard validator",
+    "No live assimilation, hypothesis testing, publication, QA or production activation in this change"
+  ]
+}

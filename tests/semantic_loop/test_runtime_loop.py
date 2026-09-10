@@ -387,7 +387,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v69-optional-keep"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v72-related-updates"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -1377,8 +1377,8 @@ def test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_pr
                         focus_objects=(handles["Project BC87A6"],),
                         question="Has Project BC87A6 received the accountable review?",
                         materiality=(
-                            "The latest visible plan remains unresolved; its validity constrains "
-                            "delivery and its schedule remains uncertain."
+                            "The latest visible plan remains unresolved; their validity constrains "
+                            "delivery and their schedule remains uncertain."
                         ),
                         resolution_need="Obtain the later accountable review and linked records.",
                         seed_evidence_handles=(evidence_handle,),
@@ -1440,7 +1440,7 @@ def test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_pr
     assert scope is not None
     assert scope.original_ordinals == (2, 3)
     assert "call_2:unresolved_reference" in scope.issues[0].code
-    assert "call_3:unresolved_reference[its,its]" in scope.issues[0].code
+    assert "call_3:unresolved_reference[their,their]" in scope.issues[0].code
 
 
 def test_repair_exhaustion_drops_only_invalid_noncanonical_investigation(
@@ -1465,7 +1465,7 @@ def test_repair_exhaustion_drops_only_invalid_noncanonical_investigation(
         return InvestigateCall(
             focus_objects=(atlas,),
             question="Does Atlas require a later accountable review?",
-            materiality="Its unresolved status may change the delivery decision.",
+            materiality="Their unresolved status may change the delivery decision.",
             resolution_need="Obtain the later accountable review and linked records.",
             seed_evidence_handles=(evidence_handle,),
         )
@@ -1508,7 +1508,7 @@ def test_repair_exhaustion_drops_only_invalid_noncanonical_investigation(
     rejected = outcome.rejected_noncanonical_calls[0]
     assert rejected.ordinal == 2
     assert rejected.tool == SemanticToolName.OPEN_INVESTIGATION
-    assert rejected.error_code == "unresolved_reference[Its]"
+    assert rejected.error_code == "unresolved_reference[Their]"
     assert len(memory_ledger.current(tenant, viewer)) == 1
     with connection_factory() as connection:
         assert (
@@ -1546,7 +1546,7 @@ def test_investigation_reference_repair_cannot_regenerate_frozen_state(
     invalid_investigation = InvestigateCall(
         focus_objects=(atlas,),
         question="Does Atlas require a later accountable review?",
-        materiality="Its unresolved status may change the delivery decision.",
+        materiality="Their unresolved status may change the delivery decision.",
         resolution_need="Obtain the later accountable review and linked records.",
         seed_evidence_handles=(evidence_handle,),
     )
@@ -1594,7 +1594,7 @@ def test_investigation_reference_repair_cannot_regenerate_frozen_state(
     rejected = outcome.rejected_noncanonical_calls[0]
     assert rejected.ordinal == 2
     assert rejected.tool == SemanticToolName.OPEN_INVESTIGATION
-    assert rejected.error_code == "unresolved_reference[Its]"
+    assert rejected.error_code == "unresolved_reference[Their]"
     repair = provider.requests[1]
     assert repair.allowed_tools == (SemanticToolName.OPEN_INVESTIGATION,)
     assert repair.repair_scope is not None
@@ -1627,7 +1627,7 @@ def test_investigation_reference_repair_rewrites_only_invalid_prose(
     invalid_investigation = InvestigateCall(
         focus_objects=(atlas,),
         question="Does Atlas require a later accountable review?",
-        materiality="Its unresolved status may change the delivery decision.",
+        materiality="Their unresolved status may change the delivery decision.",
         resolution_need="Obtain the later accountable review and linked records.",
         seed_evidence_handles=(evidence_handle,),
     )
@@ -2395,7 +2395,7 @@ def test_authoritative_grounder_returns_exact_pronoun_diagnostic_before_clean_re
     )
     provider = ScriptedProvider(
         (
-            _final_actions(RememberCall(statement=f"It is approved. ⟦{evidence_handle.token}⟧")),
+            _final_actions(RememberCall(statement=f"They are approved. ⟦{evidence_handle.token}⟧")),
             _final_actions(RememberCall(statement=f"Atlas is approved. ⟦{evidence_handle.token}⟧")),
         )
     )
@@ -2411,7 +2411,7 @@ def test_authoritative_grounder_returns_exact_pronoun_diagnostic_before_clean_re
 
     assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
     assert outcome.repairs == 1
-    assert "unresolved_reference[It]" in provider.requests[1].instructions
+    assert "unresolved_reference[They]" in provider.requests[1].instructions
     assert tuple(item.meaning for item in memory_ledger.current(tenant, viewer)) == (
         "Atlas is approved.",
     )
@@ -5904,7 +5904,7 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
     assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
     assert outcome.semantic_repairs == 0
     assert provider.request is not None
-    assert provider.request.required_state_review_entry_handles
+    assert not provider.request.required_state_review_entry_handles
     current = state_store.load_version(tenant, viewer, atlas.object_id, 2)
     assert current is not None
     assert current.active_entries[0].entry_version == 2

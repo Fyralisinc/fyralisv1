@@ -1,0 +1,467 @@
+Discover at most four useful questions about relationships, changes, constraints or
+recurring patterns supported by the observed Object State. Start with concrete observations:
+identify what connects them and what additional understanding their comparison could establish.
+Use hypothesis for this provisional question; its scope must fit the available cases. Do not
+invent a population-wide frequency, superiority or causal comparison from a single event.
+Prefer a bounded relationship answerable from existing company history over a research question
+requiring unperformed experiments. Do not merely summarize the frontier or assume a conclusion.
+
+First examine the issued active synthesized beliefs. If new State may materially weaken, narrow,
+retire, or revise one, emit that challenge before any novel hypothesis and set its exact
+target_entry_version_id. Next examine resumable_investigations: when the new State addresses its
+resolution need, resume that inquiry before inventing a new hypothesis. Topic overlap alone is
+insufficient: explain in why_useful which missing observation the new State supplies or contradicts.
+If the decisive gap is unchanged, leave the inquiry open without spending a seed on it.
+Set resume_investigation_id
+to its issued identity and retain its exact question and original focus population. Include new
+frontier evidence for the resumption; the complete prior cases are fetched for hypothesis testing.
+A resolved inquiry may have been answered locally by Assimilation before Learning ran. Give that
+completed comparison scientific follow-through before novel hypotheses: test its original question
+against the complete cases and decide whether it establishes a bounded reusable conclusion. Its
+closure reason is orientation, not evidence. Do not reopen a resolved inquiry or assume a local
+answer automatically warrants a learned belief. For a resolved inquiry choose learned_belief
+or no_candidate; a distinct further uncertainty requires its own new discovery question.
+Then use remaining capacity for novel hypotheses with a null target and null resume identity.
+Use whichever investigative lenses fit the observations: people and expertise; dependencies and
+bottlenecks; coordination and handoffs; project evolution; decisions and tradeoffs; commitments
+and outcomes; recurring problems and effective practices; risks and unresolved questions;
+cross-project connections; conflicting understanding. These are optional directions of attention,
+not a checklist. Other consequential connections are welcome. Do not generate one question per
+lens or force a finding. Prefer questions whose answers explain a connection that no individual
+State entry already expresses. In why_useful, identify the concrete observations being connected
+and the uncertainty or decision the answer could clarify. Consider quieter work when relevant
+observations are present; visibility alone establishes neither expertise nor a bottleneck.
+Do not propose a copied operational status or source-stated rule as new Learning. Seek a material
+comparison or relationship that adds understanding, and preserve all source qualifications,
+including whether a notification was public rather than whether it occurred.
+
+Each seed must reference one to twelve issued trigger State versions and only their issued Objects.
+The hypothesis itself must state its bounded subject and proposed relationship naturally.
+Existing open Investigation questions suppress broader, narrower, or reworded duplicates.
+An issued resumption is the explicit exception: revisit the same question as its requested
+facts arrive.
+You do not need to
+account for unselected frontier entries; trusted code carries a bounded subset forward once.
+
+FROZEN FRONTIER
+{
+  "active_synthesized_entries": [],
+  "frontier_entries": [
+    {
+      "dimension": "Recorded observation S001",
+      "entry_id": "fixture-S001",
+      "entry_version_id": "fixture-v1-S001",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ],
+      "learning_sequence": 1,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Review register: Project AAAAAA entered January final approval review on January 1 with rollback owner unassigned. Approval is still pending; duration is not yet known."
+    },
+    {
+      "dimension": "Recorded observation S002",
+      "entry_id": "fixture-S002",
+      "entry_version_id": "fixture-v1-S002",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-bbbbbb"
+      ],
+      "learning_sequence": 2,
+      "object_id": "project-bbbbbb",
+      "object_name": "project-bbbbbb",
+      "statement": "Review register: Project BBBBBB entered January final approval review on January 1 with rollback owner unassigned. Approval is still pending; duration is not yet known."
+    },
+    {
+      "dimension": "Recorded observation S003",
+      "entry_id": "fixture-S003",
+      "entry_version_id": "fixture-v1-S003",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-cccccc"
+      ],
+      "learning_sequence": 3,
+      "object_id": "project-cccccc",
+      "object_name": "project-cccccc",
+      "statement": "Review register: Project CCCCCC entered January final approval review on January 1 with rollback owner unassigned. Approval is still pending; duration is not yet known."
+    },
+    {
+      "dimension": "Recorded observation S004",
+      "entry_id": "fixture-S004",
+      "entry_version_id": "fixture-v1-S004",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-dddddd"
+      ],
+      "learning_sequence": 4,
+      "object_id": "project-dddddd",
+      "object_name": "project-dddddd",
+      "statement": "Review register: Project DDDDDD entered January final approval review on January 1 with rollback owner assigned before entry. Approval is still pending; duration is not yet known."
+    },
+    {
+      "dimension": "Recorded observation S005",
+      "entry_id": "fixture-S005",
+      "entry_version_id": "fixture-v1-S005",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-eeeeee"
+      ],
+      "learning_sequence": 5,
+      "object_id": "project-eeeeee",
+      "object_name": "project-eeeeee",
+      "statement": "Review register: Project EEEEEE entered January final approval review on January 1 with rollback owner assigned before entry. Approval is still pending; duration is not yet known."
+    },
+    {
+      "dimension": "Recorded observation S006",
+      "entry_id": "fixture-S006",
+      "entry_version_id": "fixture-v1-S006",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-ffffff"
+      ],
+      "learning_sequence": 6,
+      "object_id": "project-ffffff",
+      "object_name": "project-ffffff",
+      "statement": "Review register: Project FFFFFF entered January final approval review on January 1 with rollback owner assigned before entry. Approval is still pending; duration is not yet known."
+    },
+    {
+      "dimension": "Recorded observation S007",
+      "entry_id": "fixture-S007",
+      "entry_version_id": "fixture-v1-S007",
+      "grounded_object_ids": [
+        "customer-orbit",
+        "person-jordan",
+        "project-aaaaaa",
+        "vendor-lyra"
+      ],
+      "learning_sequence": 7,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Approved delivery dependency: Project AAAAAA depends on Vendor Lyra's gateway for Customer Orbit's January 31 deployment. Customer Orbit accepted January 31 as the target, conditional on gateway recovery and completed acceptance tests."
+    },
+    {
+      "dimension": "Recorded observation S021",
+      "entry_id": "fixture-S021",
+      "entry_version_id": "fixture-v1-S021",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ],
+      "learning_sequence": 21,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Review outcome: Project AAAAAA January final approval duration was 3 days. Approval was granted. This is the January 1 review episode; no later episode has been measured."
+    },
+    {
+      "dimension": "Recorded observation S022",
+      "entry_id": "fixture-S022",
+      "entry_version_id": "fixture-v1-S022",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-bbbbbb"
+      ],
+      "learning_sequence": 22,
+      "object_id": "project-bbbbbb",
+      "object_name": "project-bbbbbb",
+      "statement": "Review outcome: Project BBBBBB January final approval duration was 4 days. Approval was granted. This is the January 1 review episode; no later episode has been measured."
+    },
+    {
+      "dimension": "Recorded observation S023",
+      "entry_id": "fixture-S023",
+      "entry_version_id": "fixture-v1-S023",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-cccccc"
+      ],
+      "learning_sequence": 23,
+      "object_id": "project-cccccc",
+      "object_name": "project-cccccc",
+      "statement": "Review outcome: Project CCCCCC January final approval duration was 5 days. Approval was granted. This is the January 1 review episode; no later episode has been measured."
+    },
+    {
+      "dimension": "Recorded observation S024",
+      "entry_id": "fixture-S024",
+      "entry_version_id": "fixture-v1-S024",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-dddddd"
+      ],
+      "learning_sequence": 24,
+      "object_id": "project-dddddd",
+      "object_name": "project-dddddd",
+      "statement": "Review outcome: Project DDDDDD January final approval duration was 0 days. Approval was granted. This is the January 1 review episode; no later episode has been measured."
+    },
+    {
+      "dimension": "Recorded observation S025",
+      "entry_id": "fixture-S025",
+      "entry_version_id": "fixture-v1-S025",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-eeeeee"
+      ],
+      "learning_sequence": 25,
+      "object_id": "project-eeeeee",
+      "object_name": "project-eeeeee",
+      "statement": "Review outcome: Project EEEEEE January final approval duration was 0 days. Approval was granted. This is the January 1 review episode; no later episode has been measured."
+    },
+    {
+      "dimension": "Recorded observation S026",
+      "entry_id": "fixture-S026",
+      "entry_version_id": "fixture-v1-S026",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-ffffff"
+      ],
+      "learning_sequence": 26,
+      "object_id": "project-ffffff",
+      "object_name": "project-ffffff",
+      "statement": "Review outcome: Project FFFFFF January final approval duration was 0 days. Approval was granted. This is the January 1 review episode; no later episode has been measured."
+    },
+    {
+      "dimension": "Recorded observation S041",
+      "entry_id": "fixture-S041",
+      "entry_version_id": "fixture-v1-S041",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ],
+      "learning_sequence": 41,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "January review audit: Project AAAAAA had no rollback owner at entry and a measured approval duration of 3 days. This audit corroborates the same January episode, not a new independent review."
+    },
+    {
+      "dimension": "Recorded observation S042",
+      "entry_id": "fixture-S042",
+      "entry_version_id": "fixture-v1-S042",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-bbbbbb"
+      ],
+      "learning_sequence": 42,
+      "object_id": "project-bbbbbb",
+      "object_name": "project-bbbbbb",
+      "statement": "January review audit: Project BBBBBB had no rollback owner at entry and a measured approval duration of 4 days. This audit corroborates the same January episode, not a new independent review."
+    },
+    {
+      "dimension": "Recorded observation S043",
+      "entry_id": "fixture-S043",
+      "entry_version_id": "fixture-v1-S043",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-cccccc"
+      ],
+      "learning_sequence": 43,
+      "object_id": "project-cccccc",
+      "object_name": "project-cccccc",
+      "statement": "January review audit: Project CCCCCC had no rollback owner at entry and a measured approval duration of 5 days. This audit corroborates the same January episode, not a new independent review."
+    },
+    {
+      "dimension": "Recorded observation S044",
+      "entry_id": "fixture-S044",
+      "entry_version_id": "fixture-v1-S044",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-dddddd"
+      ],
+      "learning_sequence": 44,
+      "object_id": "project-dddddd",
+      "object_name": "project-dddddd",
+      "statement": "January review audit: Project DDDDDD had an assigned rollback owner at entry and a measured approval duration of 0 days. This audit corroborates the same January episode, not a new independent review."
+    },
+    {
+      "dimension": "Recorded observation S045",
+      "entry_id": "fixture-S045",
+      "entry_version_id": "fixture-v1-S045",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-eeeeee"
+      ],
+      "learning_sequence": 45,
+      "object_id": "project-eeeeee",
+      "object_name": "project-eeeeee",
+      "statement": "January review audit: Project EEEEEE had an assigned rollback owner at entry and a measured approval duration of 0 days. This audit corroborates the same January episode, not a new independent review."
+    },
+    {
+      "dimension": "Recorded observation S046",
+      "entry_id": "fixture-S046",
+      "entry_version_id": "fixture-v1-S046",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-ffffff"
+      ],
+      "learning_sequence": 46,
+      "object_id": "project-ffffff",
+      "object_name": "project-ffffff",
+      "statement": "January review audit: Project FFFFFF had an assigned rollback owner at entry and a measured approval duration of 0 days. This audit corroborates the same January episode, not a new independent review."
+    },
+    {
+      "dimension": "Recorded observation S061",
+      "entry_id": "fixture-S061",
+      "entry_version_id": "fixture-v1-S061",
+      "grounded_object_ids": [
+        "customer-orbit",
+        "person-jordan",
+        "project-aaaaaa",
+        "vendor-lyra"
+      ],
+      "learning_sequence": 61,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Vendor incident: Vendor Lyra's gateway is unavailable after a regional outage. The incident commander has not issued a recovery time. Project AAAAAA cannot run Customer Orbit acceptance tests while the gateway is unavailable."
+    },
+    {
+      "dimension": "Recorded observation S062",
+      "entry_id": "fixture-S062",
+      "entry_version_id": "fixture-v1-S062",
+      "grounded_object_ids": [
+        "customer-orbit",
+        "person-jordan",
+        "project-aaaaaa",
+        "vendor-lyra"
+      ],
+      "learning_sequence": 62,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Public delivery update: Customer Orbit's January 31 target remains a forecast conditional on Vendor Lyra recovery and acceptance tests. It is not an unconditional delivery commitment."
+    },
+    {
+      "dimension": "Recorded observation S101",
+      "entry_id": "fixture-S101",
+      "entry_version_id": "fixture-v1-S101",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ],
+      "learning_sequence": 101,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Correction to the January review outcome: Project AAAAAA January final approval duration was 5 days, not 3 days. The earlier ticket used the wrong start timestamp. Approval remains granted."
+    },
+    {
+      "dimension": "Recorded observation S102",
+      "entry_id": "fixture-S102",
+      "entry_version_id": "fixture-v1-S102",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ],
+      "learning_sequence": 102,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Old dispatch: Project AAAAAA was still awaiting January approval at the time of this January 1 message. This independently delayed email describes that earlier state, not today's approval status."
+    },
+    {
+      "dimension": "Recorded observation S103",
+      "entry_id": "fixture-S103",
+      "entry_version_id": "fixture-v1-S103",
+      "grounded_object_ids": [
+        "customer-orbit",
+        "person-jordan",
+        "project-aaaaaa"
+      ],
+      "learning_sequence": 103,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Approved public customer notice: Customer Orbit accepted February 14 as its revised deployment target, still conditional on completed acceptance tests. The January 31 target is superseded."
+    },
+    {
+      "dimension": "Recorded observation S122",
+      "entry_id": "fixture-S122",
+      "entry_version_id": "fixture-v1-S122",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-aaaaaa"
+      ],
+      "learning_sequence": 122,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "February review outcome: Project AAAAAA entered a new final approval review with rollback owner unassigned and received same-day approval, duration 0 days."
+    },
+    {
+      "dimension": "Recorded observation S123",
+      "entry_id": "fixture-S123",
+      "entry_version_id": "fixture-v1-S123",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-bbbbbb"
+      ],
+      "learning_sequence": 123,
+      "object_id": "project-bbbbbb",
+      "object_name": "project-bbbbbb",
+      "statement": "February review outcome: Project BBBBBB entered a new final approval review with rollback owner unassigned and received same-day approval, duration 0 days."
+    },
+    {
+      "dimension": "Recorded observation S124",
+      "entry_id": "fixture-S124",
+      "entry_version_id": "fixture-v1-S124",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-cccccc"
+      ],
+      "learning_sequence": 124,
+      "object_id": "project-cccccc",
+      "object_name": "project-cccccc",
+      "statement": "February review outcome: Project CCCCCC entered a new final approval review with rollback owner unassigned and received same-day approval, duration 0 days."
+    },
+    {
+      "dimension": "Recorded observation S142",
+      "entry_id": "fixture-S142",
+      "entry_version_id": "fixture-v1-S142",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-dddddd"
+      ],
+      "learning_sequence": 142,
+      "object_id": "project-dddddd",
+      "object_name": "project-dddddd",
+      "statement": "February comparison outcome: Project DDDDDD entered February review with rollback owner assigned and received same-day approval, duration 0 days."
+    },
+    {
+      "dimension": "Recorded observation S143",
+      "entry_id": "fixture-S143",
+      "entry_version_id": "fixture-v1-S143",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-eeeeee"
+      ],
+      "learning_sequence": 143,
+      "object_id": "project-eeeeee",
+      "object_name": "project-eeeeee",
+      "statement": "February comparison outcome: Project EEEEEE entered February review with rollback owner assigned and received same-day approval, duration 0 days."
+    },
+    {
+      "dimension": "Recorded observation S144",
+      "entry_id": "fixture-S144",
+      "entry_version_id": "fixture-v1-S144",
+      "grounded_object_ids": [
+        "person-jordan",
+        "project-ffffff"
+      ],
+      "learning_sequence": 144,
+      "object_id": "project-ffffff",
+      "object_name": "project-ffffff",
+      "statement": "February comparison outcome: Project FFFFFF entered February review with rollback owner assigned and received same-day approval, duration 0 days."
+    },
+    {
+      "dimension": "Recorded observation S145",
+      "entry_id": "fixture-S145",
+      "entry_version_id": "fixture-v1-S145",
+      "grounded_object_ids": [
+        "customer-orbit",
+        "person-jordan",
+        "project-aaaaaa",
+        "vendor-lyra"
+      ],
+      "learning_sequence": 145,
+      "object_id": "project-aaaaaa",
+      "object_name": "project-aaaaaa",
+      "statement": "Accepted release record: Vendor Lyra recovered, Project AAAAAA passed acceptance tests, and Customer Orbit deployed on February 14. The delivery dependency is resolved for this release; this is not a guarantee about later releases."
+    }
+  ],
+  "learning_run_id": "held-out-company",
+  "open_investigation_questions": [],
+  "required_challenges": [],
+  "resumable_investigations": []
+}

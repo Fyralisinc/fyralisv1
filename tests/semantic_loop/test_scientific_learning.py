@@ -1324,6 +1324,11 @@ def test_scientific_learning_issues_company_owner_without_overriding_selected_su
     assert seed_request.fallback_owner_object_id in {
         owner.object_id for owner in model.hypothesis_requests[-1].owner_candidates
     }
+    for context in model.hypothesis_requests:
+        marked = [
+            owner.object_id for owner in context.owner_candidates if owner.is_company_fallback
+        ]
+        assert marked == [seed_request.fallback_owner_object_id]
     assert (
         outcome.state_write.object_state_receipt.updates[0].object_id
         == outcome.admission_receipt.natural_owner_id

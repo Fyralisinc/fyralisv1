@@ -569,7 +569,7 @@ def test_generated_meaning_grounding_does_not_inherit_unmentioned_objects(
     assert str(maya.object.object_id) not in grounded_ids
     assert grounded.is_complete
 
-    pronoun = object_registry.ground(tenant, "It is blocked.", handles)
+    pronoun = object_registry.ground(tenant, "She is blocked.", handles)
     assert len(pronoun.resolutions) == 1
     assert pronoun.resolutions[0].kind == ResolutionKind.UNRESOLVED
     assert not pronoun.is_complete

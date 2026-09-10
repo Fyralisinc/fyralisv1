@@ -869,3 +869,40 @@ clone with contextual ownership. Completion and semantic review remain pending; 
 pre-merge main and the current demo snapshot. Earlier adoption-withheld status is superseded by the
 explicit request; historical quality findings remain. The full Rook run stays stopped at167 and the
 separately deferred identity and semantic-quality work is unchanged.
+
+2026-09-09 full Rook continuation resumed under explicit authorization from checkpoint167 on
+main96ffd957, with optional KEEP, aggregate State cap removal, diagnostic repair and aligned Learning.
+Completion and semantic review remain pending; this is not a fresh238-record qualification.
+
+
+2026-09-09 State-first context repair completed with140 provider-free checks and saved-failure
+projection. Removed exhaustive affected-State recall; no compatibility cleanup remains for that
+helper. Existing Rook continuation remains pending at183/238, with live semantic quality of
+selective retrieval unqualified. Historical receipts and prior investigation scripts deliberately
+retain old behavior as evidence; they are not current runtime consumers.
+
+
+2026-09-09 shared grammatical-reference repair completed; State-local bypass removed with no
+compatibility cleanup remaining. User authorized continuing after committed188 in a preserved clone.
+Original188 success and S080 failure receipts retained; full238 semantic review remains pending.
+
+
+2026-09-09 S094 overlap/withdrawal repair implemented; no temporary schema, flags or cleanup path.
+Historical affected-entry error guidance remains solely for old receipts. User-authorized restart
+will resume at222, preserving proven committed218-221 and original217 checkpoint. Full238 semantic
+quality review remains pending; this change does not broaden recovery for all structural errors.
+
+
+2026-09-09 status reconciliation: the composite Rook run completed238 records and66 saved QA
+answers; its semantic review is in artifacts/evaluation/rook-full-semantic-review-v1/review.md.
+Two old abstained batches and a failed Learning job remain preserved limitations, not successes.
+Evidence-first Learning and failed-job inquiry eligibility are implemented and bounded-tested;
+no compatibility cleanup is deferred. This does not mark the historical failed job recovered or
+claim a fresh full-run/live-persistence qualification. No new assimilation run was performed here.
+
+
+2026-09-09 investigative-lens experiment completed without adoption after eight-call screening.
+No runtime flag or dual-renderer cleanup remains. Conditional matched-investigation and downstream
+phases were not triggered because discovery improvement was not established. Existing evidence-first
+live persistence, production Search and answer-use qualification remains unproven; no new full-company
+run was started and this experiment does not close that proof boundary.

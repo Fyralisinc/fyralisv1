@@ -1,0 +1,7 @@
+reached ['Restricted staging trace review', 'Tomas Silva']
+{"entry": "olste_3d93f38d5046e2bb70a255d5748446b8", "question": "What containment and authorization-review work does Restricted staging trace review describe?", "full_support_objects": ["Restricted staging trace review", "Zoe Hart", "Tomas Silva"], "authorized_overlap": ["Tomas Silva"]}
+{"entry": "olste_bcbb440eddc6ae94202378049c66df40", "question": "What handling and public-communication constraints does Restricted staging trace review state?", "full_support_objects": ["Restricted staging trace review", "Zoe Hart"], "authorized_overlap": []}
+{"entry": "olste_7d2923b9eea9f623c706c0785f2b76a1", "question": "What staging trace-viewer exposure does Restricted staging trace review report, and what limits its established scope?", "full_support_objects": ["Restricted staging trace review", "Zoe Hart"], "authorized_overlap": []}
+exact_repair_rejection repair_add_withdrawal_invalid
+KEEP_protocol_counterfactual accepted; frozen investigation preserved; not a semantic entailment judgment
+terminal {'disposition': 'unresolved_no_write', 'error_code': 'repair_add_withdrawal_invalid', 'semantic_repairs': 1, 'semantic_calls': 2}
