@@ -118,7 +118,11 @@ from fyralis.semantic_loop.prompts import (
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
 )
-from fyralis.semantic_loop.runtime import SemanticLoop
+from fyralis.semantic_loop.runtime import (
+    SemanticConversation,
+    SemanticConversationTurn,
+    SemanticLoop,
+)
 from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryOutput,
     LearningDiscoveryRequest,
@@ -353,6 +357,8 @@ __all__ = [
     "SearchCall",
     "SemanticAdmissionError",
     "SemanticCall",
+    "SemanticConversation",
+    "SemanticConversationTurn",
     "SemanticDisposition",
     "SemanticExecutionConfig",
     "SemanticFinalization",

@@ -8437,3 +8437,17 @@ reconciliation rules are shared, not replaced with a permissive combined validat
 Production adoption is not decided. The three-pair disposable screen supports one semantic benefit,
 not a latency/token win or durable workflow qualification. G1/G2 and the real pilot remain the required
 next gates. Do not bypass them by mutating a journaled frozen request or calling private commit helpers.
+
+
+## 2026-09-11 — Continue the real writer after identity acceptance
+
+Expose the existing semantic runtime's journaled provider boundary as a continuation. The outer shared
+session can open it after accepted identity has established its writable context, then submit the final
+response through normal admission and repairs. Ordinary run drives the same boundary. Do not rewrite
+a frozen request, invoke private identity commits, or use a fake provider to deliver cached output.
+
+Prepared identity application reloads its persisted authority context and atomically records accepted
+output with Object/binding effects and their cutoffs. Invalid tool proposals do not poison the prepared
+envelope; a different accepted proposal requires explicit correction. The future coordinator must link
+Search and workflow receipts and check checkpoint baselines before rollout. This decision does not
+establish that the outer coordinator is implemented.

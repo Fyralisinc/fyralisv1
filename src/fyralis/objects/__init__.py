@@ -37,7 +37,13 @@ from fyralis.objects.errors import (
     ObjectRegistryError,
     ObjectSourceIdentityConflict,
 )
-from fyralis.objects.identity_service import DirectoryIdentity, IdentityResult, IdentityService
+from fyralis.objects.identity_service import (
+    DirectoryIdentity,
+    IdentityCheckpoint,
+    IdentityResult,
+    IdentityService,
+    PreparedIdentity,
+)
 from fyralis.objects.payload import normalize_alias
 from fyralis.objects.postgres import ObjectFaultInjector, ObjectRegistry
 from fyralis.objects.types import (
@@ -88,6 +94,7 @@ __all__ = [
     "GroundingResult",
     "IdentityAnchoringIssue",
     "IdentityCandidate",
+    "IdentityCheckpoint",
     "IdentityContext",
     "IdentityMention",
     "IdentityModel",
@@ -130,6 +137,7 @@ __all__ = [
     "ObjectSourceIdentityConflict",
     "ObjectSourceReference",
     "ObjectWriter",
+    "PreparedIdentity",
     "RegisterObjectRequest",
     "Resolution",
     "ResolutionKind",

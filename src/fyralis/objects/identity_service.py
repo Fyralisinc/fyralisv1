@@ -60,6 +60,20 @@ class IdentityResult(Contract):
     unresolved_count: int = 0
 
 
+class IdentityCheckpoint(Contract):
+    object_before: int
+    object_after: int
+    binding_before: int
+    binding_after: int
+
+
+class PreparedIdentity(Contract):
+    """Read-only projection of a durable identity request; never write authority."""
+
+    context: IdentityContext
+    result: IdentityResult | None = None
+
+
 class IdentityService:
     """No worker or implicit retries. The ingestion caller owns scheduling and budgets."""
 
@@ -142,78 +156,26 @@ class IdentityService:
         context_ids: tuple[EvidenceId, ...] = (),
         as_of_sequence: int | None = None,
     ) -> IdentityResult:
-        if tenant != principal.tenant_id or not command_id.strip():
-            raise IdentityValidationError("invalid identity request")
-        request = dict(
-            tenant=str(tenant),
-            principal=principal.model_dump(mode="json"),
-            trigger=str(trigger_id),
-            context=list(context_ids),
-            model=self._model.model_version,
+        prepared = self.prepare(
+            tenant,
+            principal,
+            trigger_id,
+            command_id,
+            context_ids=context_ids,
             as_of_sequence=as_of_sequence,
         )
-        digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+        if prepared.result is not None:
+            return prepared.result
+        context = prepared.context
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute(
+            saved = cursor.execute(
                 "SELECT * FROM objects.identity_runs WHERE tenant_id=%s AND command_id=%s",
                 (str(tenant), command_id),
-            )
-            saved = cursor.fetchone()
-        if saved:
-            if saved["request_digest"] != digest:
-                raise IdentityValidationError("identity replay request changed")
-            if saved["status"] == "invalidated":
-                raise IdentityValidationError("identity decision invalidated; use a new command")
-            for support_id in saved["support_ids"]:
-                if self._evidence.get(tenant, EvidenceId(support_id), principal) is None:
-                    raise IdentityValidationError("identity replay support is no longer visible")
-            if saved["status"] == "completed":
-                result = IdentityResult.model_validate_json(json.dumps(saved["result_json"]))
-                if any(
-                    self._objects.get_binding(tenant, b, principal) is None
-                    for b in result.binding_ids
-                ):
-                    raise IdentityValidationError("identity replay binding is no longer visible")
-                return result
-            context = IdentityContext.model_validate_json(
-                json.dumps(saved["request_json"]["context"])
-            )
-            version = saved["request_json"]["registry_version"]
-        else:
-            context, version = self._contexts.read(
-                tenant, principal, trigger_id, context_ids, as_of_sequence
-            )
-            envelope = dict(
-                context=context.model_dump(mode="json"), registry_version=version, request=request
-            )
-            with self._connect() as connection, connection.cursor() as cursor:
-                cursor.execute(
-                    "INSERT INTO objects.identity_runs "
-                    "(tenant_id,command_id,request_digest,request_json,status,support_ids) "
-                    "VALUES (%s,%s,%s,%s,'prepared',%s) ON CONFLICT DO NOTHING",
-                    (
-                        str(tenant),
-                        command_id,
-                        digest,
-                        Jsonb(envelope),
-                        [str(s.evidence_id) for s in (context.trigger, *context.context)],
-                    ),
-                )
-                if cursor.rowcount != 1:
-                    raise IdentityValidationError(
-                        "concurrent identity request; replay after completion"
-                    )
+            ).fetchone()
+        assert saved is not None
+        version = saved["request_json"]["registry_version"]
         try:
-            # Prepared envelopes can survive an outage and subsequent entitlement changes.
-            # Reauthorize the actual frozen candidate names before sending them to a provider.
-            for candidate in context.candidates:
-                current = self._objects.get(tenant, candidate.object_id, principal)
-                if current is None or not set(candidate.aliases) <= set(current.aliases):
-                    raise IdentityValidationError("prepared identity candidate access changed")
-            for source in context.sources:
-                actual = self._evidence.get(tenant, source.evidence_id, principal)
-                if actual is None or source.text not in actual.candidate.content:
-                    raise IdentityValidationError("prepared identity source access changed")
+            self._authorize_context(tenant, principal, context)
             output = (
                 IdentityOutput.model_validate_json(json.dumps(saved["output_json"]))
                 if saved and saved["output_json"]
@@ -256,6 +218,216 @@ class IdentityService:
                 )
             raise
 
+    def prepare(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        command_id: str,
+        *,
+        context_ids: tuple[EvidenceId, ...] = (),
+        as_of_sequence: int | None = None,
+    ) -> PreparedIdentity:
+        """Freeze identity context without invoking a model or releasing source routing."""
+        if tenant != principal.tenant_id or not command_id.strip():
+            raise IdentityValidationError("invalid identity request")
+        request = dict(
+            tenant=str(tenant),
+            principal=principal.model_dump(mode="json"),
+            trigger=str(trigger_id),
+            context=list(context_ids),
+            model=self._model.model_version,
+            as_of_sequence=as_of_sequence,
+        )
+        digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT * FROM objects.identity_runs WHERE tenant_id=%s AND command_id=%s",
+                (str(tenant), command_id),
+            )
+            saved = cursor.fetchone()
+        if saved:
+            if saved["request_digest"] != digest:
+                raise IdentityValidationError("identity replay request changed")
+            if saved["status"] == "invalidated":
+                raise IdentityValidationError("identity decision invalidated; use a new command")
+            for support_id in saved["support_ids"]:
+                if self._evidence.get(tenant, EvidenceId(support_id), principal) is None:
+                    raise IdentityValidationError("identity replay support is no longer visible")
+            if saved["status"] == "completed":
+                result = IdentityResult.model_validate_json(json.dumps(saved["result_json"]))
+                if any(
+                    self._objects.get_binding(tenant, b, principal) is None
+                    for b in result.binding_ids
+                ):
+                    raise IdentityValidationError("identity replay binding is no longer visible")
+                return PreparedIdentity(
+                    context=IdentityContext.model_validate_json(
+                        json.dumps(saved["request_json"]["context"])
+                    ),
+                    result=result,
+                )
+            context = IdentityContext.model_validate_json(
+                json.dumps(saved["request_json"]["context"])
+            )
+        else:
+            context, version = self._contexts.read(
+                tenant, principal, trigger_id, context_ids, as_of_sequence
+            )
+            envelope = dict(
+                context=context.model_dump(mode="json"), registry_version=version, request=request
+            )
+            with self._connect() as connection, connection.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO objects.identity_runs "
+                    "(tenant_id,command_id,request_digest,request_json,status,support_ids) "
+                    "VALUES (%s,%s,%s,%s,'prepared',%s) ON CONFLICT DO NOTHING",
+                    (
+                        str(tenant),
+                        command_id,
+                        digest,
+                        Jsonb(envelope),
+                        [str(s.evidence_id) for s in (context.trigger, *context.context)],
+                    ),
+                )
+                if cursor.rowcount != 1:
+                    raise IdentityValidationError(
+                        "concurrent identity request; replay after completion"
+                    )
+        self._authorize_context(tenant, principal, context)
+        return PreparedIdentity(context=context)
+
+    def checkpoint(
+        self, tenant: TenantId, principal: PrincipalContext, command_id: str
+    ) -> IdentityCheckpoint:
+        """Read the cutoffs recorded atomically with an accepted identity."""
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            row = cursor.execute(
+                "SELECT request_json,support_ids FROM objects.identity_runs "
+                "WHERE tenant_id=%s AND command_id=%s AND status='completed'",
+                (str(tenant), command_id),
+            ).fetchone()
+        if (
+            row is None
+            or tenant != principal.tenant_id
+            or row["request_json"]["request"]["principal"] != principal.model_dump(mode="json")
+            or any(
+                self._evidence.get(tenant, EvidenceId(s), principal) is None
+                for s in row["support_ids"]
+            )
+        ):
+            raise IdentityValidationError("identity checkpoint is not visible")
+        if "identity_checkpoint" not in row["request_json"]:
+            raise IdentityValidationError("historical identity has no continuation checkpoint")
+        return IdentityCheckpoint.model_validate_json(
+            json.dumps(row["request_json"]["identity_checkpoint"])
+        )
+
+    def extend_prepared_context(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        command_id: str,
+        evidence_ids: tuple[EvidenceId, ...],
+    ) -> IdentityContext:
+        """Add actually retrieved source IDs before acceptance, retaining the registry fence."""
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            saved = cursor.execute(
+                "SELECT * FROM objects.identity_runs "
+                "WHERE tenant_id=%s AND command_id=%s FOR UPDATE",
+                (str(tenant), command_id),
+            ).fetchone()
+            if saved is None:
+                raise IdentityValidationError("identity request has not been prepared")
+            request = saved["request_json"]["request"]
+            if (
+                tenant != principal.tenant_id
+                or request["principal"] != principal.model_dump(mode="json")
+                or request["trigger"] != str(trigger_id)
+                or request["model"] != self._model.model_version
+            ):
+                raise IdentityValidationError("prepared identity request changed")
+            if saved["status"] != "prepared" or saved["output_json"] is not None:
+                raise IdentityValidationError("identity context is already decided")
+            old = IdentityContext.model_validate_json(json.dumps(saved["request_json"]["context"]))
+            ids = tuple(dict.fromkeys((*(s.evidence_id for s in old.context), *evidence_ids)))
+            context, version = self._contexts.read(
+                tenant, principal, trigger_id, ids, request["as_of_sequence"]
+            )
+            if version != saved["request_json"]["registry_version"]:
+                raise IdentityValidationError("identity registry changed; prepare a new request")
+            cursor.execute(
+                "UPDATE objects.identity_runs SET request_json=request_json || %s,support_ids=%s "
+                "WHERE tenant_id=%s AND command_id=%s",
+                (
+                    Jsonb({"context": context.model_dump(mode="json")}),
+                    [str(s.evidence_id) for s in context.sources],
+                    str(tenant),
+                    command_id,
+                ),
+            )
+            return context
+
+    def apply_prepared(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        command_id: str,
+        output: IdentityOutput,
+    ) -> IdentityResult:
+        """Apply a trusted, source-anchored proposal without another model call.
+
+        Reload the authority envelope from storage. Rejected proposals do not consume it;
+        acceptance and the exact output are committed atomically with Objects and bindings.
+        """
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            saved = cursor.execute(
+                "SELECT * FROM objects.identity_runs WHERE tenant_id=%s AND command_id=%s",
+                (str(tenant), command_id),
+            ).fetchone()
+        if saved is None:
+            raise IdentityValidationError("identity request has not been prepared")
+        request = saved["request_json"]["request"]
+        if (
+            tenant != principal.tenant_id
+            or request["principal"] != principal.model_dump(mode="json")
+            or request["trigger"] != str(trigger_id)
+            or request["model"] != self._model.model_version
+        ):
+            raise IdentityValidationError("prepared identity request changed")
+        if saved["status"] == "invalidated":
+            raise IdentityValidationError("identity decision invalidated; use a new command")
+        context = IdentityContext.model_validate_json(json.dumps(saved["request_json"]["context"]))
+        self._authorize_context(tenant, principal, context)
+        output = validate_identity_output(context, output)
+        result = self._commit(
+            tenant,
+            principal,
+            trigger_id,
+            command_id,
+            context,
+            saved["request_json"]["registry_version"],
+            output,
+            accept_output=True,
+        )
+        if any(self._objects.get_binding(tenant, b, principal) is None for b in result.binding_ids):
+            raise IdentityValidationError("identity replay binding is no longer visible")
+        return result
+
+    def _authorize_context(
+        self, tenant: TenantId, principal: PrincipalContext, context: IdentityContext
+    ) -> None:
+        for candidate in context.candidates:
+            current = self._objects.get(tenant, candidate.object_id, principal)
+            if current is None or not set(candidate.aliases) <= set(current.aliases):
+                raise IdentityValidationError("prepared identity candidate access changed")
+        for source in context.sources:
+            actual = self._evidence.get(tenant, source.evidence_id, principal)
+            if actual is None or source.text not in actual.candidate.content:
+                raise IdentityValidationError("prepared identity source access changed")
+
     def _commit(
         self,
         tenant: TenantId,
@@ -265,6 +437,8 @@ class IdentityService:
         context: IdentityContext,
         version: int,
         output: IdentityOutput,
+        *,
+        accept_output: bool = False,
     ) -> IdentityResult:
         created = []
         bindings = []
@@ -277,16 +451,40 @@ class IdentityService:
         ):
             _registry_lock(cursor, tenant)
             cursor.execute(
-                "SELECT status,result_json FROM objects.identity_runs "
+                "SELECT status,result_json,output_json,request_json FROM objects.identity_runs "
                 "WHERE tenant_id=%s AND command_id=%s FOR UPDATE",
                 (str(tenant), command),
             )
             run = cursor.fetchone()
             assert run is not None
+            if run["status"] == "invalidated":
+                raise IdentityValidationError("identity decision invalidated; use a new command")
+            if accept_output:
+                if run["request_json"]["context"] != context.model_dump(mode="json"):
+                    raise IdentityValidationError(
+                        "prepared identity context changed; read it again"
+                    )
+                if run["output_json"] is not None and run["output_json"] != output.model_dump(
+                    mode="json"
+                ):
+                    raise IdentityValidationError(
+                        "identity already accepted; changed decisions need explicit correction"
+                    )
+                cursor.execute(
+                    "UPDATE objects.identity_runs SET output_json=%s "
+                    "WHERE tenant_id=%s AND command_id=%s",
+                    (Jsonb(output.model_dump(mode="json")), str(tenant), command),
+                )
             if run["status"] == "completed":
                 return IdentityResult.model_validate_json(json.dumps(run["result_json"]))
             if _registry_version(cursor, tenant) != version:
                 raise IdentityValidationError("identity registry changed; prepare a new request")
+            before_binding = cursor.execute(
+                "SELECT COALESCE((SELECT last_binding_sequence FROM objects.binding_sequences "
+                "WHERE tenant_id=%s),0) AS n",
+                (str(tenant),),
+            ).fetchone()
+            assert before_binding is not None
             for source in context.sources:
                 if self._evidence.get(tenant, source.evidence_id, principal) is None:
                     raise IdentityValidationError("support access changed before commit")
@@ -346,6 +544,30 @@ class IdentityService:
                 created_object_ids=tuple(created),
                 binding_ids=tuple(bindings),
                 unresolved_count=unresolved,
+            )
+            after_binding = cursor.execute(
+                "SELECT COALESCE((SELECT last_binding_sequence FROM objects.binding_sequences "
+                "WHERE tenant_id=%s),0) AS n",
+                (str(tenant),),
+            ).fetchone()
+            assert after_binding is not None
+            cursor.execute(
+                "UPDATE objects.identity_runs SET request_json=request_json || %s "
+                "WHERE tenant_id=%s AND command_id=%s",
+                (
+                    Jsonb(
+                        {
+                            "identity_checkpoint": {
+                                "object_before": version,
+                                "object_after": _registry_version(cursor, tenant),
+                                "binding_before": before_binding["n"],
+                                "binding_after": after_binding["n"],
+                            }
+                        }
+                    ),
+                    str(tenant),
+                    command,
+                ),
             )
             # Freeze bounded late-discovery work with the primary commit. A native parent link
             # permits reconsideration, never an automatic identity match or a global noun sweep.

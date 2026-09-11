@@ -950,3 +950,12 @@ Experimental core owner: application/provider integration. Integrate through G1,
 experimental selection after G2 plus the bounded Rook pilot. Existing standalone identity/native Search
 remain supported, with no redundant production path yet activated. Preserve all baseline and failed
 receipts. See docs/plans/fyralis-v1-unified-identity-assimilation-search.md and artifacts/unified-identity-g0/report.md.
+
+
+## 2026-09-11 — G1 foundations complete; coordinator still required
+
+Shared preparation/atomic identity application and semantic continuation now have PostgreSQL proof.
+Remaining G1 work is the actual shared ingestion coordinator, content-free preidentity Search receipts,
+checkpoint/attempt-generation reconstruction, full prompt provenance, and exclusive source route/job
+acknowledgement including directory/revision/reconsideration handling. G1 is not complete, and no live
+pilot or G2 comparison has been started. Existing G2/adoption gates remain active, not waived.

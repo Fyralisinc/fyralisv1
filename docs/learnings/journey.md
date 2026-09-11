@@ -1,16 +1,20 @@
 # Implementation journey
 
-Latest status (2026-09-11): Shared identity + MCP Search + assimilation G0 prototype implemented
-on codex/unified-identity-assimilation, based on preserved MCP commit 9133cd02. 223 regressions pass.
-Three retained paired live cases compile; the corrected missing-candidate pair preserves identity-linked
-meaning in the combined arm where the separate arm returns no change. Speed/token savings are not
-established. Registry/retrieval are disposable fixtures; durable combined ingestion, recovery, G1/G2,
-main adoption and full demo remain outstanding. See artifacts/unified-identity-g0/report.md.
+Latest status (2026-09-11): G1 durable foundations now implemented on
+codex/unified-identity-assimilation: shared identity preparation/application and the real semantic
+runtime continuation. PostgreSQL tests carry a newly created Object into State without provider calls.
+The outer shared ingestion coordinator, Search/checkpoint replay, workflow integration and live pilot
+remain incomplete. G0 live results are unchanged. See artifacts/unified-identity-g1-foundation/report.md.
 
 This file has two layers: the current position is updated when implementation state changes, while
 dated journey entries are append-only and preserve what happened, including mistakes and recovery.
 
 ## Current implementation position
+
+- 2026-09-11 G1 foundation: durable identity apply and cutoffs plus real semantic conversation
+  continuation implemented. Ordinary run/resolve share these paths. No shared worker/default selection
+  or live G1 proof yet; full coordinator and recovery remain required.
+
 
 - 2026-09-11 shared-conversation G0 core qualified in an isolated branch: new identity handles,
   Search-assisted matching and unresolved company-owned meaning flow through current belief
@@ -14490,3 +14494,14 @@ No new schema/migration/worker or default selection. No code removed from existi
 temporary core ownership and G1/G2/adoption cleanup gate are in the plan/report. Durable continuation must
 explicitly refresh frozen Object/binding snapshots and source ownership without overwriting old receipts.
 The broader plan remains incomplete. Report: artifacts/unified-identity-g0/report.md.
+
+
+## 2026-09-11 — Durable shared-conversation foundations
+
+Extracted preparation from standalone identity resolution and added validated atomic application,
+Search-context extension and commit-cutoff receipts. Exposed the existing semantic journal/admission/
+repair/writer execution as a conversation continuation, also used by ordinary run. Joint PostgreSQL
+proof creates an Object then writes its State while retaining Evidence and semantic-history cutoffs.
+Initial joint fixture lacked a signal type and correctly entered repair; fixed the fixture, preserving
+its failure receipt. Full ingestion coordination and live qualification remain outstanding, not complete.
+See artifacts/unified-identity-g1-foundation/report.md for proof and lifecycle inventory.

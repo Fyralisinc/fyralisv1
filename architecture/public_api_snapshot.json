@@ -15502,6 +15502,33 @@
       "mention"
     ]
   },
+  "fyralis.objects.identity_service.IdentityCheckpoint": {
+    "additionalProperties": false,
+    "properties": {
+      "binding_after": {
+        "title": "Binding After",
+        "type": "integer"
+      },
+      "binding_before": {
+        "title": "Binding Before",
+        "type": "integer"
+      },
+      "object_after": {
+        "title": "Object After",
+        "type": "integer"
+      },
+      "object_before": {
+        "title": "Object Before",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "object_before",
+      "object_after",
+      "binding_before",
+      "binding_after"
+    ]
+  },
   "fyralis.objects.identity_service.IdentityResult": {
     "additionalProperties": false,
     "properties": {
@@ -15528,6 +15555,313 @@
       }
     },
     "required": []
+  },
+  "fyralis.objects.identity_service.PreparedIdentity": {
+    "$defs": {
+      "IdentityCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentitySource"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/$defs/ObjectKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_id",
+          "name",
+          "kind"
+        ],
+        "title": "IdentityCandidate",
+        "type": "object"
+      },
+      "IdentityContext": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_coverage_complete": {
+            "default": true,
+            "title": "Candidate Coverage Complete",
+            "type": "boolean"
+          },
+          "candidates": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentityCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "context": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentitySource"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "trigger": {
+            "$ref": "#/$defs/IdentitySource"
+          }
+        },
+        "required": [
+          "trigger"
+        ],
+        "title": "IdentityContext",
+        "type": "object"
+      },
+      "IdentityPriorBinding": {
+        "additionalProperties": false,
+        "description": "A previous interpretation, never independent evidence of identity.",
+        "properties": {
+          "mention": {
+            "title": "Mention",
+            "type": "string"
+          },
+          "object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Object Ids",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "resolved",
+              "ambiguous",
+              "unresolved",
+              "invalidated"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mention",
+          "status"
+        ],
+        "title": "IdentityPriorBinding",
+        "type": "object"
+      },
+      "IdentityResult": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Binding Ids",
+            "type": "array"
+          },
+          "created_object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Created Object Ids",
+            "type": "array"
+          },
+          "unresolved_count": {
+            "default": 0,
+            "title": "Unresolved Count",
+            "type": "integer"
+          }
+        },
+        "title": "IdentityResult",
+        "type": "object"
+      },
+      "IdentitySource": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "author_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Author Object Id"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "historical": {
+            "default": false,
+            "title": "Historical",
+            "type": "boolean"
+          },
+          "prior_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentityPriorBinding"
+            },
+            "title": "Prior Bindings",
+            "type": "array"
+          },
+          "revision_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Key"
+          },
+          "source_instance_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Instance Id"
+          },
+          "source_item_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Item Key"
+          },
+          "source_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Locator"
+          },
+          "source_start": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Start"
+          },
+          "source_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Updated At"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "text"
+        ],
+        "title": "IdentitySource",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "$ref": "#/$defs/IdentityContext"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/IdentityResult"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "context"
+    ]
   },
   "fyralis.objects.types.AddAliasRequest": {
     "additionalProperties": false,

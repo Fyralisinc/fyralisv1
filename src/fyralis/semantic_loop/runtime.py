@@ -1,4 +1,6 @@
 import re
+from collections.abc import Callable, Generator, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from threading import Lock
 from time import monotonic
@@ -54,6 +56,8 @@ from fyralis.semantic_loop.admission import (
     TrustedAdmission,
 )
 from fyralis.semantic_loop.api import (
+    InlineSearchCapableModel,
+    InlineSearchExecutor,
     InlineSearchQuestions,
     InlineSearchResult,
     SemanticModel,
@@ -229,6 +233,48 @@ class _ExecutionState:
         return self.protocol_corrections + self.semantic_repairs
 
 
+@dataclass(frozen=True)
+class SemanticConversationTurn:
+    """One journaled provider boundary, with the runtime's actual Search executor."""
+
+    request: SemanticTurnRequest
+    execute_search: InlineSearchExecutor | None
+    current_turn: Callable[[], SemanticTurnRequest]
+
+
+class SemanticConversation:
+    """Advance the ordinary runtime using responses from an already active conversation."""
+
+    def __init__(
+        self,
+        execution: Generator[SemanticConversationTurn, SemanticTurnResponse, SemanticRunOutcome],
+    ) -> None:
+        self._execution = execution
+        self.turn: SemanticConversationTurn | None = None
+        self.outcome: SemanticRunOutcome | None = None
+        self._advance(lambda: next(execution))
+
+    def _advance(self, step: Callable[[], SemanticConversationTurn]) -> None:
+        try:
+            self.turn = step()
+        except StopIteration as done:
+            self.turn = None
+            self.outcome = cast(SemanticRunOutcome, done.value)
+
+    def accept(self, response: SemanticTurnResponse) -> None:
+        if self.outcome is not None:
+            raise SemanticRunConflict("conversation already completed")
+        self._advance(lambda: self._execution.send(response))
+
+    def fail(self, error: Exception) -> None:
+        if self.outcome is not None:
+            raise SemanticRunConflict("conversation already completed")
+        self._advance(lambda: self._execution.throw(error))
+
+    def close(self) -> None:
+        self._execution.close()
+
+
 class SemanticLoop:
     """Search, finalize one complete semantic draft, then commit through one Memory path."""
 
@@ -257,6 +303,29 @@ class SemanticLoop:
         self._search_replay_resolver = search_replay_resolver
 
     def run(self, request: SemanticRunRequest) -> SemanticRunOutcome:
+        with self.conversation(request) as conversation:
+            while conversation.turn is not None:
+                step = conversation.turn
+                try:
+                    if step.execute_search is not None:
+                        method = cast(InlineSearchCapableModel, self._model).deliberate_with_search
+                        response = method(step.request, step.execute_search, step.current_turn)
+                    else:
+                        response = self._model.deliberate(step.request)
+                except Exception as error:
+                    conversation.fail(error)
+                else:
+                    conversation.accept(response)
+            assert conversation.outcome is not None
+            return conversation.outcome
+
+    @contextmanager
+    def conversation(self, request: SemanticRunRequest) -> Iterator[SemanticConversation]:
+        """Open the real journal/admission pipeline without starting a provider session.
+
+        The caller must close this scope. Abandoning an inflight turn keeps its durable
+        indeterminate receipt, exactly as interruption of the ordinary run does.
+        """
         if RunCapability.MEMORY_EDIT in request.capabilities and self._memory_writer is None:
             raise SemanticModelPreflightError("memory_writer_unavailable")
         if RunCapability.OBJECT_STATE in request.capabilities and self._object_state_store is None:
@@ -282,15 +351,28 @@ class SemanticLoop:
                 raise SemanticModelPreflightError("state_only_contract_version_mismatch")
         journal = self._journal.begin_or_load(request)
         if journal.terminal_outcome is not None:
-            return journal.terminal_outcome.model_copy(update={"replayed": True})
+
+            def completed() -> Generator[
+                SemanticConversationTurn, SemanticTurnResponse, SemanticRunOutcome
+            ]:
+                yield from ()
+                assert journal.terminal_outcome is not None
+                return journal.terminal_outcome.model_copy(update={"replayed": True})
+
+            yield SemanticConversation(completed())
+            return
         with self._journal.claim(request) as lease:
-            return self._run_claimed(request, lease)
+            conversation = SemanticConversation(self._run_claimed(request, lease))
+            try:
+                yield conversation
+            finally:
+                conversation.close()
 
     def _run_claimed(
         self,
         request: SemanticRunRequest,
         lease: SemanticRunLease,
-    ) -> SemanticRunOutcome:
+    ) -> Generator[SemanticConversationTurn, SemanticTurnResponse, SemanticRunOutcome]:
         journal = self._journal.begin_or_load(request)
         if journal.terminal_outcome is not None:
             return journal.terminal_outcome.model_copy(update={"replayed": True})
@@ -699,13 +781,15 @@ class SemanticLoop:
                     provider_turn = turn.model_copy(
                         update={"provider_attempt_number": attempt.attempt_number}
                     )
-                    response = deliberate_inline(
+                    response = yield SemanticConversationTurn(
                         provider_turn, execute_search, lambda: self._turn_request(request, state)
                     )
                     if any(isinstance(call, SearchCall) for call in response.calls):
                         raise SemanticModelProtocolError(("terminal_search_forbidden",))
                 else:
-                    response = self._model.deliberate(turn)
+                    response = yield SemanticConversationTurn(
+                        turn, None, lambda: self._turn_request(request, state)
+                    )
             except SemanticModelProtocolError as error:
                 state.protocol_corrections += 1
                 error_code = _protocol_error_code(error.issues)

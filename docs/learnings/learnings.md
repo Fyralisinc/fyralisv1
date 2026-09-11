@@ -5889,3 +5889,12 @@ A candidate catalog marked complete while hiding a known candidate biases a comp
 Use truthful coverage metadata and preserve excluded samples separately. Likewise, synthetic Search must
 remove its advertised allowance when the budget reaches zero. Fewer CLI sessions do not establish lower
 latency or tokens: the retained combined G0 samples used more input tokens and were slower in two cases.
+
+
+## 2026-09-11 — Separate proposal rejection from accepted identity recovery
+
+A repairable identity tool proposal must not be saved as the irrevocable output before validation.
+Commit its accepted output atomically with identity effects; retain standalone model-output recovery
+where already required. A real semantic continuation lets an existing conversation use trusted State
+admission without a second provider launch or a fabricated frozen request. Tests must include signal
+metadata: storage-backed Evidence without its signal type can correctly enter repair rather than State.

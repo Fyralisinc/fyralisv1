@@ -341,3 +341,18 @@ Evidence: artifacts/unified-identity-g0/report.md and adjudication.json. Initial
 incorrect candidate-completeness receipts are preserved. No general performance improvement; combined
 was slower in two retained pairs with higher total input tokens in all three. Existing normal defaults
 are intact. G1/G2 and real pilot remain outstanding; the broad plan is not marked complete.
+
+
+## G1 foundation checkpoint — 2026-09-11
+
+Implemented shared durable identity preparation/application, source-context extension and atomic
+Object/binding cutoff receipts. SemanticLoop now exposes its real provider boundary as a continuation;
+ordinary run drives that same generator. This is the selected replacement for mutating a journaled
+request or feeding a fake model into the writer. New public contracts are snapshotted; historical
+migrations and defaults are unchanged. Runtime consumer inventory is recorded with the proof bundle.
+
+The outer coordinator is still required. It must start the semantic continuation only after accepted
+identity, persist preidentity Search receipts and link them to the identity checkpoint/semantic attempt,
+retain frozen Evidence/State history, and own source routing through normal workflow acknowledgement.
+Do not call G1 or the live pilot complete from the foundation tests. Full detailed status and lifecycle:
+artifacts/unified-identity-g1-foundation/report.md.
