@@ -9,7 +9,8 @@
         "evidence/004_document_revisions.sql",
         "evidence/005_document_entitlements.sql",
         "evidence/006_document_indexes.sql",
-        "evidence/007_document_integrity.sql"
+        "evidence/007_document_integrity.sql",
+        "evidence/008_identity_route_hold.sql"
       ]
     },
     {
@@ -20,7 +21,13 @@
         "objects/003_retrieval_cutoffs.sql",
         "objects/004_merges.sql",
         "objects/005_historical_cutoff_integrity.sql",
-        "objects/006_evidence_object_postings.sql"
+        "objects/006_evidence_object_postings.sql",
+        "objects/007_identity_discovery.sql",
+        "objects/008_identity_alias_support.sql",
+        "objects/009_identity_reference_support.sql",
+        "objects/010_identity_invalidation_receipts.sql",
+        "objects/011_identity_correction_support.sql",
+        "objects/012_attributed_bindings.sql"
       ]
     },
     {

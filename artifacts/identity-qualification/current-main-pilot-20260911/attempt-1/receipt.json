@@ -1,0 +1,71 @@
+{
+  "database": "fyralis_rook_integrated_9aab137dcbfc",
+  "status": "completed_requires_semantic_review",
+  "records": [
+    {
+      "key": "N001",
+      "disposition": "completed_no_change",
+      "error_code": null
+    },
+    {
+      "key": "N002",
+      "disposition": "completed_with_writes",
+      "error_code": null
+    },
+    {
+      "key": "T001",
+      "disposition": "completed_with_writes",
+      "error_code": null
+    },
+    {
+      "key": "S001",
+      "disposition": "completed_with_writes",
+      "error_code": null
+    },
+    {
+      "key": "S002",
+      "disposition": "completed_with_writes",
+      "error_code": null
+    },
+    {
+      "key": "J001",
+      "disposition": "completed_with_writes",
+      "error_code": null
+    },
+    {
+      "key": "S003",
+      "disposition": "completed_no_change",
+      "error_code": null
+    },
+    {
+      "key": "T002",
+      "disposition": "completed_with_writes",
+      "error_code": null
+    },
+    {
+      "key": "J002",
+      "disposition": "completed_with_writes",
+      "error_code": null
+    },
+    {
+      "key": "S004",
+      "disposition": "completed_with_writes",
+      "error_code": null
+    },
+    {
+      "key": "S005",
+      "disposition": "completed_no_change",
+      "error_code": null
+    }
+  ],
+  "model": "gpt-5.6-sol",
+  "reasoning": "medium",
+  "timeout_seconds": 240,
+  "replay": {
+    "unchanged": true,
+    "extra_identity_calls": 0,
+    "extra_semantic_calls": 0
+  },
+  "identity_calls": 11,
+  "semantic_calls": 14
+}

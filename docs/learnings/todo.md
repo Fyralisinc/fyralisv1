@@ -906,3 +906,20 @@ No runtime flag or dual-renderer cleanup remains. Conditional matched-investigat
 phases were not triggered because discovery improvement was not established. Existing evidence-first
 live persistence, production Search and answer-use qualification remains unproven; no new full-company
 run was started and this experiment does not close that proof boundary.
+
+## 2026-09-11 — Identity/current-main qualification boundary
+
+Directory-author replay defect closed by provider-free and fresh full-pilot replay proof. Integrated
+v74 pilot completes eleven records with no drops; semantic gate remains open because S005 loses
+backup/worker distinctions despite an issued company fallback. Broader identity/full-demo and
+source-to-answer qualification remain open. No 25-record expansion or main merge performed.
+See artifacts/identity-qualification/current-main-pilot-20260911/report.md.
+
+## 2026-09-11 — S005 narrow ambiguity recovery qualified
+
+The earlier S005 meaning-loss case is recovered once under v75 in an isolated clone: company State
+and one clarification Investigation persist, with unchanged call-free replay. This closes that
+bounded repair, not the broader semantic gate. Compound State questions, live resumption/settlement
+of the inquiry and full source-to-answer qualification remain outside this single-record scope.
+No temporary compatibility cleanup was introduced; original failed receipts remain evidence.
+Report: artifacts/identity-qualification/material-uncertainty-20260911/report.md.

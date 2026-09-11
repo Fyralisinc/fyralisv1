@@ -31,6 +31,7 @@ from fyralis.objects import (
     ObjectKind,
     ObjectRegistry,
     RegisterObjectRequest,
+    ResolutionKind,
     SourceReferenceInput,
 )
 from fyralis.semantic_loop import (
@@ -3060,3 +3061,63 @@ def test_revision_basis_leaves_broad_operational_dimension_revisable(
     )
 
     assert effects[0].entry_mutations[0].operation == "revise"
+
+
+@pytest.mark.parametrize("supported", [False, True])
+def test_company_uncertainty_matches_candidate_sets_not_words(
+    evidence_ledger, object_registry, tenant, supported,
+):
+    from fyralis.retrieval import ContextReference
+
+    company = register_object(object_registry, tenant, "Company", "company",
+                              kind=ObjectKind.ORGANIZATION)
+    books = [register_object(object_registry, tenant, name, name)
+             for name in ("Kestrel", "Vector")]
+    for book in books:
+        object_registry.add_alias(AddAliasRequest(
+            tenant_id=tenant, object_id=book.object_id, alias="handbook"
+        ), "alias-" + book.canonical_name)
+    evidence = commit_evidence(evidence_ledger, tenant, "uncertain", "The handbook needs updating.")
+    context = _context(tenant, object_registry, "uncertain-state",
+        evidence=(("e", evidence),),
+        objects=(("company", company.object_id), ("k", books[0].object_id),
+                 ("v", books[1].object_id)), trigger_evidence_token="e")
+    reference = ContextReference(text="The handbook", start=0, end=12,
+        resolution_kind=ResolutionKind.AMBIGUOUS, object_handles=(
+            (_object_handle("k"), _object_handle("v")) if supported
+            else (_object_handle("k"),)))
+    context = context.model_copy(update={
+        "company_state_owner_object_id": company.object_id,
+        "evidence": (context.evidence[0].model_copy(update={
+            "uncertain_references": (reference,)}),)})
+    call = UpdateObjectStateCall(object=_object_handle("company"), add=(StateEntryAdd(
+        dimension="pending update",
+        statement="Company reports an unidentified handbook needs updating.",
+        basis_evidence_handles=(_evidence_handle("e"),)),))
+    admission = TrustedAdmission(evidence_ledger, object_registry)
+    args = ((call,), context, ObjectLocalStateSnapshot(access_scope_digest="0" * 64,
+        targets=(ObjectLocalStateTarget(object_id=company.object_id,
+                                       object_version=company.object_version),)),
+        ObjectLocalStateFormationContext(turn_request_digest="1" * 64,
+            model_evidence_ids=(evidence.evidence_id,),
+            trigger_evidence_ids=(evidence.evidence_id,)))
+    if supported:
+        assert admission.bind_object_states(*args)
+    else:
+        with pytest.raises(GroundingAdmissionError) as error:
+            admission.bind_object_states(*args)
+        assert error.value.code == "state_uncertainty_not_supported_by_basis"
+        from fyralis.semantic_loop.runtime import _admission_error_code
+        assert _admission_error_code(error.value) == (
+            "state_uncertainty_not_supported_by_basis[handbook]"
+        )
+    investigation = InvestigateCall(
+        focus_objects=(_object_handle("company"),),
+        question="Does the handbook reference identify Kestrel or Vector?",
+        materiality="Its update is required before the drill.",
+        resolution_need="Obtain a clarification of the handbook reference.",
+        seed_evidence_handles=(_evidence_handle("e"),),
+    )
+    effect = admission.bind_investigations((investigation,), context)[0]
+    assert effect.focus_object_ids == (company.object_id,)
+    assert effect.seed_evidence_ids == (evidence.evidence_id,)

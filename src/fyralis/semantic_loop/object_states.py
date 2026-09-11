@@ -308,6 +308,9 @@ class ObjectLocalStateFormationContext(Contract):
     """Exact model-visible inputs present when one Object state version was formed."""
 
     turn_request_digest: Digest
+    company_state_owner_object_id: ObjectId | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     formation_mode: Literal["observed", "synthesized"] = "observed"
     learning_receipt_digest: Digest | None = None
     model_evidence_ids: tuple[EvidenceId, ...]
@@ -625,6 +628,9 @@ class ObjectLocalStateSupportMutation(Contract):
 
     operation_ordinal: Annotated[int, Field(ge=1)]
     object_id: ObjectId
+    company_state_owner_object_id: ObjectId | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     expected_object_version: Annotated[int, Field(ge=1)]
     entry_version_id: NonEmpty
     evidence_id: EvidenceId
@@ -816,6 +822,19 @@ class PostgresObjectLocalStateStore:
                 ),
             )
             object_rows = cursor.fetchall()
+            cursor.execute(
+                "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
+                "AND object_id=ANY(%s) "
+                "AND objects.identity_visible(tenant_id,object_id,%s,%s)",
+                (
+                    str(tenant_id),
+                    list(object_ids),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                ),
+            )
+            visible_ids = {row["object_id"] for row in cursor.fetchall()}
+            object_rows = [row for row in object_rows if row["object_id"] in visible_ids]
             if len(object_rows) != len(object_ids):
                 raise ObjectLocalStateConflict(
                     "Object-local state target is absent, merged, or outside the frozen snapshot"
@@ -922,7 +941,9 @@ class PostgresObjectLocalStateStore:
             return ObjectLocalStateSnapshot(
                 access_scope_digest=snapshot.access_scope_digest,
                 targets=frozen_targets,
-                context_objects=_state_context_objects(cursor, tenant_id, snapshot, frozen_targets),
+                context_objects=_state_context_objects(
+                    cursor, tenant_id, snapshot, frozen_targets, principal
+                ),
             )
 
     def load_referenced_active(
@@ -1012,9 +1033,17 @@ class PostgresObjectLocalStateStore:
                     FROM objects.object_aliases
                     WHERE tenant_id = %s AND object_id = %s
                       AND created_registry_version <= %s
+                      AND objects.identity_alias_visible(
+                          tenant_id,object_id,normalized_alias,%s,%s::text[])
                     ORDER BY normalized_alias
                     """,
-                    (str(tenant_id), str(object_id), snapshot.object_cutoff_version),
+                    (
+                        str(tenant_id),
+                        str(object_id),
+                        snapshot.object_cutoff_version,
+                        str(principal.principal_id),
+                        sorted(principal.compartments),
+                    ),
                 )
                 targets.append(
                     ObjectLocalStateTarget(
@@ -1032,7 +1061,9 @@ class PostgresObjectLocalStateStore:
             return ObjectLocalStateSnapshot(
                 access_scope_digest=snapshot.access_scope_digest,
                 targets=frozen_targets,
-                context_objects=_state_context_objects(cursor, tenant_id, snapshot, frozen_targets),
+                context_objects=_state_context_objects(
+                    cursor, tenant_id, snapshot, frozen_targets, principal
+                ),
             )
 
     def search(
@@ -1095,12 +1126,15 @@ class PostgresObjectLocalStateStore:
                     WHERE object.tenant_id = %s
                       AND object.created_registry_version <= %s
                       AND object.normalized_name = ANY(%s::text[])
+                      AND objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
                     UNION
                     SELECT alias.object_id
                     FROM objects.object_aliases AS alias
                     WHERE alias.tenant_id = %s
                       AND alias.created_registry_version <= %s
                       AND alias.normalized_alias = ANY(%s::text[])
+                      AND objects.identity_alias_visible(
+                          alias.tenant_id,alias.object_id,alias.normalized_alias,%s,%s::text[])
                 ), latest AS (
                     SELECT DISTINCT ON (effect.access_scope_digest, effect.object_id) effect.*
                     FROM semantic_runs.object_local_state_effects AS effect
@@ -1164,8 +1198,11 @@ class PostgresObjectLocalStateStore:
                         WHERE alias.tenant_id = object.tenant_id
                           AND alias.object_id = object.object_id
                           AND alias.created_registry_version <= %s
+                          AND objects.identity_alias_visible(
+                              alias.tenant_id,alias.object_id,alias.normalized_alias,%s,%s::text[])
                     ) AS aliases ON TRUE
-                    WHERE entry.dimension IS NOT NULL
+                    WHERE objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
+                      AND entry.dimension IS NOT NULL
                       AND entry.statement IS NOT NULL
                       AND (
                           latest.object_id = ANY(%s::text[])
@@ -1196,9 +1233,13 @@ class PostgresObjectLocalStateStore:
                     str(tenant_id),
                     snapshot.object_cutoff_version,
                     list(question_phrases),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
                     str(tenant_id),
                     snapshot.object_cutoff_version,
                     list(question_phrases),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
                     str(tenant_id),
                     snapshot.frozen_at,
                     snapshot.object_cutoff_version,
@@ -1209,6 +1250,10 @@ class PostgresObjectLocalStateStore:
                     tsquery,
                     tsquery,
                     snapshot.object_cutoff_version,
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
                     [str(item) for item in seed_object_ids],
                     tsquery,
                     tsquery,
@@ -1296,7 +1341,9 @@ class PostgresObjectLocalStateStore:
                 access_scope_digest=snapshot.access_scope_digest,
                 selection_truncated=selection_truncated,
                 targets=frozen_targets,
-                context_objects=_state_context_objects(cursor, tenant_id, snapshot, frozen_targets),
+                context_objects=_state_context_objects(
+                    cursor, tenant_id, snapshot, frozen_targets, principal
+                ),
             )
 
     def apply_effects(
@@ -2085,9 +2132,11 @@ def make_object_local_state_support_mutation(
     entry_version_id: str,
     evidence_id: EvidenceId,
     access_scope_digest: str,
+    company_state_owner_object_id: ObjectId | None = None,
 ) -> ObjectLocalStateSupportMutation:
     provisional = ObjectLocalStateSupportMutation.model_construct(
         operation_ordinal=operation_ordinal,
+        company_state_owner_object_id=company_state_owner_object_id,
         object_id=object_id,
         expected_object_version=expected_object_version,
         entry_version_id=entry_version_id,
@@ -2297,6 +2346,7 @@ def _validate_entry_effect_transition(
                 principal,
                 mutation,
                 predecessor=predecessor,
+                company_state_owner_object_id=effect.formation_context.company_state_owner_object_id,
             )
         else:
             if mutation.support_mode != ObjectLocalStateRevisionSupportMode.REPLACE:
@@ -2415,6 +2465,7 @@ def _validate_current_entry_evidence(
     mutation: ObjectLocalStateEntryMutation,
     *,
     predecessor: dict[str, Any] | None,
+    company_state_owner_object_id: ObjectId | None = None,
 ) -> None:
     evidence_ids = [str(item) for item in mutation.basis_evidence_ids]
     cursor.execute(
@@ -2823,6 +2874,18 @@ def _visible_entry_records_at_snapshot(
     entry_version_ids: tuple[str, ...],
 ) -> tuple[ObjectLocalStateEntryRecord, ...]:
     rows = _active_entry_rows(cursor, tenant_id, entry_version_ids)
+    cursor.execute(
+        "SELECT object_id FROM objects.objects WHERE tenant_id=%s AND object_id=ANY(%s) "
+        "AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])",
+        (
+            str(tenant_id),
+            list({row["object_id"] for row in rows}),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    visible_owners = {row["object_id"] for row in cursor.fetchall()}
+    rows = [row for row in rows if row["object_id"] in visible_owners]
     return tuple(
         _entry_record(row).model_copy(
             update={
@@ -2853,6 +2916,18 @@ def _visible_entry_records_current(
     entry_version_ids: tuple[str, ...],
 ) -> tuple[ObjectLocalStateEntryRecord, ...]:
     rows = _active_entry_rows(cursor, tenant_id, entry_version_ids)
+    cursor.execute(
+        "SELECT object_id FROM objects.objects WHERE tenant_id=%s AND object_id=ANY(%s) "
+        "AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])",
+        (
+            str(tenant_id),
+            list({row["object_id"] for row in rows}),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    visible_owners = {row["object_id"] for row in cursor.fetchall()}
+    rows = [row for row in rows if row["object_id"] in visible_owners]
     return tuple(
         _entry_record(row).model_copy(
             update={
@@ -2964,6 +3039,7 @@ def _state_context_objects(
     tenant_id: TenantId,
     snapshot: RetrievalSnapshot,
     targets: tuple[ObjectLocalStateTarget, ...],
+    principal: PrincipalContext,
 ) -> tuple[ObjectLocalStateContextObject, ...]:
     """Load exact frozen identities already named by visible active State."""
 
@@ -2992,17 +3068,24 @@ def _state_context_objects(
             WHERE alias.tenant_id = object.tenant_id
               AND alias.object_id = object.object_id
               AND alias.created_registry_version <= %s
+              AND objects.identity_alias_visible(
+                  alias.tenant_id,alias.object_id,alias.normalized_alias,%s,%s)
         ) AS aliases ON TRUE
         WHERE object.tenant_id = %s
           AND object.object_id = ANY(%s)
           AND object.created_registry_version <= %s
+          AND objects.identity_visible(object.tenant_id,object.object_id,%s,%s)
         ORDER BY object.object_id
         """,
         (
             snapshot.object_cutoff_version,
+            str(principal.principal_id),
+            sorted(principal.compartments),
             str(tenant_id),
             [str(item) for item in object_ids],
             snapshot.object_cutoff_version,
+            str(principal.principal_id),
+            sorted(principal.compartments),
         ),
     )
     rows = cursor.fetchall()

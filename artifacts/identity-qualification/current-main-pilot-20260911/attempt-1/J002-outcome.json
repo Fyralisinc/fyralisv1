@@ -1,0 +1,42 @@
+{
+  "tenant_id": "rook-integrated-pilot",
+  "semantic_run_id": "state:J002",
+  "mode": "assimilate",
+  "disposition": "completed_with_writes",
+  "semantic_calls": 1,
+  "searches": 0,
+  "repairs": 0,
+  "protocol_corrections": 0,
+  "semantic_repairs": 0,
+  "memory_commit": null,
+  "object_state_receipt": {
+    "updates": [
+      {
+        "object_id": "obj_0e6a5a2608d762d16d16a0ed0a921275",
+        "state_version": 1,
+        "effect_digest": "f270acd2cf81d329ab3d6209ad1188cd6992f1145fcb05ef10694fadcc2031f1"
+      },
+      {
+        "object_id": "obj_36f4bd73893a2c3916f095f483275e85",
+        "state_version": 1,
+        "effect_digest": "430080aef7352e3773bbfcea37593af5d61935b1a69b85cc73560f70b82fd37b"
+      }
+    ],
+    "supports": []
+  },
+  "investigation_receipt": null,
+  "no_change": null,
+  "abstain": null,
+  "answer": null,
+  "answer_citations": [],
+  "answer_search_coverage": null,
+  "error_code": null,
+  "trigger_accounting": [
+    {
+      "evidence_id": "ev_241d03cecd6b26b5c72194d63e246c1c",
+      "disposition": "contributed"
+    }
+  ],
+  "rejected_noncanonical_calls": [],
+  "replayed": false
+}

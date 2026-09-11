@@ -12,7 +12,7 @@ from fyralis.evaluation import CanonicalReaderFake, ReferenceMemory
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock
 from fyralis.memory import MemoryLedger
-from fyralis.objects import ObjectRegistry
+from fyralis.objects import IdentityModel, IdentityService, ObjectRegistry
 from fyralis.providers import ScriptedProvider
 from fyralis.retrieval import CandidateSearchBackend, EmbeddingTransport, PostgresRetrieval
 from fyralis.semantic_loop import (
@@ -85,6 +85,7 @@ class RuntimeApplication:
     reconciliation_store: PostgresReconciliationStore
     reconciliation: ReconciliationWorker
     answering: QuestionAnsweringService
+    identities: IdentityService | None = None
 
 
 def compose_phase0() -> Phase0Application:
@@ -111,6 +112,7 @@ def compose_runtime(
     clock: Clock | None = None,
     candidate_backend: CandidateSearchBackend | None = None,
     state_embedding_transport: EmbeddingTransport | None = None,
+    identity_model: IdentityModel | None = None,
     semantic_config: SemanticExecutionConfig | None = None,
     semantic_lease_duration: timedelta = timedelta(minutes=15),
     workflow_lease_duration: timedelta = timedelta(minutes=5),
@@ -286,4 +288,7 @@ def compose_runtime(
         reconciliation_store=reconciliation_store,
         reconciliation=reconciliation,
         answering=answering,
+        identities=None
+        if identity_model is None
+        else IdentityService(connect, evidence, objects, identity_model),
     )

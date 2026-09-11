@@ -387,7 +387,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v72-related-updates"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v73-material-uncertainty"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate the visible Evidence into Fyralis."
     )
@@ -1378,7 +1378,7 @@ def test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_pr
                         question="Has Project BC87A6 received the accountable review?",
                         materiality=(
                             "The latest visible plan remains unresolved; their validity constrains "
-                            "delivery and their schedule remains uncertain."
+                            "delivery and their schedule remains uncertain. ⟦invalid⟧"
                         ),
                         resolution_need="Obtain the later accountable review and linked records.",
                         seed_evidence_handles=(evidence_handle,),
@@ -1440,7 +1440,7 @@ def test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_pr
     assert scope is not None
     assert scope.original_ordinals == (2, 3)
     assert "call_2:unresolved_reference" in scope.issues[0].code
-    assert "call_3:unresolved_reference[their,their]" in scope.issues[0].code
+    assert "call_3:citation_admission_failed" in scope.issues[0].code
 
 
 def test_repair_exhaustion_drops_only_invalid_noncanonical_investigation(
@@ -1465,7 +1465,7 @@ def test_repair_exhaustion_drops_only_invalid_noncanonical_investigation(
         return InvestigateCall(
             focus_objects=(atlas,),
             question="Does Atlas require a later accountable review?",
-            materiality="Their unresolved status may change the delivery decision.",
+            materiality="Their unresolved status may change the delivery decision. ⟦invalid⟧",
             resolution_need="Obtain the later accountable review and linked records.",
             seed_evidence_handles=(evidence_handle,),
         )
@@ -1508,7 +1508,11 @@ def test_repair_exhaustion_drops_only_invalid_noncanonical_investigation(
     rejected = outcome.rejected_noncanonical_calls[0]
     assert rejected.ordinal == 2
     assert rejected.tool == SemanticToolName.OPEN_INVESTIGATION
-    assert rejected.error_code == "unresolved_reference[Their]"
+    assert (
+        rejected.error_code
+        == "citation_admission_failed[investigation materiality cannot contain "
+        "reserved citation markers]"
+    )
     assert len(memory_ledger.current(tenant, viewer)) == 1
     with connection_factory() as connection:
         assert (
@@ -1546,7 +1550,7 @@ def test_investigation_reference_repair_cannot_regenerate_frozen_state(
     invalid_investigation = InvestigateCall(
         focus_objects=(atlas,),
         question="Does Atlas require a later accountable review?",
-        materiality="Their unresolved status may change the delivery decision.",
+        materiality="Their unresolved status may change the delivery decision. ⟦invalid⟧",
         resolution_need="Obtain the later accountable review and linked records.",
         seed_evidence_handles=(evidence_handle,),
     )
@@ -1594,7 +1598,11 @@ def test_investigation_reference_repair_cannot_regenerate_frozen_state(
     rejected = outcome.rejected_noncanonical_calls[0]
     assert rejected.ordinal == 2
     assert rejected.tool == SemanticToolName.OPEN_INVESTIGATION
-    assert rejected.error_code == "unresolved_reference[Their]"
+    assert (
+        rejected.error_code
+        == "citation_admission_failed[investigation materiality cannot contain "
+        "reserved citation markers]"
+    )
     repair = provider.requests[1]
     assert repair.allowed_tools == (SemanticToolName.OPEN_INVESTIGATION,)
     assert repair.repair_scope is not None
@@ -1627,7 +1635,7 @@ def test_investigation_reference_repair_rewrites_only_invalid_prose(
     invalid_investigation = InvestigateCall(
         focus_objects=(atlas,),
         question="Does Atlas require a later accountable review?",
-        materiality="Their unresolved status may change the delivery decision.",
+        materiality="Their unresolved status may change the delivery decision. ⟦invalid⟧",
         resolution_need="Obtain the later accountable review and linked records.",
         seed_evidence_handles=(evidence_handle,),
     )

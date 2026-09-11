@@ -1,0 +1,68 @@
+{
+  "provenance": "company-state-fallback-live-20260910/attempt-1/semantic/5-response.json; unchanged semantic proposal with runtime handles rebound only in tests",
+  "source": "Vector operations handbook must now include the revised rollback checklist before the next production release. Release approval is blocked until that update is complete.",
+  "object_names": {
+    "h_4c664886ce069c4352350689": "Kestrel recovery handbook",
+    "h_449a8729f96d2be1d7039994": "Vector operations handbook",
+    "h_002690e51d21af6ece18f71a": "Northstar Systems"
+  },
+  "evidence_tokens": [
+    "h_094063482572e9a2da8bc533"
+  ],
+  "response": {
+    "objects": [
+      {
+        "object": {
+          "kind": "object",
+          "token": "h_449a8729f96d2be1d7039994"
+        },
+        "beliefs": [
+          {
+            "belief": null,
+            "topic": "What release-gating update is currently required for the Vector operations handbook?",
+            "lifecycle": null,
+            "statement": "A team operations message reports that the Vector operations handbook must include the revised rollback checklist before the next production release and that release approval is blocked until the update is complete.",
+            "retains_existing_meaning": false,
+            "admission_path": "new_consequence",
+            "consequence": "The reported handbook update directly gates approval of the next production release.",
+            "basis_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_094063482572e9a2da8bc533"
+              }
+            ]
+          }
+        ],
+        "remove": []
+      }
+    ],
+    "open_investigations": [
+      {
+        "tool": "open_investigation",
+        "focus_objects": [
+          {
+            "kind": "object",
+            "token": "h_449a8729f96d2be1d7039994"
+          }
+        ],
+        "question": "Which authoritative revised rollback checklist must be incorporated into the Vector operations handbook?",
+        "materiality": "Identifying the required checklist is necessary to complete the handbook update that reportedly blocks release approval.",
+        "resolution_need": "An authoritative checklist revision, approved change specification, or equivalent company record identifying the exact required rollback checklist.",
+        "seed_evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_094063482572e9a2da8bc533"
+          }
+        ]
+      }
+    ],
+    "investigation_decisions": [],
+    "investigation_assessment": {
+      "disposition": "open",
+      "reason": "The exact authoritative checklist is an upstream gating unknown for completing the required update; whether the update has since been completed is a downstream status question and does not identify what must be incorporated.",
+      "covered_investigation": null
+    },
+    "search_questions": [],
+    "no_change_evidence_handles": []
+  }
+}

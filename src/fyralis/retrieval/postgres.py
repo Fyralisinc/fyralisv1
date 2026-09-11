@@ -22,6 +22,7 @@ from fyralis.foundation import (
     SourceInstanceId,
     TenantId,
 )
+from fyralis.objects import ResolutionKind, normalize_alias
 from fyralis.retrieval._object_scope import (
     ObjectConstraintScope,
     resolve_object_scope,
@@ -81,6 +82,7 @@ from fyralis.retrieval.types import (
     ContextEvidence,
     ContextObject,
     ContextProposition,
+    ContextReference,
     ContextSource,
     ContextTrigger,
     CoverageLimitations,
@@ -139,6 +141,15 @@ _STOP_WORDS = frozenset(
 
 
 @dataclass(frozen=True)
+class _ReferenceRecord:
+    text: str
+    start: int
+    end: int
+    resolution_kind: ResolutionKind
+    object_ids: tuple[ObjectId, ...]
+
+
+@dataclass(frozen=True)
 class _EvidenceRecord:
     evidence_id: EvidenceId
     sequence: int
@@ -158,6 +169,7 @@ class _EvidenceRecord:
     object_ids: frozenset[ObjectId]
     binding_ids: frozenset[str]
     author_object_id: ObjectId | None = None
+    references: tuple[_ReferenceRecord, ...] = ()
     document_key: str | None = None
     document_title: str | None = None
     document_revision_key: str | None = None
@@ -168,9 +180,12 @@ class _EvidenceRecord:
 
     @property
     def context_object_ids(self) -> frozenset[ObjectId]:
-        """Display authorship without treating it as an Evidence participant binding."""
-        return self.object_ids | (
-            frozenset({self.author_object_id}) if self.author_object_id is not None else frozenset()
+        return frozenset(
+            (
+                *self.object_ids,
+                *(o for r in self.references for o in r.object_ids),
+                *((self.author_object_id,) if self.author_object_id is not None else ()),
+            )
         )
 
 
@@ -2232,7 +2247,16 @@ def _load_search_lexicons(
             snapshot.object_cutoff_version,
         ),
     )
-    object_rows = cursor.fetchall()
+    object_rows = _identity_visible_rows(cursor, cursor.fetchall(), tenant_id, principal)
+    object_rows = [
+        row
+        for row in object_rows
+        if any(
+            normalize_alias(name) in phrases for name in (row["canonical_name"], *row["aliases"])
+        )
+        or _handle(tenant_id, snapshot, HandleKind.OBJECT, str(row["object_id"])).token
+        in object_tokens
+    ]
     object_scope = resolve_object_scope(
         cursor,
         tenant_id,
@@ -2708,6 +2732,7 @@ def _load_candidate_state(
     )
     authors = _load_source_authors(cursor, tenant_id, snapshot, evidence_rows)
     visible_evidence_ids = [str(row["evidence_id"]) for row in evidence_rows]
+    reference_rows = []
     bound_raw: dict[EvidenceId, set[ObjectId]] = {}
     binding_ids: dict[EvidenceId, set[str]] = {}
     if visible_evidence_ids:
@@ -2727,21 +2752,31 @@ def _load_candidate_state(
                   AND decision.binding_sequence <= %s
             )
             SELECT ranked.evidence_id, ranked.binding_id, ranked.resolution_kind,
+                   ranked.mention_text, ranked.mention_start, ranked.mention_end,
                    binding.object_id
             FROM ranked
             LEFT JOIN objects.evidence_binding_objects AS binding
               ON binding.tenant_id = ranked.tenant_id
              AND binding.binding_id = ranked.binding_id
             WHERE ranked.rank = 1
+              AND NOT EXISTS (
+                  SELECT 1 FROM objects.contextual_binding_support support
+                  WHERE support.tenant_id=ranked.tenant_id AND support.binding_id=ranked.binding_id
+                    AND NOT objects.identity_support_visible(
+                        support.tenant_id, support.evidence_ids, %s, %s::text[])
+              )
             ORDER BY ranked.evidence_id, ranked.mention_start, binding.ordinal
             """,
             (
                 str(tenant_id),
                 visible_evidence_ids,
                 snapshot.binding_cutoff_sequence,
+                str(principal.principal_id),
+                sorted(principal.compartments),
             ),
         )
-        for row in cursor.fetchall():
+        reference_rows = cursor.fetchall()
+        for row in reference_rows:
             evidence_id = EvidenceId(row["evidence_id"])
             binding_ids.setdefault(evidence_id, set()).add(row["binding_id"])
             if row["resolution_kind"] == "resolved" and row["object_id"] is not None:
@@ -2749,6 +2784,7 @@ def _load_candidate_state(
 
     raw_object_ids = {
         *required_object_ids,
+        *(ObjectId(r["object_id"]) for r in reference_rows if r["object_id"] is not None),
         *proposition_object_ids,
         *authors.values(),
         *(item for values in bound_raw.values() for item in values),
@@ -2794,11 +2830,12 @@ def _load_candidate_state(
                 canonical_name=row["canonical_name"],
                 aliases=tuple(row["aliases"]),
             )
-            for row in cursor.fetchall()
+            for row in _identity_visible_rows(cursor, cursor.fetchall(), tenant_id, principal)
         }
     else:
         objects = {}
 
+    references = _reference_records(reference_rows, objects, merge_targets)
     evidence = {
         evidence_id: _EvidenceRecord(
             evidence_id=evidence_id,
@@ -2828,6 +2865,7 @@ def _load_candidate_state(
                 and _representative_object_id(authors[evidence_id], merge_targets) in objects
                 else None
             ),
+            references=references.get(evidence_id, ()),
             **document_metadata.get(evidence_id, {}),
         )
         for row in evidence_rows
@@ -2948,7 +2986,7 @@ def _load_state(
             canonical_name=row["canonical_name"],
             aliases=tuple(row["aliases"]),
         )
-        for row in cursor.fetchall()
+        for row in _identity_visible_rows(cursor, cursor.fetchall(), tenant_id, principal)
     }
     cursor.execute(
         """
@@ -2978,19 +3016,32 @@ def _load_state(
             WHERE decision.tenant_id = %s
               AND decision.binding_sequence <= %s
         )
-        SELECT ranked.evidence_id, ranked.binding_id, ranked.resolution_kind, binding.object_id
+        SELECT ranked.evidence_id, ranked.binding_id, ranked.resolution_kind,
+                   ranked.mention_text, ranked.mention_start, ranked.mention_end, binding.object_id
         FROM ranked
         LEFT JOIN objects.evidence_binding_objects AS binding
           ON binding.tenant_id = ranked.tenant_id
          AND binding.binding_id = ranked.binding_id
         WHERE ranked.rank = 1
+              AND NOT EXISTS (
+                  SELECT 1 FROM objects.contextual_binding_support support
+                  WHERE support.tenant_id=ranked.tenant_id AND support.binding_id=ranked.binding_id
+                    AND NOT objects.identity_support_visible(
+                        support.tenant_id, support.evidence_ids, %s, %s::text[])
+              )
         ORDER BY ranked.evidence_id, ranked.mention_start, binding.ordinal
         """,
-        (str(tenant_id), snapshot.binding_cutoff_sequence),
+        (
+            str(tenant_id),
+            snapshot.binding_cutoff_sequence,
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
     )
     bound_objects: dict[EvidenceId, set[ObjectId]] = {}
     binding_ids: dict[EvidenceId, set[str]] = {}
-    for row in cursor.fetchall():
+    reference_rows = cursor.fetchall()
+    for row in reference_rows:
         evidence_id = EvidenceId(row["evidence_id"])
         binding_ids.setdefault(evidence_id, set()).add(row["binding_id"])
         if row["resolution_kind"] != "resolved" or row["object_id"] is None:
@@ -2999,6 +3050,7 @@ def _load_state(
         if object_id in objects:
             bound_objects.setdefault(evidence_id, set()).add(object_id)
 
+    references = _reference_records(reference_rows, objects, merge_targets)
     evidence = {
         evidence_id: _EvidenceRecord(
             evidence_id=evidence_id,
@@ -3024,6 +3076,7 @@ def _load_state(
                 and _representative_object_id(authors[evidence_id], merge_targets) in objects
                 else None
             ),
+            references=references.get(evidence_id, ()),
             **document_metadata.get(evidence_id, {}),
         )
         for row in evidence_rows
@@ -3665,7 +3718,9 @@ def _context_cost(
     proposition_ids: set[PropositionId],
 ) -> int:
     evidence_cost = sum(
-        len(state.evidence[item].content) + len(state.evidence[item].source_locator)
+        len(state.evidence[item].content)
+        + len(state.evidence[item].source_locator)
+        + sum(len(r.text) + 64 + 40 * len(r.object_ids) for r in state.evidence[item].references)
         for item in evidence_ids
         if item in state.evidence
     )
@@ -3694,6 +3749,36 @@ def _context_cost(
         for key in source_keys
     )
     return evidence_cost + object_cost + proposition_cost + source_cost
+
+
+def _reference_records(
+    rows: list[Any], objects: dict[ObjectId, _ObjectRecord], merge_targets: dict[ObjectId, ObjectId]
+) -> dict[EvidenceId, tuple[_ReferenceRecord, ...]]:
+    grouped: dict[str, list[Any]] = {}
+    for row in rows:
+        grouped.setdefault(row["binding_id"], []).append(row)
+    result: dict[EvidenceId, list[_ReferenceRecord]] = {}
+    for members in grouped.values():
+        row = members[0]
+        ids = tuple(
+            dict.fromkeys(
+                _representative_object_id(ObjectId(r["object_id"]), merge_targets)
+                for r in members
+                if r["object_id"] is not None
+            )
+        )
+        if not set(ids) <= set(objects):
+            continue  # Never expose partial alternatives or collective membership.
+        kind = ResolutionKind(row["resolution_kind"])
+        result.setdefault(EvidenceId(row["evidence_id"]), []).append(
+            _ReferenceRecord(
+                row["mention_text"], row["mention_start"], row["mention_end"], kind, ids
+            )
+        )
+    return {
+        key: tuple(sorted(value, key=lambda r: (r.start, r.end, r.text)))
+        for key, value in result.items()
+    }
 
 
 def _context_evidence(
@@ -3725,6 +3810,19 @@ def _context_evidence(
         revision_key=evidence.revision_key,
         predecessor_revision_key=evidence.predecessor_revision_key,
         quality_flags=_quality_flags(evidence.attributes),
+        references=tuple(
+            ContextReference(
+                text=r.text,
+                start=r.start,
+                end=r.end,
+                resolution_kind=r.resolution_kind,
+                object_handles=tuple(
+                    _handle(tenant_id, snapshot, HandleKind.OBJECT, str(o)) for o in r.object_ids
+                ),
+            )
+            for r in sorted(evidence.references, key=lambda r: (r.start, r.end, r.text))
+            if set(r.object_ids) <= visible_object_ids
+        ),
         bound_object_handles=tuple(
             _handle(tenant_id, snapshot, HandleKind.OBJECT, str(object_id))
             for object_id in sorted(evidence.object_ids & visible_object_ids, key=str)
@@ -3956,3 +4054,38 @@ def _access_scope_digest(principal: PrincipalContext) -> str:
         separators=(",", ":"),
     ).encode()
     return hashlib.sha256(payload).hexdigest()
+
+
+def _identity_visible_rows(
+    cursor: Any, rows: list[Any], tenant_id: TenantId, principal: PrincipalContext
+) -> list[Any]:
+    if not rows:
+        return []
+    cursor.execute(
+        "SELECT object_id FROM objects.objects WHERE tenant_id=%s AND object_id=ANY(%s) "
+        "AND objects.identity_visible(tenant_id,object_id,%s,%s)",
+        (
+            str(tenant_id),
+            [row["object_id"] for row in rows],
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    visible = {row["object_id"] for row in cursor.fetchall()}
+    cursor.execute(
+        "SELECT object_id,alias FROM objects.object_aliases WHERE tenant_id=%s "
+        "AND object_id=ANY(%s) AND objects.identity_alias_visible(tenant_id,object_id,"
+        "normalized_alias,%s,%s)",
+        (
+            str(tenant_id),
+            list(visible),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    aliases = {(row["object_id"], row["alias"]) for row in cursor.fetchall()}
+    return [
+        {**row, "aliases": tuple(a for a in row["aliases"] if (row["object_id"], a) in aliases)}
+        for row in rows
+        if row["object_id"] in visible
+    ]

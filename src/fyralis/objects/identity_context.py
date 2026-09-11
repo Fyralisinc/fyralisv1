@@ -1,0 +1,381 @@
+"""Access-first source continuity and compact, fallible identity history."""
+
+import re
+
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+from fyralis.evidence import Evidence, EvidenceReader
+from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, TenantId
+from fyralis.objects.discovery import (
+    IdentityCandidate,
+    IdentityContext,
+    IdentityPriorBinding,
+    IdentitySource,
+    IdentityValidationError,
+    merge_identity_excerpts,
+)
+from fyralis.objects.payload import normalize_alias
+from fyralis.objects.postgres import (
+    ConnectionFactory,
+    ObjectRegistry,
+    _registry_version,
+    _support_can_flow,
+)
+from fyralis.objects.types import SourceReferenceInput
+
+
+class IdentityContextReader:
+    def __init__(
+        self, connect: ConnectionFactory, evidence: EvidenceReader, objects: ObjectRegistry
+    ):
+        self.connect = connect
+        self.evidence = evidence
+        self.objects = objects
+
+    def read(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        context_ids: tuple[EvidenceId, ...],
+        as_of_sequence: int | None,
+    ) -> tuple[IdentityContext, int]:
+        trigger = self.evidence.get(tenant, trigger_id, principal)
+        if trigger is None:
+            raise IdentityValidationError("trigger not visible")
+        cutoff = trigger.evidence_sequence if as_of_sequence is None else as_of_sequence
+        if len(context_ids) > 8 or len(trigger.candidate.content) > 24000:
+            raise IdentityValidationError("identity context budget exceeded")
+        with self.connect() as connection, connection.cursor(row_factory=dict_row) as cur:
+            available = cur.execute(
+                "SELECT COALESCE(max(evidence_sequence),0) AS n FROM evidence.items WHERE "
+                "tenant_id=%s",
+                (str(tenant),),
+            ).fetchone()
+            assert available is not None
+            if not trigger.evidence_sequence <= cutoff <= available["n"]:
+                raise IdentityValidationError("identity as-of cutoff is unavailable")
+            version = _registry_version(cur, tenant)
+            rows = cur.execute(
+                "SELECT o.object_id FROM objects.objects o WHERE o.tenant_id=%s "
+                "AND o.created_registry_version<=%s "
+                "AND objects.identity_visible(o.tenant_id,o.object_id,%s,%s) "
+                "AND NOT EXISTS (SELECT 1 FROM objects.object_merges m WHERE "
+                "m.tenant_id=o.tenant_id "
+                "AND m.source_object_id=o.object_id AND (m.correction_support IS NULL OR EXISTS "
+                "(SELECT 1 FROM evidence.items ce WHERE ce.tenant_id=m.tenant_id "
+                "AND ce.evidence_id=m.correction_support->>'evidence_id' AND "
+                "ce.evidence_sequence<=%s))) "
+                "AND NOT EXISTS (SELECT 1 FROM objects.identity_definition_support s, "
+                "unnest(s.evidence_ids) sid JOIN evidence.items e ON e.evidence_id=sid "
+                "WHERE s.tenant_id=o.tenant_id AND s.object_id=o.object_id "
+                "AND e.tenant_id=o.tenant_id AND e.evidence_sequence>%s)",
+                (
+                    str(tenant),
+                    version,
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                    cutoff,
+                    cutoff,
+                ),
+            ).fetchall()
+            cache: dict[EvidenceId, Evidence | None] = {trigger_id: trigger}
+
+            def visible(key: EvidenceId) -> Evidence | None:
+                if key not in cache:
+                    value = self.evidence.get(tenant, key, principal)
+                    if value is not None and (
+                        value.evidence_sequence > cutoff
+                        or not value.candidate.access.required_compartments
+                        <= trigger.candidate.access.required_compartments
+                        or not _support_can_flow(cur, tenant, trigger_id, key)
+                    ):
+                        value = None
+                    cache[key] = value
+                return cache[key]
+
+            def source(
+                value: Evidence,
+                *,
+                start: int = 0,
+                end: int | None = None,
+                hints: tuple[IdentityPriorBinding, ...] = (),
+            ) -> IdentitySource:
+                c = value.candidate
+                author = (
+                    self.objects.resolve_source_reference(
+                        tenant,
+                        SourceReferenceInput(
+                            source_instance_id=c.source_instance_id,
+                            namespace="author",
+                            value=c.author_locator,
+                        ),
+                        principal,
+                    )
+                    if c.author_locator
+                    else None
+                )
+                if author is not None:
+                    author_support = cur.execute(
+                        "SELECT unnest(s.evidence_ids) AS evidence_id FROM "
+                        "objects.identity_definition_support s WHERE s.tenant_id=%s AND "
+                        "s.object_id=%s UNION SELECT unnest(s.evidence_ids) AS evidence_id FROM "
+                        "objects.identity_reference_support s JOIN objects.object_source_refs r "
+                        "USING (tenant_id,source_reference_id) WHERE r.tenant_id=%s AND "
+                        "r.source_instance_id=%s AND r.reference_namespace='author' AND "
+                        "r.reference_value=%s",
+                        (
+                            str(tenant),
+                            str(author.object_id),
+                            str(tenant),
+                            str(c.source_instance_id),
+                            c.author_locator,
+                        ),
+                    ).fetchall()
+                    if any(visible(EvidenceId(r["evidence_id"])) is None for r in author_support):
+                        author = None
+                newer = cur.execute(
+                    "SELECT 1 FROM evidence.items WHERE tenant_id=%s AND source_instance_id=%s "
+                    "AND source_item_key=%s AND evidence_sequence<=%s AND revision_order>%s "
+                    "AND access_compartments <@ %s::text[] AND "
+                    "evidence.current_document_evidence_visible("
+                    "tenant_id,evidence_id,%s,%s::text[]) LIMIT 1",
+                    (
+                        str(tenant),
+                        str(c.source_instance_id),
+                        c.source_item_key,
+                        cutoff,
+                        c.revision_order,
+                        sorted(trigger.candidate.access.required_compartments),
+                        str(principal.principal_id),
+                        sorted(principal.compartments),
+                    ),
+                ).fetchone()
+                return IdentitySource(
+                    evidence_id=value.evidence_id,
+                    text=c.content[start:end],
+                    source_start=start,
+                    author_object_id=None if author is None else author.object_id,
+                    source_instance_id=str(c.source_instance_id),
+                    source_item_key=c.source_item_key,
+                    revision_key=c.revision_key,
+                    source_locator=c.source_locator,
+                    source_updated_at=c.source_updated_at,
+                    attributes=c.attributes,
+                    historical=bool(newer) or value.historical_no_semantic_route,
+                    prior_bindings=hints,
+                )
+
+            sources = []
+            for key in dict.fromkeys(context_ids):
+                value = visible(key)
+                if value is None:
+                    raise IdentityValidationError(
+                        "context absent, restricted or newer than trigger snapshot"
+                    )
+                if key != trigger_id:
+                    sources.append(source(value))
+            c = trigger.candidate
+            attrs = dict(c.attributes)
+            linked = cur.execute(
+                "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s AND "
+                "source_instance_id=%s "
+                "AND evidence_sequence<=%s AND evidence_id!=%s AND (source_item_key=%s "
+                "OR source_item_key=%s OR (%s::jsonb IS NOT NULL AND attributes @> %s::jsonb)) "
+                "ORDER BY (source_item_key=%s) DESC, revision_order DESC NULLS LAST, "
+                "evidence_sequence DESC LIMIT 8",
+                (
+                    str(tenant),
+                    str(c.source_instance_id),
+                    cutoff,
+                    str(trigger_id),
+                    c.source_item_key,
+                    attrs.get("parent_item_id"),
+                    Jsonb([["source_container", attrs["source_container"]]])
+                    if attrs.get("source_container")
+                    else None,
+                    Jsonb([["source_container", attrs["source_container"]]])
+                    if attrs.get("source_container")
+                    else None,
+                    c.source_item_key,
+                ),
+            ).fetchall()
+            for row in linked:
+                if len(sources) >= 8:
+                    break
+                key = EvidenceId(row["evidence_id"])
+                if key in {s.evidence_id for s in sources}:
+                    continue
+                value = visible(key)
+                if (
+                    value is not None
+                    and sum(len(s.text) for s in sources)
+                    + len(c.content)
+                    + len(value.candidate.content)
+                    <= 48000
+                ):
+                    sources.append(source(value))
+            if sum(len(s.text) for s in sources) + len(c.content) > 48000:
+                raise IdentityValidationError("identity context budget exceeded")
+
+            candidates = []
+            for row in rows:
+                item = self.objects.get(tenant, ObjectId(row["object_id"]), principal)
+                if item is None:
+                    continue
+                definition = cur.execute(
+                    "SELECT unnest(evidence_ids) AS evidence_id FROM "
+                    "objects.identity_definition_support "
+                    "WHERE tenant_id=%s AND object_id=%s",
+                    (str(tenant), str(item.object_id)),
+                ).fetchall()
+                if any(visible(EvidenceId(d["evidence_id"])) is None for d in definition):
+                    continue
+                aliases = cur.execute(
+                    "SELECT a.alias,proof.evidence_ids FROM objects.object_aliases a "
+                    "LEFT JOIN objects.identity_alias_support proof ON proof.tenant_id=a.tenant_id "
+                    "AND proof.object_id=a.object_id AND proof.normalized_alias=a.normalized_alias "
+                    "WHERE a.tenant_id=%s AND "
+                    "a.object_id=%s "
+                    "AND NOT EXISTS (SELECT 1 FROM objects.identity_alias_support s, "
+                    "unnest(s.evidence_ids) sid "
+                    "JOIN evidence.items e ON e.evidence_id=sid WHERE s.tenant_id=a.tenant_id "
+                    "AND s.object_id=a.object_id AND s.normalized_alias=a.normalized_alias "
+                    "AND e.tenant_id=a.tenant_id AND e.evidence_sequence>%s)",
+                    (str(tenant), str(item.object_id), cutoff),
+                ).fetchall()
+                allowed = {
+                    a["alias"]
+                    for a in aliases
+                    if all(visible(EvidenceId(e)) is not None for e in a["evidence_ids"] or [])
+                }
+                candidates.append(
+                    IdentityCandidate(
+                        object_id=item.object_id,
+                        name=item.canonical_name,
+                        kind=item.kind,
+                        aliases=tuple(a for a in item.aliases if a in allowed),
+                    )
+                )
+
+            # Source-linked identities precede lexical matches; opaque ID is only a stable tie-
+            # break.
+            linked_ids = {
+                r["object_id"]
+                for r in cur.execute(
+                    "SELECT DISTINCT o.object_id FROM objects.evidence_binding_objects o "
+                    "JOIN objects.evidence_binding_decisions b USING (tenant_id,binding_id) "
+                    "WHERE o.tenant_id=%s AND b.evidence_id=ANY(%s)",
+                    (str(tenant), [str(s.evidence_id) for s in sources]),
+                ).fetchall()
+            }
+            query = normalize_alias(
+                " ".join([c.content, *(v for _, v in c.attributes), *(s.text for s in sources)])
+            )
+            words = set(re.findall(r"[^\W\d_]+|\d+", query))
+
+            def rank(item: IdentityCandidate) -> tuple[int, int, str]:
+                labels = (item.name, *item.aliases)
+                score = max(
+                    (
+                        10 * int(normalize_alias(n) in query)
+                        + len(words & set(re.findall(r"[^\W\d_]+|\d+", normalize_alias(n))))
+                        for n in labels
+                    ),
+                    default=0,
+                )
+                return (-int(str(item.object_id) in linked_ids), -score, str(item.object_id))
+
+            candidates.sort(key=rank)
+            complete = len(candidates) <= 256
+            selected = candidates[:256]
+            # Each candidate gets its introduction; the most relevant also get two later examples.
+            # Excerpts are exact substrings, never concatenated into synthetic source evidence.
+            for index, selected_candidate in enumerate(selected):
+                family = [str(selected_candidate.object_id)]
+                pending = list(family)
+                while pending:
+                    children = cur.execute(
+                        "SELECT source_object_id FROM objects.object_merges WHERE tenant_id=%s "
+                        "AND target_object_id=ANY(%s) AND (correction_support IS NULL OR EXISTS "
+                        "(SELECT 1 FROM evidence.items ce WHERE "
+                        "ce.tenant_id=objects.object_merges.tenant_id "
+                        "AND ce.evidence_id=correction_support->>'evidence_id' AND "
+                        "ce.evidence_sequence<=%s))",
+                        (str(tenant), pending, cutoff),
+                    ).fetchall()
+                    pending = [
+                        r["source_object_id"]
+                        for r in children
+                        if r["source_object_id"] not in family
+                    ]
+                    family.extend(pending)
+                history = cur.execute(
+                    "SELECT b.*,e.evidence_sequence FROM objects.evidence_binding_decisions b "
+                    "JOIN objects.evidence_binding_objects o USING (tenant_id,binding_id) "
+                    "JOIN evidence.items e USING (tenant_id,evidence_id) WHERE b.tenant_id=%s "
+                    "AND o.object_id=ANY(%s) AND e.evidence_sequence<=%s AND "
+                    "b.resolution_kind='resolved' "
+                    "AND NOT EXISTS (SELECT 1 FROM objects.contextual_binding_support s, "
+                    "unnest(s.evidence_ids) sid JOIN evidence.items se ON se.evidence_id=sid "
+                    "WHERE s.tenant_id=b.tenant_id AND s.binding_id=b.binding_id AND "
+                    "se.tenant_id=b.tenant_id "
+                    "AND se.evidence_sequence>%s) ORDER BY e.evidence_sequence,b.binding_sequence",
+                    (str(tenant), family, cutoff, cutoff),
+                ).fetchall()
+                choices = history[:1] + (list(reversed(history[1:])) if index < 16 else [])
+                excerpts = []
+                seen = set()
+                corrections = cur.execute(
+                    "SELECT correction_support FROM objects.object_merges WHERE tenant_id=%s "
+                    "AND source_object_id=ANY(%s) AND correction_support IS NOT NULL "
+                    "ORDER BY object_registry_version DESC",
+                    (str(tenant), family),
+                ).fetchall()
+                for correction in corrections:
+                    proof = correction["correction_support"]
+                    value = visible(EvidenceId(proof["evidence_id"]))
+                    if value is not None and proof["quote"] in value.candidate.content:
+                        start = value.candidate.content.index(proof["quote"])
+                        excerpts.append(source(value, start=start, end=start + len(proof["quote"])))
+                        seen.add(value.evidence_id)
+                        break
+                for h in choices:
+                    key = EvidenceId(h["evidence_id"])
+                    if key in seen:
+                        continue
+                    value = visible(key)
+                    b = self.objects.get_binding(tenant, h["binding_id"], principal)
+                    if value is None or b is None:
+                        continue
+                    # This is the outcome of the historical decision, not its current validity.
+                    # Reporting today's supersession here could leak a later correction across
+                    # cutoff.
+                    hint = IdentityPriorBinding(
+                        mention=b.mention.text,
+                        object_ids=tuple(
+                            dict.fromkeys(
+                                selected_candidate.object_id if str(o) in family else o
+                                for o in b.object_ids
+                            )
+                        ),
+                        status="resolved",
+                    )
+                    left, right = (
+                        max(0, b.mention.start - 150),
+                        min(len(value.candidate.content), b.mention.end + 150),
+                    )
+                    excerpts.append(source(value, start=left, end=right, hints=(hint,)))
+                    seen.add(key)
+                    if len(excerpts) >= (3 if index < 16 else 1):
+                        break
+                selected[index] = selected_candidate.model_copy(
+                    update={"evidence": tuple(excerpts)}
+                )
+            return merge_identity_excerpts(IdentityContext(
+                trigger=source(trigger),
+                context=tuple(sources),
+                candidates=tuple(selected),
+                candidate_coverage_complete=complete,
+            )), version

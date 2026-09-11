@@ -1,0 +1,388 @@
+{
+  "company_timeline_cutoff": "2026-09-11T23:00:01.949015+05:45",
+  "signal_type_catalog_version": "signal-types-v6",
+  "signal_types": [
+    {
+      "signal_type": "team_chat.events_api.message.event.text",
+      "description": "A human-authored Slack message. It establishes that the identified author communicated the statement; mentioned Object conditions do not automatically become unattributed global facts. A material report or assessment may establish a qualified State answer. A proposed or described assignment is not thereby an enacted assignment; preserve the author's actual claim."
+    }
+  ],
+  "source_descriptors": [
+    {
+      "handle": "h_0f575b1a49e71babaf0c177c",
+      "source_type": "slack",
+      "semantic_role": "company source",
+      "authority_notes": "Source-authored company material; preserve attribution and conditions.",
+      "freshness_notes": "Chronological availability"
+    }
+  ],
+  "company_state_fallback_handle": "h_3ef0edf0f02bf4865a319871",
+  "object_catalog": [
+    {
+      "handle": "h_877dd05ada2d43e7e39c9522",
+      "kind": "person",
+      "canonical_name": "Mina Patel",
+      "aliases": [
+        "@mina",
+        "U03"
+      ]
+    },
+    {
+      "handle": "h_f4e4fe54ee677a49e5c5681e",
+      "kind": "person",
+      "canonical_name": "Zoe Hart",
+      "aliases": [
+        "@zoe",
+        "U16"
+      ]
+    },
+    {
+      "handle": "h_71016766c491219e11259cf4",
+      "kind": "person",
+      "canonical_name": "Noah Williams",
+      "aliases": [
+        "@noah",
+        "U21"
+      ]
+    },
+    {
+      "handle": "h_4a6448571847944439f1dfc8",
+      "kind": "system",
+      "canonical_name": "Anchor",
+      "aliases": []
+    },
+    {
+      "handle": "h_f66d4fd72706fcd8360eb8e9",
+      "kind": "person",
+      "canonical_name": "Alex Morgan",
+      "aliases": [
+        "@amorgan",
+        "U09"
+      ]
+    },
+    {
+      "handle": "h_b794e8dc3e5bd030c309c4d6",
+      "kind": "person",
+      "canonical_name": "Priya Nair",
+      "aliases": [
+        "@priya",
+        "U05"
+      ]
+    },
+    {
+      "handle": "h_5f4c14901d26c7825fc94130",
+      "kind": "document",
+      "canonical_name": "Harbor pilot note",
+      "aliases": []
+    },
+    {
+      "handle": "h_79229c099da92a86e9947b20",
+      "kind": "person",
+      "canonical_name": "Hana Park",
+      "aliases": [
+        "@hana",
+        "U18"
+      ]
+    },
+    {
+      "handle": "h_a9891c5798b27dc7bff69f73",
+      "kind": "project",
+      "canonical_name": "Harbor Juniper shadow pilot",
+      "aliases": []
+    },
+    {
+      "handle": "h_2a8ac4758fecb8ef1acb34af",
+      "kind": "system",
+      "canonical_name": "Loom",
+      "aliases": []
+    },
+    {
+      "handle": "h_2009fa41c0cd5c8b3accd7b7",
+      "kind": "person",
+      "canonical_name": "Sofia Laurent",
+      "aliases": [
+        "@sofia",
+        "U20"
+      ]
+    },
+    {
+      "handle": "h_aca4969c91b4eae518e76925",
+      "kind": "system",
+      "canonical_name": "Lens",
+      "aliases": []
+    },
+    {
+      "handle": "h_c582f086ca971a75d7215d6e",
+      "kind": "person",
+      "canonical_name": "Camille Dubois",
+      "aliases": [
+        "@camille",
+        "U25"
+      ]
+    },
+    {
+      "handle": "h_6188926341a1c1be578afd8e",
+      "kind": "person",
+      "canonical_name": "Victor Allen",
+      "aliases": [
+        "@victor",
+        "U24"
+      ]
+    },
+    {
+      "handle": "h_f64d1dc4d7a74107ab558f26",
+      "kind": "system",
+      "canonical_name": "Juniper operational dashboards",
+      "aliases": []
+    },
+    {
+      "handle": "h_59aeff528ca043c787e37e46",
+      "kind": "system",
+      "canonical_name": "Harbor feed adapter",
+      "aliases": []
+    },
+    {
+      "handle": "h_fa54bf06fe5422aad932f943",
+      "kind": "person",
+      "canonical_name": "Farah Qureshi",
+      "aliases": [
+        "@farah",
+        "U04"
+      ]
+    },
+    {
+      "handle": "h_f40540b8b9bbd1482f46903a",
+      "kind": "person",
+      "canonical_name": "Alex Chen",
+      "aliases": [
+        "@achen",
+        "U08"
+      ]
+    },
+    {
+      "handle": "h_28f06eccdd742ff5d6b1bfa1",
+      "kind": "system",
+      "canonical_name": "Juniper customer feed",
+      "aliases": []
+    },
+    {
+      "handle": "h_f289a03749fb6b16f28e8527",
+      "kind": "person",
+      "canonical_name": "Ben Okafor",
+      "aliases": [
+        "@ben",
+        "U11"
+      ]
+    },
+    {
+      "handle": "h_dd3dea59b9553c1c53d60d57",
+      "kind": "system",
+      "canonical_name": "Harbor console",
+      "aliases": []
+    },
+    {
+      "handle": "h_45bd0a6ec0726b5a498118a0",
+      "kind": "organization",
+      "canonical_name": "Juniper Fleet",
+      "aliases": []
+    },
+    {
+      "handle": "h_209177fe8caf737bac95f114",
+      "kind": "person",
+      "canonical_name": "Bea Collins",
+      "aliases": [
+        "@bea",
+        "U22"
+      ]
+    },
+    {
+      "handle": "h_043046109d3580dcee04159f",
+      "kind": "person",
+      "canonical_name": "Ilya Sokolov",
+      "aliases": [
+        "@ilya",
+        "U10"
+      ]
+    },
+    {
+      "handle": "h_04fb034bc427dbccfed21c9b",
+      "kind": "person",
+      "canonical_name": "Morgan Bell",
+      "aliases": []
+    },
+    {
+      "handle": "h_8d933efb09e7dac160e4f2c3",
+      "kind": "person",
+      "canonical_name": "Sara Kim",
+      "aliases": [
+        "@sara",
+        "U12"
+      ]
+    },
+    {
+      "handle": "h_c5a7a4f303e5ce64f04a269d",
+      "kind": "person",
+      "canonical_name": "Jonah Reed",
+      "aliases": [
+        "@jonah",
+        "U02"
+      ]
+    },
+    {
+      "handle": "h_5da11903f5483a663e494ddc",
+      "kind": "person",
+      "canonical_name": "Mei Tan",
+      "aliases": [
+        "@mei",
+        "U14"
+      ]
+    },
+    {
+      "handle": "h_edc320c14e3b081e9319339b",
+      "kind": "person",
+      "canonical_name": "Leo Martins",
+      "aliases": [
+        "@leo",
+        "U17"
+      ]
+    },
+    {
+      "handle": "h_2ca94fbe577bb8c35495c803",
+      "kind": "person",
+      "canonical_name": "Elena Markovic",
+      "aliases": [
+        "@elena",
+        "U01"
+      ]
+    },
+    {
+      "handle": "h_50f98b3a484bdc60dd7bad43",
+      "kind": "person",
+      "canonical_name": "Tomas Silva",
+      "aliases": [
+        "@tomas",
+        "U15"
+      ]
+    },
+    {
+      "handle": "h_61bf7b590ab9935896d95219",
+      "kind": "person",
+      "canonical_name": "Oscar Diaz",
+      "aliases": [
+        "@oscar",
+        "U19"
+      ]
+    },
+    {
+      "handle": "h_5f5b7d93ab83da5047fd4b1d",
+      "kind": "document",
+      "canonical_name": "Harbor pilot runbook",
+      "aliases": []
+    },
+    {
+      "handle": "h_fd33d7c28dca34cc409f8fa7",
+      "kind": "person",
+      "canonical_name": "Evan Brooks",
+      "aliases": [
+        "@evan",
+        "U06"
+      ]
+    },
+    {
+      "handle": "h_ddf893ba0033ab12f22357d0",
+      "kind": "person",
+      "canonical_name": "Nikhil Rao",
+      "aliases": [
+        "@nikhil",
+        "U13"
+      ]
+    },
+    {
+      "handle": "h_d23f97dad78e77d2f45fcae5",
+      "kind": "person",
+      "canonical_name": "Luis Ortega",
+      "aliases": [
+        "@luis",
+        "U07"
+      ]
+    },
+    {
+      "handle": "h_a9ae4e4747df2c3cd913645e",
+      "kind": "person",
+      "canonical_name": "Grace Liu",
+      "aliases": [
+        "@grace",
+        "U23"
+      ]
+    },
+    {
+      "handle": "h_3ef0edf0f02bf4865a319871",
+      "kind": "organization",
+      "canonical_name": "Rook Systems",
+      "aliases": []
+    }
+  ],
+  "evidence": [
+    {
+      "handle": "h_2bf5d5c1565c44b61ca916d7",
+      "content": "Berlin monitor order finally arrived. One box contains two stands and no screen. If you're borrowing\nthe meeting-room monitor, leave the HDMI dongle there; Sofia has a customer session tomorrow.",
+      "source_handle": "h_0f575b1a49e71babaf0c177c",
+      "signal_type": "team_chat.events_api.message.event.text",
+      "event_time": "2026-07-01T19:07:00+05:45",
+      "arrival_time": "2026-09-11T23:00:01.949015+05:45",
+      "surface": "#office",
+      "source_item_key": "S003",
+      "revision_key": "1",
+      "predecessor_revision_key": null,
+      "quality_flags": [],
+      "bound_object_handles": [
+        "h_2009fa41c0cd5c8b3accd7b7"
+      ],
+      "references": [
+        {
+          "text": "Sofia",
+          "start": 156,
+          "end": 161,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            "h_2009fa41c0cd5c8b3accd7b7"
+          ]
+        }
+      ],
+      "is_trigger": true
+    }
+  ],
+  "objects": [
+    {
+      "object": "h_2009fa41c0cd5c8b3accd7b7",
+      "kind": "person",
+      "canonical_name": "Sofia Laurent",
+      "aliases": [
+        "@sofia",
+        "U20"
+      ],
+      "write_scope": "direct",
+      "current_beliefs": []
+    },
+    {
+      "object": "h_3ef0edf0f02bf4865a319871",
+      "kind": "organization",
+      "canonical_name": "Rook Systems",
+      "aliases": [],
+      "write_scope": "direct",
+      "current_beliefs": []
+    }
+  ],
+  "activated_investigations": [],
+  "allowed_tools": [
+    "search_memory",
+    "update_object_state",
+    "open_investigation",
+    "no_change"
+  ],
+  "trigger_evidence_handles": [
+    "h_2bf5d5c1565c44b61ca916d7"
+  ],
+  "max_questions_per_search": 4,
+  "remaining_search_rounds": 1
+}

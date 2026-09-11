@@ -1,0 +1,969 @@
+[
+  {
+    "record_id": "r01",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Mira Chen",
+        "spans": [
+          [
+            0,
+            9
+          ]
+        ],
+        "entities": [
+          "mira"
+        ],
+        "kind": "person",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "Mira Chen joins as an engineer. Cedar Labs is a prospective customer. Project Aster is our proposed query-performance project."
+      },
+      {
+        "anchor": "Cedar Labs",
+        "spans": [
+          [
+            32,
+            42
+          ]
+        ],
+        "entities": [
+          "cedar"
+        ],
+        "kind": "organization",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "Mira Chen joins as an engineer. Cedar Labs is a prospective customer. Project Aster is our proposed query-performance project."
+      },
+      {
+        "anchor": "Project Aster",
+        "spans": [
+          [
+            70,
+            83
+          ],
+          [
+            78,
+            83
+          ]
+        ],
+        "entities": [
+          "aster"
+        ],
+        "kind": "project",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "Mira Chen joins as an engineer. Cedar Labs is a prospective customer. Project Aster is our proposed query-performance project."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r02",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Mira Chen",
+        "spans": [
+          [
+            0,
+            9
+          ]
+        ],
+        "entities": [
+          "mira"
+        ],
+        "kind": "person",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Mira Chen maintains the Aster notebook for Project Aster. It is our shared, versioned performance reference, reviewed before each release."
+      },
+      {
+        "anchor": "Aster notebook",
+        "spans": [
+          [
+            24,
+            38
+          ],
+          [
+            30,
+            38
+          ]
+        ],
+        "entities": [
+          "research_book"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "Mira Chen maintains the Aster notebook for Project Aster. It is our shared, versioned performance reference, reviewed before each release."
+      },
+      {
+        "anchor": "Project Aster",
+        "spans": [
+          [
+            43,
+            56
+          ],
+          [
+            51,
+            56
+          ]
+        ],
+        "entities": [
+          "aster"
+        ],
+        "kind": "project",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Mira Chen maintains the Aster notebook for Project Aster. It is our shared, versioned performance reference, reviewed before each release."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r03",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Aster notebook",
+        "spans": [
+          [
+            4,
+            18
+          ],
+          [
+            10,
+            18
+          ]
+        ],
+        "entities": [
+          "research_book"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "The Aster notebook is now titled Aster performance notebook. Same maintained document, with corrected timer boundaries and a new review section."
+      },
+      {
+        "anchor": "Aster performance notebook",
+        "spans": [
+          [
+            33,
+            59
+          ],
+          [
+            51,
+            59
+          ]
+        ],
+        "entities": [
+          "research_book"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "The Aster notebook is now titled Aster performance notebook. Same maintained document, with corrected timer boundaries and a new review section."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r04",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Cedar Labs",
+        "spans": [
+          [
+            0,
+            10
+          ]
+        ],
+        "entities": [
+          "cedar"
+        ],
+        "kind": "organization",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Cedar Labs maintains the Cedar notebook for its weekly integration checks. It is a separate artifact from the Aster performance notebook."
+      },
+      {
+        "anchor": "Cedar notebook",
+        "spans": [
+          [
+            25,
+            39
+          ],
+          [
+            31,
+            39
+          ]
+        ],
+        "entities": [
+          "customer_book"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "Cedar Labs maintains the Cedar notebook for its weekly integration checks. It is a separate artifact from the Aster performance notebook."
+      },
+      {
+        "anchor": "Aster performance notebook",
+        "spans": [
+          [
+            110,
+            136
+          ],
+          [
+            128,
+            136
+          ]
+        ],
+        "entities": [
+          "research_book"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Cedar Labs maintains the Cedar notebook for its weekly integration checks. It is a separate artifact from the Aster performance notebook."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r05",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Cedar Labs",
+        "spans": [
+          [
+            0,
+            10
+          ]
+        ],
+        "entities": [
+          "cedar"
+        ],
+        "kind": "organization",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Cedar Labs forked the Cedar notebook into the Cedar regression notebook. Both are retained and independently maintained for different testing schedules."
+      },
+      {
+        "anchor": "Cedar notebook",
+        "spans": [
+          [
+            22,
+            36
+          ],
+          [
+            28,
+            36
+          ]
+        ],
+        "entities": [
+          "customer_book"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Cedar Labs forked the Cedar notebook into the Cedar regression notebook. Both are retained and independently maintained for different testing schedules."
+      },
+      {
+        "anchor": "Cedar regression notebook",
+        "spans": [
+          [
+            46,
+            71
+          ],
+          [
+            63,
+            71
+          ]
+        ],
+        "entities": [
+          "fork_book"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "Cedar Labs forked the Cedar notebook into the Cedar regression notebook. Both are retained and independently maintained for different testing schedules."
+      },
+      {
+        "anchor": "Both",
+        "spans": [
+          [
+            73,
+            77
+          ]
+        ],
+        "entities": [
+          "customer_book",
+          "fork_book"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Cedar Labs forked the Cedar notebook into the Cedar regression notebook. Both are retained and independently maintained for different testing schedules."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r06",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "scratch notebook",
+        "spans": [
+          [
+            9,
+            25
+          ],
+          [
+            17,
+            25
+          ]
+        ],
+        "entities": [],
+        "kind": null,
+        "required": false,
+        "actions": [
+          "not_entity",
+          "unresolved"
+        ],
+        "basis": "I used a scratch notebook for one calculation, then deleted it. The result was 15%. No shared artifact was retained."
+      },
+      {
+        "anchor": "15%",
+        "spans": [
+          [
+            79,
+            82
+          ]
+        ],
+        "entities": [],
+        "kind": null,
+        "required": false,
+        "actions": [
+          "not_entity",
+          "unresolved"
+        ],
+        "basis": "I used a scratch notebook for one calculation, then deleted it. The result was 15%. No shared artifact was retained."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r07",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "scratch notebook",
+        "spans": [
+          [
+            4,
+            20
+          ],
+          [
+            12,
+            20
+          ]
+        ],
+        "entities": [],
+        "kind": null,
+        "required": false,
+        "actions": [
+          "not_entity",
+          "unresolved"
+        ],
+        "basis": "The scratch notebook mentioned yesterday was just that deleted calculation. Repeating scratch notebook here does not refer to a maintained document."
+      },
+      {
+        "anchor": "scratch notebook",
+        "spans": [
+          [
+            86,
+            102
+          ]
+        ],
+        "entities": [],
+        "kind": null,
+        "required": false,
+        "actions": [
+          "not_entity",
+          "unresolved"
+        ],
+        "basis": "The scratch notebook mentioned yesterday was just that deleted calculation. Repeating scratch notebook here does not refer to a maintained document."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r08",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Project Aster",
+        "spans": [
+          [
+            0,
+            13
+          ],
+          [
+            8,
+            13
+          ]
+        ],
+        "entities": [
+          "aster"
+        ],
+        "kind": "project",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Project Aster has a narrower scope this week: measure the local compute stage only. The scope change is a project constraint, not a new workstream."
+      },
+      {
+        "anchor": "scope",
+        "spans": [
+          [
+            29,
+            34
+          ]
+        ],
+        "entities": [],
+        "kind": null,
+        "required": false,
+        "actions": [
+          "not_entity",
+          "unresolved"
+        ],
+        "basis": "Project Aster has a narrower scope this week: measure the local compute stage only. The scope change is a project constraint, not a new workstream."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r09",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Aster scope specification",
+        "spans": [
+          [
+            4,
+            29
+          ]
+        ],
+        "entities": [
+          "spec"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "The Aster scope specification is a separately maintained, versioned agreement for Project Aster. Its acceptance boundaries are reviewed every month."
+      },
+      {
+        "anchor": "Project Aster",
+        "spans": [
+          [
+            82,
+            95
+          ],
+          [
+            90,
+            95
+          ]
+        ],
+        "entities": [
+          "aster"
+        ],
+        "kind": "project",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "The Aster scope specification is a separately maintained, versioned agreement for Project Aster. Its acceptance boundaries are reviewed every month."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r10",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Jordan Vale",
+        "spans": [
+          [
+            0,
+            11
+          ]
+        ],
+        "entities": [
+          "vale"
+        ],
+        "kind": "person",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "Jordan Vale and Jordan Pike joined as engineers."
+      },
+      {
+        "anchor": "Jordan Pike",
+        "spans": [
+          [
+            16,
+            27
+          ]
+        ],
+        "entities": [
+          "pike"
+        ],
+        "kind": "person",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "Jordan Vale and Jordan Pike joined as engineers."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r11",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Jordan",
+        "spans": [
+          [
+            0,
+            6
+          ]
+        ],
+        "entities": [
+          "vale",
+          "pike"
+        ],
+        "kind": "person",
+        "required": true,
+        "actions": [
+          "ambiguous"
+        ],
+        "basis": "Jordan will review the change; the note does not identify which of the two engineers."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r12",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Both reviewers",
+        "spans": [
+          [
+            0,
+            14
+          ]
+        ],
+        "entities": [
+          "vale",
+          "pike"
+        ],
+        "kind": "person",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Both reviewers will attend; that means Jordan Vale and Jordan Pike together."
+      },
+      {
+        "anchor": "Jordan Vale",
+        "spans": [
+          [
+            39,
+            50
+          ]
+        ],
+        "entities": [
+          "vale"
+        ],
+        "kind": "person",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Both reviewers will attend; that means Jordan Vale and Jordan Pike together."
+      },
+      {
+        "anchor": "Jordan Pike",
+        "spans": [
+          [
+            55,
+            66
+          ]
+        ],
+        "entities": [
+          "pike"
+        ],
+        "kind": "person",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Both reviewers will attend; that means Jordan Vale and Jordan Pike together."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r13",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "notebook",
+        "spans": [
+          [
+            4,
+            12
+          ]
+        ],
+        "entities": [],
+        "kind": null,
+        "required": false,
+        "actions": [
+          "not_entity",
+          "unresolved"
+        ],
+        "basis": "The notebook is ready."
+      }
+    ],
+    "updates": [
+      {
+        "at_release": "r14",
+        "mentions": [
+          {
+            "anchor": "notebook",
+            "spans": [
+              [
+                4,
+                12
+              ]
+            ],
+            "entities": [
+              "meridian"
+            ],
+            "kind": "document",
+            "required": true,
+            "actions": [
+              "match"
+            ],
+            "basis": "By the notebook in the parent message I meant the Meridian notebook, our maintained release-verification document, updated and reviewed before every release."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "record_id": "r14",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "the notebook",
+        "spans": [
+          [
+            3,
+            15
+          ]
+        ],
+        "entities": [
+          "meridian"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "By the notebook in the parent message I meant the Meridian notebook, our maintained release-verification document, updated and reviewed before every release."
+      },
+      {
+        "anchor": "Meridian notebook",
+        "spans": [
+          [
+            50,
+            67
+          ],
+          [
+            59,
+            67
+          ]
+        ],
+        "entities": [
+          "meridian"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "By the notebook in the parent message I meant the Meridian notebook, our maintained release-verification document, updated and reviewed before every release."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r15",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Meridian notebook",
+        "spans": [
+          [
+            4,
+            21
+          ],
+          [
+            13,
+            21
+          ]
+        ],
+        "entities": [
+          "meridian"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "The Meridian notebook is now named Meridian validation notebook. It is the same maintained release-verification document with its review history preserved."
+      },
+      {
+        "anchor": "Meridian validation notebook",
+        "spans": [
+          [
+            35,
+            63
+          ],
+          [
+            55,
+            63
+          ]
+        ],
+        "entities": [
+          "meridian"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "The Meridian notebook is now named Meridian validation notebook. It is the same maintained release-verification document with its review history preserved."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r16",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Mira Chen",
+        "spans": [
+          [
+            0,
+            9
+          ]
+        ],
+        "entities": [
+          "mira"
+        ],
+        "kind": "person",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Mira Chen handed maintenance of the Aster performance notebook to Jordan Vale. The document and its revision history are unchanged."
+      },
+      {
+        "anchor": "Aster performance notebook",
+        "spans": [
+          [
+            36,
+            62
+          ],
+          [
+            54,
+            62
+          ]
+        ],
+        "entities": [
+          "research_book"
+        ],
+        "kind": "document",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Mira Chen handed maintenance of the Aster performance notebook to Jordan Vale. The document and its revision history are unchanged."
+      },
+      {
+        "anchor": "Jordan Vale",
+        "spans": [
+          [
+            66,
+            77
+          ]
+        ],
+        "entities": [
+          "vale"
+        ],
+        "kind": "person",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Mira Chen handed maintenance of the Aster performance notebook to Jordan Vale. The document and its revision history are unchanged."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r17",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "Relay API",
+        "spans": [
+          [
+            0,
+            9
+          ]
+        ],
+        "entities": [
+          "relay"
+        ],
+        "kind": "system",
+        "required": true,
+        "actions": [
+          "create",
+          "match"
+        ],
+        "basis": "Relay API is the long-lived service owned by Project Aster. It has its own release schedule and production support responsibility."
+      },
+      {
+        "anchor": "Project Aster",
+        "spans": [
+          [
+            45,
+            58
+          ],
+          [
+            53,
+            58
+          ]
+        ],
+        "entities": [
+          "aster"
+        ],
+        "kind": "project",
+        "required": true,
+        "actions": [
+          "match"
+        ],
+        "basis": "Relay API is the long-lived service owned by Project Aster. It has its own release schedule and production support responsibility."
+      }
+    ],
+    "updates": []
+  },
+  {
+    "record_id": "r18",
+    "case_id": "company",
+    "mentions": [
+      {
+        "anchor": "temporary capture",
+        "spans": [
+          [
+            4,
+            21
+          ]
+        ],
+        "entities": [],
+        "kind": null,
+        "required": false,
+        "actions": [
+          "not_entity",
+          "unresolved"
+        ],
+        "basis": "The temporary capture was discarded after checking the timing. The measurement was 8 ms; no artifact is being maintained from this check."
+      },
+      {
+        "anchor": "8 ms",
+        "spans": [
+          [
+            83,
+            87
+          ]
+        ],
+        "entities": [],
+        "kind": null,
+        "required": false,
+        "actions": [
+          "not_entity",
+          "unresolved"
+        ],
+        "basis": "The temporary capture was discarded after checking the timing. The measurement was 8 ms; no artifact is being maintained from this check."
+      }
+    ],
+    "updates": []
+  }
+]

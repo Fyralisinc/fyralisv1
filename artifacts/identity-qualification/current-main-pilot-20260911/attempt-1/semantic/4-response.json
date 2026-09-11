@@ -1,0 +1,86 @@
+{
+  "objects": [
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_3d543040fe0ae6ff80728d91"
+      },
+      "beliefs": [
+        {
+          "belief": {
+            "token": "olste_3aa228cd3d70f80ba8928b8c8c2c975e"
+          },
+          "topic": null,
+          "lifecycle": null,
+          "statement": "Attributed report: The working agreement targets July 24 conditional on acceptance for a one-region shadow pilot using selected SQL queries and mirrored telemetry in isolated output; it makes no multi-region or general-availability claim.",
+          "retains_existing_meaning": false,
+          "admission_path": "existing_consequence",
+          "consequence": "Noah Williams's independent confirmation that July 24 remains conditional materially supports the pilot's current delivery-planning constraint.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_515ce0b75cf1fde7923d7eae"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_387ebc7ee75cf4dab545a2d5"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What input does the Harbor feed adapter's paused-state wiring currently depend on?",
+          "lifecycle": null,
+          "statement": "Attributed report: Alex Chen said the Harbor feed adapter's paused-state wiring needs Mei Tan's capture shape; Mei Tan said she would provide a sample rather than the full customer capture yet.",
+          "retains_existing_meaning": false,
+          "admission_path": "new_consequence",
+          "consequence": "The required capture shape is an active dependency for the Harbor feed adapter's paused-state wiring.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_515ce0b75cf1fde7923d7eae"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    }
+  ],
+  "open_investigations": [
+    {
+      "tool": "open_investigation",
+      "focus_objects": [
+        {
+          "kind": "object",
+          "token": "h_3d543040fe0ae6ff80728d91"
+        },
+        {
+          "kind": "object",
+          "token": "h_6a92f38918cda698ae3ef273"
+        }
+      ],
+      "question": "What actual gates must be satisfied for the Harbor Juniper shadow pilot's conditional July 24 target?",
+      "materiality": "The gates directly determine whether the pilot's conditional delivery target can proceed and how acceptance should be evaluated.",
+      "resolution_need": "A revised Harbor pilot note or another authoritative company record specifying the actual gates and their acceptance criteria.",
+      "seed_evidence_handles": [
+        {
+          "kind": "evidence",
+          "token": "h_515ce0b75cf1fde7923d7eae"
+        }
+      ]
+    }
+  ],
+  "investigation_decisions": [],
+  "investigation_assessment": {
+    "disposition": "open",
+    "reason": "The actual acceptance gates outrank the narrower capture-shape dependency because they directly govern whether the overall conditional July 24 pilot target can proceed; Noah Williams identifies the Harbor pilot note as the concrete future resolution source.",
+    "covered_investigation": null
+  },
+  "search_questions": [],
+  "no_change_evidence_handles": []
+}

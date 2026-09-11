@@ -336,6 +336,18 @@ class SemanticLoop:
                         request.context.snapshot,
                         direct_state_ids,
                     )
+                    fallback_id = request.config.company_state_owner_object_id
+                    if (
+                        fallback_id is not None
+                        and RunCapability.OBJECT_STATE in request.capabilities
+                    ):
+                        fallback = next(
+                            t for t in object_state_snapshot.targets if t.object_id == fallback_id
+                        )
+                        if fallback.object_kind != ObjectKind.ORGANIZATION:
+                            raise ObjectLocalStateConflict(
+                                "company State owner must be an organization"
+                            )
                     # Existing grounded relationships select reconsideration candidates, not
                     # automatic changes. Traverse through reached owners; keep direct roots direct.
                     frontier = direct_state_ids
@@ -973,6 +985,18 @@ class SemanticLoop:
             repair_scope=repair_scope,
             object_local_states=object_local_states,
             object_state_target_handles=object_state_target_handles,
+            company_state_fallback_handle=(
+                make_run_handle(
+                    request.tenant_id,
+                    request.context.snapshot,
+                    HandleKind.OBJECT,
+                    str(request.config.company_state_owner_object_id),
+                )
+                if request.config.company_state_owner_object_id is not None
+                and request.mode != RunMode.QUESTION
+                and RunCapability.OBJECT_STATE in request.capabilities
+                else None
+            ),
             required_state_review_entry_handles=required_state_review_entry_handles,
             max_questions_per_search=request.config.max_questions_per_search,
             remaining_search_rounds=remaining_search_rounds,
@@ -2163,7 +2187,13 @@ def _object_state_target_ids(
                 object_id
                 for handle in handles
                 for object_id in evidence_by_handle[handle].bound_object_ids
-            },
+            }
+            | (
+                {request.config.company_state_owner_object_id}
+                if request.config.company_state_owner_object_id is not None
+                and RunCapability.OBJECT_STATE in request.capabilities
+                else set()
+            ),
             key=str,
         )
     )
@@ -2780,6 +2810,7 @@ def _state_support_with_ordinal(
     return make_object_local_state_support_mutation(
         operation_ordinal=ordinal,
         object_id=support.object_id,
+        company_state_owner_object_id=support.company_state_owner_object_id,
         expected_object_version=support.expected_object_version,
         entry_version_id=support.entry_version_id,
         evidence_id=support.evidence_id,
@@ -2823,6 +2854,7 @@ def _object_state_formation_context(
     )
     return ObjectLocalStateFormationContext(
         turn_request_digest=turn_request_digest(turn),
+        company_state_owner_object_id=context.company_state_owner_object_id,
         model_evidence_ids=tuple(evidence_by_handle[item] for item in model_handles),
         trigger_evidence_ids=tuple(evidence_by_handle[item] for item in trigger_handles),
         previous_evidence_id=(
@@ -3144,7 +3176,7 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
     source_handles = {item.source_handle for item in selected_evidence}
     object_handles = {
         *target_handles,
-        *(handle for item in selected_evidence for handle in item.bound_object_handles),
+        *(handle for item in selected_evidence for handle in item.context_object_handles),
         *(
             item.author_object_handle
             for item in selected_evidence
@@ -3221,6 +3253,11 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
             "search_results": (),
             "object_local_states": object_local_states,
             "object_state_target_handles": target_handles,
+            "company_state_fallback_handle": (
+                turn.company_state_fallback_handle
+                if turn.company_state_fallback_handle in target_handles
+                else None
+            ),
             "required_state_review_entry_handles": tuple(
                 handle
                 for handle in turn.required_state_review_entry_handles
@@ -3615,7 +3652,9 @@ def _requires_constrained_investigation_reference_repair(pending: _PendingRepair
         and bool(pending.scope.invalid_calls)
         and all(isinstance(call, InvestigateCall) for call in pending.scope.invalid_calls)
         and all(
-            diagnostic.startswith("unresolved_reference[")
+            diagnostic.startswith(
+                ("unresolved_reference[", "citation_admission_failed[investigation ")
+            )
             for code in diagnostics
             for diagnostic in code.split("|")
         )
@@ -4058,12 +4097,24 @@ def _admission_context(
         principal=request.principal,
         object_registry_version=state.exposure.snapshot.object_cutoff_version,
         current_binding_ids=state.exposure.current_binding_ids,
+        company_state_owner_object_id=(
+            request.config.company_state_owner_object_id
+            if RunCapability.OBJECT_STATE in request.capabilities
+            else None
+        ),
         evidence=tuple(
             IssuedEvidence(
                 handle=item.handle,
                 evidence_id=item.evidence_id,
                 bound_object_ids=item.bound_object_ids,
                 author_object_id=item.author_object_id,
+                uncertain_references=tuple(
+                    reference
+                    for evidence in state.context.visible_evidence
+                    if evidence.handle == item.handle
+                    for reference in evidence.references
+                    if reference.resolution_kind in {"ambiguous", "unresolved"}
+                ),
             )
             for item in state.exposure.evidence
             if item.handle in model_evidence

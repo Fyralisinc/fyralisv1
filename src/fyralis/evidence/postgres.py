@@ -177,7 +177,40 @@ class EvidenceLedger:
                 )
             return _row_to_descriptor(row)
 
+    def append_for_identity(self, candidate: EvidenceCandidate, command_id: str) -> AppendResult:
+        """Append durably with an unclaimable route until this command completes identity."""
+        return self._append(candidate, command_id, identity_hold=True)
+
+    def release_identity_route(self, tenant_id: TenantId, command_id: str) -> None:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            receipt = _load_receipt(cursor, tenant_id, command_id)
+            if receipt is None:
+                raise EvidenceCommandConflict("identity append receipt is absent")
+            result = _result_from_receipt(cursor, receipt)
+            self._check_identity_route(cursor, result, command_id)
+            cursor.execute(
+                "UPDATE evidence.route_outbox SET identity_ready=true "
+                "WHERE tenant_id=%s AND identity_command_id=%s",
+                (str(tenant_id), command_id),
+            )
+
+    @staticmethod
+    def _check_identity_route(cursor: Any, result: AppendResult, command_id: str) -> None:
+        cursor.execute(
+            "SELECT identity_command_id FROM evidence.route_outbox "
+            "WHERE tenant_id=%s AND evidence_id=%s",
+            (str(result.evidence.candidate.tenant_id), str(result.evidence.evidence_id)),
+        )
+        rows = cursor.fetchall()
+        if any(row["identity_command_id"] != command_id for row in rows):
+            raise EvidenceCommandConflict("Evidence route is owned by another ingestion path")
+
     def append(self, candidate: EvidenceCandidate, command_id: str) -> AppendResult:
+        return self._append(candidate, command_id, identity_hold=False)
+
+    def _append(
+        self, candidate: EvidenceCandidate, command_id: str, *, identity_hold: bool
+    ) -> AppendResult:
         if not command_id.strip():
             raise ValueError("command_id cannot be blank")
         digest = stable_payload_digest(candidate)
@@ -194,7 +227,10 @@ class EvidenceLedger:
                     raise EvidenceCommandConflict(
                         "command replay changed its EvidenceCandidate payload"
                     )
-                return _result_from_receipt(cursor, receipt)
+                result = _result_from_receipt(cursor, receipt)
+                if identity_hold:
+                    self._check_identity_route(cursor, result, command_id)
+                return result
 
             descriptor = _latest_descriptor(
                 cursor, candidate.tenant_id, candidate.source_instance_id
@@ -270,6 +306,8 @@ class EvidenceLedger:
                     old_head_evidence_id=None if head is None else head.evidence_id,
                     new_head_evidence_id=None if head is None else head.evidence_id,
                 )
+                if identity_hold:
+                    self._check_identity_route(cursor, result, command_id)
                 _insert_receipt(cursor, candidate.tenant_id, command_id, digest, result, now)
                 self._hit("after_receipt_insert")
                 return result
@@ -415,6 +453,13 @@ class EvidenceLedger:
                 if new_head_id is None:
                     raise RuntimeError("a semantic route requires a new head")
                 _insert_outbox(cursor, result, now)
+                if identity_hold:
+                    cursor.execute(
+                        "UPDATE evidence.route_outbox "
+                        "SET identity_ready=false, identity_command_id=%s "
+                        "WHERE tenant_id=%s AND evidence_id=%s",
+                        (command_id, str(candidate.tenant_id), str(evidence_id)),
+                    )
                 self._hit("after_outbox_insert")
             _insert_receipt(cursor, candidate.tenant_id, command_id, digest, result, now)
             self._hit("after_receipt_insert")
@@ -680,7 +725,7 @@ class EvidenceLedger:
                     WITH selected AS (
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
-                        WHERE tenant_id = %s
+                        WHERE identity_ready AND tenant_id = %s
                           AND (%s::text IS NULL OR semantic_route = %s)
                           AND (
                               status = 'pending'
@@ -745,7 +790,7 @@ class EvidenceLedger:
                     WITH selected AS (
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
-                        WHERE tenant_id = %s
+                        WHERE identity_ready AND tenant_id = %s
                           AND event_id = ANY(%s::text[])
                           AND (
                               status = 'pending'

@@ -608,6 +608,18 @@
             "title": "Bootstrap Max Characters",
             "type": "integer"
           },
+          "company_state_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Company State Owner Object Id"
+          },
           "investigation_focus_suppression_after_no_progress": {
             "default": 3,
             "maximum": 100,
@@ -708,7 +720,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v72-related-updates",
+            "default": "semantic-state-backed-answering-v73-material-uncertainty",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -771,7 +783,7 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v72-related-updates",
+          "prompt_version": "semantic-state-backed-answering-v73-material-uncertainty",
           "protocol_version": "capability-calls-v38",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
@@ -14000,6 +14012,1523 @@
       "propositions"
     ]
   },
+  "fyralis.objects.discovery.IdentityAnchoringIssue": {
+    "$defs": {
+      "IdentityMention": {
+        "additionalProperties": false,
+        "properties": {
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "quote"
+        ],
+        "title": "IdentityMention",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "mention": {
+        "$ref": "#/$defs/IdentityMention"
+      },
+      "proposal_index": {
+        "minimum": 0,
+        "title": "Proposal Index",
+        "type": "integer"
+      },
+      "reason": {
+        "const": "ambiguous_location",
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "proposal_index",
+      "mention",
+      "reason"
+    ]
+  },
+  "fyralis.objects.discovery.IdentityCandidate": {
+    "$defs": {
+      "IdentityPriorBinding": {
+        "additionalProperties": false,
+        "description": "A previous interpretation, never independent evidence of identity.",
+        "properties": {
+          "mention": {
+            "title": "Mention",
+            "type": "string"
+          },
+          "object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Object Ids",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "resolved",
+              "ambiguous",
+              "unresolved",
+              "invalidated"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mention",
+          "status"
+        ],
+        "title": "IdentityPriorBinding",
+        "type": "object"
+      },
+      "IdentitySource": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "author_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Author Object Id"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "historical": {
+            "default": false,
+            "title": "Historical",
+            "type": "boolean"
+          },
+          "prior_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentityPriorBinding"
+            },
+            "title": "Prior Bindings",
+            "type": "array"
+          },
+          "revision_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Key"
+          },
+          "source_instance_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Instance Id"
+          },
+          "source_item_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Item Key"
+          },
+          "source_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Locator"
+          },
+          "source_start": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Start"
+          },
+          "source_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Updated At"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "text"
+        ],
+        "title": "IdentitySource",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "aliases": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Aliases",
+        "type": "array"
+      },
+      "evidence": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/IdentitySource"
+        },
+        "title": "Evidence",
+        "type": "array"
+      },
+      "kind": {
+        "$ref": "#/$defs/ObjectKind"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "object_id": {
+        "title": "Object Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "object_id",
+      "name",
+      "kind"
+    ]
+  },
+  "fyralis.objects.discovery.IdentityContext": {
+    "$defs": {
+      "IdentityCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Aliases",
+            "type": "array"
+          },
+          "evidence": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentitySource"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/$defs/ObjectKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_id",
+          "name",
+          "kind"
+        ],
+        "title": "IdentityCandidate",
+        "type": "object"
+      },
+      "IdentityPriorBinding": {
+        "additionalProperties": false,
+        "description": "A previous interpretation, never independent evidence of identity.",
+        "properties": {
+          "mention": {
+            "title": "Mention",
+            "type": "string"
+          },
+          "object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Object Ids",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "resolved",
+              "ambiguous",
+              "unresolved",
+              "invalidated"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mention",
+          "status"
+        ],
+        "title": "IdentityPriorBinding",
+        "type": "object"
+      },
+      "IdentitySource": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "default": [],
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Attributes",
+            "type": "array"
+          },
+          "author_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Author Object Id"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "historical": {
+            "default": false,
+            "title": "Historical",
+            "type": "boolean"
+          },
+          "prior_bindings": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentityPriorBinding"
+            },
+            "title": "Prior Bindings",
+            "type": "array"
+          },
+          "revision_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Revision Key"
+          },
+          "source_instance_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Instance Id"
+          },
+          "source_item_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Item Key"
+          },
+          "source_locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Locator"
+          },
+          "source_start": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Start"
+          },
+          "source_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Updated At"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "text"
+        ],
+        "title": "IdentitySource",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "candidate_coverage_complete": {
+        "default": true,
+        "title": "Candidate Coverage Complete",
+        "type": "boolean"
+      },
+      "candidates": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/IdentityCandidate"
+        },
+        "title": "Candidates",
+        "type": "array"
+      },
+      "context": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/IdentitySource"
+        },
+        "title": "Context",
+        "type": "array"
+      },
+      "trigger": {
+        "$ref": "#/$defs/IdentitySource"
+      }
+    },
+    "required": [
+      "trigger"
+    ]
+  },
+  "fyralis.objects.discovery.IdentityMention": {
+    "additionalProperties": false,
+    "properties": {
+      "quote": {
+        "minLength": 1,
+        "title": "Quote",
+        "type": "string"
+      },
+      "text": {
+        "minLength": 1,
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "text",
+      "quote"
+    ]
+  },
+  "fyralis.objects.discovery.IdentityModelOutput": {
+    "$defs": {
+      "IdentityMention": {
+        "additionalProperties": false,
+        "properties": {
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "quote"
+        ],
+        "title": "IdentityMention",
+        "type": "object"
+      },
+      "IdentityModelProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "match",
+              "create",
+              "ambiguous",
+              "unresolved",
+              "not_entity"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "author_fallback": {
+            "default": false,
+            "title": "Author Fallback",
+            "type": "boolean"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObjectKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "local_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Local Id"
+          },
+          "mention": {
+            "$ref": "#/$defs/IdentityMention"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "support": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentitySupport"
+            },
+            "title": "Support",
+            "type": "array"
+          },
+          "targets": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "mention"
+        ],
+        "title": "IdentityModelProposal",
+        "type": "object"
+      },
+      "IdentitySupport": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "quote"
+        ],
+        "title": "IdentitySupport",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "proposals": {
+        "items": {
+          "$ref": "#/$defs/IdentityModelProposal"
+        },
+        "maxItems": 100,
+        "title": "Proposals",
+        "type": "array"
+      }
+    },
+    "required": [
+      "proposals"
+    ]
+  },
+  "fyralis.objects.discovery.IdentityModelProposal": {
+    "$defs": {
+      "IdentityMention": {
+        "additionalProperties": false,
+        "properties": {
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "quote"
+        ],
+        "title": "IdentityMention",
+        "type": "object"
+      },
+      "IdentitySupport": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "quote"
+        ],
+        "title": "IdentitySupport",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "match",
+          "create",
+          "ambiguous",
+          "unresolved",
+          "not_entity"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "author_fallback": {
+        "default": false,
+        "title": "Author Fallback",
+        "type": "boolean"
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ObjectKind"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "local_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Local Id"
+      },
+      "mention": {
+        "$ref": "#/$defs/IdentityMention"
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Name"
+      },
+      "reason": {
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      },
+      "support": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/IdentitySupport"
+        },
+        "title": "Support",
+        "type": "array"
+      },
+      "targets": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Targets",
+        "type": "array"
+      }
+    },
+    "required": [
+      "action",
+      "reason",
+      "mention"
+    ]
+  },
+  "fyralis.objects.discovery.IdentityOutput": {
+    "$defs": {
+      "IdentityAnchoringIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "mention": {
+            "$ref": "#/$defs/IdentityMention"
+          },
+          "proposal_index": {
+            "minimum": 0,
+            "title": "Proposal Index",
+            "type": "integer"
+          },
+          "reason": {
+            "const": "ambiguous_location",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_index",
+          "mention",
+          "reason"
+        ],
+        "title": "IdentityAnchoringIssue",
+        "type": "object"
+      },
+      "IdentityMention": {
+        "additionalProperties": false,
+        "properties": {
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "quote"
+        ],
+        "title": "IdentityMention",
+        "type": "object"
+      },
+      "IdentityProposal": {
+        "additionalProperties": false,
+        "description": "Trusted canonical decision; offsets are calculated by code.",
+        "properties": {
+          "action": {
+            "enum": [
+              "match",
+              "create",
+              "ambiguous",
+              "unresolved",
+              "not_entity"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "author_fallback": {
+            "default": false,
+            "title": "Author Fallback",
+            "type": "boolean"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObjectKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "local_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Local Id"
+          },
+          "mention": {
+            "$ref": "#/$defs/Mention"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "support": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentitySupport"
+            },
+            "title": "Support",
+            "type": "array"
+          },
+          "targets": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "mention"
+        ],
+        "title": "IdentityProposal",
+        "type": "object"
+      },
+      "IdentitySupport": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "quote"
+        ],
+        "title": "IdentitySupport",
+        "type": "object"
+      },
+      "Mention": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end"
+        ],
+        "title": "Mention",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "model_response_json": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Model Response Json"
+      },
+      "proposals": {
+        "items": {
+          "$ref": "#/$defs/IdentityProposal"
+        },
+        "maxItems": 100,
+        "title": "Proposals",
+        "type": "array"
+      },
+      "unanchored_mentions": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/IdentityAnchoringIssue"
+        },
+        "title": "Unanchored Mentions",
+        "type": "array"
+      }
+    },
+    "required": [
+      "proposals"
+    ]
+  },
+  "fyralis.objects.discovery.IdentityPriorBinding": {
+    "additionalProperties": false,
+    "properties": {
+      "mention": {
+        "title": "Mention",
+        "type": "string"
+      },
+      "object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Object Ids",
+        "type": "array"
+      },
+      "status": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "invalidated"
+        ],
+        "title": "Status",
+        "type": "string"
+      }
+    },
+    "required": [
+      "mention",
+      "status"
+    ]
+  },
+  "fyralis.objects.discovery.IdentityProposal": {
+    "$defs": {
+      "IdentitySupport": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "quote"
+        ],
+        "title": "IdentitySupport",
+        "type": "object"
+      },
+      "Mention": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end"
+        ],
+        "title": "Mention",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "enum": [
+          "match",
+          "create",
+          "ambiguous",
+          "unresolved",
+          "not_entity"
+        ],
+        "title": "Action",
+        "type": "string"
+      },
+      "author_fallback": {
+        "default": false,
+        "title": "Author Fallback",
+        "type": "boolean"
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ObjectKind"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "local_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Local Id"
+      },
+      "mention": {
+        "$ref": "#/$defs/Mention"
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Name"
+      },
+      "reason": {
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      },
+      "support": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/IdentitySupport"
+        },
+        "title": "Support",
+        "type": "array"
+      },
+      "targets": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Targets",
+        "type": "array"
+      }
+    },
+    "required": [
+      "action",
+      "reason",
+      "mention"
+    ]
+  },
+  "fyralis.objects.discovery.IdentitySource": {
+    "$defs": {
+      "IdentityPriorBinding": {
+        "additionalProperties": false,
+        "description": "A previous interpretation, never independent evidence of identity.",
+        "properties": {
+          "mention": {
+            "title": "Mention",
+            "type": "string"
+          },
+          "object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Object Ids",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "resolved",
+              "ambiguous",
+              "unresolved",
+              "invalidated"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mention",
+          "status"
+        ],
+        "title": "IdentityPriorBinding",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "attributes": {
+        "default": [],
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Attributes",
+        "type": "array"
+      },
+      "author_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Author Object Id"
+      },
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "historical": {
+        "default": false,
+        "title": "Historical",
+        "type": "boolean"
+      },
+      "prior_bindings": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/IdentityPriorBinding"
+        },
+        "title": "Prior Bindings",
+        "type": "array"
+      },
+      "revision_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Revision Key"
+      },
+      "source_instance_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Source Instance Id"
+      },
+      "source_item_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Source Item Key"
+      },
+      "source_locator": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Source Locator"
+      },
+      "source_start": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Source Start"
+      },
+      "source_updated_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Source Updated At"
+      },
+      "text": {
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "evidence_id",
+      "text"
+    ]
+  },
+  "fyralis.objects.discovery.IdentitySupport": {
+    "additionalProperties": false,
+    "properties": {
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "quote": {
+        "minLength": 1,
+        "title": "Quote",
+        "type": "string"
+      }
+    },
+    "required": [
+      "evidence_id",
+      "quote"
+    ]
+  },
+  "fyralis.objects.identity_service.DirectoryIdentity": {
+    "$defs": {
+      "Mention": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end"
+        ],
+        "title": "Mention",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "handle": {
+        "title": "Handle",
+        "type": "string"
+      },
+      "mention": {
+        "$ref": "#/$defs/Mention"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "native_id": {
+        "title": "Native Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "native_id",
+      "handle",
+      "name",
+      "mention"
+    ]
+  },
+  "fyralis.objects.identity_service.IdentityResult": {
+    "additionalProperties": false,
+    "properties": {
+      "binding_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Binding Ids",
+        "type": "array"
+      },
+      "created_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Created Object Ids",
+        "type": "array"
+      },
+      "unresolved_count": {
+        "default": 0,
+        "title": "Unresolved Count",
+        "type": "integer"
+      }
+    },
+    "required": []
+  },
   "fyralis.objects.types.AddAliasRequest": {
     "additionalProperties": false,
     "properties": {
@@ -14346,7 +15875,8 @@
         "enum": [
           "resolved",
           "ambiguous",
-          "unresolved"
+          "unresolved",
+          "attributed"
         ],
         "title": "ResolutionKind",
         "type": "string"
@@ -14390,6 +15920,267 @@
       "binding_watermark"
     ]
   },
+  "fyralis.objects.types.ContextualBindEvidenceRequest": {
+    "$defs": {
+      "Mention": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end"
+        ],
+        "title": "Mention",
+        "type": "object"
+      },
+      "PrincipalContext": {
+        "additionalProperties": false,
+        "properties": {
+          "compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "policy_version": {
+            "minimum": 1,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "principal_id": {
+            "title": "Principal Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "principal_id",
+          "policy_version"
+        ],
+        "title": "PrincipalContext",
+        "type": "object"
+      },
+      "SourceReferenceInput": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace": {
+            "minLength": 1,
+            "title": "Namespace",
+            "type": "string"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "value": {
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_instance_id",
+          "namespace",
+          "value"
+        ],
+        "title": "SourceReferenceInput",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "author_fallback": {
+        "default": false,
+        "title": "Author Fallback",
+        "type": "boolean"
+      },
+      "collective": {
+        "default": false,
+        "title": "Collective",
+        "type": "boolean"
+      },
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "expected_current_binding_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Current Binding Id"
+      },
+      "expected_registry_version": {
+        "minimum": 0,
+        "title": "Expected Registry Version",
+        "type": "integer"
+      },
+      "mention": {
+        "$ref": "#/$defs/Mention"
+      },
+      "principal": {
+        "$ref": "#/$defs/PrincipalContext"
+      },
+      "resolver_version": {
+        "minLength": 1,
+        "title": "Resolver Version",
+        "type": "string"
+      },
+      "selected_object_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Selected Object Ids",
+        "type": "array"
+      },
+      "source_reference": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/SourceReferenceInput"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "support_evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Support Evidence Ids",
+        "type": "array"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "evidence_id",
+      "mention",
+      "resolver_version",
+      "principal",
+      "selected_object_ids",
+      "support_evidence_ids",
+      "expected_registry_version"
+    ]
+  },
+  "fyralis.objects.types.CorrectIdentityRequest": {
+    "$defs": {
+      "PrincipalContext": {
+        "additionalProperties": false,
+        "properties": {
+          "compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "policy_version": {
+            "minimum": 1,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "principal_id": {
+            "title": "Principal Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "principal_id",
+          "policy_version"
+        ],
+        "title": "PrincipalContext",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "expected_object_registry_version": {
+        "minimum": 0,
+        "title": "Expected Object Registry Version",
+        "type": "integer"
+      },
+      "principal": {
+        "$ref": "#/$defs/PrincipalContext"
+      },
+      "quote": {
+        "minLength": 1,
+        "title": "Quote",
+        "type": "string"
+      },
+      "reason": {
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      },
+      "source_object_id": {
+        "title": "Source Object Id",
+        "type": "string"
+      },
+      "target_object_id": {
+        "title": "Target Object Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_object_id",
+      "target_object_id",
+      "expected_object_registry_version",
+      "principal",
+      "evidence_id",
+      "quote",
+      "reason"
+    ]
+  },
   "fyralis.objects.types.EvidenceObjectBinding": {
     "$defs": {
       "Mention": {
@@ -14423,7 +16214,8 @@
         "enum": [
           "resolved",
           "ambiguous",
-          "unresolved"
+          "unresolved",
+          "attributed"
         ],
         "title": "ResolutionKind",
         "type": "string"
@@ -14589,7 +16381,8 @@
         "enum": [
           "resolved",
           "ambiguous",
-          "unresolved"
+          "unresolved",
+          "attributed"
         ],
         "title": "ResolutionKind",
         "type": "string"
@@ -15388,7 +17181,8 @@
         "enum": [
           "resolved",
           "ambiguous",
-          "unresolved"
+          "unresolved",
+          "attributed"
         ],
         "title": "ResolutionKind",
         "type": "string"
@@ -16585,6 +18379,14 @@
             "title": "Recorded At",
             "type": "string"
           },
+          "references": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
           "revision_key": {
             "anyOf": [
               {
@@ -16841,6 +18643,46 @@
         "title": "ContextProposition",
         "type": "object"
       },
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
+        "type": "object"
+      },
       "ContextSource": {
         "additionalProperties": false,
         "properties": {
@@ -17068,6 +18910,16 @@
         ],
         "title": "ReconciliationCoverage",
         "type": "object"
+      },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
+        "type": "string"
       },
       "RetrievalLane": {
         "enum": [
@@ -17403,6 +19255,46 @@
   },
   "fyralis.retrieval.types.ContextEvidence": {
     "$defs": {
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
+        "type": "object"
+      },
       "HandleKind": {
         "enum": [
           "evidence",
@@ -17411,6 +19303,16 @@
           "source_instance"
         ],
         "title": "HandleKind",
+        "type": "string"
+      },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
         "type": "string"
       },
       "RunHandle": {
@@ -17564,6 +19466,14 @@
         "format": "date-time",
         "title": "Recorded At",
         "type": "string"
+      },
+      "references": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ContextReference"
+        },
+        "title": "References",
+        "type": "array"
       },
       "revision_key": {
         "anyOf": [
@@ -17879,6 +19789,86 @@
       "basis_evidence_handles",
       "proposition_version",
       "is_current"
+    ]
+  },
+  "fyralis.retrieval.types.ContextReference": {
+    "$defs": {
+      "HandleKind": {
+        "enum": [
+          "evidence",
+          "object",
+          "proposition",
+          "source_instance"
+        ],
+        "title": "HandleKind",
+        "type": "string"
+      },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
+        "type": "string"
+      },
+      "RunHandle": {
+        "additionalProperties": false,
+        "description": "An opaque run-local reference issued to the semantic model.",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/HandleKind"
+          },
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "title": "RunHandle",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "end": {
+        "exclusiveMinimum": 0,
+        "title": "End",
+        "type": "integer"
+      },
+      "object_handles": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "title": "Object Handles",
+        "type": "array"
+      },
+      "resolution_kind": {
+        "$ref": "#/$defs/ResolutionKind"
+      },
+      "start": {
+        "minimum": 0,
+        "title": "Start",
+        "type": "integer"
+      },
+      "text": {
+        "minLength": 1,
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "text",
+      "start",
+      "end",
+      "resolution_kind"
     ]
   },
   "fyralis.retrieval.types.ContextSource": {
@@ -18294,6 +20284,14 @@
             "title": "Recorded At",
             "type": "string"
           },
+          "references": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
           "revision_key": {
             "anyOf": [
               {
@@ -18464,6 +20462,46 @@
         "title": "ContextObject",
         "type": "object"
       },
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
+        "type": "object"
+      },
       "ContextSource": {
         "additionalProperties": false,
         "properties": {
@@ -18515,6 +20553,16 @@
           "source_instance"
         ],
         "title": "HandleKind",
+        "type": "string"
+      },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
         "type": "string"
       },
       "RunHandle": {
@@ -20097,6 +22145,14 @@
             "title": "Recorded At",
             "type": "string"
           },
+          "references": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
           "revision_key": {
             "anyOf": [
               {
@@ -20351,6 +22407,46 @@
           "is_current"
         ],
         "title": "ContextProposition",
+        "type": "object"
+      },
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
         "type": "object"
       },
       "ContextSource": {
@@ -20700,6 +22796,16 @@
         ],
         "title": "ReconciliationCoverage",
         "type": "object"
+      },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
+        "type": "string"
       },
       "RetrievalBudget": {
         "additionalProperties": false,
@@ -21211,6 +23317,46 @@
   },
   "fyralis.semantic_loop.admission.AdmissionContext": {
     "$defs": {
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
+        "type": "object"
+      },
       "HandleKind": {
         "enum": [
           "evidence",
@@ -21250,6 +23396,14 @@
           },
           "handle": {
             "$ref": "#/$defs/RunHandle"
+          },
+          "uncertain_references": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextReference"
+            },
+            "title": "Uncertain References",
+            "type": "array"
           }
         },
         "required": [
@@ -21379,6 +23533,16 @@
         "title": "PrincipalContext",
         "type": "object"
       },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
+        "type": "string"
+      },
       "RunHandle": {
         "additionalProperties": false,
         "description": "An opaque run-local reference issued to the semantic model.",
@@ -21403,6 +23567,18 @@
     },
     "additionalProperties": false,
     "properties": {
+      "company_state_owner_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Company State Owner Object Id"
+      },
       "corroboration_proposition_handles": {
         "default": [],
         "items": {
@@ -21783,6 +23959,46 @@
   },
   "fyralis.semantic_loop.admission.IssuedEvidence": {
     "$defs": {
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
+        "type": "object"
+      },
       "HandleKind": {
         "enum": [
           "evidence",
@@ -21791,6 +24007,16 @@
           "source_instance"
         ],
         "title": "HandleKind",
+        "type": "string"
+      },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
         "type": "string"
       },
       "RunHandle": {
@@ -21843,6 +24069,14 @@
       },
       "handle": {
         "$ref": "#/$defs/RunHandle"
+      },
+      "uncertain_references": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ContextReference"
+        },
+        "title": "Uncertain References",
+        "type": "array"
       }
     },
     "required": [
@@ -22682,6 +24916,46 @@
         "title": "ActivatedInvestigation",
         "type": "object"
       },
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
+        "type": "object"
+      },
       "HandleKind": {
         "enum": [
           "evidence",
@@ -22880,6 +25154,14 @@
             "format": "date-time",
             "title": "Recorded At",
             "type": "string"
+          },
+          "references": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextReference"
+            },
+            "title": "References",
+            "type": "array"
           },
           "revision_key": {
             "anyOf": [
@@ -23141,6 +25423,16 @@
         "title": "ReconciliationStableQuestion",
         "type": "object"
       },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
+        "type": "string"
+      },
       "RunHandle": {
         "additionalProperties": false,
         "description": "An opaque run-local reference issued to the semantic model.",
@@ -23204,6 +25496,17 @@
         "title": "Allowed Tools",
         "type": "array"
       },
+      "company_state_fallback_handle": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RunHandle"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "company_timeline_cutoff": {
         "format": "date-time",
         "title": "Company Timeline Cutoff",
@@ -23255,23 +25558,6 @@
         "minimum": 0,
         "title": "Remaining Search Rounds",
         "type": "integer"
-      },
-      "repair_invalid_tools": {
-        "default": [],
-        "items": {
-          "$ref": "#/$defs/SemanticToolName"
-        },
-        "title": "Repair Invalid Tools",
-        "type": "array"
-      },
-      "repair_issue_codes": {
-        "default": [],
-        "items": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "title": "Repair Issue Codes",
-        "type": "array"
       },
       "signal_type_catalog_version": {
         "minLength": 1,
@@ -23883,6 +26169,46 @@
   },
   "fyralis.semantic_loop.belief_reconciliation.ReconciliationEvidence": {
     "$defs": {
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
+        "type": "object"
+      },
       "HandleKind": {
         "enum": [
           "evidence",
@@ -23891,6 +26217,16 @@
           "source_instance"
         ],
         "title": "HandleKind",
+        "type": "string"
+      },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
         "type": "string"
       },
       "RunHandle": {
@@ -23983,6 +26319,14 @@
         "format": "date-time",
         "title": "Recorded At",
         "type": "string"
+      },
+      "references": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ContextReference"
+        },
+        "title": "References",
+        "type": "array"
       },
       "revision_key": {
         "anyOf": [
@@ -26726,6 +29070,18 @@
         "additionalProperties": false,
         "description": "Exact model-visible inputs present when one Object state version was formed.",
         "properties": {
+          "company_state_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Company State Owner Object Id"
+          },
           "formation_mode": {
             "default": "observed",
             "enum": [
@@ -27321,6 +29677,18 @@
     },
     "additionalProperties": false,
     "properties": {
+      "company_state_owner_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Company State Owner Object Id"
+      },
       "formation_mode": {
         "default": "observed",
         "enum": [
@@ -27744,6 +30112,18 @@
         "additionalProperties": false,
         "description": "Exact model-visible inputs present when one Object state version was formed.",
         "properties": {
+          "company_state_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Company State Owner Object Id"
+          },
           "formation_mode": {
             "default": "observed",
             "enum": [
@@ -34681,6 +37061,18 @@
         "title": "Bootstrap Max Characters",
         "type": "integer"
       },
+      "company_state_owner_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Company State Owner Object Id"
+      },
       "investigation_focus_suppression_after_no_progress": {
         "default": 3,
         "maximum": 100,
@@ -34781,7 +37173,7 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v72-related-updates",
+        "default": "semantic-state-backed-answering-v73-material-uncertainty",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
@@ -37938,6 +40330,14 @@
             "title": "Recorded At",
             "type": "string"
           },
+          "references": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
           "revision_key": {
             "anyOf": [
               {
@@ -38192,6 +40592,46 @@
           "is_current"
         ],
         "title": "ContextProposition",
+        "type": "object"
+      },
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
         "type": "object"
       },
       "ContextSource": {
@@ -38456,6 +40896,16 @@
         "title": "ReconciliationCoverage",
         "type": "object"
       },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
+        "type": "string"
+      },
       "RetrievalLane": {
         "enum": [
           "proposition",
@@ -38681,6 +41131,18 @@
             "title": "Bootstrap Max Characters",
             "type": "integer"
           },
+          "company_state_owner_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Company State Owner Object Id"
+          },
           "investigation_focus_suppression_after_no_progress": {
             "default": 3,
             "maximum": 100,
@@ -38781,7 +41243,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v72-related-updates",
+            "default": "semantic-state-backed-answering-v73-material-uncertainty",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -38880,7 +41342,7 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v72-related-updates",
+          "prompt_version": "semantic-state-backed-answering-v73-material-uncertainty",
           "protocol_version": "capability-calls-v38",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
@@ -39047,6 +41509,14 @@
             "format": "date-time",
             "title": "Recorded At",
             "type": "string"
+          },
+          "references": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextReference"
+            },
+            "title": "References",
+            "type": "array"
           },
           "revision_key": {
             "anyOf": [
@@ -39304,6 +41774,46 @@
         "title": "ContextProposition",
         "type": "object"
       },
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
+        "type": "object"
+      },
       "ContextSource": {
         "additionalProperties": false,
         "properties": {
@@ -39355,6 +41865,16 @@
           "source_instance"
         ],
         "title": "HandleKind",
+        "type": "string"
+      },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
         "type": "string"
       },
       "RunHandle": {
@@ -39600,6 +42120,14 @@
             "title": "Recorded At",
             "type": "string"
           },
+          "references": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
           "revision_key": {
             "anyOf": [
               {
@@ -39856,6 +42384,46 @@
         "title": "ContextProposition",
         "type": "object"
       },
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
+        "type": "object"
+      },
       "ContextSource": {
         "additionalProperties": false,
         "properties": {
@@ -39907,6 +42475,16 @@
           "source_instance"
         ],
         "title": "HandleKind",
+        "type": "string"
+      },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
         "type": "string"
       },
       "RunHandle": {
@@ -40771,6 +43349,14 @@
             "title": "Recorded At",
             "type": "string"
           },
+          "references": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ContextReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
           "revision_key": {
             "anyOf": [
               {
@@ -41025,6 +43611,46 @@
           "is_current"
         ],
         "title": "ContextProposition",
+        "type": "object"
+      },
+      "ContextReference": {
+        "additionalProperties": false,
+        "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "resolution_kind": {
+            "$ref": "#/$defs/ResolutionKind"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end",
+          "resolution_kind"
+        ],
+        "title": "ContextReference",
         "type": "object"
       },
       "ContextSource": {
@@ -41932,6 +44558,16 @@
         ],
         "title": "ReplaceCall",
         "type": "object"
+      },
+      "ResolutionKind": {
+        "enum": [
+          "resolved",
+          "ambiguous",
+          "unresolved",
+          "attributed"
+        ],
+        "title": "ResolutionKind",
+        "type": "string"
       },
       "ResolveInvestigationCall": {
         "additionalProperties": false,
@@ -43257,6 +45893,17 @@
         "anyOf": [
           {
             "$ref": "#/$defs/StateCoherenceReview"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "company_state_fallback_handle": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RunHandle"
           },
           {
             "type": "null"

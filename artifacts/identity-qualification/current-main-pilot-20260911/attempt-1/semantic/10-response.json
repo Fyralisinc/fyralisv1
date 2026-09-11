@@ -1,0 +1,61 @@
+{
+  "objects": [
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_57afbaa1b400a6327183b696"
+      },
+      "beliefs": [
+        {
+          "belief": {
+            "token": "olste_9e74072c3eeb4526b3ace40cf17ad62d"
+          },
+          "topic": null,
+          "lifecycle": null,
+          "statement": "Attributed reports: The agreed restart sequence still must be supplied to Hana Park; Priya Nair reports that the Anchor reset test has code but still lacks acceptance because it needs a precise sequence.",
+          "retains_existing_meaning": true,
+          "admission_path": "existing_consequence",
+          "consequence": "The still-missing precise restart sequence continues to block acceptance of a gate for the Harbor Juniper shadow pilot.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_4800fdce5ad6aaa8374bc1ea"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_df5366881990de7b650c2315"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    }
+  ],
+  "open_investigations": [],
+  "investigation_decisions": [
+    {
+      "tool": "continue_investigation",
+      "investigation": {
+        "token": "ih_7616b2d97324991ca3e0246f"
+      },
+      "reason": "Priya Nair's report clarifies that the Anchor reset test has code but still lacks acceptance because a precise sequence is needed; it does not establish the complete gate set or acceptance criteria.",
+      "evidence_handles": [
+        {
+          "kind": "evidence",
+          "token": "h_df5366881990de7b650c2315"
+        }
+      ],
+      "working_state": "HBR-12 identifies Anchor restart acceptance and the customer replay manifest as blockers, and Priya Nair reports that the Anchor reset test has code but still needs a precise sequence before acceptance; the complete Harbor Juniper shadow pilot gates and their acceptance criteria remain unestablished.",
+      "next_needed": "A revised Harbor pilot note or another authoritative company record specifying the complete actual gate set and each gate's acceptance criteria, including the precise Anchor restart sequence and its acceptance result."
+    }
+  ],
+  "investigation_assessment": {
+    "disposition": "covered_existing",
+    "reason": "The directly gating unknown exposed by the trigger is the precise Anchor restart sequence and resulting acceptance, which is already covered by the broader active investigation into the pilot's actual gates; Tomas Silva's rollback acceptance is a separate runbook gate already covered by another active investigation.",
+    "covered_investigation": {
+      "token": "ih_7616b2d97324991ca3e0246f"
+    }
+  },
+  "search_questions": [],
+  "no_change_evidence_handles": []
+}

@@ -523,7 +523,8 @@ def test_exposure_gives_an_ambiguous_person_binding_no_object_authority(
         ),
     )
 
-    assert context.resolved_objects == ()
+    assert len(context.resolved_objects) == 2
+    assert context.visible_evidence[0].references[0].resolution_kind == "ambiguous"
     exposure = retrieval.expose(tenant, viewer, context)
     assert exposure.current_binding_ids == (binding.binding_id,)
     assert exposure.evidence[0].bound_object_ids == ()

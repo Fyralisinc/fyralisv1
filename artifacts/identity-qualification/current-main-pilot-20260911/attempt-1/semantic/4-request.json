@@ -1,0 +1,1468 @@
+{
+  "signal_type_catalog_version": "signal-types-v6",
+  "signal_types": [
+    {
+      "signal_type": "meeting_transcript.recording.transcript.summary",
+      "description": "A generated or authored summary of a Zoom recording transcript. It summarizes participant speech; reported opinions, plans and observations retain attribution and meeting context. A reported commitment does not prove execution."
+    },
+    {
+      "signal_type": "wiki.page_with_block_children.children",
+      "description": "The rendered block content of a Notion page. It records document content at its revision and may contain decisions or policy, but prose remains scoped to what the page actually states. Material reports retain their attribution; commentary or a proposal is not an enacted decision."
+    }
+  ],
+  "sources": [
+    {
+      "handle": {
+        "kind": "source_instance",
+        "token": "h_0118d53260ad674474d9327b"
+      },
+      "source_type": "standup",
+      "semantic_role": "company source",
+      "authority_notes": "Source-authored company material; preserve attribution and conditions.",
+      "freshness_notes": "Chronological availability"
+    },
+    {
+      "handle": {
+        "kind": "source_instance",
+        "token": "h_d1d74b7272d2609063fbf59d"
+      },
+      "source_type": "notion",
+      "semantic_role": "company source",
+      "authority_notes": "Source-authored company material; preserve attribution and conditions.",
+      "freshness_notes": "Chronological availability"
+    }
+  ],
+  "evidence": [
+    {
+      "surface": "Engineering coordination / excerpt",
+      "handle": {
+        "kind": "evidence",
+        "token": "h_515ce0b75cf1fde7923d7eae"
+      },
+      "content": "[09:31] Mina: Quick integration round. This recording is excerpts; don't use it as attendance.\n[09:32] Alex Chen: Harbor feed adapter compiles. Today is paused-state wiring. Need Mei's capture shape.\n[09:33] Mei: I'll send a sample, not the full customer capture yet. Time fields are not all UTC upstream.\n[09:34] Sara: Please retain the offset in the source timestamp. We can normalize without erasing it.\n[09:35] Noah: July 24 remains conditional. I'll put the actual gates in the pilot note.",
+      "source_handle": {
+        "kind": "source_instance",
+        "token": "h_0118d53260ad674474d9327b"
+      },
+      "signal_type": "meeting_transcript.recording.transcript.summary",
+      "recorded_at": "2026-09-11T22:49:33.731057+05:45",
+      "source_created_at": "2026-07-01T15:15:00+05:45",
+      "source_updated_at": "2026-07-01T15:30:00+05:45",
+      "source_item_key": "T001",
+      "revision_key": "1",
+      "predecessor_revision_key": null,
+      "quality_flags": [],
+      "author_object_handle": {
+        "kind": "object",
+        "token": "h_f46b5dbf414b4966ff20b0eb"
+      },
+      "bound_object_handles": [
+        {
+          "kind": "object",
+          "token": "h_f46b5dbf414b4966ff20b0eb"
+        },
+        {
+          "kind": "object",
+          "token": "h_8985c0879bd7293751eb4107"
+        },
+        {
+          "kind": "object",
+          "token": "h_6a92f38918cda698ae3ef273"
+        },
+        {
+          "kind": "object",
+          "token": "h_3d543040fe0ae6ff80728d91"
+        },
+        {
+          "kind": "object",
+          "token": "h_387ebc7ee75cf4dab545a2d5"
+        },
+        {
+          "kind": "object",
+          "token": "h_98c9df0b32b18c143248b75d"
+        },
+        {
+          "kind": "object",
+          "token": "h_d0bb99ec0d9c5735e0dabcfd"
+        },
+        {
+          "kind": "object",
+          "token": "h_309d762ddfa3bfb625d900ce"
+        }
+      ],
+      "references": [
+        {
+          "text": "Mina",
+          "start": 8,
+          "end": 12,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_f46b5dbf414b4966ff20b0eb"
+            }
+          ]
+        },
+        {
+          "text": "Alex Chen",
+          "start": 103,
+          "end": 112,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_98c9df0b32b18c143248b75d"
+            }
+          ]
+        },
+        {
+          "text": "Harbor",
+          "start": 114,
+          "end": 120,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_3d543040fe0ae6ff80728d91"
+            }
+          ]
+        },
+        {
+          "text": "Harbor feed adapter",
+          "start": 114,
+          "end": 133,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_387ebc7ee75cf4dab545a2d5"
+            }
+          ]
+        },
+        {
+          "text": "Mei's",
+          "start": 179,
+          "end": 184,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_309d762ddfa3bfb625d900ce"
+            }
+          ]
+        },
+        {
+          "text": "Mei",
+          "start": 208,
+          "end": 211,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_309d762ddfa3bfb625d900ce"
+            }
+          ]
+        },
+        {
+          "text": "I",
+          "start": 213,
+          "end": 214,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_309d762ddfa3bfb625d900ce"
+            }
+          ]
+        },
+        {
+          "text": "the full customer capture",
+          "start": 237,
+          "end": 262,
+          "resolution_kind": "unresolved",
+          "object_handles": []
+        },
+        {
+          "text": "Sara",
+          "start": 314,
+          "end": 318,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_d0bb99ec0d9c5735e0dabcfd"
+            }
+          ]
+        },
+        {
+          "text": "We",
+          "start": 370,
+          "end": 372,
+          "resolution_kind": "unresolved",
+          "object_handles": []
+        },
+        {
+          "text": "Noah",
+          "start": 415,
+          "end": 419,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_8985c0879bd7293751eb4107"
+            }
+          ]
+        },
+        {
+          "text": "I",
+          "start": 450,
+          "end": 451,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_8985c0879bd7293751eb4107"
+            }
+          ]
+        },
+        {
+          "text": "the pilot note",
+          "start": 479,
+          "end": 493,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_6a92f38918cda698ae3ef273"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "surface": "Harbor / pilot working agreement",
+      "handle": {
+        "kind": "evidence",
+        "token": "h_77e82dc0dea3bbcd4953a800"
+      },
+      "content": "# Harbor: Juniper shadow pilot, working agreement\nTarget: July 24, conditional on acceptance. Customer contact: Morgan Bell at Juniper Fleet.\nAlex Chen owns engineering delivery. Noah owns scope and acceptance wording. Grace coordinates the\ncustomer feed. Jonah sponsors the architecture. This is mirrored telemetry into isolated Rook output;\nJuniper's operational dashboards keep their existing backend. One region, selected SQL queries.\n\nInitial targets: p99 below 250 ms on the agreed captured workload, result freshness below 2 s, and\nzero duplicate result rows observed in the agreed restart sequence. We still owe Hana the sequence.\nAnchor provides replay/checkpoint recovery. Lens provides a reproducible capture and run manifest.\nLoom is an option if its tail behavior is acceptable, not a contractual feature. The console needs\nan honest freshness badge and a visible warning when the feed is paused. No multi-region or GA claim.\nTomas is proposed for rollback; ask him to accept before calling the runbook complete.\nOpen: data retention/deletion wording and which customer traces we may keep for debugging.",
+      "source_handle": {
+        "kind": "source_instance",
+        "token": "h_d1d74b7272d2609063fbf59d"
+      },
+      "signal_type": "wiki.page_with_block_children.children",
+      "recorded_at": "2026-09-11T22:45:37.956807+05:45",
+      "source_created_at": "2026-07-01T14:05:00+05:45",
+      "source_updated_at": "2026-07-01T14:05:00+05:45",
+      "source_item_key": "harbor-agreement",
+      "revision_key": "1",
+      "predecessor_revision_key": null,
+      "quality_flags": [],
+      "author_object_handle": {
+        "kind": "object",
+        "token": "h_8985c0879bd7293751eb4107"
+      },
+      "bound_object_handles": [
+        {
+          "kind": "object",
+          "token": "h_8985c0879bd7293751eb4107"
+        },
+        {
+          "kind": "object",
+          "token": "h_345cb4ee67014e702b3e9bcf"
+        },
+        {
+          "kind": "object",
+          "token": "h_683557e9d3f8e524e41f8249"
+        },
+        {
+          "kind": "object",
+          "token": "h_3d543040fe0ae6ff80728d91"
+        },
+        {
+          "kind": "object",
+          "token": "h_48dc09642bc3091ac4ee2a24"
+        },
+        {
+          "kind": "object",
+          "token": "h_b3ec7aab38e56d4ad5c43ae7"
+        },
+        {
+          "kind": "object",
+          "token": "h_0778192a6830ddbdeaa7b9c7"
+        },
+        {
+          "kind": "object",
+          "token": "h_98c9df0b32b18c143248b75d"
+        },
+        {
+          "kind": "object",
+          "token": "h_8e82d7bde1ee6df63d8b98be"
+        },
+        {
+          "kind": "object",
+          "token": "h_b6ffbba9730d6848197ef1cb"
+        },
+        {
+          "kind": "object",
+          "token": "h_d3c2021135b78441969ac130"
+        },
+        {
+          "kind": "object",
+          "token": "h_26027c5db17cf3294c7658bf"
+        },
+        {
+          "kind": "object",
+          "token": "h_fca1ec25d57de3a242efd60f"
+        },
+        {
+          "kind": "object",
+          "token": "h_f57db9f367fec8869fd13a49"
+        },
+        {
+          "kind": "object",
+          "token": "h_fac11e81da4336ae56c40b52"
+        }
+      ],
+      "references": [
+        {
+          "text": "Harbor",
+          "start": 2,
+          "end": 8,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_3d543040fe0ae6ff80728d91"
+            }
+          ]
+        },
+        {
+          "text": "Juniper shadow pilot",
+          "start": 10,
+          "end": 30,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_3d543040fe0ae6ff80728d91"
+            }
+          ]
+        },
+        {
+          "text": "Morgan Bell",
+          "start": 112,
+          "end": 123,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_d3c2021135b78441969ac130"
+            }
+          ]
+        },
+        {
+          "text": "Juniper Fleet",
+          "start": 127,
+          "end": 140,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_b6ffbba9730d6848197ef1cb"
+            }
+          ]
+        },
+        {
+          "text": "Alex Chen",
+          "start": 142,
+          "end": 151,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_98c9df0b32b18c143248b75d"
+            }
+          ]
+        },
+        {
+          "text": "Noah",
+          "start": 179,
+          "end": 183,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_8985c0879bd7293751eb4107"
+            }
+          ]
+        },
+        {
+          "text": "Grace",
+          "start": 219,
+          "end": 224,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_fac11e81da4336ae56c40b52"
+            }
+          ]
+        },
+        {
+          "text": "customer",
+          "start": 241,
+          "end": 249,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_b6ffbba9730d6848197ef1cb"
+            }
+          ]
+        },
+        {
+          "text": "customer feed",
+          "start": 241,
+          "end": 254,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_8e82d7bde1ee6df63d8b98be"
+            }
+          ]
+        },
+        {
+          "text": "Jonah",
+          "start": 256,
+          "end": 261,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_26027c5db17cf3294c7658bf"
+            }
+          ]
+        },
+        {
+          "text": "This",
+          "start": 289,
+          "end": 293,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_3d543040fe0ae6ff80728d91"
+            }
+          ]
+        },
+        {
+          "text": "Rook",
+          "start": 330,
+          "end": 334,
+          "resolution_kind": "unresolved",
+          "object_handles": []
+        },
+        {
+          "text": "Juniper's",
+          "start": 343,
+          "end": 352,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_b6ffbba9730d6848197ef1cb"
+            }
+          ]
+        },
+        {
+          "text": "operational dashboards",
+          "start": 353,
+          "end": 375,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_0778192a6830ddbdeaa7b9c7"
+            }
+          ]
+        },
+        {
+          "text": "their",
+          "start": 381,
+          "end": 386,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_0778192a6830ddbdeaa7b9c7"
+            }
+          ]
+        },
+        {
+          "text": "existing backend",
+          "start": 387,
+          "end": 403,
+          "resolution_kind": "unresolved",
+          "object_handles": []
+        },
+        {
+          "text": "We",
+          "start": 607,
+          "end": 609,
+          "resolution_kind": "attributed",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_8985c0879bd7293751eb4107"
+            }
+          ]
+        },
+        {
+          "text": "Hana",
+          "start": 620,
+          "end": 624,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_683557e9d3f8e524e41f8249"
+            }
+          ]
+        },
+        {
+          "text": "Anchor",
+          "start": 639,
+          "end": 645,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_345cb4ee67014e702b3e9bcf"
+            }
+          ]
+        },
+        {
+          "text": "Lens",
+          "start": 683,
+          "end": 687,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_b3ec7aab38e56d4ad5c43ae7"
+            }
+          ]
+        },
+        {
+          "text": "Loom",
+          "start": 738,
+          "end": 742,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_48dc09642bc3091ac4ee2a24"
+            }
+          ]
+        },
+        {
+          "text": "its",
+          "start": 759,
+          "end": 762,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_48dc09642bc3091ac4ee2a24"
+            }
+          ]
+        },
+        {
+          "text": "console",
+          "start": 823,
+          "end": 830,
+          "resolution_kind": "unresolved",
+          "object_handles": []
+        },
+        {
+          "text": "the feed",
+          "start": 890,
+          "end": 898,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_8e82d7bde1ee6df63d8b98be"
+            }
+          ]
+        },
+        {
+          "text": "Tomas",
+          "start": 939,
+          "end": 944,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_fca1ec25d57de3a242efd60f"
+            }
+          ]
+        },
+        {
+          "text": "him",
+          "start": 975,
+          "end": 978,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_fca1ec25d57de3a242efd60f"
+            }
+          ]
+        },
+        {
+          "text": "runbook",
+          "start": 1008,
+          "end": 1015,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_f57db9f367fec8869fd13a49"
+            }
+          ]
+        },
+        {
+          "text": "customer",
+          "start": 1074,
+          "end": 1082,
+          "resolution_kind": "resolved",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_b6ffbba9730d6848197ef1cb"
+            }
+          ]
+        },
+        {
+          "text": "we",
+          "start": 1090,
+          "end": 1092,
+          "resolution_kind": "attributed",
+          "object_handles": [
+            {
+              "kind": "object",
+              "token": "h_8985c0879bd7293751eb4107"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "trigger_evidence_handles": [
+    {
+      "kind": "evidence",
+      "token": "h_515ce0b75cf1fde7923d7eae"
+    }
+  ],
+  "object_catalog": [
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_f46b5dbf414b4966ff20b0eb"
+      },
+      "kind": "person",
+      "canonical_name": "Mina Patel",
+      "aliases": [
+        "@mina",
+        "U03"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d2516a192095a4147f68b2ec"
+      },
+      "kind": "person",
+      "canonical_name": "Zoe Hart",
+      "aliases": [
+        "@zoe",
+        "U16"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_8985c0879bd7293751eb4107"
+      },
+      "kind": "person",
+      "canonical_name": "Noah Williams",
+      "aliases": [
+        "@noah",
+        "U21"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_345cb4ee67014e702b3e9bcf"
+      },
+      "kind": "system",
+      "canonical_name": "Anchor",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_ffc90c38ba1a5002e017d583"
+      },
+      "kind": "person",
+      "canonical_name": "Alex Morgan",
+      "aliases": [
+        "@amorgan",
+        "U09"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_b6a186b7728e9088ca26d6fd"
+      },
+      "kind": "person",
+      "canonical_name": "Priya Nair",
+      "aliases": [
+        "@priya",
+        "U05"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_6a92f38918cda698ae3ef273"
+      },
+      "kind": "document",
+      "canonical_name": "Harbor pilot note",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_683557e9d3f8e524e41f8249"
+      },
+      "kind": "person",
+      "canonical_name": "Hana Park",
+      "aliases": [
+        "@hana",
+        "U18"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_3d543040fe0ae6ff80728d91"
+      },
+      "kind": "project",
+      "canonical_name": "Harbor Juniper shadow pilot",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_48dc09642bc3091ac4ee2a24"
+      },
+      "kind": "system",
+      "canonical_name": "Loom",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_a5214125873bc5a7ab561579"
+      },
+      "kind": "person",
+      "canonical_name": "Sofia Laurent",
+      "aliases": [
+        "@sofia",
+        "U20"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_b3ec7aab38e56d4ad5c43ae7"
+      },
+      "kind": "system",
+      "canonical_name": "Lens",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_9652c32a7d7d32a3e2d780d2"
+      },
+      "kind": "person",
+      "canonical_name": "Camille Dubois",
+      "aliases": [
+        "@camille",
+        "U25"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_a68534bf51fca2b8b728d9e7"
+      },
+      "kind": "person",
+      "canonical_name": "Victor Allen",
+      "aliases": [
+        "@victor",
+        "U24"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_0778192a6830ddbdeaa7b9c7"
+      },
+      "kind": "system",
+      "canonical_name": "Juniper operational dashboards",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_387ebc7ee75cf4dab545a2d5"
+      },
+      "kind": "system",
+      "canonical_name": "Harbor feed adapter",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_89437962a3cb770ed2505a9c"
+      },
+      "kind": "person",
+      "canonical_name": "Farah Qureshi",
+      "aliases": [
+        "@farah",
+        "U04"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_98c9df0b32b18c143248b75d"
+      },
+      "kind": "person",
+      "canonical_name": "Alex Chen",
+      "aliases": [
+        "@achen",
+        "U08"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_8e82d7bde1ee6df63d8b98be"
+      },
+      "kind": "system",
+      "canonical_name": "Juniper customer feed",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_51a70a52b98f3673e4ebe9a2"
+      },
+      "kind": "person",
+      "canonical_name": "Ben Okafor",
+      "aliases": [
+        "@ben",
+        "U11"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_b6ffbba9730d6848197ef1cb"
+      },
+      "kind": "organization",
+      "canonical_name": "Juniper Fleet",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_7eb17f551aa0cfd8ee45fdfb"
+      },
+      "kind": "person",
+      "canonical_name": "Bea Collins",
+      "aliases": [
+        "@bea",
+        "U22"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_1baac0f393462f551a5a824b"
+      },
+      "kind": "person",
+      "canonical_name": "Ilya Sokolov",
+      "aliases": [
+        "@ilya",
+        "U10"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d3c2021135b78441969ac130"
+      },
+      "kind": "person",
+      "canonical_name": "Morgan Bell",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d0bb99ec0d9c5735e0dabcfd"
+      },
+      "kind": "person",
+      "canonical_name": "Sara Kim",
+      "aliases": [
+        "@sara",
+        "U12"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_26027c5db17cf3294c7658bf"
+      },
+      "kind": "person",
+      "canonical_name": "Jonah Reed",
+      "aliases": [
+        "@jonah",
+        "U02"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_309d762ddfa3bfb625d900ce"
+      },
+      "kind": "person",
+      "canonical_name": "Mei Tan",
+      "aliases": [
+        "@mei",
+        "U14"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_23022b2aed163be653f50aa4"
+      },
+      "kind": "person",
+      "canonical_name": "Leo Martins",
+      "aliases": [
+        "@leo",
+        "U17"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_cbe2cc87c1edc257c7fc13b5"
+      },
+      "kind": "person",
+      "canonical_name": "Elena Markovic",
+      "aliases": [
+        "@elena",
+        "U01"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_fca1ec25d57de3a242efd60f"
+      },
+      "kind": "person",
+      "canonical_name": "Tomas Silva",
+      "aliases": [
+        "@tomas",
+        "U15"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_85c538f71b77db13ef6fba66"
+      },
+      "kind": "person",
+      "canonical_name": "Oscar Diaz",
+      "aliases": [
+        "@oscar",
+        "U19"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_f57db9f367fec8869fd13a49"
+      },
+      "kind": "document",
+      "canonical_name": "Harbor pilot runbook",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_152d4b1d4d1cc40e3fd972e8"
+      },
+      "kind": "person",
+      "canonical_name": "Evan Brooks",
+      "aliases": [
+        "@evan",
+        "U06"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_1968f4971031348f16716ca1"
+      },
+      "kind": "person",
+      "canonical_name": "Nikhil Rao",
+      "aliases": [
+        "@nikhil",
+        "U13"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_ddb861c20ce33f3360a2aa84"
+      },
+      "kind": "person",
+      "canonical_name": "Luis Ortega",
+      "aliases": [
+        "@luis",
+        "U07"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_fac11e81da4336ae56c40b52"
+      },
+      "kind": "person",
+      "canonical_name": "Grace Liu",
+      "aliases": [
+        "@grace",
+        "U23"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_96169a29645cf67b15e4f30c"
+      },
+      "kind": "organization",
+      "canonical_name": "Rook Systems",
+      "aliases": []
+    }
+  ],
+  "objects": [
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_f46b5dbf414b4966ff20b0eb"
+      },
+      "kind": "person",
+      "canonical_name": "Mina Patel",
+      "aliases": [
+        "@mina",
+        "U03"
+      ],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_8985c0879bd7293751eb4107"
+      },
+      "kind": "person",
+      "canonical_name": "Noah Williams",
+      "aliases": [
+        "@noah",
+        "U21"
+      ],
+      "write_scope": "direct",
+      "beliefs": [
+        {
+          "belief": {
+            "token": "olste_a02ef18cde2865211749cf9b742bb59e"
+          },
+          "topic": "What responsibility does Noah Williams currently have for the Harbor Juniper shadow pilot?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: Noah Williams owns the scope and acceptance wording for the Harbor Juniper shadow pilot.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        }
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_6a92f38918cda698ae3ef273"
+      },
+      "kind": "document",
+      "canonical_name": "Harbor pilot note",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_3d543040fe0ae6ff80728d91"
+      },
+      "kind": "project",
+      "canonical_name": "Harbor Juniper shadow pilot",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": [
+        {
+          "belief": {
+            "token": "olste_32b221a97c05a314abc652efadedae4e"
+          },
+          "topic": "What customer-data constraints remain unresolved for the Harbor Juniper shadow pilot?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: Data-retention and deletion wording, and which Juniper Fleet traces may be retained for debugging, remain open.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        },
+        {
+          "belief": {
+            "token": "olste_3aa228cd3d70f80ba8928b8c8c2c975e"
+          },
+          "topic": "What is the current agreed scope and delivery condition of the Harbor Juniper shadow pilot?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: The working agreement targets July 24 conditional on acceptance for a one-region shadow pilot using selected SQL queries and mirrored telemetry in isolated output; it makes no multi-region or general-availability claim.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        },
+        {
+          "belief": {
+            "token": "olste_9e74072c3eeb4526b3ace40cf17ad62d"
+          },
+          "topic": "What prerequisite for the Harbor Juniper shadow pilot's restart testing remains pending?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: The agreed restart sequence still must be supplied to Hana Park.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        },
+        {
+          "belief": {
+            "token": "olste_e9b4257de920bdb3b3326c2395c14dd8"
+          },
+          "topic": "What acceptance targets currently govern the Harbor Juniper shadow pilot?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: The initial acceptance targets are p99 below 250 ms on the agreed captured workload, result freshness below 2 seconds, and zero duplicate result rows observed during the agreed restart sequence.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        }
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_387ebc7ee75cf4dab545a2d5"
+      },
+      "kind": "system",
+      "canonical_name": "Harbor feed adapter",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_98c9df0b32b18c143248b75d"
+      },
+      "kind": "person",
+      "canonical_name": "Alex Chen",
+      "aliases": [
+        "@achen",
+        "U08"
+      ],
+      "write_scope": "direct",
+      "beliefs": [
+        {
+          "belief": {
+            "token": "olste_98b7629cd3f51f99d8cae3afedc41cf5"
+          },
+          "topic": "What responsibility does Alex Chen currently have for the Harbor Juniper shadow pilot?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: Alex Chen owns engineering delivery for the Harbor Juniper shadow pilot.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        }
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d0bb99ec0d9c5735e0dabcfd"
+      },
+      "kind": "person",
+      "canonical_name": "Sara Kim",
+      "aliases": [
+        "@sara",
+        "U12"
+      ],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_96169a29645cf67b15e4f30c"
+      },
+      "kind": "organization",
+      "canonical_name": "Rook Systems",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_309d762ddfa3bfb625d900ce"
+      },
+      "kind": "person",
+      "canonical_name": "Mei Tan",
+      "aliases": [
+        "@mei",
+        "U14"
+      ],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_345cb4ee67014e702b3e9bcf"
+      },
+      "kind": "system",
+      "canonical_name": "Anchor",
+      "aliases": [],
+      "write_scope": "referenced_close_only",
+      "beliefs": [
+        {
+          "belief": {
+            "token": "olste_db138dd42dcb1dcaea6a9c6f74c864cc"
+          },
+          "topic": "What role does Anchor have in the Harbor Juniper shadow pilot?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: The Harbor Juniper shadow pilot working agreement assigns Anchor to provide replay and checkpoint recovery.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        }
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_b3ec7aab38e56d4ad5c43ae7"
+      },
+      "kind": "system",
+      "canonical_name": "Lens",
+      "aliases": [],
+      "write_scope": "referenced_close_only",
+      "beliefs": [
+        {
+          "belief": {
+            "token": "olste_6b6167326465798e99a0f868ddcd7dc0"
+          },
+          "topic": "What role does Lens have in the Harbor Juniper shadow pilot?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: The Harbor Juniper shadow pilot working agreement assigns Lens to provide a reproducible capture and run manifest.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        }
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_0778192a6830ddbdeaa7b9c7"
+      },
+      "kind": "system",
+      "canonical_name": "Juniper operational dashboards",
+      "aliases": [],
+      "write_scope": "referenced_close_only",
+      "beliefs": [
+        {
+          "belief": {
+            "token": "olste_37d534d2635bb26026332d2360e66abf"
+          },
+          "topic": "How does the Harbor Juniper shadow pilot affect Juniper operational dashboards?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: Juniper operational dashboards keep their existing backend during the Harbor Juniper shadow pilot.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        }
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_26027c5db17cf3294c7658bf"
+      },
+      "kind": "person",
+      "canonical_name": "Jonah Reed",
+      "aliases": [
+        "@jonah",
+        "U02"
+      ],
+      "write_scope": "referenced_close_only",
+      "beliefs": [
+        {
+          "belief": {
+            "token": "olste_96546aa1b4825c6898209dbf9971ce74"
+          },
+          "topic": "What responsibility does Jonah Reed currently have for the Harbor Juniper shadow pilot?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: Jonah Reed sponsors the architecture for the Harbor Juniper shadow pilot.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        }
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_fac11e81da4336ae56c40b52"
+      },
+      "kind": "person",
+      "canonical_name": "Grace Liu",
+      "aliases": [
+        "@grace",
+        "U23"
+      ],
+      "write_scope": "referenced_close_only",
+      "beliefs": [
+        {
+          "belief": {
+            "token": "olste_3f9fc6b77f176135dce9aacf7de85100"
+          },
+          "topic": "What responsibility does Grace Liu currently have for the Harbor Juniper shadow pilot?",
+          "lifecycle": "continuous",
+          "statement": "Attributed report: Grace Liu coordinates the Juniper customer feed for the Harbor Juniper shadow pilot.",
+          "effective_at": "2026-07-01T14:05:00+05:45",
+          "basis_quality_flags": [],
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_77e82dc0dea3bbcd4953a800"
+            }
+          ],
+          "support_evidence_count": 1
+        }
+      ]
+    }
+  ],
+  "company_timeline_cutoff": "2026-09-11T22:49:33.731057+05:45",
+  "company_state_fallback_handle": {
+    "kind": "object",
+    "token": "h_96169a29645cf67b15e4f30c"
+  },
+  "stable_questions": [],
+  "activated_investigations": [],
+  "allowed_tools": [
+    "search_memory",
+    "update_object_state",
+    "open_investigation",
+    "no_change"
+  ],
+  "max_questions_per_search": 4,
+  "remaining_search_rounds": 1,
+  "protocol_issue_codes": []
+}

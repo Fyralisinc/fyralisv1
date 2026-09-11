@@ -1068,13 +1068,9 @@ def test_reconciliation_request_projects_state_only_assimilation_and_source_revi
         def reconcile_beliefs(
             self, projected: BeliefReconciliationRequest
         ) -> BeliefReconciliationOutput:
-            assert projected.repair_issue_codes == ("invalid_object_state_update",)
-            assert projected.repair_invalid_tools == (SemanticToolName.UPDATE_OBJECT_STATE,)
-            return BeliefReconciliationOutput(
-                no_change_evidence_handles=projected.trigger_evidence_handles
-            )
+            raise AssertionError("semantic repair must not use the belief projection")
 
     repaired = ReconciliationSemanticModel(DropInvalidEffect(), fallback).deliberate(repair_turn)
 
-    assert repaired.calls == ()
-    assert not fallback.called
+    assert repaired.calls == (NoChangeCall(reason="Fallback control."),)
+    assert fallback.called

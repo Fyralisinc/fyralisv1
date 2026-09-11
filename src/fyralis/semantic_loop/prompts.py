@@ -15,9 +15,9 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v72-related-updates"
+PROMPT_VERSION = "semantic-state-backed-answering-v73-material-uncertainty"
 PROTOCOL_VERSION = "capability-calls-v38"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v74-related-updates"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v75-material-uncertainty"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v55"
 
 
@@ -64,7 +64,24 @@ Search:
 """
 
 
-_OBJECT_STATE_FUSION_CORE = """\
+MATERIAL_UNCERTAINTY_GUIDANCE = """\
+PARTIAL AMBIGUITY
+
+Separate independently supported meaning from the missing referent, scope or answer. Uncertainty
+about one part of a signal does not erase its supported responsibilities, limits, commitments or
+constraints. Preserve those narrow attributed claims in State with the unresolved part explicit;
+use an eligible participant or the configured company owner when no specific owner is established.
+That ownership does not resolve the unknown entity or authorize guessing a name.
+When an unresolved part could materially change understanding or action, and future company
+Evidence could settle it, open an Investigation if permitted and not already covered. State what
+must be clarified and the Evidence or condition that would settle it. A resolution need can be
+precise about what is missing without already knowing the referent or answer. Search returning no
+answer is not a reason to discard a still-material question or independently supported State.
+Keep incidental ambiguity and questions with no useful resolution need in Evidence only.
+"""
+
+
+_OBJECT_STATE_FUSION_CORE = f"""\
 OBJECT STATE
 
 Maintain Fyralis's evidence-grounded understanding of the affected company situation as new
@@ -125,6 +142,8 @@ understanding.
 Fuse repetition instead of creating another answer. Acknowledgments, formatting, incidental wording
 and activity with no substantive informational consequence may remain only in Evidence. Do not copy
 source text indiscriminately or invent importance, causes or practices that it does not establish.
+
+{MATERIAL_UNCERTAINTY_GUIDANCE}
 
 QUESTION IDENTITY AND OWNERSHIP
 

@@ -36,6 +36,12 @@ class EvidenceReader(Protocol):
 class EvidenceWriter(Protocol):
     def append(self, candidate: EvidenceCandidate, command_id: str) -> AppendResult: ...
 
+    def append_for_identity(
+        self, candidate: EvidenceCandidate, command_id: str
+    ) -> AppendResult: ...
+
+    def release_identity_route(self, tenant_id: TenantId, command_id: str) -> None: ...
+
 
 class DocumentEvidenceWriter(Protocol):
     def append_document_revision(

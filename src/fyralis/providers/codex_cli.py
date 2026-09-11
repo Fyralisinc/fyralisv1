@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -17,8 +18,20 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
-from fyralis.foundation import HandleKind, RunHandle
+from fyralis.foundation import EvidenceId, HandleKind, ObjectId, RunHandle
+from fyralis.objects import (
+    IDENTITY_PROMPT,
+    IdentityContext,
+    IdentityModelOutput,
+    IdentityOutput,
+    IdentitySource,
+    IdentitySupport,
+    IdentityValidationError,
+    anchor_identity_output,
+    validate_identity_output,
+)
 from fyralis.semantic_loop import (
+    MATERIAL_UNCERTAINTY_GUIDANCE,
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     OBJECT_STATE_ENTRY_CONTRACT,
@@ -181,6 +194,133 @@ class CodexCliProvider:
     ) -> None:
         self.config = config
         self._runner = runner or partial(_run_process, diagnostic_sink=diagnostic_sink)
+
+    @property
+    def model_version(self) -> str:
+        contract = (
+            IDENTITY_PROMPT
+            + json.dumps(IdentityModelOutput.model_json_schema(), sort_keys=True)
+            + json.dumps(IdentityContext.model_json_schema(), sort_keys=True)
+        )
+        digest = hashlib.sha256(contract.encode()).hexdigest()[:16]
+        return f"identity-v4:{self.config.model}:{self.config.reasoning_effort}:{digest}"
+
+    def identify(self, context: IdentityContext) -> IdentityOutput:
+        # Request-local handles remove opaque database identifiers from model arithmetic.
+        source_ids = {
+            f"S{i}": key
+            for i, key in enumerate(dict.fromkeys(s.evidence_id for s in context.sources), 1)
+        }
+        source_handles = {value: key for key, value in source_ids.items()}
+        object_ids = {f"C{i}": c.object_id for i, c in enumerate(context.candidates, 1)}
+        object_handles = {value: key for key, value in object_ids.items()}
+
+        def issued_source(s: IdentitySource) -> IdentitySource:
+            return s.model_copy(
+                update={
+                    "evidence_id": EvidenceId(source_handles[s.evidence_id]),
+                    "author_object_id": (
+                        ObjectId(object_handles[s.author_object_id])
+                        if s.author_object_id in object_handles
+                        else None
+                    ),
+                    "prior_bindings": tuple(
+                        b.model_copy(
+                            update={
+                                "object_ids": tuple(
+                                    ObjectId(object_handles[o]) for o in b.object_ids
+                                )
+                            }
+                        )
+                        for b in s.prior_bindings
+                        if all(o in object_handles for o in b.object_ids)
+                    ),
+                }
+            )
+
+        issued = context.model_copy(
+            update={
+                "trigger": issued_source(context.trigger),
+                "context": tuple(issued_source(s) for s in context.context),
+                "candidates": tuple(
+                    c.model_copy(
+                        update={
+                            "object_id": ObjectId(handle),
+                            "evidence": tuple(issued_source(s) for s in c.evidence),
+                        }
+                    )
+                    for handle, c in zip(object_ids, context.candidates, strict=True)
+                ),
+            }
+        )
+        schema = IdentityModelOutput.model_json_schema()
+
+        def strict(node: object) -> None:
+            if isinstance(node, dict):
+                node.pop("default", None)
+                if "properties" in node:
+                    node["required"] = list(node["properties"])
+                    node["additionalProperties"] = False
+                for value in node.values():
+                    strict(value)
+            elif isinstance(node, list):
+                for value in node:
+                    strict(value)
+
+        strict(schema)
+        schema["$defs"]["IdentitySupport"]["properties"]["evidence_id"]["enum"] = list(source_ids)
+        raw = self._run_structured_stage(
+            prompt=IDENTITY_PROMPT + "\n" + issued.model_dump_json(),
+            schema=schema,
+            stage_slug="identity",
+            response_label="identity",
+        )
+        try:
+            parsed = IdentityModelOutput.model_validate_json(raw)
+            parsed = parsed.model_copy(
+                update={
+                    "proposals": tuple(
+                        p.model_copy(
+                            update={
+                                "support": (
+                                    IdentitySupport(
+                                        evidence_id=EvidenceId("S1"), quote=p.mention.quote
+                                    ),
+                                    *p.support,
+                                )
+                            }
+                        )
+                        for p in parsed.proposals
+                    )
+                }
+            )
+            anchored = anchor_identity_output(issued, parsed, raw_response=raw.decode("utf-8"))
+            decoded = anchored.model_copy(
+                update={
+                    "proposals": tuple(
+                        p.model_copy(
+                            update={
+                                "targets": tuple(
+                                    str(object_ids[t]) if t in object_ids else t for t in p.targets
+                                ),
+                                "support": tuple(
+                                    s.model_copy(
+                                        update={"evidence_id": source_ids[str(s.evidence_id)]}
+                                    )
+                                    for s in p.support
+                                ),
+                            }
+                        )
+                        for p in anchored.proposals
+                    )
+                }
+            )
+            return validate_identity_output(context, decoded)
+        except (ValidationError, IdentityValidationError) as error:
+            raise CodexCliProtocolError(
+                "identity response failed source/contract validation: " + str(error),
+                diagnostic_response_bytes=raw,
+            ) from None
 
     def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
         prompt = self.render_prompt(request)
@@ -428,7 +568,7 @@ class CodexCliProvider:
         """Test one queued hypothesis through a bounded stateless scientific turn."""
 
         from fyralis.semantic_loop import (
-            LearningReferenceRepair,
+    LearningReferenceRepair,
             LearningReferenceRepairOutput,
             apply_reference_repair,
             reference_repair_schema,
@@ -571,6 +711,35 @@ def _command(
     )
 
 
+_REFERENCE_GUIDANCE = (
+    "For state_uncertainty_not_supported_by_basis, the cited source does not support the "
+    "candidate alternatives in the proposed State. Preserve supported alternatives, cite "
+    "supporting Evidence, or omit the claim. Do not choose a candidate merely to pass validation. "
+    "A closure reason explains why an existing entry ends: use that entry and the cited new "
+    "Evidence together, preserving the distinction between past uncertainty and its resolution.\n"
+    "Evidence references are source-local, fallible interpretations. Resolved references with "
+    "multiple members identify them jointly; ambiguous members are alternatives; unresolved has "
+    "no established target. Attributed identifies the reporting author, not the group or sole "
+    "actor/owner. Object catalog presence alone does not resolve a reference.\n"
+    "When company_state_fallback_handle is supplied, it is an information owner, never a "
+    "resolved referent. Choose State ownership by what the information is about, not by whether "
+    "every actor, event or related activity has its own Object. Keep an explicitly supported "
+    "constraint or dependency with the clearly identified Object it concerns, including what "
+    "that Object's pending work blocks. A missing Object for the related activity, or an unnamed "
+    "person responsible for it, does not by itself justify company fallback or a new uncertainty "
+    "claim. Independently changing answers may use separate State questions on the same Object. "
+    "Use company ownership for company-wide information or when no suitable specific owner is "
+    "established; never choose among genuinely ambiguous candidate owners. Retain consequential "
+    "unresolved "
+    "information on that company, explicitly preserving the uncertain reference and alternatives. "
+    "Do not invent an Object or claim the company is the ambiguous entity. Incidental details "
+    "may remain Evidence only. When later Evidence identifies the owner, review the existing "
+    "company entry: close its resolved uncertainty and retain the substantive current answer "
+    "on the justified owner, citing the source Evidence. Do not leave duplicate active answers "
+    "or erase historical records.\n"
+)
+
+
 def _prompt(request: SemanticTurnRequest) -> str:
     state_only = (
         RunCapability.OBJECT_STATE in request.capabilities
@@ -587,7 +756,8 @@ def _prompt(request: SemanticTurnRequest) -> str:
         "reasons as\n`⟦token⟧`. Do not put citation markers in Object-state summaries.\n"
     )
     return (
-        """\
+        _REFERENCE_GUIDANCE
+        + """\
 You are Fyralis's evaluation-only semantic provider. Return one schema-valid JSON object only.
 Return only the requested result, without reasoning prose. Do not execute external tools, files,
 commands or browsing; request allowed Fyralis operations through the calls object.
@@ -679,12 +849,10 @@ or put the trigger in `no_change_evidence_handles`; decision Evidence alone does
 
 """
     repair_guidance = ""
-    if request.protocol_issue_codes or request.repair_issue_codes:
+    if request.protocol_issue_codes:
         repair_guidance = """\
-CORRECTION AND REPAIR
-Protocol correction returns a complete corrected response. Semantic repair replaces only the
-invalid issued scope; trusted code retains frozen siblings, and an empty replacement may drop an
-invalid noncanonical effect.
+PROTOCOL CORRECTION
+Return a complete corrected belief response addressing the supplied protocol issue codes.
 
 """
     catalog_guidance = (
@@ -693,7 +861,8 @@ invalid noncanonical effect.
         else ""
     )
     return (
-        """\
+        _REFERENCE_GUIDANCE
+        + """\
 Reconcile issued Objects' current beliefs against visible Evidence. Return one schema-valid JSON
 object only and the smallest accurate change. Use no tools or outside knowledge. Evidence is
 immutable source reporting; beliefs are compact current understanding. Source descriptors are not
@@ -778,6 +947,8 @@ If the semantic envelope already captures the governing
 conclusion, uncertainty and active implications, make no State change.
 
 """
+        + MATERIAL_UNCERTAINTY_GUIDANCE
+        + "\n"
         + search_guidance
         + investigation_guidance
         + repair_guidance
@@ -972,6 +1143,11 @@ def _belief_reconciliation_payload(
             }
             for item in request.sources
         ],
+        "company_state_fallback_handle": (
+            None
+            if request.company_state_fallback_handle is None
+            else request.company_state_fallback_handle.token
+        ),
         "object_catalog": [
             {
                 "handle": item.object.token,
@@ -1008,6 +1184,9 @@ def _belief_reconciliation_payload(
                 "predecessor_revision_key": item.predecessor_revision_key,
                 "quality_flags": list(item.quality_flags),
                 "bound_object_handles": [handle.token for handle in item.bound_object_handles],
+                "references": _compact_references(
+                    [r.model_dump(mode="json") for r in item.references]
+                ),
                 "is_trigger": item.handle in request.trigger_evidence_handles,
             }
             for item in request.evidence
@@ -1094,9 +1273,6 @@ def _belief_reconciliation_payload(
         payload["remaining_search_rounds"] = request.remaining_search_rounds
     if request.protocol_issue_codes:
         payload["protocol_issue_codes"] = list(request.protocol_issue_codes)
-    if request.repair_issue_codes:
-        payload["repair_issue_codes"] = list(request.repair_issue_codes)
-        payload["repair_invalid_tools"] = [item.value for item in request.repair_invalid_tools]
     return payload
 
 
@@ -1148,6 +1324,11 @@ def _provider_payload(request: SemanticTurnRequest) -> dict[str, object]:
     result: dict[str, object] = {
         "mode": payload["mode"],
         "phase": payload["phase"],
+        "company_state_fallback_handle": (
+            None
+            if request.company_state_fallback_handle is None
+            else request.company_state_fallback_handle.token
+        ),
         "capabilities": payload["capabilities"],
         "instructions": payload["instructions"],
         "context": _compact_context_index(raw_context, model_evidence_tokens),
@@ -1495,6 +1676,13 @@ def _compact_record_catalog(
         *(
             token
             for item in visible_evidence
+            for r in _record_values(item.get("references"))
+            if isinstance(r, dict)
+            for token in _handle_tokens(r.get("object_handles"))
+        ),
+        *(
+            token
+            for item in visible_evidence
             if isinstance((token := _handle_token(item.get("author_object_handle"))), str)
         ),
         *(
@@ -1618,6 +1806,20 @@ def _compact_trigger(value: object) -> dict[str, object]:
     return compact
 
 
+def _compact_references(value: object) -> list[dict[str, object]]:
+    return [
+        {
+            "text": r.get("text"),
+            "start": r.get("start"),
+            "end": r.get("end"),
+            "resolution_kind": r.get("resolution_kind"),
+            "object_handles": _handle_tokens(r.get("object_handles")),
+        }
+        for r in _record_values(value)
+        if isinstance(r, dict)
+    ]
+
+
 def _compact_evidence(value: object) -> list[dict[str, object]]:
     evidence = value if isinstance(value, list) else []
     compact: list[dict[str, object]] = []
@@ -1649,6 +1851,7 @@ def _compact_evidence(value: object) -> list[dict[str, object]]:
             "source_handle": _handle_token(item.get("source_handle")),
             "recorded_at": item.get("recorded_at"),
             "bound_object_handles": _handle_tokens(item.get("bound_object_handles")),
+            "references": _compact_references(item.get("references")),
         }
         if item.get("author_object_handle") is not None:
             projected["author_object_handle"] = _handle_token(item["author_object_handle"])

@@ -12,7 +12,7 @@
   ],
   "adapters": {
     "connectors": ["foundation", "evidence"],
-    "providers": ["foundation", "semantic_loop"],
+    "providers": ["foundation", "objects", "semantic_loop"],
     "evaluation": [
       "foundation",
       "evidence",

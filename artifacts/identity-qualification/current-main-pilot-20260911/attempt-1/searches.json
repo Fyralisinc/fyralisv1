@@ -1,0 +1,1393 @@
+[
+  {
+    "tenant_id": "rook-integrated-pilot",
+    "semantic_run_id": "state:N002",
+    "search_ordinal": 1,
+    "attempt_number": 1,
+    "request_json": {
+      "budget": {
+        "max_results": 20,
+        "max_characters": 20000
+      },
+      "anchors": {
+        "mode": "assimilation",
+        "shown_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_af305a86976d8306e3b64a30"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_d77cb621f7a69e701f54715d"
+          },
+          {
+            "kind": "object",
+            "token": "h_01dc6b59e89a560806c728b7"
+          },
+          {
+            "kind": "object",
+            "token": "h_02212e79ed922764bc7d8707"
+          },
+          {
+            "kind": "object",
+            "token": "h_07362cb848a2427e9a9e047f"
+          },
+          {
+            "kind": "object",
+            "token": "h_0b25dafc8bbd51fc3c0a8a39"
+          },
+          {
+            "kind": "object",
+            "token": "h_11a719fc5ef44fcdd8b6365f"
+          },
+          {
+            "kind": "object",
+            "token": "h_18be4b7b241e894e2886d584"
+          },
+          {
+            "kind": "object",
+            "token": "h_1f1af75a4815f99c692abf1c"
+          },
+          {
+            "kind": "object",
+            "token": "h_26543c6f4752fc94d39fb0b8"
+          },
+          {
+            "kind": "object",
+            "token": "h_2861d591e8fccc7d2d9ed063"
+          },
+          {
+            "kind": "object",
+            "token": "h_3d9c271db77df591bc887e48"
+          },
+          {
+            "kind": "object",
+            "token": "h_46e216bbb99ab8e5140ba85d"
+          },
+          {
+            "kind": "object",
+            "token": "h_481f9056343083b3e7409f70"
+          },
+          {
+            "kind": "object",
+            "token": "h_4843075fc5cd18156ef5179c"
+          },
+          {
+            "kind": "object",
+            "token": "h_5200d8fbfb9a6141b44adb50"
+          },
+          {
+            "kind": "object",
+            "token": "h_567f26c1e5bcc83452165fd2"
+          },
+          {
+            "kind": "object",
+            "token": "h_608dcdfd0abf0fa12caea836"
+          },
+          {
+            "kind": "object",
+            "token": "h_7d14b5cfef5d40fc3c8591be"
+          },
+          {
+            "kind": "object",
+            "token": "h_87f6f54ff04b3af9af87a4e8"
+          },
+          {
+            "kind": "object",
+            "token": "h_8ac253fe0ff490b46dddeed8"
+          },
+          {
+            "kind": "object",
+            "token": "h_8d31bb8453e3611ddcee626a"
+          },
+          {
+            "kind": "object",
+            "token": "h_90905df99fb044f4f142fa3e"
+          },
+          {
+            "kind": "object",
+            "token": "h_9314b1d8b0e4c784d5ff7e7d"
+          },
+          {
+            "kind": "object",
+            "token": "h_99b389ad19b9975299352074"
+          },
+          {
+            "kind": "object",
+            "token": "h_9fc6db6b88e81a43394611c0"
+          },
+          {
+            "kind": "object",
+            "token": "h_a3bb8e5755fd17ee8213d10c"
+          },
+          {
+            "kind": "object",
+            "token": "h_ad8254a7c8c47e6707588226"
+          },
+          {
+            "kind": "object",
+            "token": "h_ae6dfade71229a26015eb6f6"
+          },
+          {
+            "kind": "object",
+            "token": "h_b0fcd8fa92112d867b1275f7"
+          },
+          {
+            "kind": "object",
+            "token": "h_b899bd1f77116bf9c4f51695"
+          },
+          {
+            "kind": "object",
+            "token": "h_d99766f3d5156c51e1604bfb"
+          },
+          {
+            "kind": "object",
+            "token": "h_dc27514c433ed1809430f060"
+          },
+          {
+            "kind": "object",
+            "token": "h_df1e8b43f26aa735f8ee327c"
+          },
+          {
+            "kind": "object",
+            "token": "h_e0d29046e60faf04a6105cb8"
+          },
+          {
+            "kind": "object",
+            "token": "h_ed523a57c62ce79a73f82832"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_70f56a07868f2f80213affdd"
+          }
+        ],
+        "object_handles": [
+          {
+            "kind": "object",
+            "token": "h_01dc6b59e89a560806c728b7"
+          },
+          {
+            "kind": "object",
+            "token": "h_02212e79ed922764bc7d8707"
+          },
+          {
+            "kind": "object",
+            "token": "h_07362cb848a2427e9a9e047f"
+          },
+          {
+            "kind": "object",
+            "token": "h_0b25dafc8bbd51fc3c0a8a39"
+          },
+          {
+            "kind": "object",
+            "token": "h_11a719fc5ef44fcdd8b6365f"
+          },
+          {
+            "kind": "object",
+            "token": "h_18be4b7b241e894e2886d584"
+          },
+          {
+            "kind": "object",
+            "token": "h_1f1af75a4815f99c692abf1c"
+          },
+          {
+            "kind": "object",
+            "token": "h_26543c6f4752fc94d39fb0b8"
+          },
+          {
+            "kind": "object",
+            "token": "h_2861d591e8fccc7d2d9ed063"
+          },
+          {
+            "kind": "object",
+            "token": "h_3d9c271db77df591bc887e48"
+          },
+          {
+            "kind": "object",
+            "token": "h_46e216bbb99ab8e5140ba85d"
+          },
+          {
+            "kind": "object",
+            "token": "h_481f9056343083b3e7409f70"
+          },
+          {
+            "kind": "object",
+            "token": "h_4843075fc5cd18156ef5179c"
+          },
+          {
+            "kind": "object",
+            "token": "h_5200d8fbfb9a6141b44adb50"
+          },
+          {
+            "kind": "object",
+            "token": "h_567f26c1e5bcc83452165fd2"
+          },
+          {
+            "kind": "object",
+            "token": "h_608dcdfd0abf0fa12caea836"
+          },
+          {
+            "kind": "object",
+            "token": "h_7d14b5cfef5d40fc3c8591be"
+          },
+          {
+            "kind": "object",
+            "token": "h_87f6f54ff04b3af9af87a4e8"
+          },
+          {
+            "kind": "object",
+            "token": "h_8ac253fe0ff490b46dddeed8"
+          },
+          {
+            "kind": "object",
+            "token": "h_8d31bb8453e3611ddcee626a"
+          },
+          {
+            "kind": "object",
+            "token": "h_90905df99fb044f4f142fa3e"
+          },
+          {
+            "kind": "object",
+            "token": "h_9314b1d8b0e4c784d5ff7e7d"
+          },
+          {
+            "kind": "object",
+            "token": "h_99b389ad19b9975299352074"
+          },
+          {
+            "kind": "object",
+            "token": "h_9fc6db6b88e81a43394611c0"
+          },
+          {
+            "kind": "object",
+            "token": "h_a3bb8e5755fd17ee8213d10c"
+          },
+          {
+            "kind": "object",
+            "token": "h_ad8254a7c8c47e6707588226"
+          },
+          {
+            "kind": "object",
+            "token": "h_ae6dfade71229a26015eb6f6"
+          },
+          {
+            "kind": "object",
+            "token": "h_b0fcd8fa92112d867b1275f7"
+          },
+          {
+            "kind": "object",
+            "token": "h_b899bd1f77116bf9c4f51695"
+          },
+          {
+            "kind": "object",
+            "token": "h_d99766f3d5156c51e1604bfb"
+          },
+          {
+            "kind": "object",
+            "token": "h_dc27514c433ed1809430f060"
+          },
+          {
+            "kind": "object",
+            "token": "h_df1e8b43f26aa735f8ee327c"
+          },
+          {
+            "kind": "object",
+            "token": "h_e0d29046e60faf04a6105cb8"
+          },
+          {
+            "kind": "object",
+            "token": "h_ed523a57c62ce79a73f82832"
+          }
+        ],
+        "source_handles": [
+          {
+            "kind": "source_instance",
+            "token": "h_70f56a07868f2f80213affdd"
+          }
+        ],
+        "shown_evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_af305a86976d8306e3b64a30"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_d77cb621f7a69e701f54715d"
+          }
+        ],
+        "trigger_evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_af305a86976d8306e3b64a30"
+          }
+        ],
+        "current_proposition_handles": [],
+        "historical_proposition_handles": []
+      },
+      "snapshot": {
+        "scope_id": "state:N002",
+        "frozen_at": "2026-09-11T22:47:26.961047+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "program_version": "retrieval-algebra-v3",
+        "compiler_version": "deterministic-query-v3",
+        "candidate_backend": null,
+        "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+        "access_policy_version": 1,
+        "object_cutoff_version": 87,
+        "binding_cutoff_sequence": 54,
+        "semantic_cutoff_version": 0,
+        "document_catalog_version": 0,
+        "evidence_cutoff_sequence": 2,
+        "candidate_backend_omission": null,
+        "document_entitlement_version": 0
+      },
+      "questions": [
+        "What authoritative Harbor Juniper shadow pilot record after 2026-07-01 establishes whether Juniper Fleet accepted the pilot and whether the conditional July 24 target, scope, and acceptance criteria remain current?",
+        "What authoritative record establishes whether Tomas Silva accepted the proposed rollback responsibility and whether the Harbor pilot runbook is now complete?",
+        "What authoritative decision resolves the Harbor pilot's data-retention/deletion wording and identifies which Juniper Fleet customer traces Rook may retain for debugging?"
+      ],
+      "hard_object_handles": []
+    },
+    "request_digest": "0094745b9538b3905863c31b2c6a29bbf298a3f6eb0ec6679b0dc6eb1b9d9c22",
+    "result_digest": "eee81c4223ad82a6be2a506402e6e64ac28a969b5b3cb1d665c852b3053c48f1",
+    "result_summary": {
+      "budget": {
+        "truncated": false,
+        "max_results": 20,
+        "lane_reports": [
+          {
+            "lane": "proposition",
+            "offered_results": 0,
+            "omitted_results": 0,
+            "selected_results": 0
+          },
+          {
+            "lane": "evidence",
+            "offered_results": 2,
+            "omitted_results": 0,
+            "selected_results": 2
+          }
+        ],
+        "max_characters": 20000,
+        "omitted_results": 0,
+        "consumed_results": 2,
+        "consumed_characters": 9917,
+        "mandatory_closure_results": 0
+      },
+      "coverage": {
+        "omissions": [],
+        "truncated": false,
+        "searched_sources": [
+          {
+            "kind": "source_instance",
+            "token": "h_70f56a07868f2f80213affdd"
+          }
+        ],
+        "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+        "access_policy_version": 1,
+        "object_cutoff_version": 87,
+        "binding_cutoff_sequence": 54,
+        "semantic_cutoff_version": 0,
+        "document_catalog_version": 0,
+        "evidence_cutoff_sequence": 2,
+        "document_entitlement_version": 0
+      },
+      "plan_digest": "bfb4a5ed094307c91544fde405fd6ab277bd2ba74b47a20bf57eb786d4d81eaa",
+      "result_count": 2,
+      "why_retrieved": [
+        {
+          "score": 30000000000,
+          "handle": {
+            "kind": "evidence",
+            "token": "h_af305a86976d8306e3b64a30"
+          },
+          "reasons": [
+            "temporal",
+            "lexical",
+            "fused"
+          ]
+        },
+        {
+          "score": 29999999999,
+          "handle": {
+            "kind": "evidence",
+            "token": "h_d77cb621f7a69e701f54715d"
+          },
+          "reasons": [
+            "temporal",
+            "lexical",
+            "fused"
+          ]
+        }
+      ],
+      "object_handles": [
+        "object:h_01dc6b59e89a560806c728b7",
+        "object:h_02212e79ed922764bc7d8707",
+        "object:h_07362cb848a2427e9a9e047f",
+        "object:h_0b25dafc8bbd51fc3c0a8a39",
+        "object:h_11a719fc5ef44fcdd8b6365f",
+        "object:h_18be4b7b241e894e2886d584",
+        "object:h_1f1af75a4815f99c692abf1c",
+        "object:h_26543c6f4752fc94d39fb0b8",
+        "object:h_2861d591e8fccc7d2d9ed063",
+        "object:h_3d9c271db77df591bc887e48",
+        "object:h_46e216bbb99ab8e5140ba85d",
+        "object:h_481f9056343083b3e7409f70",
+        "object:h_4843075fc5cd18156ef5179c",
+        "object:h_5200d8fbfb9a6141b44adb50",
+        "object:h_567f26c1e5bcc83452165fd2",
+        "object:h_608dcdfd0abf0fa12caea836",
+        "object:h_7d14b5cfef5d40fc3c8591be",
+        "object:h_87f6f54ff04b3af9af87a4e8",
+        "object:h_8ac253fe0ff490b46dddeed8",
+        "object:h_8d31bb8453e3611ddcee626a",
+        "object:h_90905df99fb044f4f142fa3e",
+        "object:h_9314b1d8b0e4c784d5ff7e7d",
+        "object:h_99b389ad19b9975299352074",
+        "object:h_9fc6db6b88e81a43394611c0",
+        "object:h_a3bb8e5755fd17ee8213d10c",
+        "object:h_ad8254a7c8c47e6707588226",
+        "object:h_ae6dfade71229a26015eb6f6",
+        "object:h_b0fcd8fa92112d867b1275f7",
+        "object:h_b899bd1f77116bf9c4f51695",
+        "object:h_d99766f3d5156c51e1604bfb",
+        "object:h_dc27514c433ed1809430f060",
+        "object:h_df1e8b43f26aa735f8ee327c",
+        "object:h_e0d29046e60faf04a6105cb8",
+        "object:h_ed523a57c62ce79a73f82832"
+      ],
+      "source_handles": [
+        "source_instance:h_70f56a07868f2f80213affdd"
+      ],
+      "evidence_handles": [
+        "evidence:h_af305a86976d8306e3b64a30",
+        "evidence:h_d77cb621f7a69e701f54715d"
+      ],
+      "information_needs": [
+        {
+          "need_id": "need-1",
+          "coverage": {
+            "omissions": [],
+            "truncated": false,
+            "programs_attempted": 11,
+            "unavailable_pathways": []
+          },
+          "question_digest": "ec7f005eb686142cc85005347e6b8d7d7af9212c38a5db306cb51a262ce20564",
+          "program_receipts": [
+            {
+              "pathway": "time",
+              "program_id": "191ca036445e47e7898669388bf613385fdae6e5021b1c5f0567a85ca19e3fc7",
+              "unavailable": false,
+              "candidate_count": 2
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "218ccb3e89b54a44322d91becd6d0914634a1b9a7cd1dd694143e7f6fabfc174",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "2b2f0360dc5baa87ba85cc3c85594dafa12f3e49e2a51ff414a439c4607258ad",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "7e8738612ac1be52e31ffd7a7ba436f92cf9cbf8e3a34676edd00e242a02f9c9",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "source",
+              "program_id": "85e7b30cfd0ae4c831b9dbdd4fb3fb71caf2552a412c333b272ce9a01358bdbd",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "time",
+              "program_id": "877067face02eb11c9fd609d741458a64a5c0e66cd68127aee7b9f7456659eeb",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "source",
+              "program_id": "8899826479e8c100c3c5379d8b8ff52028e2948fbfc8cafdf5e775cff07df061",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "9262c691659e334aeb166e381cec825ca63249b7364b4bf67316963a4b5f6c7a",
+              "unavailable": false,
+              "candidate_count": 1
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "97b66e3a8b9324c3d2e64a4251dea4129211a504e7695f0e3ceb6d9a2ef4e4ab",
+              "unavailable": false,
+              "candidate_count": 2
+            },
+            {
+              "pathway": "lifecycle",
+              "program_id": "d5d288af03b4f1c6c7992a460f26ec513c456aa9548671063969cfb28964ae6c",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "e7f67182dbeaff79133441dd669b52ec2e901dc703bc3d30bd53e5979ec40ae5",
+              "unavailable": false,
+              "candidate_count": 0
+            }
+          ],
+          "relevant_handles": [
+            "evidence:h_af305a86976d8306e3b64a30",
+            "evidence:h_d77cb621f7a69e701f54715d"
+          ]
+        },
+        {
+          "need_id": "need-2",
+          "coverage": {
+            "omissions": [],
+            "truncated": false,
+            "programs_attempted": 9,
+            "unavailable_pathways": []
+          },
+          "question_digest": "ab4a0655a471853f4a4c3ff253764d4927662a6b32b812d99b7a520c9db00c08",
+          "program_receipts": [
+            {
+              "pathway": "lexical",
+              "program_id": "158a7e6a053967a90dd55d62caf8267588d4f95816554d7f230e777a8fc4f4bf",
+              "unavailable": false,
+              "candidate_count": 1
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "429e83d80d376fa6ec99b8e608f06612bdefc3c5d5e1ac1bd714b6c19c844c84",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "4362650161c84752797f0ed4657d6e0dfdbf22d670297ac7b0f2cc9e4a118a48",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lifecycle",
+              "program_id": "521d94648ad92f09137916cb8997e6f3a3b7f4e8548ab086d8974364ce70bd48",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "source",
+              "program_id": "6299bd8655022ee74f1481a2b4c5d95dcdcc61f3269ddc22c3e3a0b1b2eef024",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "source",
+              "program_id": "7b3310db5ec82c1e95eee2b24868e6535ec15881418a0358d33c925309f71cb8",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "bfa16b8b5a94c37b1e5dcc3e5b4c1daa0a0afc9bc486374dca2c696117ea5f24",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "dbb1ac24d5be9565edebc18bab80f0c7d1a9f9c2c971886ce823d5fd830faa31",
+              "unavailable": false,
+              "candidate_count": 2
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "dc1ac44ba9a33f9079d73b06ac301f1186e3fff3380f7a016edd79fb8cc43b1e",
+              "unavailable": false,
+              "candidate_count": 0
+            }
+          ],
+          "relevant_handles": [
+            "evidence:h_af305a86976d8306e3b64a30",
+            "evidence:h_d77cb621f7a69e701f54715d"
+          ]
+        },
+        {
+          "need_id": "need-3",
+          "coverage": {
+            "omissions": [],
+            "truncated": false,
+            "programs_attempted": 8,
+            "unavailable_pathways": []
+          },
+          "question_digest": "cea2467b653b941c4108c72c679dd3245e2250a5102f2074bd61d0446799cd5f",
+          "program_receipts": [
+            {
+              "pathway": "lexical",
+              "program_id": "21ea704205c80fa3e8d82308a458b48e42dc5252be4567e0d909428b96b68fde",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "23f4404561d3acc4f6a80cbacbc2f3b4bafcf5318a012c5268a2b20bc2a83b63",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "source",
+              "program_id": "5c898139d8168824fd35e8c8a77abb2ea27abf37d227745cf9defb801153cba5",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "source",
+              "program_id": "5d542112555d8de166eee1231fa2f04cdce7427512c282207af0f3b47f644517",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "63603bf5510d458e75672e0958ffe190016cc294b84da24722230c8e50fd4643",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "7c0cff9b93f7cae7240d5dcf427ef3ac811ee44414de3b8f1b5bad70d51a8c34",
+              "unavailable": false,
+              "candidate_count": 2
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "8471c146402e5d2e7652be24ffba08ad4708aeff98815f9cccaf328c85a68b04",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "9d01930dab9a1b51a98149a571b40b793cc56a65ce3e7519ed5e00fe3c22c4ff",
+              "unavailable": false,
+              "candidate_count": 1
+            }
+          ],
+          "relevant_handles": [
+            "evidence:h_af305a86976d8306e3b64a30",
+            "evidence:h_d77cb621f7a69e701f54715d"
+          ]
+        }
+      ],
+      "proposition_handles": [],
+      "counterevidence_handles": [],
+      "evidence_candidate_handles": [
+        "evidence:h_af305a86976d8306e3b64a30",
+        "evidence:h_d77cb621f7a69e701f54715d"
+      ]
+    },
+    "completed_at": "2026-09-11T22:47:57.777649+05:45"
+  },
+  {
+    "tenant_id": "rook-integrated-pilot",
+    "semantic_run_id": "state:S005",
+    "search_ordinal": 1,
+    "attempt_number": 1,
+    "request_json": {
+      "budget": {
+        "max_results": 20,
+        "max_characters": 20000
+      },
+      "anchors": {
+        "mode": "assimilation",
+        "shown_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_0343de5d9f9fd40eb4ec29a2"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_1e58a664ec7ce835220e12d5"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_22633a09c1dbb5756490ecba"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_42967eb563bbbb35f0770128"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_524ac8ca847713bab3a59eec"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_8d368fc688acff5c61456173"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_968d89fbe5412aa84cdc9b59"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_a4d68e88e28e0bccc3e3f3c3"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_c7ce4741cbf0df0aa88bdd8d"
+          },
+          {
+            "kind": "object",
+            "token": "h_095653414cab95af27433e3b"
+          },
+          {
+            "kind": "object",
+            "token": "h_1318945c7e16c157aa40b217"
+          },
+          {
+            "kind": "object",
+            "token": "h_199d25fa65f07942869cc286"
+          },
+          {
+            "kind": "object",
+            "token": "h_1b78747bb035dbc49b5c8eae"
+          },
+          {
+            "kind": "object",
+            "token": "h_1ea2593c2a4d920df4b2f79f"
+          },
+          {
+            "kind": "object",
+            "token": "h_340d41ef67a68147394104d3"
+          },
+          {
+            "kind": "object",
+            "token": "h_364d98fa683fe65a49685fe1"
+          },
+          {
+            "kind": "object",
+            "token": "h_36b98e39036a5dc30ec9c22b"
+          },
+          {
+            "kind": "object",
+            "token": "h_412b0ee9fe8285105143df71"
+          },
+          {
+            "kind": "object",
+            "token": "h_44f51611a86b37398ca56ca2"
+          },
+          {
+            "kind": "object",
+            "token": "h_553b4de4a82867361abce3a5"
+          },
+          {
+            "kind": "object",
+            "token": "h_5695c55e8f9fcca6c3848bd4"
+          },
+          {
+            "kind": "object",
+            "token": "h_6cfcbb3801c65c794b805642"
+          },
+          {
+            "kind": "object",
+            "token": "h_6d6351ddb564d1f5d4472884"
+          },
+          {
+            "kind": "object",
+            "token": "h_7a14eb2c2de05cd5ce23f97f"
+          },
+          {
+            "kind": "object",
+            "token": "h_7b123a9c41ed66b510d22a4d"
+          },
+          {
+            "kind": "object",
+            "token": "h_7dfe49cb37a162e655a2e6b6"
+          },
+          {
+            "kind": "object",
+            "token": "h_81631ab9a5a1256240f16001"
+          },
+          {
+            "kind": "object",
+            "token": "h_83a1410caf3daec9e262c437"
+          },
+          {
+            "kind": "object",
+            "token": "h_943961abfd75d07c3a271ed1"
+          },
+          {
+            "kind": "object",
+            "token": "h_9bbc39ac98e4c266d0746f46"
+          },
+          {
+            "kind": "object",
+            "token": "h_a179f31e4a7a808d475982b0"
+          },
+          {
+            "kind": "object",
+            "token": "h_ae1296adb381905f2815e115"
+          },
+          {
+            "kind": "object",
+            "token": "h_b5f19380fb074ccda1b44a7a"
+          },
+          {
+            "kind": "object",
+            "token": "h_c7aec3e08003a2fa3be6e0b8"
+          },
+          {
+            "kind": "object",
+            "token": "h_d03a9bb677a6b9b25f52c39c"
+          },
+          {
+            "kind": "object",
+            "token": "h_d75ea91fe361a24d5629aefc"
+          },
+          {
+            "kind": "object",
+            "token": "h_dd7fce0352c01cfc648bab04"
+          },
+          {
+            "kind": "object",
+            "token": "h_df2608bc0aeb443785047493"
+          },
+          {
+            "kind": "object",
+            "token": "h_df49f92f970093199c4e9546"
+          },
+          {
+            "kind": "object",
+            "token": "h_e176e9e88325bc6aebf8cf04"
+          },
+          {
+            "kind": "object",
+            "token": "h_e1cac28195e7e9fb14c98c85"
+          },
+          {
+            "kind": "object",
+            "token": "h_e4890cabac42c0df4fb07e65"
+          },
+          {
+            "kind": "object",
+            "token": "h_ece59ad66a35a111a0bb9303"
+          },
+          {
+            "kind": "object",
+            "token": "h_f3f0e62bc51b3a5ac712a395"
+          },
+          {
+            "kind": "object",
+            "token": "h_f83bee1ed38884e896e246d4"
+          },
+          {
+            "kind": "object",
+            "token": "h_ff5332428ecddad3c5968163"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_0edb175f1d01a951239aabe8"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_8e5f5717dd7e579cf607d444"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_b68bae173dc9ff4c52f8daee"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_bd2ce1ccc874afb843b18bb7"
+          }
+        ],
+        "object_handles": [
+          {
+            "kind": "object",
+            "token": "h_095653414cab95af27433e3b"
+          },
+          {
+            "kind": "object",
+            "token": "h_1318945c7e16c157aa40b217"
+          },
+          {
+            "kind": "object",
+            "token": "h_199d25fa65f07942869cc286"
+          },
+          {
+            "kind": "object",
+            "token": "h_1b78747bb035dbc49b5c8eae"
+          },
+          {
+            "kind": "object",
+            "token": "h_1ea2593c2a4d920df4b2f79f"
+          },
+          {
+            "kind": "object",
+            "token": "h_340d41ef67a68147394104d3"
+          },
+          {
+            "kind": "object",
+            "token": "h_364d98fa683fe65a49685fe1"
+          },
+          {
+            "kind": "object",
+            "token": "h_36b98e39036a5dc30ec9c22b"
+          },
+          {
+            "kind": "object",
+            "token": "h_412b0ee9fe8285105143df71"
+          },
+          {
+            "kind": "object",
+            "token": "h_44f51611a86b37398ca56ca2"
+          },
+          {
+            "kind": "object",
+            "token": "h_553b4de4a82867361abce3a5"
+          },
+          {
+            "kind": "object",
+            "token": "h_5695c55e8f9fcca6c3848bd4"
+          },
+          {
+            "kind": "object",
+            "token": "h_6cfcbb3801c65c794b805642"
+          },
+          {
+            "kind": "object",
+            "token": "h_6d6351ddb564d1f5d4472884"
+          },
+          {
+            "kind": "object",
+            "token": "h_7a14eb2c2de05cd5ce23f97f"
+          },
+          {
+            "kind": "object",
+            "token": "h_7b123a9c41ed66b510d22a4d"
+          },
+          {
+            "kind": "object",
+            "token": "h_7dfe49cb37a162e655a2e6b6"
+          },
+          {
+            "kind": "object",
+            "token": "h_81631ab9a5a1256240f16001"
+          },
+          {
+            "kind": "object",
+            "token": "h_83a1410caf3daec9e262c437"
+          },
+          {
+            "kind": "object",
+            "token": "h_943961abfd75d07c3a271ed1"
+          },
+          {
+            "kind": "object",
+            "token": "h_9bbc39ac98e4c266d0746f46"
+          },
+          {
+            "kind": "object",
+            "token": "h_a179f31e4a7a808d475982b0"
+          },
+          {
+            "kind": "object",
+            "token": "h_ae1296adb381905f2815e115"
+          },
+          {
+            "kind": "object",
+            "token": "h_b5f19380fb074ccda1b44a7a"
+          },
+          {
+            "kind": "object",
+            "token": "h_c7aec3e08003a2fa3be6e0b8"
+          },
+          {
+            "kind": "object",
+            "token": "h_d03a9bb677a6b9b25f52c39c"
+          },
+          {
+            "kind": "object",
+            "token": "h_d75ea91fe361a24d5629aefc"
+          },
+          {
+            "kind": "object",
+            "token": "h_dd7fce0352c01cfc648bab04"
+          },
+          {
+            "kind": "object",
+            "token": "h_df2608bc0aeb443785047493"
+          },
+          {
+            "kind": "object",
+            "token": "h_df49f92f970093199c4e9546"
+          },
+          {
+            "kind": "object",
+            "token": "h_e176e9e88325bc6aebf8cf04"
+          },
+          {
+            "kind": "object",
+            "token": "h_e1cac28195e7e9fb14c98c85"
+          },
+          {
+            "kind": "object",
+            "token": "h_e4890cabac42c0df4fb07e65"
+          },
+          {
+            "kind": "object",
+            "token": "h_ece59ad66a35a111a0bb9303"
+          },
+          {
+            "kind": "object",
+            "token": "h_f3f0e62bc51b3a5ac712a395"
+          },
+          {
+            "kind": "object",
+            "token": "h_f83bee1ed38884e896e246d4"
+          },
+          {
+            "kind": "object",
+            "token": "h_ff5332428ecddad3c5968163"
+          }
+        ],
+        "source_handles": [
+          {
+            "kind": "source_instance",
+            "token": "h_0edb175f1d01a951239aabe8"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_8e5f5717dd7e579cf607d444"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_b68bae173dc9ff4c52f8daee"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_bd2ce1ccc874afb843b18bb7"
+          }
+        ],
+        "shown_evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_0343de5d9f9fd40eb4ec29a2"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_1e58a664ec7ce835220e12d5"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_22633a09c1dbb5756490ecba"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_42967eb563bbbb35f0770128"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_524ac8ca847713bab3a59eec"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_8d368fc688acff5c61456173"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_968d89fbe5412aa84cdc9b59"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_a4d68e88e28e0bccc3e3f3c3"
+          },
+          {
+            "kind": "evidence",
+            "token": "h_c7ce4741cbf0df0aa88bdd8d"
+          }
+        ],
+        "trigger_evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_c7ce4741cbf0df0aa88bdd8d"
+          }
+        ],
+        "current_proposition_handles": [],
+        "historical_proposition_handles": []
+      },
+      "snapshot": {
+        "scope_id": "state:S005",
+        "frozen_at": "2026-09-11T23:09:16.890622+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "program_version": "retrieval-algebra-v3",
+        "compiler_version": "deterministic-query-v3",
+        "candidate_backend": null,
+        "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+        "access_policy_version": 1,
+        "object_cutoff_version": 101,
+        "binding_cutoff_sequence": 137,
+        "semantic_cutoff_version": 0,
+        "document_catalog_version": 0,
+        "evidence_cutoff_sequence": 11,
+        "candidate_backend_omission": null,
+        "document_entitlement_version": 0
+      },
+      "questions": [
+        "What authoritative company record states the backup lifecycle policy Mei Tan referenced, and what specific object or data does \u201cit\u201d in her 2026-07-02 message refer to?"
+      ],
+      "hard_object_handles": []
+    },
+    "request_digest": "9ca29c734a14f0819c5a1372e2a9773019147d89ba12833ea251e90cc044c4dd",
+    "result_digest": "a6d0e05f7df317fbe581801c1fee8c34980abea1cd7c7130762c45c355d57dcf",
+    "result_summary": {
+      "budget": {
+        "truncated": false,
+        "max_results": 20,
+        "lane_reports": [
+          {
+            "lane": "proposition",
+            "offered_results": 0,
+            "omitted_results": 0,
+            "selected_results": 0
+          },
+          {
+            "lane": "evidence",
+            "offered_results": 5,
+            "omitted_results": 0,
+            "selected_results": 5
+          }
+        ],
+        "max_characters": 20000,
+        "omitted_results": 0,
+        "consumed_results": 5,
+        "consumed_characters": 14722,
+        "mandatory_closure_results": 0
+      },
+      "coverage": {
+        "omissions": [],
+        "truncated": false,
+        "searched_sources": [
+          {
+            "kind": "source_instance",
+            "token": "h_b68bae173dc9ff4c52f8daee"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_bd2ce1ccc874afb843b18bb7"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_0edb175f1d01a951239aabe8"
+          },
+          {
+            "kind": "source_instance",
+            "token": "h_8e5f5717dd7e579cf607d444"
+          }
+        ],
+        "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+        "access_policy_version": 1,
+        "object_cutoff_version": 101,
+        "binding_cutoff_sequence": 137,
+        "semantic_cutoff_version": 0,
+        "document_catalog_version": 0,
+        "evidence_cutoff_sequence": 11,
+        "document_entitlement_version": 0
+      },
+      "plan_digest": "c38f0d0840f1c5e74dc7fbcca4984a7888bc86aea8432af2bfd8209ec2841c1e",
+      "result_count": 5,
+      "why_retrieved": [
+        {
+          "score": 30000000000,
+          "handle": {
+            "kind": "evidence",
+            "token": "h_8d368fc688acff5c61456173"
+          },
+          "reasons": [
+            "lexical",
+            "fused"
+          ]
+        },
+        {
+          "score": 29999999999,
+          "handle": {
+            "kind": "evidence",
+            "token": "h_c7ce4741cbf0df0aa88bdd8d"
+          },
+          "reasons": [
+            "lexical"
+          ]
+        },
+        {
+          "score": 29999999998,
+          "handle": {
+            "kind": "evidence",
+            "token": "h_1e58a664ec7ce835220e12d5"
+          },
+          "reasons": [
+            "lexical",
+            "fused"
+          ]
+        },
+        {
+          "score": 29999999997,
+          "handle": {
+            "kind": "evidence",
+            "token": "h_857518ea57d920cab88ee951"
+          },
+          "reasons": [
+            "lexical"
+          ]
+        },
+        {
+          "score": 29999999996,
+          "handle": {
+            "kind": "evidence",
+            "token": "h_22633a09c1dbb5756490ecba"
+          },
+          "reasons": [
+            "lexical"
+          ]
+        }
+      ],
+      "object_handles": [
+        "object:h_095653414cab95af27433e3b",
+        "object:h_1318945c7e16c157aa40b217",
+        "object:h_199d25fa65f07942869cc286",
+        "object:h_1b78747bb035dbc49b5c8eae",
+        "object:h_1ea2593c2a4d920df4b2f79f",
+        "object:h_340d41ef67a68147394104d3",
+        "object:h_364d98fa683fe65a49685fe1",
+        "object:h_36b98e39036a5dc30ec9c22b",
+        "object:h_412b0ee9fe8285105143df71",
+        "object:h_44f51611a86b37398ca56ca2",
+        "object:h_4dc02eca9aa057c6130837ad",
+        "object:h_553b4de4a82867361abce3a5",
+        "object:h_5695c55e8f9fcca6c3848bd4",
+        "object:h_569b55e20178fabb155037ee",
+        "object:h_6cfcbb3801c65c794b805642",
+        "object:h_6d6351ddb564d1f5d4472884",
+        "object:h_7a14eb2c2de05cd5ce23f97f",
+        "object:h_7b123a9c41ed66b510d22a4d",
+        "object:h_7dfe49cb37a162e655a2e6b6",
+        "object:h_81631ab9a5a1256240f16001",
+        "object:h_83a1410caf3daec9e262c437",
+        "object:h_943961abfd75d07c3a271ed1",
+        "object:h_9bbc39ac98e4c266d0746f46",
+        "object:h_a179f31e4a7a808d475982b0",
+        "object:h_ae1296adb381905f2815e115",
+        "object:h_b5f19380fb074ccda1b44a7a",
+        "object:h_c7aec3e08003a2fa3be6e0b8",
+        "object:h_d75ea91fe361a24d5629aefc",
+        "object:h_dd7fce0352c01cfc648bab04",
+        "object:h_df2608bc0aeb443785047493",
+        "object:h_df49f92f970093199c4e9546",
+        "object:h_e176e9e88325bc6aebf8cf04",
+        "object:h_e1cac28195e7e9fb14c98c85",
+        "object:h_e4890cabac42c0df4fb07e65",
+        "object:h_e615bb3ead51e132f3fabd95",
+        "object:h_ece59ad66a35a111a0bb9303",
+        "object:h_f3f0e62bc51b3a5ac712a395",
+        "object:h_f83bee1ed38884e896e246d4",
+        "object:h_ff5332428ecddad3c5968163"
+      ],
+      "source_handles": [
+        "source_instance:h_0edb175f1d01a951239aabe8",
+        "source_instance:h_8e5f5717dd7e579cf607d444",
+        "source_instance:h_b68bae173dc9ff4c52f8daee",
+        "source_instance:h_bd2ce1ccc874afb843b18bb7"
+      ],
+      "evidence_handles": [
+        "evidence:h_1e58a664ec7ce835220e12d5",
+        "evidence:h_22633a09c1dbb5756490ecba",
+        "evidence:h_857518ea57d920cab88ee951",
+        "evidence:h_8d368fc688acff5c61456173",
+        "evidence:h_c7ce4741cbf0df0aa88bdd8d"
+      ],
+      "information_needs": [
+        {
+          "need_id": "need-1",
+          "coverage": {
+            "omissions": [
+              "semantic_or_event_time_not_hard_filtered"
+            ],
+            "truncated": false,
+            "programs_attempted": 8,
+            "unavailable_pathways": []
+          },
+          "question_digest": "55b9d9484ae4b6f9e201ea0c174d5f30b8518e9cd3e65475aa3c95a60920f769",
+          "program_receipts": [
+            {
+              "pathway": "source",
+              "program_id": "51326f7426b04681b2170934d9d8c9b3df6f7323240f3f5a1ffe70e74f3494b4",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "52b3dcf02f145a94004809897db45b4eab230b4604cad803794e75cb57c88c35",
+              "unavailable": false,
+              "candidate_count": 2
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "7462ce9e4d6a43186a5792a5461b4795c838613f606d4842a5eac3a475823260",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "8d9b9cc57764734321257567dafd6c54c2b8d8c1d8214f24a05cff5271ca6841",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "c0a34c1795f146b227c16e232ce9d38a72ef6815ad1ab2fb0a25146b000c4bd7",
+              "unavailable": false,
+              "candidate_count": 5
+            },
+            {
+              "pathway": "source",
+              "program_id": "cc9673f364b5a1d98e761d175806215618cfd5eb9895794e4d0997d412162007",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "ce21e7c51a866ed4db8ad6f0a473d25f7231db32173ce3113510c1ab547e898b",
+              "unavailable": false,
+              "candidate_count": 0
+            },
+            {
+              "pathway": "lexical",
+              "program_id": "d4431ec601fd8498bac6ab3eed5d1f33d30cb7cd1e53035dba5949ed4f41203f",
+              "unavailable": false,
+              "candidate_count": 0
+            }
+          ],
+          "relevant_handles": [
+            "evidence:h_1e58a664ec7ce835220e12d5",
+            "evidence:h_22633a09c1dbb5756490ecba",
+            "evidence:h_857518ea57d920cab88ee951",
+            "evidence:h_8d368fc688acff5c61456173",
+            "evidence:h_c7ce4741cbf0df0aa88bdd8d"
+          ]
+        }
+      ],
+      "proposition_handles": [],
+      "counterevidence_handles": [],
+      "evidence_candidate_handles": [
+        "evidence:h_1e58a664ec7ce835220e12d5",
+        "evidence:h_22633a09c1dbb5756490ecba",
+        "evidence:h_857518ea57d920cab88ee951",
+        "evidence:h_8d368fc688acff5c61456173",
+        "evidence:h_c7ce4741cbf0df0aa88bdd8d"
+      ]
+    },
+    "completed_at": "2026-09-11T23:09:35.594084+05:45"
+  }
+]

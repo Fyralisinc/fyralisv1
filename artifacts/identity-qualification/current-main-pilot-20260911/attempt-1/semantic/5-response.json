@@ -1,0 +1,39 @@
+{
+  "objects": [
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_08480b42c9977163ca802a0b"
+      },
+      "beliefs": [
+        {
+          "belief": null,
+          "topic": "What document currently serves as the reference for reviewing the Harbor Juniper shadow pilot's scope and gates?",
+          "lifecycle": null,
+          "statement": "Attributed report: Elena Markovic identified the Harbor pilot note as the reference for reviewing the Harbor Juniper shadow pilot's scope and gates.",
+          "retains_existing_meaning": false,
+          "admission_path": "existing_consequence",
+          "consequence": "Using the Harbor pilot note as the review reference affects how the pilot's scope and conditional acceptance gates are evaluated.",
+          "basis_evidence_handles": [
+            {
+              "kind": "evidence",
+              "token": "h_367873286dabc81e003f41aa"
+            }
+          ]
+        }
+      ],
+      "remove": []
+    }
+  ],
+  "open_investigations": [],
+  "investigation_decisions": [],
+  "investigation_assessment": {
+    "disposition": "covered_existing",
+    "reason": "The existing investigation already covers the highest-priority unresolved question: which actual gates control the conditional July 24 target. Whether Elena Markovic's desired July 24 outcome is a firm commitment is the strongest alternative, but her statement is expressly a preference and does not outweigh the direct gating question.",
+    "covered_investigation": {
+      "token": "ih_f0893438b870f5b54ba386f1"
+    }
+  },
+  "search_questions": [],
+  "no_change_evidence_handles": []
+}

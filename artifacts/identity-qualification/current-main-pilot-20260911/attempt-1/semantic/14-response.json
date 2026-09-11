@@ -1,0 +1,17 @@
+{
+  "objects": [],
+  "open_investigations": [],
+  "investigation_decisions": [],
+  "investigation_assessment": {
+    "disposition": "none",
+    "reason": "Mei Tan's message does not establish that the Harbor feed adapter's capture-shape dependency ended, and its unresolved references do not identify the item or policy precisely enough to support consequential State or a resolvable investigation.",
+    "covered_investigation": null
+  },
+  "search_questions": [],
+  "no_change_evidence_handles": [
+    {
+      "kind": "evidence",
+      "token": "h_c7ce4741cbf0df0aa88bdd8d"
+    }
+  ]
+}

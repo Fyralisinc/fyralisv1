@@ -57,7 +57,12 @@ class ObjectResolver(Protocol):
 
 class ObjectGrounder(Protocol):
     def ground(
-        self, tenant_id: TenantId, meaning: str, candidate_handles: tuple[RunHandle, ...]
+        self,
+        tenant_id: TenantId,
+        meaning: str,
+        candidate_handles: tuple[RunHandle, ...],
+        *,
+        principal: PrincipalContext | None = None,
     ) -> GroundingResult: ...
 
 

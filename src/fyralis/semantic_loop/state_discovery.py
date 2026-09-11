@@ -8,7 +8,7 @@ import re
 from psycopg.rows import dict_row
 
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, TenantId
-from fyralis.objects import ObjectKind
+from fyralis.objects import ObjectKind, normalize_alias
 from fyralis.retrieval import EmbeddingTransport, RetrievalSnapshot
 from fyralis.semantic_loop.object_states import (
     ConnectionFactory,
@@ -81,6 +81,39 @@ def discover_state(
         cached = cursor.fetchone()
         if cached is not None:
             result = ObjectLocalStateSnapshot.model_validate_json(json.dumps(cached["result_json"]))
+            identities = {item.object_id for item in result.targets} | {
+                item.object_id for item in result.context_objects
+            }
+            for identity in identities:
+                cursor.execute(
+                    "SELECT objects.identity_visible(%s,%s,%s,%s::text[])",
+                    (
+                        str(tenant_id),
+                        str(identity),
+                        str(principal.principal_id),
+                        sorted(principal.compartments),
+                    ),
+                )
+                visibility = cursor.fetchone()
+                if visibility is None or not visibility["identity_visible"]:
+                    raise ObjectLocalStateConflict("cached State discovery identity unavailable")
+            alias_sets = [(item.object_id, item.aliases) for item in result.targets]
+            alias_sets.extend((item.object_id, item.aliases) for item in result.context_objects)
+            for identity, aliases in alias_sets:
+                for alias in aliases:
+                    cursor.execute(
+                        "SELECT objects.identity_alias_visible(%s,%s,%s,%s,%s::text[])",
+                        (
+                            str(tenant_id),
+                            str(identity),
+                            normalize_alias(alias),
+                            str(principal.principal_id),
+                            sorted(principal.compartments),
+                        ),
+                    )
+                    visibility = cursor.fetchone()
+                    if visibility is None or not visibility["identity_alias_visible"]:
+                        raise ObjectLocalStateConflict("cached State discovery alias unavailable")
             for hit in result.discovered_entries:
                 if not _evidence_visible_at_snapshot(
                     cursor,
@@ -123,8 +156,11 @@ def discover_state(
                 FROM objects.object_aliases AS alias
                 WHERE alias.tenant_id=object.tenant_id AND alias.object_id=object.object_id
                   AND alias.created_registry_version<=%s
+                  AND objects.identity_alias_visible(
+                      alias.tenant_id,alias.object_id,alias.normalized_alias,%s,%s::text[])
             ) AS aliases ON TRUE
-            WHERE entry.statement IS NOT NULL AND entry.dimension IS NOT NULL
+            WHERE objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
+              AND entry.statement IS NOT NULL AND entry.dimension IS NOT NULL
               AND formation.created_at<=%s AND formation.object_version<=%s
               AND NOT EXISTS (
                   SELECT 1 FROM objects.object_merges AS merge
@@ -138,6 +174,10 @@ def discover_state(
                 snapshot.frozen_at,
                 snapshot.object_cutoff_version,
                 snapshot.object_cutoff_version,
+                str(principal.principal_id),
+                sorted(principal.compartments),
+                str(principal.principal_id),
+                sorted(principal.compartments),
                 snapshot.frozen_at,
                 snapshot.object_cutoff_version,
                 snapshot.object_cutoff_version,
@@ -337,7 +377,9 @@ def discover_state(
         result = ObjectLocalStateSnapshot(
             access_scope_digest=snapshot.access_scope_digest,
             targets=tuple(targets),
-            context_objects=_state_context_objects(cursor, tenant_id, snapshot, tuple(targets)),
+            context_objects=_state_context_objects(
+                cursor, tenant_id, snapshot, tuple(targets), principal
+            ),
             discovered_entries=tuple(expanded),
             discovery_omissions=tuple(sorted(omissions)),
         )

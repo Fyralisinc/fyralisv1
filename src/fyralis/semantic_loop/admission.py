@@ -34,6 +34,7 @@ from fyralis.memory import (
     Support,
 )
 from fyralis.objects import ObjectGrounder, ObjectKind, ResolutionKind
+from fyralis.retrieval import ContextReference
 from fyralis.semantic_loop.citations import citation_tokens, strip_citations
 from fyralis.semantic_loop.errors import (
     CitationAdmissionError,
@@ -85,6 +86,9 @@ class IssuedEvidence(Contract):
     evidence_id: EvidenceId
     bound_object_ids: tuple[ObjectId, ...] = ()
     author_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
+    uncertain_references: tuple[ContextReference, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def evidence_handle(self) -> "IssuedEvidence":
@@ -130,6 +134,9 @@ class AdmissionContext(Contract):
     principal: PrincipalContext
     object_registry_version: Annotated[int, Field(ge=0)]
     current_binding_ids: tuple[Annotated[str, Field(min_length=1)], ...] = ()
+    company_state_owner_object_id: ObjectId | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     evidence: tuple[IssuedEvidence, ...]
     objects: tuple[IssuedObject, ...]
     propositions: tuple[IssuedProposition, ...] = ()
@@ -161,6 +168,12 @@ class AdmissionContext(Contract):
         _unique_issuance(self.propositions, "Proposition")
         evidence_handles = {item.handle for item in self.evidence}
         issued_object_ids = {item.object_id for item in self.objects}
+        if self.company_state_owner_object_id is not None and not any(
+            item.object_id == self.company_state_owner_object_id
+            and item.kind == ObjectKind.ORGANIZATION
+            for item in self.objects
+        ):
+            raise ValueError("company State owner must be an issued organization")
         for item in self.evidence:
             if not set(item.bound_object_ids) <= issued_object_ids:
                 raise ValueError("Evidence-bound Object IDs must be issued to the run")
@@ -285,6 +298,7 @@ class TrustedAdmission:
                 context.tenant_id,
                 meaning,
                 candidate_handles,
+                principal=context.principal,
             )
             if grounding.object_registry_version != context.object_registry_version:
                 raise GroundingAdmissionError("object_registry_changed")
@@ -751,6 +765,8 @@ class TrustedAdmission:
             effect_grounded: set[ObjectId] = {target.object_id}
             evidence_by_handle = {item.handle: item for item in context.evidence}
 
+            company_fallback = target.object_id == context.company_state_owner_object_id
+
             def admit_language(
                 language: str,
                 basis_handles: tuple[RunHandle, ...],
@@ -758,6 +774,8 @@ class TrustedAdmission:
                 issued_evidence_by_handle: dict[RunHandle, IssuedEvidence],
                 retained_authorized_object_ids: tuple[ObjectId, ...] = (),
                 predecessor_authorized_object_ids: tuple[ObjectId, ...] = (),
+                closure_prior_statement: str | None = None,
+                is_company_fallback: bool = company_fallback,
             ) -> tuple[str, tuple[IssuedEvidence, ...], set[ObjectId]]:
                 cleaned = _clean_language(language, "Object-local State entry")
                 try:
@@ -778,13 +796,83 @@ class TrustedAdmission:
                     context.tenant_id,
                     cleaned,
                     candidate_handles,
+                    principal=context.principal,
                 )
                 if language_grounding.object_registry_version != context.object_registry_version:
                     raise GroundingAdmissionError("object_registry_changed")
                 language_grounded: set[ObjectId] = set()
                 ambiguous: list[str] = []
                 unresolved: list[str] = []
+                uncertain_references = (
+                    tuple(reference for item in basis for reference in item.uncertain_references)
+                    if is_company_fallback
+                    else ()
+                )
+                uncertain_candidates = {
+                    frozenset(
+                        object_by_handle[handle].object_id for handle in reference.object_handles
+                    )
+                    for reference in uncertain_references
+                    if reference.resolution_kind == ResolutionKind.AMBIGUOUS
+                    and all(handle in object_by_handle for handle in reference.object_handles)
+                }
+                uncertain_texts = {reference.text.casefold() for reference in uncertain_references}
+                # Apply the same lexical extraction to source and generated language. Source
+                # offsets remain intact; articles and surrounding syntax are not identity.
+                for reference in uncertain_references:
+                    if reference.resolution_kind != ResolutionKind.UNRESOLVED:
+                        continue
+                    source_grounding = self._object_grounder.ground(
+                        context.tenant_id,
+                        reference.text,
+                        candidate_handles,
+                        principal=context.principal,
+                    )
+                    if source_grounding.object_registry_version != context.object_registry_version:
+                        raise GroundingAdmissionError("object_registry_changed")
+                    uncertain_texts.update(
+                        item.mention.text.casefold()
+                        for item in source_grounding.resolutions
+                        if item.kind == ResolutionKind.UNRESOLVED
+                    )
+                closure_context_ids = set(authorized)
+                if closure_prior_statement is not None:
+                    prior_grounding = self._object_grounder.ground(
+                        context.tenant_id,
+                        closure_prior_statement,
+                        candidate_handles,
+                        principal=context.principal,
+                    )
+                    if prior_grounding.object_registry_version != context.object_registry_version:
+                        raise GroundingAdmissionError("object_registry_changed")
+                    closure_context_ids.update(
+                        ObjectId(handle.token)
+                        for item in prior_grounding.resolutions
+                        for handle in item.object_handles
+                    )
                 for resolution in language_grounding.resolutions:
+                    if closure_prior_statement is not None:
+                        if resolution.kind == ResolutionKind.UNRESOLVED:
+                            continue  # Explanatory reference grants no new identity authority.
+                        if (
+                            resolution.kind == ResolutionKind.AMBIGUOUS
+                            and {ObjectId(handle.token) for handle in resolution.object_handles}
+                            <= closure_context_ids
+                        ):
+                            continue  # Describe prior uncertainty without resolving it lexically.
+                    if (
+                        resolution.kind == ResolutionKind.AMBIGUOUS
+                        and frozenset(
+                            ObjectId(handle.token) for handle in resolution.object_handles
+                        )
+                        in uncertain_candidates
+                    ):
+                        continue  # Candidate alternatives do not become resolved membership.
+                    if (
+                        resolution.kind == ResolutionKind.UNRESOLVED
+                        and resolution.mention.text.casefold() in uncertain_texts
+                    ):
+                        continue
                     candidates = {ObjectId(handle.token) for handle in resolution.object_handles}
                     if resolution.kind == ResolutionKind.RESOLVED:
                         language_grounded.update(candidates)
@@ -798,7 +886,12 @@ class TrustedAdmission:
                         unresolved.append(resolution.mention.text)
                 if ambiguous:
                     language_errors.append(
-                        GroundingAdmissionError("ambiguous_object", tuple(ambiguous))
+                        GroundingAdmissionError(
+                            "state_uncertainty_not_supported_by_basis"
+                            if is_company_fallback
+                            else "ambiguous_object",
+                            tuple(ambiguous),
+                        )
                     )
                 if unresolved:
                     language_errors.append(ReferenceAdmissionError(tuple(unresolved)))
@@ -1064,12 +1157,19 @@ class TrustedAdmission:
                     )
                 )
                 if (
-                    target.write_scope != "affected_existing"
-                    and (
-                        target.write_scope == "referenced_close_only"
-                        or target.object_id not in trigger_object_ids
+                    (
+                        target.write_scope != "affected_existing"
+                        and (
+                            target.write_scope == "referenced_close_only"
+                            or target.object_id not in trigger_object_ids
+                        )
                     )
-                ) and not referenced_basis_ids:
+                    and not referenced_basis_ids
+                    and not (
+                        target.object_id == context.company_state_owner_object_id
+                        and set(closure.basis_evidence_handles) & trigger_handles
+                    )
+                ):
                     raise GroundingAdmissionError("object_state_referenced_closure_not_authorized")
                 if target.write_scope == "affected_existing" and not (
                     set(closure.basis_evidence_handles) & trigger_handles
@@ -1081,6 +1181,7 @@ class TrustedAdmission:
                 reason, basis, reason_grounded = admit_language(
                     closure.reason,
                     closure.basis_evidence_handles,
+                    closure_prior_statement=predecessor.statement,
                     issued_evidence_by_handle=evidence_by_handle,
                     retained_authorized_object_ids=(predecessor.full_support_grounded_object_ids),
                 )
@@ -1238,6 +1339,7 @@ class TrustedAdmission:
                 result.append(
                     make_object_local_state_support_mutation(
                         operation_ordinal=len(result) + 1,
+                        company_state_owner_object_id=context.company_state_owner_object_id,
                         object_id=target.object_id,
                         expected_object_version=target.object_version,
                         entry_version_id=entry.entry_version_id,
@@ -1316,23 +1418,12 @@ class TrustedAdmission:
                     context.tenant_id,
                     value,
                     candidate_handles,
+                    principal=context.principal,
                 )
                 if grounding.object_registry_version != context.object_registry_version:
                     raise GroundingAdmissionError("object_registry_changed")
-                if not grounding.is_complete:
-                    ambiguous = tuple(
-                        item.mention.text
-                        for item in grounding.resolutions
-                        if item.kind == ResolutionKind.AMBIGUOUS
-                    )
-                    unresolved = tuple(
-                        item.mention.text
-                        for item in grounding.resolutions
-                        if item.kind == ResolutionKind.UNRESOLVED
-                    )
-                    if ambiguous:
-                        raise GroundingAdmissionError("ambiguous_object", ambiguous)
-                    raise ReferenceAdmissionError(unresolved)
+                # An investigation asks for missing knowledge; unresolved language is not
+                # an identity assignment. Only resolved names contribute identity checks.
                 resolved = {
                     ObjectId(item.object_handles[0].token)
                     for item in grounding.resolutions

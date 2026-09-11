@@ -1,0 +1,1657 @@
+{
+  "object_local_state_effects": [
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 1,
+      "effect_id": "olse_4414fbe9ad2d3ee8dae50417837923d4",
+      "object_id": "obj_24eaa3d56ddb4410d321e708794fe8ed",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 78,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "248ccf3fc56dda75a47e28ee153942aedcd363b1d380918258ec2b6bc778265b",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_678c126014024cbe39eedb2fe5bd9ba6"
+      ],
+      "active_entry_set_digest": "ee7a5f3f5586b2b9e3f5536d71057ae5e55b5f250bc7a4b6e8c42220f783dd70"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 2,
+      "effect_id": "olse_9a9d34acf3f90ba74695be20a155bb12",
+      "object_id": "obj_28d109e75824aa22416d3164920cd869",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 84,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "ba41ceafa36eb33a894242260e097a782c7986e4c9f93aa3095316d39f7d421c",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_35ef092d191ae2398a644cc959e07cc1"
+      ],
+      "active_entry_set_digest": "15d6e019fb3cf53f75d4e9d8a5f90eada71af1db8f1eda4aacc52c5b120d672f"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 3,
+      "effect_id": "olse_4414be7b9ba41578dbf2a96ccf9281f5",
+      "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 79,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "e47bb72e866ed46e7236f23500bbcf729205a34addf2bf05d03ff55daa9e8182",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_65d8e64b88d645253433359fe2d364d6",
+        "olstev_77bc80b0d0ea1cc1346f19dfa1d19f1a",
+        "olstev_77c9cb6bee07464b4e90ad3c82b7f506",
+        "olstev_8e616c3d403242f1ad10e9299a6267c3"
+      ],
+      "active_entry_set_digest": "ccfcb13e6047734c1e6d09af39d3bd27736f7eb7f24f877d25b726504f069415"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 4,
+      "effect_id": "olse_57b47b914130bdb635b7dd06ea65fa70",
+      "object_id": "obj_411f3e9ff2eda9ade820be7db13e33b3",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 86,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "27735ac8219180a09644b3db483ce75ef9e3955ad9185528c7e70a100bd963a8",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_c992cd594c682d8efcaafb485dee3071"
+      ],
+      "active_entry_set_digest": "3fa31bd9e9c9948b7f6461359c97fe5ac39f9bebc46090b1e1684ff36993089a"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 5,
+      "effect_id": "olse_c11779fd21c751d28dd03e81b5770e37",
+      "object_id": "obj_51ae350edf7229f5e1be3128e36c35ca",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 85,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "5d10a826c5eb7afdfca3810cedd3e1fc76df6610977684ec00404cdd96e74e0c",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_4b6183bf67de42dc45a1a0813eebae6a"
+      ],
+      "active_entry_set_digest": "088ecd2c4330d130416d8f6ae1de07981751b61a428299b88e6a0150ce1f6c38"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 6,
+      "effect_id": "olse_ee9c053b4365fb1cf6059a188fb4b22d",
+      "object_id": "obj_5ea920b74127d4c50e7ac4a087f3229f",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 83,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "f2f477c887b3d7616ada7a5b83adb3839b351ea564f85cacf421247c38e52e8c",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_16a88aea588d871da1da8c135fa78c48"
+      ],
+      "active_entry_set_digest": "996d157f9e793e9dccd6860233c1cdbfd54f85511e4014b184116f4839044508"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 7,
+      "effect_id": "olse_08b31a5a289291311a13e302424315dc",
+      "object_id": "obj_64eec59a7cb6dc7dfd925676a8c67188",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 25,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "a1d703faad1a96c84dd02f8d3026d31502aa7553da65354840406befe633e8ba",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_39d71546b84cf4fd01d2e40c459f13c4"
+      ],
+      "active_entry_set_digest": "696d6201001d76c7c55521039a6ef43513196c6c26e1595f1aaab7d0c36eabbc"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 8,
+      "effect_id": "olse_9f5357a97c1f2c81657d002af66d26ea",
+      "object_id": "obj_68d24f4bf35d1a9ed35ff6d4fa79894b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 82,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "5a4db39662c24eb80a5cab25913fad31c4b54c17ca284709b90f60b01821cffc",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_c93135e654ce680e2065d7073dc9ad50"
+      ],
+      "active_entry_set_digest": "ba963ff10ca745fb8220fe7ae68d93b9f1ecb73bd46e2fdf99bf9d14f2ba11c1"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 9,
+      "effect_id": "olse_e3689dcb148833b55ebee12d4600771e",
+      "object_id": "obj_a035a2d233a26d3be4fcec2ea4c07af9",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 7,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "8688d2aa43b5efdc3ca464cc178a0729608fadd747587ba730c8398ccb90153a",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_03f678995e0197308546c86596eac710"
+      ],
+      "active_entry_set_digest": "016615b513a5314bd855def34f126a185293777fe876b4d51e7936176758fa39"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 10,
+      "effect_id": "olse_0db3085394473b002d7bdb869226f98b",
+      "object_id": "obj_dae44164c1a85fcf492020056c7e846d",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 87,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "73b4a10b61720bf0aa9c550c5b0bcaff9019a8293240c72838b9617a4c9043c1",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_7ed586839d6ec636e249a9ac8621641e"
+      ],
+      "active_entry_set_digest": "2aa4d111a4f74840049d9898da12a3ceef93135c6b1089bff4e180a62acbee12"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:N002",
+      "effect_ordinal": 11,
+      "effect_id": "olse_bf5be56417ed990146957ec88ac04c92",
+      "object_id": "obj_ee3e3548657b7d36ef0ebd7c4494160b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 70,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "3851e92d564d7af771f0aa6871f796827b789d79cffcf3440bf334181c1b441e",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "search_evidence_ids": [
+          "ev_e3dbdb69a0c4ae9353100b10befeee82"
+        ],
+        "turn_request_digest": "54f5c19fc78d8879ba6ec57a274a697a56e8c2d9931f45796fbf925949b77b63",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1f8f7006a4d6e6849647faad6e60ac5d2cd4398f0278924a958df187ee2d777c",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_5817610c25bd4ebaeda710fd08586a14"
+      ],
+      "active_entry_set_digest": "b806d82bca2725d75bca07c3bd8bf10159e43aaec7e36d8e64089bd12d68f11f"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:T001",
+      "effect_ordinal": 1,
+      "effect_id": "olse_e9206a59d88306f20b9e20bfc0e52916",
+      "object_id": "obj_60f145047dc45a2ce2399f280abf8724",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 89,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_482917b2e43244cbd5ac26df97446ce5"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "787a6ecf2ed46b099dc491b78939389654d9ef57c9fb8eb03a609ce7384c1537",
+      "created_at": "2026-09-11T22:52:34.324312+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_482917b2e43244cbd5ac26df97446ce5",
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "search_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541"
+        ],
+        "turn_request_digest": "e3718b0f6371dbbb1fea3812f1e2bcbea0002e8b67ee22114f0d834613de75f9",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "3ebeed52b1b8d15cec346594b0cb2fc3c736aaba8080d8494d067a1bd5e5fcb1",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_ab22bce42826b811c41616f4acffa92a"
+      ],
+      "active_entry_set_digest": "a5166d92a929fa0187a5b1a31a7b4cb17b79adcf3c6807998a990ea70e6c6eab"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:S001",
+      "effect_ordinal": 1,
+      "effect_id": "olse_94d52d561c3241e8637e1b5c0d6cb513",
+      "object_id": "obj_37043e96f930d6cc8149bca61dd9436c",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 90,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_229643e1c1ac2f2545f46a14f2b31121"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "caa110dbf091fde7ddfa7b9c446e45f1a54f1c56a6661c13d51e7bc737241e52",
+      "created_at": "2026-09-11T22:54:09.684154+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "search_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "turn_request_digest": "384fe017563dd0803468ca1954eceb066d1a227d216f35df295577adb06e6059",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_229643e1c1ac2f2545f46a14f2b31121"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": "98de3df8604d71af5d2933b02d5503674b24d6492f64c0246f764618dc294d89",
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "1839a2fad6e629d2c3124a0299602fc9972aa98ac254a7195b6da59fb0309017",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_d89b3070bc3517809186a10e2851400e"
+      ],
+      "active_entry_set_digest": "af0e238ea311087806115537e264477dfa2e205f2cf2a38afa1870206edc1b97"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:S002",
+      "effect_ordinal": 1,
+      "effect_id": "olse_be08c306177c20d72159bad45fe7265f",
+      "object_id": "obj_6ef5397dd00f9bc58768da8365c0d82b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 1,
+      "prior_state_version": 0,
+      "object_version": 93,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_d0d363c5e7a6d5e3747fd113937b1d80"
+      ],
+      "prior_effect_digest": null,
+      "effect_digest": "342f0b521bf5f2da36f89c99ee73b1255d1249eb1b3c370d2b0e0089217abaa7",
+      "created_at": "2026-09-11T22:56:41.332428+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "search_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "turn_request_digest": "85b67ebcb8c9678fe3de10815f9a1295c8a02533c42e285f99eb14a1e45397b5",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "2acc4da294ce9a8fbc6b41d9b71b85b65e6d58f71aab09b2ac7ace9b588909d4",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_8cc313b55fc6ba5d451467f47432679c"
+      ],
+      "active_entry_set_digest": "08a9e3ecfdf12d25990fbf9b8e20535297f2e77d5646549b08cda4c4108246be"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:S002",
+      "effect_ordinal": 2,
+      "effect_id": "olse_3f5c11188f620411dfc60848472da234",
+      "object_id": "obj_ee3e3548657b7d36ef0ebd7c4494160b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 2,
+      "prior_state_version": 1,
+      "object_version": 70,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "prior_effect_digest": "3851e92d564d7af771f0aa6871f796827b789d79cffcf3440bf334181c1b441e",
+      "effect_digest": "96a0734c02786d4302d8fa515985ac16570be2007d3ada3abd0afae3347af4c7",
+      "created_at": "2026-09-11T22:56:41.332428+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "search_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "turn_request_digest": "85b67ebcb8c9678fe3de10815f9a1295c8a02533c42e285f99eb14a1e45397b5",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": null,
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "2acc4da294ce9a8fbc6b41d9b71b85b65e6d58f71aab09b2ac7ace9b588909d4",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_8e4a87f9cc18d0c0be3391509added22"
+      ],
+      "active_entry_set_digest": "8f36007f8d783de94aaa70086b01b07467ddecdc75150daead89ce635f013d2b"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:J001",
+      "effect_ordinal": 1,
+      "effect_id": "olse_039da900272324384eae3a16b76eba9d",
+      "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 2,
+      "prior_state_version": 1,
+      "object_version": 79,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541",
+        "ev_fc6fc7f78d98f0213723f2bc56f417d3"
+      ],
+      "prior_effect_digest": "e47bb72e866ed46e7236f23500bbcf729205a34addf2bf05d03ff55daa9e8182",
+      "effect_digest": "5cd96a8002932a71e7bf58058f510f7d193b2a38d17d7a74f5de5f9cf7a9f7c3",
+      "created_at": "2026-09-11T23:00:01.885782+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_fc6fc7f78d98f0213723f2bc56f417d3",
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "search_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "turn_request_digest": "f9ac2e9d7b0679f0e0949bcdaede3ba0d91c0fefb33cae115a9ae264adfdc222",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_fc6fc7f78d98f0213723f2bc56f417d3"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": "b4aa6cd878959f90353af3a4e986796081322bfbb2b95ae2e532bdc6e4ef2d60",
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "5b96f7f1d99c34b2b7276cf8a9fde84e77e9ca483e9dee81c8664940c7903f14",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_77bc80b0d0ea1cc1346f19dfa1d19f1a",
+        "olstev_77c9cb6bee07464b4e90ad3c82b7f506",
+        "olstev_8e616c3d403242f1ad10e9299a6267c3",
+        "olstev_8f73768a7a2e20f0f46e02e1310f1a2c"
+      ],
+      "active_entry_set_digest": "8845869b9202aea5006870ea8fec7f4e93b278af70161f27815094e1981f7f46"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:J001",
+      "effect_ordinal": 2,
+      "effect_id": "olse_7da3dfc14427ebc71d92bbc5a16d7293",
+      "object_id": "obj_68d24f4bf35d1a9ed35ff6d4fa79894b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 2,
+      "prior_state_version": 1,
+      "object_version": 82,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_fc6fc7f78d98f0213723f2bc56f417d3"
+      ],
+      "prior_effect_digest": "5a4db39662c24eb80a5cab25913fad31c4b54c17ca284709b90f60b01821cffc",
+      "effect_digest": "76fe580de0a389e62a0ec47d63af7b30b903b69f2f17ac1fa61f22dd50913137",
+      "created_at": "2026-09-11T23:00:01.885782+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_fc6fc7f78d98f0213723f2bc56f417d3",
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "search_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "turn_request_digest": "f9ac2e9d7b0679f0e0949bcdaede3ba0d91c0fefb33cae115a9ae264adfdc222",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_fc6fc7f78d98f0213723f2bc56f417d3"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": "b4aa6cd878959f90353af3a4e986796081322bfbb2b95ae2e532bdc6e4ef2d60",
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "5b96f7f1d99c34b2b7276cf8a9fde84e77e9ca483e9dee81c8664940c7903f14",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_c93135e654ce680e2065d7073dc9ad50",
+        "olstev_e88e18947337937579816c273395c82b"
+      ],
+      "active_entry_set_digest": "1ff53f7f375f7e8d4323e5206b1f5da2b9ebd04af43c107f52bef140c15dc85c"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:J001",
+      "effect_ordinal": 3,
+      "effect_id": "olse_7b260f6ddd6c69da09927f78fd078523",
+      "object_id": "obj_ee3e3548657b7d36ef0ebd7c4494160b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 3,
+      "prior_state_version": 2,
+      "object_version": 70,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541",
+        "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+        "ev_fc6fc7f78d98f0213723f2bc56f417d3"
+      ],
+      "prior_effect_digest": "96a0734c02786d4302d8fa515985ac16570be2007d3ada3abd0afae3347af4c7",
+      "effect_digest": "3934e4e0e4e95f194aea3f6b750c86e6e9b409d21b62ce21a3aeb0d6ea8c5bcb",
+      "created_at": "2026-09-11T23:00:01.885782+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_fc6fc7f78d98f0213723f2bc56f417d3",
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "search_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "turn_request_digest": "f9ac2e9d7b0679f0e0949bcdaede3ba0d91c0fefb33cae115a9ae264adfdc222",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_fc6fc7f78d98f0213723f2bc56f417d3"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": "b4aa6cd878959f90353af3a4e986796081322bfbb2b95ae2e532bdc6e4ef2d60",
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "5b96f7f1d99c34b2b7276cf8a9fde84e77e9ca483e9dee81c8664940c7903f14",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_4b5f8fa1ec2f41eb5dab93f450af26b9"
+      ],
+      "active_entry_set_digest": "8adb0acf76977507045eb645e42d0c7842308d762656c1414b19038854e97366"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "semantic_run_id": "state:T002",
+      "effect_ordinal": 1,
+      "effect_id": "olse_26c4e2e486c671d74471da0c8f57176e",
+      "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "state_version": 3,
+      "prior_state_version": 2,
+      "object_version": 79,
+      "summary": null,
+      "supporting_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541",
+        "ev_a2154cd205923f330934daa3af258d42"
+      ],
+      "prior_effect_digest": "5cd96a8002932a71e7bf58058f510f7d193b2a38d17d7a74f5de5f9cf7a9f7c3",
+      "effect_digest": "6818f8588c8012bd9def33170c0635b169070e7a9e3c7f473c43b3b5d90a1d84",
+      "created_at": "2026-09-11T23:03:06.296045+05:45",
+      "formation_context": {
+        "model_evidence_ids": [
+          "ev_a2154cd205923f330934daa3af258d42",
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_fc6fc7f78d98f0213723f2bc56f417d3",
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "search_evidence_ids": [
+          "ev_12f23233806062dcaacbc25c8ae88541",
+          "ev_229643e1c1ac2f2545f46a14f2b31121",
+          "ev_fc6fc7f78d98f0213723f2bc56f417d3",
+          "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+          "ev_482917b2e43244cbd5ac26df97446ce5"
+        ],
+        "turn_request_digest": "df62dcd94f73c7f10dc2f62f2d60ed368fde086657d14a417ca406d722d623e7",
+        "previous_evidence_id": null,
+        "trigger_evidence_ids": [
+          "ev_a2154cd205923f330934daa3af258d42"
+        ],
+        "visible_propositions": [],
+        "historical_state_inputs": [
+          {
+            "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+            "effect_digest": "e47bb72e866ed46e7236f23500bbcf729205a34addf2bf05d03ff55daa9e8182",
+            "state_version": 1
+          },
+          {
+            "object_id": "obj_ee3e3548657b7d36ef0ebd7c4494160b",
+            "effect_digest": "3851e92d564d7af771f0aa6871f796827b789d79cffcf3440bf334181c1b441e",
+            "state_version": 1
+          },
+          {
+            "object_id": "obj_ee3e3548657b7d36ef0ebd7c4494160b",
+            "effect_digest": "96a0734c02786d4302d8fa515985ac16570be2007d3ada3abd0afae3347af4c7",
+            "state_version": 2
+          }
+        ],
+        "reconciliation_evidence_ids": [],
+        "investigation_context_digest": "fcdb687c41f71ee7260108187e23db947445625efa765b1df51a730ee1f4477f",
+        "company_state_owner_object_id": "obj_a4a3325ddfebd6ef66e816bb56641cce"
+      },
+      "formation_context_digest": "b8eb232f6639ef318d5f75daf2ef94c9d514caef0b3cb58c6d53e109009cd4b9",
+      "state_contract_version": 2,
+      "active_entry_version_ids": [
+        "olstev_769bfd224ecc46135763c37d95909a1b",
+        "olstev_77bc80b0d0ea1cc1346f19dfa1d19f1a",
+        "olstev_77c9cb6bee07464b4e90ad3c82b7f506",
+        "olstev_8f73768a7a2e20f0f46e02e1310f1a2c"
+      ],
+      "active_entry_set_digest": "d78c186c260e027fd4053a7459455d379077177bcf7d847c29d2f890f2737923"
+    }
+  ],
+  "object_local_state_entry_support_edges": [
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "support_edge_id": "olss_c9b1bf8fda76a03f8f2453249fe9ef6f",
+      "entry_version_id": "olstev_65d8e64b88d645253433359fe2d364d6",
+      "evidence_id": "ev_482917b2e43244cbd5ac26df97446ce5",
+      "semantic_run_id": "state:T001",
+      "operation_ordinal": 1,
+      "support_digest": "fc43a8ee9e8df97cbd9f1a685c02708ef81af86f3df1095f8d0606fbcecebde3",
+      "created_at": "2026-09-11T22:52:34.324312+05:45"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "support_edge_id": "olss_7d85f792e2d9c3f373d6f1cd8f7f0a5e",
+      "entry_version_id": "olstev_678c126014024cbe39eedb2fe5bd9ba6",
+      "evidence_id": "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+      "semantic_run_id": "state:S002",
+      "operation_ordinal": 1,
+      "support_digest": "0d6c687d3cc2a3f5b94e2c1883c9eaea750d9adddd3dcd794c8b39e82cfc7ab1",
+      "created_at": "2026-09-11T22:56:41.332428+05:45"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "support_edge_id": "olss_9ba291242507783af407be13dd1ab494",
+      "entry_version_id": "olstev_39d71546b84cf4fd01d2e40c459f13c4",
+      "evidence_id": "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+      "semantic_run_id": "state:S002",
+      "operation_ordinal": 2,
+      "support_digest": "03a653cbe05d30234f1a0ee879cf9c48336f0ce130e34d43f911e09a4415e1ff",
+      "created_at": "2026-09-11T22:56:41.332428+05:45"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "support_edge_id": "olss_1da1ac78464f20a5ecd2e5ed19c0116e",
+      "entry_version_id": "olstev_c93135e654ce680e2065d7073dc9ad50",
+      "evidence_id": "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+      "semantic_run_id": "state:S002",
+      "operation_ordinal": 3,
+      "support_digest": "ef67364f3ab9556bea2550cfcadd0231bf86b872b928af02cdf8a552723a9c68",
+      "created_at": "2026-09-11T22:56:41.332428+05:45"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "support_edge_id": "olss_0fbef409b019b78248625caf797c6759",
+      "entry_version_id": "olstev_678c126014024cbe39eedb2fe5bd9ba6",
+      "evidence_id": "ev_fc6fc7f78d98f0213723f2bc56f417d3",
+      "semantic_run_id": "state:J001",
+      "operation_ordinal": 1,
+      "support_digest": "1f82c0a0fad2ceb7954e597975290e5d0ea2ec640b9ad4ca7ed8ffa4f5a5fd37",
+      "created_at": "2026-09-11T23:00:01.885782+05:45"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "support_edge_id": "olss_086e56275dc05bc1d34a307d768123f0",
+      "entry_version_id": "olstev_16a88aea588d871da1da8c135fa78c48",
+      "evidence_id": "ev_fc6fc7f78d98f0213723f2bc56f417d3",
+      "semantic_run_id": "state:J001",
+      "operation_ordinal": 2,
+      "support_digest": "2b446bdea9aa35ccc3756b35ed806872372ed8a8802cdcd0b16512c0d244abcc",
+      "created_at": "2026-09-11T23:00:01.885782+05:45"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "support_edge_id": "olss_af0fc9a5c11fd68fc9f3a9a81c488c47",
+      "entry_version_id": "olstev_39d71546b84cf4fd01d2e40c459f13c4",
+      "evidence_id": "ev_fc6fc7f78d98f0213723f2bc56f417d3",
+      "semantic_run_id": "state:J001",
+      "operation_ordinal": 3,
+      "support_digest": "80018029f1d81d51613ca2d62b6c29511f38c2f5cdeaa0eb043eccd92e1e3470",
+      "created_at": "2026-09-11T23:00:01.885782+05:45"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "support_edge_id": "olss_23fbc6800d3c81757c8646f94bca633d",
+      "entry_version_id": "olstev_c93135e654ce680e2065d7073dc9ad50",
+      "evidence_id": "ev_fc6fc7f78d98f0213723f2bc56f417d3",
+      "semantic_run_id": "state:J001",
+      "operation_ordinal": 4,
+      "support_digest": "c55f224135b41521f823ae3f634a7f67f4dfcaa708ad2911189fee0a68677a41",
+      "created_at": "2026-09-11T23:00:01.885782+05:45"
+    }
+  ],
+  "object_local_state_entry_versions": [
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_a02ef18cde2865211749cf9b742bb59e",
+      "entry_version": 1,
+      "entry_version_id": "olstev_678c126014024cbe39eedb2fe5bd9ba6",
+      "object_id": "obj_24eaa3d56ddb4410d321e708794fe8ed",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: Noah Williams owns the scope and acceptance wording for the Harbor Juniper shadow pilot.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_24eaa3d56ddb4410d321e708794fe8ed",
+        "obj_40f31941d52194b1d2fe27c511832cd8"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_4414fbe9ad2d3ee8dae50417837923d4",
+      "entry_version_digest": "ec54470c2b8c4256542d3cccc77fe9f77b9f3686447f41e07658c7156db7e011",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 1,
+      "dimension": "What responsibility does Noah Williams currently have for the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_db138dd42dcb1dcaea6a9c6f74c864cc",
+      "entry_version": 1,
+      "entry_version_id": "olstev_35ef092d191ae2398a644cc959e07cc1",
+      "object_id": "obj_28d109e75824aa22416d3164920cd869",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: The Harbor Juniper shadow pilot working agreement assigns Anchor to provide replay and checkpoint recovery.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_28d109e75824aa22416d3164920cd869",
+        "obj_40f31941d52194b1d2fe27c511832cd8"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_9a9d34acf3f90ba74695be20a155bb12",
+      "entry_version_digest": "ea6eb1af92e4e0f35bcd0f84f68b11272b33c4cf68d87bff4a9dcbbf7b63efc0",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 2,
+      "dimension": "What role does Anchor have in the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_3aa228cd3d70f80ba8928b8c8c2c975e",
+      "entry_version": 1,
+      "entry_version_id": "olstev_65d8e64b88d645253433359fe2d364d6",
+      "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: The working agreement targets July 24 conditional on acceptance for a one-region shadow pilot using selected SQL queries and mirrored telemetry in isolated output; it makes no multi-region or general-availability claim.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_4414be7b9ba41578dbf2a96ccf9281f5",
+      "entry_version_digest": "0f3d01beff80df827dfae14fe4eea01a241e492a509bc766e24887d2c5ef2c15",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 3,
+      "dimension": "What is the current agreed scope and delivery condition of the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_e9b4257de920bdb3b3326c2395c14dd8",
+      "entry_version": 1,
+      "entry_version_id": "olstev_77bc80b0d0ea1cc1346f19dfa1d19f1a",
+      "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 2,
+      "operation": "add",
+      "statement": "Attributed report: The initial acceptance targets are p99 below 250 ms on the agreed captured workload, result freshness below 2 seconds, and zero duplicate result rows observed during the agreed restart sequence.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_4414be7b9ba41578dbf2a96ccf9281f5",
+      "entry_version_digest": "e7614f039e8faf3020d38906c76d2aa5b573cf2fdff7a0c3640d83413b40c699",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 4,
+      "dimension": "What acceptance targets currently govern the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_9e74072c3eeb4526b3ace40cf17ad62d",
+      "entry_version": 1,
+      "entry_version_id": "olstev_8e616c3d403242f1ad10e9299a6267c3",
+      "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 3,
+      "operation": "add",
+      "statement": "Attributed report: The agreed restart sequence still must be supplied to Hana Park.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_3f501fd8bbc2593ab9453a337773d086"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_4414be7b9ba41578dbf2a96ccf9281f5",
+      "entry_version_digest": "a2a7e6990f8124853a83b5630e56f101acfaf500414f995f46cd4fa853ba8be0",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 5,
+      "dimension": "What prerequisite for the Harbor Juniper shadow pilot's restart testing remains pending?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_32b221a97c05a314abc652efadedae4e",
+      "entry_version": 1,
+      "entry_version_id": "olstev_77c9cb6bee07464b4e90ad3c82b7f506",
+      "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 4,
+      "operation": "add",
+      "statement": "Attributed report: Data-retention and deletion wording, and which Juniper Fleet traces may be retained for debugging, remain open.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_70ac3abfdebe563c770c00306aa132dd"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_4414be7b9ba41578dbf2a96ccf9281f5",
+      "entry_version_digest": "5e9d1c907ee17785c04f1c59e8acdc6a89f98cbd1b22c711b3ade0a5b65c51c4",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 6,
+      "dimension": "What customer-data constraints remain unresolved for the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_9e54b25ce19f957ad9d81947f7b79e57",
+      "entry_version": 1,
+      "entry_version_id": "olstev_c992cd594c682d8efcaafb485dee3071",
+      "object_id": "obj_411f3e9ff2eda9ade820be7db13e33b3",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: Loom is an optional pilot component only if its tail behavior is acceptable, and it is not a contractual feature.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_411f3e9ff2eda9ade820be7db13e33b3"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_57b47b914130bdb635b7dd06ea65fa70",
+      "entry_version_digest": "d6788aa1fe811ab110355c0c2301762d75fe856adb3556579967a42ee3614dbb",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 7,
+      "dimension": "What role does Loom currently have in the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_6b6167326465798e99a0f868ddcd7dc0",
+      "entry_version": 1,
+      "entry_version_id": "olstev_4b6183bf67de42dc45a1a0813eebae6a",
+      "object_id": "obj_51ae350edf7229f5e1be3128e36c35ca",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: The Harbor Juniper shadow pilot working agreement assigns Lens to provide a reproducible capture and run manifest.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_40f31941d52194b1d2fe27c511832cd8",
+        "obj_51ae350edf7229f5e1be3128e36c35ca"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_c11779fd21c751d28dd03e81b5770e37",
+      "entry_version_digest": "c2d734bea24355221008ad8a604a5b473fbc9e8c3afd7ecb7fceca770e5473f3",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 8,
+      "dimension": "What role does Lens have in the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_37d534d2635bb26026332d2360e66abf",
+      "entry_version": 1,
+      "entry_version_id": "olstev_16a88aea588d871da1da8c135fa78c48",
+      "object_id": "obj_5ea920b74127d4c50e7ac4a087f3229f",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: Juniper operational dashboards keep their existing backend during the Harbor Juniper shadow pilot.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_40f31941d52194b1d2fe27c511832cd8",
+        "obj_5ea920b74127d4c50e7ac4a087f3229f"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_ee9c053b4365fb1cf6059a188fb4b22d",
+      "entry_version_digest": "c44faac3bd03640ce15bd10e95a266914c6415b2d74a5d4e77c9936ca8320701",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 9,
+      "dimension": "How does the Harbor Juniper shadow pilot affect Juniper operational dashboards?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_98b7629cd3f51f99d8cae3afedc41cf5",
+      "entry_version": 1,
+      "entry_version_id": "olstev_39d71546b84cf4fd01d2e40c459f13c4",
+      "object_id": "obj_64eec59a7cb6dc7dfd925676a8c67188",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: Alex Chen owns engineering delivery for the Harbor Juniper shadow pilot.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_40f31941d52194b1d2fe27c511832cd8",
+        "obj_64eec59a7cb6dc7dfd925676a8c67188"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_08b31a5a289291311a13e302424315dc",
+      "entry_version_digest": "41b486f37135a0f196eb0a7988a62536b98d7fa905485e713db117392124f202",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 10,
+      "dimension": "What responsibility does Alex Chen currently have for the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_22e889d1cb6d45978ef2cf77d550403b",
+      "entry_version": 1,
+      "entry_version_id": "olstev_c93135e654ce680e2065d7073dc9ad50",
+      "object_id": "obj_68d24f4bf35d1a9ed35ff6d4fa79894b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: The Juniper customer feed requires an honest freshness badge and a visible warning when the feed is paused.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_68d24f4bf35d1a9ed35ff6d4fa79894b"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_9f5357a97c1f2c81657d002af66d26ea",
+      "entry_version_digest": "b6fa9d4b54f40a6cbae9b6924a13401dca1b0047a50967e826412cd96fff7d5e",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 11,
+      "dimension": "What user-visible status requirements apply to the Juniper customer feed?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_96546aa1b4825c6898209dbf9971ce74",
+      "entry_version": 1,
+      "entry_version_id": "olstev_03f678995e0197308546c86596eac710",
+      "object_id": "obj_a035a2d233a26d3be4fcec2ea4c07af9",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: Jonah Reed sponsors the architecture for the Harbor Juniper shadow pilot.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_40f31941d52194b1d2fe27c511832cd8",
+        "obj_a035a2d233a26d3be4fcec2ea4c07af9"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_e3689dcb148833b55ebee12d4600771e",
+      "entry_version_digest": "4368257c661a7e45dc20e94c98a6049c166d3fd9ea3ddd9c0dcd087d17d886da",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 12,
+      "dimension": "What responsibility does Jonah Reed currently have for the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_b411fde84e52de6069539275d7ab0929",
+      "entry_version": 1,
+      "entry_version_id": "olstev_7ed586839d6ec636e249a9ac8621641e",
+      "object_id": "obj_dae44164c1a85fcf492020056c7e846d",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: The Harbor pilot runbook cannot be called complete until Tomas Silva accepts the proposed rollback responsibility.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_b86abdc92dbdde50b3f78e2bc9cd6440",
+        "obj_dae44164c1a85fcf492020056c7e846d"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_0db3085394473b002d7bdb869226f98b",
+      "entry_version_digest": "44c6a8cf9d73858f2eb2e799aae82adac29c89fd06131027ff867e80f4534cd5",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 13,
+      "dimension": "What currently blocks completion of the Harbor pilot runbook?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_3f9fc6b77f176135dce9aacf7de85100",
+      "entry_version": 1,
+      "entry_version_id": "olstev_5817610c25bd4ebaeda710fd08586a14",
+      "object_id": "obj_ee3e3548657b7d36ef0ebd7c4494160b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: Grace Liu coordinates the Juniper customer feed for the Harbor Juniper shadow pilot.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_40f31941d52194b1d2fe27c511832cd8",
+        "obj_68d24f4bf35d1a9ed35ff6d4fa79894b",
+        "obj_ee3e3548657b7d36ef0ebd7c4494160b"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_bf5be56417ed990146957ec88ac04c92",
+      "entry_version_digest": "53f50b763ad06dec45cec3cfd3e7691fbb76d29dc39b522a5282fa3a6985c457",
+      "created_at": "2026-09-11T22:49:33.664159+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 14,
+      "dimension": "What responsibility does Grace Liu currently have for the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_66cd2d4dffc071d808d33c3db5360fc4",
+      "entry_version": 1,
+      "entry_version_id": "olstev_ab22bce42826b811c41616f4acffa92a",
+      "object_id": "obj_60f145047dc45a2ce2399f280abf8724",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: Alex Chen said the Harbor feed adapter's paused-state wiring needs Mei Tan's capture shape; Mei Tan said she would provide a sample rather than the full customer capture yet.",
+      "basis_evidence_ids": [
+        "ev_482917b2e43244cbd5ac26df97446ce5"
+      ],
+      "grounded_object_ids": [
+        "obj_60f145047dc45a2ce2399f280abf8724",
+        "obj_64eec59a7cb6dc7dfd925676a8c67188",
+        "obj_aa712983f9bb9edd42955c08b583f675"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_e9206a59d88306f20b9e20bfc0e52916",
+      "entry_version_digest": "a9fb4a45448345a51aaaf7a17018354ba493e5e31cb967742aea80a4fba0543d",
+      "created_at": "2026-09-11T22:52:34.324312+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 15,
+      "dimension": "What input does the Harbor feed adapter's paused-state wiring currently depend on?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_cb1bb9676b8b917388dbbb4ab4e82bed",
+      "entry_version": 1,
+      "entry_version_id": "olstev_d89b3070bc3517809186a10e2851400e",
+      "object_id": "obj_37043e96f930d6cc8149bca61dd9436c",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: Elena Markovic identified the Harbor pilot note as the reference for reviewing the Harbor Juniper shadow pilot's scope and gates.",
+      "basis_evidence_ids": [
+        "ev_229643e1c1ac2f2545f46a14f2b31121"
+      ],
+      "grounded_object_ids": [
+        "obj_37043e96f930d6cc8149bca61dd9436c",
+        "obj_40f31941d52194b1d2fe27c511832cd8",
+        "obj_b753590a23c1c6093cdb5de672354076"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_94d52d561c3241e8637e1b5c0d6cb513",
+      "entry_version_digest": "8d03d673b7bb972a33c001067b5299f1002bbf96318c7b7d3b10d4f0d20cb214",
+      "created_at": "2026-09-11T22:54:09.684154+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 16,
+      "dimension": "What document currently serves as the reference for reviewing the Harbor Juniper shadow pilot's scope and gates?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_b8e56c7d3e13c2646d2d60eca4befdec",
+      "entry_version": 1,
+      "entry_version_id": "olstev_8cc313b55fc6ba5d451467f47432679c",
+      "object_id": "obj_6ef5397dd00f9bc58768da8365c0d82b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: Alex Chen said Harbor console still needed the Juniper customer feed's paused state wired into it and that Harbor console's freshness label was currently inaccurate.",
+      "basis_evidence_ids": [
+        "ev_d0d363c5e7a6d5e3747fd113937b1d80"
+      ],
+      "grounded_object_ids": [
+        "obj_64eec59a7cb6dc7dfd925676a8c67188",
+        "obj_68d24f4bf35d1a9ed35ff6d4fa79894b",
+        "obj_6ef5397dd00f9bc58768da8365c0d82b"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_be08c306177c20d72159bad45fe7265f",
+      "entry_version_digest": "f0656cef4a27e70e845506035a75ca73da98f819b6ebf17c277d97c2619ba2a9",
+      "created_at": "2026-09-11T22:56:41.332428+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 17,
+      "dimension": "What current work remains for Harbor console to represent Juniper customer feed status accurately?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_3f9fc6b77f176135dce9aacf7de85100",
+      "entry_version": 2,
+      "entry_version_id": "olstev_8e4a87f9cc18d0c0be3391509added22",
+      "object_id": "obj_ee3e3548657b7d36ef0ebd7c4494160b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "revise",
+      "statement": "Qualified synthesis: Attributed reports: Grace Liu coordinates the Juniper customer feed for the Harbor Juniper shadow pilot; Alex Chen also reported that Grace Liu owns scheduling with a person referred to as Morgan, whose identity remains unresolved.",
+      "basis_evidence_ids": [
+        "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+        "ev_12f23233806062dcaacbc25c8ae88541"
+      ],
+      "grounded_object_ids": [
+        "obj_40f31941d52194b1d2fe27c511832cd8",
+        "obj_64eec59a7cb6dc7dfd925676a8c67188",
+        "obj_68d24f4bf35d1a9ed35ff6d4fa79894b",
+        "obj_ee3e3548657b7d36ef0ebd7c4494160b"
+      ],
+      "predecessor_version_id": "olstev_5817610c25bd4ebaeda710fd08586a14",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_3f5c11188f620411dfc60848472da234",
+      "entry_version_digest": "8380f1d63fe3490a145cfe5cff5434e9d2bf4d18a986b05ef7fc7ef887047997",
+      "created_at": "2026-09-11T22:56:41.332428+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 18,
+      "dimension": "What responsibility does Grace Liu currently have for the Harbor Juniper shadow pilot?",
+      "support_mode": "extend",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_3aa228cd3d70f80ba8928b8c8c2c975e",
+      "entry_version": 2,
+      "entry_version_id": "olstev_8f73768a7a2e20f0f46e02e1310f1a2c",
+      "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "revise",
+      "statement": "Qualified synthesis: Attributed reports: The working agreement targets July 24 conditional on acceptance for a one-region Harbor Juniper shadow pilot using selected SQL queries and mirrored telemetry in isolated output, with no multi-region or general-availability claim; HBR-12 further characterizes July 24 as a planning target rather than release authorization.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541",
+        "ev_fc6fc7f78d98f0213723f2bc56f417d3"
+      ],
+      "grounded_object_ids": [
+        "obj_40f31941d52194b1d2fe27c511832cd8"
+      ],
+      "predecessor_version_id": "olstev_65d8e64b88d645253433359fe2d364d6",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_039da900272324384eae3a16b76eba9d",
+      "entry_version_digest": "ee8aa962ccf1b4aa6efe19e33ed138b80a849b41664714a68eabbf90fc30f4bc",
+      "created_at": "2026-09-11T23:00:01.885782+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 19,
+      "dimension": "What is the current agreed scope and delivery condition of the Harbor Juniper shadow pilot?",
+      "support_mode": "extend",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_ef366347d7f1e4dc3c071b577ca70f08",
+      "entry_version": 1,
+      "entry_version_id": "olstev_e88e18947337937579816c273395c82b",
+      "object_id": "obj_68d24f4bf35d1a9ed35ff6d4fa79894b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Attributed report: HBR-12 describes the work to connect the Juniper customer feed to isolated output as To Do and blocked by Anchor restart acceptance and an unresolved customer replay manifest.",
+      "basis_evidence_ids": [
+        "ev_fc6fc7f78d98f0213723f2bc56f417d3"
+      ],
+      "grounded_object_ids": [
+        "obj_28d109e75824aa22416d3164920cd869",
+        "obj_68d24f4bf35d1a9ed35ff6d4fa79894b"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_7da3dfc14427ebc71d92bbc5a16d7293",
+      "entry_version_digest": "85c30be7cecf9c681cd7f97dd01ce6ee3aef75fc5acd5043a131f6fb86893390",
+      "created_at": "2026-09-11T23:00:01.885782+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 20,
+      "dimension": "What currently blocks connecting the Juniper customer feed to isolated output for the Harbor Juniper shadow pilot?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_3f9fc6b77f176135dce9aacf7de85100",
+      "entry_version": 3,
+      "entry_version_id": "olstev_4b5f8fa1ec2f41eb5dab93f450af26b9",
+      "object_id": "obj_ee3e3548657b7d36ef0ebd7c4494160b",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "revise",
+      "statement": "Qualified synthesis: The working agreement reports that Grace Liu coordinates the Juniper customer feed for the Harbor Juniper shadow pilot; Alex Chen reported that Grace Liu owns scheduling with a person referred to as Morgan whose identity remains unresolved, while HBR-12 reports that Grace Liu owns the customer-side enablement time.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541",
+        "ev_d0d363c5e7a6d5e3747fd113937b1d80",
+        "ev_fc6fc7f78d98f0213723f2bc56f417d3"
+      ],
+      "grounded_object_ids": [
+        "obj_40f31941d52194b1d2fe27c511832cd8",
+        "obj_64eec59a7cb6dc7dfd925676a8c67188",
+        "obj_68d24f4bf35d1a9ed35ff6d4fa79894b",
+        "obj_ee3e3548657b7d36ef0ebd7c4494160b"
+      ],
+      "predecessor_version_id": "olstev_8e4a87f9cc18d0c0be3391509added22",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_7b260f6ddd6c69da09927f78fd078523",
+      "entry_version_digest": "298817bfc4a1ac530e60fca655982f27542f30794e41ed291aa4d1f47d55e769",
+      "created_at": "2026-09-11T23:00:01.885782+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 21,
+      "dimension": "What responsibility does Grace Liu currently have for the Harbor Juniper shadow pilot?",
+      "support_mode": "extend",
+      "lifecycle": "continuous"
+    },
+    {
+      "tenant_id": "rook-integrated-pilot",
+      "entry_id": "olste_9e74072c3eeb4526b3ace40cf17ad62d",
+      "entry_version": 2,
+      "entry_version_id": "olstev_769bfd224ecc46135763c37d95909a1b",
+      "object_id": "obj_40f31941d52194b1d2fe27c511832cd8",
+      "access_scope_digest": "bc571b3bde44a1ea8f8c32351bb26489b0136b8b35e801a0ae25f20e07418f16",
+      "operation_ordinal": 1,
+      "operation": "revise",
+      "statement": "Qualified synthesis: Attributed reports: The agreed restart sequence still must be supplied to Hana Park; Priya Nair reports that the Anchor reset test has code but still lacks acceptance because it needs a precise sequence.",
+      "basis_evidence_ids": [
+        "ev_12f23233806062dcaacbc25c8ae88541",
+        "ev_a2154cd205923f330934daa3af258d42"
+      ],
+      "grounded_object_ids": [
+        "obj_28d109e75824aa22416d3164920cd869",
+        "obj_327450483217ff70766ab2a3c3d6ab9e",
+        "obj_3f501fd8bbc2593ab9453a337773d086"
+      ],
+      "predecessor_version_id": "olstev_8e616c3d403242f1ad10e9299a6267c3",
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_26c4e2e486c671d74471da0c8f57176e",
+      "entry_version_digest": "b4ebe6f3701daecbd3ff720b35d9c54ab8a2ae15fd2ea5583330e9a7ad3c73bf",
+      "created_at": "2026-09-11T23:03:06.296045+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 22,
+      "dimension": "What prerequisite for the Harbor Juniper shadow pilot's restart testing remains pending?",
+      "support_mode": "extend",
+      "lifecycle": "continuous"
+    }
+  ]
+}

@@ -627,6 +627,7 @@ def test_codex_cli_question_cites_opaque_state_support_without_rendering_raw_evi
         {
             "handle": "e1",
             "content": "Atlas is approved.",
+            "references": [],
             "source_handle": "source-1",
             "bound_object_handles": ["object-1"],
             "recorded_at": "2026-08-10T00:00:00Z",

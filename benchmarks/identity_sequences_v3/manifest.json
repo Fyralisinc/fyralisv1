@@ -1,0 +1,12 @@
+{
+  "fixture": "identity_sequences",
+  "version": 3,
+  "records": 18,
+  "max_physical_calls": 24,
+  "proof_boundary": "Authored development sequences; final two records authored after policy freeze, not independently unseen data.",
+  "sha256": {
+    "sources.jsonl": "5235bd956252ea86fc422197156ce7807bfabb0ad8c8507d0a61b85a2fe9dc1d",
+    "expected.json": "d8f0522d6d9c288d24b3e9b2393567b87831dc56a994b9d5a358bf31147e8db8"
+  },
+  "policy_sha256": "63b7ed69ea5dd351e8f7a614641ce951f67051dccd8c9e8f7a11c9b17c53bff3"
+}

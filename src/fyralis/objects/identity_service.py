@@ -1,0 +1,716 @@
+"""Source-driven identity planning, validated atomic commit, and replay."""
+
+import hashlib
+import json
+
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+from fyralis.evidence import EvidenceReader
+from fyralis.foundation import (
+    Contract,
+    EvidenceId,
+    ObjectId,
+    PrincipalContext,
+    SourceInstanceId,
+    TenantId,
+)
+from fyralis.objects.discovery import (
+    IdentityContext,
+    IdentityModel,
+    IdentityOutput,
+    IdentitySupport,
+    IdentityValidationError,
+    validate_identity_output,
+)
+from fyralis.objects.identity_context import IdentityContextReader
+from fyralis.objects.payload import normalize_alias
+from fyralis.objects.postgres import (
+    ConnectionFactory,
+    ObjectRegistry,
+    _registry_lock,
+    _registry_version,
+    _support_can_flow,
+)
+from fyralis.objects.types import (
+    AddAliasRequest,
+    AddSourceReferenceRequest,
+    BindEvidenceRequest,
+    ContextualBindEvidenceRequest,
+    CorrectIdentityRequest,
+    Mention,
+    MergeMutationResult,
+    ObjectKind,
+    ObjectMutationDisposition,
+    RegisterObjectRequest,
+    SourceReferenceInput,
+)
+
+
+class DirectoryIdentity(Contract):
+    native_id: str
+    handle: str
+    name: str
+    mention: Mention
+
+
+class IdentityResult(Contract):
+    created_object_ids: tuple[ObjectId, ...] = ()
+    binding_ids: tuple[str, ...] = ()
+    unresolved_count: int = 0
+
+
+class IdentityService:
+    """No worker or implicit retries. The ingestion caller owns scheduling and budgets."""
+
+    def __init__(
+        self,
+        connect: ConnectionFactory,
+        evidence: EvidenceReader,
+        objects: ObjectRegistry,
+        model: IdentityModel,
+    ) -> None:
+        self._connect = connect
+        self._evidence = evidence
+        self._objects = objects
+        self._model = model
+        self._contexts = IdentityContextReader(connect, evidence, objects)
+
+    def correct_identity(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        source_object_id: ObjectId,
+        command_id: str,
+        *,
+        name: str,
+        kind: ObjectKind,
+        support: IdentitySupport,
+        reason: str,
+    ) -> MergeMutationResult:
+        """Operator correction when no correctly classified target exists yet.
+
+        Create its source-backed representative and redirect the mistaken Object atomically.
+        The model interpretation port cannot invoke this operation.
+        """
+        evidence = self._evidence.get(tenant, support.evidence_id, principal)
+        if (
+            principal.tenant_id != tenant
+            or evidence is None
+            or support.quote not in evidence.candidate.content
+        ):
+            raise IdentityValidationError("identity correction needs visible exact source support")
+        with (
+            self._objects.atomic() as registry,
+            registry._connect() as connection,
+            connection.cursor() as cursor,
+        ):
+            registration = registry.register(
+                RegisterObjectRequest(
+                    tenant_id=tenant,
+                    canonical_name=name,
+                    kind=kind,
+                ),
+                command_id + ":representative",
+            )
+            cursor.execute(
+                "INSERT INTO objects.identity_definition_support VALUES (%s,%s,%s) "
+                "ON CONFLICT DO NOTHING",
+                (str(tenant), str(registration.object.object_id), [str(support.evidence_id)]),
+            )
+            return registry.merge(
+                CorrectIdentityRequest(
+                    tenant_id=tenant,
+                    principal=principal,
+                    source_object_id=source_object_id,
+                    target_object_id=registration.object.object_id,
+                    expected_object_registry_version=registration.object_registry_version,
+                    evidence_id=support.evidence_id,
+                    quote=support.quote,
+                    reason=reason,
+                ),
+                command_id + ":correction",
+            )
+
+    def resolve(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        command_id: str,
+        *,
+        context_ids: tuple[EvidenceId, ...] = (),
+        as_of_sequence: int | None = None,
+    ) -> IdentityResult:
+        if tenant != principal.tenant_id or not command_id.strip():
+            raise IdentityValidationError("invalid identity request")
+        request = dict(
+            tenant=str(tenant),
+            principal=principal.model_dump(mode="json"),
+            trigger=str(trigger_id),
+            context=list(context_ids),
+            model=self._model.model_version,
+            as_of_sequence=as_of_sequence,
+        )
+        digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT * FROM objects.identity_runs WHERE tenant_id=%s AND command_id=%s",
+                (str(tenant), command_id),
+            )
+            saved = cursor.fetchone()
+        if saved:
+            if saved["request_digest"] != digest:
+                raise IdentityValidationError("identity replay request changed")
+            if saved["status"] == "invalidated":
+                raise IdentityValidationError("identity decision invalidated; use a new command")
+            for support_id in saved["support_ids"]:
+                if self._evidence.get(tenant, EvidenceId(support_id), principal) is None:
+                    raise IdentityValidationError("identity replay support is no longer visible")
+            if saved["status"] == "completed":
+                result = IdentityResult.model_validate_json(json.dumps(saved["result_json"]))
+                if any(
+                    self._objects.get_binding(tenant, b, principal) is None
+                    for b in result.binding_ids
+                ):
+                    raise IdentityValidationError("identity replay binding is no longer visible")
+                return result
+            context = IdentityContext.model_validate_json(
+                json.dumps(saved["request_json"]["context"])
+            )
+            version = saved["request_json"]["registry_version"]
+        else:
+            context, version = self._contexts.read(
+                tenant, principal, trigger_id, context_ids, as_of_sequence
+            )
+            envelope = dict(
+                context=context.model_dump(mode="json"), registry_version=version, request=request
+            )
+            with self._connect() as connection, connection.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO objects.identity_runs "
+                    "(tenant_id,command_id,request_digest,request_json,status,support_ids) "
+                    "VALUES (%s,%s,%s,%s,'prepared',%s) ON CONFLICT DO NOTHING",
+                    (
+                        str(tenant),
+                        command_id,
+                        digest,
+                        Jsonb(envelope),
+                        [str(s.evidence_id) for s in (context.trigger, *context.context)],
+                    ),
+                )
+                if cursor.rowcount != 1:
+                    raise IdentityValidationError(
+                        "concurrent identity request; replay after completion"
+                    )
+        try:
+            # Prepared envelopes can survive an outage and subsequent entitlement changes.
+            # Reauthorize the actual frozen candidate names before sending them to a provider.
+            for candidate in context.candidates:
+                current = self._objects.get(tenant, candidate.object_id, principal)
+                if current is None or not set(candidate.aliases) <= set(current.aliases):
+                    raise IdentityValidationError("prepared identity candidate access changed")
+            for source in context.sources:
+                actual = self._evidence.get(tenant, source.evidence_id, principal)
+                if actual is None or source.text not in actual.candidate.content:
+                    raise IdentityValidationError("prepared identity source access changed")
+            output = (
+                IdentityOutput.model_validate_json(json.dumps(saved["output_json"]))
+                if saved and saved["output_json"]
+                else self._model.identify(context)
+            )
+            with self._connect() as connection, connection.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE objects.identity_runs SET output_json=%s WHERE tenant_id=%s "
+                    "AND command_id=%s AND output_json IS NULL AND status!='completed'",
+                    (Jsonb(output.model_dump(mode="json")), str(tenant), command_id),
+                )
+                cursor.execute(
+                    "SELECT output_json FROM objects.identity_runs "
+                    "WHERE tenant_id=%s AND command_id=%s",
+                    (str(tenant), command_id),
+                )
+                winner = cursor.fetchone()
+                assert winner is not None
+                output = IdentityOutput.model_validate_json(json.dumps(winner[0]))
+            output = validate_identity_output(context, output)
+            return self._commit(tenant, principal, trigger_id, command_id, context, version, output)
+        except Exception as error:
+            with self._connect() as connection, connection.cursor() as cursor:
+                raw = getattr(error, "diagnostic_response_bytes", None)
+                if isinstance(raw, bytes):
+                    cursor.execute(
+                        "UPDATE objects.identity_runs SET output_json=%s "
+                        "WHERE tenant_id=%s AND command_id=%s AND output_json IS NULL "
+                        "AND status!='completed'",
+                        (
+                            Jsonb({"unvalidated_response": raw.decode("utf-8", errors="replace")}),
+                            str(tenant),
+                            command_id,
+                        ),
+                    )
+                cursor.execute(
+                    "UPDATE objects.identity_runs SET status='failed', error_type=%s "
+                    "WHERE tenant_id=%s AND command_id=%s AND status!='completed'",
+                    (type(error).__name__, str(tenant), command_id),
+                )
+            raise
+
+    def _commit(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        command: str,
+        context: IdentityContext,
+        version: int,
+        output: IdentityOutput,
+    ) -> IdentityResult:
+        created = []
+        bindings = []
+        local: dict[str, ObjectId] = {}
+        unresolved = len(output.unanchored_mentions)
+        with (
+            self._objects.atomic() as registry,
+            registry._connect() as connection,
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _registry_lock(cursor, tenant)
+            cursor.execute(
+                "SELECT status,result_json FROM objects.identity_runs "
+                "WHERE tenant_id=%s AND command_id=%s FOR UPDATE",
+                (str(tenant), command),
+            )
+            run = cursor.fetchone()
+            assert run is not None
+            if run["status"] == "completed":
+                return IdentityResult.model_validate_json(json.dumps(run["result_json"]))
+            if _registry_version(cursor, tenant) != version:
+                raise IdentityValidationError("identity registry changed; prepare a new request")
+            for source in context.sources:
+                if self._evidence.get(tenant, source.evidence_id, principal) is None:
+                    raise IdentityValidationError("support access changed before commit")
+            for index, p in enumerate(output.proposals):
+                base = BindEvidenceRequest(
+                    tenant_id=tenant,
+                    evidence_id=trigger_id,
+                    mention=p.mention,
+                    resolver_version=self._model.model_version,
+                    principal=principal,
+                )
+                current = registry.current_binding(base)
+                if p.action == "not_entity" and current is None:
+                    continue
+                for support in p.support:
+                    support_source = self._evidence.get(tenant, support.evidence_id, principal)
+                    if (
+                        support_source is None
+                        or support.quote not in support_source.candidate.content
+                    ):
+                        raise IdentityValidationError(
+                            "identity support is not exact source evidence"
+                        )
+                support_ids = tuple(
+                    dict.fromkeys((trigger_id, *(s.evidence_id for s in p.support)))
+                )
+                if p.action == "create":
+                    assert p.name is not None and p.kind is not None and p.local_id is not None
+                    obj = registry.register(
+                        RegisterObjectRequest(tenant_id=tenant, kind=p.kind, canonical_name=p.name),
+                        f"{command}:create:{index}",
+                    ).object
+                    cursor.execute(
+                        "INSERT INTO objects.identity_definition_support VALUES (%s,%s,%s)",
+                        (str(tenant), str(obj.object_id), list(support_ids)),
+                    )
+                    created.append(obj.object_id)
+                    local[p.local_id] = obj.object_id
+                    targets: tuple[ObjectId, ...] = (obj.object_id,)
+                else:
+                    targets = tuple(local[t] if t in local else ObjectId(t) for t in p.targets)
+                if p.action in ("unresolved", "ambiguous") or p.author_fallback:
+                    unresolved += 1
+                req = ContextualBindEvidenceRequest(
+                    **base.model_dump(),
+                    selected_object_ids=targets,
+                    collective=p.action == "match" and len(targets) > 1,
+                    author_fallback=p.author_fallback,
+                    support_evidence_ids=support_ids,
+                    expected_registry_version=_registry_version(cursor, tenant),
+                )
+                if current:
+                    req = req.model_copy(update={"expected_current_binding_id": current.binding_id})
+                binding_result = registry.bind(req, f"{command}:bind:{index}")
+                bindings.append(binding_result.binding.binding_id)
+            result = IdentityResult(
+                created_object_ids=tuple(created),
+                binding_ids=tuple(bindings),
+                unresolved_count=unresolved,
+            )
+            # Freeze bounded late-discovery work with the primary commit. A native parent link
+            # permits reconsideration, never an automatic identity match or a global noun sweep.
+            late_targets = []
+            parent = dict(context.trigger.attributes).get("parent_item_id")
+            if parent:
+                for source in context.context:
+                    if (
+                        source.source_item_key != parent
+                        or source.source_instance_id != context.trigger.source_instance_id
+                    ):
+                        continue
+                    earlier = self._evidence.get(tenant, source.evidence_id, principal)
+                    later = self._evidence.get(tenant, trigger_id, principal)
+                    if (
+                        earlier is None
+                        or later is None
+                        or not later.candidate.access.required_compartments
+                        <= earlier.candidate.access.required_compartments
+                        or not _support_can_flow(cursor, tenant, source.evidence_id, trigger_id)
+                    ):
+                        continue
+                    previous = cursor.execute(
+                        "SELECT output_json FROM objects.identity_runs WHERE tenant_id=%s "
+                        "AND status='completed' AND "
+                        "request_json->'context'->'trigger'->>'evidence_id'=%s "
+                        "ORDER BY (request_json->>'registry_version')::bigint DESC,"
+                        "command_id LIMIT 1",
+                        (str(tenant), str(source.evidence_id)),
+                    ).fetchone()
+                    if previous:
+                        late_targets.append(str(source.evidence_id))
+            cursor.execute(
+                "UPDATE objects.identity_runs SET request_json=request_json || %s "
+                "WHERE tenant_id=%s AND command_id=%s",
+                (Jsonb({"late_reconsideration_ids": late_targets}), str(tenant), command),
+            )
+            cursor.execute(
+                "UPDATE objects.identity_runs SET status='completed',result_json=%s,"
+                "error_type=NULL,support_ids=%s WHERE tenant_id=%s AND command_id=%s",
+                (
+                    Jsonb(result.model_dump(mode="json")),
+                    list(
+                        dict.fromkeys(
+                            [str(s.evidence_id) for s in (context.trigger, *context.context)]
+                            + [str(s.evidence_id) for p in output.proposals for s in p.support]
+                        )
+                    ),
+                    str(tenant),
+                    command,
+                ),
+            )
+            registry._hit("after_identity_commit_writes")
+        return result
+
+    def reconsideration_targets(
+        self, tenant: TenantId, principal: PrincipalContext, command_id: str
+    ) -> tuple[EvidenceId, ...]:
+        """Read the committed caller-owned work list, including on interrupted retries."""
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            row = cursor.execute(
+                "SELECT request_json FROM objects.identity_runs WHERE tenant_id=%s "
+                "AND command_id=%s AND status='completed'",
+                (str(tenant), command_id),
+            ).fetchone()
+            if row is None or row["request_json"]["request"]["principal"] != principal.model_dump(
+                mode="json"
+            ):
+                raise IdentityValidationError("reconsideration request is not visible")
+            return tuple(
+                EvidenceId(k) for k in row["request_json"].get("late_reconsideration_ids", [])
+            )
+
+    def invalidate_support(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        evidence_id: EvidenceId,
+        command_id: str,
+    ) -> tuple[str, ...]:
+        """Conservatively unbind affected current decisions; caller schedules a new resolution."""
+        if (
+            principal.tenant_id != tenant
+            or self._evidence.get(tenant, evidence_id, principal) is None
+        ):
+            raise IdentityValidationError("support invalidation is not authorized")
+        digest = hashlib.sha256(
+            json.dumps(
+                {"principal": principal.model_dump(mode="json"), "support": str(evidence_id)},
+                sort_keys=True,
+            ).encode()
+        ).hexdigest()
+        affected = []
+        with (
+            self._objects.atomic() as registry,
+            registry._connect() as connection,
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _registry_lock(cursor, tenant)
+            cursor.execute(
+                "SELECT * FROM objects.identity_invalidations WHERE tenant_id=%s AND command_id=%s",
+                (str(tenant), command_id),
+            )
+            prior = cursor.fetchone()
+            if prior is not None:
+                if prior["request_digest"] != digest:
+                    raise IdentityValidationError("invalidation command changed")
+                if not all(
+                    self._evidence.get(tenant, EvidenceId(e), principal)
+                    for e in prior["affected_evidence_ids"]
+                ):
+                    raise IdentityValidationError("invalidation replay support unavailable")
+                return tuple(prior["affected_evidence_ids"])
+            cursor.execute(
+                "SELECT b.binding_id,b.evidence_id FROM objects.contextual_binding_support s "
+                "JOIN objects.current_evidence_bindings b USING (tenant_id,binding_id) "
+                "WHERE s.tenant_id=%s AND %s=ANY(s.evidence_ids)",
+                (str(tenant), str(evidence_id)),
+            )
+            for row in cursor.fetchall():
+                binding = registry.get_binding(tenant, row["binding_id"], principal)
+                if binding is None:
+                    raise IdentityValidationError("affected binding not visible")
+                req = ContextualBindEvidenceRequest(
+                    tenant_id=tenant,
+                    evidence_id=binding.evidence_id,
+                    mention=binding.mention,
+                    resolver_version="identity-invalidated-v1",
+                    principal=principal,
+                    expected_current_binding_id=binding.binding_id,
+                    selected_object_ids=(),
+                    support_evidence_ids=(binding.evidence_id,),
+                    expected_registry_version=_registry_version(cursor, tenant),
+                )
+                registry.bind(req, command_id + ":" + binding.binding_id)
+                affected.append(str(binding.evidence_id))
+            cursor.execute(
+                "UPDATE objects.identity_runs SET status='invalidated' WHERE tenant_id=%s "
+                "AND %s=ANY(support_ids) AND status='completed' RETURNING request_json",
+                (str(tenant), str(evidence_id)),
+            )
+            affected.extend(
+                row["request_json"]["context"]["trigger"]["evidence_id"]
+                for row in cursor.fetchall()
+            )
+            cursor.execute(
+                "INSERT INTO objects.identity_invalidations VALUES (%s,%s,%s,%s)",
+                (str(tenant), command_id, digest, list(dict.fromkeys(affected))),
+            )
+        return tuple(dict.fromkeys(affected))
+
+    def reconsider(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        old_support_id: EvidenceId,
+        new_support_id: EvidenceId,
+        command_id: str,
+        *,
+        as_of_sequence: int,
+    ) -> IdentityResult:
+        """Resolve an affected occurrence with new support, retaining the original decision."""
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            saved = cursor.execute(
+                "SELECT request_json FROM objects.identity_runs WHERE tenant_id=%s AND "
+                "command_id=%s",
+                (str(tenant), command_id),
+            ).fetchone()
+            if saved:
+                original = saved["request_json"]["request"]
+                context_ids = tuple(EvidenceId(e) for e in original["context"])
+            else:
+                previous = cursor.execute(
+                    "SELECT request_json FROM objects.identity_runs WHERE tenant_id=%s "
+                    "AND request_json->'context'->'trigger'->>'evidence_id'=%s "
+                    "ORDER BY (request_json->>'registry_version')::bigint DESC,"
+                    "command_id LIMIT 1",
+                    (str(tenant), str(trigger_id)),
+                ).fetchone()
+                keys = (
+                    [s["evidence_id"] for s in previous["request_json"]["context"]["context"]]
+                    if previous
+                    else []
+                )
+                # Keep the historical antecedent and add its correction when it may flow into
+                # this occurrence. Missing/private context does not grant broader authority.
+                keys = list(dict.fromkeys([str(new_support_id), str(old_support_id), *keys]))
+                trigger = self._evidence.get(tenant, trigger_id, principal)
+                if trigger is None:
+                    raise IdentityValidationError("reconsideration trigger is unavailable")
+                allowed = []
+                for key in keys:
+                    source = self._evidence.get(tenant, EvidenceId(key), principal)
+                    if (
+                        source is not None
+                        and source.evidence_sequence <= as_of_sequence
+                        and (
+                            source.candidate.access.required_compartments
+                            <= trigger.candidate.access.required_compartments
+                        )
+                        and _support_can_flow(cursor, tenant, trigger_id, EvidenceId(key))
+                    ):
+                        allowed.append(EvidenceId(key))
+                context_ids = tuple(allowed[:8])
+        return self.resolve(
+            tenant,
+            principal,
+            trigger_id,
+            command_id,
+            context_ids=context_ids,
+            as_of_sequence=as_of_sequence,
+        )
+
+    def register_directory(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        evidence_id: EvidenceId,
+        command: str,
+        rows: tuple[DirectoryIdentity, ...],
+    ) -> IdentityResult:
+        source = self._evidence.get(tenant, evidence_id, principal)
+        if source is None or not rows or len({r.native_id for r in rows}) != len(rows):
+            raise IdentityValidationError("invalid directory source or identities")
+        candidate = source.candidate
+        for row in rows:
+            if (
+                candidate.content[row.mention.start : row.mention.end] != row.name
+                or row.mention.text != row.name
+                or f"{row.native_id} | {row.handle} | {row.name} |" not in candidate.content
+            ):
+                raise IdentityValidationError(
+                    "directory identity is not supported by its source row"
+                )
+        objects = []
+        bindings = []
+        with (
+            self._objects.atomic() as registry,
+            registry._connect() as connection,
+            connection.cursor() as cursor,
+        ):
+            for row in rows:
+                ref = SourceReferenceInput(
+                    source_instance_id=candidate.source_instance_id,
+                    namespace="directory-user",
+                    value=row.native_id,
+                )
+                registration = registry.register(
+                    RegisterObjectRequest(
+                        tenant_id=candidate.tenant_id,
+                        kind=ObjectKind.PERSON,
+                        canonical_name=row.name,
+                        source_reference=ref,
+                    ),
+                    command + ":person:" + row.native_id,
+                )
+                obj = registration.object
+                if registration.disposition == ObjectMutationDisposition.CREATED:
+                    cursor.execute(
+                        "INSERT INTO objects.identity_definition_support VALUES (%s,%s,%s) "
+                        "ON CONFLICT DO NOTHING",
+                        (str(candidate.tenant_id), str(obj.object_id), [str(evidence_id)]),
+                    )
+                    cursor.execute(
+                        "INSERT INTO objects.identity_reference_support "
+                        "SELECT tenant_id,source_reference_id,%s FROM objects.object_source_refs "
+                        "WHERE tenant_id=%s AND object_id=%s AND source_instance_id=%s "
+                        "AND reference_namespace='directory-user' "
+                        "AND reference_value=%s ON CONFLICT DO NOTHING",
+                        (
+                            [str(evidence_id)],
+                            str(candidate.tenant_id),
+                            str(obj.object_id),
+                            str(candidate.source_instance_id),
+                            row.native_id,
+                        ),
+                    )
+                # Only structured source identifiers and the exact full name become aliases.
+                # First names such as Alex are intentionally left to contextual resolution.
+                for alias in (row.name, row.handle, row.native_id):
+                    alias_result = registry.add_alias(
+                        AddAliasRequest(
+                            tenant_id=candidate.tenant_id, object_id=obj.object_id, alias=alias
+                        ),
+                        command + ":alias:" + row.native_id + ":" + alias,
+                    )
+                    if alias_result.disposition == ObjectMutationDisposition.ALIAS_ADDED:
+                        cursor.execute(
+                            "INSERT INTO objects.identity_alias_support VALUES (%s,%s,%s,%s) "
+                            "ON CONFLICT DO NOTHING",
+                            (
+                                str(candidate.tenant_id),
+                                str(obj.object_id),
+                                normalize_alias(alias),
+                                [str(evidence_id)],
+                            ),
+                        )
+                mention = row.mention
+                request = BindEvidenceRequest(
+                    tenant_id=candidate.tenant_id,
+                    evidence_id=evidence_id,
+                    mention=mention,
+                    resolver_version="directory-v1",
+                    principal=principal,
+                    source_reference=ref,
+                )
+                result = registry.bind(request, command + ":bind:" + row.native_id)
+                if registration.disposition == ObjectMutationDisposition.CREATED:
+                    objects.append(obj.object_id)
+                bindings.append(result.binding.binding_id)
+        return IdentityResult(created_object_ids=tuple(objects), binding_ids=tuple(bindings))
+
+    def bind_native_author(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        evidence_id: EvidenceId,
+        directory_source: SourceInstanceId,
+        command_id: str,
+    ) -> None:
+        source = self._evidence.get(tenant, evidence_id, principal)
+        if source is None:
+            raise IdentityValidationError("author source is not visible")
+        candidate = source.candidate
+        if candidate.author_locator is None:
+            return
+        author = self._objects.resolve_source_reference(
+            candidate.tenant_id,
+            SourceReferenceInput(
+                source_instance_id=directory_source,
+                namespace="directory-user",
+                value=candidate.author_locator,
+            ),
+            principal,
+        )
+        if author is not None:
+            with (
+                self._objects.atomic() as registry,
+                registry._connect() as connection,
+                connection.cursor() as cursor,
+            ):
+                reference_result = registry.add_source_reference(
+                    AddSourceReferenceRequest(
+                        tenant_id=candidate.tenant_id,
+                        object_id=author.object_id,
+                        source_reference=SourceReferenceInput(
+                            source_instance_id=candidate.source_instance_id,
+                            namespace="author",
+                            value=candidate.author_locator,
+                        ),
+                    ),
+                    command_id + ":author",
+                )
+                if reference_result.disposition != ObjectMutationDisposition.SOURCE_REFERENCE_ADDED:
+                    return
+                cursor.execute(
+                    "INSERT INTO objects.identity_reference_support "
+                    "SELECT tenant_id,source_reference_id,%s FROM objects.object_source_refs "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND reference_namespace='author' "
+                    "AND reference_value=%s ON CONFLICT DO NOTHING",
+                    (
+                        [str(evidence_id)],
+                        str(candidate.tenant_id),
+                        str(candidate.source_instance_id),
+                        candidate.author_locator,
+                    ),
+                )

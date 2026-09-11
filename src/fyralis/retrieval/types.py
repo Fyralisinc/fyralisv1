@@ -16,6 +16,7 @@ from fyralis.foundation import (
     RunId,
     TenantId,
 )
+from fyralis.objects import ResolutionKind
 
 NonEmpty = Annotated[str, Field(min_length=1)]
 
@@ -172,6 +173,34 @@ class BudgetReport(Contract):
         return self
 
 
+class ContextReference(Contract):
+    """Source-local interpretation; alternatives and attribution are not resolved membership."""
+
+    text: NonEmpty
+    start: Annotated[int, Field(ge=0)]
+    end: Annotated[int, Field(gt=0)]
+    resolution_kind: ResolutionKind
+    object_handles: tuple[RunHandle, ...] = ()
+
+    @model_validator(mode="after")
+    def valid_reference(self) -> "ContextReference":
+        for handle in self.object_handles:
+            _is(handle, HandleKind.OBJECT, "reference Object")
+        _unique(self.object_handles, "reference Objects")
+        count = len(self.object_handles)
+        if self.end <= self.start or self.end - self.start != len(self.text):
+            raise ValueError("reference span must match its text")
+        if (
+            (self.resolution_kind == "resolved" and count < 1)
+            # Canonical merges may collapse historical alternatives to one handle.
+            or (self.resolution_kind == "ambiguous" and count < 1)
+            or (self.resolution_kind == "unresolved" and count != 0)
+            or (self.resolution_kind == "attributed" and count != 1)
+        ):
+            raise ValueError("reference members contradict its interpretation")
+        return self
+
+
 class ContextEvidence(Contract):
     surface: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     parent_item_id: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -193,6 +222,7 @@ class ContextEvidence(Contract):
     predecessor_revision_key: NonEmpty | None = None
     quality_flags: tuple[NonEmpty, ...] = ()
     bound_object_handles: tuple[RunHandle, ...] = ()
+    references: tuple[ContextReference, ...] = ()
     document_key: NonEmpty | None = None
     document_title: NonEmpty | None = None
     document_revision_key: NonEmpty | None = None
@@ -210,9 +240,27 @@ class ContextEvidence(Contract):
         if self.author_object_handle is not None:
             _is(self.author_object_handle, HandleKind.OBJECT, "source author")
         _unique(self.bound_object_handles, "Evidence bound Object handles")
+        spans = set()
+        for reference in self.references:
+            if self.content[reference.start : reference.end] != reference.text:
+                raise ValueError("reference is not an exact Evidence span")
+            if (reference.start, reference.end) in spans:
+                raise ValueError("duplicate Evidence reference")
+            spans.add((reference.start, reference.end))
+            if reference.resolution_kind == "resolved" and not set(reference.object_handles) <= set(
+                self.bound_object_handles
+            ):
+                raise ValueError("resolved reference is absent from bound Objects")
+
         if self.quality_flags != tuple(sorted(set(self.quality_flags))):
             raise ValueError("Evidence quality flags must be unique and ordered")
         return self
+
+    @property
+    def context_object_handles(self) -> frozenset[RunHandle]:
+        return frozenset(
+            (*self.bound_object_handles, *(h for r in self.references for h in r.object_handles))
+        )
 
 
 class ContextObject(Contract):
@@ -256,7 +304,7 @@ class EvidenceHydration(Contract):
         for item in evidence.values():
             if item.source_handle not in sources:
                 raise ValueError("hydrated Evidence references an unissued source")
-            if not set(item.bound_object_handles) <= set(objects):
+            if not set(item.context_object_handles) <= set(objects):
                 raise ValueError("hydrated Evidence references an unissued Object")
             if item.author_object_handle is not None and item.author_object_handle not in objects:
                 raise ValueError("hydrated Evidence references an unissued author")
@@ -541,7 +589,7 @@ class ContextBundle(Contract):
         for evidence_item in self.visible_evidence:
             if evidence_item.source_handle not in sources:
                 raise ValueError("Context Evidence references an unissued source handle")
-            if not set(evidence_item.bound_object_handles) <= set(objects):
+            if not set(evidence_item.context_object_handles) <= set(objects):
                 raise ValueError("Context Evidence references an unissued bound Object")
             if (
                 evidence_item.author_object_handle is not None

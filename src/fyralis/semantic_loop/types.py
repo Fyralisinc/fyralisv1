@@ -9,6 +9,7 @@ from fyralis.foundation import (
     Contract,
     EvidenceId,
     HandleKind,
+    ObjectId,
     PrincipalContext,
     PropositionId,
     RunHandle,
@@ -790,6 +791,9 @@ class SemanticTurnRequest(Contract):
     unresolved_evidence_handles: tuple[RunHandle, ...] = ()
     object_local_states: tuple[ObjectLocalStateContext, ...] = ()
     object_state_target_handles: tuple[RunHandle, ...] = ()
+    company_state_fallback_handle: RunHandle | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     required_state_review_entry_handles: tuple[ObjectLocalStateEntryHandle, ...] = ()
     max_questions_per_search: Annotated[int, Field(ge=1, le=4)] = 4
     remaining_search_rounds: Annotated[int, Field(ge=0, le=4)]
@@ -809,6 +813,21 @@ class SemanticTurnRequest(Contract):
                 raise ValueError("coherence review is read-only State assessment")
         elif SemanticToolName.REVIEW_STATE_COHERENCE in self.allowed_tools:
             raise ValueError("coherence tool requires a frozen proposal")
+        if self.company_state_fallback_handle is not None:
+            owner = next(
+                (
+                    o
+                    for o in self.context.resolved_objects
+                    if o.handle == self.company_state_fallback_handle
+                ),
+                None,
+            )
+            if (
+                owner is None
+                or owner.kind != "organization"
+                or owner.handle not in self.object_state_target_handles
+            ):
+                raise ValueError("company State fallback must be an issued writable organization")
         expected = {
             RunMode.ASSIMILATE: BootstrapMode.ASSIMILATION,
             RunMode.RECONCILE: BootstrapMode.RECONCILIATION,
@@ -950,7 +969,7 @@ class SemanticTurnRequest(Contract):
             if any(item.source_handle not in sources for item in result.results.visible_evidence):
                 raise ValueError("Search-delta Evidence references an unissued source")
             if any(
-                not set(item.bound_object_handles) <= set(objects)
+                not set(item.context_object_handles) <= set(objects)
                 for item in result.results.visible_evidence
             ):
                 raise ValueError("Search-delta Evidence references an unissued bound Object")
@@ -1156,19 +1175,26 @@ def merge_context_evidence(
 
     if existing.handle != incoming.handle:
         raise ValueError("cannot merge different Evidence handles")
-    without_bindings = {"bound_object_handles": ()}
+    without_bindings = {"bound_object_handles": (), "references": ()}
     if existing.model_copy(update=without_bindings) != incoming.model_copy(update=without_bindings):
         raise ValueError("one handle exposes conflicting Evidence context")
-    if set(incoming.bound_object_handles) <= set(existing.bound_object_handles):
+    if (
+        set(incoming.bound_object_handles) <= set(existing.bound_object_handles)
+        and incoming.references == existing.references
+    ):
         return existing
+    references = {(r.start, r.end): r for r in existing.references}
+    for reference in incoming.references:
+        key = (reference.start, reference.end)
+        if key in references and references[key] != reference:
+            raise ValueError("one Evidence span exposes conflicting reference interpretations")
+        references[key] = reference
     return existing.model_copy(
         update={
             "bound_object_handles": tuple(
-                sorted(
-                    {*existing.bound_object_handles, *incoming.bound_object_handles},
-                    key=str,
-                )
-            )
+                sorted({*existing.bound_object_handles, *incoming.bound_object_handles}, key=str)
+            ),
+            "references": tuple(references[key] for key in sorted(references)),
         }
     )
 
@@ -1363,9 +1389,12 @@ def _semantic_call_from_json(value: object) -> SemanticCall:
 
 
 class SemanticExecutionConfig(Contract):
+    company_state_owner_object_id: ObjectId | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v72-related-updates"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v73-material-uncertainty"
     protocol_version: NonEmpty = "capability-calls-v38"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"

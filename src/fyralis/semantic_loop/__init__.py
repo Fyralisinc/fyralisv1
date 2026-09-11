@@ -103,6 +103,7 @@ from fyralis.semantic_loop.object_states import (
 from fyralis.semantic_loop.object_states import _access_scope_digest as state_access_scope_digest
 from fyralis.semantic_loop.postgres import PostgresRunJournal
 from fyralis.semantic_loop.prompts import (
+    MATERIAL_UNCERTAINTY_GUIDANCE,
     PROMPT_VERSION,
     PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
@@ -210,6 +211,7 @@ from fyralis.semantic_loop.types import (
 )
 
 __all__ = [
+    "MATERIAL_UNCERTAINTY_GUIDANCE",
     "MAX_OBJECT_STATE_ENTRY_CHARACTERS",
     "MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE",
     "OBJECT_STATE_ENTRY_CONTRACT",

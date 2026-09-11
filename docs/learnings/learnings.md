@@ -5845,3 +5845,18 @@ Harbor ownership. These single live samples support the narrow repair, not unive
 Preserve normal uncertainty behavior: a control requesting Search is not itself a regression or
 a reason to force a belief. Its30 newly found State versions were not cited in the final assessment,
 so Search activity alone still does not establish a novel evidentiary contribution.
+
+## 2026-09-11 — Compare actual prompt/runtime provenance before qualification
+
+A newer identity branch can carry an older assimilation prompt. Check local main and saved rendered
+requests, not branch recency or a prompt label alone. Integrate compatible runtime contracts too.
+New prompts can recover cross-project roles while losing safe narrow claims in ambiguous messages;
+review coverage separately from execution and replay. Directory author binding must follow first
+registration, or a call-free replay can still mutate identity metadata.
+
+## 2026-09-11 — Test the rendered prompt for every active path
+
+The ordinary State core and belief-reconciliation provider prompt are distinct. A source-level
+guidance change reached only one until actual-render assertions exposed the gap. Share the small
+applicable guidance and verify both rendered requests. Successful retention of ambiguous meaning
+and an open Investigation does not prove atomic State questions or future clarification settlement.

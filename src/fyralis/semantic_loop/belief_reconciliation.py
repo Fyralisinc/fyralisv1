@@ -13,7 +13,7 @@ from fyralis.evidence import (
     signal_type_epistemic_ceiling,
 )
 from fyralis.foundation import Contract, HandleKind, RunHandle
-from fyralis.retrieval import ContextEvidence
+from fyralis.retrieval import ContextEvidence, ContextReference
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
@@ -96,6 +96,7 @@ class ReconciliationEvidence(Contract):
     quality_flags: tuple[NonEmpty, ...] = ()
     author_object_handle: RunHandle | None = Field(default=None, exclude_if=lambda v: v is None)
     bound_object_handles: tuple[RunHandle, ...] = ()
+    references: tuple[ContextReference, ...] = ()
 
     @model_validator(mode="after")
     def typed_unique_handles(self) -> ReconciliationEvidence:
@@ -112,6 +113,8 @@ class ReconciliationEvidence(Contract):
             raise ValueError("reconciliation Evidence bindings require Object handles")
         if len(self.bound_object_handles) != len(set(self.bound_object_handles)):
             raise ValueError("reconciliation Evidence Object bindings must be unique")
+        if any(self.content[r.start : r.end] != r.text for r in self.references):
+            raise ValueError("reconciliation reference is not an exact source span")
         if self.quality_flags != tuple(sorted(set(self.quality_flags))):
             raise ValueError("reconciliation Evidence quality flags must be unique and ordered")
         return self
@@ -197,6 +200,9 @@ class BeliefReconciliationRequest(Contract):
     object_catalog: Annotated[tuple[ReconciliationIssuedObject, ...], Field(min_length=1)]
     objects: Annotated[tuple[ReconciliationObjectContext, ...], Field(min_length=1)]
     company_timeline_cutoff: datetime
+    company_state_fallback_handle: RunHandle | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     stable_questions: tuple[ReconciliationStableQuestion, ...] = ()
     activated_investigations: tuple[ActivatedInvestigation, ...] = ()
     allowed_tools: tuple[SemanticToolName, ...] = (
@@ -206,11 +212,14 @@ class BeliefReconciliationRequest(Contract):
     max_questions_per_search: Annotated[int, Field(ge=1, le=4)] = 4
     remaining_search_rounds: Annotated[int, Field(ge=0, le=4)] = 0
     protocol_issue_codes: tuple[NonEmpty, ...] = ()
-    repair_issue_codes: tuple[NonEmpty, ...] = ()
-    repair_invalid_tools: tuple[SemanticToolName, ...] = ()
 
     @model_validator(mode="after")
     def coherent_request(self) -> BeliefReconciliationRequest:
+        if self.company_state_fallback_handle is not None:
+            owner = next((o for o in self.objects
+                          if o.object == self.company_state_fallback_handle), None)
+            if owner is None or owner.kind != "organization" or owner.write_scope != "direct":
+                raise ValueError("company State fallback requires a direct organization owner")
         signal_types = tuple(item.signal_type for item in self.signal_types)
         if signal_types != tuple(sorted(set(signal_types))):
             raise ValueError("reconciliation signal types must be unique and ordered")
@@ -240,7 +249,14 @@ class BeliefReconciliationRequest(Contract):
             raise ValueError("reconciliation Objects must be unique")
         if not set(objects) <= set(catalog):
             raise ValueError("reconciliation targets must belong to the Object catalog")
-        if any(not set(item.bound_object_handles) <= set(catalog) for item in self.evidence):
+        if any(
+            not {
+                *item.bound_object_handles,
+                *(h for r in item.references for h in r.object_handles),
+            }
+            <= set(catalog)
+            for item in self.evidence
+        ):
             raise ValueError("reconciliation Evidence references an unavailable Object")
         if any(
             e.author_object_handle is not None and e.author_object_handle not in catalog
@@ -290,8 +306,6 @@ class BeliefReconciliationRequest(Contract):
             raise ValueError("reconciliation Search allowance must match remaining rounds")
         if len(self.protocol_issue_codes) != len(set(self.protocol_issue_codes)):
             raise ValueError("reconciliation protocol issue codes must be unique")
-        if len(self.repair_issue_codes) != len(set(self.repair_issue_codes)):
-            raise ValueError("reconciliation repair issue codes must be unique")
         return self
 
 
@@ -461,7 +475,6 @@ class ReconciliationSemanticModel:
         return compile_reconciliation(
             projected,
             self._reconciler.reconcile_beliefs(projected),
-            complete_trigger_accounting=request.phase != SemanticPhase.SEMANTIC_REPAIR,
         )
 
     def render_prompt(self, request: SemanticTurnRequest) -> str:
@@ -569,6 +582,7 @@ def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationReq
             quality_flags=item.quality_flags,
             bound_object_handles=item.bound_object_handles,
             author_object_handle=item.author_object_handle,
+            references=item.references,
         )
         for item in visible
     )
@@ -623,17 +637,8 @@ def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationReq
         max_questions_per_search=turn.max_questions_per_search,
         remaining_search_rounds=turn.remaining_search_rounds,
         protocol_issue_codes=tuple(item.code for item in turn.protocol_issues),
-        repair_issue_codes=(
-            ()
-            if turn.repair_scope is None
-            else tuple(item.code for item in turn.repair_scope.issues)
-        ),
-        repair_invalid_tools=(
-            ()
-            if turn.repair_scope is None
-            else tuple(SemanticToolName(item.tool) for item in turn.repair_scope.invalid_calls)
-        ),
         company_timeline_cutoff=cutoff,
+        company_state_fallback_handle=turn.company_state_fallback_handle,
     )
 
 
@@ -1007,6 +1012,9 @@ def _render_payload(
 def _is_reconciliation_turn(turn: SemanticTurnRequest) -> bool:
     return (
         turn.mode in {RunMode.ASSIMILATE, RunMode.RECONCILE}
+        # Partial replacements need the original calls and frozen sibling scope.
+        and turn.phase != SemanticPhase.SEMANTIC_REPAIR
+        and turn.repair_scope is None
         and RunCapability.OBJECT_STATE in turn.capabilities
         and RunCapability.MEMORY_EDIT not in turn.capabilities
         and not turn.required_state_review_entry_handles

@@ -8392,3 +8392,19 @@ model selection, not automatic reassignment, additional Evidence or a new semant
 Prompt v25 supersedes v24; omitted/false orientation preserves frozen request serialization.
 The exact failed packet and specific-project control passed bounded live assessment; no new
 persistence, complete-worker or production claim follows.
+
+## 2026-09-11 — Latest adopted prompt and compatible runtime are the default
+
+User explicitly requests always using the latest prompt by default. Before live qualification,
+verify active local main prompt bytes and compatible runtime against the selected checkout and
+record actual rendered prompt provenance. Historical prompts require an explicitly scoped
+comparison. Integrate identity from current main rather than reverting main's contextual ownership,
+State selection or operation schema. The fresh pilot runner fails preflight on baseline/prompt drift.
+
+## 2026-09-11 — Partial ambiguity does not erase supported meaning
+
+Keep independently supported, attributed meaning in State while explicitly retaining missing identity
+or scope. Use an eligible participant/company owner without converting ownership into identity. Open
+an existing Investigation when future company Evidence can resolve a material question; a precise
+resolution need need not already know its answer. Incidental ambiguity stays in Evidence. This is
+shared model guidance in both render paths, not a new mandatory gate or automatic inquiry per mention.

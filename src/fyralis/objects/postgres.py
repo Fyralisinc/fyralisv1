@@ -1,5 +1,6 @@
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
 from datetime import datetime
 from typing import Any, Protocol
 
@@ -47,6 +48,8 @@ from fyralis.objects.types import (
     BindEvidenceRequest,
     BindingDisposition,
     BindingMutationResult,
+    ContextualBindEvidenceRequest,
+    CorrectIdentityRequest,
     EvidenceObjectBinding,
     GroundingResult,
     Mention,
@@ -67,7 +70,7 @@ from fyralis.objects.types import (
     SourceReferenceInput,
 )
 
-ConnectionFactory = Callable[[], Connection[Any]]
+ConnectionFactory = Callable[[], AbstractContextManager[Connection[Any]]]
 _RESULT_ADAPTER: TypeAdapter[ObjectCommandResult] = TypeAdapter(ObjectCommandResult)
 
 
@@ -90,6 +93,22 @@ class ObjectRegistry:
         self._evidence_reader = evidence_reader
         self._clock = clock or SystemClock()
         self._fault_injector = fault_injector
+
+    @contextmanager
+    def atomic(self) -> Iterator["ObjectRegistry"]:
+        """Reuse existing writers on savepoints under one outer commit."""
+        with self._connect() as connection, connection.transaction():
+
+            @contextmanager
+            def borrowed() -> Iterator[Connection[Any]]:
+                yield connection
+
+            yield ObjectRegistry(
+                borrowed,
+                self._evidence_reader,
+                clock=self._clock,
+                fault_injector=self._fault_injector,
+            )
 
     def register(self, request: RegisterObjectRequest, command_id: str) -> ObjectMutationResult:
         _validate_command_id(command_id)
@@ -400,6 +419,16 @@ class ObjectRegistry:
                 "Evidence is absent or not visible to the binding Principal"
             )
         _validate_mention(evidence.candidate.content, request.mention)
+        if isinstance(request, ContextualBindEvidenceRequest):
+            for support_id in request.support_evidence_ids:
+                support = self._evidence_reader.get(
+                    request.tenant_id, support_id, request.principal
+                )
+                if support is None or not (
+                    support.candidate.access.required_compartments
+                    <= evidence.candidate.access.required_compartments
+                ):
+                    raise EvidenceNotAccessible("context support cannot exceed trigger visibility")
         digest = object_command_digest(request)
         now = self._clock.now()
         with (
@@ -414,8 +443,60 @@ class ObjectRegistry:
             _registry_lock(cursor, request.tenant_id, shared=True)
             _binding_lock(cursor, request)
             registry_version = _registry_version(cursor, request.tenant_id)
-            object_ids = _binding_resolution_ids(cursor, request)
-            resolution_kind = _resolution_kind(object_ids)
+            if isinstance(request, ContextualBindEvidenceRequest):
+                for support_id in request.support_evidence_ids:
+                    if not _support_can_flow(
+                        cursor, request.tenant_id, request.evidence_id, support_id
+                    ):
+                        raise EvidenceNotAccessible(
+                            "context document entitlement exceeds trigger scope"
+                        )
+            if isinstance(request, ContextualBindEvidenceRequest):
+                if registry_version != request.expected_registry_version:
+                    raise BindingConflict("identity candidate registry changed")
+                for selected in request.selected_object_ids:
+                    if not _identity_visible(
+                        cursor, request.tenant_id, selected, request.principal
+                    ):
+                        raise EvidenceNotAccessible("selected identity is not visible")
+                    _load_object(cursor, request.tenant_id, selected)
+            object_ids = tuple(
+                o
+                for o in _binding_resolution_ids(cursor, request)
+                if _identity_visible(cursor, request.tenant_id, o, request.principal)
+            )
+            for object_id in object_ids:
+                cursor.execute(
+                    "SELECT evidence_ids FROM objects.identity_definition_support "
+                    "WHERE tenant_id=%s AND object_id=%s",
+                    (str(request.tenant_id), str(object_id)),
+                )
+                definition = cursor.fetchone()
+                if definition:
+                    for evidence_id in definition["evidence_ids"]:
+                        if not _support_can_flow(
+                            cursor, request.tenant_id, request.evidence_id, EvidenceId(evidence_id)
+                        ):
+                            raise EvidenceNotAccessible(
+                                "identity document entitlement exceeds trigger scope"
+                            )
+                        support = self._evidence_reader.get(
+                            request.tenant_id, EvidenceId(evidence_id), request.principal
+                        )
+                        if support is None or not (
+                            support.candidate.access.required_compartments
+                            <= evidence.candidate.access.required_compartments
+                        ):
+                            raise EvidenceNotAccessible(
+                                "binding cannot expose a restricted identity"
+                            )
+            resolution_kind = (
+                ResolutionKind.ATTRIBUTED
+                if isinstance(request, ContextualBindEvidenceRequest) and request.author_fallback
+                else ResolutionKind.RESOLVED
+                if isinstance(request, ContextualBindEvidenceRequest) and request.collective
+                else _resolution_kind(object_ids)
+            )
             current = _current_binding(cursor, request, for_update=True)
             watermark = _binding_watermark(cursor, request.tenant_id)
             if current is not None and (
@@ -486,6 +567,11 @@ class ObjectRegistry:
                     now,
                 ),
             )
+            if isinstance(request, ContextualBindEvidenceRequest):
+                cursor.execute(
+                    "INSERT INTO objects.contextual_binding_support VALUES (%s,%s,%s)",
+                    (str(request.tenant_id), binding_id, list(request.support_evidence_ids)),
+                )
             self._hit("after_binding_decision_insert")
             for ordinal, object_id in enumerate(object_ids):
                 cursor.execute(
@@ -634,16 +720,18 @@ class ObjectRegistry:
             connection.cursor(row_factory=dict_row) as cursor,
         ):
             _command_lock(cursor, request.tenant_id, command_id)
+            _registry_lock(cursor, request.tenant_id)
+            if isinstance(request, CorrectIdentityRequest):
+                self._validate_identity_correction(cursor, request)
             replay = _receipt_result(cursor, request.tenant_id, command_id, "merge_objects", digest)
             if replay is not None:
                 return _as_merge_result(replay)
-            _registry_lock(cursor, request.tenant_id)
             current_version = _registry_version(cursor, request.tenant_id)
             if current_version != request.expected_object_registry_version:
                 raise ObjectMergeConflict("Object merge used a stale Registry version")
             source = _load_object(cursor, request.tenant_id, request.source_object_id)
             target = _load_object(cursor, request.tenant_id, request.target_object_id)
-            if source.kind != target.kind:
+            if source.kind != target.kind and not isinstance(request, CorrectIdentityRequest):
                 raise ObjectMergeConflict("only Objects of the same kind may be merged")
             source_merge = _direct_merge_target(cursor, request.tenant_id, request.source_object_id)
             if source_merge is not None:
@@ -671,6 +759,12 @@ class ObjectRegistry:
                 ),
             )
             self._hit("after_object_merge_insert")
+            if isinstance(request, CorrectIdentityRequest):
+                cursor.execute(
+                    "UPDATE objects.object_merges SET correction_support=%s "
+                    "WHERE tenant_id=%s AND merge_id=%s",
+                    (Jsonb(request.model_dump(mode="json")), str(request.tenant_id), merge_id),
+                )
             _update_object_version(cursor, request.tenant_id, request.source_object_id, version)
             _update_object_version(cursor, request.tenant_id, request.target_object_id, version)
             self._hit("after_object_version_update")
@@ -705,13 +799,83 @@ class ObjectRegistry:
             self._hit("after_object_receipt_insert")
             return result
 
+    def _validate_identity_correction(self, cursor: Any, request: CorrectIdentityRequest) -> None:
+        source = self._evidence_reader.get(
+            request.tenant_id, request.evidence_id, request.principal
+        )
+        if source is None or request.quote not in source.candidate.content:
+            raise EvidenceNotAccessible("identity correction requires visible exact source support")
+        for key in (request.source_object_id, request.target_object_id):
+            if not _identity_visible(cursor, request.tenant_id, key, request.principal):
+                raise EvidenceNotAccessible("identity correction Objects are not visible")
+            _load_object(cursor, request.tenant_id, key)
+        cursor.execute(
+            "WITH RECURSIVE family(object_id) AS (SELECT %s::text UNION "
+            "SELECT m.source_object_id FROM objects.object_merges m JOIN family f "
+            "ON m.target_object_id=f.object_id WHERE m.tenant_id=%s) "
+            "SELECT object_id FROM family",
+            (str(request.source_object_id), str(request.tenant_id)),
+        )
+        source_family = [r["object_id"] for r in cursor.fetchall()]
+        cursor.execute(
+            "SELECT 1 FROM objects.object_source_refs WHERE tenant_id=%s AND "
+            "object_id=ANY(%s) LIMIT 1",
+            (str(request.tenant_id), source_family),
+        )
+        if cursor.fetchone() is not None:
+            raise ObjectMergeConflict("identity correction cannot redirect a native-key identity")
+        cursor.execute(
+            "SELECT 1 FROM objects.identity_definition_support WHERE tenant_id=%s AND object_id=%s",
+            (str(request.tenant_id), str(request.source_object_id)),
+        )
+        if cursor.fetchone() is None:
+            raise ObjectMergeConflict(
+                "identity correction requires a source-derived mistaken Object"
+            )
+        cursor.execute(
+            "SELECT unnest(evidence_ids) AS evidence_id FROM objects.identity_definition_support "
+            "WHERE tenant_id=%s AND object_id=ANY(%s) UNION "
+            "SELECT b.evidence_id FROM objects.current_evidence_bindings c "
+            "JOIN objects.evidence_binding_decisions b USING (tenant_id,binding_id) "
+            "JOIN objects.evidence_binding_objects o USING (tenant_id,binding_id) "
+            "WHERE o.tenant_id=%s AND o.object_id=ANY(%s)",
+            (
+                str(request.tenant_id),
+                [*source_family, str(request.target_object_id)],
+                str(request.tenant_id),
+                [*source_family, str(request.target_object_id)],
+            ),
+        )
+        affected = cursor.fetchall()
+        for row in affected:
+            support_target = EvidenceId(row["evidence_id"])
+            evidence = self._evidence_reader.get(
+                request.tenant_id, support_target, request.principal
+            )
+            if (
+                evidence is None
+                or not (
+                    source.candidate.access.required_compartments
+                    <= evidence.candidate.access.required_compartments
+                )
+                or not _support_can_flow(
+                    cursor, request.tenant_id, support_target, request.evidence_id
+                )
+            ):
+                raise EvidenceNotAccessible(
+                    "identity correction cannot broaden affected source authority"
+                )
+
     def get(
         self, tenant_id: TenantId, object_id: ObjectId, principal: PrincipalContext
     ) -> Object | None:
         if principal.tenant_id != tenant_id:
             return None
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            return _load_object_or_none(cursor, tenant_id, object_id)
+            if not _identity_visible(cursor, tenant_id, object_id, principal):
+                return None
+            item = _load_object_or_none(cursor, tenant_id, object_id)
+            return None if item is None else _visible_aliases(cursor, item, principal)
 
     def representative(
         self, tenant_id: TenantId, object_id: ObjectId, principal: PrincipalContext
@@ -721,7 +885,12 @@ class ObjectRegistry:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             if _load_object_or_none(cursor, tenant_id, object_id) is None:
                 return None
-            return _load_object(cursor, tenant_id, _representative_id(cursor, tenant_id, object_id))
+            representative = _representative_id(cursor, tenant_id, object_id)
+            if not _identity_visible(cursor, tenant_id, representative, principal):
+                return None
+            return _visible_aliases(
+                cursor, _load_object(cursor, tenant_id, representative), principal
+            )
 
     def get_merge(
         self, tenant_id: TenantId, merge_id: str, principal: PrincipalContext
@@ -729,7 +898,13 @@ class ObjectRegistry:
         if principal.tenant_id != tenant_id:
             return None
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            return _load_merge_or_none(cursor, tenant_id, merge_id)
+            merge = _load_merge_or_none(cursor, tenant_id, merge_id)
+            if merge is not None and not all(
+                _identity_visible(cursor, tenant_id, o, principal)
+                for o in (merge.source_object_id, merge.target_object_id)
+            ):
+                return None
+            return merge
 
     def get_binding(
         self, tenant_id: TenantId, binding_id: str, principal: PrincipalContext
@@ -750,7 +925,23 @@ class ObjectRegistry:
             )
             if evidence is None:
                 return None
-            return _load_binding(cursor, tenant_id, binding_id)
+            cursor.execute(
+                "SELECT evidence_ids FROM objects.contextual_binding_support "
+                "WHERE tenant_id=%s AND binding_id=%s",
+                (str(tenant_id), binding_id),
+            )
+            support_row = cursor.fetchone()
+            if support_row and not all(
+                self._evidence_reader.get(tenant_id, EvidenceId(e), principal)
+                for e in support_row["evidence_ids"]
+            ):
+                return None
+            binding = _load_binding(cursor, tenant_id, binding_id)
+            if not all(
+                _identity_visible(cursor, tenant_id, o, principal) for o in binding.object_ids
+            ):
+                return None
+            return binding
 
     def object_registry_version(self, tenant_id: TenantId) -> int:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
@@ -765,7 +956,7 @@ class ObjectRegistry:
             raise ObjectAccessDenied("Object resolution cannot cross tenants")
         mention = Mention(text=text, start=0, end=len(text))
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            ids = _representative_ids(cursor, tenant_id, _resolve_text_ids(cursor, tenant_id, text))
+            ids = _visible_exact_ids(cursor, tenant_id, text, principal)
         return _resolution(mention, ids, "exact canonical-name/alias resolution")
 
     def resolve_source_reference(
@@ -777,13 +968,22 @@ class ObjectRegistry:
         if principal.tenant_id != tenant_id:
             raise ObjectAccessDenied("source-reference resolution cannot cross tenants")
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            if not _reference_visible(cursor, tenant_id, reference, principal):
+                return None
             object_id = _source_reference_object_id(cursor, tenant_id, reference)
             if object_id is not None:
                 object_id = _representative_id(cursor, tenant_id, object_id)
-            return None if object_id is None else _load_object(cursor, tenant_id, object_id)
+            if object_id is None or not _identity_visible(cursor, tenant_id, object_id, principal):
+                return None
+            return _visible_aliases(cursor, _load_object(cursor, tenant_id, object_id), principal)
 
     def ground(
-        self, tenant_id: TenantId, meaning: str, candidate_handles: tuple[RunHandle, ...]
+        self,
+        tenant_id: TenantId,
+        meaning: str,
+        candidate_handles: tuple[RunHandle, ...],
+        *,
+        principal: PrincipalContext | None = None,
     ) -> GroundingResult:
         if any(handle.kind != HandleKind.OBJECT for handle in candidate_handles):
             raise ValueError("grounding candidates must be Object handles")
@@ -801,6 +1001,20 @@ class ObjectRegistry:
             }
             for object_id in sorted(representative_ids, key=str):
                 item = _load_object(cursor, tenant_id, object_id)
+                if principal is None:
+                    cursor.execute(
+                        "SELECT 1 FROM objects.identity_definition_support "
+                        "WHERE tenant_id=%s AND object_id=%s",
+                        (str(tenant_id), str(object_id)),
+                    )
+                    if cursor.fetchone():
+                        raise ObjectAccessDenied("source-derived grounding requires a principal")
+                else:
+                    if principal.tenant_id != tenant_id or not _identity_visible(
+                        cursor, tenant_id, object_id, principal
+                    ):
+                        raise ObjectAccessDenied("grounding identity is not visible")
+                    item = _visible_aliases(cursor, item, principal)
                 candidates.append(
                     GroundingCandidate(
                         object_id=item.object_id,
@@ -833,7 +1047,10 @@ class ObjectRegistry:
             )
         _validate_mention(evidence.candidate.content, request.mention)
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            return _current_binding(cursor, request)
+            binding = _current_binding(cursor, request)
+            if binding is None:
+                return None
+            return self.get_binding(request.tenant_id, binding.binding_id, request.principal)
 
     def claim_outbox(
         self,
@@ -1223,17 +1440,29 @@ def _insert_source_reference(
     )
 
 
+def _identity_visible(
+    cursor: Any, tenant: TenantId, object_id: ObjectId, principal: PrincipalContext
+) -> bool:
+    cursor.execute(
+        "SELECT objects.identity_visible(%s,%s,%s,%s) AS visible",
+        (str(tenant), str(object_id), str(principal.principal_id), sorted(principal.compartments)),
+    )
+    return bool(cursor.fetchone()["visible"])
+
+
 def _binding_resolution_ids(cursor: Any, request: BindEvidenceRequest) -> tuple[ObjectId, ...]:
+    if isinstance(request, ContextualBindEvidenceRequest):
+        return _representative_ids(cursor, request.tenant_id, request.selected_object_ids)
     if request.source_reference is not None:
+        if not _reference_visible(
+            cursor, request.tenant_id, request.source_reference, request.principal
+        ):
+            return ()
         object_id = _source_reference_object_id(cursor, request.tenant_id, request.source_reference)
         return (
             () if object_id is None else (_representative_id(cursor, request.tenant_id, object_id),)
         )
-    return _representative_ids(
-        cursor,
-        request.tenant_id,
-        _resolve_text_ids(cursor, request.tenant_id, request.mention.text),
-    )
+    return _visible_exact_ids(cursor, request.tenant_id, request.mention.text, request.principal)
 
 
 def _current_binding(
@@ -1463,3 +1692,84 @@ def _as_merge_result(result: ObjectCommandResult) -> MergeMutationResult:
     if not isinstance(result, MergeMutationResult):
         raise ObjectCommandConflict("command receipt contains the wrong result type")
     return result
+
+
+def _visible_aliases(cursor: Any, item: Object, principal: PrincipalContext) -> Object:
+    cursor.execute(
+        "SELECT alias FROM objects.object_aliases WHERE tenant_id=%s AND object_id=%s "
+        "AND objects.identity_alias_visible(tenant_id,object_id,normalized_alias,%s,%s) "
+        "ORDER BY normalized_alias,alias_id",
+        (
+            str(item.tenant_id),
+            str(item.object_id),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    return item.model_copy(update={"aliases": tuple(row["alias"] for row in cursor.fetchall())})
+
+
+def _reference_visible(
+    cursor: Any, tenant: TenantId, reference: SourceReferenceInput, principal: PrincipalContext
+) -> bool:
+    cursor.execute(
+        "SELECT objects.identity_reference_visible(%s,%s,%s,%s,%s,%s) AS visible",
+        (
+            str(tenant),
+            str(reference.source_instance_id),
+            reference.namespace,
+            reference.value,
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    return bool(cursor.fetchone()["visible"])
+
+
+def _visible_exact_ids(
+    cursor: Any, tenant: TenantId, text: str, principal: PrincipalContext
+) -> tuple[ObjectId, ...]:
+    visible = []
+    for object_id in _resolve_text_ids(cursor, tenant, text):
+        if not _identity_visible(cursor, tenant, object_id, principal):
+            continue
+        item = _visible_aliases(cursor, _load_object(cursor, tenant, object_id), principal)
+        names = {normalize_alias(item.canonical_name), *(normalize_alias(a) for a in item.aliases)}
+        if normalize_alias(text) in names:
+            representative = _representative_id(cursor, tenant, object_id)
+            if _identity_visible(cursor, tenant, representative, principal):
+                visible.append(representative)
+    return tuple(sorted(set(visible), key=str))
+
+
+def _support_can_flow(
+    cursor: Any, tenant: TenantId, trigger: EvidenceId, support: EvidenceId
+) -> bool:
+    if trigger == support:
+        return True
+
+    def scopes(evidence_id: EvidenceId) -> list[Any]:
+        cursor.execute(
+            "SELECT h.* FROM evidence.document_revision_sections s "
+            "JOIN evidence.document_entitlement_heads h "
+            "USING (tenant_id,source_instance_id,document_key) "
+            "WHERE s.tenant_id=%s AND s.evidence_id=%s",
+            (str(tenant), str(evidence_id)),
+        )
+        return list(cursor.fetchall())
+
+    required = scopes(support)
+    inherited = scopes(trigger)
+    return all(
+        row["is_active"]
+        and (
+            row["tenant_visible"]
+            or any(
+                other["is_active"]
+                and not other["tenant_visible"]
+                and other["acl_digest"] == row["acl_digest"]
+                for other in inherited
+            )
+        )
+        for row in required
+    )

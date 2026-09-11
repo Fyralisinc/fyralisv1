@@ -7,6 +7,24 @@ from fyralis.objects.api import (
     ObjectResolver,
     ObjectWriter,
 )
+from fyralis.objects.discovery import (
+    IDENTITY_PROMPT,
+    IdentityAnchoringIssue,
+    IdentityCandidate,
+    IdentityContext,
+    IdentityMention,
+    IdentityModel,
+    IdentityModelOutput,
+    IdentityModelProposal,
+    IdentityOutput,
+    IdentityPriorBinding,
+    IdentityProposal,
+    IdentitySource,
+    IdentitySupport,
+    IdentityValidationError,
+    anchor_identity_output,
+    validate_identity_output,
+)
 from fyralis.objects.errors import (
     BindingConflict,
     EvidenceMentionMismatch,
@@ -19,6 +37,7 @@ from fyralis.objects.errors import (
     ObjectRegistryError,
     ObjectSourceIdentityConflict,
 )
+from fyralis.objects.identity_service import DirectoryIdentity, IdentityResult, IdentityService
 from fyralis.objects.payload import normalize_alias
 from fyralis.objects.postgres import ObjectFaultInjector, ObjectRegistry
 from fyralis.objects.types import (
@@ -27,6 +46,8 @@ from fyralis.objects.types import (
     BindEvidenceRequest,
     BindingDisposition,
     BindingMutationResult,
+    ContextualBindEvidenceRequest,
+    CorrectIdentityRequest,
     EvidenceObjectBinding,
     GroundingResult,
     Mention,
@@ -50,17 +71,36 @@ from fyralis.objects.types import (
 )
 
 __all__ = [
+    "IDENTITY_PROMPT",
     "AddAliasRequest",
     "AddSourceReferenceRequest",
     "BindEvidenceRequest",
     "BindingConflict",
     "BindingDisposition",
     "BindingMutationResult",
+    "ContextualBindEvidenceRequest",
+    "CorrectIdentityRequest",
+    "DirectoryIdentity",
     "EvidenceMentionMismatch",
     "EvidenceNotAccessible",
     "EvidenceObjectBinder",
     "EvidenceObjectBinding",
     "GroundingResult",
+    "IdentityAnchoringIssue",
+    "IdentityCandidate",
+    "IdentityContext",
+    "IdentityMention",
+    "IdentityModel",
+    "IdentityModelOutput",
+    "IdentityModelProposal",
+    "IdentityOutput",
+    "IdentityPriorBinding",
+    "IdentityProposal",
+    "IdentityResult",
+    "IdentityService",
+    "IdentitySource",
+    "IdentitySupport",
+    "IdentityValidationError",
     "Mention",
     "MergeMutationResult",
     "MergeObjectsRequest",
@@ -94,5 +134,7 @@ __all__ = [
     "Resolution",
     "ResolutionKind",
     "SourceReferenceInput",
+    "anchor_identity_output",
     "normalize_alias",
+    "validate_identity_output",
 ]

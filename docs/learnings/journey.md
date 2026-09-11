@@ -7,6 +7,16 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-11 partial-ambiguity prompt v75 recovers the previously dropped S005 meaning in
+  company State and opens a clarification Investigation. One live call, no repairs, unchanged
+  call-free replay; 143 controls pass. Compound State and later clarification remain unqualified.
+  Isolated branch only; see `artifacts/identity-qualification/material-uncertainty-20260911/report.md`.
+
+- 2026-09-11 isolated identity integration onto main d4bd8282 uses verified v74 prompt.
+  433 tests pass; fresh eleven-record pilot completes and replay is unchanged/call-free.
+  Cross-project roles and SDK exclusion improve, but S005 no-change loses useful distinctions.
+  No main merge or expansion. Report: `artifacts/identity-qualification/current-main-pilot-20260911/report.md`.
+
 - 2026-09-09 user authorized adopting optional KEEP on main. Integration combines the latest
   narrow-review branch with aggregate-cap removal and repair diagnostics; prior main and current
   demo code are preserved under backup refs. Historical quality findings remain unchanged.
@@ -14398,3 +14408,21 @@ versions but no newly found entry entered the final establishing assessment. No 
 main merge is implied by this component check. Preserved originals, prior changes and failed
 receipts. Added evaluation report and updated API snapshot/decisions/learnings; TODO unchanged
 because no new deferral or temporary cleanup path was introduced.
+
+### 2026-09-11 — Identity integrated with current-main prompt and runtime
+
+Ported identity changes selectively onto codex/identity-current-main; retained main ownership,
+State selection and prompt. Fixed directory author ordering and integrated reference/access/repair
+boundaries. 433 tests pass, type/architecture/contracts pass. Fresh chronological pilot: 11 identity,
+14 semantic calls, one repair, no dropped operations/timeouts, two Search calls, unchanged full replay.
+Named omissions improve, S005 regresses to no-change. Original worktrees/receipts preserved; no merge.
+
+## 2026-09-11 — Preserve supported meaning while clarification remains open
+
+The model previously discarded S005 because the referent and policy were unresolved. Added shared
+partial-ambiguity guidance to both actual render paths, after rendering tests caught the separate
+belief prompt. A preserved-checkpoint clone now writes Mei's attributed capability, disclaimed backup
+responsibility and policy/TTL distinction under Rook Systems, plus one concrete Investigation.
+143 controls pass; one live call (50.42 seconds), no repairs/Search/identity calls; replay is unchanged.
+Original receipts/database and prior State are preserved. Question decomposition and future settlement
+are not established by this single-case proof. No new schema, validator or compatibility path.

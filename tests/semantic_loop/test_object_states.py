@@ -956,6 +956,18 @@ def test_object_state_is_append_only_replayable_and_access_scoped(
         ]
 
 
+    from fyralis.objects import AddAliasRequest
+    object_registry.add_alias(AddAliasRequest(
+        tenant_id=tenant, object_id=atlas.object_id, alias="Atlas delivery"
+    ), "history-alias")
+    with pytest.raises(ObjectLocalStateConflict, match="outside the frozen snapshot"):
+        store.load_history(tenant, viewer, second_context.snapshot, second_version)
+    refreshed = _start_run(retrieval, journal, tenant, viewer, second, "history-after-alias")
+    assert store.load_history(tenant, viewer, refreshed.snapshot, second_version) == history
+    with pytest.raises(ObjectLocalStateConflict, match="access scope changed"):
+        store.load_history(tenant, private_viewer, refreshed.snapshot, second_version)
+
+
 def test_entry_store_rejects_normalized_duplicate_active_dimensions_atomically(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
