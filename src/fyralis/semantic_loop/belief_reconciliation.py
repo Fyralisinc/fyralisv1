@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated, Literal, Protocol, cast
 
@@ -14,6 +15,8 @@ from fyralis.evidence import (
 )
 from fyralis.foundation import Contract, HandleKind, RunHandle
 from fyralis.retrieval import ContextEvidence, ContextReference
+from fyralis.semantic_loop.api import InlineSearchExecutor
+from fyralis.semantic_loop.errors import SemanticModelPreflightError
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
@@ -192,6 +195,7 @@ class ReconciliationObjectContext(Contract):
 
 
 class BeliefReconciliationRequest(Contract):
+    protocol_version: NonEmpty = Field(default="capability-calls-v55", exclude=True)
     signal_type_catalog_version: NonEmpty
     signal_types: Annotated[tuple[ReconciliationSignalType, ...], Field(min_length=1)]
     sources: tuple[ReconciliationSource, ...]
@@ -216,8 +220,9 @@ class BeliefReconciliationRequest(Contract):
     @model_validator(mode="after")
     def coherent_request(self) -> BeliefReconciliationRequest:
         if self.company_state_fallback_handle is not None:
-            owner = next((o for o in self.objects
-                          if o.object == self.company_state_fallback_handle), None)
+            owner = next(
+                (o for o in self.objects if o.object == self.company_state_fallback_handle), None
+            )
             if owner is None or owner.kind != "organization" or owner.write_scope != "direct":
                 raise ValueError("company State fallback requires a direct organization owner")
         signal_types = tuple(item.signal_type for item in self.signal_types)
@@ -477,6 +482,35 @@ class ReconciliationSemanticModel:
             self._reconciler.reconcile_beliefs(projected),
         )
 
+    def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
+        delegate = self._reconciler if _is_reconciliation_turn(request) else self._fallback
+        supports = getattr(delegate, "supports_inline_search", None)
+        method = (
+            "reconcile_beliefs_with_search"
+            if _is_reconciliation_turn(request)
+            else "deliberate_with_search"
+        )
+        return bool(
+            callable(supports) and supports(request) and callable(getattr(delegate, method, None))
+        )
+
+    def deliberate_with_search(
+        self,
+        request: SemanticTurnRequest,
+        execute_search: InlineSearchExecutor,
+        current_turn: Callable[[], SemanticTurnRequest],
+    ) -> SemanticTurnResponse:
+        if not self.supports_inline_search(request):
+            raise SemanticModelPreflightError("inline_search_provider_unsupported")
+        if not _is_reconciliation_turn(request):
+            method = getattr(self._fallback, "deliberate_with_search", None)
+            assert callable(method)
+            return cast(SemanticTurnResponse, method(request, execute_search, current_turn))
+        method = getattr(self._reconciler, "reconcile_beliefs_with_search", None)
+        assert callable(method)
+        output = method(request, execute_search, current_turn)
+        return compile_reconciliation(reconciliation_request(current_turn()), output)
+
     def render_prompt(self, request: SemanticTurnRequest) -> str:
         """Expose the exact selected prompt to existing evaluation call accounting."""
 
@@ -589,6 +623,7 @@ def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationReq
     cutoff = max(item.recorded_at for item in evidence)
     catalog = signal_type_catalog()
     return BeliefReconciliationRequest(
+        protocol_version=turn.protocol_version,
         signal_type_catalog_version=catalog.version,
         signal_types=tuple(
             ReconciliationSignalType(

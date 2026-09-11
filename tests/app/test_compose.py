@@ -212,3 +212,35 @@ def test_runtime_composition_exposes_fixed_count_batch_size_without_contacting_d
 
     assert application.assimilation.batch_policy_id == "fixed-count-v1:7"
     assert application.assimilation.batch_target_size == 7
+
+
+def test_native_search_composition_preserves_current_pair_and_reconciliation():
+    import pytest
+
+    from fyralis.semantic_loop import (
+        INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    )
+
+    def unused_connection():
+        raise AssertionError("composition must not contact PostgreSQL")
+
+    provider = CodexCliProvider(CodexCliConfig())
+    config = SemanticExecutionConfig(
+        prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+        protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    )
+    app = compose_runtime(
+        unused_connection, provider, semantic_config=config, belief_reconciliation_model=provider
+    )
+    assert app.assimilation._config == config
+    assert isinstance(app.semantic_loop._model, ReconciliationSemanticModel)
+    assert app.semantic_loop._search_replay_resolver is app.retrieval
+    with pytest.raises(ValueError, match="must be selected together"):
+        compose_runtime(
+            unused_connection,
+            provider,
+            semantic_config=config.model_copy(
+                update={"protocol_version": STATE_ONLY_PROTOCOL_VERSION}
+            ),
+        )

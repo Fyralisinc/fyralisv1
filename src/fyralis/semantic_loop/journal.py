@@ -1,9 +1,11 @@
 from contextlib import AbstractContextManager
 from enum import StrEnum
-from typing import Protocol
+from typing import Annotated, Protocol
+
+from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract
-from fyralis.retrieval import SearchRequest, SearchResultBundle
+from fyralis.retrieval import SearchReplayPayload, SearchRequest, SearchResultBundle
 from fyralis.semantic_loop.investigations import InvestigationActivation
 from fyralis.semantic_loop.object_states import ObjectLocalStateSnapshot
 from fyralis.semantic_loop.types import (
@@ -39,7 +41,23 @@ class JournalSearch(Contract):
     search_ordinal: int
     attempt_number: int
     request: SearchRequest
-    result_digest: str
+    result_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    replay_payload: SearchReplayPayload | None = None
+    tool_result_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+    elapsed_milliseconds: Annotated[int, Field(ge=0)] | None = None
+
+    @model_validator(mode="after")
+    def complete_replay_receipt(self) -> "JournalSearch":
+        replay_fields = (
+            self.replay_payload,
+            self.tool_result_digest,
+            self.elapsed_milliseconds,
+        )
+        if any(value is not None for value in replay_fields) and not all(
+            value is not None for value in replay_fields
+        ):
+            raise ValueError("inline Search replay receipt must be complete")
+        return self
 
 
 class JournalSnapshot(Contract):
@@ -117,6 +135,10 @@ class RunJournal(Protocol):
         search_ordinal: int,
         search_request: SearchRequest,
         result: SearchResultBundle,
+        *,
+        replay_payload: SearchReplayPayload | None = None,
+        tool_result_digest: str | None = None,
+        elapsed_milliseconds: int | None = None,
     ) -> None: ...
 
     def fail_inflight(

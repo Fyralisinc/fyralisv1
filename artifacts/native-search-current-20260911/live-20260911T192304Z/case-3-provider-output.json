@@ -1,0 +1,35 @@
+{
+  "response": {
+    "kind": "finalize",
+    "objects": [
+      {
+        "object": "h_4b92557efcb5a6d63b65b036",
+        "beliefs": [
+          {
+            "belief": null,
+            "decision": "current",
+            "stable_question": "What approval dependency governs Chain Project delivery, and is that dependency satisfied?",
+            "current_answer": "Chain Project delivery requires Nimbus Service approval; Nimbus Service's governing approval register records production approval as granted, so this prerequisite is satisfied, without establishing Chain Project's overall delivery readiness.",
+            "retains_existing_meaning": false,
+            "admission_path": "direct_durable",
+            "consequence": "This resolves the reported missing dependency authority and establishes that Nimbus Service approval no longer blocks Chain Project delivery, while leaving overall readiness unproven.",
+            "basis_evidence_handles": [
+              "h_c2c8ccb05843fc13e71f8d47",
+              "h_140c3d49ba046e195bb77c28",
+              "h_0e2b20eb3ccae41a272410e0"
+            ]
+          }
+        ],
+        "remove": []
+      }
+    ],
+    "open_investigations": [],
+    "investigation_decisions": [],
+    "investigation_assessment": {
+      "disposition": "none",
+      "reason": "Authoritative records identify Nimbus Service approval as the governing Chain Project delivery dependency and record that approval as granted, so no consequential unresolved question remains; overall delivery readiness is not inferred.",
+      "covered_investigation": null
+    },
+    "no_change_evidence_handles": []
+  }
+}

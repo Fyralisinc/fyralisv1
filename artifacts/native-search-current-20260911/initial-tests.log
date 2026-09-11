@@ -1,0 +1,419 @@
+FF...................................................................... [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+........................................................................ [ 97%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication[False] _
+
+fabricated = False
+
+    @pytest.mark.parametrize("fabricated", [False, True])
+    def test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication(fabricated):
+        turn = native_turn()
+        latest = turn
+        new_handle = RunHandle(kind=HandleKind.EVIDENCE, token="h_new_evidence")
+        calls = []
+    
+        def execute(questions):
+            nonlocal latest
+            calls.append(questions)
+            found = turn.context.visible_evidence[0].model_copy(
+                update={
+                    "handle": new_handle,
+                    "content": "Atlas launch approval is granted.",
+                }
+            )
+            latest = turn.model_copy(
+                update={
+                    "context": turn.context.model_copy(
+                        update={
+                            "visible_evidence": (*turn.context.visible_evidence, found),
+                        }
+                    ),
+                    "model_evidence_handles": (*turn.model_evidence_handles, new_handle),
+                    "remaining_search_rounds": 0,
+                    "allowed_tools": (SemanticToolName.UPDATE_OBJECT_STATE, SemanticToolName.NO_CHANGE),
+                }
+            )
+            return SimpleNamespace(
+                model_dump=lambda **_: {
+                    "remaining_search_rounds": 0,
+                    "new_evidence": {"handle": new_handle.token, "content": found.content},
+                }
+            )
+    
+        def runner(command, prompt, workspace, timeout, environment):
+            assert "Use only the private search_memory tool" in prompt
+            assert "Use no tools or outside knowledge." not in prompt
+            assert "PARTIAL AMBIGUITY" in prompt
+            assert "Atlas launch approval is granted." not in prompt
+            prefix = "mcp_servers.fyralis_search.url="
+            url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
+    
+            async def invoke():
+                async with (
+                    httpx2.AsyncClient(
+                        headers={"Authorization": f"Bearer {next(iter(environment.values()))}"}
+                    ) as client,
+                    streamable_http_client(url, http_client=client) as streams,
+                    ClientSession(*streams) as session,
+                ):
+                    await session.initialize()
+                    result = await session.call_tool(
+                        "search_memory", {"questions": ["What governs Atlas approval?"]}
+                    )
+                    assert not result.is_error
+    
+            asyncio.run(invoke())
+            result = {
+                "response": {
+                    "kind": "finalize",
+                    "objects": [
+                        {
+                            "object": turn.object_state_target_handles[0].token,
+                            "beliefs": [
+                                {
+                                    "belief": None,
+                                    "decision": "current",
+                                    "stable_question": "What is Atlas launch approval?",
+                                    "current_answer": "Atlas launch approval is granted.",
+                                    "retains_existing_meaning": False,
+                                    "admission_path": "direct_durable",
+                                    "consequence": "The approval governs Atlas launch.",
+                                    "basis_evidence_handles": [
+                                        "h_fabricated" if fabricated else new_handle.token,
+                                        turn.model_evidence_handles[0].token,
+                                    ],
+                                }
+                            ],
+                            "remove": [],
+                        }
+                    ],
+                    "open_investigations": [],
+                    "investigation_decisions": [],
+                    "no_change_evidence_handles": [],
+                }
+            }
+            schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
+            assert '"search_questions"' not in json.dumps(schema)
+            jsonschema.validate(result, schema)
+            Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(result))
+            return subprocess.CompletedProcess(command, 0, "", "")
+    
+        provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
+        model = ReconciliationSemanticModel(provider, provider)
+        assert model.supports_inline_search(turn)
+        if fabricated:
+            with pytest.raises(CodexCliProtocolError):
+                model.deliberate_with_search(turn, execute, lambda: latest)
+        else:
+>           result = model.deliberate_with_search(turn, execute, lambda: latest)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/providers/test_native_belief_search.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/fyralis/semantic_loop/belief_reconciliation.py:511: in deliberate_with_search
+    output = method(request, execute_search, current_turn)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/fyralis/providers/codex_cli.py:416: in reconcile_beliefs_with_search
+    response_bytes = self._run_structured_stage(
+src/fyralis/providers/codex_cli.py:559: in _run_structured_stage
+    completed = (runner or self._runner)(
+src/fyralis/providers/codex_cli.py:389: in run
+    return self._tool_runner(
+tests/providers/test_native_belief_search.py:141: in runner
+    jsonschema.validate(result, schema)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+instance = {'response': {'investigation_decisions': [], 'kind': 'finalize', 'no_change_evidence_handles': [], 'objects': [{'belie...'belief': None, 'consequence': 'The approval governs Atlas launch.', ...}], 'object': 'object-1', 'remove': []}], ...}}
+schema = {'additionalProperties': False, 'properties': {'response': {'anyOf': [{'additionalProperties': False, 'properties': {'...estigation_decisions', 'no_change_evidence_handles'], 'type': 'object'}]}}, 'required': ['response'], 'type': 'object'}
+cls = <class 'jsonschema.validators.Draft202012Validator'>, args = ()
+kwargs = {}
+validator = Draft202012Validator(schema={'additionalProperties': False, 'properties': {'response': {'anyOf': [{'additionalProperti... 'no_change_evidence_handles'], 'type': 'object'}]}}, 'required': ['response'], 'type': 'object'}, format_checker=None)
+error = <ValidationError: "'e1' does not match '^h_[a-zA-Z0-9_-]+$'">
+
+    def validate(instance, schema, cls=None, *args, **kwargs):  # noqa: D417
+        """
+        Validate an instance under the given schema.
+    
+            >>> validate([2, 3, 4], {"maxItems": 2})
+            Traceback (most recent call last):
+                ...
+            ValidationError: [2, 3, 4] is too long
+    
+        :func:`~jsonschema.validators.validate` will first verify that the
+        provided schema is itself valid, since not doing so can lead to less
+        obvious error messages and fail in less obvious or consistent ways.
+    
+        If you know you have a valid schema already, especially
+        if you intend to validate multiple instances with
+        the same schema, you likely would prefer using the
+        `jsonschema.protocols.Validator.validate` method directly on a
+        specific validator (e.g. ``Draft202012Validator.validate``).
+    
+    
+        Arguments:
+    
+            instance:
+    
+                The instance to validate
+    
+            schema:
+    
+                The schema to validate with
+    
+            cls (jsonschema.protocols.Validator):
+    
+                The class that will be used to validate the instance.
+    
+        If the ``cls`` argument is not provided, two things will happen
+        in accordance with the specification. First, if the schema has a
+        :kw:`$schema` keyword containing a known meta-schema [#]_ then the
+        proper validator will be used. The specification recommends that
+        all schemas contain :kw:`$schema` properties for this reason. If no
+        :kw:`$schema` property is found, the default validator class is the
+        latest released draft.
+    
+        Any other provided positional and keyword arguments will be passed
+        on when instantiating the ``cls``.
+    
+        Raises:
+    
+            `jsonschema.exceptions.ValidationError`:
+    
+                if the instance is invalid
+    
+            `jsonschema.exceptions.SchemaError`:
+    
+                if the schema itself is invalid
+    
+        .. rubric:: Footnotes
+        .. [#] known by a validator registered with
+            `jsonschema.validators.validates`
+    
+        """
+        if cls is None:
+            cls = validator_for(schema)
+    
+        cls.check_schema(schema)
+        validator = cls(schema, *args, **kwargs)
+        error = exceptions.best_match(validator.iter_errors(instance))
+        if error is not None:
+>           raise error
+E           jsonschema.exceptions.ValidationError: 'e1' does not match '^h_[a-zA-Z0-9_-]+$'
+E           
+E           Failed validating 'pattern' in schema[0]['properties']['objects']['items']['properties']['beliefs']['items']['properties']['basis_evidence_handles']['items']:
+E               {'type': 'string', 'pattern': '^h_[a-zA-Z0-9_-]+$'}
+E           
+E           On instance['objects'][0]['beliefs'][0]['basis_evidence_handles'][1]:
+E               'e1'
+
+.venv/lib/python3.12/site-packages/jsonschema/validators.py:1332: ValidationError
+_ test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication[True] _
+
+fabricated = True
+
+    @pytest.mark.parametrize("fabricated", [False, True])
+    def test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication(fabricated):
+        turn = native_turn()
+        latest = turn
+        new_handle = RunHandle(kind=HandleKind.EVIDENCE, token="h_new_evidence")
+        calls = []
+    
+        def execute(questions):
+            nonlocal latest
+            calls.append(questions)
+            found = turn.context.visible_evidence[0].model_copy(
+                update={
+                    "handle": new_handle,
+                    "content": "Atlas launch approval is granted.",
+                }
+            )
+            latest = turn.model_copy(
+                update={
+                    "context": turn.context.model_copy(
+                        update={
+                            "visible_evidence": (*turn.context.visible_evidence, found),
+                        }
+                    ),
+                    "model_evidence_handles": (*turn.model_evidence_handles, new_handle),
+                    "remaining_search_rounds": 0,
+                    "allowed_tools": (SemanticToolName.UPDATE_OBJECT_STATE, SemanticToolName.NO_CHANGE),
+                }
+            )
+            return SimpleNamespace(
+                model_dump=lambda **_: {
+                    "remaining_search_rounds": 0,
+                    "new_evidence": {"handle": new_handle.token, "content": found.content},
+                }
+            )
+    
+        def runner(command, prompt, workspace, timeout, environment):
+            assert "Use only the private search_memory tool" in prompt
+            assert "Use no tools or outside knowledge." not in prompt
+            assert "PARTIAL AMBIGUITY" in prompt
+            assert "Atlas launch approval is granted." not in prompt
+            prefix = "mcp_servers.fyralis_search.url="
+            url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
+    
+            async def invoke():
+                async with (
+                    httpx2.AsyncClient(
+                        headers={"Authorization": f"Bearer {next(iter(environment.values()))}"}
+                    ) as client,
+                    streamable_http_client(url, http_client=client) as streams,
+                    ClientSession(*streams) as session,
+                ):
+                    await session.initialize()
+                    result = await session.call_tool(
+                        "search_memory", {"questions": ["What governs Atlas approval?"]}
+                    )
+                    assert not result.is_error
+    
+            asyncio.run(invoke())
+            result = {
+                "response": {
+                    "kind": "finalize",
+                    "objects": [
+                        {
+                            "object": turn.object_state_target_handles[0].token,
+                            "beliefs": [
+                                {
+                                    "belief": None,
+                                    "decision": "current",
+                                    "stable_question": "What is Atlas launch approval?",
+                                    "current_answer": "Atlas launch approval is granted.",
+                                    "retains_existing_meaning": False,
+                                    "admission_path": "direct_durable",
+                                    "consequence": "The approval governs Atlas launch.",
+                                    "basis_evidence_handles": [
+                                        "h_fabricated" if fabricated else new_handle.token,
+                                        turn.model_evidence_handles[0].token,
+                                    ],
+                                }
+                            ],
+                            "remove": [],
+                        }
+                    ],
+                    "open_investigations": [],
+                    "investigation_decisions": [],
+                    "no_change_evidence_handles": [],
+                }
+            }
+            schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
+            assert '"search_questions"' not in json.dumps(schema)
+            jsonschema.validate(result, schema)
+            Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(result))
+            return subprocess.CompletedProcess(command, 0, "", "")
+    
+        provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
+        model = ReconciliationSemanticModel(provider, provider)
+        assert model.supports_inline_search(turn)
+        if fabricated:
+            with pytest.raises(CodexCliProtocolError):
+>               model.deliberate_with_search(turn, execute, lambda: latest)
+
+tests/providers/test_native_belief_search.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/fyralis/semantic_loop/belief_reconciliation.py:511: in deliberate_with_search
+    output = method(request, execute_search, current_turn)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/fyralis/providers/codex_cli.py:416: in reconcile_beliefs_with_search
+    response_bytes = self._run_structured_stage(
+src/fyralis/providers/codex_cli.py:559: in _run_structured_stage
+    completed = (runner or self._runner)(
+src/fyralis/providers/codex_cli.py:389: in run
+    return self._tool_runner(
+tests/providers/test_native_belief_search.py:141: in runner
+    jsonschema.validate(result, schema)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+instance = {'response': {'investigation_decisions': [], 'kind': 'finalize', 'no_change_evidence_handles': [], 'objects': [{'belie...'belief': None, 'consequence': 'The approval governs Atlas launch.', ...}], 'object': 'object-1', 'remove': []}], ...}}
+schema = {'additionalProperties': False, 'properties': {'response': {'anyOf': [{'additionalProperties': False, 'properties': {'...estigation_decisions', 'no_change_evidence_handles'], 'type': 'object'}]}}, 'required': ['response'], 'type': 'object'}
+cls = <class 'jsonschema.validators.Draft202012Validator'>, args = ()
+kwargs = {}
+validator = Draft202012Validator(schema={'additionalProperties': False, 'properties': {'response': {'anyOf': [{'additionalProperti... 'no_change_evidence_handles'], 'type': 'object'}]}}, 'required': ['response'], 'type': 'object'}, format_checker=None)
+error = <ValidationError: "'e1' does not match '^h_[a-zA-Z0-9_-]+$'">
+
+    def validate(instance, schema, cls=None, *args, **kwargs):  # noqa: D417
+        """
+        Validate an instance under the given schema.
+    
+            >>> validate([2, 3, 4], {"maxItems": 2})
+            Traceback (most recent call last):
+                ...
+            ValidationError: [2, 3, 4] is too long
+    
+        :func:`~jsonschema.validators.validate` will first verify that the
+        provided schema is itself valid, since not doing so can lead to less
+        obvious error messages and fail in less obvious or consistent ways.
+    
+        If you know you have a valid schema already, especially
+        if you intend to validate multiple instances with
+        the same schema, you likely would prefer using the
+        `jsonschema.protocols.Validator.validate` method directly on a
+        specific validator (e.g. ``Draft202012Validator.validate``).
+    
+    
+        Arguments:
+    
+            instance:
+    
+                The instance to validate
+    
+            schema:
+    
+                The schema to validate with
+    
+            cls (jsonschema.protocols.Validator):
+    
+                The class that will be used to validate the instance.
+    
+        If the ``cls`` argument is not provided, two things will happen
+        in accordance with the specification. First, if the schema has a
+        :kw:`$schema` keyword containing a known meta-schema [#]_ then the
+        proper validator will be used. The specification recommends that
+        all schemas contain :kw:`$schema` properties for this reason. If no
+        :kw:`$schema` property is found, the default validator class is the
+        latest released draft.
+    
+        Any other provided positional and keyword arguments will be passed
+        on when instantiating the ``cls``.
+    
+        Raises:
+    
+            `jsonschema.exceptions.ValidationError`:
+    
+                if the instance is invalid
+    
+            `jsonschema.exceptions.SchemaError`:
+    
+                if the schema itself is invalid
+    
+        .. rubric:: Footnotes
+        .. [#] known by a validator registered with
+            `jsonschema.validators.validates`
+    
+        """
+        if cls is None:
+            cls = validator_for(schema)
+    
+        cls.check_schema(schema)
+        validator = cls(schema, *args, **kwargs)
+        error = exceptions.best_match(validator.iter_errors(instance))
+        if error is not None:
+>           raise error
+E           jsonschema.exceptions.ValidationError: 'e1' does not match '^h_[a-zA-Z0-9_-]+$'
+E           
+E           Failed validating 'pattern' in schema[0]['properties']['objects']['items']['properties']['beliefs']['items']['properties']['basis_evidence_handles']['items']:
+E               {'type': 'string', 'pattern': '^h_[a-zA-Z0-9_-]+$'}
+E           
+E           On instance['objects'][0]['beliefs'][0]['basis_evidence_handles'][1]:
+E               'e1'
+
+.venv/lib/python3.12/site-packages/jsonschema/validators.py:1332: ValidationError
+=========================== short test summary info ============================
+FAILED tests/providers/test_native_belief_search.py::test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication[False]
+FAILED tests/providers/test_native_belief_search.py::test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication[True]
+2 failed, 294 passed in 96.73s (0:01:36)

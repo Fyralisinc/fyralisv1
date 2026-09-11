@@ -923,3 +923,16 @@ bounded repair, not the broader semantic gate. Compound State questions, live re
 of the inquiry and full source-to-answer qualification remain outside this single-record scope.
 No temporary compatibility cleanup was introduced; original failed receipts remain evidence.
 Report: artifacts/identity-qualification/material-uncertainty-20260911/report.md.
+
+
+## 2026-09-11 — Native Search integration closed; adoption remains explicit
+
+The approved current-prompt/belief-reconciliation integration is implemented and bounded-live tested
+in codex/mcp-search-current-main. No merge/default activation, full demo, native QA/Scientific Learning
+port or repeated quality/latency experiment was performed under this scope. Current multi-hop Search
+reliability remains unproven because the live dependency case returned both needed records together.
+
+No temporary compatibility flag or obsolete live consumer awaits removal. Terminal Search is a
+supported versioned path, owned by the semantic runtime; remove it only after explicit retirement
+of non-native providers and historical replay. Preserve original migrations and both earlier donor
+and current receipts. See artifacts/native-search-current-20260911/report.md for lifecycle inventory.

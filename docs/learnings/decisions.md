@@ -8408,3 +8408,19 @@ or scope. Use an eligible participant/company owner without converting ownership
 an existing Investigation when future company Evidence can resolve a material question; a precise
 resolution need need not already know its answer. Incidental ambiguity stays in Evidence. This is
 shared model guidance in both render paths, not a new mandatory gate or automatic inquiry per mention.
+
+
+## 2026-09-11 — Native Search continues current belief reconciliation
+
+Expose the trusted existing Search executor inside one Codex session for explicitly selected
+State-only v76/v56 runs. Preserve current v75 meaning/lifecycle guidance and compile declarative
+beliefs after the provider finishes, using a fresh trusted turn projection containing Search results.
+Initial structural output schemas allow future Evidence handle shapes; final membership checks
+remain exact. Search does not enlarge State write authority. Store content-free canonical replay
+recipes under migration 036 and rehydrate with current access checks without reranking.
+
+Selection remains explicit; current non-native defaults and ordinary QA/Scientific Learning remain
+unchanged. This is deliberate provider/protocol compatibility owned by the semantic runtime, not an
+unowned rollout flag. Retire terminal Search only when supported non-native providers and historical
+replay are explicitly retired. Five successful bounded live cases establish integration, not general
+reliability or automatic adoption. See docs/plans/fyralis-v1-mcp-current-main.md.

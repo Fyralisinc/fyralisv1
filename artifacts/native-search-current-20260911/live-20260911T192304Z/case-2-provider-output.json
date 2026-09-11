@@ -1,0 +1,34 @@
+{
+  "response": {
+    "kind": "finalize",
+    "objects": [
+      {
+        "object": "h_421ef6c9c95c5f66e31716b0",
+        "beliefs": [
+          {
+            "belief": null,
+            "decision": "current",
+            "stable_question": "What is the current launch approval status of Atlas Hidden?",
+            "current_answer": "Atlas Hidden's governing release register records launch approval as granted.",
+            "retains_existing_meaning": false,
+            "admission_path": "direct_durable",
+            "consequence": "The governing approval determines that Atlas Hidden is authorized to proceed with launch.",
+            "basis_evidence_handles": [
+              "h_53bb81170656e084fd17cf33",
+              "h_6304e5e8df4b466d0f866799"
+            ]
+          }
+        ],
+        "remove": []
+      }
+    ],
+    "open_investigations": [],
+    "investigation_decisions": [],
+    "investigation_assessment": {
+      "disposition": "none",
+      "reason": "The authoritative governing release record resolves the reported launch-status uncertainty, so no consequential unknown remains to investigate.",
+      "covered_investigation": null
+    },
+    "no_change_evidence_handles": []
+  }
+}

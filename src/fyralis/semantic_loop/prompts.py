@@ -19,6 +19,8 @@ PROMPT_VERSION = "semantic-state-backed-answering-v73-material-uncertainty"
 PROTOCOL_VERSION = "capability-calls-v38"
 STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v75-material-uncertainty"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v55"
+INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v76-native-search"
+INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v56"
 
 
 class _HandledRecord(Protocol):
@@ -392,6 +394,20 @@ Do not Search for meaning already visible, generic confirmation or inactive rule
 """
 
 
+INLINE_SEARCH_GUIDANCE = (
+    "SEARCH\n\n"
+    "Use the private `search_memory` tool when a material missing fact could change your answer "
+    "and company records may supply it. A report that a governing record or dependency is missing "
+    "describes the report's knowledge, not proof that the record is absent from company memory. "
+    "Search for that missing fact before treating the uncertainty as the final understanding. "
+    "If a result reveals a dependency whose status matters, follow that dependency while budget "
+    "remains. Use its name in the follow-up without unnecessarily constraining it to the original "
+    "Object. Review new Evidence, then return the final semantic result; never return a Search "
+    "request as the final result. Do not search for facts already supplied or for generic "
+    "confirmation. If Search fails or finds no answer, preserve supported meaning and explicitly "
+    "retain the unresolved gap. A tool failure does not prove the underlying fact is absent.\n"
+)
+
 _HISTORICAL_STATE = (
     "HISTORICAL STATE\n\n"
     "Historical State is superseded orientation only. It may suggest a hypothesis, precedent, "
@@ -563,7 +579,14 @@ def trusted_instructions(
             (_STATE_ONLY_ASSIMILATION_CORE.rstrip() if state_only else _ASSIMILATION_CORE.rstrip())
         ]
         if SemanticToolName.SEARCH_MEMORY in tools:
-            sections.append(_SEARCH.rstrip())
+            sections.append(
+                (
+                    INLINE_SEARCH_GUIDANCE
+                    if config is not None
+                    and config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+                    else _SEARCH
+                ).rstrip()
+            )
         if historical_state_present:
             sections.append(_HISTORICAL_STATE.rstrip())
         if SemanticToolName.OPEN_INVESTIGATION in tools:

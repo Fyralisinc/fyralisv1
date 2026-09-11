@@ -5860,3 +5860,18 @@ The ordinary State core and belief-reconciliation provider prompt are distinct. 
 guidance change reached only one until actual-render assertions exposed the gap. Share the small
 applicable guidance and verify both rendered requests. Successful retention of ambiguous meaning
 and an open Investigation does not prove atomic State questions or future clarification settlement.
+
+
+## 2026-09-11 — Tool results must refresh both interpretation boundaries
+
+Adding an MCP transport is insufficient when the current provider returns declarative beliefs.
+The final parser and downstream belief compiler must both consume the runtime's post-Search issued
+context; otherwise legitimate discovered Evidence is rejected as unknown. A permissive structural
+handle pattern is safe only with exact trusted membership validation afterward. Prove this with
+actual loopback tool execution plus forged-handle controls and unchanged replay.
+
+A source saying its governing record is missing describes that packet, not necessarily company
+memory. Material-gap guidance helped all four missing-record live cases search without prescribed
+queries. Preserve the bound: retrieval returned both dependency hops together, so this is not proof
+of autonomous repeated Search. Record CLI sessions separately from underlying inference requests,
+and retain redacted failed-client-tool details rather than only generic MCP failure labels.

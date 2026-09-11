@@ -5,6 +5,7 @@ from fyralis.retrieval.api import (
     EvidenceHydrator,
     ExposureResolver,
     Retriever,
+    SearchReplayResolver,
 )
 from fyralis.retrieval.errors import (
     RetrievalBudgetExceeded,
@@ -52,6 +53,7 @@ from fyralis.retrieval.types import (
     RetrievalReason,
     RetrievalSnapshot,
     SearchAnchorSet,
+    SearchReplayPayload,
     SearchRequest,
     SearchResultBundle,
     WhyRetrieved,
@@ -104,6 +106,8 @@ __all__ = [
     "RetrievalStaleSnapshot",
     "Retriever",
     "SearchAnchorSet",
+    "SearchReplayPayload",
+    "SearchReplayResolver",
     "SearchRequest",
     "SearchResultBundle",
     "WhyRetrieved",

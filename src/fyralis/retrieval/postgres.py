@@ -100,6 +100,7 @@ from fyralis.retrieval.types import (
     RetrievalLaneReport,
     RetrievalReason,
     RetrievalSnapshot,
+    SearchReplayPayload,
     SearchRequest,
     SearchResultBundle,
     WhyRetrieved,
@@ -1222,6 +1223,199 @@ class PostgresRetrieval:
                 _context_source(tenant_id, snapshot, state.sources[key])
                 for key in sorted(source_keys, key=lambda value: (str(value[0]), value[1]))
             ),
+        )
+
+    def make_search_replay_payload(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        result: SearchResultBundle,
+    ) -> SearchReplayPayload:
+        """Resolve content-free canonical references for one already-authorized Search."""
+
+        _same_tenant(tenant_id, principal)
+        context = result.results
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _read_only_repeatable(cursor)
+            _validate_snapshot(cursor, tenant_id, principal, context.snapshot)
+
+            def ids(handles: tuple[RunHandle, ...], kind: HandleKind) -> tuple[str, ...]:
+                resolved = _resolve_context_handles(
+                    cursor, tenant_id, principal, context.snapshot, handles, kind
+                )
+                by_handle = {
+                    _handle(tenant_id, context.snapshot, kind, canonical_id): canonical_id
+                    for canonical_id in resolved
+                }
+                try:
+                    return tuple(by_handle[handle] for handle in handles)
+                except KeyError as error:
+                    raise RetrievalHandleError(
+                        "Search replay contains an unresolvable issued handle"
+                    ) from error
+
+            evidence_ids = ids(
+                tuple(item.handle for item in context.visible_evidence), HandleKind.EVIDENCE
+            )
+            object_ids = ids(
+                tuple(item.handle for item in context.resolved_objects), HandleKind.OBJECT
+            )
+            current_ids = ids(
+                tuple(item.handle for item in context.current_propositions),
+                HandleKind.PROPOSITION,
+            )
+            historical_ids = ids(
+                tuple(item.handle for item in context.historical_predecessors),
+                HandleKind.PROPOSITION,
+            )
+            direct_ids = ids(
+                tuple(item.handle for item in context.directly_affected_propositions),
+                HandleKind.PROPOSITION,
+            )
+        evidence_by_handle = {
+            item.handle: EvidenceId(canonical_id)
+            for item, canonical_id in zip(context.visible_evidence, evidence_ids, strict=True)
+        }
+        return SearchReplayPayload(
+            evidence_ids=tuple(EvidenceId(item) for item in evidence_ids),
+            object_ids=tuple(ObjectId(item) for item in object_ids),
+            current_proposition_ids=tuple(PropositionId(item) for item in current_ids),
+            historical_proposition_ids=tuple(PropositionId(item) for item in historical_ids),
+            directly_affected_proposition_ids=tuple(PropositionId(item) for item in direct_ids),
+            source_handles=tuple(item.handle for item in context.source_context),
+            evidence_candidate_ids=tuple(
+                evidence_by_handle[item] for item in context.evidence_candidates
+            ),
+            counterevidence_candidate_ids=tuple(
+                evidence_by_handle[item] for item in context.counterevidence_candidates
+            ),
+            unsettled_reconciliation_coverage=context.unsettled_reconciliation_coverage,
+            retrieval_coverage=context.retrieval_coverage,
+            budget_report=context.budget_report,
+            why_retrieved=context.why_retrieved,
+            information_needs=result.information_needs,
+            plan_digest=result.plan_digest,
+            result_count=result.result_count,
+        )
+
+    def hydrate_search_replay(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        request: SearchRequest,
+        payload: SearchReplayPayload,
+    ) -> SearchResultBundle:
+        """Hydrate exact recorded Search members without compiling or ranking again."""
+
+        _same_tenant(tenant_id, principal)
+        proposition_ids = frozenset(
+            {
+                *payload.current_proposition_ids,
+                *payload.historical_proposition_ids,
+                *payload.directly_affected_proposition_ids,
+            }
+        )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _read_only_repeatable(cursor)
+            _validate_snapshot(cursor, tenant_id, principal, request.snapshot)
+            state = _load_candidate_state(
+                cursor,
+                tenant_id,
+                principal,
+                request.snapshot,
+                proposition_ids=proposition_ids,
+                evidence_ids=frozenset(payload.evidence_ids),
+                required_object_ids=frozenset(payload.object_ids),
+                include_historical=True,
+                historical_seed_ids=proposition_ids,
+            )
+        if set(state.evidence) != set(payload.evidence_ids):
+            raise RetrievalHandleError("replay Evidence is incomplete or unauthorized")
+        if not proposition_ids <= set(state.propositions):
+            raise RetrievalHandleError("replay Proposition is incomplete or unauthorized")
+        if not set(payload.object_ids) <= set(state.objects):
+            raise RetrievalHandleError("replay Object is incomplete or unavailable")
+        selected_evidence = set(payload.evidence_ids)
+        source_by_handle = {
+            _context_source(tenant_id, request.snapshot, item).handle: _context_source(
+                tenant_id, request.snapshot, item
+            )
+            for item in state.sources.values()
+        }
+        try:
+            sources = tuple(source_by_handle[handle] for handle in payload.source_handles)
+        except KeyError as error:
+            raise RetrievalHandleError("replay source is incomplete or unauthorized") from error
+
+        def propositions(ids: tuple[PropositionId, ...]) -> tuple[ContextProposition, ...]:
+            return tuple(
+                _context_proposition(
+                    tenant_id,
+                    request.snapshot,
+                    state.propositions[item],
+                    selected_evidence,
+                    proposition_ids,
+                )
+                for item in ids
+            )
+
+        context = ContextBundle(
+            tenant_id=tenant_id,
+            mode=BootstrapMode.ANSWER,
+            snapshot=request.snapshot,
+            trigger=ContextTrigger(
+                mode=BootstrapMode.ANSWER,
+                question="\n".join(request.questions),
+            ),
+            resolved_objects=tuple(
+                _context_object(tenant_id, request.snapshot, state.objects[item])
+                for item in payload.object_ids
+            ),
+            source_context=sources,
+            current_propositions=propositions(payload.current_proposition_ids),
+            historical_predecessors=propositions(payload.historical_proposition_ids),
+            directly_affected_propositions=propositions(payload.directly_affected_proposition_ids),
+            counterevidence_candidates=tuple(
+                _handle(tenant_id, request.snapshot, HandleKind.EVIDENCE, str(item))
+                for item in payload.counterevidence_candidate_ids
+            ),
+            visible_evidence=tuple(
+                _context_evidence(
+                    tenant_id,
+                    request.snapshot,
+                    state.evidence[item],
+                    visible_object_ids=set(payload.object_ids),
+                )
+                for item in payload.evidence_ids
+            ),
+            unsettled_reconciliation_coverage=payload.unsettled_reconciliation_coverage,
+            retrieval_coverage=payload.retrieval_coverage,
+            budget_report=payload.budget_report,
+            why_retrieved=payload.why_retrieved,
+            evidence_candidates=tuple(
+                _handle(tenant_id, request.snapshot, HandleKind.EVIDENCE, str(item))
+                for item in payload.evidence_candidate_ids
+            ),
+        )
+        return SearchResultBundle(
+            request=request,
+            results=context,
+            information_needs=payload.information_needs,
+            plan_digest=payload.plan_digest,
+            result_count=payload.result_count,
+            searched_sources=context.retrieval_coverage.searched_sources,
+            cutoff=request.snapshot,
+            coverage_limitations=context.retrieval_coverage,
+            why_retrieved=context.why_retrieved,
+            budget_consumed=context.budget_report,
         )
 
     def _pin_candidate_backend(

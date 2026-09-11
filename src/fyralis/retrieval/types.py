@@ -1,7 +1,7 @@
 import hashlib
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
@@ -841,6 +841,42 @@ class SearchResultBundle(Contract):
     @property
     def context(self) -> ContextBundle:
         return self.results
+
+
+class SearchReplayPayload(Contract):
+    """Content-free recipe for access-checked reconstruction of one Search result."""
+
+    version: Literal[1] = 1
+    evidence_ids: tuple[EvidenceId, ...]
+    object_ids: tuple[ObjectId, ...]
+    current_proposition_ids: tuple[PropositionId, ...]
+    historical_proposition_ids: tuple[PropositionId, ...]
+    directly_affected_proposition_ids: tuple[PropositionId, ...]
+    source_handles: tuple[RunHandle, ...]
+    evidence_candidate_ids: tuple[EvidenceId, ...]
+    counterevidence_candidate_ids: tuple[EvidenceId, ...]
+    unsettled_reconciliation_coverage: ReconciliationCoverage
+    retrieval_coverage: CoverageLimitations
+    budget_report: BudgetReport
+    why_retrieved: tuple[WhyRetrieved, ...]
+    information_needs: tuple[InformationNeedResult, ...]
+    plan_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    result_count: Annotated[int, Field(ge=0)]
+
+    @model_validator(mode="after")
+    def unique_canonical_references(self) -> "SearchReplayPayload":
+        _unique(self.evidence_ids, "replay Evidence IDs")
+        _unique(self.object_ids, "replay Object IDs")
+        _unique(self.current_proposition_ids, "replay current Proposition IDs")
+        _unique(self.historical_proposition_ids, "replay historical Proposition IDs")
+        _unique(
+            self.directly_affected_proposition_ids,
+            "replay directly affected Proposition IDs",
+        )
+        _unique(self.source_handles, "replay source handles")
+        _unique(self.evidence_candidate_ids, "replay Evidence candidate IDs")
+        _unique(self.counterevidence_candidate_ids, "replay counterevidence IDs")
+        return self
 
 
 class ExposedEvidence(Contract):

@@ -36,9 +36,13 @@ from fyralis.retrieval import (
     anchors_from_contexts,
 )
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     Abstain,
     AnswerOutcome,
     AnswerSegment,
+    InlineSearchExecutor,
+    InlineSearchQuestions,
     InvestigateCall,
     InvestigationActivation,
     NoChange,
@@ -1509,8 +1513,7 @@ def test_repair_exhaustion_drops_only_invalid_noncanonical_investigation(
     assert rejected.ordinal == 2
     assert rejected.tool == SemanticToolName.OPEN_INVESTIGATION
     assert (
-        rejected.error_code
-        == "citation_admission_failed[investigation materiality cannot contain "
+        rejected.error_code == "citation_admission_failed[investigation materiality cannot contain "
         "reserved citation markers]"
     )
     assert len(memory_ledger.current(tenant, viewer)) == 1
@@ -1599,8 +1602,7 @@ def test_investigation_reference_repair_cannot_regenerate_frozen_state(
     assert rejected.ordinal == 2
     assert rejected.tool == SemanticToolName.OPEN_INVESTIGATION
     assert (
-        rejected.error_code
-        == "citation_admission_failed[investigation materiality cannot contain "
+        rejected.error_code == "citation_admission_failed[investigation materiality cannot contain "
         "reserved citation markers]"
     )
     repair = provider.requests[1]
@@ -6016,3 +6018,148 @@ def test_admission_context_uses_objects_added_by_exact_evidence_hydration(
     )
 
     assert reporter.object_id in {item.object_id for item in admission.objects}
+
+
+def test_inline_search_uses_one_provider_attempt_and_replays_without_search_or_provider(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    memory_ledger: MemoryLedger,
+    tenant: TenantId,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    context, viewer, _ = _seed_assimilation(
+        retrieval,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        run_id="inline-search-replay",
+    )
+    config = SemanticExecutionConfig(
+        prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+        protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+        max_search_rounds=2,
+        max_protocol_corrections=0,
+        max_semantic_repairs=0,
+    )
+    request = _run_request(tenant, viewer, context, config=config).model_copy(
+        update={"capabilities": frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})}
+    )
+    state_store = PostgresObjectLocalStateStore(
+        connection_factory,
+        clock=FrozenClock(instant),
+    )
+
+    class InlineProvider:
+        calls = 0
+
+        def supports_inline_search(self, turn: SemanticTurnRequest) -> bool:
+            return turn.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+
+        def deliberate_with_search(
+            self,
+            turn: SemanticTurnRequest,
+            execute_search: InlineSearchExecutor,
+            current_turn: Callable[[], SemanticTurnRequest],
+        ) -> SemanticTurnResponse:
+            self.calls += 1
+            result = execute_search(
+                InlineSearchQuestions(questions=("What establishes Atlas approval?",))
+            )
+            assert result.search.ordinal == 1
+            assert result.remaining_search_rounds == 1
+            return _no_change("Search did not reveal a distinct durable change.")
+
+        def deliberate(self, turn: SemanticTurnRequest) -> SemanticTurnResponse:
+            raise AssertionError("native Search must use deliberate_with_search")
+
+    provider = InlineProvider()
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    first = SemanticLoop(
+        provider,  # type: ignore[arg-type]
+        retrieval,
+        retrieval,
+        TrustedAdmission(evidence_ledger, object_registry),
+        None,
+        journal,
+        object_state_store=state_store,
+        search_replay_resolver=retrieval,
+    ).run(request)
+    assert (first.semantic_calls, first.searches) == (1, 1)
+    assert provider.calls == 1
+
+    with connection_factory() as connection:
+        connection.execute(
+            """
+            UPDATE semantic_runs.runs
+            SET status = 'active', terminal_outcome = NULL
+            WHERE tenant_id = %s AND semantic_run_id = %s
+            """,
+            (str(tenant), str(request.semantic_run_id)),
+        )
+        connection.commit()
+
+    class SearchMustNotRun:
+        def search(self, *args: object) -> SearchResultBundle:
+            raise AssertionError("ranking/Search must not run during same-attempt replay")
+
+    class ProviderMustNotRun:
+        def deliberate(self, turn: SemanticTurnRequest) -> SemanticTurnResponse:
+            raise AssertionError("provider must not run during same-attempt replay")
+
+    replayed = SemanticLoop(
+        ProviderMustNotRun(),  # type: ignore[arg-type]
+        SearchMustNotRun(),  # type: ignore[arg-type]
+        retrieval,
+        TrustedAdmission(evidence_ledger, object_registry),
+        memory_ledger,
+        journal,
+        object_state_store=state_store,
+        search_replay_resolver=retrieval,
+    ).run(request)
+    assert replayed == first
+
+
+@pytest.mark.parametrize("question", [False, True])
+def test_native_state_protocol_rejects_other_scopes_before_provider_or_journal(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    evidence_ledger: EvidenceLedger,
+    object_registry: ObjectRegistry,
+    memory_ledger: MemoryLedger,
+    tenant: TenantId,
+    question: bool,
+) -> None:
+    retrieval = PostgresRetrieval(connection_factory)
+    context, viewer, _ = _seed_assimilation(
+        retrieval, evidence_ledger, object_registry, tenant, run_id="native-scope"
+    )
+    request = _run_request(
+        tenant,
+        viewer,
+        context,
+        config=SemanticExecutionConfig(
+            prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+            protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+        ),
+    )
+    if question:
+        request = request.model_copy(
+            update={
+                "mode": RunMode.QUESTION,
+                "capabilities": frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
+            }
+        )
+    provider = ScriptedProvider(())
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    with pytest.raises(SemanticModelPreflightError, match="inline_search_scope_mismatch"):
+        _loop(provider, retrieval, evidence_ledger, object_registry, memory_ledger, journal).run(
+            request
+        )
+    assert provider.requests == []
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM semantic_runs.runs WHERE tenant_id = %s AND semantic_run_id = %s",
+            (str(tenant), str(request.semantic_run_id)),
+        ).fetchone() == (0,)

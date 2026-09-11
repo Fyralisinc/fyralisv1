@@ -92,7 +92,8 @@
         "semantic_runs/033_state_evidence_capacity.sql",
         "semantic_runs/034_learning_inquiry_basis_repair.sql",
         "semantic_runs/034_background_learning.sql",
-        "semantic_runs/035_background_learning_fallback.sql"
+        "semantic_runs/035_background_learning_fallback.sql",
+        "semantic_runs/036_inline_search_replay.sql"
       ]
     },
     {

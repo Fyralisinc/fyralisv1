@@ -16,6 +16,8 @@ from fyralis.objects import IdentityModel, IdentityService, ObjectRegistry
 from fyralis.providers import ScriptedProvider
 from fyralis.retrieval import CandidateSearchBackend, EmbeddingTransport, PostgresRetrieval
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
     BeliefReconciliationModel,
@@ -150,12 +152,19 @@ def compose_runtime(
             }
         )
     if state_only:
-        config = config.model_copy(
-            update={
-                "prompt_version": STATE_ONLY_PROMPT_VERSION,
-                "protocol_version": STATE_ONLY_PROTOCOL_VERSION,
-            }
+        inline_versions = (
+            config.prompt_version == INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+            config.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
         )
+        if any(inline_versions) and not all(inline_versions):
+            raise ValueError("native Search prompt and protocol must be selected together")
+        if not all(inline_versions):
+            config = config.model_copy(
+                update={
+                    "prompt_version": STATE_ONLY_PROMPT_VERSION,
+                    "protocol_version": STATE_ONLY_PROTOCOL_VERSION,
+                }
+            )
     evidence = EvidenceLedger(connect, clock=clock)
     objects = ObjectRegistry(connect, evidence, clock=clock)
     memory = MemoryLedger(connect, clock=clock)
@@ -207,6 +216,7 @@ def compose_runtime(
         investigations,
         object_states,
         referenced_state_evidence_hydrator,
+        search_replay_resolver=retrieval,
     )
     if assimilation_batch_policy is not None and assimilation_batch_size != 1:
         raise ValueError("set assimilation_batch_size or assimilation_batch_policy, not both")

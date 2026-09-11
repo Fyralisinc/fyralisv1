@@ -1,0 +1,33 @@
+{
+  "response": {
+    "kind": "finalize",
+    "objects": [
+      {
+        "object": "h_aeaaa5c273be258105f7222d",
+        "beliefs": [
+          {
+            "belief": null,
+            "decision": "current",
+            "stable_question": "What is the current launch approval status of Direct Project?",
+            "current_answer": "Direct Project has been granted launch approval in the governing release register.",
+            "retains_existing_meaning": false,
+            "admission_path": "direct_durable",
+            "consequence": "The governing launch approval authorizes Direct Project to proceed under the approved release decision.",
+            "basis_evidence_handles": [
+              "h_dd936ae496287d6eeaf2e335"
+            ]
+          }
+        ],
+        "remove": []
+      }
+    ],
+    "open_investigations": [],
+    "investigation_decisions": [],
+    "investigation_assessment": {
+      "disposition": "none",
+      "reason": "The governing release register directly establishes Direct Project's launch approval, and the visible Evidence exposes no consequential unresolved question.",
+      "covered_investigation": null
+    },
+    "no_change_evidence_handles": []
+  }
+}

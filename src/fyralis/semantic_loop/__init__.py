@@ -6,7 +6,13 @@ from fyralis.semantic_loop.admission import (
     IssuedProposition,
     TrustedAdmission,
 )
-from fyralis.semantic_loop.api import SemanticModel
+from fyralis.semantic_loop.api import (
+    InlineSearchCapableModel,
+    InlineSearchExecutor,
+    InlineSearchQuestions,
+    InlineSearchResult,
+    SemanticModel,
+)
 from fyralis.semantic_loop.belief_reconciliation import (
     BeliefReconciliationModel,
     BeliefReconciliationOutput,
@@ -103,6 +109,9 @@ from fyralis.semantic_loop.object_states import (
 from fyralis.semantic_loop.object_states import _access_scope_digest as state_access_scope_digest
 from fyralis.semantic_loop.postgres import PostgresRunJournal
 from fyralis.semantic_loop.prompts import (
+    INLINE_SEARCH_GUIDANCE,
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     MATERIAL_UNCERTAINTY_GUIDANCE,
     PROMPT_VERSION,
     PROTOCOL_VERSION,
@@ -211,6 +220,9 @@ from fyralis.semantic_loop.types import (
 )
 
 __all__ = [
+    "INLINE_SEARCH_GUIDANCE",
+    "INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION",
+    "INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION",
     "MATERIAL_UNCERTAINTY_GUIDANCE",
     "MAX_OBJECT_STATE_ENTRY_CHARACTERS",
     "MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE",
@@ -238,6 +250,10 @@ __all__ = [
     "GroundingAdmissionError",
     "HandleAdmissionError",
     "HistoricalObjectStateContext",
+    "InlineSearchCapableModel",
+    "InlineSearchExecutor",
+    "InlineSearchQuestions",
+    "InlineSearchResult",
     "InvestigateCall",
     "InvestigationActivation",
     "InvestigationActivationRecord",

@@ -1,0 +1,156 @@
+import asyncio
+import json
+import urllib.error
+import urllib.request
+from types import SimpleNamespace
+
+import httpx2
+import pytest
+from mcp.client.session import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+
+from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+from fyralis.semantic_loop import InlineSearchQuestions
+
+
+def _callback(calls: list[InlineSearchQuestions]):
+    def execute(value: InlineSearchQuestions) -> object:
+        calls.append(value)
+        return SimpleNamespace(
+            model_dump=lambda **_: {
+                "ordinal": len(calls),
+                "questions": list(value.questions),
+                "remaining_search_rounds": 2 - len(calls),
+            }
+        )
+
+    return execute
+
+
+async def _exercise(server: CodexSearchMcpServer) -> None:
+    async with (
+        httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as http_client,
+        streamable_http_client(server.url, http_client=http_client) as streams,
+        ClientSession(*streams) as session,
+    ):
+        await session.initialize()
+        tools = await session.list_tools()
+        assert [item.name for item in tools.tools] == ["search_memory"]
+        first = await session.call_tool("search_memory", {"questions": ["What changed for Atlas?"]})
+        await asyncio.sleep(0.02)
+        second = await session.call_tool(
+            "search_memory", {"questions": ["What evidence establishes the owner?"]}
+        )
+        assert not first.is_error
+        assert not second.is_error
+        for field in ("tenant", "principal", "snapshot", "sql", "filter", "limit"):
+            rejected = await session.call_tool(
+                "search_memory",
+                {"questions": ["unsafe"], field: "override"},
+            )
+            assert rejected.is_error
+
+
+def test_private_mcp_exposes_only_search_and_stays_alive_between_calls() -> None:
+    calls: list[InlineSearchQuestions] = []
+    with CodexSearchMcpServer(_callback(calls)) as server:  # type: ignore[arg-type]
+        assert server.url.startswith("http://127.0.0.1:")
+        asyncio.run(_exercise(server))
+    assert [item.questions for item in calls] == [
+        ("What changed for Atlas?",),
+        ("What evidence establishes the owner?",),
+    ]
+
+
+@pytest.mark.parametrize("authorization", [None, "Bearer wrong"])
+def test_private_mcp_rejects_missing_or_wrong_bearer(authorization: str | None) -> None:
+    with CodexSearchMcpServer(_callback([])) as server:  # type: ignore[arg-type]
+        body = json.dumps(
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
+        ).encode()
+        request = urllib.request.Request(
+            server.url,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                **({} if authorization is None else {"Authorization": authorization}),
+            },
+        )
+        with pytest.raises(urllib.error.HTTPError) as captured:
+            urllib.request.urlopen(request, timeout=2)
+        assert captured.value.code == 401
+
+
+def test_concurrent_server_instances_have_independent_ports_and_tokens() -> None:
+    first = CodexSearchMcpServer(_callback([]))  # type: ignore[arg-type]
+    second = CodexSearchMcpServer(_callback([]))  # type: ignore[arg-type]
+    with first, second:
+        assert first.port != second.port
+        assert first.token != second.token
+        assert first.token_environment_variable != second.token_environment_variable
+
+
+def test_private_mcp_emits_safe_lifecycle_call_and_debug_result_events() -> None:
+    events: list[dict[str, object]] = []
+    results: list[dict[str, object]] = []
+    calls: list[InlineSearchQuestions] = []
+    server = CodexSearchMcpServer(
+        _callback(calls),  # type: ignore[arg-type]
+        event_sink=events.append,
+        tool_result_sink=results.append,
+        event_context={"preliminary_run_id": "run-1", "scenario_id": "loop-3"},
+    )
+    token = server.token
+    with server:
+        asyncio.run(_exercise(server))
+
+    kinds = [item["event"] for item in events]
+    assert kinds[0:2] == ["server_starting", "server_ready"]
+    assert kinds.count("tool_call_started") == 2
+    assert kinds.count("tool_call_completed") == 2
+    assert kinds.count("tool_call_rejected") == 6
+    assert kinds[-2:] == ["server_stopping", "server_stopped"]
+    assert len(results) == 2
+    assert results[0]["result"] == {
+        "ordinal": 1,
+        "questions": ["What changed for Atlas?"],
+        "remaining_search_rounds": 1,
+    }
+    rendered = json.dumps({"events": events, "results": results})
+    assert token not in rendered
+    assert "authorization" not in rendered.casefold()
+
+
+def test_private_mcp_logs_callback_failure_and_shutdown_without_secret() -> None:
+    events: list[dict[str, object]] = []
+
+    def fail(_: InlineSearchQuestions) -> object:
+        raise RuntimeError("database details must stay private")
+
+    server = CodexSearchMcpServer(fail, event_sink=events.append)  # type: ignore[arg-type]
+    token = server.token
+    with server:
+
+        async def invoke() -> None:
+            async with (
+                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+                streamable_http_client(server.url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                result = await session.call_tool("search_memory", {"questions": ["What failed?"]})
+                assert result.is_error
+
+        asyncio.run(invoke())
+
+    rejected = next(item for item in events if item["event"] == "tool_call_rejected")
+    assert rejected["error_code"] == "search_memory_rejected"
+    assert events[-1]["event"] == "server_stopped"
+    assert token not in json.dumps(events)
+
+
+def test_private_mcp_debug_result_sink_is_disabled_by_default() -> None:
+    calls: list[InlineSearchQuestions] = []
+    with CodexSearchMcpServer(_callback(calls)) as server:  # type: ignore[arg-type]
+        asyncio.run(_exercise(server))
+    assert len(calls) == 2

@@ -11,7 +11,7 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel
 
 from fyralis.foundation import Clock, SystemClock
-from fyralis.retrieval import SearchRequest, SearchResultBundle
+from fyralis.retrieval import SearchReplayPayload, SearchRequest, SearchResultBundle
 from fyralis.semantic_loop.errors import (
     SemanticJournalError,
     SemanticRunBusy,
@@ -462,6 +462,10 @@ class PostgresRunJournal:
         search_ordinal: int,
         search_request: SearchRequest,
         result: SearchResultBundle,
+        *,
+        replay_payload: SearchReplayPayload | None = None,
+        tool_result_digest: str | None = None,
+        elapsed_milliseconds: int | None = None,
     ) -> None:
         request_hash = digest(search_request)
         result_hash = search_result_digest(result)
@@ -472,8 +476,11 @@ class PostgresRunJournal:
                 """
                 INSERT INTO semantic_runs.searches (
                     tenant_id, semantic_run_id, search_ordinal, attempt_number,
-                    request_json, request_digest, result_digest, result_summary, completed_at
-                ) VALUES (%s, %s, %s, %s, %s::jsonb, %s, %s, %s::jsonb, %s)
+                    request_json, request_digest, result_digest, result_summary, completed_at,
+                    replay_payload_version, replay_payload, tool_result_digest,
+                    elapsed_milliseconds
+                ) VALUES (%s, %s, %s, %s, %s::jsonb, %s, %s, %s::jsonb, %s,
+                          %s, %s::jsonb, %s, %s)
                 ON CONFLICT (tenant_id, semantic_run_id, search_ordinal) DO NOTHING
                 """,
                 (
@@ -486,16 +493,36 @@ class PostgresRunJournal:
                     result_hash,
                     json.dumps(redacted_search_summary(result)),
                     now,
+                    None if replay_payload is None else replay_payload.version,
+                    None if replay_payload is None else replay_payload.model_dump_json(),
+                    tool_result_digest,
+                    elapsed_milliseconds,
                 ),
             ).rowcount
             row = connection.execute(
                 """
-                SELECT request_digest, result_digest FROM semantic_runs.searches
+                SELECT request_digest, result_digest, replay_payload_version,
+                       replay_payload, tool_result_digest
+                FROM semantic_runs.searches
                 WHERE tenant_id = %s AND semantic_run_id = %s AND search_ordinal = %s
                 """,
                 (str(request.tenant_id), str(request.semantic_run_id), search_ordinal),
             ).fetchone()
-            if row is None or tuple(row) != (request_hash, result_hash):
+            replay_matches = (
+                row is not None
+                and row[2] == (None if replay_payload is None else replay_payload.version)
+                and (
+                    (row[3] is None and replay_payload is None)
+                    or (
+                        row[3] is not None
+                        and replay_payload is not None
+                        and digest(_validate_json(SearchReplayPayload, row[3]))
+                        == digest(replay_payload)
+                    )
+                )
+                and row[4] == tool_result_digest
+            )
+            if row is None or tuple(row[:2]) != (request_hash, result_hash) or not replay_matches:
                 raise SemanticRunConflict("replayed Search receipt changed")
             if inserted:
                 connection.execute(
@@ -682,6 +709,9 @@ class PostgresRunJournal:
                 attempt_number=int(row["attempt_number"]),
                 request=_validate_json(SearchRequest, row["request_json"]),
                 result_digest=row["result_digest"],
+                replay_payload=_loaded_search_replay_payload(row),
+                tool_result_digest=row["tool_result_digest"],
+                elapsed_milliseconds=row["elapsed_milliseconds"],
             )
             for row in cursor.fetchall()
         )
@@ -719,6 +749,16 @@ class PostgresRunJournal:
 def _attempt_id(request: SemanticRunRequest, attempt_number: int) -> str:
     payload = f"{request.tenant_id}:{request.semantic_run_id}:{attempt_number}".encode()
     return f"sattempt_{hashlib.sha256(payload).hexdigest()[:32]}"
+
+
+def _loaded_search_replay_payload(row: dict[str, Any]) -> SearchReplayPayload | None:
+    version = row["replay_payload_version"]
+    payload = row["replay_payload"]
+    if version is None and payload is None:
+        return None
+    if version != 1 or payload is None:
+        raise SemanticJournalError("unsupported or incomplete Search replay receipt")
+    return _validate_json(SearchReplayPayload, payload)
 
 
 def _validate_json[Model: BaseModel](model: type[Model], value: object) -> Model:

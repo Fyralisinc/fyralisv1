@@ -1,0 +1,80 @@
+{
+  "case": "case-1",
+  "outcome": {
+    "tenant_id": "codex-mcp-search-preliminary",
+    "semantic_run_id": "case-1-2f3e5291",
+    "mode": "assimilate",
+    "disposition": "completed_with_writes",
+    "semantic_calls": 1,
+    "searches": 0,
+    "repairs": 0,
+    "protocol_corrections": 0,
+    "semantic_repairs": 0,
+    "memory_commit": null,
+    "object_state_receipt": {
+      "updates": [
+        {
+          "object_id": "obj_27394189df6ac486e75bb7c3397bb03f",
+          "state_version": 1,
+          "effect_digest": "462f4705235283ae234a2fe6575df86a70eda0f70fa6d5e8b77924475fedc3bd"
+        }
+      ],
+      "supports": []
+    },
+    "investigation_receipt": null,
+    "no_change": null,
+    "abstain": null,
+    "answer": null,
+    "answer_citations": [],
+    "answer_search_coverage": null,
+    "error_code": null,
+    "trigger_accounting": [
+      {
+        "evidence_id": "ev_fd221860feab7d859b074b6668438c96",
+        "disposition": "contributed"
+      }
+    ],
+    "rejected_noncanonical_calls": [],
+    "replayed": false
+  },
+  "sessions": 1,
+  "replay": {
+    "replayed": true,
+    "unchanged": true,
+    "extra_sessions": 0,
+    "extra_events": 0
+  },
+  "new_state_versions": [
+    {
+      "tenant_id": "codex-mcp-search-preliminary",
+      "entry_id": "olste_ea22d92c9eaff4f40dfee814e15f80d1",
+      "entry_version": 1,
+      "entry_version_id": "olstev_a209cb1d798dd5027a3ac4a6ee1b67ae",
+      "object_id": "obj_27394189df6ac486e75bb7c3397bb03f",
+      "access_scope_digest": "275a64255c2dc5cbe4a48b326ebf71d6dcb57ba6bd0d9982a53628a4453662c6",
+      "operation_ordinal": 1,
+      "operation": "add",
+      "statement": "Direct Project has been granted launch approval in the governing release register.",
+      "basis_evidence_ids": [
+        "ev_fd221860feab7d859b074b6668438c96"
+      ],
+      "grounded_object_ids": [
+        "obj_27394189df6ac486e75bb7c3397bb03f"
+      ],
+      "predecessor_version_id": null,
+      "close_disposition": null,
+      "close_reason": null,
+      "formation_effect_id": "olse_c75fcbe9c3a4dc38cc7d1a0fdfc70df0",
+      "entry_version_digest": "b2141b440efedd654171fcb826ba6e6ab974313c32476d1e03ca36af55cdd251",
+      "created_at": "2026-09-12T01:08:05.002122+05:45",
+      "formation_mode": "observed",
+      "basis_state_entry_version_ids": [],
+      "learning_receipt_digest": null,
+      "learning_sequence": 1,
+      "dimension": "What is the current launch approval status of Direct Project?",
+      "support_mode": "replace",
+      "lifecycle": "continuous"
+    }
+  ],
+  "new_investigations": []
+}

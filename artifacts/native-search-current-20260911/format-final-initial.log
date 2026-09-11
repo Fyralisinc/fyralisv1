@@ -1,0 +1,10 @@
+unformatted: File would be reformatted
+  --> tests/db/test_migrations.py:67:26
+   |
+66 |             "to_regclass('retrieval.state_discovery_results')"
+   -         ).fetchone() == ('retrieval.state_text_embeddings', 'retrieval.state_discovery_results')
+67 +         ).fetchone() == ("retrieval.state_text_embeddings", "retrieval.state_discovery_results")
+68 |         investigation_question = connection.execute(
+   |
+
+1 file would be reformatted, 20 files already formatted

@@ -1,11 +1,24 @@
 # Implementation journey
 
-Latest status (2026-09-09): Explicit Learning company-fallback orientation implemented as prompt v25. The original failed Relay/Harbor packet now selects Rook Systems; the Harbor control searches then retains Harbor ownership. Both proposals pass reference/meaning assessment;94 regression/integration tests pass. Three live calls, no new State publication, original DB changes or main merge. The prior complete-worker Search qualification remains open. See artifacts/evaluation/learning-company-fallback-v1/report.md.
+Latest status (2026-09-11): Native MCP Search selectively integrated onto main a20340c4 in
+`codex/mcp-search-current-main`, retaining current v75 semantics through candidate v76/v56 and
+actual belief reconciliation. Five live cases complete without repairs; missing records contribute
+to persisted State, conflict remains explicit with an Investigation, and correction revises the same
+entry. All replay is unchanged/call-free. 297 regressions and 23 QA/scope checks pass (overlapping),
+with strict typing, formatting, architecture and contract checks. Explicit candidate only; no main
+merge, full demo, native QA/Learning or production qualification. See
+`artifacts/native-search-current-20260911/report.md`.
 
 This file has two layers: the current position is updated when implementation state changes, while
 dated journey entries are append-only and preserve what happened, including mistakes and recovery.
 
 ## Current implementation position
+
+- 2026-09-11 native MCP Search/current-belief integration is bounded-live qualified on an isolated
+  branch. Current prompt semantics, source access and operation admission are preserved. Four
+  necessary Search cases and one no-Search control pass; every terminal replay is unchanged.
+  Current retrieval resolved the dependency in one Search, so multi-hop reliability remains open.
+  See `artifacts/native-search-current-20260911/report.md`.
 
 - 2026-09-11 partial-ambiguity prompt v75 recovers the previously dropped S005 meaning in
   company State and opens a clarification Investigation. One live call, no repairs, unchanged
@@ -14426,3 +14439,28 @@ responsibility and policy/TTL distinction under Rook Systems, plus one concrete 
 143 controls pass; one live call (50.42 seconds), no repairs/Search/identity calls; replay is unchanged.
 Original receipts/database and prior State are preserved. Question decomposition and future settlement
 are not established by this single-case proof. No new schema, validator or compatibility path.
+
+
+## 2026-09-11 — Current-main native MCP Search integration
+
+User authorized resolving the reviewed donor's outdated prompt and reconciliation incompatibility.
+Ported only its gateway, transport, replay and accounting mechanism from 32cb34e7 to main a20340c4.
+Added native current-belief execution and fresh trusted context after Search for final parsing and
+compilation; retained material-uncertainty guidance in both prompt paths. Issued Evidence membership
+is checked after Search, while State write targets remain fixed. Source-derived material-gap Search
+guidance replaces the donor's old prompt assumptions; failed MCP client events retain safe details.
+
+Five unguided live cases use one CLI session each, with four successful searches and zero repairs.
+Direct/hidden approval, bounded cross-project dependency, unresolved conflict plus Investigation,
+and same-entry correction all persist. Terminal replay leaves stored data unchanged; interrupted
+attempt replay is separately provider-free tested.297 regressions pass, plus 23 QA/scope checks
+with overlap; strict typing passes 16 changed source files. Saved runtime hashes match live proof.
+Initial new-fixture handle mistakes and unsuccessful development checks remain in logs.
+
+Added migration 036 after existing migrations; no historical migrations or original databases changed.
+Removed native terminal-Search finalization and stale pre-Search compilation assumptions; retained
+non-native terminal Search as deliberate versioned compatibility. Its owner/cleanup gate and all
+added/changed/preserved surfaces are inventoried in the report and plan. No main merge or automatic
+activation. General QA and separate Scientific Learning Search remain their current paths; no full
+source-to-answer, broader demo, repeated reliability or latency claim. Report:
+`artifacts/native-search-current-20260911/report.md`.
