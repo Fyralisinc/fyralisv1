@@ -1,0 +1,15 @@
+{
+  "base": "9133cd02fc324bfc7ba612548e3b3362e602eb2a",
+  "branch": "codex/unified-identity-assimilation",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "timeout": 240,
+  "cap": 3,
+  "proof_boundary": "G0 disposable registry and synthetic retrieval; no real persistence or source pipeline",
+  "hashes": {
+    "src/fyralis/providers/codex_cli.py": "ea3133a4f331539e2e2bb74f639335ec93a1590f17081593d941d6e4845a9a0e",
+    "src/fyralis/providers/codex_search_mcp.py": "dc90b5f4d4354aae15711c7ec4c00746229656cc4a09114ea3adc48b83899589",
+    "src/fyralis/semantic_loop/belief_reconciliation.py": "ffefb122c39ed222e8b4b8992239fe1782b1a69f5163a6fe542ffad6bb8094e8",
+    "tests/providers/shared_identity_fixture.py": "b67f7db242f26b9afd6bf507101a3a26b5b3240da9a0251436f47fc90d2673fa"
+  }
+}

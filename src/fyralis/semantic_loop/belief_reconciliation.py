@@ -195,14 +195,15 @@ class ReconciliationObjectContext(Contract):
 
 
 class BeliefReconciliationRequest(Contract):
+    identity_pending: bool = Field(default=False, exclude=True)
     protocol_version: NonEmpty = Field(default="capability-calls-v55", exclude=True)
     signal_type_catalog_version: NonEmpty
     signal_types: Annotated[tuple[ReconciliationSignalType, ...], Field(min_length=1)]
     sources: tuple[ReconciliationSource, ...]
     evidence: Annotated[tuple[ReconciliationEvidence, ...], Field(min_length=1)]
     trigger_evidence_handles: Annotated[tuple[RunHandle, ...], Field(min_length=1)]
-    object_catalog: Annotated[tuple[ReconciliationIssuedObject, ...], Field(min_length=1)]
-    objects: Annotated[tuple[ReconciliationObjectContext, ...], Field(min_length=1)]
+    object_catalog: tuple[ReconciliationIssuedObject, ...]
+    objects: tuple[ReconciliationObjectContext, ...]
     company_timeline_cutoff: datetime
     company_state_fallback_handle: RunHandle | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -219,6 +220,8 @@ class BeliefReconciliationRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_request(self) -> BeliefReconciliationRequest:
+        if not self.identity_pending and (not self.object_catalog or not self.objects):
+            raise ValueError("reconciliation requires accepted Object targets")
         if self.company_state_fallback_handle is not None:
             owner = next(
                 (o for o in self.objects if o.object == self.company_state_fallback_handle), None
@@ -542,7 +545,9 @@ class ReconciliationSemanticModel:
         return _render_payload(self._fallback, "render_payload", request)
 
 
-def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationRequest:
+def reconciliation_request(
+    turn: SemanticTurnRequest, *, identity_pending: bool = False
+) -> BeliefReconciliationRequest:
     """Project one normal State-only assimilation or revision onto the belief contract."""
 
     if turn.mode not in {RunMode.ASSIMILATE, RunMode.RECONCILE}:
@@ -623,6 +628,7 @@ def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationReq
     cutoff = max(item.recorded_at for item in evidence)
     catalog = signal_type_catalog()
     return BeliefReconciliationRequest(
+        identity_pending=identity_pending,
         protocol_version=turn.protocol_version,
         signal_type_catalog_version=catalog.version,
         signal_types=tuple(
@@ -684,6 +690,9 @@ def compile_reconciliation(
     complete_trigger_accounting: bool = True,
 ) -> SemanticTurnResponse:
     """Compile semantic belief reconciliation into existing trusted State calls."""
+
+    if request.identity_pending:
+        raise ValueError("identity investigation context cannot finalize State")
 
     if output.search_questions:
         if SemanticToolName.SEARCH_MEMORY not in request.allowed_tools:

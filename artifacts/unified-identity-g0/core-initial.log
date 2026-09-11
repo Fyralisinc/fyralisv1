@@ -1,0 +1,589 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_new_identity_in_same_session_and_final_reference_membership[False] ____
+
+fabricate = False
+
+    @pytest.mark.parametrize("fabricate", [False, True])
+    def test_new_identity_in_same_session_and_final_reference_membership(fabricate):
+        f = SharedFixture()
+    
+        def runner(command, prompt, workspace, timeout, environment):
+            assert "apply_identity_decisions" in prompt
+            assert "PARTIAL AMBIGUITY" in prompt
+            assert "OBJECT ELIGIBILITY BEFORE CREATION" in prompt
+            prefix = "mcp_servers.fyralis_search.url="
+            url = json.loads(next(c[len(prefix) :] for c in command if c.startswith(prefix)))
+    
+            async def invoke():
+                async with (
+                    httpx2.AsyncClient(
+                        headers={"Authorization": f"Bearer {next(iter(environment.values()))}"}
+                    ) as client,
+                    streamable_http_client(url, http_client=client) as streams,
+                    ClientSession(*streams) as session,
+                ):
+                    await session.initialize()
+                    listed = await session.list_tools()
+                    assert {t.name for t in listed.tools} == {
+                        "search_memory",
+                        "apply_identity_decisions",
+                    }
+                    bad = await session.call_tool(
+                        "apply_identity_decisions", {"decisions": proposal(f), "tenant": "other"}
+                    )
+                    assert bad.is_error
+                    assert f.identity_calls == 0
+                    result = await session.call_tool(
+                        "apply_identity_decisions", {"decisions": proposal(f)}
+                    )
+                    assert not result.is_error, result
+                    assert result.structured_content["status"] == "accepted", result
+                    again = await session.call_tool(
+                        "apply_identity_decisions", {"decisions": proposal(f)}
+                    )
+                    assert again.structured_content == result.structured_content
+    
+            asyncio.run(invoke())
+            response = final("h_fabricated" if fabricate else "h_created_1")
+            schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
+            jsonschema.validate(response, schema)
+            Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(response))
+            return subprocess.CompletedProcess(command, 0, "", "")
+    
+        p = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
+        if fabricate:
+            with pytest.raises(CodexCliProtocolError):
+                p.reconcile_with_identity(f.turn, f.context, f.search, f.apply, lambda: f.turn)
+        else:
+>           output = p.reconcile_with_identity(f.turn, f.context, f.search, f.apply, lambda: f.turn)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/providers/test_shared_identity_core.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/fyralis/providers/codex_cli.py:420: in reconcile_with_identity
+    projected = reconciliation_request(request)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+turn = SemanticTurnRequest(protocol_version='capability-calls-v56', provider_attempt_number=None, mode=<RunMode.ASSIMILATE: '...te_fallback_handle=None, required_state_review_entry_handles=(), max_questions_per_search=4, remaining_search_rounds=1)
+
+    def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationRequest:
+        """Project one normal State-only assimilation or revision onto the belief contract."""
+    
+        if turn.mode not in {RunMode.ASSIMILATE, RunMode.RECONCILE}:
+            raise ValueError("belief reconciliation supports assimilation and reconciliation turns")
+        if RunCapability.OBJECT_STATE not in turn.capabilities:
+            raise ValueError("belief reconciliation requires Object-state capability")
+        if RunCapability.MEMORY_EDIT in turn.capabilities:
+            raise ValueError("belief reconciliation requires the State-only path")
+        object_by_handle = _records_by_handle(
+            turn.context.resolved_objects,
+            *(item.results.resolved_objects for item in turn.search_results),
+            label="Object",
+        )
+        state_by_handle = {item.object_handle: item for item in turn.object_local_states}
+        objects: list[ReconciliationObjectContext] = []
+        for handle in turn.object_state_target_handles:
+            issued = object_by_handle.get(handle)
+            if issued is None:
+                raise ValueError("reconciliation target identity is unavailable")
+            state = state_by_handle.get(handle)
+            entries = () if state is None else state.entries
+            if any(entry.dimension is None for entry in entries):
+                raise ValueError("legacy dimensionless State must be closed before reconciliation")
+            adapter_scope: WriteScope = (
+                "referenced_close_only"
+                if state is not None and state.write_scope == "affected_existing"
+                else cast(WriteScope, "direct" if state is None else state.write_scope)
+            )
+            objects.append(
+                ReconciliationObjectContext(
+                    object=handle,
+                    kind=issued.kind,
+                    canonical_name=issued.canonical_name,
+                    aliases=issued.aliases,
+                    write_scope=adapter_scope,
+                    beliefs=tuple(_belief_context(entry) for entry in entries),
+                )
+            )
+    
+        evidence_by_handle = _evidence_records_by_handle(
+            turn.context.visible_evidence,
+            *(item.results.visible_evidence for item in turn.search_results),
+        )
+        visible = tuple(evidence_by_handle[handle] for handle in turn.model_evidence_handles)
+        missing_signal_types = tuple(item.handle.token for item in visible if item.signal_type is None)
+        if missing_signal_types:
+            raise ValueError(
+                "belief reconciliation requires signal types for visible Evidence: "
+                + ", ".join(missing_signal_types)
+            )
+        source_by_handle = _records_by_handle(
+            turn.context.source_context,
+            *(item.results.source_context for item in turn.search_results),
+            label="Source",
+        )
+        visible_source_handles = tuple(dict.fromkeys(item.source_handle for item in visible))
+        evidence = tuple(
+            ReconciliationEvidence(
+                handle=item.handle,
+                content=item.content,
+                source_handle=item.source_handle,
+                signal_type=cast(str, item.signal_type),
+                recorded_at=item.recorded_at,
+                source_created_at=item.source_created_at,
+                source_updated_at=item.source_updated_at,
+                source_item_key=item.source_item_key,
+                surface=item.surface,
+                parent_item_id=item.parent_item_id,
+                revision_key=item.revision_key,
+                predecessor_revision_key=item.predecessor_revision_key,
+                quality_flags=item.quality_flags,
+                bound_object_handles=item.bound_object_handles,
+                author_object_handle=item.author_object_handle,
+                references=item.references,
+            )
+            for item in visible
+        )
+        cutoff = max(item.recorded_at for item in evidence)
+        catalog = signal_type_catalog()
+>       return BeliefReconciliationRequest(
+            protocol_version=turn.protocol_version,
+            signal_type_catalog_version=catalog.version,
+            signal_types=tuple(
+                ReconciliationSignalType(
+                    signal_type=item.signal_type,
+                    description=item.description,
+                )
+                for item in signal_type_definitions(value.signal_type for value in evidence)
+            ),
+            sources=tuple(
+                ReconciliationSource(
+                    handle=source_by_handle[handle].handle,
+                    source_type=source_by_handle[handle].source_type,
+                    semantic_role=source_by_handle[handle].semantic_role,
+                    authority_notes=source_by_handle[handle].authority_notes,
+                    freshness_notes=source_by_handle[handle].freshness_notes,
+                )
+                for handle in visible_source_handles
+            ),
+            evidence=evidence,
+            trigger_evidence_handles=turn.context.trigger.evidence_handles,
+            object_catalog=tuple(
+                ReconciliationIssuedObject(
+                    object=item.handle,
+                    kind=item.kind,
+                    canonical_name=item.canonical_name,
+                    aliases=item.aliases,
+                )
+                for item in object_by_handle.values()
+            ),
+            objects=tuple(objects),
+            activated_investigations=turn.activated_investigations,
+            allowed_tools=tuple(
+                item
+                for item in turn.allowed_tools
+                if item
+                in {
+                    SemanticToolName.SEARCH_MEMORY,
+                    SemanticToolName.UPDATE_OBJECT_STATE,
+                    SemanticToolName.OPEN_INVESTIGATION,
+                    SemanticToolName.CONTINUE_INVESTIGATION,
+                    SemanticToolName.RESOLVE_INVESTIGATION,
+                    SemanticToolName.REJECT_INVESTIGATION,
+                    SemanticToolName.NO_CHANGE,
+                }
+            ),
+            max_questions_per_search=turn.max_questions_per_search,
+            remaining_search_rounds=turn.remaining_search_rounds,
+            protocol_issue_codes=tuple(item.code for item in turn.protocol_issues),
+            company_timeline_cutoff=cutoff,
+            company_state_fallback_handle=turn.company_state_fallback_handle,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for BeliefReconciliationRequest
+E       object_catalog
+E         Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=(), input_type=tuple]
+E           For further information visit https://errors.pydantic.dev/2.13/v/too_short
+E       objects
+E         Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=(), input_type=tuple]
+E           For further information visit https://errors.pydantic.dev/2.13/v/too_short
+
+src/fyralis/semantic_loop/belief_reconciliation.py:625: ValidationError
+____ test_new_identity_in_same_session_and_final_reference_membership[True] ____
+
+fabricate = True
+
+    @pytest.mark.parametrize("fabricate", [False, True])
+    def test_new_identity_in_same_session_and_final_reference_membership(fabricate):
+        f = SharedFixture()
+    
+        def runner(command, prompt, workspace, timeout, environment):
+            assert "apply_identity_decisions" in prompt
+            assert "PARTIAL AMBIGUITY" in prompt
+            assert "OBJECT ELIGIBILITY BEFORE CREATION" in prompt
+            prefix = "mcp_servers.fyralis_search.url="
+            url = json.loads(next(c[len(prefix) :] for c in command if c.startswith(prefix)))
+    
+            async def invoke():
+                async with (
+                    httpx2.AsyncClient(
+                        headers={"Authorization": f"Bearer {next(iter(environment.values()))}"}
+                    ) as client,
+                    streamable_http_client(url, http_client=client) as streams,
+                    ClientSession(*streams) as session,
+                ):
+                    await session.initialize()
+                    listed = await session.list_tools()
+                    assert {t.name for t in listed.tools} == {
+                        "search_memory",
+                        "apply_identity_decisions",
+                    }
+                    bad = await session.call_tool(
+                        "apply_identity_decisions", {"decisions": proposal(f), "tenant": "other"}
+                    )
+                    assert bad.is_error
+                    assert f.identity_calls == 0
+                    result = await session.call_tool(
+                        "apply_identity_decisions", {"decisions": proposal(f)}
+                    )
+                    assert not result.is_error, result
+                    assert result.structured_content["status"] == "accepted", result
+                    again = await session.call_tool(
+                        "apply_identity_decisions", {"decisions": proposal(f)}
+                    )
+                    assert again.structured_content == result.structured_content
+    
+            asyncio.run(invoke())
+            response = final("h_fabricated" if fabricate else "h_created_1")
+            schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
+            jsonschema.validate(response, schema)
+            Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(response))
+            return subprocess.CompletedProcess(command, 0, "", "")
+    
+        p = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
+        if fabricate:
+            with pytest.raises(CodexCliProtocolError):
+>               p.reconcile_with_identity(f.turn, f.context, f.search, f.apply, lambda: f.turn)
+
+tests/providers/test_shared_identity_core.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/fyralis/providers/codex_cli.py:420: in reconcile_with_identity
+    projected = reconciliation_request(request)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+turn = SemanticTurnRequest(protocol_version='capability-calls-v56', provider_attempt_number=None, mode=<RunMode.ASSIMILATE: '...te_fallback_handle=None, required_state_review_entry_handles=(), max_questions_per_search=4, remaining_search_rounds=1)
+
+    def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationRequest:
+        """Project one normal State-only assimilation or revision onto the belief contract."""
+    
+        if turn.mode not in {RunMode.ASSIMILATE, RunMode.RECONCILE}:
+            raise ValueError("belief reconciliation supports assimilation and reconciliation turns")
+        if RunCapability.OBJECT_STATE not in turn.capabilities:
+            raise ValueError("belief reconciliation requires Object-state capability")
+        if RunCapability.MEMORY_EDIT in turn.capabilities:
+            raise ValueError("belief reconciliation requires the State-only path")
+        object_by_handle = _records_by_handle(
+            turn.context.resolved_objects,
+            *(item.results.resolved_objects for item in turn.search_results),
+            label="Object",
+        )
+        state_by_handle = {item.object_handle: item for item in turn.object_local_states}
+        objects: list[ReconciliationObjectContext] = []
+        for handle in turn.object_state_target_handles:
+            issued = object_by_handle.get(handle)
+            if issued is None:
+                raise ValueError("reconciliation target identity is unavailable")
+            state = state_by_handle.get(handle)
+            entries = () if state is None else state.entries
+            if any(entry.dimension is None for entry in entries):
+                raise ValueError("legacy dimensionless State must be closed before reconciliation")
+            adapter_scope: WriteScope = (
+                "referenced_close_only"
+                if state is not None and state.write_scope == "affected_existing"
+                else cast(WriteScope, "direct" if state is None else state.write_scope)
+            )
+            objects.append(
+                ReconciliationObjectContext(
+                    object=handle,
+                    kind=issued.kind,
+                    canonical_name=issued.canonical_name,
+                    aliases=issued.aliases,
+                    write_scope=adapter_scope,
+                    beliefs=tuple(_belief_context(entry) for entry in entries),
+                )
+            )
+    
+        evidence_by_handle = _evidence_records_by_handle(
+            turn.context.visible_evidence,
+            *(item.results.visible_evidence for item in turn.search_results),
+        )
+        visible = tuple(evidence_by_handle[handle] for handle in turn.model_evidence_handles)
+        missing_signal_types = tuple(item.handle.token for item in visible if item.signal_type is None)
+        if missing_signal_types:
+            raise ValueError(
+                "belief reconciliation requires signal types for visible Evidence: "
+                + ", ".join(missing_signal_types)
+            )
+        source_by_handle = _records_by_handle(
+            turn.context.source_context,
+            *(item.results.source_context for item in turn.search_results),
+            label="Source",
+        )
+        visible_source_handles = tuple(dict.fromkeys(item.source_handle for item in visible))
+        evidence = tuple(
+            ReconciliationEvidence(
+                handle=item.handle,
+                content=item.content,
+                source_handle=item.source_handle,
+                signal_type=cast(str, item.signal_type),
+                recorded_at=item.recorded_at,
+                source_created_at=item.source_created_at,
+                source_updated_at=item.source_updated_at,
+                source_item_key=item.source_item_key,
+                surface=item.surface,
+                parent_item_id=item.parent_item_id,
+                revision_key=item.revision_key,
+                predecessor_revision_key=item.predecessor_revision_key,
+                quality_flags=item.quality_flags,
+                bound_object_handles=item.bound_object_handles,
+                author_object_handle=item.author_object_handle,
+                references=item.references,
+            )
+            for item in visible
+        )
+        cutoff = max(item.recorded_at for item in evidence)
+        catalog = signal_type_catalog()
+>       return BeliefReconciliationRequest(
+            protocol_version=turn.protocol_version,
+            signal_type_catalog_version=catalog.version,
+            signal_types=tuple(
+                ReconciliationSignalType(
+                    signal_type=item.signal_type,
+                    description=item.description,
+                )
+                for item in signal_type_definitions(value.signal_type for value in evidence)
+            ),
+            sources=tuple(
+                ReconciliationSource(
+                    handle=source_by_handle[handle].handle,
+                    source_type=source_by_handle[handle].source_type,
+                    semantic_role=source_by_handle[handle].semantic_role,
+                    authority_notes=source_by_handle[handle].authority_notes,
+                    freshness_notes=source_by_handle[handle].freshness_notes,
+                )
+                for handle in visible_source_handles
+            ),
+            evidence=evidence,
+            trigger_evidence_handles=turn.context.trigger.evidence_handles,
+            object_catalog=tuple(
+                ReconciliationIssuedObject(
+                    object=item.handle,
+                    kind=item.kind,
+                    canonical_name=item.canonical_name,
+                    aliases=item.aliases,
+                )
+                for item in object_by_handle.values()
+            ),
+            objects=tuple(objects),
+            activated_investigations=turn.activated_investigations,
+            allowed_tools=tuple(
+                item
+                for item in turn.allowed_tools
+                if item
+                in {
+                    SemanticToolName.SEARCH_MEMORY,
+                    SemanticToolName.UPDATE_OBJECT_STATE,
+                    SemanticToolName.OPEN_INVESTIGATION,
+                    SemanticToolName.CONTINUE_INVESTIGATION,
+                    SemanticToolName.RESOLVE_INVESTIGATION,
+                    SemanticToolName.REJECT_INVESTIGATION,
+                    SemanticToolName.NO_CHANGE,
+                }
+            ),
+            max_questions_per_search=turn.max_questions_per_search,
+            remaining_search_rounds=turn.remaining_search_rounds,
+            protocol_issue_codes=tuple(item.code for item in turn.protocol_issues),
+            company_timeline_cutoff=cutoff,
+            company_state_fallback_handle=turn.company_state_fallback_handle,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for BeliefReconciliationRequest
+E       object_catalog
+E         Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=(), input_type=tuple]
+E           For further information visit https://errors.pydantic.dev/2.13/v/too_short
+E       objects
+E         Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=(), input_type=tuple]
+E           For further information visit https://errors.pydantic.dev/2.13/v/too_short
+
+src/fyralis/semantic_loop/belief_reconciliation.py:625: ValidationError
+_____________ test_ending_without_identity_acceptance_is_rejected ______________
+
+    def test_ending_without_identity_acceptance_is_rejected():
+        f = SharedFixture()
+    
+        def runner(command, prompt, workspace, timeout, environment):
+            Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(final()))
+            return subprocess.CompletedProcess(command, 0, "", "")
+    
+        with pytest.raises(CodexCliProtocolError, match="before identity decisions"):
+>           CodexCliProvider(CodexCliConfig(), tool_runner=runner).reconcile_with_identity(
+                f.turn, f.context, f.search, f.apply, lambda: f.turn
+            )
+
+tests/providers/test_shared_identity_core.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/fyralis/providers/codex_cli.py:420: in reconcile_with_identity
+    projected = reconciliation_request(request)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+turn = SemanticTurnRequest(protocol_version='capability-calls-v56', provider_attempt_number=None, mode=<RunMode.ASSIMILATE: '...te_fallback_handle=None, required_state_review_entry_handles=(), max_questions_per_search=4, remaining_search_rounds=1)
+
+    def reconciliation_request(turn: SemanticTurnRequest) -> BeliefReconciliationRequest:
+        """Project one normal State-only assimilation or revision onto the belief contract."""
+    
+        if turn.mode not in {RunMode.ASSIMILATE, RunMode.RECONCILE}:
+            raise ValueError("belief reconciliation supports assimilation and reconciliation turns")
+        if RunCapability.OBJECT_STATE not in turn.capabilities:
+            raise ValueError("belief reconciliation requires Object-state capability")
+        if RunCapability.MEMORY_EDIT in turn.capabilities:
+            raise ValueError("belief reconciliation requires the State-only path")
+        object_by_handle = _records_by_handle(
+            turn.context.resolved_objects,
+            *(item.results.resolved_objects for item in turn.search_results),
+            label="Object",
+        )
+        state_by_handle = {item.object_handle: item for item in turn.object_local_states}
+        objects: list[ReconciliationObjectContext] = []
+        for handle in turn.object_state_target_handles:
+            issued = object_by_handle.get(handle)
+            if issued is None:
+                raise ValueError("reconciliation target identity is unavailable")
+            state = state_by_handle.get(handle)
+            entries = () if state is None else state.entries
+            if any(entry.dimension is None for entry in entries):
+                raise ValueError("legacy dimensionless State must be closed before reconciliation")
+            adapter_scope: WriteScope = (
+                "referenced_close_only"
+                if state is not None and state.write_scope == "affected_existing"
+                else cast(WriteScope, "direct" if state is None else state.write_scope)
+            )
+            objects.append(
+                ReconciliationObjectContext(
+                    object=handle,
+                    kind=issued.kind,
+                    canonical_name=issued.canonical_name,
+                    aliases=issued.aliases,
+                    write_scope=adapter_scope,
+                    beliefs=tuple(_belief_context(entry) for entry in entries),
+                )
+            )
+    
+        evidence_by_handle = _evidence_records_by_handle(
+            turn.context.visible_evidence,
+            *(item.results.visible_evidence for item in turn.search_results),
+        )
+        visible = tuple(evidence_by_handle[handle] for handle in turn.model_evidence_handles)
+        missing_signal_types = tuple(item.handle.token for item in visible if item.signal_type is None)
+        if missing_signal_types:
+            raise ValueError(
+                "belief reconciliation requires signal types for visible Evidence: "
+                + ", ".join(missing_signal_types)
+            )
+        source_by_handle = _records_by_handle(
+            turn.context.source_context,
+            *(item.results.source_context for item in turn.search_results),
+            label="Source",
+        )
+        visible_source_handles = tuple(dict.fromkeys(item.source_handle for item in visible))
+        evidence = tuple(
+            ReconciliationEvidence(
+                handle=item.handle,
+                content=item.content,
+                source_handle=item.source_handle,
+                signal_type=cast(str, item.signal_type),
+                recorded_at=item.recorded_at,
+                source_created_at=item.source_created_at,
+                source_updated_at=item.source_updated_at,
+                source_item_key=item.source_item_key,
+                surface=item.surface,
+                parent_item_id=item.parent_item_id,
+                revision_key=item.revision_key,
+                predecessor_revision_key=item.predecessor_revision_key,
+                quality_flags=item.quality_flags,
+                bound_object_handles=item.bound_object_handles,
+                author_object_handle=item.author_object_handle,
+                references=item.references,
+            )
+            for item in visible
+        )
+        cutoff = max(item.recorded_at for item in evidence)
+        catalog = signal_type_catalog()
+>       return BeliefReconciliationRequest(
+            protocol_version=turn.protocol_version,
+            signal_type_catalog_version=catalog.version,
+            signal_types=tuple(
+                ReconciliationSignalType(
+                    signal_type=item.signal_type,
+                    description=item.description,
+                )
+                for item in signal_type_definitions(value.signal_type for value in evidence)
+            ),
+            sources=tuple(
+                ReconciliationSource(
+                    handle=source_by_handle[handle].handle,
+                    source_type=source_by_handle[handle].source_type,
+                    semantic_role=source_by_handle[handle].semantic_role,
+                    authority_notes=source_by_handle[handle].authority_notes,
+                    freshness_notes=source_by_handle[handle].freshness_notes,
+                )
+                for handle in visible_source_handles
+            ),
+            evidence=evidence,
+            trigger_evidence_handles=turn.context.trigger.evidence_handles,
+            object_catalog=tuple(
+                ReconciliationIssuedObject(
+                    object=item.handle,
+                    kind=item.kind,
+                    canonical_name=item.canonical_name,
+                    aliases=item.aliases,
+                )
+                for item in object_by_handle.values()
+            ),
+            objects=tuple(objects),
+            activated_investigations=turn.activated_investigations,
+            allowed_tools=tuple(
+                item
+                for item in turn.allowed_tools
+                if item
+                in {
+                    SemanticToolName.SEARCH_MEMORY,
+                    SemanticToolName.UPDATE_OBJECT_STATE,
+                    SemanticToolName.OPEN_INVESTIGATION,
+                    SemanticToolName.CONTINUE_INVESTIGATION,
+                    SemanticToolName.RESOLVE_INVESTIGATION,
+                    SemanticToolName.REJECT_INVESTIGATION,
+                    SemanticToolName.NO_CHANGE,
+                }
+            ),
+            max_questions_per_search=turn.max_questions_per_search,
+            remaining_search_rounds=turn.remaining_search_rounds,
+            protocol_issue_codes=tuple(item.code for item in turn.protocol_issues),
+            company_timeline_cutoff=cutoff,
+            company_state_fallback_handle=turn.company_state_fallback_handle,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for BeliefReconciliationRequest
+E       object_catalog
+E         Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=(), input_type=tuple]
+E           For further information visit https://errors.pydantic.dev/2.13/v/too_short
+E       objects
+E         Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=(), input_type=tuple]
+E           For further information visit https://errors.pydantic.dev/2.13/v/too_short
+
+src/fyralis/semantic_loop/belief_reconciliation.py:625: ValidationError
+=========================== short test summary info ============================
+FAILED tests/providers/test_shared_identity_core.py::test_new_identity_in_same_session_and_final_reference_membership[False]
+FAILED tests/providers/test_shared_identity_core.py::test_new_identity_in_same_session_and_final_reference_membership[True]
+FAILED tests/providers/test_shared_identity_core.py::test_ending_without_identity_acceptance_is_rejected
+3 failed in 1.43s

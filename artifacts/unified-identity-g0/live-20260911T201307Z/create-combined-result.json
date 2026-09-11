@@ -1,0 +1,203 @@
+{
+  "case": "create-combined",
+  "status": "compiled",
+  "sessions": 1,
+  "seconds": 55.43644483300159,
+  "identity": {
+    "proposals": [
+      {
+        "action": "unresolved",
+        "targets": [],
+        "local_id": null,
+        "name": null,
+        "kind": null,
+        "support": [
+          {
+            "evidence_id": "S1",
+            "quote": "We are starting Project Lantern"
+          }
+        ],
+        "reason": "The first-person plural identifies an unspecified group, and no author Object or candidate identities are available to resolve it.",
+        "author_fallback": false,
+        "mention": {
+          "text": "We",
+          "start": 0,
+          "end": 2
+        }
+      },
+      {
+        "action": "create",
+        "targets": [],
+        "local_id": "N1",
+        "name": "Project Lantern",
+        "kind": "project",
+        "support": [
+          {
+            "evidence_id": "S1",
+            "quote": "We are starting Project Lantern, a maintained recovery-engine project."
+          }
+        ],
+        "reason": "Project Lantern is explicitly introduced as a named undertaking with a maintained recovery-engine purpose and its own milestone, establishing a distinct ongoing project identity.",
+        "author_fallback": false,
+        "mention": {
+          "text": "Project Lantern",
+          "start": 16,
+          "end": 31
+        }
+      },
+      {
+        "action": "match",
+        "targets": [
+          "N1"
+        ],
+        "local_id": null,
+        "name": null,
+        "kind": null,
+        "support": [
+          {
+            "evidence_id": "S1",
+            "quote": "Its first milestone is a cancellation-safe checkpoint by August 7."
+          }
+        ],
+        "reason": "The possessive pronoun explicitly refers to the immediately preceding Project Lantern.",
+        "author_fallback": false,
+        "mention": {
+          "text": "Its",
+          "start": 71,
+          "end": 74
+        }
+      },
+      {
+        "action": "not_entity",
+        "targets": [],
+        "local_id": null,
+        "name": null,
+        "kind": null,
+        "support": [
+          {
+            "evidence_id": "S1",
+            "quote": "Its first milestone is a cancellation-safe checkpoint by August 7."
+          }
+        ],
+        "reason": "The milestone is ordinary project work and does not establish a separately maintained enduring entity.",
+        "author_fallback": false,
+        "mention": {
+          "text": "first milestone",
+          "start": 75,
+          "end": 90
+        }
+      }
+    ],
+    "unanchored_mentions": [],
+    "model_response_json": "{\"proposals\":[{\"action\":\"unresolved\",\"targets\":[],\"local_id\":null,\"name\":null,\"kind\":null,\"support\":[{\"evidence_id\":\"S1\",\"quote\":\"We are starting Project Lantern\"}],\"reason\":\"The first-person plural identifies an unspecified group, and no author Object or candidate identities are available to resolve it.\",\"author_fallback\":false,\"mention\":{\"text\":\"We\",\"quote\":\"We are starting Project Lantern\"}},{\"action\":\"create\",\"targets\":[],\"local_id\":\"N1\",\"name\":\"Project Lantern\",\"kind\":\"project\",\"support\":[{\"evidence_id\":\"S1\",\"quote\":\"We are starting Project Lantern, a maintained recovery-engine project.\"}],\"reason\":\"Project Lantern is explicitly introduced as a named undertaking with a maintained recovery-engine purpose and its own milestone, establishing a distinct ongoing project identity.\",\"author_fallback\":false,\"mention\":{\"text\":\"Project Lantern\",\"quote\":\"We are starting Project Lantern, a maintained recovery-engine project.\"}},{\"action\":\"match\",\"targets\":[\"N1\"],\"local_id\":null,\"name\":null,\"kind\":null,\"support\":[{\"evidence_id\":\"S1\",\"quote\":\"Its first milestone is a cancellation-safe checkpoint by August 7.\"}],\"reason\":\"The possessive pronoun explicitly refers to the immediately preceding Project Lantern.\",\"author_fallback\":false,\"mention\":{\"text\":\"Its\",\"quote\":\"Its first milestone is a cancellation-safe checkpoint by August 7.\"}},{\"action\":\"not_entity\",\"targets\":[],\"local_id\":null,\"name\":null,\"kind\":null,\"support\":[{\"evidence_id\":\"S1\",\"quote\":\"Its first milestone is a cancellation-safe checkpoint by August 7.\"}],\"reason\":\"The milestone is ordinary project work and does not establish a separately maintained enduring entity.\",\"author_fallback\":false,\"mention\":{\"text\":\"first milestone\",\"quote\":\"Its first milestone is a cancellation-safe checkpoint by August 7.\"}}]}"
+  },
+  "output": {
+    "objects": [
+      {
+        "object": {
+          "kind": "object",
+          "token": "h_created_1"
+        },
+        "beliefs": [
+          {
+            "belief": null,
+            "topic": "What first milestone and target does Project Lantern currently have documented?",
+            "lifecycle": null,
+            "statement": "Project Lantern's issue description documents its first milestone as a cancellation-safe checkpoint targeted for August 7.",
+            "retains_existing_meaning": false,
+            "admission_path": "new_consequence",
+            "consequence": "The documented milestone and target date define consequential project scope and scheduling.",
+            "basis_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_trigger"
+              }
+            ]
+          }
+        ],
+        "remove": []
+      }
+    ],
+    "open_investigations": [
+      {
+        "tool": "open_investigation",
+        "focus_objects": [
+          {
+            "kind": "object",
+            "token": "h_created_1"
+          }
+        ],
+        "question": "Did Project Lantern achieve, miss, replace, or revise the cancellation-safe checkpoint milestone targeted for August 7?",
+        "materiality": "The milestone outcome could change Project Lantern's current execution understanding and determine whether follow-up work is required.",
+        "resolution_need": "An authoritative company record establishing completion, a missed target, or a revised or replaced milestone and date.",
+        "seed_evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_trigger"
+          }
+        ]
+      }
+    ],
+    "investigation_decisions": [],
+    "investigation_assessment": {
+      "disposition": "open",
+      "reason": "The passed August 7 milestone target creates the strongest consequential unresolved question because its outcome directly affects Project Lantern's current execution understanding, and company-memory search found no resolving record.",
+      "covered_investigation": null
+    },
+    "search_questions": [],
+    "no_change_evidence_handles": []
+  },
+  "compiled": {
+    "calls": [
+      {
+        "tool": "update_object_state",
+        "object": {
+          "kind": "object",
+          "token": "h_created_1"
+        },
+        "add": [
+          {
+            "lifecycle": "continuous",
+            "epistemic_form": "attributed_report",
+            "dimension": "What first milestone and target does Project Lantern currently have documented?",
+            "statement": "Project Lantern's issue description documents its first milestone as a cancellation-safe checkpoint targeted for August 7.",
+            "basis_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_trigger"
+              }
+            ]
+          }
+        ],
+        "revise": [],
+        "close": [],
+        "support": [],
+        "keep": []
+      },
+      {
+        "tool": "open_investigation",
+        "focus_objects": [
+          {
+            "kind": "object",
+            "token": "h_created_1"
+          }
+        ],
+        "question": "Did Project Lantern achieve, miss, replace, or revise the cancellation-safe checkpoint milestone targeted for August 7?",
+        "materiality": "The milestone outcome could change Project Lantern's current execution understanding and determine whether follow-up work is required.",
+        "resolution_need": "An authoritative company record establishing completion, a missed target, or a revised or replaced milestone and date.",
+        "seed_evidence_handles": [
+          {
+            "kind": "evidence",
+            "token": "h_trigger"
+          }
+        ]
+      }
+    ]
+  },
+  "searches": [
+    [
+      "Did Project Lantern achieve, miss, replace, or revise its first milestone of a cancellation-safe checkpoint targeted for August 7, and what authoritative company record establishes the current milestone status?"
+    ]
+  ],
+  "identity_tool_calls": 1
+}

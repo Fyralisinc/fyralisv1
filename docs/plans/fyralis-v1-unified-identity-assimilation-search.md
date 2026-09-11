@@ -317,3 +317,27 @@ quality/latency/token report with raw receipts; explicit adopt/reject and cleanu
 
 The first execution step is preserving the complete MCP worktree and building G0. Do not begin with a
 full-company run or persistence expansion. Do not merge into main merely because the core executes.
+
+
+## Execution started — 2026-09-11
+
+User authorized implementation in a new branch. Complete MCP baseline is checkpointed at9133cd02;
+working branch codex/unified-identity-assimilation. Start with G0: add an explicitly invoked provider
+core and one identity tool to the existing gateway, dynamic final-reference schema and disposable
+qualification coordinator/tests. Current composition, storage schemas, migration chain and defaults
+remain unchanged before G0. The new callback does not call an identity LLM. Preserve existing Search
+mode as read-only when no identity executor is supplied. Temporary experimental core owner is the
+application/provider integration; G0 and G2/adoption determine integration or removal.
+
+
+## G0 checkpoint — 2026-09-11
+
+Prototype and corrected bounded live screen complete. 223 regressions pass; real provider uses both
+tools and final current belief compiler. Missing-candidate pair shows meaningful recovery in the combined
+arm; new-project and unresolved controls retain the required information. This remains a disposable
+registry/retrieval experiment. No durable combined commit, workflow or production-default adoption.
+
+Evidence: artifacts/unified-identity-g0/report.md and adjudication.json. Initial malformed allowance and
+incorrect candidate-completeness receipts are preserved. No general performance improvement; combined
+was slower in two retained pairs with higher total input tokens in all three. Existing normal defaults
+are intact. G1/G2 and real pilot remain outstanding; the broad plan is not marked complete.

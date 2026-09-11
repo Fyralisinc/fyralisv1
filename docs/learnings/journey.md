@@ -1,18 +1,23 @@
 # Implementation journey
 
-Latest status (2026-09-11): Native MCP Search selectively integrated onto main a20340c4 in
-`codex/mcp-search-current-main`, retaining current v75 semantics through candidate v76/v56 and
-actual belief reconciliation. Five live cases complete without repairs; missing records contribute
-to persisted State, conflict remains explicit with an Investigation, and correction revises the same
-entry. All replay is unchanged/call-free. 297 regressions and 23 QA/scope checks pass (overlapping),
-with strict typing, formatting, architecture and contract checks. Explicit candidate only; no main
-merge, full demo, native QA/Learning or production qualification. See
-`artifacts/native-search-current-20260911/report.md`.
+Latest status (2026-09-11): Shared identity + MCP Search + assimilation G0 prototype implemented
+on codex/unified-identity-assimilation, based on preserved MCP commit 9133cd02. 223 regressions pass.
+Three retained paired live cases compile; the corrected missing-candidate pair preserves identity-linked
+meaning in the combined arm where the separate arm returns no change. Speed/token savings are not
+established. Registry/retrieval are disposable fixtures; durable combined ingestion, recovery, G1/G2,
+main adoption and full demo remain outstanding. See artifacts/unified-identity-g0/report.md.
 
 This file has two layers: the current position is updated when implementation state changes, while
 dated journey entries are append-only and preserve what happened, including mistakes and recovery.
 
 ## Current implementation position
+
+- 2026-09-11 shared-conversation G0 core qualified in an isolated branch: new identity handles,
+  Search-assisted matching and unresolved company-owned meaning flow through current belief
+  compilation. 223 regressions pass, including 8 core controls. New candidate does not run a second
+  identity LLM; production composition and database writers are unchanged. Corrected paired screen
+  supports a semantic benefit in one case but no general performance improvement. Next required
+  gate is durable identity/State continuation and source routing. See artifacts/unified-identity-g0/report.md.
 
 - 2026-09-11 native MCP Search/current-belief integration is bounded-live qualified on an isolated
   branch. Current prompt semantics, source access and operation admission are preserved. Four
@@ -14464,3 +14469,24 @@ added/changed/preserved surfaces are inventoried in the report and plan. No main
 activation. General QA and separate Scientific Learning Search remain their current paths; no full
 source-to-answer, broader demo, repeated reliability or latency claim. Report:
 `artifacts/native-search-current-20260911/report.md`.
+
+
+## 2026-09-11 — Shared conversation core on a new branch
+
+Preserved full MCP implementation/proof as 9133cd02, then created codex/unified-identity-assimilation.
+Implemented explicit provider core with Search and apply_identity_decisions. Latest identity eligibility
+and material-uncertainty prompts are retained. Added transient pending identity projection, dynamic final
+Object/State-reference schemas, exact final membership checks and JSON-mode MCP identity argument parsing.
+
+223 checks pass, including 8 focused tests; typing, architecture, formatting and contract snapshots pass.
+The G0 screen used real model/MCP calls with disposable registry/retrieval plus existing validators/compiler.
+New project and unresolved-reference cases preserve meaning. Corrected incomplete-catalog pair matches
+Lantern and retains its milestone in the combined arm; separate leaves identity unresolved and no-changes.
+Combined is slower in two retained pairs and uses more total input tokens in each; no efficiency win.
+
+Preserved initial fixture Search-budget failure, interrupted screen and incorrect-completeness comparison;
+corrected pair is a separate receipt. Identity callback and State compilation are not durable commits.
+No new schema/migration/worker or default selection. No code removed from existing production paths;
+temporary core ownership and G1/G2/adoption cleanup gate are in the plan/report. Durable continuation must
+explicitly refresh frozen Object/binding snapshots and source ownership without overwriting old receipts.
+The broader plan remains incomplete. Report: artifacts/unified-identity-g0/report.md.

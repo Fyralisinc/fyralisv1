@@ -5875,3 +5875,17 @@ memory. Material-gap guidance helped all four missing-record live cases search w
 queries. Preserve the bound: retrieval returned both dependency hops together, so this is not proof
 of autonomous repeated Search. Record CLI sessions separately from underlying inference requests,
 and retain redacted failed-client-tool details rather than only generic MCP failure labels.
+
+
+## 2026-09-11 — Shared-session boundaries require faithful input and wire contracts
+
+MCP validates decoded Python dictionaries, whereas strict domain tuple fields accept wire arrays through
+JSON-mode validation. Adapt at that boundary; do not loosen the identity domain to accommodate the SDK.
+A session that discovers identity needs an empty preidentity projection and dynamic final Object/State
+references. State entry handles use a different namespace from Evidence/Object handles; preserve that
+format and enforce exact membership in the refreshed trusted context.
+
+A candidate catalog marked complete while hiding a known candidate biases a comparison toward creation.
+Use truthful coverage metadata and preserve excluded samples separately. Likewise, synthetic Search must
+remove its advertised allowance when the budget reaches zero. Fewer CLI sessions do not establish lower
+latency or tokens: the retained combined G0 samples used more input tokens and were slower in two cases.

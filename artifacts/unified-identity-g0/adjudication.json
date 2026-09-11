@@ -1,0 +1,88 @@
+{
+  "gate": "G0_core_only",
+  "mechanism": "pass",
+  "persistence_and_recovery": "not_implemented",
+  "production_retrieval": "not_exercised",
+  "adoption": "not_qualified",
+  "measurements": [
+    {
+      "case": "create-combined",
+      "receipt": "artifacts/unified-identity-g0/live-20260911T201307Z/create-combined-result.json",
+      "status": "compiled",
+      "seconds": 55.43644483300159,
+      "sessions": 1,
+      "usage": {
+        "input_tokens": 72179,
+        "cached_input_tokens": 33664,
+        "output_tokens": 1977,
+        "reasoning_output_tokens": 943
+      }
+    },
+    {
+      "case": "create-separate",
+      "receipt": "artifacts/unified-identity-g0/live-20260911T201307Z/create-separate-result.json",
+      "status": "compiled",
+      "seconds": 63.3955077920109,
+      "sessions": 2,
+      "usage": {
+        "input_tokens": 58838,
+        "cached_input_tokens": 30080,
+        "output_tokens": 2349,
+        "reasoning_output_tokens": 1398
+      }
+    },
+    {
+      "case": "match-combined",
+      "receipt": "artifacts/unified-identity-g0/live-20260911T201902Z/match-combined-result.json",
+      "status": "compiled",
+      "seconds": 50.73125666595297,
+      "sessions": 1,
+      "usage": {
+        "input_tokens": 76066,
+        "cached_input_tokens": 61568,
+        "output_tokens": 1668,
+        "reasoning_output_tokens": 800
+      }
+    },
+    {
+      "case": "match-separate",
+      "receipt": "artifacts/unified-identity-g0/live-20260911T201902Z/match-separate-result.json",
+      "status": "compiled",
+      "seconds": 36.39259387500351,
+      "sessions": 2,
+      "usage": {
+        "input_tokens": 58979,
+        "cached_input_tokens": 29824,
+        "output_tokens": 1182,
+        "reasoning_output_tokens": 407
+      }
+    },
+    {
+      "case": "uncertain-combined",
+      "receipt": "artifacts/unified-identity-g0/live-20260911T201307Z/uncertain-combined-result.json",
+      "status": "compiled",
+      "seconds": 56.28128349996405,
+      "sessions": 1,
+      "usage": {
+        "input_tokens": 71702,
+        "cached_input_tokens": 59776,
+        "output_tokens": 1958,
+        "reasoning_output_tokens": 1082
+      }
+    },
+    {
+      "case": "uncertain-separate",
+      "receipt": "artifacts/unified-identity-g0/live-20260911T201307Z/uncertain-separate-result.json",
+      "status": "compiled",
+      "seconds": 41.635853332991246,
+      "sessions": 2,
+      "usage": {
+        "input_tokens": 57590,
+        "cached_input_tokens": 29440,
+        "output_tokens": 1539,
+        "reasoning_output_tokens": 674
+      }
+    }
+  ],
+  "excluded_comparison": "Initial missing-candidate pair declared coverage complete incorrectly; superseded by separate corrected pair without rewriting receipts."
+}

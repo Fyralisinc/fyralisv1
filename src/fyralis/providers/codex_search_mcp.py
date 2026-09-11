@@ -17,14 +17,23 @@ from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
 from mcp.server.extension import Extension
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import CallToolRequestParams, CallToolResult, TextContent
-from pydantic import Field
+from pydantic import BeforeValidator, Field
 from uvicorn import Config, Server
 
 from fyralis.foundation import FyralisError
+from fyralis.objects import IdentityModelOutput, IdentityValidationError
 from fyralis.semantic_loop import InlineSearchExecutor, InlineSearchQuestions
 
 _HOST = "127.0.0.1"
 McpEventSink = Callable[[dict[str, object]], None]
+
+
+def _identity_json_input(value: object) -> IdentityModelOutput:
+    # MCP validates decoded Python dictionaries; the frozen contract's tuple fields
+    # intentionally use JSON-mode validation for wire arrays, as the CLI adapter does.
+    if isinstance(value, IdentityModelOutput):
+        return value
+    return IdentityModelOutput.model_validate_json(json.dumps(value))
 
 
 class _StrictSearchArguments(Extension):
@@ -41,10 +50,11 @@ class _StrictSearchArguments(Extension):
         ctx: ServerRequestContext[Any, Any],
         call_next: CallNext,
     ) -> HandlerResult:
-        if params.name == "search_memory" and set(params.arguments or {}) != {"questions"}:
-            self._rejected("search_memory_invalid_arguments")
+        expected = {"search_memory": {"questions"}, "apply_identity_decisions": {"decisions"}}
+        if params.name in expected and set(params.arguments or {}) != expected[params.name]:
+            self._rejected(f"{params.name}_invalid_arguments")
             return CallToolResult(
-                content=[TextContent(type="text", text="search_memory_invalid_arguments")],
+                content=[TextContent(type="text", text=f"{params.name}_invalid_arguments")],
                 is_error=True,
             )
         return await call_next(ctx)
@@ -103,6 +113,7 @@ class CodexSearchMcpServer:
         event_sink: McpEventSink | None = None,
         tool_result_sink: McpEventSink | None = None,
         event_context: dict[str, object] | None = None,
+        apply_identity: Callable[[IdentityModelOutput], dict[str, object]] | None = None,
     ) -> None:
         self.token = secrets.token_urlsafe(32)
         self.token_environment_variable = f"FYRALIS_MCP_TOKEN_{secrets.token_hex(8).upper()}"
@@ -118,7 +129,11 @@ class CodexSearchMcpServer:
         self._thread: Thread | None = None
         self._mcp = MCPServer(
             "fyralis-private-search",
-            instructions="Read-only access to the current Fyralis semantic Search session.",
+            instructions=(
+                "Authorized Fyralis investigation tools. Identity decisions are writes."
+                if apply_identity is not None
+                else "Read-only access to the current Fyralis semantic Search session."
+            ),
             extensions=[_StrictSearchArguments(self._reject)],
             log_level="ERROR",
         )
@@ -182,6 +197,38 @@ class CodexSearchMcpServer:
                         error_code=safe_code[:160],
                     )
                     raise ToolError(safe_code[:160]) from None
+
+        if apply_identity is not None:
+
+            @self._mcp.tool(
+                name="apply_identity_decisions",
+                description=(
+                    "Submit source-grounded identity decisions for the incoming source. "
+                    "Accepted decisions create or bind Objects; this is a write, not Search. "
+                    "Returns trusted Object handles and refreshed reconciliation context. "
+                    "Use supplied source quotes; do not calculate offsets."
+                ),
+                structured_output=True,
+            )
+            def apply_identity_decisions(
+                decisions: Annotated[IdentityModelOutput, BeforeValidator(_identity_json_input)],
+            ) -> dict[str, object]:
+                with self._execution_lock:
+                    self._emit("identity_call_started")
+                    try:
+                        result = apply_identity(decisions)
+                    except IdentityValidationError as error:
+                        self._emit(
+                            "identity_call_rejected", error_code="identity_validation_failed"
+                        )
+                        # These are source-contract errors from the trusted executor. Preserve
+                        # the useful reason for repair; never turn rejection into acceptance.
+                        return {"status": "rejected", "reason": str(error), "accepted": False}
+                    self._emit("identity_call_completed", tool_result_digest=_digest(result))
+                    self._emit_tool_result(
+                        {"event": "identity_result", "result": result, **self._event_context}
+                    )
+                    return result
 
     @property
     def port(self) -> int:

@@ -26865,6 +26865,11 @@
         "title": "Evidence",
         "type": "array"
       },
+      "identity_pending": {
+        "default": false,
+        "title": "Identity Pending",
+        "type": "boolean"
+      },
       "max_questions_per_search": {
         "default": 4,
         "maximum": 4,
@@ -26876,7 +26881,6 @@
         "items": {
           "$ref": "#/$defs/ReconciliationIssuedObject"
         },
-        "minItems": 1,
         "title": "Object Catalog",
         "type": "array"
       },
@@ -26884,7 +26888,6 @@
         "items": {
           "$ref": "#/$defs/ReconciliationObjectContext"
         },
-        "minItems": 1,
         "title": "Objects",
         "type": "array"
       },

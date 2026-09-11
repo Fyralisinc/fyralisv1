@@ -8424,3 +8424,16 @@ unchanged. This is deliberate provider/protocol compatibility owned by the seman
 unowned rollout flag. Retire terminal Search only when supported non-native providers and historical
 replay are explicitly retired. Five successful bounded live cases establish integration, not general
 reliability or automatic adoption. See docs/plans/fyralis-v1-mcp-current-main.md.
+
+
+## 2026-09-11 — Shared conversation prototype keeps separate authority boundaries
+
+For the authorized G0 experiment, add an explicitly invoked combined provider entry point and one
+identity-write tool on the existing gateway. Trusted callbacks own identity interpretation admission;
+the model proposes source-quoted decisions. Final belief parsing/compilation uses refreshed issued
+context. Pending identity may have zero Objects but cannot finalize State. Existing identity and
+reconciliation rules are shared, not replaced with a permissive combined validator.
+
+Production adoption is not decided. The three-pair disposable screen supports one semantic benefit,
+not a latency/token win or durable workflow qualification. G1/G2 and the real pilot remain the required
+next gates. Do not bypass them by mutating a journaled frozen request or calling private commit helpers.

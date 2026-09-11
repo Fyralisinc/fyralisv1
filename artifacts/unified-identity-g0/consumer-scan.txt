@@ -1,0 +1,37 @@
+docs/plans/fyralis-v1-unified-identity-assimilation-search.md:53:It submits source-grounded identity proposals through `apply_identity_decisions`. The name is
+src/fyralis/providers/codex_search_mcp.py:53:        expected = {"search_memory": {"questions"}, "apply_identity_decisions": {"decisions"}}
+src/fyralis/providers/codex_search_mcp.py:204:                name="apply_identity_decisions",
+src/fyralis/providers/codex_search_mcp.py:213:            def apply_identity_decisions(
+tests/providers/shared_identity_fixture.py:126:                self.turn, identity_pending=self.accepted is None
+tests/providers/test_shared_identity_core.py:76:        assert "apply_identity_decisions" in prompt
+tests/providers/test_shared_identity_core.py:94:                    "apply_identity_decisions",
+tests/providers/test_shared_identity_core.py:97:                    "apply_identity_decisions", {"decisions": proposal(f), "tenant": "other"}
+tests/providers/test_shared_identity_core.py:102:                    "apply_identity_decisions", {"decisions": proposal(f)}
+tests/providers/test_shared_identity_core.py:107:                    "apply_identity_decisions", {"decisions": proposal(f)}
+tests/providers/test_shared_identity_core.py:121:            p.reconcile_with_identity(f.turn, f.context, f.search, f.apply, lambda: f.turn)
+tests/providers/test_shared_identity_core.py:123:        output = p.reconcile_with_identity(f.turn, f.context, f.search, f.apply, lambda: f.turn)
+tests/providers/test_shared_identity_core.py:137:        CodexCliProvider(CodexCliConfig(), tool_runner=runner).reconcile_with_identity(
+tests/providers/test_shared_identity_core.py:198:    request = reconciliation_request(f.turn, identity_pending=True)
+tests/providers/test_shared_identity_core.py:223:    before = reconciliation_request(f.turn, identity_pending=True)
+tests/providers/test_shared_identity_core.py:247:    jsonschema.validate(value, _belief_reconciliation_output_schema(before, dynamic_identity=True))
+src/fyralis/providers/codex_cli.py:411:    def reconcile_with_identity(
+src/fyralis/providers/codex_cli.py:420:        projected = reconciliation_request(request, identity_pending=True)
+src/fyralis/providers/codex_cli.py:423:            "Use only the private search_memory and apply_identity_decisions tools",
+src/fyralis/providers/codex_cli.py:431:            "Submit your identity decisions with apply_identity_decisions, even when the "
+src/fyralis/providers/codex_cli.py:439:                "Return JSON with\nproposals.", "Submit proposals through apply_identity_decisions."
+src/fyralis/providers/codex_cli.py:458:                schema=_belief_reconciliation_output_schema(projected, dynamic_identity=True),
+src/fyralis/providers/codex_cli.py:940:        ("--config", f'{prefix}.tools.apply_identity_decisions.approval_mode="approve"')
+src/fyralis/providers/codex_cli.py:945:        '["search_memory","apply_identity_decisions"]' if identity_enabled else '["search_memory"]'
+src/fyralis/providers/codex_cli.py:2496:    dynamic_identity: bool = False,
+src/fyralis/providers/codex_cli.py:2511:                if dynamic_identity
+src/fyralis/providers/codex_cli.py:2522:        if request.stable_questions and not dynamic_identity
+src/fyralis/providers/codex_cli.py:2592:                issued_handle if dynamic_identity else {"type": "string", "enum": belief_tokens}
+src/fyralis/providers/codex_cli.py:2605:                issued_handle if dynamic_identity else {"type": "string", "enum": object_tokens}
+src/fyralis/providers/codex_cli.py:2612:                **({} if dynamic_identity else {"maxItems": max_issued_beliefs_per_object + 16}),
+src/fyralis/providers/codex_cli.py:2627:                    if dynamic_identity
+src/fyralis/providers/codex_cli.py:2701:            **({} if dynamic_identity else {"maxItems": len(object_tokens)}),
+src/fyralis/semantic_loop/belief_reconciliation.py:198:    identity_pending: bool = Field(default=False, exclude=True)
+src/fyralis/semantic_loop/belief_reconciliation.py:223:        if not self.identity_pending and (not self.object_catalog or not self.objects):
+src/fyralis/semantic_loop/belief_reconciliation.py:549:    turn: SemanticTurnRequest, *, identity_pending: bool = False
+src/fyralis/semantic_loop/belief_reconciliation.py:631:        identity_pending=identity_pending,
+src/fyralis/semantic_loop/belief_reconciliation.py:694:    if request.identity_pending:

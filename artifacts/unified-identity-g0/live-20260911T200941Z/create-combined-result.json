@@ -1,0 +1,17 @@
+{
+  "case": "create-combined",
+  "status": "failed",
+  "sessions": 1,
+  "seconds": 76.10378187499009,
+  "error_type": "CodexCliProtocolError",
+  "error": "shared reconciliation failed issued-reference validation: 1 validation error for BeliefReconciliationRequest\n  Value error, reconciliation Search allowance must match remaining rounds [type=value_error, input_value={'identity_pending': Fals..._fallback_handle': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-unified-identity/src/fyralis/providers/codex_cli.py\", line 470, in reconcile_with_identity\n    reconciliation_request(current_turn()), raw\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-unified-identity/src/fyralis/semantic_loop/belief_reconciliation.py\", line 630, in reconciliation_request\n    return BeliefReconciliationRequest(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-unified-identity/.venv/lib/python3.12/site-packages/pydantic/main.py\", line 263, in __init__\n    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npydantic_core._pydantic_core.ValidationError: 1 validation error for BeliefReconciliationRequest\n  Value error, reconciliation Search allowance must match remaining rounds [type=value_error, input_value={'identity_pending': Fals..._fallback_handle': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-unified-identity/artifacts/unified-identity-g0/run_screen.py\", line 54, in <module>\n    output=p.reconcile_with_identity(f.turn,f.context,f.search,f.apply,lambda:f.turn)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralis-unified-identity/src/fyralis/providers/codex_cli.py\", line 473, in reconcile_with_identity\n    raise CodexCliProtocolError(\nfyralis.providers.codex_cli.CodexCliProtocolError: shared reconciliation failed issued-reference validation: 1 validation error for BeliefReconciliationRequest\n  Value error, reconciliation Search allowance must match remaining rounds [type=value_error, input_value={'identity_pending': Fals..._fallback_handle': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error\n",
+  "searches": [
+    [
+      "What company evidence establishes Project Lantern's current execution status after it was described as starting?",
+      "Was Project Lantern's cancellation-safe checkpoint achieved, missed, revised, withdrawn, or still pending after the August 7 target?",
+      "Is there a governing decision, plan, or project record defining Project Lantern's first milestone and target date?"
+    ]
+  ],
+  "identity_tool_calls": 1
+}

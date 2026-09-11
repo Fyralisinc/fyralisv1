@@ -936,3 +936,17 @@ No temporary compatibility flag or obsolete live consumer awaits removal. Termin
 supported versioned path, owned by the semantic runtime; remove it only after explicit retirement
 of non-native providers and historical replay. Preserve original migrations and both earlier donor
 and current receipts. See artifacts/native-search-current-20260911/report.md for lifecycle inventory.
+
+
+## 2026-09-11 — Shared identity/assimilation/Search G0 complete; durable gates remain
+
+New branch codex/unified-identity-assimilation contains the G0 provider/tool prototype and three retained
+paired live samples. This completes the immediate executable-core step, not the entire authorized plan.
+G1 durable identity application, explicit Object/binding snapshot continuation, Search replay and exclusive
+route/job ownership remain unimplemented. G2 repeated 8-scenario comparison, actual small Rook pilot and
+adoption/cleanup remain outstanding. Do not call the disposable fixture a production ingestion test.
+
+Experimental core owner: application/provider integration. Integrate through G1, then adopt or remove
+experimental selection after G2 plus the bounded Rook pilot. Existing standalone identity/native Search
+remain supported, with no redundant production path yet activated. Preserve all baseline and failed
+receipts. See docs/plans/fyralis-v1-unified-identity-assimilation-search.md and artifacts/unified-identity-g0/report.md.
