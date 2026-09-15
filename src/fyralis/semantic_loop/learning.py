@@ -86,7 +86,9 @@ class LearningTrajectory(Contract):
     episode_id: NonEmpty
     access_scope_digest: Digest
     context_truncated: bool = False
-    entries: Annotated[tuple[LearningStateEntryVersion, ...], Field(min_length=1, max_length=8)]
+    # Selection bounds neighborhood entries; explicit source versions and the one
+    # Search expansion must not be discarded by a presentation-container ceiling.
+    entries: Annotated[tuple[LearningStateEntryVersion, ...], Field(min_length=1)]
 
     @model_serializer(mode="wrap")
     def preserve_untruncated_wire_bytes(
@@ -147,6 +149,9 @@ class ShadowLearningContext(Contract):
     """One access-scoped and bounded input frozen before a shadow proposal is assessed."""
 
     access_scope_digest: Digest
+    assessment_provenance: Literal["all_assessed"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     assessment: LearningMeaningAssessment | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -232,7 +237,11 @@ class ShadowLearningReceipt(Contract):
     """Digest-bound result of trusted shadow admission; ``would_write`` is always false."""
 
     shadow_learning_version: Literal[
-        "shadow-learning-v1", "shadow-learning-v2", "shadow-learning-v3", "shadow-learning-v4"
+        "shadow-learning-v1",
+        "shadow-learning-v2",
+        "shadow-learning-v3",
+        "shadow-learning-v4",
+        "shadow-learning-v5",
     ] = SHADOW_LEARNING_VERSION
     candidate_id: NonEmpty
     context_digest: Digest
@@ -256,12 +265,12 @@ class ShadowLearningReceipt(Contract):
 
     @model_validator(mode="after")
     def coherent_receipt(self) -> ShadowLearningReceipt:
-        if self.shadow_learning_version == "shadow-learning-v4":
+        if self.shadow_learning_version in {"shadow-learning-v4", "shadow-learning-v5"}:
             if (
                 self.independent_episode_count is not None
                 or self.assessed_grounding_case_count is None
             ):
-                raise ValueError("v4 records model-assessed cases, not certified independence")
+                raise ValueError("v4/v5 record model-assessed cases, not certified independence")
         elif (
             self.independent_episode_count is None or self.assessed_grounding_case_count is not None
         ):
@@ -1643,6 +1652,7 @@ def _assess_meaning_candidate(
         operation=context.assessment_operation,
         target_entry_version_id=proposal.target_entry_version_id,
         target_owner_id=target.owner_object_id if target else None,
+        include_assessed_provenance=context.assessment_provenance == "all_assessed",
     )
     reasons = list(result.rejection_reasons)
     expected_histories = tuple(
@@ -1684,7 +1694,11 @@ def _assess_meaning_candidate(
     ):
         reasons.append("duplicate_active_synthesized_meaning")
     provisional = ShadowLearningReceipt.model_construct(
-        shadow_learning_version="shadow-learning-v4",
+        shadow_learning_version=(
+            "shadow-learning-v5"
+            if context.assessment_provenance == "all_assessed"
+            else "shadow-learning-v4"
+        ),
         candidate_id=proposal.candidate_id,
         context_digest=_digest(_shadow_context_payload(context, legacy=False)),
         proposal_digest=_digest(_shadow_proposal_payload(proposal)),
@@ -1825,11 +1839,38 @@ def _admit_learning_output(
     context = ShadowLearningContext(
         access_scope_digest=request.trajectories[0].access_scope_digest,
         assessment=output.assessment,
+        assessment_provenance="all_assessed" if output.assessment is not None else None,
         assessment_operation=output.operation if output.assessment is not None else None,
         trajectories=request.trajectories,
         eligible_owner_ids_nearest_first=request.eligible_owner_ids_nearest_first,
         counterexample_review=review,
         active_synthesized_entries=request.active_synthesized_entries,
+    )
+    # Current assessed writes derive citation lineage from exact selected clauses. Models
+    # need not duplicate that selection in legacy basis fields; admission checks each quote.
+    cited_basis = (
+        tuple(
+            sorted(
+                {
+                    ref.entry_version_id
+                    for case in output.assessment.cases
+                    for ref in case.observations
+                }
+            )
+        )
+        if output.assessment is not None
+        else output.basis_entry_version_ids
+    )
+    cited_histories = (
+        tuple(
+            sorted(
+                history.trajectory_id
+                for history in request.trajectories
+                if any(entry.entry_version_id in cited_basis for entry in history.entries)
+            )
+        )
+        if output.assessment is not None
+        else output.basis_trajectory_ids
     )
     proposal = ShadowLearningProposal(
         candidate_id=f"{request.learning_run_id}:candidate",
@@ -1837,8 +1878,8 @@ def _admit_learning_output(
         statement=output.statement,
         owner_object_id=output.owner_object_id,
         target_entry_version_id=output.target_entry_version_id,
-        basis_trajectory_ids=output.basis_trajectory_ids,
-        basis_entry_version_ids=output.basis_entry_version_ids,
+        basis_trajectory_ids=cited_histories,
+        basis_entry_version_ids=cited_basis,
         counterexample_review_digest=counterexample_review_digest(review),
         addressed_counterexample_trajectory_ids=output.counterexample_trajectory_ids,
         falsification_test_trajectory_ids=falsification_test_trajectory_ids,

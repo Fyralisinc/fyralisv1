@@ -1457,7 +1457,7 @@ def test_state_closure_effect_aggregates_every_mutation_grounded_object(
 
 
 @pytest.mark.parametrize("write_scope", ["direct", "affected_existing"])
-def test_affected_existing_state_revises_through_predecessor_relationship_but_cannot_add(
+def test_affected_state_can_revise_and_add_without_direct_owner_binding(
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     tenant: TenantId,
@@ -1573,12 +1573,7 @@ def test_affected_existing_state_revises_through_predecessor_relationship_but_ca
     assert effect.entry_mutations[0].entry_id == entry.entry_id
     assert nimbus.object_id in effect.entry_mutations[0].grounded_object_ids
 
-    expectation = (
-        pytest.raises(GroundingAdmissionError, match="object_state_affected_target_existing_only")
-        if write_scope == "affected_existing"
-        else nullcontext()
-    )
-    with expectation:
+    with nullcontext():
         admission.bind_object_states(
             (
                 UpdateObjectStateCall(
@@ -3064,52 +3059,97 @@ def test_revision_basis_leaves_broad_operational_dimension_revisable(
 
 
 @pytest.mark.parametrize("supported", [False, True])
+@pytest.mark.parametrize("fallback", [False, True])
 def test_company_uncertainty_matches_candidate_sets_not_words(
-    evidence_ledger, object_registry, tenant, supported,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    supported,
+    fallback,
 ):
     from fyralis.retrieval import ContextReference
 
-    company = register_object(object_registry, tenant, "Company", "company",
-                              kind=ObjectKind.ORGANIZATION)
-    books = [register_object(object_registry, tenant, name, name)
-             for name in ("Kestrel", "Vector")]
+    company = register_object(
+        object_registry, tenant, "Company", "company", kind=ObjectKind.ORGANIZATION
+    )
+    books = [register_object(object_registry, tenant, name, name) for name in ("Kestrel", "Vector")]
     for book in books:
-        object_registry.add_alias(AddAliasRequest(
-            tenant_id=tenant, object_id=book.object_id, alias="handbook"
-        ), "alias-" + book.canonical_name)
+        object_registry.add_alias(
+            AddAliasRequest(tenant_id=tenant, object_id=book.object_id, alias="handbook"),
+            "alias-" + book.canonical_name,
+        )
     evidence = commit_evidence(evidence_ledger, tenant, "uncertain", "The handbook needs updating.")
-    context = _context(tenant, object_registry, "uncertain-state",
+    context = _context(
+        tenant,
+        object_registry,
+        "uncertain-state",
         evidence=(("e", evidence),),
-        objects=(("company", company.object_id), ("k", books[0].object_id),
-                 ("v", books[1].object_id)), trigger_evidence_token="e")
-    reference = ContextReference(text="The handbook", start=0, end=12,
-        resolution_kind=ResolutionKind.AMBIGUOUS, object_handles=(
-            (_object_handle("k"), _object_handle("v")) if supported
-            else (_object_handle("k"),)))
-    context = context.model_copy(update={
-        "company_state_owner_object_id": company.object_id,
-        "evidence": (context.evidence[0].model_copy(update={
-            "uncertain_references": (reference,)}),)})
-    call = UpdateObjectStateCall(object=_object_handle("company"), add=(StateEntryAdd(
-        dimension="pending update",
-        statement="Company reports an unidentified handbook needs updating.",
-        basis_evidence_handles=(_evidence_handle("e"),)),))
+        objects=(
+            ("company", company.object_id),
+            ("k", books[0].object_id),
+            ("v", books[1].object_id),
+        ),
+        trigger_evidence_token="e",
+    )
+    reference = ContextReference(
+        text="The handbook",
+        start=0,
+        end=12,
+        resolution_kind=ResolutionKind.AMBIGUOUS,
+        object_handles=(
+            (_object_handle("k"), _object_handle("v")) if supported else (_object_handle("k"),)
+        ),
+    )
+    context = context.model_copy(
+        update={
+            "company_state_owner_object_id": company.object_id if fallback else None,
+            "evidence": (
+                context.evidence[0].model_copy(update={"uncertain_references": (reference,)}),
+            ),
+        }
+    )
+    call = UpdateObjectStateCall(
+        object=_object_handle("company"),
+        add=(
+            StateEntryAdd(
+                dimension="pending update",
+                statement="Company reports an unidentified handbook needs updating.",
+                basis_evidence_handles=(_evidence_handle("e"),),
+            ),
+        ),
+    )
     admission = TrustedAdmission(evidence_ledger, object_registry)
-    args = ((call,), context, ObjectLocalStateSnapshot(access_scope_digest="0" * 64,
-        targets=(ObjectLocalStateTarget(object_id=company.object_id,
-                                       object_version=company.object_version),)),
-        ObjectLocalStateFormationContext(turn_request_digest="1" * 64,
+    args = (
+        (call,),
+        context,
+        ObjectLocalStateSnapshot(
+            access_scope_digest="0" * 64,
+            targets=(
+                ObjectLocalStateTarget(
+                    object_id=company.object_id, object_version=company.object_version
+                ),
+            ),
+        ),
+        ObjectLocalStateFormationContext(
+            turn_request_digest="1" * 64,
             model_evidence_ids=(evidence.evidence_id,),
-            trigger_evidence_ids=(evidence.evidence_id,)))
+            trigger_evidence_ids=(evidence.evidence_id,),
+        ),
+    )
     if supported:
         assert admission.bind_object_states(*args)
     else:
         with pytest.raises(GroundingAdmissionError) as error:
             admission.bind_object_states(*args)
-        assert error.value.code == "state_uncertainty_not_supported_by_basis"
+        assert error.value.code == (
+            "state_uncertainty_not_supported_by_basis" if fallback else "ambiguous_object"
+        )
         from fyralis.semantic_loop.runtime import _admission_error_code
+
         assert _admission_error_code(error.value) == (
             "state_uncertainty_not_supported_by_basis[handbook]"
+            if fallback
+            else "ambiguous_object[handbook]"
         )
     investigation = InvestigateCall(
         focus_objects=(_object_handle("company"),),
@@ -3121,3 +3161,97 @@ def test_company_uncertainty_matches_candidate_sets_not_words(
     effect = admission.bind_investigations((investigation,), context)[0]
     assert effect.focus_object_ids == (company.object_id,)
     assert effect.seed_evidence_ids == (evidence.evidence_id,)
+
+
+@pytest.mark.parametrize("punctuation", [". ", "; ", "\n"])
+def test_observed_state_grammar_does_not_invent_identity(
+    evidence_ledger,
+    object_registry,
+    tenant,
+    punctuation,
+):
+    effects = _bind_named_dimension_add(
+        evidence_ledger,
+        object_registry,
+        tenant,
+        slug="grammar-state",
+        dimension="standup excerpt scope",
+        evidence_content=(
+            "Atlas standup excerpts are posted. "
+            "They omit routine turns and are not attendance logs."
+        ),
+        statement="Atlas standup excerpts are posted"
+        + punctuation
+        + "They omit routine turns and are not attendance logs.",
+        signal_types=("architecture_decisions.adr.decision",),
+    )
+    assert len(effects[0].grounded_object_ids) == 1
+    assert "not attendance logs" in effects[0].entry_mutations[0].statement
+
+
+@pytest.mark.parametrize("punctuation", [". ", "; ", "\n"])
+@pytest.mark.parametrize("authorized", [False, True])
+def test_observed_state_person_pronoun_keeps_explicit_name_authority(
+    evidence_ledger,
+    object_registry,
+    tenant,
+    punctuation,
+    authorized,
+):
+    atlas = register_object(object_registry, tenant, "Atlas", "pronoun-project")
+    alex = register_object(
+        object_registry, tenant, "Alex Chen", "pronoun-person", kind=ObjectKind.PERSON
+    )
+    evidence = commit_evidence(
+        evidence_ledger,
+        tenant,
+        "pronoun-source",
+        "Alex Chen owns Atlas. His current work is its feed adapter.",
+    )
+    context = _context(
+        tenant,
+        object_registry,
+        "person-pronoun",
+        evidence=(("e", evidence),),
+        objects=(("atlas", atlas.object_id), ("alex", alex.object_id)),
+        trigger_evidence_token="e",
+        bound_objects_by_evidence_token={
+            "e": (atlas.object_id, alex.object_id) if authorized else (atlas.object_id,)
+        },
+    )
+    call = UpdateObjectStateCall(
+        object=_object_handle("atlas"),
+        add=(
+            StateEntryAdd(
+                dimension="feed adapter ownership",
+                statement="Alex Chen owns Atlas"
+                + punctuation
+                + "His current work is the feed adapter.",
+                basis_evidence_handles=(_evidence_handle("e"),),
+            ),
+        ),
+    )
+    args = (
+        (call,),
+        context,
+        ObjectLocalStateSnapshot(
+            access_scope_digest="0" * 64,
+            targets=(
+                ObjectLocalStateTarget(
+                    object_id=atlas.object_id, object_version=atlas.object_version
+                ),
+            ),
+        ),
+        ObjectLocalStateFormationContext(
+            turn_request_digest="1" * 64,
+            model_evidence_ids=(evidence.evidence_id,),
+            trigger_evidence_ids=(evidence.evidence_id,),
+        ),
+    )
+    admission = TrustedAdmission(evidence_ledger, object_registry)
+    if authorized:
+        effects = admission.bind_object_states(*args)
+        assert set(effects[0].grounded_object_ids) == {atlas.object_id, alex.object_id}
+    else:
+        with pytest.raises(GroundingAdmissionError, match="person_identity_not_authorized"):
+            admission.bind_object_states(*args)

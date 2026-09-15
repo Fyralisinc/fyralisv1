@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import TYPE_CHECKING, Annotated, Any
 
 from pydantic import Field
 
 from fyralis.foundation import Contract
+
+from .learning_assessment import resolve_learning_quote
 
 if TYPE_CHECKING:
     from .scientific_learning import LearningHypothesisOutput, LearningHypothesisRequest
@@ -33,6 +36,28 @@ class LearningReferenceRepairOutput(Contract):
     replacements: tuple[LearningReferenceReplacement, ...]
 
 
+def _source_quote_replacements(quote: str, statement: str) -> tuple[str, ...]:
+    """Restore only exact source spans, including text omitted by explicit ellipses."""
+    source = " ".join(statement.split())
+    normalized = " ".join(quote.split())
+    if resolve_learning_quote(quote, statement) is not None:
+        return (quote,)
+    fragments = [part.strip() for part in re.split(r"\.\.\.|…", normalized)]
+    if len(fragments) < 2 or any(not part for part in fragments):
+        return ()
+    # Match every supplied fragment, in order. Only initial display case can vary,
+    # just as in ordinary exact-quote validation; this is not semantic/fuzzy repair.
+    first = fragments[0]
+    first_pattern = "[" + re.escape(first[0].lower() + first[0].upper()) + "]"
+    pattern = first_pattern + re.escape(first[1:])
+    pattern += "".join(".*?" + re.escape(part) for part in fragments[1:])
+    return tuple(
+        dict.fromkeys(
+            match.group() for match in re.finditer(pattern, source) if len(match.group()) <= 2_000
+        )
+    )
+
+
 def prepare_reference_repair(
     request: LearningHypothesisRequest, raw: bytes
 ) -> LearningReferenceRepair | None:
@@ -49,8 +74,12 @@ def prepare_reference_repair(
     active = {e.entry_version_id for e in request.active_synthesized_entries}
     owners = {str(o.object_id) for o in request.owner_candidates}
     issues = []
+    unrepairable = False
 
     def check(path: str, value: str | None, issued: set[str]) -> None:
+        nonlocal unrepairable
+        if value is not None and value not in issued and not issued:
+            unrepairable = True
         if value is not None and value not in issued and issued:
             issues.append(
                 LearningReferenceIssue(
@@ -60,32 +89,53 @@ def prepare_reference_repair(
 
     for i, case in enumerate(output.assessment.cases):
         for j, ref in enumerate(case.observations):
-            check(
-                f"/assessment/cases/{i}/observations/{j}/entry_version_id",
-                ref.entry_version_id,
-                observed,
-            )
+            prefix = f"/assessment/cases/{i}/observations/{j}"
             statement = statements.get(ref.entry_version_id)
-            # A copied clause may have had its source separator replaced by a full stop.
-            # Offer only the identical source span; never repair unsupported words or
-            # weaken exact-quote validation. All other response content stays frozen.
-            if statement is not None and ref.quote not in statement and ref.quote.endswith("."):
-                span = ref.quote[:-1]
-                if span and any(span + separator in statement for separator in (";", ",", ":")):
-                    issues.append(
-                        LearningReferenceIssue(
-                            path=f"/assessment/cases/{i}/observations/{j}/quote",
-                            rejected_reference=ref.quote,
-                            issued_references=(span,),
-                        )
+            if statement is not None:
+                quotes = _source_quote_replacements(ref.quote, statement)
+                if not quotes:
+                    return None  # Never offer edits while freezing an unsupported quote.
+            else:
+                candidates = {
+                    entry_id: _source_quote_replacements(ref.quote, source)
+                    for entry_id, source in statements.items()
+                }
+                candidates = {key: spans for key, spans in candidates.items() if spans}
+                if not candidates:
+                    return None
+                # An ID-only correction can choose any entry supporting the unchanged
+                # quote. If both fields need edits, require a single source/quote pair.
+                exact_ids = tuple(
+                    sorted(key for key, spans in candidates.items() if ref.quote in spans)
+                )
+                if exact_ids:
+                    ids, quotes = exact_ids, (ref.quote,)
+                elif len(candidates) == 1 and len(next(iter(candidates.values()))) == 1:
+                    ids, quotes = tuple(candidates), next(iter(candidates.values()))
+                else:
+                    return None
+                issues.append(
+                    LearningReferenceIssue(
+                        path=prefix + "/entry_version_id",
+                        rejected_reference=ref.entry_version_id,
+                        issued_references=ids,
                     )
+                )
+            if ref.quote not in quotes:
+                issues.append(
+                    LearningReferenceIssue(
+                        path=prefix + "/quote",
+                        rejected_reference=ref.quote,
+                        issued_references=quotes,
+                    )
+                )
     for i, related in enumerate(output.assessment.related_entry_version_ids):
         check(f"/assessment/related_entry_version_ids/{i}", related, observed | active)
     check("/assessment/owner_object_id", output.assessment.owner_object_id, owners)
     if output.proposal is not None:
         targets = {request.target_entry_version_id} if request.target_entry_version_id else active
         check("/proposal/target_entry_version_id", output.proposal.target_entry_version_id, targets)
-    if not issues:
+    if not issues or unrepairable:
         return None
     return LearningReferenceRepair(rejected_response_json=raw.decode("utf-8"), issues=tuple(issues))
 
@@ -169,3 +219,28 @@ def reference_repair_schema(repair: LearningReferenceRepair) -> dict[str, Any]:
             }
         },
     }
+
+
+def unsupported_quote_feedback(
+    request: LearningHypothesisRequest, output: LearningHypothesisOutput
+) -> list[dict[str, str]]:
+    """Describe unsupported quotations using only the already issued source packet."""
+    if output.assessment is None:
+        return []
+    statements = {e.entry_version_id: e.statement for h in request.trajectories for e in h.entries}
+    issues = []
+    for i, case in enumerate(output.assessment.cases):
+        for j, ref in enumerate(case.observations):
+            source = statements.get(ref.entry_version_id)
+            if source is not None and resolve_learning_quote(ref.quote, source) is None:
+                issues.append(
+                    {
+                        "path": f"/assessment/cases/{i}/observations/{j}/quote",
+                        "entry_version_id": ref.entry_version_id,
+                        "rejected_quote": ref.quote,
+                        "source_statement": source,
+                        "reason": "Quotation is not an exact supported source span; copy a "
+                        "contiguous clause without unmarked omissions or punctuation changes.",
+                    }
+                )
+    return issues

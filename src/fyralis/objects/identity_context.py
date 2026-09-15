@@ -40,6 +40,10 @@ class IdentityContextReader:
         trigger_id: EvidenceId,
         context_ids: tuple[EvidenceId, ...],
         as_of_sequence: int | None,
+        *,
+        candidate_names: tuple[str, ...] | None = None,
+        checked_names: tuple[str, ...] = (),
+        candidate_ids: tuple[ObjectId, ...] = (),
     ) -> tuple[IdentityContext, int]:
         trigger = self.evidence.get(tenant, trigger_id, principal)
         if trigger is None:
@@ -57,6 +61,44 @@ class IdentityContextReader:
             if not trigger.evidence_sequence <= cutoff <= available["n"]:
                 raise IdentityValidationError("identity as-of cutoff is unavailable")
             version = _registry_version(cur, tenant)
+            # Scope through the existing name/alias indexes before hydrating Objects.
+            scope_sql = ""
+            scope_args: tuple[object, ...] = ()
+            if candidate_ids:
+                scope_sql = " AND o.object_id=ANY(%s)"
+                scope_args = ([str(i) for i in candidate_ids],)
+            elif candidate_names is not None:
+                scope_sql = (
+                    " AND o.object_id IN ("
+                    "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
+                    "AND normalized_name=ANY(%s) UNION "
+                    "SELECT object_id FROM objects.object_aliases WHERE tenant_id=%s "
+                    "AND normalized_alias=ANY(%s) UNION "
+                    "SELECT object_id FROM objects.objects WHERE tenant_id=%s "
+                    "AND to_tsvector('simple',normalized_name) @@ to_tsquery('simple',%s) UNION "
+                    "SELECT object_id FROM objects.object_aliases WHERE tenant_id=%s "
+                    "AND to_tsvector('simple',normalized_alias) @@ to_tsquery('simple',%s))"
+                )
+                token_sets: list[frozenset[str]] = []
+                for terms in sorted(
+                    {frozenset(identity_label_terms(name)) for name in candidate_names},
+                    key=lambda group: (len(group), sorted(group)),
+                ):
+                    if terms and not any(previous <= terms for previous in token_sets):
+                        token_sets.append(terms)
+                token_query = " | ".join(
+                    "(" + " & ".join(sorted(terms)) + ")" for terms in token_sets
+                )
+                scope_args = (
+                    str(tenant),
+                    list(candidate_names),
+                    str(tenant),
+                    list(candidate_names),
+                    str(tenant),
+                    token_query,
+                    str(tenant),
+                    token_query,
+                )
             rows = cur.execute(
                 "SELECT o.object_id FROM objects.objects o WHERE o.tenant_id=%s "
                 "AND o.created_registry_version<=%s "
@@ -70,7 +112,9 @@ class IdentityContextReader:
                 "AND NOT EXISTS (SELECT 1 FROM objects.identity_definition_support s, "
                 "unnest(s.evidence_ids) sid JOIN evidence.items e ON e.evidence_id=sid "
                 "WHERE s.tenant_id=o.tenant_id AND s.object_id=o.object_id "
-                "AND e.tenant_id=o.tenant_id AND e.evidence_sequence>%s)",
+                "AND e.tenant_id=o.tenant_id AND e.evidence_sequence>%s)"
+                + scope_sql
+                + (" ORDER BY o.object_id LIMIT 65" if candidate_names is not None else ""),
                 (
                     str(tenant),
                     version,
@@ -78,6 +122,7 @@ class IdentityContextReader:
                     sorted(principal.compartments),
                     cutoff,
                     cutoff,
+                    *scope_args,
                 ),
             ).fetchall()
             cache: dict[EvidenceId, Evidence | None] = {trigger_id: trigger}
@@ -219,8 +264,13 @@ class IdentityContextReader:
             if sum(len(s.text) for s in sources) + len(c.content) > 48000:
                 raise IdentityValidationError("identity context budget exceeded")
 
+            trigger_source = source(trigger)
+            if candidate_names is not None and trigger_source.author_object_id is not None:
+                author_id = str(trigger_source.author_object_id)
+                if not any(r["object_id"] == author_id for r in rows):
+                    rows = [{"object_id": author_id}, *rows]
             candidates = []
-            for row in rows:
+            for row in rows[:64] if candidate_names is not None else rows:
                 item = self.objects.get(tenant, ObjectId(row["object_id"]), principal)
                 if item is None:
                     continue
@@ -250,6 +300,21 @@ class IdentityContextReader:
                     for a in aliases
                     if all(visible(EvidenceId(e)) is not None for e in a["evidence_ids"] or [])
                 }
+                if (
+                    candidate_names is not None
+                    and not candidate_ids
+                    and item.object_id != trigger_source.author_object_id
+                ):
+                    labels = {
+                        normalize_alias(item.canonical_name),
+                        *(normalize_alias(a) for a in allowed),
+                    }
+                    if not labels.intersection(candidate_names) and not any(
+                        terms <= identity_label_terms(label)
+                        for label in labels
+                        for terms in token_sets
+                    ):
+                        continue
                 candidates.append(
                     IdentityCandidate(
                         object_id=item.object_id,
@@ -288,11 +353,11 @@ class IdentityContextReader:
                 return (-int(str(item.object_id) in linked_ids), -score, str(item.object_id))
 
             candidates.sort(key=rank)
-            complete = len(candidates) <= 256
+            complete = candidate_names is None and len(candidates) <= 256
             selected = candidates[:256]
             # Each candidate gets its introduction; the most relevant also get two later examples.
             # Excerpts are exact substrings, never concatenated into synthetic source evidence.
-            for index, selected_candidate in enumerate(selected):
+            for index, selected_candidate in enumerate(selected if candidate_names is None else ()):
                 family = [str(selected_candidate.object_id)]
                 pending = list(family)
                 while pending:
@@ -373,9 +438,29 @@ class IdentityContextReader:
                 selected[index] = selected_candidate.model_copy(
                     update={"evidence": tuple(excerpts)}
                 )
-            return merge_identity_excerpts(IdentityContext(
-                trigger=source(trigger),
-                context=tuple(sources),
-                candidates=tuple(selected),
-                candidate_coverage_complete=complete,
-            )), version
+            return merge_identity_excerpts(
+                IdentityContext(
+                    trigger=trigger_source,
+                    context=tuple(sources),
+                    candidates=tuple(selected),
+                    candidate_coverage_complete=complete,
+                    checked_candidate_names=checked_names if len(rows) <= 64 else (),
+                )
+            ), version
+
+
+def identity_candidate_names(text: str) -> tuple[str, ...]:
+    """Cheap candidate hints only. Missing candidates remain discoverable through lookup."""
+    words = re.findall(r"[\w@]+(?:[-.][\w]+)*", normalize_alias(text))[:256]
+    return tuple(
+        dict.fromkeys(
+            " ".join(words[start : start + size])
+            for size in range(1, 6)
+            for start in range(len(words) - size + 1)
+        )
+    )
+
+
+def identity_label_terms(text: str) -> set[str]:
+    # tsquery grammar characters are excluded; these are candidate terms, not SQL fragments.
+    return set(re.findall(r"[^\W_]+", normalize_alias(text)))

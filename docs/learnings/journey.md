@@ -1,15 +1,420 @@
 # Implementation journey
 
-Latest status (2026-09-11): G1 durable foundations now implemented on
-codex/unified-identity-assimilation: shared identity preparation/application and the real semantic
-runtime continuation. PostgreSQL tests carry a newly created Object into State without provider calls.
-The outer shared ingestion coordinator, Search/checkpoint replay, workflow integration and live pilot
-remain incomplete. G0 live results are unchanged. See artifacts/unified-identity-g1-foundation/report.md.
+Merge acceptance (2026-09-15): user authorized merging the qualified semantic-consistency branch
+into local main with numerical-summary compression recorded as a non-blocking quality limitation.
+Targeted source/State/citation gates and 498 provider/app tests pass; this is not complete semantic
+preservation or production qualification. Historical local-main notes and raw receipts are preserved.
+See docs/reports/semantic-consistency-merge-20260915.md for the merge scope and proof boundaries.
+
+Semantic-gap follow-up (2026-09-15), `codex/semantic-consistency-repair`: shared claim-boundary
+guidance and complete assessed-citation provenance are implemented. Six bounded conversations
+qualified separate implementation/acceptance, obligation-versus-fulfillment, Sara same-ID Done,
+and direct HBR exclusion lineage. Original databases/history are preserved; Sara/Learning replay
+call-free. A newly exposed bootstrap-only Investigation lookup bug is repaired and passes actual
+MCP tests; the final successful live Sara run did not exercise lookup. 498 provider/app tests,
+73 targeted Learning regressions, 13 lookup tests, lint, types and public contracts pass.
+Learning still compresses some numeric qualifications, so broad semantic qualification and merge
+remain open. No full238 re-ingestion or merge. Report: artifacts/semantic-gap-followup-20260915/report.md.
+
+Semantic-consistency repair (2026-09-15), branch `codex/semantic-consistency-repair`: dynamic
+Investigation contracts/lookup/reuse/supersession, focused staged State review, and durable fair
+Learning work are implemented. Existing Rook238 databases and the dirty baseline are preserved.
+Live Sara now revises the same assignment ID to Done and replays call-free. Three generated-State
+transitions retain rationale and success criteria, then apply an explicit rationale correction.
+Two native Learning passes exercised retained maintenance without a State write and Search-backed
+employee/comparison findings. Retrieval-backed QA and directed traceability maintenance also completed
+and replayed call-free. Final checks:489 provider/app tests,685 semantic tests; one historical fixture
+check is blocked by an absent archived bundle. Later draft-guard integration checks pass. These
+bounded cases do not establish full238 semantic repair, autonomous employee selection, or lower
+token cost. Unsupported fulfillment wording and a fused question remain observed semantic risks.
+Report and exact receipts: `artifacts/semantic-consistency-repair-20260915/`.
+
+Rook238 continuation completed (2026-09-15): all238 exact fixture records assimilated, all238 routes published,38 physical batches complete, and call-free checkpoint replays verified. Original48/history preserved. Final public Learning recovery completed all3 previously unsettled targets in one new-context pass through observed sequence310. Six completed Learning jobs plus one preserved superseded failure.185 focused tests,156-file type check, contracts and lint pass. Known semantic omissions remain accepted; embeddings disabled; no production-default adoption or merge. Report: artifacts/rook238-continuation-20260915/report.md.
+
+Latest bounded live qualification (2026-09-15): all three exact-checkpoint microbatches completed
+and replayed call-free. Evan's QRY-31 recovery and Sara's same-ID Done transition pass; Anchor/Hana
+update correctly, but Priya's own progress and existing investigations remain unchanged. Initial data
+packets and identity cards match the three failed cases exactly. Six calls: one timeout retry,
+one entry-ID correction and one investigation citation repair; no identity-tool rejection or empty
+finish repetition. Known366878 input/17063 output excludes unreceipted timeout usage;12.7min case
+execution. Preserved75/75/78 prior State versions and original48/41/81 Evidence/Object/version counts.
+Evan passed with restored initial State on retry; exact code-mode projection remains unavailable.
+No runtime change, merge or full-demo extension; broad semantic gate remains open. Report:
+artifacts/state-context-live-20260915/report.md.
+
+Latest repair (2026-09-15): shared finalization now checks for existing State exposed only by
+terminal identity acceptance, including no-change submissions. Such output cannot publish before
+one reconsideration using the existing terminal-correction budget; the normal tool-first path and
+safe new-Object joint creation remain one invocation. Empty MCP deltas explicitly retain prior
+context.148 distinct provider-free checks pass across the main suite and recovery follow-up;
+the new negative control fails against the preserved old method. Exact Evan/Sara object deltas
+survive real MCP transport and test-consumer merging, not yet live-model consumption proof.
+Lint, types and public contracts pass;10 pre-existing import violations are unchanged. No paid calls,
+original database changes or merge. Semantic live qualification remains open. Report:
+artifacts/state-context-readiness-20260915/report.md.
+
+Latest Rook first48 continuation (2026-09-15): completed48/48 in a preserved checkpoint clone.
+Eight additional calls (15/18 campaign), zero new timeouts/repairs/tool rejections; five resumed shared
+batches replay call-free. Final48 Evidence,41 Objects,68 questions/81 versions; originals and State
+history unchanged. The bookkeeping fix passed, but semantic qualification failed: Anchor handoff
+updates omitted without State fetch, and delivered Evan/Sara entries left stale; Sara Done exists
+only under a new harness answer. No merge. Continuation557572 input (256768 cached),33700 output,
+14.9min. Learning/QA/full two-month behavior not tested. Report:
+artifacts/rook48-single-authority-resume-20260915/report.md.
+
+Latest repair (2026-09-15): removed duplicate source-level update lists. Required prose comparison
+precedes candidates; only candidates specify executable changes. Retired exact-equality gating and
+its rejection tests; no additional LLM stage or persistence change.137 scoped provider-free tests
+pass, including shared publication/replay and exact captured Rook proposals after explicit test-only
+metadata translation. Lint/types and public-contract checks pass. The repository architecture check
+has10 verified pre-existing, unchanged violations. No live rerun; checkpoint remains17/48. Report:
+artifacts/source-comparison-single-authority-20260915/report.md.
+
+Latest fresh Rook qualification (2026-09-15): stopped at17/48 completed records;25 sources
+stored,37 Objects and60 questions/62 versions. Two timeouts retried; seven physical calls total.
+The next batch proposed all three ANC-41 updates but omitted Hana/Anchor from T004's duplicate
+comparison list. Exact-equality normalization raised before repair. Offline adding only those two
+IDs passes normalization; downstream admission is not proven. Farah's Cedar-only protected-time
+scope recurred. Both completed shared replays are call-free and prior State versions unchanged.
+No runtime change or merge; later Sara/Done and corrected-result gates not reached. Report:
+artifacts/rook48-source-comparison-20260915/report.md.
+
+Latest live qualification (2026-09-14): both explicit source-comparison cases pass. Evan/Nikhil
+existing entries now include recovered command with receipt/sign-off unconfirmed; Sara's existing
+entry becomes Done and Loom's benchmark entry preserves its limits and separate Juniper test.
+Both batches completed and replayed call-free, preserving91/101 prior versions. Three calls total,
+no timeout; two corrected identity-tool rejections and one successful investigation citation repair.
+No runtime change, merge or full Rook run. Report:
+artifacts/source-comparison-live-20260915/report.md.
+
+Latest repair (2026-09-14): source reviews explicitly compare existing answers before drafting
+candidates. Only declared changed entries need matching proposals; unrelated entries remain optional.
+State explanation strings now pass, and generated schema matches conditional Python shape checks.
+158 provider-free tests pass, including all six exact failed reason-bearing candidates and same-ID
+Evan/Sara transitions. No live calls, merge or push. Semantic choice remains live-unqualified. Report:
+artifacts/source-comparison-repair-20260915/report.md.
+
+Latest live check (2026-09-14): source-review routing is not live-qualified. Both fresh cases
+failed before State publication because State candidates supplied explanatory reason strings while
+Python validation required null (the schema allowed strings). Both also chose only new questions,
+despite delivery of the old Evan/Sara/Loom entries. Two calls, no timeout or identity rejection;
+341897 input (258816 cached),9737 output. Zero State updates. No runtime change or merge. Report:
+artifacts/source-review-live-confirmation-20260915/report.md.
+
+Latest repair (2026-09-14): shared source reviews now route both changed answers to exact existing
+entry IDs and genuinely new questions to additions. Removed the shared changed-answer path from
+response.objects and replaced its ordinary output instructions instead of appending an override.
+Evan/Sara traces supplied old entries but the mandatory new-only review favored evidence-only or
+parallel company entries.88 focused provider-free tests pass, including same-ID PostgreSQL updates,
+late MCP Search and replay. No live rerun, merge or push. Report:
+artifacts/source-review-reconciliation-fix-20260915/report.md.
+
+Latest live confirmation (2026-09-14): final repair-prevention runtime used three of four allowed
+calls for Sofia/standup and Sara/Done. Identity submissions accepted without rejection, but the semantic
+gate fails: delivered existing entries were left stale while Evan recovery was evidence-only and Sara
+Done was added under a new company question. Sara completed/replayed with one citation repair. Sofia
+hit a retained-investigation checkpoint defect; corrected clone recovered/replayed its saved attempt
+without provider calls. No runtime change or merge. Report:
+artifacts/repair-prevention-live-confirmation-20260915/report.md.
+
+Latest implementation (2026-09-14): repair prevention is implemented on `codex/repair-prevention` in
+`/Users/rachinkalakheti/Documents/ChatGPT/fyralis-unified-identity`.193 final provider-free tests pass;
+lint/types/contracts pass. Five bounded live calls: allocation passes both Evan roles; Sofia review
+passes but standup person coverage weakens; one invalid checkpoint attempt is excluded from quality;
+Sara stops at the cap after an initial-context support issuance mismatch. The mismatch is fixed and
+the exact saved Sara interpretation publishes/replays offline with zero calls, preserving101 prior
+versions. Final partial-withdrawal/diagnostic/issuance fixes lack fresh live confirmation. No full Rook,
+merge or push. Source baseline and immutable receipts retained. Report:
+artifacts/repair-prevention-20260915/report.md.
+
+Latest live status (2026-09-14): one isolated replay of Rook records45–48 passes the Sara/LNS-22
+regression. Real Search discovers the exact old entry; the model revises it to v3 with Done and
+research/customer exclusions, and revises Loom's existing benchmark entry. All101 prior versions and
+unrelated current entries remain unchanged. Two calls/two Searches, one successful investigation-only
+repair, no timeout, call-free replay;138.8s,195877 input (107008 cached),5150 output. Uncached input
+increased against the old final batch, so no cost-win claim. Prompt is the authorized repair beyond
+unchanged local main. One live case, not general semantic or full-demo qualification. Report:
+artifacts/shared-identity-batch/rook-sara-live-20260915/report.md.
+
+Latest repair status (2026-09-14): shared assimilation reconciles existing affected questions before
+new-question nomination. State-first MCP delivery removes duplicate source bodies/Object cards while
+preserving authorship and document metadata. Required reviews use trusted support independently of
+rendered basis. 181 final targeted provider-free tests pass; an additional runtime/evaluator suite has
+113 passes and one missing historical-receipt failure (overlapping suites). Scripted four-stage Sara
+sequence updates the same status entry to Done, preserves scope/unrelated role, and replays call-free.
+Actual MCP packet is 31% smaller; Sara appears near 7k rather than 85k characters. No paid run or live
+semantic success claim. Report: artifacts/shared-identity-batch/reconcile-existing-first-20260915/report.md.
+
+Previous repair status (2026-09-14): shared reconciliation now enforces only source-linked required
+reviews and delivers State uniformly through initial prompts and identity/Search tools.141 tests
+pass on final code; lint/types/contracts pass. Rook continuation from cloned17 completed48/48 in10
+calls, with1 timeout retry and2 successful semantic repairs; shared replay is call-free. Final
+prompt cleanup and standalone native Search schema expansion were tested provider-free after the
+frozen live run. Sara's status missed the later harness Done transition; inherited Cedar scope
+and current capture-uncertainty concerns remain. Report:
+artifacts/shared-identity-batch/rook48-optional-review-20260915T000527Z/report.md.
+
+Previous status (2026-09-14): fresh current-policy Rook test reached 17/48 completed records,
+with 25 sources appended, 36 Objects and 66 current questions/68 versions. Two timeouts and three
+semantic repairs recovered; the final 18–25 batch failed because 58 entries returned through identity
+tool context were omitted while the five initial company entries were decided. One earlier missing
+Oscar decision recovered in a cloned checkpoint. Ten invocations; no runtime change. Both completed
+shared batches replayed call-free, sources/State preserved. Cedar scope overstatement recurred;
+arrival and benchmark-correction gates were not reached. Report:
+artifacts/shared-identity-batch/rook48-fresh-retry-20260914T231052Z/report.md.
+
+Previous capture status (2026-09-14): bounded capture comparison completed. Both broad and separate questions
+lost current full-capture uncertainty on arrival; an additional prompt paragraph failed and was
+restored exactly. Three fresh shared records completed with automatic project identity, one timeout
+retry and call-free replay; explicit confirmation and investigation closure pass, ambiguous-arrival
+retention remains insufficient. Nine invocations; no live Search or semantic repair.175 candidate
+checks and49 restored workflow/repair checks pass (overlapping suites). No retained runtime change
+in this follow-up or Rook rerun. Report:
+artifacts/shared-identity-batch/capture-question-boundaries-20260914/report.md.
+
+Previous policy status (2026-09-14): shared State meaning policy aligned with ordinary State;175 scoped tests,
+lint/types/contracts pass. Bounded generated-State checks preserve independent roles, proposed
+pairing terms and corrected benchmark limits, but full-capture uncertainty still disappears on
+arrival. Shared stage3 hit timeout then pronoun/repair-budget/generation failures; an isolated normal
+semantic repair admitted the recorded correction and replayed call-free. Seven provider invocations
+total, including one timeout. Semantic and shared-workflow qualification remain partial; no Rook rerun.
+Report: artifacts/shared-identity-batch/semantic-policy-repair-20260914/report.md.
+
+Previous first48 status (2026-09-14): first48 Rook records complete (July1–10),29 active questions/42 versions,
+39 Objects. Repaired Search-related disappearance and missing Search State-delta delivery. Final
+retry one94.883s call,144665 input (107392cached),4652 output, call-free replay, no fresh Search.
+Entry-preservation fix cleared live; new Search delta delivery has provider-free proof. Incremental
+mixed-runtime history, not fresh all48 qualification. Semantic caveats remain; no Learning/QA.
+Report: artifacts/shared-identity-batch/rook48-20260914T193549Z/report.md.
+
+Previous checkpoint (2026-09-13): the compact shared identity batch entry point now carries held fresh
+sources through PostgreSQL identity, actual Search, State admission and workflow receipts. A bounded
+paired live batch completed, with comparable retained facts but no token-efficiency win. Broader
+G1 revision/attempt-generation recovery, G2 and default adoption remain open. See
+artifacts/shared-identity-batch/report.md.
 
 This file has two layers: the current position is updated when implementation state changes, while
 dated journey entries are append-only and preserve what happened, including mistakes and recovery.
 
 ## Current implementation position
+
+- 2026-09-14 repair prevention: one coordinator owns pending identity dispositions and recovery;
+  candidate/source issuance follows actual delivered material; fresh unanchored proposals cannot
+  silently commit; observed-State grammar does not grant identity; scoped repair and precise
+  rejection accounting are implemented.193 provider-free tests and saved Sara publication/replay
+  pass. Live quality is partial, bounded to five calls; final follow-up fixes require a fresh
+  small qualification before broader adoption. See repair-prevention report and lifecycle inventory.
+
+- 2026-09-14 fresh current-policy Rook test is incomplete at 17/48. Actual shared identity/Search,
+  normal repair and call-free completed-batch replay ran. Initial single-row omission recovered;
+  a later response omitted 58 entries present in identity-tool receipts but absent from its initial
+  prompt, deciding only five initial company entries. Exact client/model-visible consumption remains
+  unproven; do not mislabel this as a missing-server-data defect. No runtime/policy change or further
+  blind missing-decision retry. Final State remains intact; capture-arrival and Loom correction not
+  reached, Cedar overstatement recurred. Ten invocations, two timeouts with unknown usage. See
+  artifacts/shared-identity-batch/rook48-fresh-retry-20260914T231052Z/report.md.
+
+- 2026-09-14 capture-boundary diagnostic rejects question separation as a sufficient repair for
+  the tested omission: both arms reinterpret unresolved full-capture scope as arrival uncertainty.
+  One general scope-preservation paragraph also fails and is reverted. All runtime bytes match
+  this follow-up's starting snapshot. Fresh three-record shared workflow completes after one
+  transport timeout retry, with two Objects, five current questions/ten versions, unchanged source
+  text and call-free replay. It preserves the earlier uncertainty only as history on arrival;
+  explicit later confirmation correctly updates scope/schema/manifest and closes the inquiry.
+  Zero live Search or semantic repair;49 restored workflow/repair tests pass. Existing semantic
+  preservation and shared terminal-attempt recovery gates remain open. No large run/adoption.
+  See artifacts/shared-identity-batch/capture-question-boundaries-20260914/report.md.
+
+- 2026-09-14 ordinary and shared State use one meaning policy, with transport-specific wire rules.
+  Removed conflicting provider materiality/currentness rules and issued-question-first ordering.
+  Kept identity/citation/admission/storage checks and explicit issued-row accounting. Four runtime
+  files changed; no migration, config, new model stage or edit machinery.175 provider-free tests
+  passed; one historical receipt-dependent test is unavailable. Live proof is partial: baseline
+  stopped at stage2; candidate completed two shared stages, then recovered the recorded stage3
+  proposal through ordinary semantic repair in a clone. Capture-completeness omission remains.
+  The current branch contains this authorized policy change beyond local main; no merge/adoption.
+  See artifacts/shared-identity-batch/semantic-policy-repair-20260914/report.md.
+
+- 2026-09-13 explicit fresh-source shared batch integration implemented on codex/compact-shared-identity.
+  Accepted identity/Search and post-State/route recovery have PostgreSQL tests. One two-record live
+  pair completed: shared1 session,105656 input(67200cached),2021 output,51.2s; separate3 sessions,
+  37620 input,1652 output,52.1s. Both retain purpose, milestone and zero-data-loss/latency non-waiver.
+  Shared additionally searched and opened a gate investigation. No demonstrated token win/default
+  adoption. Exact final cleanup has provider-free proof only; harness metadata correction is separately
+  recorded without rewriting receipts. See artifacts/shared-identity-batch/report.md.
+
+
+- 2026-09-13 compact shared-identity first stage implemented on codex/compact-shared-identity.
+  Scoped indexed candidate preparation, source-backed cards, durable source tools and delta acceptance
+  pass provider-free controls. S016's retained 52-candidate packet:108232→19331 input tokens,
+  32.4→7.8s, both no State change. Creation/ambiguity efficiency remains mixed; diagnosed and repaired
+  missing creation-kind guidance. Eight bounded provider-core sessions; no full demo/default switch.
+  Production shared batch/route/reconsideration coordinator remains incomplete. Report and receipts:
+  artifacts/identity-efficiency-implementation/report.md. Inherited work and main preserved.
+
+- 2026-09-13 first20% source-only Rook campaign completed with mixed quality:48/238 records,
+  automatic identity, six completed assimilation batches, one rejected native Learning investigation,
+  and four useful QA answers. Source/identity and QA replays were call-free. State omitted staffing
+  and SDK exclusion details; Search recovered staffing. Learning read an explicit close row presented
+  as observed material, then admission rejected its basis (`learning_basis_contains_closed_state`).
+  Narrow source-adapter/initial-letter anchoring repairs passed55 tests and static checks. A final
+  provider timeout recovered through the existing workflow after advancing the frozen demo clock;
+  corrected harness Learning API invocation required no ingestion replay.71 corrected-campaign model
+  sessions,80.6min wall time; original failed campaign retained separately. This is recovered partial
+  qualification, not clean all-green/full-company/production proof. See artifacts/rook-first20-auto/report.md.
+
+- 2026-09-13 inference-limit prompt experiment rejected: four frozen cases, eight paired native
+  sessions. Candidate omits the accepted JF-9 exception on broad Rook scope while baseline preserves
+  it; both pass narrow comparison, transferred archive exception and irrelevant-policy controls.
+  Previous wrapper restored exactly; earlier retrieval repairs preserved.102 provider-free tests
+  pass on candidate. No new field/schema, publication run or production adoption. See
+  artifacts/learning-inference-limits/report.md.
+
+- 2026-09-13 question-aware Learning repair: shared preparation/Search preserve pins and rank optional
+  current State by investigation terms; lexical Search prioritizes full text over titles.325 provider-
+  free tests and static checks pass. Three fresh live cases preserve sources and replay call-free:
+  Search-dependent publication and Luis trajectory pass; pilot now retains formal recovery evidence
+  but still omits the accepted JF-9 latency exception despite reading it. Full semantic completeness
+  remains failed. No budget/schema/default change. See artifacts/learning-question-coverage-repair/report.md.
+
+- 2026-09-13 completed the previously omitted live Learning gates after user correction:6 additional
+  sessions. Directed Search-to-belief, Luis/Mei dated employee trajectories, actual retirement and
+  numeric-update qualifier preservation pass. Pilot current/future completeness FAILS: explicit
+  recovery-evidence requirement and accepted JF-9 exclusion omitted; no Search despite incomplete
+  histories. Read-only natural-query probes miss the record; a matching State-dimension query finds
+  it. Runtime unchanged from277 passing tests, all six live replays call-free, sources preserved.
+  Directed capability is separate from autonomous question choice. See
+  artifacts/learning-full-qualification-completion/report.md.
+
+- 2026-09-13 full bounded Learning qualification on codex/learning-token-efficiency:277 tests pass;
+  eight live sessions across six cases produced bounded cross-project findings, maintenance, a genuine
+  7%→2% correction preserving two sibling heads, and inquiry resumption. Found/repaired native MCP
+  JSON/Python tuple rehydration failure for resumed inquiries; actual SDK tests and final live Search
+  repeat pass. Sources/history preserved and all replays call-free.1,662,668 input (239,692 uncached),
+  22,082 output. Search-dependent new-belief publication, deep employee trajectories and earlier
+  re-entry-qualification retention remain unproven live; production default unchanged.
+  See artifacts/learning-full-qualification/report.md.
+
+- 2026-09-13 small autonomous native Learning pass completed:12 trigger versions, one conversation,
+  two retained-belief revisions, no novel question, no Search, no rejection/truncation, call-free replay.
+ 217224 input/27784 uncached/3784 output;107.1s including runtime/replay. Search-to-publication and
+  future Loom re-entry qualification remain unproven. Fixed an observed maintenance false positive:
+  only support revisions newer than the target's recorded basis now force review.154 provider-free
+  tests and same-frontier clone proof pass; required reviews2→1. No post-fix live call/default change.
+  See artifacts/learning-autonomous-small/report.md.
+
+- 2026-09-13 native selection now returns the first prepared question on codex/learning-token-efficiency.
+  Later preparation, source text, admission and defaults are unchanged. 120 provider-free tests pass.
+  One frozen-question live check:8 responses versus10,182595 input versus210179; uncached input is
+  essentially unchanged. No separate prepare, repair, duplicate payload or truncation. The proposal
+  omits a future Loom re-entry condition present in its cited observations, so quality equivalence
+  remains unproven. No autonomous discovery/live publication or large run in this check.
+  See artifacts/learning-selection-preparation/report.md.
+
+- 2026-09-13 native Learning token-efficiency milestone complete on codex/learning-token-efficiency.
+  Compact JSON, conversation-local O/S/E references and single-copy settlement acknowledgements pass
+  114 provider-free tests. Retained-workload sizing estimates29.3% less input; final small Rook assay
+  uses27.2% less input and21.9% less uncached input, with exact quotations and later scope acceptance.
+  Three single-question live sessions total; no large backlog/Assimilation run or default adoption.
+  Fixed Search expansion is a bounded diagnostic, not real Retrieval/publication qualification.
+  See artifacts/learning-token-efficiency/report.md for wording nuance and proof limits.
+
+- 2026-09-12 structured native Learning delivery is live-qualified on the bounded Rook gates.
+  Final v3:162 tests pass; four conversations drain0→64→112→179→198, ten questions settle into
+  five final heads, with no repeated preparation or visible truncation. One quote repair recovers.
+  Worker replay is call-free. A new-output correction changes only Loom to2%, preserves four other
+  heads and reaches Evidence-cited QA; maintenance/QA replay is call-free. Failed v1/v2 intermediates
+  remain evidence. No default adoption. See artifacts/unified-learning-structured-material/report.md.
+
+- 2026-09-12 preparation-reader LIVE gate failed: instrumented frozen-question comparison reproduced
+  truncation→wrapper parsing→re-fetch/filter with old delivery. New reader shifted repeats to page
+  requests, exhausted32-tool budget and never submitted. Provider-free99-test result is unchanged;
+  it does not qualify model usage. No default adoption. See artifacts/unified-learning-repeat-live/report.md.
+
+- 2026-09-12 continuous Learning preparation delivery repaired: first packet once, compact repeats,
+  bounded exact-material reader and delta Search.99 provider-free tests and saved-Rook delivery proof
+  pass. Historical model-visible truncation remains unknown; no live rerun/default adoption.
+  See artifacts/unified-learning-preparation/report.md.
+
+- 2026-09-12 repaired worker live gate passed: four passes reach198,193 eligible observed versions
+  presented, four final learned entries. Call-free four-pass acknowledgement replay passed. A fresh
+  controlled correction directly challenged only Loom, updated7%→2%, preserved three unrelated heads,
+  and produced a correct Evidence-cited answer. Native default adoption remains separate; repeated
+  preparation/quotation repairs still add overhead. See artifacts/unified-learning-backlog-live/report.md.
+
+- 2026-09-12 frozen worker backlog drainage repaired: shared worker continues bounded passes to its
+  cutoff, recovers premature completed jobs without new batches and preserves previous completions.
+  43 provider-free tests pass. Rook clones reach64→112→179→198 in both paths;193 eligible versions
+  reviewed,5 excluded by existing visibility policy. No live rerun/default adoption.
+  See artifacts/unified-learning-backlog-repair/report.md.
+
+- 2026-09-12 downstream QA/correction is mixed: three source-grounded answers and Loom's same-entry
+  7%→2% correction passed, but worker adoption is BLOCKED by backlog progress mismatch. The pilot's
+  worker consumed26 batches while Learning advanced64/198, leaving134 observed versions pending
+  despite not_due. Next maintenance re-reviewed ownership and found the new correction through Search,
+  not its frontier. Earlier worker proof covers execution/recovery, not full drainage.
+  See artifacts/unified-learning-downstream/report.md.
+
+- 2026-09-12 bounded native worker clone pilot passed: one pass over 26 real retained batch receipts,
+  cutoff 198, two autonomously selected/Search-assisted findings, two successful quote reassessments.
+  Competing-worker exclusion, not-due repeat and lost-worker-ack recovery passed without duplicate
+  effects/calls. Default remains standalone; downstream QA/adoption still open.
+  See artifacts/unified-learning-worker-pilot/report.md.
+
+- 2026-09-12 captured Rook quotation correction passed one live session (42.9s): corrected exact
+  source quotes, published a bounded company-owned Harbor/Quarry comparison, and replayed call-free
+  without changes. Historical source unchanged. This is a supplied post-Search rejection assay,
+  not autonomous discovery or worker qualification. See artifacts/unified-learning-quote-live/report.md.
+
+- 2026-09-12 continuous Learning now offers one full reassessment for unsupported quotations
+  when narrow reference repair is impossible. Exact source diagnostics, fixed context, unchanged
+  admission and terminal exhaustion pass 44 provider-free tests including real MCP publication/replay.
+  No fresh live model test or worker adoption. See artifacts/unified-learning-quote-reassessment/report.md.
+
+- 2026-09-12 fresh Rook Learning comparison completed all four arms without timeout; each design
+  published five findings across two passes. Continuous Learning retained one terminal citation
+  rejection, so completion is not complete semantic coverage. Two separate Search-dependent live
+  assays published newly retrieved support; all six replays and a Rook recovery clone passed.
+  Worker defaults remain unchanged. See `artifacts/unified-learning-rook-live-v2/report.md`.
+
+- 2026-09-12 Rook Learning contract repairs now pass 109 distinct provider-free regressions and
+  three exact saved-transition publication/replay checks on fresh clones. Shared source-authorship
+  authorization, selected/issued history preservation, satisfiable reference repair and durable
+  native rejection handling are implemented. Full live Rook comparison and worker adoption remain
+  open; historical failures are preserved. See `artifacts/unified-learning-rook-repair/report.md`.
+
+- 2026-09-12 whole-pass live comparison completed: 12 frozen live arms, eight small-case
+  completions with call-free replay, four Rook failures. Shared Person publication mismatch and
+  incomplete quote/reference repair block adoption. Small-case latency improved; semantic superiority
+  and live Search-dependent publication remain unproven. Worker defaults unchanged.
+  See `artifacts/unified-learning-live-comparison/report.md`.
+
+- 2026-09-12 continuous whole-pass Learning implemented on the experimental branch. Discovery,
+  on-demand question preparation, Search, scoped repair and independent publication now share one
+  provider conversation. Pass and question receipts preserve accepted siblings and recover acknowledged
+  results. Worker defaults remain unchanged pending live comparison and worker qualification.
+  See `artifacts/unified-learning-whole-pass/report.md`.
+
+- 2026-09-12 native single-question Learning now uses shared preparation/Search/submission and
+  durable PostgreSQL context/attempt receipts. Acknowledged output resumes publication without a
+  model or reranking; unacknowledged conversation interruption remains indeterminate. Real MCP
+  provider-free tests require discovered support to reach the State writer. Whole-pass discovery,
+  worker adoption and live qualification remain open. See `artifacts/unified-learning-native-runtime/report.md`.
+
+- 2026-09-11 shared Learning runtime operations extracted: ordinary Learning now uses public
+  prepare/Search/submit methods, with 93 provider-free regression tests passing, including real
+  PostgreSQL publication and lost-ack recovery. Native durable coordinator remains unimplemented.
+  See `artifacts/unified-learning-runtime-seams/report.md`.
+
+- 2026-09-11 Learning submission repair: one compact wire schema and counted format correction
+  now replace pre-handler validation in the experimental MCP path. Captured-input regressions and
+  broader integration checks pass (124 tests). Live results are retained under
+  `artifacts/unified-learning-g0/submission-repair`; production activation remains unchanged.
+
+- 2026-09-11 unified Learning: explicit single-question continuous provider/tool core implemented
+  on `codex/unified-learning-conversation`. Real PostgreSQL Search and scoped submission controls
+  have provider-free and bounded live assessment proof; screens are retained under
+  `artifacts/unified-learning-g0`. No durable publication, whole-pass integration or default adoption.
 
 - 2026-09-11 G1 foundation: durable identity apply and cutoffs plus real semantic conversation
   continuation implemented. Ordinary run/resolve share these paths. No shared worker/default selection
@@ -14505,3 +14910,1147 @@ proof creates an Object then writes its State while retaining Evidence and seman
 Initial joint fixture lacked a signal type and correctly entered repair; fixed the fixture, preserving
 its failure receipt. Full ingestion coordination and live qualification remain outstanding, not complete.
 See artifacts/unified-identity-g1-foundation/report.md for proof and lifecycle inventory.
+
+
+## 2026-09-11 — Single-question continuous Learning core
+
+Added an explicit provider entry point and Learning-only tools to the existing gateway. One session
+can Search actual observed State and submit a referenced assessment; current v25 semantic guidance
+and assessment contracts are reused. Search is bounded to one round, submission references use the
+refreshed context, repair freezes unrelated content, duplicate acceptance returns the same receipt,
+and a submission exception cannot invoke the callback again.
+
+Source changes are limited to the provider and gateway. Five new PostgreSQL/MCP controls plus
+existing provider, identity, Search and assessment tests pass. Two setup defects were found during
+live screening: the checker excluded observed related State, and the fallback company was missing
+from the issued owner packet despite registration. Both are corrected and retained as failed harness
+receipts. See `artifacts/unified-learning-g0/report.md` for final screen results and proof boundaries.
+
+Removed now: no production contracts or runtime paths. Preserved deliberately: ordinary Scientific
+Learning, standalone/non-native APIs, historical batch interface, worker scheduling, migrations and
+all earlier identity work. Remaining integration/cleanup gates are recorded in todo.md. Updated the
+plan, journey, decisions, reusable lesson and pending gate record; no empty lifecycle edits.
+
+Final G0 screen `live-20260911T235342Z`: continuous full-case Search yielded a grounded company-owned
+comparison preserving the Comet checksum limit; sparse Search retained a grounded inquiry. Functional
+core gate passed, but latency/token usage worsened and no production default changed. The standalone
+full-case result stayed Atlas-only, so timing is not a matched-quality comparison. Subsequent durable
+integration/adoption still requires the plan's gates.
+
+## 2026-09-11 — Unified Learning tool failure investigation
+
+The first G0 success reports missed pre-handler SDK validation failures. A single instrumented live
+reproduction captured wrong nesting/field names and placeholder submissions used to discover the
+schema; a placeholder exhausted semantic repair, locking out a later valid result. Provider-free
+replay of the sequence fails, while its final payload alone succeeds. No runtime repair or production
+write was made. The original six continuous sessions contained 28 failed submission tool calls;
+their detailed payloads were discarded, so the new diagnostic is separately identified evidence.
+See artifacts/unified-learning-g0/tool-failure-investigation/report.md. Clean-transport and latency
+claims remain unqualified pending a narrow submission-boundary repair and fresh comparison.
+
+
+## 2026-09-11 — Repair the model-facing Learning submission boundary
+
+Shared the current standalone schema with native MCP, supplied the explicit envelope to the model,
+and moved formatting into a bounded counted boundary. Malformed roots and empty assessment
+placeholders can be corrected without reaching terminal semantic admission. Grounding, reference
+repair content preservation, accepted-result idempotency and indeterminate-write protection remain.
+Failed MCP result-content errors are retained with existing credential redaction.
+
+124 targeted tests pass, including captured bad submissions and coherent company loop coverage.
+Removed the legacy experiment's direct domain input adapter; no storage, worker, configuration or
+production selection changed. Shared schema aliases preserve current readers; old receipts and
+failed diagnostic scripts remain historical evidence. Decisions, lessons, pending gates and plan
+were updated meaningfully. Final live findings are in the submission-repair report.
+
+Fresh repaired screen `live-20260912T011540Z`: both continuous controls submitted once with zero tool
+failures/corrections. Full-case Search preserved the company-owned comparison and checksum exception;
+sparse Search retained an inquiry. Elapsed times were 55.6s/39.3s versus 118.6s/76.6s previously.
+Cache accounting differs, so no blanket billable-cost or general performance claim is made.
+
+## 2026-09-11 — Shared Learning operations extracted and regression tested
+
+The ordinary seed runner now consumes prepare_question, search_question and submit_question.
+Existing admission, writer, pending-transition recovery, repairs and completed replay are retained.
+93 selected tests pass. New database-backed checks demonstrate Search-to-publication and recovery
+from a committed write with lost acknowledgement without another model call or duplicate State.
+The old private preparation name was removed and both direct test consumers migrated. No new
+prompt, schema, migration, worker or selector. Native pass/session integration remains the next gate;
+this extraction alone grants no MCP callback durable write lifecycle. See the runtime-seams report.
+
+## 2026-09-12 — Native single-question Learning connected to durable publication
+
+Added an explicitly invoked runtime path and migration 037 for initial/issued context linked to its
+existing attempt. Shared helpers bind acknowledged output to that packet; recovery uses existing
+admission, Investigation and idempotent State publication. No separate writing algorithm, new model
+prompt or worker default. Fault tests cover lost acknowledgements and provider completion loss;
+real MCP tests require Search-discovered State in the published basis, including scoped correction.
+
+Initial integration errors were missing manifest registration and Python-mode decoding of strict
+JSON contracts. Fixed those and updated the migration count. A stronger Search test exposed that
+our connected fixture already supplied all histories; the final fixture uses independent neighborhoods.
+Retain failed receipts and final verification under artifacts/unified-learning-native-runtime.
+The next step is whole-pass question discovery/preparation in one conversation; arbitrary recovery
+of unacknowledged provider reasoning and production adoption are not claimed.
+
+Final native integration verification: 122 selected provider-free tests passed in 71.23 seconds;
+Ruff and mypy pass for changed runtime/tests. No live calls or production activation.
+
+## 2026-09-12 — Discovery and multiple questions unified in one conversation
+
+Added run_pass_with_tools and the provider's whole-pass four-tool surface. Single-question callback
+orchestration and correction moved into shared helpers. Questions prepare on demand so later packets
+see accepted earlier synthesized context. Migration 038 binds the pass to its frozen context and
+independent question receipts. Recovery finishes acknowledged siblings and exposes remaining work;
+it never silently restarts unacknowledged reasoning. The parent records one session, children zero
+additional provider calls. Default worker scheduling/model selection remains unchanged.
+
+Actual MCP testing caught dynamic annotation lookup failing during discovery-tool registration;
+resolving the schema annotation before registration repaired it. Retained failure and final proof:
+artifacts/unified-learning-whole-pass. No live provider run or Rook/worker adoption yet.
+
+Whole-pass closeout: 184 selected provider-free regressions passed in 77.74 seconds; runtime/provider
+Ruff and mypy checks pass. Live semantic/cost and worker qualification remain unclaimed.
+
+## 2026-09-12 — Frozen live whole-pass Learning qualification failed on Rook
+
+Ran three cases twice through standalone and continuous Learning on fresh clones: 30 physical
+provider sessions, no timeouts. All eight small-case arms completed and replayed without calls or
+journal changes; all four Rook arms failed while retaining accepted sibling findings. Investigation
+found an inherited Person/support authorization mismatch and repairs that froze invalid quotes.
+Lost completion acknowledgement was recovered from a live-result clone without duplicate effects.
+Source fingerprints were preserved. No runtime edits or adoption; the report retains exact receipts,
+semantic review and comparison limitations. Updated learnings and qualification TODO; no new
+architectural decision, migration, configuration or cleanup was warranted by this evaluation alone.
+
+## 2026-09-12 — Repair the Rook Learning authority/context/correction boundaries
+
+The deeper investigation traced three publication failures to source-author authority supported by
+observed-State admission but missing from synthesized-State validation. A selected before/after Harbor
+version was loaded and then dropped by history projection. Mixed reference/ellipsis errors received
+repair scopes that froze invalid quotes. The fixes share source-author lookup, retain selected and
+issued context, and issue only executable exact-source repairs. Explicit native rejections settle
+atomically without clearing required maintenance or uncertain writes. Three saved admitted transitions
+now publish/replay on fresh clones; no original run data changed and no live model calls were made.
+Broad 105-test, focused 16-test and final 42-test runs cover 109 distinct cases; lint/type checks pass. Updated
+plan, decisions, learnings and TODO to record the changed contracts and remaining live qualification.
+No migrations, defaults or compatibility paths were added; prior dirty work remains preserved.
+
+## 2026-09-12 — Fresh Rook and Search-dependent live qualification
+
+Kept repaired runtime and latest-main semantic prompt provenance frozen for four counterbalanced
+Rook arms and two separately labeled matched post-selection Search assays. All six completed with
+call-free unchanged replay; original sources remained unchanged. Continuous Rook mean latency was
+187.3s versus 252.0s standalone, with lower uncached input but higher total input. Autonomous questions
+varied, n=2 per design; no statistical or semantic superiority claim. The smaller Search assay used
+more uncached input on the native path, so there is no general cost-saving claim.
+
+Ten Rook findings preserved bounded technical/customer/milestone distinctions. Continuous Rook 1
+lost an ownership comparison to unrepairable shortened quotations but completed its other findings.
+A new recovery clone preserved that atomic rejection and recovered accepted publication acknowledgements
+without calls or effect changes. Search assays started with Atlas only, retrieved Beacon and Comet,
+and published both while preserving the checksum counterexample. This is post-selection Search proof,
+not the full ingestion/worker/QA path. No runtime, migration, configuration, selector, merge or cleanup
+change. Historical failures remain intact. Report: artifacts/unified-learning-rook-live-v2/report.md.
+
+## 2026-09-12 — Bounded quotation reassessment
+
+The rejected Rook handback/task comparison exposed a mismatch between summarized quotations and
+narrow frozen-response repair. Both native Learning entry points now share a fallback permitting one
+complete corrected assessment with the invalid quotations and exact issued source statements.
+Conclusions may change or be withdrawn; the original authority and admission checks still apply.
+This consumes the existing semantic correction allowance and closes further Search. A second invalid
+attempt settles rejection. Narrow reference repair and standalone journaled repair remain unchanged.
+
+44 provider-free tests passed, including the captured Rook submission, malformed/unauthorized/repeated
+correction controls and actual MCP database publication, sibling completion and replay. Strict mypy
+(two runtime files), Ruff and diff checks passed. Initial fixture loading used Python validation on
+JSON arrays; corrected the test to use the existing strict JSON deserialization contract. No runtime
+loosening was needed for that test error. No live rerun, migration, worker activation or commit.
+
+## 2026-09-12 — Live quotation correction on a fresh clone
+
+Passed the original rejected Harbor/Quarry submission through the repaired handler and supplied its
+actual feedback to one live native session with the exact issued context. All quotations became exact
+source spans; normal admission/writer published the bounded comparison once. Replay was unchanged and
+call-free, as was the historical source fingerprint. Latest-main semantic renderers matched and runtime
+hashes stayed fixed. 42.9s, no timeout. Test-only injected preparation and rejection isolate repair;
+no fresh autonomous discovery/Search or worker proof is claimed. An initial clone setup FK error was
+rolled back before provider calls and corrected in the harness on a new clone. No runtime changes.
+Report: artifacts/unified-learning-quote-live/report.md. Existing worker/QA/adoption gates remain.
+
+## 2026-09-12 — Continuous worker backlog pilot
+
+Extracted the existing standalone worker pass into a protected execution seam and used an evaluation-only
+native subclass under the shared real scheduling/lock/snapshot/completion lifecycle. Nine worker tests,
+strict mypy, Ruff and diff checks passed. Application default remains standalone; no schema/config flag.
+On a fresh migrated source clone, staged a fresh consumer scope over 26 actual completed batch receipts.
+One live session completed two autonomous findings in 230.6s. Both unsupported initial quotations were
+reassessed successfully; findings preserve Anchor/Quarry role scope and Loom/Harbor experimental limits.
+Competing worker returned busy; repeated run was not_due; a simulated lost worker acknowledgement
+recovered without model calls or changed Learning effects. Original source fingerprints match.
+Seven preparation calls for two questions are an efficiency limitation. This is a backlog clone pilot,
+not new ingestion or downstream QA/production. See artifacts/unified-learning-worker-pilot/report.md.
+
+## 2026-09-12 — Downstream correction exposed worker progress mismatch
+
+Completed two baseline QA calls, one native maintenance pass and one after-correction QA on fresh
+clones with live embeddings. Relevant learned entries appeared in QA context; released answers cited
+Evidence. Dated synthetic observed correction changed Loom7% to2%±6; same learned entry revised and
+final answer cited the new source. All terminal replays were call-free/unchanged. An initial test
+source without event time was correctly rejected; continuation used a separately dated source.
+
+Strict isolation failed: ownership meaning stayed stable but its entry was also revised due to
+pending older changes. The earlier worker checkpoint was64 against frozen198 despite consuming26
+batch receipts and returning not_due. Subsequent maintenance reached112; new correction at201 was
+outside the frontier and recovered by Search. This narrows the earlier worker-pilot qualification:
+execution and ack recovery passed, full claimed-work drainage did not. No runtime repair/adoption.
+Report: artifacts/unified-learning-downstream/report.md. Source databases and receipts preserved.
+
+## 2026-09-12 — Frozen worker backlog completion repaired
+
+Replaced completion after one bounded pass with deterministic pass continuation using existing receipts
+and fixed snapshot/cutoff/owner. Added job-local completion progress and per-pass/aggregate results.
+Previously premature completed jobs recover without new batches while preserving previous_completion.
+Use acknowledged job/pass progress, not the global cursor that may advance before questions complete.
+No schema/config/prompt change or standalone-default adoption. Current consumers scanned.
+
+43 provider-free tests pass, including both execution paths, no-new-ingestion recovery, crash boundaries,
+no-progress failure and corrections arriving beyond a frozen cutoff. Rook source clones drain through
+198 in four passes, visiting193 currently eligible observed versions and excluding5 under existing
+support visibility. Source fingerprints unchanged; stub discovery does not qualify live semantic quality.
+The initial fixture assertions incorrectly assumed every record was eligible and page sequence spans
+could not exceed64; retained failures show why actual packet membership is the correct bound.
+Report: artifacts/unified-learning-backlog-repair/report.md. Fresh live drainage/correction gate remains.
+
+## 2026-09-12 — Live backlog drainage and isolated correction passed
+
+Fresh frozen Rook clone completed0→64→112→179→198 in four model sessions (991.7s), traversing all193
+currently eligible observed versions.13 accepted results maintain four distinct learned entries.
+Competing-worker exclusion, no-new-ingestion completion and call-free replay of the entire pass chain
+passed. Separate controlled correction clone directly issued only the new observed revision, challenged
+its one dependent learned head, revised it7%→2%, and left three unrelated heads unchanged. Actual QA
+cited the corrected Evidence; maintenance and QA replay were call-free (117.8s,2 sessions,2 embeddings).
+No runtime/schema/default changes or merges. Latest-main Learning renderers verified; candidate runtime
+hashes frozen. Ten quote rejections all recovered, but31 prepare calls for13 results remain inefficient.
+This closes this bounded live gate, not fresh fifth-batch/production operation or causal QA gain.
+See artifacts/unified-learning-backlog-live/report.md and immutable versioned receipts.
+
+## 2026-09-12 — Compact preparation with bounded missing-text recovery
+
+Native whole-pass preparation now delivers once, then returns a notice. A scoped reader recovers exact
+issued observed entries or pages the current question packet. Search returns context changes and receipt
+metadata while validation retains full context. Added MCP registration/strict optional arguments,
+allowlist and tests; no persistence/default change.99 provider-free tests pass, plus a retained Rook
+packet delivery assay:111,673 characters reconstruct exactly, repeat304 characters, Search about187k→12k.
+These are response sizes, not measured live token savings. Historical ephemeral receipts cannot prove
+what tool text the model saw or why it repeated. Existing quote repair untouched. See
+artifacts/unified-learning-preparation/report.md for lifecycle, proof and initial harness/test failures.
+
+## 2026-09-12 — Instrumented repetition cause and reader regression
+
+Two frozen-question sessions retained client-visible code calls and outputs. Old packet29k/Search55k
+outputs truncated; model fetched five times to inspect wrapper, parse embedded JSON and filter increasingly
+small subsets, then submitted. Candidate reader made29 reads, hit32-call cap and did not submit. Old
+121s versus new180s is a single diagnostic, not generalized performance evidence. No database writes or
+production code changes. Generic packet pagination is insufficient; typed compact metadata and scoped
+structured reads including challenged synthesized entries are the next proposed repair boundary.
+Exporter stdout=None postprocessing failed in both arms; original results preserved and independent
+trace/MCP adjudication recorded. See artifacts/unified-learning-repeat-live/report.md.
+
+
+## 2026-09-12 — Structured Learning material and final live gates complete
+
+Replaced native packet/pagination delivery with typed indexes, exact observed/synthesized record reads,
+inline maintenance targets and matching Search deltas. Live tests caught SDK union wrapping, duplicate
+MCP text/structured payloads, coverage-field guidance mismatch and multi-index display truncation.
+Final guidance settles one question before preparing the next inside the same conversation; authoritative
+context, budgets, semantic instructions, admission and quotation repair remain unchanged.
+
+162 provider-free tests pass. Three frozen revised-question trials recover later acceptance. Final v3
+fresh backlog drains to198 in four sessions, with ten settled questions, five final learned heads,
+36 tools and no repeated preparation or visible truncation. One quote repair recovers. Replay is
+call-free/unchanged. A correction on a fresh clone of the new output updates the one dependent head
+to2%, preserves four unrelated heads and reaches actual Evidence-cited QA; both replays are call-free.
+The same control on the earlier frozen baseline also passes. No production adoption, merge or push.
+Changed records: accepted delivery/navigation choices, reusable coverage/display lessons, completed
+repair qualification gate and relevant plans. Detailed lifecycle, limits and immutable failed/successful
+receipts: artifacts/unified-learning-structured-material/report.md.
+
+## 2026-09-13 — Native Learning representation cost reduced
+
+Created codex/learning-token-efficiency and archived the dirty working baseline before changes.
+Native discovery is compact; typed O/S/E handles round-trip to canonical references before existing
+validation. Structured repair feedback stays readable; exact source prose is untouched. Native MCP
+selection/submission now deliver one payload, and accepted output exposes settlement rather than
+full stored audit receipts. Shared semantic instructions and standalone renderer bytes are preserved.
+
+114 provider-free checks, Mypy/Ruff and replay tests pass. Offline sizing over four retained passes
+estimates693,108 fewer cumulative input appearances (29.3%). Three bounded live sessions covered one
+frozen Rook maintenance question. Final v2:210,179 input/32,131 uncached/3,696 output, versus baseline
+288,811/41,131/6,629; no repair, duplicate result or visible truncation. Newly discovered exact sources
+recover later acceptance and the separate Loom re-entry decision. Baseline needed one case-flag repair,
+so timing/usage differences include sampling behavior. Final phrasing is less explicit than baseline
+about full Loom exclusion; its reason and sources state it. Broader semantic equivalence is unproven.
+The v1 explanation used a temporary handle; v2 guides readable prose and the final check avoids it.
+
+No large run was launched per user cost constraint. Remaining index-reuse savings are small relative
+to required membership machinery, so no extra registry was added. No migrations, production default,
+semantic authority changes, merge or push. All original receipts and dirty work remain preserved.
+
+
+## 2026-09-13 — Remove the first native Learning preparation handoff
+
+User authorized the next optimization. The smallest mechanical core returns one prepared question
+with successful selection; all later questions retain on-demand preparation so earlier accepted
+findings remain available. Selection acknowledgement survives a recoverable preparation failure,
+which neither spends selection's correction budget nor invites reselection. Repeats return IDs only;
+explicit prepare recovers missing material. Infrastructure failures keep existing lifecycle semantics.
+
+120 provider-free tests pass, including actual MCP Search/publication/replay and accepted-sibling
+context. One live fixed-question check used8 model responses versus10 in the saved compact baseline,
+182595 input versus210179,32067 uncached versus32131, and3501 output versus3696. Both completed
+without repair; elapsed75.6s versus100.7s is one observation, not a causal speedup estimate. Preparation
+material is exactly equal to the prior packet. The new proposal explicitly excludes Loom and preserves
+accepted shadow scope, the JF-9 exception and non-production limits, but omits the separate future
+re-entry condition already present in cited observations. Do not claim universal semantic equivalence.
+
+The initial new boundary-test harness incorrectly continued into final-settlement checks without a
+complete question lifecycle; the preserved failing test output documents this test-only mistake.
+The corrected boundary harness stops after its assertions; real integration tests separately publish
+and replay. No production fix was made for that harness error. Original code, failed/successful receipts,
+and databases remain intact. Removed only the first mechanical prepare handoff and its obsolete prompt
+guidance; preserved later prepare/recovery, all exact material and existing runtime/defaults. No migration,
+model change, higher budgets, context compression or new scheduling policy. Report and consumer inventory:
+artifacts/learning-selection-preparation/report.md. Updated journey, decisions, TODO, reusable learnings
+and plan status; older plans now point to this delivery refinement without rewriting their history.
+
+
+## 2026-09-13 — Bounded autonomous Learning and known-support trigger repair
+
+One authorized native pass on a preserved Rook clone reviewed12 consecutive versions65–76 under
+normal discovery/publication. It selected only two required maintenance questions and persisted two
+retained-text revisions with changed observed bases. No Search, novel insight, rejection, duplicate
+payload or truncation occurred. Eight model responses used217224 input (27784 uncached) and3784
+output; runtime/replay took107.1s. Original sources and call-free replay verified unchanged. The
+future Loom re-entry condition was absent from issued observations and remained absent from the
+retained belief. This is partial autonomous qualification, not a Search-dependent end-to-end pass.
+
+The live run exposed mandatory review of the exact version already cited by a target. Maintenance
+matched logical entry identity without comparing its revision. The shared frontier builder now
+requires a revision newer than the latest same-lineage basis version. Same/older support no longer
+forces review; optional model challenges and true newer corrections remain available.154 provider-free
+tests pass. A fresh clone of the same source produces identical frontier/context with only the
+redundant Loom challenge removed (2→1); the genuinely newer Anchor challenge survives. No additional
+model call was used for the repair. Preserved original code and failing regression receipts. Removed
+only the lineage-only mandatory-trigger condition; schemas/prompts/migrations/defaults remain intact.
+Updated all four lifecycle records and current plan status. See artifacts/learning-autonomous-small/report.md.
+
+## 2026-09-13 — Full bounded native Learning qualification
+
+- 2026-09-13 full bounded Learning qualification on codex/learning-token-efficiency:277 tests pass;
+  eight live sessions across six cases produced bounded cross-project findings, maintenance, a genuine
+  7%→2% correction preserving two sibling heads, and inquiry resumption. Found/repaired native MCP
+  JSON/Python tuple rehydration failure for resumed inquiries; actual SDK tests and final live Search
+  repeat pass. Sources/history preserved and all replays call-free.1,662,668 input (239,692 uncached),
+  22,082 output. Search-dependent new-belief publication, deep employee trajectories and earlier
+  re-entry-qualification retention remain unproven live; production default unchanged.
+  See artifacts/learning-full-qualification/report.md.
+
+## 2026-09-13 — Finish the full Learning test matrix
+
+- 2026-09-13 completed the previously omitted live Learning gates after user correction:6 additional
+  sessions. Directed Search-to-belief, Luis/Mei dated employee trajectories, actual retirement and
+  numeric-update qualifier preservation pass. Pilot current/future completeness FAILS: explicit
+  recovery-evidence requirement and accepted JF-9 exclusion omitted; no Search despite incomplete
+  histories. Read-only natural-query probes miss the record; a matching State-dimension query finds
+  it. Runtime unchanged from277 passing tests, all six live replays call-free, sources preserved.
+  Directed capability is separate from autonomous question choice. See
+  artifacts/learning-full-qualification-completion/report.md.
+
+## 2026-09-13 — Repair question-aware preparation and lexical policy retrieval
+
+Implemented the authorized postmortem repair without increasing packets or adding model stages.
+The frozen original question retains68 records and now receives the policy; three natural-query
+probes recover it within existing budgets.325 provider-free tests pass. Fresh pilot, Search and Luis
+runs total115,759 uncached input and6,774 output; source clones preserved, exact quoted bases and
+call-free replay pass. Pilot recovery condition is repaired, while read-but-unsummarized accepted
+JF-9 scope remains a failed semantic gate. General guidance is not a completeness guarantee.
+Lifecycle and isolated patches: artifacts/learning-question-coverage-repair/report.md. No runtime
+path/schema removed, no production default change, commit or push. Historical failures preserved.
+
+## 2026-09-13 — Test and reject inference-limit guidance
+
+Implemented materiality guidance in the whole-pass wrapper, tested four frozen paired cases and
+restored the previous paragraph after broad Rook failed. Both arms received the exception; candidate
+omitted it from assessment/proposal. The three controls pass in both arms. Eight sessions cost166,017
+uncached input and17,442 output; no DB writes or large run.102 provider-free tests passed on candidate;
+restored-runtime output is retained. Conditional publication did not start after the failed gate.
+Preserve candidate.patch and receipts; no new contract, flag or compatibility path remains. Details:
+artifacts/learning-inference-limits/report.md.
+
+## 2026-09-13 — Completed source-only Rook first20% campaign
+
+48 source revisions through July10 completed automatic identity and six assimilation batches using
+source-authored directory metadata, with no evaluator bindings.56 Objects and30 observed State versions
+were produced; identity gaps and State omissions remain. Four source-grounded answers recovered useful
+project/owner/dependency information; their four Search rounds and all source/Learning/QA call-free
+replays are preserved. One native Learning investigation published nothing because its establishing
+basis contained an explicit closure row. Historical revisions are allowed; closure admission differs.
+
+The first adapter failed downstream source typing, requiring adapterv3 and a fresh immutable dataset.
+A narrowly case-normalized mention locator recovered the original byte-identical model response.
+55 regressions, mypy and Ruff passed. The final batch's480sec provider timeout required expiry of a
+frozen-clock route lease, then completed in113sec on retry; reconciliation was a separate successful
+call, initially misidentified in commentary as the retry. The test driver's mistaken Learning method
+name was corrected before any Learning call. All prior checkpoints, failed databases and raw receipts
+remain. No production defaults, migrations or schemas changed; no branch commit/merge/push performed.
+
+Added/modified lifecycle: source typing/version, initial-letter locator and focused tests; evaluation
+driver/status/audit/report plus recovered receipt bundles. Superseded behavior: adapterv2 metadata and
+rejection solely on initial-letter mention case. Removed no historical evidence. No compatibility flag
+or parallel runtime architecture was added. Journey/decisions/learnings updated meaningfully; TODO
+unchanged because no explicit new deferral was agreed. Remaining Learning/coverage issues are test
+findings, not hidden fixes or claims of qualification. artifacts/rook-first20-auto/report.md.
+
+
+## 2026-09-13 — Compact shared identity first implementation stage
+
+Implemented compact-v1 preparation and source tools, truthful scoped collision checks, candidate
+name-token lookup (migration objects/013), compact provider guidance and keyed acceptance deltas.
+The first-name failure and null-kind live rejection are retained with the corrective changes.
+Routine Rook chatter improves strongly; creation/ambiguity total-token efficiency is not qualified.
+The source tool and real State continuation have component/integration tests; no production batch
+coordinator, source-route recovery proof or default adoption is claimed. The next executable gate is
+multi-source shared ownership/recovery with required identity/State quality and bounded total cost.
+See the implementation report, lifecycle inventory, consumer inventory and prompt provenance.
+
+
+## 2026-09-13 — Compact shared batch durable integration and bounded paired check
+
+Added an explicit held-source coordinator using existing batch/identity/State receipts. Frozen Search
+membership survives provider failure, accepted prefixes replay without duplicate Objects, and final
+State/batch acknowledgement crashes recover call-free. Real State selection is shared between preview
+and admission; unrelated question entries survive revision. Actual MCP testing caught and repaired
+postponed-annotation lookup before any paid call. The four-session live pair preserved all supplied
+facts but had no token win; investigation behavior differed. Touched lint/types/contracts pass; six
+inherited Learning architecture violations persist. No main/default switch, commit or push. Broader
+revision/attempt-generation and adoption gates remain. Report contains immutable proof and lifecycle.
+
+
+## 2026-09-13 — Shared identity formatting retry repair
+
+The saved paired run rejected uppercase actions and plural mentions. Corrected the common shared
+identity guidance to exact lowercase literals and singular mention, with an executable wire example.
+39 provider-free tests pass including real MCP and PostgreSQL batch recovery; Ruff and module mypy
+pass. The first new anchoring test missed trigger-support attachment and was corrected; logs remain.
+No validators, contracts, storage or defaults changed, and no paid rerun occurred. Joint new-object
+identity/initial-State submission is feasible but requires explicit local-reference compilation and
+recovery tests; it is not implemented here. Review and lifecycle:
+artifacts/shared-identity-batch/wire-guidance-review.md. Updated plan and reusable learning record;
+no new decision or explicitly agreed deferral warranted decisions/TODO changes.
+
+
+## 2026-09-13 — Joint new-object identity and initial State
+
+Implemented the authorized batch terminal optimization. Existing identity acceptance issues the
+canonical IDs; a provider helper resolves only accepted creations with empty State and the ordinary
+parser/compiler/admission performs publication. Existing Objects retain tool continuation and State
+reading. 54 provider-free tests pass; no paid calls, new persistence schema or defaults. Initial
+schema tests caught and repaired opaque-handle-only owner validation; test setup failures remain in
+logs. Added proof report, provenance and consumer inventory; updated plan, decision and reusable
+lesson. TODO unchanged because no new deferral or default-adoption gate was completed.
+See artifacts/shared-identity-batch/joint-submission-report.md for exact proof and lifecycle.
+
+
+## 2026-09-13 — Bounded live joint-option comparison
+
+Two authorized provider sessions completed and replayed call-free. Both preserved all four source
+meaning units, one Object and two bindings. No formatting/tool failures. The joint-enabled arm used
+Search and opened an Investigation, then finalized with identity_batch:null. It therefore did not
+exercise joint terminal acceptance and used more input/output/time. Investigation focus currently
+requires an issued Object handle, providing a concrete boundary consistent with the fallback.
+No model-private causal claim, adoption or further paid run. Added isolated comparator, raw receipts,
+evaluation, provenance and semantic report; updated plan and reusable learning. Decisions/TODO did
+not change because this result neither adopts an architecture nor completes a pending adoption gate.
+Report: artifacts/shared-identity-batch/joint-live-20260913T235113Z/report.md.
+
+
+## 2026-09-13 — Joint Investigation focus repair and bounded live follow-up
+
+Extended exact-field trusted creation-reference resolution and the batch terminal schema/prompt to
+new Investigation focus_objects. Unknown focus/local Evidence misuse and rejected identity publish
+neither State nor Investigation; canonical focus and crash/replay tests pass. 61 regression tests,
+Ruff, provider mypy and diff check are green. No storage/public contract/default changes.
+
+Two live sessions completed. Joint used S1/N1 and identity_batch for initial State with no identity
+apply tool call. Required facts survive in both arms. Joint52.9kinput/18.3kuncached/1384output/43.85s;
+tool107.4kinput/20.6kuncached/2049output/76.84s. Baseline performed two Searches and opened an
+Investigation, joint none, so savings are not isolated causally. Local Investigation focus is still
+live-unexercised. The joint assessment rationale overstates non-waivability; accepted State keeps
+the narrower source qualification. Report: artifacts/shared-identity-batch/joint-investigation-live-20260914T012120Z/report.md.
+
+Updated plan, decision extension and reusable learning; added tests, comparator and immutable proof
+artifacts. TODO unchanged: no newly agreed deferral or completion of broader adoption gates. No
+runtime paths removed because existing-State continuation is still necessary; no extra paid run.
+
+
+## 2026-09-13 — Joint Investigation local focus live-qualified in one canary
+
+A two-source Kestrel release discrepancy produced four grounded State entries and an open causal
+Investigation. The raw final carries identity_batch and S1/N1 for State and Investigation; there was
+no apply tool call, stored focus equals the created Object, and replay made no further model call.
+The PASS/17-write discrepancy and blocked approval survive without guessing a cause. One initial
+entry fuses purpose and milestone, a decomposition caveat for future independent revisions.
+One session, 63.10s, 54034input including34944cached, 2196output. Search ran but discovered no new
+Evidence, so this is joint publication proof, not full Search-dependent qualification or cost proof.
+No runtime edit, extra paid run, commit/merge or mixed batch. Added harness/criteria/receipts and
+updated plan/journey; decisions/TODO unchanged because accepted design and broader adoption gates
+remain unchanged. Report: artifacts/shared-identity-batch/joint-focus-canary-20260914T012730Z/report.md.
+
+
+## 2026-09-13 — Mixed gate passed; Rook48 exposed material failure
+
+Mixed four-record live gate preserved independent old State, created new project State/Investigation,
+kept a handoff ambiguous and replayed call-free after two recovered quote errors. The ensuing Rook
+pilot first hit25 directory updates against a16-action budget; a saved-response offline probe showed
+repair projection discarded protocol_version (v56→v38). Preserved protocol explicitly and added a
+native-inline variant of the atomic repair regression; used32actions and company fallback in a new
+frozen pilot. No global budget/default change or historical receipt rewrite.
+
+Restarted pilot completed directory (no State role entries), then accepted identity for records2–7
+before rejecting T002/global8: Tidal Instruments was checked under S8 but proposed in S7, whose
+preparation only checked Tidal. The model's joint final was already complete, so no in-session repair
+followed.1/48 assimilated, no admitted State from the failed shared batch; no further paid retry.
+All failure/probe/pilot/mixed receipts remain. See artifacts/shared-identity-batch/rook48-20260914T015000Z/report.md.
+Updated plan/decision/learning records for the narrow protocol fix. No newly agreed deferral or
+completion warrants TODO edits; broad adoption remains open. No commit, merge or main activation.
+
+
+## 2026-09-13 — Repair cross-source lookup bookkeeping and terminal recovery
+
+The Rook Tidal rejection exposed per-source lookup bookkeeping inside batch-wide inference. Reuse
+only previously requested proposed names and refresh them through real source-authorized lookup.
+A newly visible candidate forces explicit review instead of converting an old absence into creation
+permission. Existing source support, alias semantics, collision policy and snapshot fences remain.
+
+The shared provider now retains its private MCP scope while validating terminal identity and allows
+one exceptional additional model invocation with the rejected payload, exact result, mappings and
+current context. Accepted identity remains immutable. Missing rejected sources cannot become
+implicit no-ops during that repair; repeated rejection still prevents dependent State publication.
+This is not CLI session resumption, general State-error repair, or new semantic-attempt recovery.
+No paid calls, merge, schema/default change or historical receipt edits. Proof and lifecycle:
+artifacts/shared-identity-batch/batch-repair-report.md.
+
+
+## 2026-09-13 — Bounded repaired Rook retry, gate failed semantically
+
+Cloned the failed database, froze current runtime/main-base parity, preserved accepted identities
+and retried records2–9. Mechanical completion and call-free replay passed. Detailed identity receipts
+show Tidal unresolved in standup and Tidal Instruments created from Jira: one Object is not proof
+of a completed alias link. State omissions originate in model output, not admission. Stop at9 under
+the conditional gate; original database and receipts preserved. No new runtime repair/default or
+schema change. Added fork/stop controls to the ops harness and saved a separate report/evaluation.
+No decision/TODO change: no new architecture or explicit deferral/adoption gate closure.
+
+
+## 2026-09-13 — Whole-batch interpretation and State coverage repair
+
+Confirmed all omitted text in the original model prompt and raw-output omission rather than admission
+loss. Shared support previously required Search membership even for already-issued batch triggers;
+those triggers now qualify directly with exact source support and ordinary authorization. Clarified
+whole-batch identity reasoning, accepted identity versus State, operational roles versus reporters,
+and independent governing facts versus source-level accounting. No main-base prompt/schema/default
+change;59 provider-free tests and static checks passed.
+
+Cloned the same original failed database and ran only records2–9. Tidal link and targeted State facts
+improved, with11 entries and1 Investigation, preserving accepted Objects and call-free replay.
+Two timeouts required recovery; corrected the ops harness's text-only timeout detection. Final call
+29400input/4754output; aggregate usage unavailable because timeout receipts have no usage. No clean
+reliability/efficiency or exhaustive semantic pass; question fusion persists. No further run/merge.
+Detailed investigation, lifecycle, receipts and limitations in the new report.
+
+
+## 2026-09-13 — Continue toward48; terminal State reference blocker
+
+Cloned recovered9-record checkpoint under identical runtime and current-main base provenance.
+Records10–17 accepted identity, adding Quarry/Relay/Cedar. First call timed out; typed-timeout retry
+completed but omitted the last character of an issued existing-belief ID in an unaffected decision.
+Verified correct ID in both requests and one malformed belief token among23 returned decisions.
+No State admitted; progress remains9/48. Current identity-only terminal repair cannot return this
+later State parser failure to the model. Preserve output/checkpoint, do not auto-match or manually
+edit it. Report and receipts in rook48-20260914T063306Z. No runtime/default/schema/decision change;
+TODO unchanged because no new agreed deferral or gate closure.
+
+
+## 2026-09-13 — Terminal belief-reference repair
+
+Traced the copied-ID error to dynamic initial schema plus a missing post-identity parser repair
+boundary. The correct token was issued; no retrieval or identity regression occurred. Add one
+owner-scoped, enum-constrained correction with an explicit refusal option, preserving all valid
+proposal fields and normal admission. Repair does not infer a best match or regenerate State.
+Correct neighboring dynamic removal's erroneous h_ restriction. Broader suite68passed and focused
+repair controls cover duplicate targets too; report retains exact logs and narrow proof boundaries.
+No paid call, database modification, live rerun, commit or default change. Updated decisions and
+learnings; no new TODO status or schema/migration lifecycle required.
+
+
+## 2026-09-14 — Live17-record checkpoint, staffing coverage gap
+
+Cloned the failed continuation and froze reviewed provider/reference-repair changes. One fresh
+call saved three Harbor revisions and one Cedar entry, with call-free replay and no repair needed.
+The allocation document contributes Cedar's Harbor exclusion but its new staffing meanings remain
+absent. Raw output confirms synthesis omission rather than admission loss.17records assimilated;
+conditional expansion to48 withheld under the stated semantic gate. No runtime changes, paid repair
+exercise, default adoption or commit. Updated journey/plan; no new decisions/learnings/TODO change.
+Report: artifacts/shared-identity-batch/rook48-20260914T155407Z/report.md.
+
+
+## 2026-09-14 — Investigate missing July staffing through every boundary
+
+Compared frozen source, identity decisions, model requests, final proposals, compiler checks and
+saved State. The earlier staffing-rich rejected candidate and later incomplete accepted candidate
+received byte-identical initial prompts (94528 characters). The unused removal-reference schema
+and identity-tool trajectories differ, so this is not a controlled causal ablation. Current provider,
+compiler, runtime and coordinator bytes match the successful run's saved provenance.
+
+Confirmed asymmetry: every issued belief requires an explicit decision, while undiscovered new
+questions have no disposition. Source-level accounting accepts N003 after its Cedar exclusion is
+cited. A reduced provider-free compiler probe accepts exclusion alone and exclusion plus assignment,
+but rejects a wholly unaccounted source. Staffing never reached the model's final proposal; it was
+not filtered out by admission. Evan's missing mention binding is a separate, narrower identity gap.
+
+Added an investigative report, read-only receipt auditor and component-probe results under
+artifacts/shared-identity-batch/staffing-postmortem-20260914. No runtime fix, live model call, database
+write, demo continuation or commit. Proposed explicit temporary new-question consideration as an
+experiment, not an adopted architecture. Updated reusable lessons; decisions/TODO/plan unchanged
+because no implementation choice or new deferral was agreed. Progress remains 17/48.
+
+
+## 2026-09-14 — Implement source-first new-question review
+
+Replace prompt-only shared-batch coverage with a private source review. Review all triggers; each
+may propose independent questions, retain Evidence-only candidates with reasons, or explain that
+it introduces none. State candidates are the proposals themselves: normalize them before ordinary
+local-identity resolution, reference parsing and admission. Remove shared new-belief creation from
+response.objects; that section retains existing-belief decisions. Update joint and terminal-repair
+instructions to the same wire contract. Saved canonical final outputs replay unchanged.
+
+Ninety provider-free tests pass across source review, shared identity, reference repair, wire and
+PostgreSQL coordinator controls; a final49-test rerun passes. Frozen N003 text/catalogue passes a
+scripted nine-question compilation case covering separate roles, release exclusion and planned
+leave. This proves preservation of nominated questions, not live discovery recall. Ruff, mypy and
+public-contract snapshot pass. Latest-main semantic base matches; the inherited native Search
+wrapper remains unchanged. No paid call or demo resume; progress remains17/48.
+
+Changed journey, decisions, learnings and plan. TODO unchanged: existing Rook semantic/adoption
+gates remain open; no new deferral was agreed. Retired the shared prompt-only coverage paragraph
+and duplicate new-State wire route. Ordinary paths, storage and historical receipts preserved.
+Report: artifacts/shared-identity-batch/question-review-repair-20260914/report.md.
+
+
+## 2026-09-14 — Bounded live source review improves recall, not full semantic qualification
+
+Cloned the failed records10–17 checkpoint with accepted identities; current-main semantic base and
+qualified provider/helper bytes verified. Actual reconciliation packet and identity cards match the
+previous incomplete baseline. Extended only the operational harness's reviewed fork-delta allowlist.
+One shared call nominated13 new questions across8 source reviews, recovering staffing, company
+responsibilities and planned leave. Ordinary semantic repair narrowed two unauthorized Evan Brooks
+assignments to source-local Evan; other calls were frozen. Final State has24 entries and preserves
+all11 original questions. No timeout; two calls/180.252s,150019 input (75648cached),7689 output.
+
+Semantic gate still fails: independently changing roles are fused in broad allocation questions,
+and Cedar's protected-time claim assigns a beneficiary/project scope beyond N003's wording. The
+source review improves this slice's recall but does not prove decomposition or interpretation.
+Call-free replay passed; no new Search, Learning, embeddings, QA or records18–48. Original databases
+and receipts preserved; no runtime fix/commit. Updated journey, learnings and plan; decisions/TODO
+unchanged because no architecture change or new deferral was agreed.
+Report: artifacts/shared-identity-batch/rook48-20260914T164357Z/report.md.
+
+## 2026-09-14 — Bounded continuation exposes existing-State handoff mismatch
+
+Forked record17 for the authorized stop33 continuation. The first eight fresh records reached identity
+acceptance but failed before State admission: resolve_initial_state assumes every owner is a new local
+creation, while the terminal response supplied17 existing-object matches and ordinary existing-State
+rows. No new objects were proposed. Existing27 State versions and two Investigations are unchanged.
+The run used one150.816s call,34035 input and8132 output. Source-review candidates remain unadmitted;
+no conclusion about role preservation or overstatement recurrence is justified. Preserved the original
+checkpoint and failed clone. Only the operational harness stop/cap changed; no runtime change.
+Report: artifacts/shared-identity-batch/rook48-20260914T170436Z/report.md.
+
+## 2026-09-14 — Repair terminal identity handoff for issued State owners
+
+Removed the blanket local-creation requirement for issued owner handles. No prompt, schema,
+migration, configuration or persisted contract changed. Local creation validation remains. Added
+mixed-reference negative/positive checks and a real coordinator existing-milestone revision regression.
+No new architecture decision: this restores the accepted combined conversation contract. Decisions
+record needs no new entry. Existing semantic deferral remains in TODO. Final proof/run outcome follows.
+
+Final repair proof:73 tests passed73.77s; ruff/mypy passed. Live continuation reached25, then
+ordinary write-scope validation blocked new Loom/Relay/Lens proposals in batch26–33. The live outputs
+used accepted identity plus null terminal identity, so changed-helper coverage is provider-free;
+live proof is safe continuation only. State remained at25. Staffing-update risk unexercised and Cedar
+inherited statement unchanged. Preserved both failed bundles and all original receipts; no additional
+runtime repair or policy changes. See rook48-20260914T171737Z/report.md for semantic limitations.
+
+## 2026-09-14 — Allow evidence-grounded cross-object State writes
+
+The user explicitly relaxed direct batch owner membership. Affected owners now allow ordinary
+State additions and revisions, and compact projection no longer downgrades them to legacy close-only.
+Removed affected-only trigger-basis conditions, retained normal evidence/identity/stale validation.
+Load complete visible related State, expose its entries without mandatory KEEP, and select objects
+reached via new or replayed Search. No registry-wide target expansion. Updated base/source-review
+prompts, central operation rules, public snapshot and tests; no migration or new retry machinery.
+
+Removed current-path scope downgrade and affected-only ADD prohibition now. Kept historical close-only
+and diagnostic compatibility for frozen receipts, with owner/gate in TODO. Decisions records the
+explicit policy change; learnings records selection-versus-authority; plan and TODO updated. No
+live model use or new semantic quality claim. Runtime proof72 tests passed53.69s; final provider
+suite receipt follows. Checkpoint25 remains preserved.
+
+Cross-object closeout: 144 passed in 90.62s (0:01:30); runtime suite 72 passed in 53.69s. Lint, mypy and public snapshot pass. No paid calls.
+
+## 2026-09-14 — Cross-object live gate completes through33
+
+Forked25 and admitted records26–33 with the exact qualified cross-object runtime and authorized
+prompt amendment. One call191.276s,251407 input (205312cached),7890 output; no repairs/timeouts.
+Three additions/three revisions,28 current entries,35 versions, and call-free replay. New Search
+count1; terminal count2 includes inherited history. Related project updates now admitted. Loom revised
+its existing experiment question and retained important limits. Harbor dropped sample-only/shape
+qualifications without explicit resolution; Relay sequencing is compressed. Semantic preservation
+not fully qualified. No runtime edits, Learning or records34+. Report and evaluation preserved.
+
+## 2026-09-14 — Continuation reaches41; issued-entry consistency failure
+
+Unchanged-runtime fork of33. First batch timed out at240s then completed on retry; three State
+revisions preserve acceptance-versus-handoff and claim-pause-versus-research distinctions. Replay
+call-free. Next two-record batch rejected Cedar entry olste_dfc101ae690c3884fc0e44df7328fd32 even
+though that exact ID was issued initially. Tools occurred before final parser; selection/delta root
+cause remains to investigate. No typo assumption, guessed-ID repair or runtime changes. Final41,
+28 current entries/38 versions. Recorded input263786 (184576cached),output14442 excludes timeout
+usage. Partial semantic report preserves qualifier and role-fusion limitations;48 gate unfinished.
+
+## 2026-09-14 — Preserve State entries across Search owner promotion
+
+Confirmed Cedar in failed Search replay; promotion from affected to direct changed entry ranking.
+Factored private Search-owner membership and kept visible entries of those owners in the catalogue.
+Regression reproduces related→direct transition with a nonmatching entry. No prompt, schema,
+migration, configuration, persistent pin cache or broad retry added; existing frozen State and access
+checks preserved. Historical failures/provenance retained. Broader proof and live41→48 follow.
+Decisions unchanged: this restores the authorized conversation contract, not new write policy.
+
+## 2026-09-14 — Issued context consistency repaired; first48 complete
+
+Cedar preservation fix passed75 tests and cleared42–43 live. Record44 revision saved correct7%/±6point
+five-seed descriptive benchmark with no p99 and cache uncertainty. Final batch then exposed Tidal
+newly required after Search but absent from delivered prompt/tool context. Added post-Search delta
+callback across all three reconciliation consumers of the private MCP gateway;13 transport tests
+and72 broader regressions pass, with lint/types/contracts. No new persistence, migration, flag or
+retry mechanism. Final44→48 one94.883s call,144665 input (107392cached),4652 output; no fresh Search,
+no repair/timeout, call-free replay. Delta delivery is provider-free proof in this final retry.
+
+Completed48 with29 current questions/42 versions,39 Objects. Five calls this turn across both live
+attempts:384416 input (213248cached),21384 output,427.394s. Earlier journey costs excluded. Preserved
+failed44 and first41 receipts/provenance. Semantic review retains Harbor qualifier-loss and Cedar
+beneficiary concerns, LNS-22 Done absent from State, uneven Evan identity and fused questions.
+No fresh whole-slice single-version test, Learning or QA claim. Full report at193549Z/report.md.
+
+## 2026-09-14 — Align shared semantic policy and test generated-State transitions
+
+Implemented the authorized postmortem repair: one shared meaning constant used by ordinary and
+belief-wire paths, including native Search and shared identity. Clarified independent question
+formation, participant interpretation, retention of unchanged conditions and explicit corrections.
+Removed the competing narrower provider policy; retained operation/identity/citation safeguards,
+support mechanics and all historical receipts. No schema/config change or automatic old-State rewrite.
+Updated public export inventory, transport/integration tests and consumer assertions.175 tests and
+static checks pass. Five outdated assertions were verified against frozen pre-change code before
+updating; a separate August25 receipt-dependent test remains unavailable in both checkouts.
+
+The paired three-stage live campaign made six shared provider invocations including one timeout.
+Baseline stage2 omitted all eight prior-belief decisions. Candidate stage2 preserved review-role
+identity, proposed pairing duration and corrected benchmark exclusions, but omitted explicit
+full-capture uncertainty despite the predecessor/source being supplied. Its stage3 retry proposed
+correct changes but used `Their`, triggering identity validation; the per-arm call cap prevented
+repair, and a later workflow generation could not reuse the saved shared session. Original retained.
+
+One remaining campaign call exercised normal semantic repair on the recorded proposal in a database
+clone. Trusted canonical-ID translation changed only run-local handles. The ordinary repair changed
+the invalid pronoun; three revisions were admitted, both inquiries resolved, and replay was call-free.
+Final clone:9 current questions/16 versions. This is not shared attempt-generation recovery proof.
+Reported usage across six completed calls:537356 input(355200cached),17483 output; timeout unreported.
+Seven invocations total. Full-capture preservation and broader semantic/adoption gates remain open.
+
+Removed duplicated current-path policy now; deliberately preserved old broad entries, failed runs,
+identity/support semantics and historical compatibility. No temporary new runtime path to retire.
+Journey, decisions, learnings and TODO updated. No paid Rook continuation, Learning, QA, commit or merge.
+Report: artifacts/shared-identity-batch/semantic-policy-repair-20260914/report.md.
+
+
+## 2026-09-14 — Capture comparison completes; unsuccessful prompt probe restored
+
+Executed the approved controlled broad-versus-separated question comparison, then three fresh
+records through the real shared identity/State workflow in an isolated migrated database. Both
+diagnostic arms lost the current full-capture qualifier on ambiguous arrival and correctly accepted
+explicit later confirmation. Returned consequence fields substituted arrival/availability for
+full-capture scope. A bounded generic predicate/scope clarification failed the same frozen test;
+its exact bytes and receipts are preserved, and the previous runtime was restored byte-for-byte.
+
+Shared records completed with automatic Project Helix discovery, five final questions/ten versions
+and one resolved manifest inquiry. Arrival preserved uncertainty only historically; it does not pass
+the frozen current-uncertainty clarity criterion. The explicit-confirmation call hit a240s timeout
+after a logged stream reset; one retry completed in49s. All three batch replays are call-free and
+post-replay database/source integrity checks pass. No live Search or semantic repair was exercised.
+Nine invocations total;275521 recorded input(138752cached) and8626 output exclude unknown timeout
+usage.175 candidate consumer tests and49 restored workflow/repair tests pass, with overlap; one
+historical receipt-dependent test remains unavailable. The preservation gate remains open.
+
+Added the versioned harness, immutable receipts, provenance, rejected candidate and report; removed
+only the trial paragraph. No retained runtime/contract/schema/migration/config/selector change in
+this follow-up, no new compatibility mechanism, commit/merge/push or Rook continuation. Updated
+journey, decisions, learnings and the existing open TODO with actual results; prior evidence and
+dirty work remain preserved. See artifacts/shared-identity-batch/capture-question-boundaries-20260914/report.md.
+
+
+## 2026-09-14 — Fresh Rook test exposes recurring decision-accounting failure
+
+User authorized the Rook test after the capture diagnostic. A scope question was offered; absent
+an answer during preparation, the announced bounded default was a fresh first48 on the current
+qualified branch, preserving the previous mixed-runtime database. The source directory and two
+shared batches completed. A first missing Oscar role decision recovered with a same-runtime retry
+from a cloned checkpoint. The next failure omitted 58 entries from later identity-tool material
+while accounting for all five initially supplied company entries. Server/tool availability is proved;
+exact untruncated model-visible consumption and the private interpretation cause are not.
+
+Final progress is 17 completed, 25 appended sources, 36 Objects, 66 current questions/68 versions,
+two open inquiries. Both completed shared batches replayed call-free. Cedar scope overstatement
+recurs; capture arrival and corrected Loom result were not reached. Ten provider invocations,
+698485 recorded input(368000 cached),44454 output; two timeout usages unknown. Runner elapsed23.4min.
+Three ordinary semantic repairs completed. No runtime change, validator relaxation, new regression
+suite, commit/merge/push, Learning, QA or larger-company continuation. Added versioned harnesses,
+receipts, databases and report; all old artifacts, data and dirty code preserved. Journey, learnings
+and the existing open TODO updated. Decisions unchanged because no new architecture/policy was
+adopted. See artifacts/shared-identity-batch/rook48-fresh-retry-20260914T231052Z/report.md.
+
+
+## 2026-09-14 — Optional shared review, uniform delivery and Rook continuation complete
+
+The source-linked optional KEEP policy now crosses the reconciliation projection, model payload,
+parser and compiler. Optional omitted entries preserve State without synthetic review assertions;
+explicit required unaffected decisions become KEEP. All three Codex reconciliation delta producers
+use the same rendered payload as the initial prompt. Native Search output schemas permit late-issued
+State/Object IDs and retain exact post-Search membership validation. Residual total-owner wording
+was removed. No database migration, compatibility mode, extra model stage or new retry loop.
+
+Final141 targeted tests cover model-facing schemas, MCP five-to63 delivery, omitted optional and
+required decisions, compiler review retention, identity/citation/owner guards, PostgreSQL persistence,
+repair and replay; lint/types/public snapshot pass. A schema test exposed the native late-ID enum bug
+before final cleanup. Preserve schema-before-fix.txt and intermediate test diagnostics as evidence.
+
+Cloned record17; completed48/48 with10 invocations in1278.3seconds. One240second timeout recovered;
+two person-identity semantic repairs recovered. All68 earlier State versions are intact; final38
+Objects,86 current entries,103 versions and6 open investigations. Known974803 input tokens (573440
+cached),39772 output; timeout usage unknown. Source/State progress and every shared replay verified.
+The frozen live snapshot predates final wording/native-schema cleanup, which is provider-free only.
+
+Corrected7percent result and its variation/scope limits survive, as do SDK data-loss exclusion,
+collector-gap semantics and handoff-versus-acceptance distinction. Sara's current-status question
+misses the later harness closure held by another Object; Cedar scope overstatement persists. This
+closes the accounting/delivery gate, not semantic completeness or full two-month Learning/QA proof.
+No historical file/database/receipt deleted. No temporary path or cleanup deferred. Updated decisions,
+learnings, plan and public snapshot; TODO unchanged because no new deferral was agreed.
+
+
+## 2026-09-14 — Existing-question-first repair and trusted source-linked reviews
+
+Implemented the authorized three-part repair after Sara's missed Done transition. Shared response
+priority considers affected questions across owners before new questions; no blanket decision rule
+or automatic cross-owner copying. The common initial/delta renderer puts State first. Search emits
+canonical material once plus source metadata; full server audit and issued-reference validation stay
+unchanged. Required reviews use full trusted support/corroboration and canonical changed Evidence IDs,
+not the model-visible citation list. No migration, flag, dependency, extra call or public schema.
+
+181 final targeted tests pass, including the four-stage actual shared workflow/MCP Search/persistence
+sequence with scripted semantic choices and per-stage call-free replay. Extra runtime/evaluator suite:
+113 passes, one test blocked by missing 20260825T182329522052Z/receipt.json; do not fabricate that
+historical receipt or claim a fully green repository. Ruff, scoped mypy and contract snapshot pass.
+
+The retained packet measured through actual MCP middleware shrinks 118257→81167 characters; Sara's
+entry moves 85164→7007. Correction to the SDK-only investigative probe: shared batches already replaced
+the duplicated text with a label. The actual duplicate removed is in the structured Search/context
+material. Preserve author handles, source locators/headings and coverage in the compact output.
+
+Removed new-question-first priority, duplicate body/card delivery and display-dependent required
+review; no temporary compatibility paths introduced. Historical receipts/probes and existing source
+fixture IDs remain intact. All current helper and delta consumers updated; the tracked duplicate
+narrow-review test remains because repository-wide duplicate cleanup is outside this repair. Existing
+semantic/live adoption gates remain open; no paid LLM calls or demo continuation were performed.
+
+## 2026-09-14 — Sara Done correction passes one autonomous live batch
+
+Ran only the four original final-batch sources against an isolated reconstruction of the saved
+101-version pre-update State. Removed old final-batch answers/Search receipts only in the clone;
+original database and historical artifacts preserved. Company-only initial State forced new Search
+to discover Sara's exact question. The first proposal revised Sara v2→v3 and Loom v4→v5, preserved
+benchmark/research/customer limits, and added Victor's qualified customer-messaging request. No
+duplicate harness-status entry. Prior versions and unrelated current State remain unchanged.
+
+One investigation named Farah without person authorization in its cited seeds. Ordinary repair
+removed that attribution while freezing the three valid State writes; publication and call-free
+replay succeeded. Two calls, no timeout,138.8s;195877 input/107008 cached and5150 output. Total input
+is21.3% lower than the failed historical final batch, but uncached input rises41836→88869, so neither
+cost optimization nor controlled speedup is established. Sara's earlier report date was compressed
+away; the assignment remains represented less explicitly. Broader semantic/adoption gates remain.
+
+Runtime/contract/schema/configuration unchanged this turn. Added isolated receipts, assessment and
+usage summary; updated plan and existing TODO gate. No new decision, reusable rule, compatibility
+path or cleanup deferral, so decisions/learnings unchanged. No merge/push or broader run. Report:
+artifacts/shared-identity-batch/rook-sara-live-20260915/report.md.
+
+
+## 2026-09-14 — Prevent avoidable repairs, retain failed live evidence
+
+Created codex/repair-prevention from the actual dirty shared-identity worktree, preserving its source
+snapshot and binary working diff. Proved source-local pending work before adding one recovery_json
+migration. Unified tool/terminal handling, durable prefix recovery, exact issued candidate reuse,
+anchor feedback, source-backed uncertainty, observed-State grammar policy, compact repair projection
+and domain rejection accounting. No model verifier, normal-path call, higher repair budget or flag.
+
+The bounded live gate used five physical calls. Allocation preserved both Evan roles without repair.
+A bad cloned checkpoint retained a removed binding's command receipt; that attempt was stopped and
+preserved, then the clone repaired. Sofia review/dependency passed in two calls but standup identity
+coverage weakened after a truncated Sara ID and partial proposal loss. Sara's final check exposed an
+initial identity-context support citation wrongly excluded by the coordinator; the cap blocked a
+sixth call. Exact saved identity and State output passed ordinary publication and replay after the
+issuance fix, with all101 old versions unchanged and zero provider calls.
+
+Added exact proposal/target diagnostics and partial-withdrawal accounting after those traces. Final
+193 provider-free tests, lint, scoped types and public contracts pass. Seven retained repair packets
+shrink while preserved-source text and frozen scopes remain unchanged; this is a visible-material
+projection test, not historical database re-admission. Fresh live confirmation of final fixes remains
+open; no full-company or production claim. Removed the duplicate provider authority and old projection
+bypasses now; preserved historical migrations/receipts and compatibility defaults. No dual writer or
+runtime flag remains. Journey, decisions, learnings, TODO and plan records updated; artifact report
+includes usage, failure classifications and scoped lifecycle/consumer inventory.
+
+## 2026-09-14 — Fresh repair-prevention confirmation
+
+Latest live confirmation (2026-09-14): final repair-prevention runtime used three of four allowed
+calls for Sofia/standup and Sara/Done. Identity submissions accepted without rejection, but the semantic
+gate fails: delivered existing entries were left stale while Evan recovery was evidence-only and Sara
+Done was added under a new company question. Sara completed/replayed with one citation repair. Sofia
+hit a retained-investigation checkpoint defect; corrected clone recovered/replayed its saved attempt
+without provider calls. No runtime change or merge. Report:
+artifacts/repair-prevention-live-confirmation-20260915/report.md.
+
+## 2026-09-14 — Source review routes existing and new answers together
+
+Latest repair (2026-09-14): shared source reviews now route both changed answers to exact existing
+entry IDs and genuinely new questions to additions. Removed the shared changed-answer path from
+response.objects and replaced its ordinary output instructions instead of appending an override.
+Evan/Sara traces supplied old entries but the mandatory new-only review favored evidence-only or
+parallel company entries.88 focused provider-free tests pass, including same-ID PostgreSQL updates,
+late MCP Search and replay. No live rerun, merge or push. Report:
+artifacts/source-review-reconciliation-fix-20260915/report.md.
+
+## 2026-09-14 — Source-review fresh live gate failed
+
+Latest live check (2026-09-14): source-review routing is not live-qualified. Both fresh cases
+failed before State publication because State candidates supplied explanatory reason strings while
+Python validation required null (the schema allowed strings). Both also chose only new questions,
+despite delivery of the old Evan/Sara/Loom entries. Two calls, no timeout or identity rejection;
+341897 input (258816 cached),9737 output. Zero State updates. No runtime change or merge. Report:
+artifacts/source-review-live-confirmation-20260915/report.md.
+
+## 2026-09-14 — Explicit existing-answer comparison and metadata acceptance
+
+Latest repair (2026-09-14): source reviews explicitly compare existing answers before drafting
+candidates. Only declared changed entries need matching proposals; unrelated entries remain optional.
+State explanation strings now pass, and generated schema matches conditional Python shape checks.
+158 provider-free tests pass, including all six exact failed reason-bearing candidates and same-ID
+Evan/Sara transitions. No live calls, merge or push. Semantic choice remains live-unqualified. Report:
+artifacts/source-comparison-repair-20260915/report.md.
+
+## 2026-09-14 — Explicit comparison passes the two fresh live transitions
+
+Latest live qualification (2026-09-14): both explicit source-comparison cases pass. Evan/Nikhil
+existing entries now include recovered command with receipt/sign-off unconfirmed; Sara's existing
+entry becomes Done and Loom's benchmark entry preserves its limits and separate Juniper test.
+Both batches completed and replayed call-free, preserving91/101 prior versions. Three calls total,
+no timeout; two corrected identity-tool rejections and one successful investigation citation repair.
+No runtime change, merge or full Rook run. Report:
+artifacts/source-comparison-live-20260915/report.md.
+
+
+## 2026-09-15 — Fresh first-20% campaign exposes comparison bookkeeping stop
+
+Latest fresh Rook qualification (2026-09-15): stopped at17/48 completed records;25 sources
+stored,37 Objects and60 questions/62 versions. Two timeouts retried; seven physical calls total.
+The next batch proposed all three ANC-41 updates but omitted Hana/Anchor from T004's duplicate
+comparison list. Exact-equality normalization raised before repair. Offline adding only those two
+IDs passes normalization; downstream admission is not proven. Farah's Cedar-only protected-time
+scope recurred. Both completed shared replays are call-free and prior State versions unchanged.
+No runtime change or merge; later Sara/Done and corrected-result gates not reached. Report:
+artifacts/rook48-source-comparison-20260915/report.md.
+
+
+## 2026-09-15 — Remove the duplicated operation ledger
+
+Latest repair (2026-09-15): removed duplicate source-level update lists. Required prose comparison
+precedes candidates; only candidates specify executable changes. Retired exact-equality gating and
+its rejection tests; no additional LLM stage or persistence change.137 scoped provider-free tests
+pass, including shared publication/replay and exact captured Rook proposals after explicit test-only
+metadata translation. Lint/types and public-contract checks pass. The repository architecture check
+has10 verified pre-existing, unchanged violations. No live rerun; checkpoint remains17/48. Report:
+artifacts/source-comparison-single-authority-20260915/report.md.
+
+
+## 2026-09-15 — First48 completes but exposes two semantic selection failures
+
+Latest Rook first48 continuation (2026-09-15): completed48/48 in a preserved checkpoint clone.
+Eight additional calls (15/18 campaign), zero new timeouts/repairs/tool rejections; five resumed shared
+batches replay call-free. Final48 Evidence,41 Objects,68 questions/81 versions; originals and State
+history unchanged. The bookkeeping fix passed, but semantic qualification failed: Anchor handoff
+updates omitted without State fetch, and delivered Evan/Sara entries left stale; Sara Done exists
+only under a new harness answer. No merge. Continuation557572 input (256768 cached),33700 output,
+14.9min. Learning/QA/full two-month behavior not tested. Report:
+artifacts/rook48-single-authority-resume-20260915/report.md.
+
+
+## 2026-09-15 — State context must precede the no-change judgment
+
+Latest repair (2026-09-15): shared finalization now checks for existing State exposed only by
+terminal identity acceptance, including no-change submissions. Such output cannot publish before
+one reconsideration using the existing terminal-correction budget; the normal tool-first path and
+safe new-Object joint creation remain one invocation. Empty MCP deltas explicitly retain prior
+context.148 distinct provider-free checks pass across the main suite and recovery follow-up;
+the new negative control fails against the preserved old method. Exact Evan/Sara object deltas
+survive real MCP transport and test-consumer merging, not yet live-model consumption proof.
+Lint, types and public contracts pass;10 pre-existing import violations are unchanged. No paid calls,
+original database changes or merge. Semantic live qualification remains open. Report:
+artifacts/state-context-readiness-20260915/report.md.
+
+
+## 2026-09-15 — Three frozen State-transition live checks
+
+Latest bounded live qualification (2026-09-15): all three exact-checkpoint microbatches completed
+and replayed call-free. Evan's QRY-31 recovery and Sara's same-ID Done transition pass; Anchor/Hana
+update correctly, but Priya's own progress and existing investigations remain unchanged. Initial data
+packets and identity cards match the three failed cases exactly. Six calls: one timeout retry,
+one entry-ID correction and one investigation citation repair; no identity-tool rejection or empty
+finish repetition. Known366878 input/17063 output excludes unreceipted timeout usage;12.7min case
+execution. Preserved75/75/78 prior State versions and original48/41/81 Evidence/Object/version counts.
+Evan passed with restored initial State on retry; exact code-mode projection remains unavailable.
+No runtime change, merge or full-demo extension; broad semantic gate remains open. Report:
+artifacts/state-context-live-20260915/report.md.
+
+
+## 2026-09-15 — Full continuation exposes dropped Learning authority metadata
+Authorized Rook238 continuation began from48 in a clone with independent continuous Learning. Learning completed its first job; first new assimilation batch failed when learned entries lost formation_mode in reconciliation and the model attempted forbidden modification. Preserved original failures; added formation metadata and aligned primary/repair instructions.86 scoped checks passed; no storage migration or relaxed admission. Fresh semantic attempt now running with accepted identity prefix restored. Full completion remains pending. Artifacts: artifacts/rook238-continuation-20260915/.
+
+
+## 2026-09-15 — Rook continuation reaches64
+The formation-metadata repair passed live and record56 completed. The next batch exposed redundant global no-change accounting: one source was unchanged locally but supported Priya's assignment update. Compiler now lets validated operations determine accounting.69 provider-free checks pass; exact saved call08 replay completed records57–64 without another provider call. Both completed batches replay call-free. Original failed databases retained. Continuing live through238.
+
+
+## 2026-09-15 — Mention word-boundary repair during full continuation
+Continuation reached72. Next batch's I mention matched both the pronoun and the I inside UI. A terminal identity correction changed the label, triggering the existing omission safeguard. Locator now checks original-source word boundaries for mention spans, preserving quote matching, contractions and true repeated-mention ambiguity.39 scoped tests pass, lint passes. Failed database and raw proposals preserved; replaying original proposal in a clone. Campaign timeout raised from240 to480 seconds after recurring timeout/retry cost. No admission/identity certainty relaxed; full completion pending.
+
+
+## 2026-09-15 — Support-only parser metadata alignment
+After accepted identity recovery, the next response retained an existing answer with new supporting Evidence, using paired-null admission metadata allowed by its wire shape/internal model. Parser incorrectly required change admission/consequence for this support-only row. Permit null metadata only for exact unchanged support (null or identical answer, no retained-meaning rewrite); new/changed answers still require both fields.55 provider/compiler tests pass and lint passes. Preserved raw15 and failed database; replaying exact response through ordinary admission in a clone, no invented semantic text. Full run continues.
+
+
+## 2026-09-15 — Existing State identity recovers owner-copy error
+Rook reached80. Call16 used a mistyped unissued Object handle with an exact existing State-entry ID. Source-candidate normalization now uses that entry's authoritative owner only for unissued tokens, retaining hard failure for unknown/new entries and different valid owners.77 scoped provider tests pass plus extended wrong-owner control. Preserved failed DB/raw response; exact call16 replay through repaired normal path underway. No short-alias system or schema change.
+
+
+## 2026-09-15 — Prefix budget aligned; continuation reaches88
+A Harbor answer passed provider1980-character shape but exceeded canonical capacity after host epistemic qualification. The first correction returned exactly1980 characters and failed again. Generated normal/shared/repair answer schemas now reserve the21-character longest qualification prefix; stored1980 limit and historical parsing remain unchanged, no truncation.94 scoped provider/schema tests pass. Replayed original16 from preserved pre-admission clone; narrow call18 corrected the answer and records81–88 completed. Learning's next independent job started. Full238 completion pending.
+
+
+## 2026-09-15 — Learning maintenance capacity repaired independently
+At152 completed records, next Learning job failed before a model call because frontier64 required a fifth maintenance question. Ingestion continued. Claim now retries smaller uncommitted prefixes with unchanged request identity and frozen cutoff, preserving the four-question bound and remaining backlog.25 scoped tests pass; actual rollback-only database proof selected32 entries,163→183 of208, three required challenges, and replayed the identical request. Failed job archived and resumed; only Learning process reloaded changed code. Full continuation remains active.
+
+### 2026-09-15 — Rook continuation route-order repair at 177
+
+The next eight sources were rejected before any model call because equal route timestamps exposed a difference between source submission order and the canonical `(created_at, event_id)` batch order. The shared runner now sorts claimed events and uses that canonical source membership before admission; its original caller spec remains the replay lookup key. No validation, schema or authority boundary was relaxed. Failed receipt and checkpoint are preserved under `artifacts/rook238-continuation-20260915/batch-order-repair/`. Regression exercises tied timestamps in deliberately reversed submission order and call-free replay. Full run remains active, not yet qualified complete.
+
+### 2026-09-15 — Learning display-clause punctuation and stale publication
+
+During the Rook continuation, an exact source clause ending with a model-added period unnecessarily triggered reference repair. Shared quote resolution now handles that display boundary directly and returns the original clause words; the duplicate deferred-repair branch was removed. 36 focused checks passed. The known rejected assessment was reconstructed and validated, but subsequent publication correctly refused concurrent observed-State changes. Failed pass receipts remain preserved; fresh-context recovery is required.
+
+### 2026-09-15 — Full Rook238 continuation closeout
+
+Rook238 continuation completed (2026-09-15): all238 exact fixture records assimilated, all238 routes published,38 physical batches complete, and call-free checkpoint replays verified. Original48/history preserved. Final public Learning recovery completed all3 previously unsettled targets in one new-context pass through observed sequence310. Six completed Learning jobs plus one preserved superseded failure.185 focused tests,156-file type check, contracts and lint pass. Known semantic omissions remain accepted; embeddings disabled; no production-default adoption or merge. Report: artifacts/rook238-continuation-20260915/report.md.
+
+Nine narrow runtime/interface repairs addressed observed failures. Kept the existing integrity and access checks. Final recovery used a separate explicit scope and final snapshot because publication of the old assessment was stale; original failed receipts remain unchanged.91 continuation model calls, nine without timeout usage; known12,138,431 input (8,104,832 cached) and413,768 output. No claim of low cost, exhaustive semantic quality, embedding/QA qualification or production adoption.
+
+Closeout cleanup: archived the three obsolete pending seed rows, verified exact completed replacement targets, and retired their testing markers as failed/superseded using the existing failure method. Original job failure and transition receipts remain preserved; production stale-pass recovery is not claimed automatic.
+
+
+## 2026-09-15 — Semantic consistency and Learning lifecycle implementation
+
+Implemented the authorized repair plan in a new branch from the preserved dirty tested runtime.
+Three component tracks ran in parallel, followed by actual native-MCP integration. State revisions
+use one staged draft, compact affected-entry review, explicit amendments and digest settlement.
+Same-question preservation is semantic review; matching and text differences nominate candidates,
+not truth. Investigation transport accepts later-issued references while final authority remains
+strict. Broader readonly lookup is separate from activation; explicit reuse and supersession retain
+history. Learning intake now persists deferred maintenance/subjects and fairly schedules bounded
+passes; exact claimed versions, pending-support metadata, clause-aware no-write review and fully
+read material protect completion. Migrations039/040 are forward-only. No commit, merge or original
+memory mutation. The closeout report separates provider-free, bounded live and unexercised gates.
+
+Closeout:11 bounded CLI conversations used, including failed attempts/timeouts. Supported Question
+Retrieval and directed traceability maintenance pass with call-free replay and unchanged source
+fingerprints. Changed-file lint,161-file mypy and public contracts pass; architecture violations
+match the frozen baseline. The missing archived fixture remains explicitly unqualified. Removed
+initial-only Inquiry constraints, staged-draft overwrite, frontier halving and once-only carryover;
+historical readers/receipts remain for replay. Final semantic caveats are recorded in the report.
+
+
+## 2026-09-15 — Claim-boundary and exclusion-lineage follow-up closeout
+
+Implemented the three authorized targeted fixes in parallel, followed by bounded live comparison.
+The first Sara attempt exposed an issued-context mismatch in Investigation lookup; repaired that
+boundary with exact issued-context/access validation and useful query rejection. Final Sara
+published and replayed, but did not itself call lookup. The generated model sequence passed after
+exact offline recovery from a harness-only support-count error; no paid rerun was needed.
+
+Publication now retains excluded-case citations separately from positive grounding counts. Current
+admission emits v5; historical v4 contexts remain digest-stable. Shared State prompts are v77/v78;
+Learning prompt metadata is v27 (qualified content under recorded v26 hashes, label-only change
+after the live pass). 498 provider/app tests and focused semantic suites pass. Six conversations
+used 1,177,641 input/25,871 output; no timeout, no demonstrated cost win. Numeric-qualification
+compression remains explicit. Preserved old receipts/migrations, original data and inherited work;
+removed bootstrap-only lookup checking and positive-only current citation selection. No schema
+migration, extra semantic validator, universal KEEP, new flag, commit, merge or push.
+
+
+<!-- Historical local-main notes preserved during the 2026-09-15 merge. -->
+
+## 2026-09-09 — Merged-main worker publication and actual QA recovery
+
+After user-authorized merge/push of d4bd8282, ran unchanged main on a new checkpoint clone.
+Real worker produced two company-owned comparisons and declined one duplicate in four calls/402s.
+Learning itself did not Search. Ownership QA received the new learned entries but declared an
+observed entry as basis, so learned use remains unproven. Broad technical QA was answerable from
+State. A targeted follow-up lacking design-alternative/liveness detail used production Search,
+recovered the epoch-fence review content and cited it while distinguishing required liveness from
+demonstrated results. Its Evidence handle was previously known through State, but the content was
+not initially supplied. Eight physical calls total, no failures/repairs. Frontier/seed/three QA
+replays made no calls or journal changes; original DB fingerprints and198 observed versions
+unchanged. No runtime, contract, configuration or migration changes, no assimilation or new push.
+Added artifacts/report; learnings and partial TODO proof status updated; no new design decision.
+
+Historical local-main status note (preserved verbatim; not the current position):
+
+Latest status (2026-09-09): Main d4bd8282 is merged/pushed. A fresh merged-main checkpoint-clone Learning check completed: two company-owned synthesized writes, one duplicate declined, actual QA Search recovered missing design content and cited it, all replay call-free. Eight model calls, no runtime failures. Learned entries reached QA but were not explicitly used as its basis; Learning-internal Search was not exercised. Original demo and198 observed versions unchanged. See artifacts/evaluation/merged-learning-worker-v1/report.md.
+
+
+## 2026-09-15 — Accept semantic-consistency merge with documented limits
+
+User explicitly accepted the remaining summary-precision issue as non-blocking and authorized
+merging to main. Commit the tested runtime, its previously uncommitted dependencies, migrations,
+tests and documentation together; retain raw evaluation receipts locally. Preserve the previous
+main commit and its local historical notes. No extra paid calls, production activation or push.

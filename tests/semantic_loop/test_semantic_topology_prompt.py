@@ -1,4 +1,5 @@
 from fyralis.semantic_loop.prompts import (
+    OBJECT_STATE_MEANING_GUIDANCE,
     PROMPT_VERSION,
     PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
@@ -10,13 +11,14 @@ from fyralis.semantic_loop.types import RunMode, SemanticExecutionConfig, Semant
 
 def test_prompt_versions_and_shared_result_first_contract() -> None:
     assert PROMPT_VERSION == "semantic-state-backed-answering-v73-material-uncertainty"
-    assert STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v75-material-uncertainty"
+    assert STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v77-claim-boundaries"
     assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v55"
     assert SemanticExecutionConfig().prompt_version == PROMPT_VERSION
     assert SemanticExecutionConfig().protocol_version == PROTOCOL_VERSION
     for mode in (RunMode.ASSIMILATE, RunMode.RECONCILE):
         for state_only in (False, True):
             prompt = " ".join(trusted_instructions(mode, state_only=state_only).split())
+            assert prompt.count(" ".join(OBJECT_STATE_MEANING_GUIDANCE.split())) == 1
             for clause in (
                 "Determine the resulting meaning before choosing",
                 "Distinguish identity-defining scope from changeable answer values",
@@ -34,9 +36,14 @@ def test_prompt_versions_and_shared_result_first_contract() -> None:
                 "one connector can contain independent observations",
                 "epistemic ceiling is an upper bound, not proof of the particular claim",
                 "not proof of new facts",
+                "Completion alone does not confirm every earlier instruction",
+                "Explicit confirmation may settle the uncertainty",
+                "Implementation and acceptance are separate questions",
+                "Keep the accepted result's tested scope, uncertainty "
+                "and success criteria attached",
                 "support_mode=replace",
                 "support_mode=extend",
-                "current trigger Evidence must establish the operation",
+                "Ground changes in issued Evidence",
                 "visible_support_only target permits SUPPORT only",
                 "Synthesized Learning entries are read-only",
             ):
@@ -210,9 +217,9 @@ def test_state_review_repairs_preserve_required_keep_or_close_dispositions() -> 
         "call_5:person_identity_not_authorized[person-omar]",
     )
 
-    assert "For an affected-existing entry" in incomplete
-    assert "never ADD" in incomplete
-    assert "Never omit its owning call" in incomplete
+    assert "Revise an affected entry when Evidence changes its issued question" in incomplete
+    assert "ADD for a different question does not account for that entry" in incomplete
+    assert "Never omit its call" in incomplete
     assert "Do not omit a required State review" in unauthorized_person
     assert "return KEEP for that issued entry" in unauthorized_person
     assert "Preserve valid frozen siblings exactly" in unauthorized_person

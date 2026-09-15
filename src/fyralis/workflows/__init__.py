@@ -33,6 +33,7 @@ from fyralis.workflows.reconcile import (
     ReconciliationImpactSelector,
     ReconciliationWorker,
 )
+from fyralis.workflows.shared_identity import SharedIdentitySessions
 from fyralis.workflows.types import (
     AssimilationAttempt,
     AssimilationBatch,
@@ -97,6 +98,7 @@ __all__ = [
     "ReconciliationWorkResult",
     "ReconciliationWorker",
     "SemanticRunner",
+    "SharedIdentitySessions",
     "WorkflowFaultInjector",
     "WorkflowResult",
     "workflow_digest",

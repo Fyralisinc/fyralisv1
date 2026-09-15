@@ -72,6 +72,8 @@ def _open_effect(
     resolution_need: str,
     effect_ordinal: int = 1,
     access_compartments: tuple[str, ...] = (),
+    reviewed_investigation_ids: tuple[str, ...] = (),
+    novelty_reason: str | None = None,
 ) -> InvestigationOpenEffect:
     return InvestigationOpenEffect(
         effect_ordinal=effect_ordinal,
@@ -84,6 +86,8 @@ def _open_effect(
         focus_object_ids=tuple(sorted(focus_object_ids, key=str)),
         seed_evidence_ids=seed_evidence_ids,
         access_compartments=access_compartments,
+        reviewed_investigation_ids=reviewed_investigation_ids,
+        novelty_reason=novelty_reason,
     )
 
 
@@ -172,7 +176,7 @@ def test_investigation_store_deduplicates_by_exact_question_and_access(
         max_open=100,
         inactivity_window=100,
     )
-    with pytest.raises(InvestigationStoreConflict, match="creation replay changed"):
+    with pytest.raises(InvestigationStoreConflict, match="replay changed"):
         store.apply_effects(
             tenant,
             RunId("frontier-open-public"),
@@ -200,6 +204,37 @@ def test_investigation_store_deduplicates_by_exact_question_and_access(
     assert duplicate.deduplicated_investigation_ids == first.opened_investigation_ids
     assert private_result.opened_investigation_ids != first.opened_investigation_ids
     assert private_result.open_investigation_backlog == 2
+    public_lookup = store.search_open(
+        tenant,
+        public,
+        question,
+        public_effect.resolution_need,
+        (atlas.object_id,),
+        evidence_cutoff_sequence=10_000,
+    )
+    assert (
+        tuple(item.investigation_id for item in public_lookup.items)
+        == first.opened_investigation_ids
+    )
+    private_lookup = store.search_open(
+        tenant,
+        private,
+        question,
+        private_effect.resolution_need,
+        (atlas.object_id,),
+        evidence_cutoff_sequence=10_000,
+        limit=1,
+    )
+    assert private_lookup.total == 2 and private_lookup.next_offset == 1
+    with pytest.raises(InvestigationStoreConflict, match="same access scope"):
+        store.supersede(
+            tenant,
+            private,
+            RunId("frontier-open-private"),
+            first.opened_investigation_ids[0],
+            private_result.opened_investigation_ids[0],
+            "Same wording does not permit merging security scopes.",
+        )
     with pytest.raises(InvestigationStoreConflict, match="another tenant"):
         store.apply_effects(
             TenantId("frontier-other-tenant"),
@@ -429,6 +464,8 @@ def test_frontier_backlog_cap_and_lazy_expiry_are_fail_closed(
             RunId("bounded-second"),
             (
                 _open_effect(
+                    reviewed_investigation_ids=opened.opened_investigation_ids,
+                    novelty_reason="Ownership and operational status require different answers.",
                     question="Why is Atlas ownership unexplained?",
                     seed_evidence_ids=(second_seed.evidence_id,),
                     focus_object_ids=(atlas.object_id,),
@@ -529,6 +566,8 @@ def test_precise_activation_routes_are_input_order_stable(
         RunId("rank-focus-open"),
         (
             _open_effect(
+                reviewed_investigation_ids=exact_opened.opened_investigation_ids,
+                novelty_reason="Deployment cadence differs from Finance approval.",
                 question="Why does Atlas deployment cadence repeat?",
                 seed_evidence_ids=(focus_seed.evidence_id,),
                 focus_object_ids=(atlas.object_id,),
@@ -996,3 +1035,163 @@ def test_private_continuation_restricts_public_inquiry_without_changing_identity
                 "WHERE investigation_id=%s",
                 (inquiry,),
             ).fetchone() == (["leadership"],)
+
+
+def test_lookup_reuse_supersession_and_replay_preserve_unknowns(
+    connection_factory,
+    instant,
+    evidence_ledger,
+    object_registry,
+    tenant,
+):
+    """Lookup is not activation; reuse remains stable even after canonical closure."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    store = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant))
+    viewer = principal(tenant)
+    obj = register_object(object_registry, tenant, "Harbor", "novelty-harbor")
+    seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="novelty",
+        item="seed",
+        content="Harbor backup deletion lifecycle and verified purge timing remain unknown.",
+    )
+    bind_objects(object_registry, seed, (obj,), viewer)
+    contexts = {
+        name: _run(retrieval, journal, tenant, viewer, seed, name)
+        for name in (
+            "canonical",
+            "legacy-duplicate",
+            "reuse",
+            "settle",
+            "concurrent-a",
+            "concurrent-b",
+        )
+    }
+    first = _open_effect(
+        question="What governs Harbor backup deletion?",
+        seed_evidence_ids=(seed.evidence_id,),
+        focus_object_ids=(obj.object_id,),
+        resolution_need="Verified backup purge timing and lifecycle.",
+    )
+    canonical = store.apply_effects(
+        tenant, RunId("canonical"), (first,), (), max_open=100, inactivity_window=100
+    ).opened_investigation_ids[0]
+    page = store.search_open(
+        tenant,
+        viewer,
+        "When are Harbor backups purged?",
+        "Verified backup purge timing.",
+        (obj.object_id,),
+        evidence_cutoff_sequence=contexts["canonical"].snapshot.evidence_cutoff_sequence,
+        limit=1,
+    )
+    assert [item.investigation_id for item in page.items] == [canonical]
+    assert page.reference_authority == "reuse_only"
+    alternate = first.model_copy(
+        update={
+            "question": "When are Harbor backups purged?",
+            "normalized_question": normalize_investigation_question(
+                "When are Harbor backups purged?"
+            ),
+            "reviewed_investigation_ids": (canonical,),
+            "novelty_reason": "Originally considered a distinct operational scope.",
+        }
+    )
+    duplicate = store.apply_effects(
+        tenant, RunId("legacy-duplicate"), (alternate,), (), max_open=100, inactivity_window=100
+    ).opened_investigation_ids[0]
+    reuse = alternate.model_copy(
+        update={
+            "question": "Which policy establishes backup purge timing?",
+            "normalized_question": normalize_investigation_question(
+                "Which policy establishes backup purge timing?"
+            ),
+            "reviewed_investigation_ids": (canonical, duplicate),
+            "reuse_investigation_id": canonical,
+        }
+    )
+    receipt = store.apply_effects(
+        tenant, RunId("reuse"), (reuse,), (), max_open=100, inactivity_window=100
+    )
+    assert receipt.deduplicated_investigation_ids == (canonical,)
+    store.supersede(
+        tenant,
+        viewer,
+        RunId("settle"),
+        duplicate,
+        canonical,
+        "Both require the same governing purge policy.",
+    )
+    store.supersede(
+        tenant,
+        viewer,
+        RunId("settle"),
+        duplicate,
+        canonical,
+        "Both require the same governing purge policy.",
+    )
+    with pytest.raises(InvestigationStoreConflict):
+        store.supersede(tenant, viewer, RunId("settle"), canonical, duplicate, "Cannot cycle.")
+    with connection_factory() as conn:
+        rows = conn.execute(
+            "SELECT investigation_id,status,superseded_by_investigation_id "
+            "FROM semantic_runs.investigations WHERE tenant_id=%s",
+            (str(tenant),),
+        ).fetchall()
+    assert (canonical, "open", None) in rows
+    assert (duplicate, "superseded", canonical) in rows
+    current = store.search_open(
+        tenant,
+        viewer,
+        first.question,
+        first.resolution_need,
+        (obj.object_id,),
+        evidence_cutoff_sequence=contexts["canonical"].snapshot.evidence_cutoff_sequence,
+    )
+    assert [item.investigation_id for item in current.items] == [canonical]
+    # Replayed explicit reuse never reopens or recreates a subsequently closed target.
+    store.apply_effects(
+        tenant,
+        RunId("settle"),
+        (),
+        (
+            InvestigationDecisionEffect(
+                effect_ordinal=1,
+                investigation_id=canonical,
+                disposition=InvestigationDisposition.REJECTED,
+                reason="A later source withdrew the premise.",
+                evidence_ids=(seed.evidence_id,),
+                matched_evidence_sequence=contexts["canonical"].snapshot.evidence_cutoff_sequence,
+            ),
+        ),
+        max_open=100,
+        inactivity_window=100,
+    )
+    replay = store.apply_effects(
+        tenant, RunId("reuse"), (reuse,), (), max_open=100, inactivity_window=100
+    )
+    assert replay.deduplicated_investigation_ids == (canonical,)
+    # The tenant lock makes concurrent exact duplicate introduction one canonical inquiry.
+    concurrent = first.model_copy(
+        update={
+            "question": "Who governs callback cancellation?",
+            "normalized_question": normalize_investigation_question(
+                "Who governs callback cancellation?"
+            ),
+            "resolution_need": "A named callback cancellation authority.",
+        }
+    )
+
+    def create(name):
+        return store.apply_effects(
+            tenant, RunId(name), (concurrent,), (), max_open=100, inactivity_window=100
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        results = list(workers.map(create, ("concurrent-a", "concurrent-b")))
+    assert sum(len(result.opened_investigation_ids) for result in results) == 1
+    assert sum(len(result.deduplicated_investigation_ids) for result in results) == 1

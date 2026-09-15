@@ -60,6 +60,8 @@ def test_recorded_grounding_failure_and_authorless_control(
             )
     viewer = principal(tenant)
     retrieval = PostgresRetrieval(connection_factory)
+    from fyralis.retrieval import RetrievalBudget
+
     context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -67,6 +69,7 @@ def test_recorded_grounding_failure_and_authorless_control(
             mode=BootstrapMode.ASSIMILATION,
             scope_id=RunId("recorded-priya"),
             trigger_evidence_ids=tuple(saved),
+            budget=RetrievalBudget(max_characters=100_000),
         ),
     )
     responses = json.loads(

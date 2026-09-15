@@ -43,3 +43,21 @@ Preserved deliberately: historical synchronous lifecycle qualification as a name
 existing journals/migrations/failed receipts, semantic bounds and separate Rook/main worktrees.
 No temporary scheduling flag or automatic compatibility path remains. No new explicit deferral was
 made, so the TODO ledger did not require a change. See the dated report for exact proof limits.
+
+## September12 follow-up — frozen backlog drainage
+
+A job may span several bounded Learning passes. The worker now drains eligible State through its
+fixed cutoff using deterministic pass IDs and existing semantic receipts, preserving snapshot/owner
+and replaying accepted work on restart. Prior premature successful completions can recover without
+new batches; their previous results are retained. No schema/flag/default change. New job cadence
+remains five batches.43 provider-free tests and Rook traversal proof pass; fresh live qualification
+remains open. See artifacts/unified-learning-backlog-repair/report.md for lifecycle and proof boundaries.
+
+## 2026-09-12 — Repaired frozen-backlog live qualification
+
+Four native pilot passes drained0→64→112→179→198 without new ingestion and replayed the acknowledged
+chain call-free. A separate post-drain controlled correction directly triggered only its dependent
+learned head, preserving unrelated heads; actual QA cited the correction Evidence. See
+artifacts/unified-learning-backlog-live/report.md. This closes the bounded live drain/isolation gate,
+not default adoption, fresh fifth-batch dispatch, production operation or a causal QA advantage.
+The production standalone default and evaluation-only native adapter remain unchanged.

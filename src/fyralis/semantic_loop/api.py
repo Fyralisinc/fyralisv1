@@ -3,7 +3,7 @@ from typing import Annotated, Protocol
 
 from pydantic import Field, model_validator
 
-from fyralis.foundation import Contract
+from fyralis.foundation import Contract, EvidenceId
 from fyralis.semantic_loop.types import (
     SemanticSearchResult,
     SemanticTurnRequest,
@@ -37,6 +37,10 @@ class InlineSearchResult(Contract):
     """Compact, provider-visible result of one trusted Search execution."""
 
     search: SemanticSearchResult
+    identity_object_ids: dict[str, str] = Field(default_factory=dict, exclude_if=lambda v: not v)
+    identity_evidence_ids: dict[str, EvidenceId] = Field(
+        default_factory=dict, exclude_if=lambda value: not value
+    )
     remaining_search_rounds: Annotated[int, Field(ge=0, le=4)]
     request_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
     result_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]

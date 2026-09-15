@@ -8,7 +8,7 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 
 from fyralis.evidence import Evidence, EvidenceLedger, RevisionCapability
-from fyralis.foundation import FrozenClock, PrincipalContext, RunId, TenantId
+from fyralis.foundation import FrozenClock, PrincipalContext, RunId, SourceInstanceId, TenantId
 from fyralis.objects import (
     AddAliasRequest,
     AddSourceReferenceRequest,
@@ -955,11 +955,12 @@ def test_object_state_is_append_only_replayable_and_access_scoped(
             (2, "Atlas delivery has stalled during both legal and finance review."),
         ]
 
-
     from fyralis.objects import AddAliasRequest
-    object_registry.add_alias(AddAliasRequest(
-        tenant_id=tenant, object_id=atlas.object_id, alias="Atlas delivery"
-    ), "history-alias")
+
+    object_registry.add_alias(
+        AddAliasRequest(tenant_id=tenant, object_id=atlas.object_id, alias="Atlas delivery"),
+        "history-alias",
+    )
     with pytest.raises(ObjectLocalStateConflict, match="outside the frozen snapshot"):
         store.load_history(tenant, viewer, second_context.snapshot, second_version)
     refreshed = _start_run(retrieval, journal, tenant, viewer, second, "history-after-alias")
@@ -1716,7 +1717,13 @@ def test_entry_store_guards_effective_time_and_quality_without_new_state_schema(
 
 @pytest.mark.postgres
 @pytest.mark.parametrize(
-    "revision_modes", [(), ("extend", "extend"), ("extend", "replace", "extend")]
+    "revision_modes,author_only",
+    [
+        ((), False),
+        (("extend", "extend"), False),
+        (("extend", "replace", "extend"), False),
+        ((), True),
+    ],
 )
 def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
@@ -1725,6 +1732,7 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
     object_registry: ObjectRegistry,
     tenant: TenantId,
     revision_modes: tuple[str, ...],
+    author_only: bool,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
@@ -1742,6 +1750,13 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
         for index, name in enumerate(("Atlas", "Beacon", "Comet"), start=1)
     )
 
+    reporter = (
+        register_object(
+            object_registry, tenant, "Maya Rao", "synth-reporter", kind=ObjectKind.PERSON
+        )
+        if author_only
+        else None
+    )
     observed: list[tuple[Evidence, ObjectLocalStateRecord]] = []
     access_scope_digest: str | None = None
     for index, project in enumerate(projects, start=1):
@@ -1750,9 +1765,26 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
             tenant,
             source=f"synth-observed-{index}",
             item="cutover",
+            author="U01" if author_only else None,
             content=f"{project.canonical_name} recorded its reviewed cutover outcome.",
         )
         bind_objects(object_registry, evidence, (project,), viewer)
+        if reporter is not None:
+            object_registry.add_source_reference(
+                AddSourceReferenceRequest(
+                    tenant_id=tenant,
+                    object_id=reporter.object_id,
+                    source_reference=SourceReferenceInput(
+                        source_instance_id=SourceInstanceId(f"synth-observed-{index}"),
+                        namespace="author",
+                        value="U01",
+                    ),
+                ),
+                f"synth-author-{index}",
+            )
+        observed_objects = tuple(
+            sorted((project.object_id,) + ((reporter.object_id,) if reporter is not None else ()))
+        )
         context = _start_run(
             retrieval,
             journal,
@@ -1780,7 +1812,7 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
             entry_version_id=f"observed-entry-{index}-v1",
             statement=f"{project.canonical_name} has a reviewed cutover outcome.",
             basis_evidence_ids=(evidence.evidence_id,),
-            grounded_object_ids=(project.object_id,),
+            grounded_object_ids=observed_objects,
             predecessor_version_id=None,
             close_disposition=None,
             close_reason=None,
@@ -1792,7 +1824,7 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
             expected_state_version=0,
             expected_prior_effect_digest=None,
             supporting_evidence_ids=(evidence.evidence_id,),
-            grounded_object_ids=(project.object_id,),
+            grounded_object_ids=observed_objects,
             entry_mutations=(mutation,),
             active_entry_version_ids=(mutation.entry_version_id,),
             access_scope_digest=context.snapshot.access_scope_digest,
@@ -1927,7 +1959,10 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
     expected_per_entry = 1 if not revision_modes else (2 if "replace" in revision_modes else 3)
     assert len(basis_evidence_ids) == 2 * expected_per_entry
     grounded_object_ids = tuple(
-        sorted((company.object_id, projects[0].object_id, projects[1].object_id))
+        sorted(
+            (company.object_id, projects[0].object_id, projects[1].object_id)
+            + ((reporter.object_id,) if reporter is not None else ())
+        )
     )
 
     def start_learning_write(run_id: str) -> None:
@@ -1971,6 +2006,27 @@ def test_synthesized_state_add_revise_close_uses_separate_learning_authority(
         close_disposition=None,
         close_reason=None,
     )
+    if reporter is not None:
+        # Reporter attribution alone cannot establish the owning subject's identity.
+        with (
+            connection_factory() as connection,
+            connection.cursor(row_factory=dict_row) as cursor,
+            pytest.raises(ObjectLocalStateConflict, match="Person identity authorization"),
+        ):
+            _validate_synthesized_entry_basis(
+                cursor,
+                tenant,
+                viewer,
+                reporter.object_id,
+                scope_digest,
+                add_mutation.model_copy(
+                    update={
+                        "grounded_object_ids": tuple(
+                            item for item in grounded_object_ids if item != company.object_id
+                        ),
+                    }
+                ),
+            )
     # Exact-support validation must still reject both missing and unrelated Evidence.
     for invalid_basis in (
         basis_evidence_ids[1:],

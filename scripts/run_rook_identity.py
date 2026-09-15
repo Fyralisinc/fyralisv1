@@ -32,12 +32,13 @@ from fyralis.providers import CodexCliConfig, CodexCliProvider
 from scripts.migrate import apply_migrations
 
 _IDENTITY_TIMEOUT_SECONDS = 240.0
-_IDENTITY_ADAPTER_VERSION = 2
+_IDENTITY_ADAPTER_VERSION = 3
 
 
 def source_candidate(row, tenant):
     """Preserve source-native context in existing immutable Evidence attributes."""
-    attributes = [
+    attributes = [("native_signal_type", "rook_fixture." + row["source"] + ".content")]
+    attributes += [
         (key, row[key])
         for key in ("surface", "action", "parent_item_id", "predecessor_record_id")
         if row.get(key)

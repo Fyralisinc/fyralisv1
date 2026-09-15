@@ -105,3 +105,8 @@ def _has_prior_grounded_name(
         and (required_ids is None or bool(set(item.object_ids) & required_ids))
         for item in matches
     )
+
+
+def is_grammatical_reference(text: str) -> bool:
+    """A diagnostic category, not an identity or an antecedent assignment."""
+    return _REFERENCE_PATTERN.fullmatch(text) is not None

@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from datetime import datetime
 
+import pytest
 from psycopg import Connection
 
 from fyralis.evidence import EvidenceLedger
@@ -9,6 +10,8 @@ from fyralis.memory import MemoryLedger
 from fyralis.objects import ObjectRegistry
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, ContextBundle, PostgresRetrieval
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     ObjectLocalStateLifecycle,
     PostgresObjectLocalStateStore,
     PostgresRunJournal,
@@ -55,6 +58,7 @@ def _request(
     )
 
 
+@pytest.mark.parametrize("inline", [False, True])
 def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomically(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
@@ -62,6 +66,7 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
     object_registry: ObjectRegistry,
     memory_ledger: MemoryLedger,
     tenant: TenantId,
+    inline: bool,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     viewer = principal(tenant)
@@ -126,6 +131,13 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
         def __init__(self) -> None:
             self.requests: list[SemanticTurnRequest] = []
 
+        def supports_inline_search(self, request):
+            return request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+
+        def deliberate_with_search(self, request, execute_search, current_turn):
+            assert request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+            return self.deliberate(request)
+
         def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
             self.requests.append(request)
             evidence_by_content = {
@@ -165,7 +177,6 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
                             object=object_by_name["Atlas"],
                             add=(
                                 StateEntryAdd(
-
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
                                     dimension="delivery condition",
@@ -173,8 +184,7 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
                                         "The shared status source reports that Atlas is blocked."
                                     ),
                                     basis_evidence_handles=tuple(
-                                        item.handle
-                                        for item in request.context.visible_evidence
+                                        item.handle for item in request.context.visible_evidence
                                     ),
                                 ),
                             ),
@@ -190,7 +200,6 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
                     object=object_by_name[f"Sibling {ordinal}"],
                     add=(
                         StateEntryAdd(
-
                             dimension="execution status",
                             statement=f"Sibling {ordinal} is queued.",
                             basis_evidence_handles=(
@@ -207,7 +216,6 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
                         object=object_by_name["Atlas"],
                         add=(
                             StateEntryAdd(
-
                                 epistemic_form=StateEntryEpistemicForm.QUALIFIED_SYNTHESIS,
                                 dimension="delivery condition",
                                 statement="Atlas appears blocked across the available reports.",
@@ -220,6 +228,18 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
             )
 
     provider = RepairProvider()
+    run_request = _request(tenant, viewer, context)
+    if inline:
+        run_request = run_request.model_copy(
+            update={
+                "config": run_request.config.model_copy(
+                    update={
+                        "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+                        "prompt_version": INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                    }
+                )
+            }
+        )
     outcome = SemanticLoop(
         provider,
         retrieval,
@@ -228,10 +248,11 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
         memory_ledger,
         PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
         object_state_store=state_store,
-    ).run(_request(tenant, viewer, context))
+    ).run(run_request)
 
     assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
     assert outcome.semantic_repairs == 1
+    assert all(r.protocol_version == run_request.config.protocol_version for r in provider.requests)
     assert outcome.object_state_receipt is not None
     assert len(outcome.object_state_receipt.updates) == 19
     assert len(provider.requests[0].context.visible_evidence) == 20

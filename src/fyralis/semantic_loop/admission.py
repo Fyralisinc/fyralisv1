@@ -34,6 +34,7 @@ from fyralis.memory import (
     Support,
 )
 from fyralis.objects import ObjectGrounder, ObjectKind, ResolutionKind
+from fyralis.objects.resolution import is_grammatical_reference
 from fyralis.retrieval import ContextReference
 from fyralis.semantic_loop.citations import citation_tokens, strip_citations
 from fyralis.semantic_loop.errors import (
@@ -803,10 +804,8 @@ class TrustedAdmission:
                 language_grounded: set[ObjectId] = set()
                 ambiguous: list[str] = []
                 unresolved: list[str] = []
-                uncertain_references = (
-                    tuple(reference for item in basis for reference in item.uncertain_references)
-                    if is_company_fallback
-                    else ()
+                uncertain_references = tuple(
+                    reference for item in basis for reference in item.uncertain_references
                 )
                 uncertain_candidates = {
                     frozenset(
@@ -851,6 +850,12 @@ class TrustedAdmission:
                         for handle in item.object_handles
                     )
                 for resolution in language_grounding.resolutions:
+                    if resolution.kind == ResolutionKind.UNRESOLVED and is_grammatical_reference(
+                        resolution.mention.text
+                    ):
+                        # Observed State language: grammar does not create Object identity.
+                        # Canonical names (including names like IT) still follow authorization.
+                        continue
                     if closure_prior_statement is not None:
                         if resolution.kind == ResolutionKind.UNRESOLVED:
                             continue  # Explanatory reference grants no new identity authority.
@@ -1060,13 +1065,6 @@ class TrustedAdmission:
                         f"revise[{revision.entry.token}]: "
                         "legacy dimensionless State entries must be closed before replacement"
                     )
-                if target.write_scope == "affected_existing" and not (
-                    set(revision.basis_evidence_handles) & trigger_handles
-                ):
-                    raise GroundingAdmissionError(
-                        "object_state_affected_basis_requires_trigger",
-                        (f"revise:{revision.entry.token}",),
-                    )
                 statement, basis, entry_grounded = admit_language(
                     revision.statement,
                     revision.basis_evidence_handles,
@@ -1159,10 +1157,7 @@ class TrustedAdmission:
                 if (
                     (
                         target.write_scope != "affected_existing"
-                        and (
-                            target.write_scope == "referenced_close_only"
-                            or target.object_id not in trigger_object_ids
-                        )
+                        and (target.write_scope == "referenced_close_only")
                     )
                     and not referenced_basis_ids
                     and not (
@@ -1171,13 +1166,6 @@ class TrustedAdmission:
                     )
                 ):
                     raise GroundingAdmissionError("object_state_referenced_closure_not_authorized")
-                if target.write_scope == "affected_existing" and not (
-                    set(closure.basis_evidence_handles) & trigger_handles
-                ):
-                    raise GroundingAdmissionError(
-                        "object_state_affected_basis_requires_trigger",
-                        (f"close:{closure.entry.token}",),
-                    )
                 reason, basis, reason_grounded = admit_language(
                     closure.reason,
                     closure.basis_evidence_handles,
@@ -1486,6 +1474,9 @@ class TrustedAdmission:
                     focus_object_ids=tuple(sorted(focus_ids, key=str)),
                     seed_evidence_ids=seed_ids,
                     access_compartments=compartments,
+                    reviewed_investigation_ids=call.reviewed_investigation_ids,
+                    novelty_reason=call.novelty_reason,
+                    reuse_investigation_id=call.reuse_investigation_id,
                 )
             )
         return tuple(effects)

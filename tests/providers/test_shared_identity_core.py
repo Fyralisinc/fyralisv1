@@ -10,6 +10,7 @@ from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
+from fyralis.semantic_loop import OBJECT_STATE_MEANING_GUIDANCE
 from tests.providers.shared_identity_fixture import SharedFixture
 
 
@@ -47,7 +48,7 @@ def final(owner="h_created_1"):
                                 "Project Lantern's cancellation-safe checkpoint "
                                 "milestone is August 7."
                             ),
-                            "retains_existing_meaning": False,
+                            "inherit_prior_support": False,
                             "admission_path": "direct_durable",
                             "consequence": "Defines the project's delivery milestone.",
                             "basis_evidence_handles": ["h_trigger"],
@@ -69,10 +70,12 @@ def final(owner="h_created_1"):
 
 
 @pytest.mark.parametrize("fabricate", [False, True])
-def test_new_identity_in_same_session_and_final_reference_membership(fabricate):
+@pytest.mark.parametrize("lookup_enabled", [False, True])
+def test_new_identity_in_same_session_and_final_reference_membership(fabricate, lookup_enabled):
     f = SharedFixture()
 
     def runner(command, prompt, workspace, timeout, environment):
+        assert prompt.count(OBJECT_STATE_MEANING_GUIDANCE) == 1
         assert "apply_identity_decisions" in prompt
         assert "PARTIAL AMBIGUITY" in prompt
         assert "OBJECT ELIGIBILITY BEFORE CREATION" in prompt
@@ -89,10 +92,22 @@ def test_new_identity_in_same_session_and_final_reference_membership(fabricate):
             ):
                 await session.initialize()
                 listed = await session.list_tools()
-                assert {t.name for t in listed.tools} == {
+                expected = {
                     "search_memory",
                     "apply_identity_decisions",
+                    "stage_state_changes",
+                    "amend_state_changes",
                 }
+                if lookup_enabled:
+                    expected.add("lookup_objects")
+                assert {t.name for t in listed.tools} == expected
+                if lookup_enabled:
+                    found = await session.call_tool("lookup_objects", {"names": ["Lantern"]})
+                    assert found.structured_content["status"] == "checked"
+                    bad_lookup = await session.call_tool(
+                        "lookup_objects", {"names": ["Lantern"], "tenant": "another"}
+                    )
+                    assert bad_lookup.is_error
                 bad = await session.call_tool(
                     "apply_identity_decisions", {"decisions": proposal(f), "tenant": "other"}
                 )
@@ -103,37 +118,53 @@ def test_new_identity_in_same_session_and_final_reference_membership(fabricate):
                 )
                 assert not result.is_error, result
                 assert result.structured_content["status"] == "accepted", result
+                row = result.structured_content["context_delta"]["objects"]["upsert"][0]
+                assert row["object"] == "h_created_1"
+                assert row["current_beliefs"] == []
+                assert "beliefs" not in row
                 again = await session.call_tool(
                     "apply_identity_decisions", {"decisions": proposal(f)}
                 )
-                assert again.structured_content == result.structured_content
+                assert again.structured_content["status"] == "accepted"
+                assert again.structured_content["context_delta"] == {}
+                assert "reconciliation_context" not in result.structured_content
 
         asyncio.run(invoke())
         response = final("h_fabricated" if fabricate else "h_created_1")
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
+        response = {"result": response}
         jsonschema.validate(response, schema)
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(response))
         return subprocess.CompletedProcess(command, 0, "", "")
 
+    def lookup(names):
+        assert names == ("Lantern",)
+        return {"status": "checked", "new_candidates": []}
+
+    kwargs = {"lookup_identity": lookup} if lookup_enabled else {}
     p = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
     if fabricate:
         with pytest.raises(CodexCliProtocolError):
-            p.reconcile_with_identity(f.turn, f.context, f.search, f.apply, lambda: f.turn)
+            p.reconcile_with_identity(
+                f.turn, f.context, f.search, f.apply, lambda: f.turn, **kwargs
+            )
     else:
-        output = p.reconcile_with_identity(f.turn, f.context, f.search, f.apply, lambda: f.turn)
+        output = p.reconcile_with_identity(
+            f.turn, f.context, f.search, f.apply, lambda: f.turn, **kwargs
+        )
         result = f.compile(output)
         assert result.calls[0].add[0].statement.endswith("August 7.")
     assert len(f.turn.object_state_target_handles) == 1
 
 
-def test_ending_without_identity_acceptance_is_rejected():
+def test_noop_identity_cannot_authorize_an_invented_final_object():
     f = SharedFixture()
 
     def runner(command, prompt, workspace, timeout, environment):
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(final()))
         return subprocess.CompletedProcess(command, 0, "", "")
 
-    with pytest.raises(CodexCliProtocolError, match="before identity decisions"):
+    with pytest.raises(CodexCliProtocolError, match="issued-reference validation"):
         CodexCliProvider(CodexCliConfig(), tool_runner=runner).reconcile_with_identity(
             f.turn, f.context, f.search, f.apply, lambda: f.turn
         )

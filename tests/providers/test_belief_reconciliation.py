@@ -138,60 +138,32 @@ def test_reconciliation_prompt_is_compact_semantic_and_handle_only() -> None:
     prompt = provider.render_belief_reconciliation_prompt(_request())
     payload = provider.render_belief_reconciliation_payload(_request())
 
+    from fyralis.semantic_loop import OBJECT_STATE_MEANING_GUIDANCE
+
+    # The same semantic bytes reach ordinary and belief-wire readers; protocol instructions
+    # remain separate. This proves wiring, not model compliance with semantic guidance.
+    assert prompt.count(OBJECT_STATE_MEANING_GUIDANCE) == 1
     assert "REUSE BEFORE CREATE" in prompt
-    assert "An assessment belongs to the\nObject being assessed" in prompt
-    assert "ADD" not in prompt
-    assert "REVISE" not in prompt
     assert "For a new belief set `belief` to null" in prompt
-    assert "require `origin`" not in prompt
-    assert "TOTAL ISSUED-BELIEF COVERAGE" in prompt
-    assert "decide every issued `current_beliefs` row exactly once" in prompt
-    assert "Return an Object row even when all of its issued beliefs are" in prompt
-    assert "`unaffected`" in prompt
-    assert "ISSUED QUESTION FIRST" in prompt
-    assert "Closure and replacement admission are separate" in prompt
-    assert "without authorizing unqualified completion State or replacement" in prompt
-    assert "Forecasts, plans and readiness claims do not prove ending" in prompt
-    assert "For `referenced_close_only`, judge only ending" in prompt
-    assert prompt.index("ISSUED QUESTION FIRST") < prompt.index("EPISTEMIC CEILING")
-    assert "Omission is not contradiction" in prompt
-    assert "An execution-status answer does not disappear" in prompt
-    assert "named metric, budget or policy Object does not own" in prompt
-    assert "place that dependency on the Contract" in prompt
-    assert "EPISTEMIC CEILING" in prompt
-    assert "CROSS-SOURCE AUTHORITY" in prompt
-    assert "Aggregate authority by topic" in prompt
-    assert "trusted code obtains\nthe stable question" in prompt
-    assert "Every belief is the current answer to one stable question" in prompt
-    assert "LIFECYCLE" not in prompt
-    assert "INSTITUTIONAL EVENT AND EMBEDDED CLAIM" in prompt
-    assert "institutional event the Evidence itself establishes" in prompt
-    assert "Preserve its actual modality" in prompt
-    assert "Product has a documented migration proposal" in prompt
-    assert "newsroom published that\nclaim" in prompt
-    assert "are not inherently\nstronger State candidates" in prompt
-    assert "existence of a\nrecord alone is not sufficient for State" in prompt
-    assert "Keep beliefs complete and below limit" in prompt
-    assert "quality/uncertainty through revisions" in prompt
-    assert "Group redundant reports" in prompt
-    assert "SEMANTIC FIXED POINT" in prompt
-    assert "CONSEQUENTIAL ADMISSION" in prompt
-    assert "Evidence only, State only, Investigation only, or" in prompt
-    assert "`direct_durable`" in prompt
-    assert "Evidence novelty is not State novelty" in prompt
-    assert "“Another source disagrees”" in prompt
-    assert "semantic envelope already captures the governing\nconclusion" in prompt
-    assert "make no State change" in prompt
-    assert "different label or attribution alone remains Evidence" in prompt
-    assert "does not automatically change an Object's\nglobal status" in prompt
-    assert "does not prove that a broader commitment was fulfilled" in prompt
-    assert "Define sameness by the enduring operational question" in prompt
-    assert "condition that can change or be acted on independently" in prompt
-    assert "repeats an attributed position is\nno-change" in prompt
-    assert "current_answer` null" in prompt
-    assert "Never paraphrase or add reporter" in prompt
-    assert "issued canonical names" in prompt
-    assert "never use pronouns" in prompt
+    assert "SOURCE-LINKED STATE REVIEW" in prompt
+    assert "omission preserves them unchanged" in prompt
+    normalized = " ".join(prompt.split())
+    assert "Every Object with an issued belief must be returned" not in normalized
+    assert "Every issued belief requires one explicit decision" not in normalized
+    assert "support lineage; it does not preserve any omitted text" in prompt
+    assert "Closure and replacement\nadmission are separate" in prompt
+    assert "Synthesized entries remain read-only" in prompt
+    assert "Legacy referenced_close_only permits remove when ended" in prompt
+    assert "Use issued canonical Object names" in prompt
+    assert "Every belief is the current answer to one stable" in prompt
+    for retired in (
+        "ISSUED QUESTION FIRST",
+        "Before creating any belief, decide every issued",
+        "Keep only active, governing or materially unresolved beliefs",
+        "possible later usefulness are not consequences",
+        "Status progression or correction replaces the prior value and uses false",
+    ):
+        assert retired not in prompt
     assert payload["signal_type_catalog_version"] == "test-v1"
     assert payload["signal_types"] == [
         {
@@ -205,10 +177,7 @@ def test_reconciliation_prompt_is_compact_semantic_and_handle_only() -> None:
     assert payload["activated_investigations"] == []
     assert payload["allowed_tools"] == ["update_object_state", "no_change"]
     assert payload["objects"][0]["current_beliefs"][0]["belief"] == "belief-1"  # type: ignore[index]
-    assert payload["objects"][0]["current_beliefs"][0]["support_capacity"] == (  # type: ignore[index]
-        "full: use current plus null answer for support, unaffected for no-change, "
-        "or fully replace; never retain existing meaning"
-    )
+    assert "support_capacity" not in payload["objects"][0]["current_beliefs"][0]  # type: ignore[index]
     assert payload["objects"][0]["current_beliefs"][0]["basis_evidence_handles"] == [  # type: ignore[index]
         "e2"
     ]
@@ -428,11 +397,11 @@ def test_reconciliation_transport_round_trips_strict_response() -> None:
     }
     assert belief_schema["properties"]["current_answer"] == {
         "anyOf": [
-            {"type": "string", "minLength": 1, "maxLength": 1_980},
+            {"type": "string", "minLength": 1, "maxLength": 1_980 - len("Qualified synthesis: ")},
             {"type": "null"},
         ]
     }
-    assert belief_schema["properties"]["basis_evidence_handles"]["maxItems"] == 16
+    assert belief_schema["properties"]["basis_evidence_handles"]["maxItems"] == 64
     assert "minItems" not in belief_schema["properties"]["basis_evidence_handles"]
     assert belief_schema["properties"]["admission_path"]["anyOf"][-1] == {"type": "null"}
     assert belief_schema["properties"]["consequence"]["anyOf"][-1] == {"type": "null"}
@@ -499,7 +468,7 @@ def test_reconciliation_transport_drops_explicit_unaffected_decision() -> None:
     ),
     ids=("missing", "duplicate", "malformed-unaffected"),
 )
-def test_reconciliation_transport_rejects_invalid_total_belief_decisions(
+def test_reconciliation_transport_rejects_invalid_required_belief_decisions(
     objects: list[dict[str, object]],
 ) -> None:
     def runner(
@@ -523,7 +492,9 @@ def test_reconciliation_transport_rejects_invalid_total_belief_decisions(
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
 
     with pytest.raises(CodexCliProtocolError) as caught:
-        CodexCliProvider(CodexCliConfig(), runner=runner).reconcile_beliefs(_request())
+        CodexCliProvider(CodexCliConfig(), runner=runner).reconcile_beliefs(
+            _request().model_copy(update={"required_state_review_entry_handles": (BELIEF,)})
+        )
 
     assert caught.value.failure_category == "protocol_belief_reconciliation_response_invalid"
 
@@ -1171,3 +1142,21 @@ def test_reconciliation_transport_preserves_missing_response_category() -> None:
     with pytest.raises(CodexCliProtocolError) as caught:
         provider.reconcile_beliefs(_request())
     assert caught.value.failure_category == "protocol_missing_belief_reconciliation_response"
+
+
+@pytest.mark.parametrize("explicit_answer", [False, True])
+def test_unchanged_support_accepts_paired_null_admission_metadata(explicit_answer):
+    request = _request()
+    row = _unaffected_belief()
+    row.update(decision="current", basis_evidence_handles=[EVIDENCE.token])
+    if explicit_answer:
+        row["current_answer"] = request.objects[0].beliefs[0].statement
+    response = {"kind": "finalize", "objects": [{"object": ATLAS.token,
+        "beliefs": [row], "remove": []}], "open_investigations": [],
+        "investigation_decisions": [], "no_change_evidence_handles": []}
+    parsed = _parse_belief_reconciliation_response(request, json.dumps({"response": response}).encode())
+    assert parsed.objects[0].beliefs[0].statement == request.objects[0].beliefs[0].statement
+    assert parsed.objects[0].beliefs[0].admission_path is None
+    row["current_answer"] = "Atlas is now blocked."
+    with pytest.raises(ValueError, match="require admission and consequence"):
+        _parse_belief_reconciliation_response(request, json.dumps({"response": response}).encode())

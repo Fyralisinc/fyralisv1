@@ -140,14 +140,8 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
     entries = tuple(entry for item in routed for entry in item.entries)
     detailed = tuple(entry for entry in entries if entry.presentation == "detailed")
     catalog = tuple(entry for entry in entries if entry.presentation == "catalog")
-    required = _required_state_review_entry_handles(routed, frozenset())
-    expected_required = {
-        entry.entry
-        for item in routed
-        if item.write_scope in {"affected_existing", "referenced_close_only"}
-        for entry in item.entries
-        if entry.formation_mode == "observed" and entry.presentation == "detailed"
-    }
+    required = _required_state_review_entry_handles(snapshot, routed, frozenset())
+    expected_required = set()  # No changed Evidence was supplied for mandatory review.
 
     assert routed == replayed
     assert len(entries) == (30 if all_relevant else 4)
@@ -166,6 +160,83 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
     assert not {entry.entry for entry in catalog} & set(required)
     assert {entry.entry for entry in catalog} <= {entry.entry for entry in entries}
     assert len(_object_state_target_handles(request, state)) == 30
+
+    # One hidden supporting source must not erase a trusted trigger link from review selection.
+    primary = targets[0]
+    raw_entry = primary.current.active_entries[0].model_copy(
+        update={
+            "basis_evidence_ids": (trigger.evidence_id, EvidenceId("unexposed-support")),
+        }
+    )
+    partial = snapshot.model_copy(
+        update={
+            "targets": (
+                primary.model_copy(
+                    update={
+                        "current": primary.current.model_copy(
+                            update={"active_entries": (raw_entry,)}
+                        )
+                    }
+                ),
+                *targets[1:],
+            )
+        }
+    )
+    partial_state = _ExecutionState(
+        exposure=state.exposure, context=context, object_state_snapshot=partial
+    )
+    partial_contexts = _object_local_state_contexts(request, partial_state)
+    displayed = next(e for o in partial_contexts for e in o.entries if e.entry == raw_entry.handle)
+    assert displayed.support_evidence_count == 2 and displayed.supporting_evidence_handles == ()
+    assert raw_entry.handle in _required_state_review_entry_handles(
+        partial, partial_contexts, frozenset((trigger.evidence_id,))
+    )
+
+    # A related owner can become direct when Search returns it. Its already issued
+    # entries must not disappear just because their text does not match the trigger.
+    from types import SimpleNamespace
+
+    search_request = request.model_copy(
+        update={
+            "prior_searches": (
+                SimpleNamespace(replay=SimpleNamespace(object_ids=(objects[28].object_id,))),
+            )
+        }
+    )
+    promoted = snapshot.model_copy(
+        update={
+            "targets": tuple(
+                target.model_copy(update={"write_scope": "direct"})
+                if target.object_id == objects[28].object_id
+                else target
+                for target in snapshot.targets
+            )
+        }
+    )
+    # Search hydration exposes the reached object's identity independently of the trigger.
+    from fyralis.foundation import HandleKind
+    from fyralis.retrieval import ExposedObject, make_run_handle
+
+    exposure = state.exposure.model_copy(
+        update={
+            "objects": (
+                *state.exposure.objects,
+                ExposedObject(
+                    handle=make_run_handle(
+                        tenant, context.snapshot, HandleKind.OBJECT, str(objects[28].object_id)
+                    ),
+                    object_id=objects[28].object_id,
+                ),
+            )
+        }
+    )
+    promoted_state = _ExecutionState(
+        exposure=exposure, context=context, object_state_snapshot=promoted
+    )
+    after_search = _object_local_state_contexts(search_request, promoted_state)
+    assert {entry.entry for entry in entries} <= {
+        entry.entry for owner in after_search for entry in owner.entries
+    }
 
     question_context = retrieval.bootstrap(
         tenant,
@@ -371,7 +442,11 @@ def test_selected_view_preserves_hidden_state_and_enforces_issued_handles(
     outcome = loop.run(request)
     expected_calls = 3 if action == "hidden_close_repair" else 2
     assert len(requests) == expected_calls
-    assert "Missing entries are preserved" in requests[-1].instructions
+    if action == "hidden_close_repair":
+        assert requests[-1].repair_scope is not None
+        assert "Repair only the invalid operations" in requests[-1].instructions
+    else:
+        assert "Missing entries are preserved" in requests[-1].instructions
     assert loop.run(request) == outcome.model_copy(update={"replayed": True})
     assert len(requests) == expected_calls
     current = store.load(tenant, viewer, context.snapshot, (project.object_id,)).targets[0].current

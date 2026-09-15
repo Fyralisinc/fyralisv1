@@ -20,6 +20,13 @@ from fyralis.foundation import (
     SystemClock,
     TenantId,
 )
+from fyralis.semantic_loop.inquiry_lookup import (
+    InvestigationLookupItem,
+    InvestigationLookupPage,
+    rank_open_inquiries,
+    review_inquiry_opening,
+    validate_inquiry_supersession,
+)
 from fyralis.semantic_loop.types import (
     InvestigationActivationRoute,
     InvestigationDisposition,
@@ -146,6 +153,11 @@ class InvestigationOpenEffect(Contract):
     seed_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1, max_length=8)]
     access_compartments: tuple[str, ...] = ()
 
+    # Optional only for immutable pre-lookup receipts. Current candidates are checked at admission.
+    reviewed_investigation_ids: tuple[str, ...] = ()
+    novelty_reason: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    reuse_investigation_id: str | None = None
+
     @model_validator(mode="after")
     def coherent_opening(self) -> "InvestigationOpenEffect":
         if self.normalized_question != normalize_investigation_question(self.question):
@@ -219,6 +231,28 @@ class InvestigationStore(Protocol):
         evidence_cutoff_sequence: int,
         max_results: int,
     ) -> InvestigationActivation: ...
+
+    def search_open(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        question: str,
+        resolution_need: str,
+        focus_object_ids: tuple[ObjectId, ...],
+        *,
+        evidence_cutoff_sequence: int,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> InvestigationLookupPage: ...
+
+    def validate_opening(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        opening: InvestigationOpenEffect,
+        *,
+        evidence_cutoff_sequence: int,
+    ) -> None: ...
 
     def apply_effects(
         self,
@@ -556,8 +590,12 @@ class PostgresInvestigationStore:
                   AND last_evaluated_evidence_sequence <= %s
                 ORDER BY last_evaluated_evidence_sequence DESC, investigation_id
                 """,
-                (str(tenant_id), sorted(principal.compartments),
-                 evidence_cutoff_sequence, evidence_cutoff_sequence),
+                (
+                    str(tenant_id),
+                    sorted(principal.compartments),
+                    evidence_cutoff_sequence,
+                    evidence_cutoff_sequence,
+                ),
             )
             rows = cursor.fetchall()
         terms = _terms(question)
@@ -569,10 +607,169 @@ class PostgresInvestigationStore:
             if overlap or text_overlap >= 2:
                 ranked.append((overlap, text_overlap, row))
         ranked.sort(key=lambda item: (-item[0], -item[1], str(item[2]["investigation_id"])))
-        return InvestigationActivation(question_uncertainties=tuple(
-            QuestionUncertainty(**{key: row[key] for key in QuestionUncertainty.model_fields})
-            for _, _, row in ranked[:max_results]
-        ))
+        return InvestigationActivation(
+            question_uncertainties=tuple(
+                QuestionUncertainty(**{key: row[key] for key in QuestionUncertainty.model_fields})
+                for _, _, row in ranked[:max_results]
+            )
+        )
+
+    def search_open(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        question: str,
+        resolution_need: str,
+        focus_object_ids: tuple[ObjectId, ...],
+        *,
+        evidence_cutoff_sequence: int,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> InvestigationLookupPage:
+        """Read the authorized backlog without changing the activation shortlist."""
+        if tenant_id != principal.tenant_id:
+            raise InvestigationStoreConflict("investigation Principal and tenant must match")
+        if offset < 0 or not 1 <= limit <= 50:
+            raise ValueError("Investigation lookup requires offset >= 0 and limit 1..50")
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """SELECT investigation_id, question, resolution_need, focus_object_ids,
+                          access_compartments || state_access_compartments
+                          AS access_compartments
+                   FROM semantic_runs.investigations
+                   WHERE tenant_id = %s AND status = 'open' AND frontier_contract_version = 2
+                     AND (access_compartments || state_access_compartments) <@ %s::text[]
+                     AND created_evidence_sequence <= %s
+                     AND last_evaluated_evidence_sequence <= %s""",
+                (
+                    str(tenant_id),
+                    sorted(principal.compartments),
+                    evidence_cutoff_sequence,
+                    evidence_cutoff_sequence,
+                ),
+            )
+            candidates = tuple(_lookup_item(row) for row in cursor.fetchall())
+        ranked = rank_open_inquiries(candidates, question, resolution_need, focus_object_ids)
+        stop = offset + limit
+        return InvestigationLookupPage(
+            items=ranked[offset:stop],
+            total=len(ranked),
+            next_offset=stop if stop < len(ranked) else None,
+        )
+
+    def validate_opening(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        opening: InvestigationOpenEffect,
+        *,
+        evidence_cutoff_sequence: int,
+    ) -> None:
+        candidates: list[InvestigationLookupItem] = []
+        offset = 0
+        while True:
+            page = self.search_open(
+                tenant_id,
+                principal,
+                opening.question,
+                opening.resolution_need,
+                opening.focus_object_ids,
+                evidence_cutoff_sequence=evidence_cutoff_sequence,
+                offset=offset,
+                limit=50,
+            )
+            candidates.extend(page.items)
+            if page.next_offset is None:
+                break
+            offset = page.next_offset
+        if any(
+            normalize_investigation_question(item.question) == opening.normalized_question
+            and item.access_compartments == opening.access_compartments
+            for item in candidates
+        ):
+            return
+        try:
+            review_inquiry_opening(
+                tuple(candidates),
+                reviewed_ids=opening.reviewed_investigation_ids,
+                novelty_reason=opening.novelty_reason,
+                reuse_id=opening.reuse_investigation_id,
+                access_compartments=opening.access_compartments,
+            )
+        except ValueError as error:
+            raise ValueError(str(error) + "; use lookup_investigations before opening") from error
+
+    def supersede(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        semantic_run_id: RunId,
+        investigation_id: str,
+        canonical_investigation_id: str,
+        reason: str,
+    ) -> None:
+        """Explicitly retire a duplicate; never claim that its unknown was answered."""
+        if principal.tenant_id != tenant_id or not reason.strip():
+            raise InvestigationStoreConflict(
+                "Supersession requires matching Principal and a reason"
+            )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _tenant_lock(cursor, tenant_id)
+            cursor.execute(
+                """SELECT *, access_compartments || state_access_compartments AS full_access
+                   FROM semantic_runs.investigations WHERE tenant_id=%s
+                     AND investigation_id=ANY(%s)
+                     AND (access_compartments || state_access_compartments) <@ %s::text[]
+                   FOR UPDATE""",
+                (
+                    str(tenant_id),
+                    [investigation_id, canonical_investigation_id],
+                    sorted(principal.compartments),
+                ),
+            )
+            rows = {row["investigation_id"]: row for row in cursor.fetchall()}
+            if len(rows) != 2:
+                raise InvestigationStoreConflict(
+                    "Supersession requires two visible distinct inquiries"
+                )
+            source, canonical = rows[investigation_id], rows[canonical_investigation_id]
+            if source["status"] == "superseded":
+                if (
+                    source["superseded_by_investigation_id"] == canonical_investigation_id
+                    and source["closed_by_run"] == str(semantic_run_id)
+                    and source["close_reason"] == reason
+                ):
+                    return
+                raise InvestigationStoreConflict("Supersession replay changed")
+            try:
+                validate_inquiry_supersession(
+                    _lookup_item(
+                        {**source, "access_compartments": source["full_access"]}
+                    ).model_copy(update={"status": source["status"]}),
+                    _lookup_item(
+                        {**canonical, "access_compartments": canonical["full_access"]}
+                    ).model_copy(update={"status": canonical["status"]}),
+                )
+            except ValueError as error:
+                raise InvestigationStoreConflict(str(error)) from error
+            cursor.execute(
+                """UPDATE semantic_runs.investigations
+                   SET status='superseded', superseded_by_investigation_id=%s,
+                       closed_by_run=%s, closed_at=%s, close_reason=%s
+                   WHERE tenant_id=%s AND investigation_id=%s""",
+                (
+                    canonical_investigation_id,
+                    str(semantic_run_id),
+                    self._clock.now(),
+                    reason,
+                    str(tenant_id),
+                    investigation_id,
+                ),
+            )
 
     def apply_effects(
         self,
@@ -611,6 +808,23 @@ class PostgresInvestigationStore:
                     raise InvestigationStoreConflict(
                         "investigation access must be derived from its seed Evidence"
                     )
+                effect_digest = hashlib.sha256(opening.model_dump_json().encode()).hexdigest()
+                cursor.execute(
+                    """SELECT effect_digest, investigation_id, disposition
+                       FROM semantic_runs.investigation_opening_admissions
+                       WHERE tenant_id=%s AND semantic_run_id=%s AND effect_ordinal=%s""",
+                    (str(tenant_id), str(semantic_run_id), opening.effect_ordinal),
+                )
+                admitted = cursor.fetchone()
+                if admitted is not None:
+                    if admitted["effect_digest"] != effect_digest:
+                        raise InvestigationStoreConflict(
+                            "investigation opening admission replay changed"
+                        )
+                    (opened if admitted["disposition"] == "opened" else deduplicated).append(
+                        admitted["investigation_id"]
+                    )
+                    continue
                 cursor.execute(
                     """
                     SELECT investigation_id, question, normalized_question, materiality,
@@ -666,6 +880,46 @@ class PostgresInvestigationStore:
                 duplicate = cursor.fetchone()
                 if duplicate is not None:
                     deduplicated.append(duplicate["investigation_id"])
+                    _record_opening_admission(
+                        cursor,
+                        tenant_id,
+                        semantic_run_id,
+                        opening,
+                        effect_digest,
+                        duplicate["investigation_id"],
+                        "reused",
+                    )
+                    continue
+                cursor.execute(
+                    """SELECT investigation_id, question, resolution_need, focus_object_ids,
+                              access_compartments || state_access_compartments
+                          AS access_compartments
+                       FROM semantic_runs.investigations
+                       WHERE tenant_id = %s AND status = 'open' AND frontier_contract_version = 2
+                         AND (access_compartments || state_access_compartments) <@ %s::text[]""",
+                    (str(tenant_id), list(opening.access_compartments)),
+                )
+                candidates = rank_open_inquiries(
+                    tuple(_lookup_item(row) for row in cursor.fetchall()),
+                    opening.question,
+                    opening.resolution_need,
+                    opening.focus_object_ids,
+                )
+                try:
+                    reused = review_inquiry_opening(
+                        candidates,
+                        reviewed_ids=opening.reviewed_investigation_ids,
+                        novelty_reason=opening.novelty_reason,
+                        reuse_id=opening.reuse_investigation_id,
+                        access_compartments=opening.access_compartments,
+                    )
+                except ValueError as error:
+                    raise InvestigationStoreConflict(str(error)) from error
+                if reused is not None:
+                    deduplicated.append(reused)
+                    _record_opening_admission(
+                        cursor, tenant_id, semantic_run_id, opening, effect_digest, reused, "reused"
+                    )
                     continue
                 cursor.execute(
                     """
@@ -733,6 +987,15 @@ class PostgresInvestigationStore:
                     ],
                 )
                 opened.append(investigation_id)
+                _record_opening_admission(
+                    cursor,
+                    tenant_id,
+                    semantic_run_id,
+                    opening,
+                    effect_digest,
+                    investigation_id,
+                    "opened",
+                )
             for decision_effect in decisions:
                 cursor.execute(
                     """
@@ -780,11 +1043,14 @@ class PostgresInvestigationStore:
                     )
                 basis_rows = (
                     _seed_rows(cursor, tenant_id, decision_effect.evidence_ids)
-                    if decision_effect.evidence_ids else ()
+                    if decision_effect.evidence_ids
+                    else ()
                 )
-                state_access = sorted(set(row["state_access_compartments"]).union(
-                    *(set(item["access_compartments"]) for item in basis_rows)
-                ))
+                state_access = sorted(
+                    set(row["state_access_compartments"]).union(
+                        *(set(item["access_compartments"]) for item in basis_rows)
+                    )
+                )
                 state_evidence_ids = tuple(
                     sorted(
                         {
@@ -1031,3 +1297,37 @@ def _append_disposition(
         InvestigationDisposition.RESOLVED: resolved,
         InvestigationDisposition.REJECTED: rejected,
     }[disposition].append(investigation_id)
+
+
+def _lookup_item(row: dict[str, Any]) -> InvestigationLookupItem:
+    return InvestigationLookupItem(
+        investigation_id=row["investigation_id"],
+        question=row["question"],
+        resolution_need=row["resolution_need"],
+        focus_object_ids=tuple(ObjectId(item) for item in row["focus_object_ids"]),
+        access_compartments=tuple(sorted(set(row["access_compartments"]))),
+    )
+
+
+def _record_opening_admission(
+    cursor: Any,
+    tenant_id: TenantId,
+    semantic_run_id: RunId,
+    opening: InvestigationOpenEffect,
+    digest: str,
+    investigation_id: str,
+    disposition: str,
+) -> None:
+    cursor.execute(
+        """INSERT INTO semantic_runs.investigation_opening_admissions
+           (tenant_id,semantic_run_id,effect_ordinal,effect_digest,investigation_id,disposition)
+           VALUES (%s,%s,%s,%s,%s,%s)""",
+        (
+            str(tenant_id),
+            str(semantic_run_id),
+            opening.effect_ordinal,
+            digest,
+            investigation_id,
+            disposition,
+        ),
+    )

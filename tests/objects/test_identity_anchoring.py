@@ -79,9 +79,9 @@ def test_ambiguous_locations_have_no_fabricated_span(text, quote):
 
 @pytest.mark.parametrize(
     "mention,quote",
-    [("Noah", "Alex spoke."), ("Alex", "Alex invented this."), ("alex", "Alex spoke.")],
+    [("Noah", "Alex spoke."), ("Alex", "Alex invented this."), ("aLEX", "Alex spoke.")],
 )
-def test_fabrication_and_case_changes_fail(mention, quote):
+def test_fabrication_and_internal_case_changes_fail(mention, quote):
     with pytest.raises(IdentityValidationError):
         anchor("Alex spoke.", decision(mention, quote))
 
@@ -122,3 +122,80 @@ def test_saved_rook_standup_positions_are_reconstructed_without_model_offsets():
     assert [(p.mention.start, p.mention.end) for p in output.proposals] == [
         tuple(x["expected_offsets"]) for x in fixture["mentions"]
     ]
+
+
+def test_sentence_initial_mention_case_uses_exact_source_spelling():
+    source = "The console needs\nan honest freshness badge."
+    output = anchor(source, decision("the console", source))
+    mention = output.proposals[0].mention
+    assert mention.text == "The console"
+    assert source[mention.start : mention.end] == mention.text
+
+
+def test_initial_case_repair_does_not_accept_changed_quote_or_internal_case():
+    source = "The console needs a badge."
+    with pytest.raises(IdentityValidationError, match="quote is absent"):
+        anchor(source, decision("the console", "the console needs a badge."))
+    with pytest.raises(IdentityValidationError, match="mention is absent"):
+        anchor(source, decision("tHE console", source))
+
+
+def test_repeated_case_normalized_mention_remains_ambiguous():
+    source = "The console stopped. The console restarted."
+    output = anchor(source, decision("the console", source))
+    assert not output.proposals
+    assert len(output.unanchored_mentions) == 1
+
+
+def test_wrong_target_feedback_identifies_exact_proposal_without_resolving_it():
+    from fyralis.foundation import ObjectId
+    from fyralis.objects.discovery import IdentityCandidate
+
+    source = "Ben is ready. Sara agrees."
+    context = ctx(source).model_copy(
+        update={
+            "candidates": (
+                IdentityCandidate(
+                    object_id=ObjectId("obj_ben"), name="Ben Okafor", kind=ObjectKind.PERSON
+                ),
+                IdentityCandidate(
+                    object_id=ObjectId("obj_sara_complete"), name="Sara Kim", kind=ObjectKind.PERSON
+                ),
+            )
+        }
+    )
+    ben = decision("Ben", "Ben is ready.", action="match", targets=("obj_ben",))
+    sara = decision("Sara", "Sara agrees.", action="match", targets=("obj_sara_complet",))
+    with pytest.raises(IdentityValidationError) as error:
+        anchor_identity_output(context, IdentityModelOutput(proposals=(ben, sara)))
+    assert "proposal 2, mention 'Sara'" in str(error.value)
+    assert "obj_sara_complete" in str(error.value)
+    assert "not automatic matches" in str(error.value)
+    corrected = sara.model_copy(update={"targets": ("obj_sara_complete",)})
+    result = anchor_identity_output(context, IdentityModelOutput(proposals=(ben, corrected)))
+    assert len(result.proposals) == 2
+
+
+@pytest.mark.parametrize("source,mention", [
+    ("Reproduced locally. I'll fix the UI state tomorrow", "I"),
+    ("Ann asked Joanne to help", "Ann"),
+    ("its owner will inspect it", "it"),
+    ("Zoë and Zoëlla reviewed it", "Zoë"),
+])
+def test_mentions_do_not_match_inside_other_words(source, mention):
+    output = anchor(source, decision(mention, source))
+    assert len(output.proposals) == 1
+    assert not output.unanchored_mentions
+    assert output.proposals[0].mention.text == mention
+
+
+def test_clipped_quote_cannot_hide_a_mention_word_boundary():
+    with pytest.raises(IdentityValidationError, match="mention is absent"):
+        anchor("UI state", decision("I", "I state"))
+
+
+def test_multiple_actual_pronouns_remain_ambiguous():
+    source = "I checked UI; I will fix it."
+    result = anchor(source, decision("I", source))
+    assert result.unanchored_mentions
+    assert not result.proposals

@@ -78,6 +78,23 @@ class BackgroundLearningWorker:
             previous = cursor.fetchone()
             if previous is not None and previous["status"] == "running":
                 return dict(previous)
+            if previous is not None and previous["status"] == "completed":
+                processed = (previous["result"] or {}).get("processed_through_sequence")
+                if processed is None:
+                    cursor.execute(
+                        "SELECT through_learning_sequence FROM semantic_runs.learning_batches "
+                        "WHERE tenant_id=%s AND learning_run_id=%s",
+                        (str(principal.tenant_id), previous["job_id"]),
+                    )
+                    receipt = cursor.fetchone()
+                    processed = 0 if receipt is None else receipt["through_learning_sequence"]
+                # The global cursor can advance before questions finish. Only the job's
+                # acknowledged result establishes that this worker consumed the backlog.
+                if self._has_pending_state(
+                    principal, processed, previous["observed_through_sequence"]
+                ):
+                    # Do not erase the historical completion while recovering its backlog.
+                    return dict(previous)
             cursor.execute(
                 """SELECT 'batch:' || batch_id AS batch_id FROM workflow_assimilation.batches
                    WHERE tenant_id=%s AND principal_digest=%s AND status='complete'
@@ -177,37 +194,77 @@ class BackgroundLearningWorker:
         }
         try:
             snapshot = RetrievalSnapshot.model_validate_json(json.dumps(job["snapshot"]))
-            frontier = self._loop.run_frontier_once(
-                ScientificLearningFrontierRequest(
-                    tenant_id=principal.tenant_id,
-                    learning_run_id=RunId(job["job_id"]),
-                    learning_scope=LEARNING_SCOPE,
-                    principal=principal,
-                    observed_through_sequence=job["observed_through_sequence"],
+            pass_id = job["job_id"]
+            result["passes"] = []
+            if job["status"] == "completed":
+                result["previous_completion"] = job["result"]
+            while True:
+                pending_before = self._pending_work_count(
+                    principal, job["observed_through_sequence"]
                 )
-            )
-            result["frontier"] = frontier.model_dump(mode="json")
-            result["seed_outcomes"] = []
-            # Semantic journals preserve completed seeds if a later seed fails.
-            for seed_id in frontier.seed_ids:
-                outcome = self._loop.run_next_seed(
-                    ScientificLearningSeedRequest(
-                        tenant_id=principal.tenant_id,
-                        learning_scope=LEARNING_SCOPE,
-                        principal=principal,
-                        snapshot=snapshot,
-                        seed_id=seed_id,
-                        observed_through_sequence=job["observed_through_sequence"],
-                        fallback_owner_object_id=(
-                            ObjectId(job["fallback_owner_object_id"])
-                            if job["fallback_owner_object_id"]
-                            else None
+                pass_result: dict[str, Any] = {"learning_run_id": pass_id}
+                result["passes"].append(pass_result)
+                try:
+                    self._run_learning_pass(
+                        ScientificLearningFrontierRequest(
+                            tenant_id=principal.tenant_id,
+                            learning_run_id=RunId(pass_id),
+                            learning_scope=LEARNING_SCOPE,
+                            principal=principal,
+                            observed_through_sequence=job["observed_through_sequence"],
                         ),
+                        ScientificLearningSeedRequest(
+                            tenant_id=principal.tenant_id,
+                            learning_scope=LEARNING_SCOPE,
+                            principal=principal,
+                            snapshot=snapshot,
+                            observed_through_sequence=job["observed_through_sequence"],
+                            fallback_owner_object_id=(
+                                ObjectId(job["fallback_owner_object_id"])
+                                if job["fallback_owner_object_id"]
+                                else None
+                            ),
+                        ),
+                        pass_result,
                     )
+                finally:
+                    for key in ("frontier", "learning_pass"):
+                        if key in pass_result:
+                            result[key] = pass_result[key]
+                    result["seed_outcomes"] = [
+                        outcome
+                        for item in result["passes"]
+                        for outcome in item.get("seed_outcomes", [])
+                    ]
+                # Use this pass's receipt, not the global checkpoint: discovery may advance
+                # that checkpoint before its selected questions have finished.
+                with self._connect() as connection:
+                    progress = connection.execute(
+                        "SELECT from_learning_sequence,through_learning_sequence "
+                        "FROM semantic_runs.learning_batches "
+                        "WHERE tenant_id=%s AND learning_run_id=%s",
+                        (str(principal.tenant_id), pass_id),
+                    ).fetchone()
+                if progress is None:
+                    raise RuntimeError("Learning pass has no durable progress receipt")
+                start, through = progress
+                pass_result["from_learning_sequence"] = start
+                pass_result["through_learning_sequence"] = through
+                result["processed_through_sequence"] = through
+                if not self._has_pending_state(
+                    principal, through, job["observed_through_sequence"]
+                ):
+                    break
+                pending_after = self._pending_work_count(
+                    principal, job["observed_through_sequence"]
                 )
-                if outcome is None:
-                    raise RuntimeError("Claimed Learning seed disappeared")
-                result["seed_outcomes"].append(outcome.model_dump(mode="json"))
+                if through <= start and pending_after >= pending_before:
+                    raise RuntimeError("Learning pass made no progress through its frozen backlog")
+                pass_id = (
+                    f"{job['job_id']}:after-{through}"
+                    if through > start
+                    else f"{job['job_id']}:pending-{through}-{pending_after}"
+                )
             result["status"] = "completed"
         except Exception as error:
             result.update(status="failed", error_type=type(error).__name__, error=str(error))
@@ -215,7 +272,7 @@ class BackgroundLearningWorker:
             connection.execute(
                 """UPDATE semantic_runs.background_learning_jobs
                    SET status=%s,result=%s,completed_at=%s
-                   WHERE tenant_id=%s AND job_id=%s AND status='running'""",
+                   WHERE tenant_id=%s AND job_id=%s AND status IN ('running','completed')""",
                 (
                     result["status"],
                     Jsonb(result),
@@ -225,3 +282,55 @@ class BackgroundLearningWorker:
                 ),
             )
         return result
+
+    def _run_learning_pass(
+        self,
+        frontier_request: ScientificLearningFrontierRequest,
+        seed_request: ScientificLearningSeedRequest,
+        result: dict[str, Any],
+    ) -> None:
+        """Execute under the shared worker lifecycle; standalone remains the default."""
+        frontier = self._loop.run_frontier_once(frontier_request)
+        result["frontier"] = frontier.model_dump(mode="json")
+        result["seed_outcomes"] = []
+        # Preserve accepted siblings in the worker result if a later seed fails.
+        for seed_id in frontier.seed_ids:
+            outcome = self._loop.run_next_seed(seed_request.model_copy(update={"seed_id": seed_id}))
+            if outcome is None:
+                raise RuntimeError("Claimed Learning seed disappeared")
+            result["seed_outcomes"].append(outcome.model_dump(mode="json"))
+
+    def _pending_work_count(self, principal: PrincipalContext, frozen_through: int) -> int:
+        with self._connect() as connection:
+            row = connection.execute(
+                """SELECT coalesce(sum(cardinality(source_entry_version_ids)),0)
+                   FROM semantic_runs.learning_pending_work
+                   WHERE tenant_id=%s AND access_scope_digest=%s AND learning_scope=%s
+                     AND first_sequence<=%s AND claimed_by_run IS NULL""",
+                (
+                    str(principal.tenant_id),
+                    state_access_scope_digest(principal),
+                    LEARNING_SCOPE,
+                    frozen_through,
+                ),
+            ).fetchone()
+        assert row is not None
+        return int(row[0])
+
+    def _has_pending_state(
+        self, principal: PrincipalContext, processed: int, frozen_through: int
+    ) -> bool:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT EXISTS (SELECT 1 FROM semantic_runs.object_local_state_entry_versions "
+                "WHERE tenant_id=%s AND access_scope_digest=%s AND formation_mode='observed' "
+                "AND dimension IS NOT NULL AND learning_sequence>%s AND learning_sequence<=%s)",
+                (
+                    str(principal.tenant_id),
+                    state_access_scope_digest(principal),
+                    processed,
+                    frozen_through,
+                ),
+            ).fetchone()
+        assert row is not None
+        return bool(row[0]) or self._pending_work_count(principal, frozen_through) > 0

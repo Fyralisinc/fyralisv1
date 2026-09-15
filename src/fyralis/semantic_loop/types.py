@@ -24,6 +24,8 @@ from fyralis.retrieval import (
     ContextObject,
     ContextProposition,
     ContextSource,
+    SearchReplayPayload,
+    SearchRequest,
 )
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
@@ -1419,6 +1421,13 @@ class SemanticExecutionConfig(Contract):
     investigation_focus_suppression_after_no_progress: Annotated[int, Field(ge=1, le=100)] = 3
 
 
+class PriorSearch(Contract):
+    """Trusted coordinator-issued Search recipe; no source text is duplicated."""
+
+    request: SearchRequest
+    replay: SearchReplayPayload
+
+
 class SemanticRunRequest(Contract):
     tenant_id: TenantId
     semantic_run_id: RunId
@@ -1427,6 +1436,7 @@ class SemanticRunRequest(Contract):
     capabilities: frozenset[RunCapability]
     context: ContextBundle
     config: SemanticExecutionConfig = SemanticExecutionConfig()
+    prior_searches: tuple[PriorSearch, ...] = Field(default=(), exclude_if=lambda value: not value)
 
     @field_serializer("capabilities", when_used="json")
     def serialize_capabilities(
@@ -1440,6 +1450,12 @@ class SemanticRunRequest(Contract):
             raise ValueError("Semantic run, Principal and context tenants must match")
         if self.context.snapshot.scope_id != self.semantic_run_id:
             raise ValueError("Semantic run ID must match the Retrieval snapshot scope")
+        if len(self.prior_searches) > self.config.max_search_rounds:
+            raise ValueError("prior Search exceeds shared budget")
+        if self.prior_searches and RunCapability.SEARCH not in self.capabilities:
+            raise ValueError("prior Search requires Search capability")
+        if any(s.request.snapshot != self.context.snapshot for s in self.prior_searches):
+            raise ValueError("prior Search must use the run snapshot")
         expected_mode = {
             RunMode.ASSIMILATE: BootstrapMode.ASSIMILATION,
             RunMode.RECONCILE: BootstrapMode.RECONCILIATION,

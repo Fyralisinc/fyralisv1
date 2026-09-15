@@ -168,7 +168,8 @@ def test_fresh_subject_projection_excludes_carryover_and_replays_without_a_call(
     ids = {o.object_id for o in issued.subject_candidates}
     assert {person.object_id, customer.object_id} <= ids
     assert workflow.object_id not in ids and unlinked.object_id not in ids
-    assert {p.object_id for p in projects} <= ids
+    assert len(ids) == 4
+    assert ids <= {person.object_id, customer.object_id, *(p.object_id for p in projects)}
     assert set(issued.new_entry_version_ids) == {
         e.entry_version_id for e in issued.frontier_entries
     }
@@ -180,7 +181,11 @@ def test_fresh_subject_projection_excludes_carryover_and_replays_without_a_call(
         ).disposition
         == "no_work"
     )
-    assert len(model.discovery_requests) == 1
+    # The fifth linked subject survives checkpoint advancement and gets a fresh opportunity.
+    assert len(model.discovery_requests) == 2
+    assert {o.object_id for o in model.discovery_requests[-1].subject_candidates} == (
+        {person.object_id, customer.object_id, *(p.object_id for p in projects)} - ids
+    )
     _append_connected_observed_states(
         connection_factory,
         instant,

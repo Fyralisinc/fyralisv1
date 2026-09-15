@@ -1670,9 +1670,17 @@ def runtime_trace_for_evidence_batch(
             )
             investigation_state_access_projection = (
                 "state_access_compartments,"
-                if _column_exists(connection, "semantic_runs", "investigations",
-                                  "state_access_compartments")
+                if _column_exists(
+                    connection, "semantic_runs", "investigations", "state_access_compartments"
+                )
                 else ""
+            )
+            investigation_supersession_projection = (
+                "superseded_by_investigation_id,"
+                if _column_exists(
+                    connection, "semantic_runs", "investigations", "superseded_by_investigation_id"
+                )
+                else "NULL::text AS superseded_by_investigation_id,"
             )
             investigation_settlement_projection = (
                 """
@@ -1705,6 +1713,7 @@ def runtime_trace_for_evidence_batch(
                            expires_after_evidence_sequence, closed_by_run, closed_at,
                            close_reason,
                            {investigation_settlement_projection}
+                           {investigation_supersession_projection}
                            last_effect_run, last_effect_ordinal,
                            last_effect_disposition, last_effect_digest
                     FROM semantic_runs.investigations

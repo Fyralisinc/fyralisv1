@@ -27,7 +27,8 @@
         "objects/009_identity_reference_support.sql",
         "objects/010_identity_invalidation_receipts.sql",
         "objects/011_identity_correction_support.sql",
-        "objects/012_attributed_bindings.sql"
+        "objects/012_attributed_bindings.sql",
+        "objects/013_identity_label_search.sql"
       ]
     },
     {
@@ -93,7 +94,11 @@
         "semantic_runs/034_learning_inquiry_basis_repair.sql",
         "semantic_runs/034_background_learning.sql",
         "semantic_runs/035_background_learning_fallback.sql",
-        "semantic_runs/036_inline_search_replay.sql"
+        "semantic_runs/036_inline_search_replay.sql",
+        "semantic_runs/037_learning_conversations.sql",
+        "semantic_runs/038_learning_passes.sql",
+        "semantic_runs/039_investigation_novelty.sql",
+        "semantic_runs/040_learning_pending_work.sql"
       ]
     },
     {
@@ -101,7 +106,9 @@
       "migrations": [
         "workflow_assimilation/001_jobs.sql",
         "workflow_assimilation/002_batches.sql",
-        "workflow_assimilation/003_reconciliation_fence_indexes.sql"
+        "workflow_assimilation/003_reconciliation_fence_indexes.sql",
+        "workflow_assimilation/004_shared_identity.sql",
+        "workflow_assimilation/005_identity_recovery.sql"
       ]
     },
     {

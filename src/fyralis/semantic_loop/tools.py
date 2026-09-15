@@ -300,6 +300,11 @@ class InvestigateCall(Contract):
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
     seed_evidence_handles: Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=8)]
 
+    # Optional only for immutable pre-lookup receipts. Current candidates are checked at admission.
+    reviewed_investigation_ids: tuple[str, ...] = ()
+    novelty_reason: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+    reuse_investigation_id: str | None = None
+
     @model_validator(mode="after")
     def typed_unique_handles(self) -> "InvestigateCall":
         for handle in self.focus_objects:

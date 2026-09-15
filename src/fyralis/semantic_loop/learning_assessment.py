@@ -16,7 +16,7 @@ Reference = Annotated[str, Field(min_length=1, max_length=500)]
 
 
 def resolve_learning_quote(quote: str, statement: str) -> str | None:
-    """Resolve display whitespace/initial case to source wording; never fuzzy meaning.
+    """Resolve display whitespace, initial case and clause endings to exact source wording.
 
     Return the normalized source span so permitted formatting variants cannot become
     independently counted observations. Original State and response bytes remain untouched.
@@ -28,6 +28,12 @@ def resolve_learning_quote(quote: str, statement: str) -> str | None:
     for candidate in (quote, quote[:1].lower() + quote[1:], quote[:1].upper() + quote[1:]):
         if candidate in statement:
             return candidate
+        # A displayed sentence end can stand in for an existing clause separator.
+        # Resolve to the exact source words, not the model-added punctuation.
+        if candidate.endswith("."):
+            span = candidate[:-1]
+            if span and any(span + separator in statement for separator in (";", ",", ":")):
+                return span
     return None
 
 
@@ -80,6 +86,7 @@ def assess_learning_meaning(
     operation: Literal["add", "revise", "close"],
     target_entry_version_id: str | None = None,
     target_owner_id: ObjectId | None = None,
+    include_assessed_provenance: bool = True,
 ) -> LearningAssessmentResult:
     """Check a model assessment; counts certify declared cases, not real independence.
 
@@ -101,6 +108,7 @@ def assess_learning_meaning(
     fingerprints: set[frozenset[tuple[str, str]]] = set()
     basis: set[str] = set()
     grounding_count = 0
+    has_establishing_or_contrary = False
     for case in assessment.cases:
         canonical_refs: set[tuple[str, str]] = set()
         for reference in case.observations:
@@ -113,8 +121,10 @@ def assess_learning_meaning(
                     reasons.append("observation_quote_not_supported")
                 else:
                     canonical_refs.add((reference.entry_version_id, canonical))
-            # Both establishing and explicitly contrary facts constrain the judgment.
+            # Citation lineage includes limiting/excluded cases without granting support.
             if case.grounding or case.counterexample:
+                has_establishing_or_contrary = True
+            if include_assessed_provenance or case.grounding or case.counterexample:
                 basis.add(reference.entry_version_id)
         if case.grounding:
             refs = frozenset(canonical_refs)
@@ -123,7 +133,7 @@ def assess_learning_meaning(
             else:
                 fingerprints.add(refs)
                 grounding_count += 1
-    if not basis:
+    if not has_establishing_or_contrary:
         reasons.append("learning_assessment_requires_observed_basis")
     if operation == "add":
         if target_entry_version_id is not None:
@@ -162,7 +172,9 @@ to the case separation. Do not manufacture cases to meet a minimum count.
 
 Grounding and falsification may overlap. Mark actual contrary observations as counterexamples.
 A relevant case with unresolved decisive facts may have all three roles false; it contributes no
-grounding count or establishing basis for a learned conclusion. For an investigation, cite the
+grounding count or positive support for a learned conclusion. Every explicitly cited assessed
+observation remains in publication provenance, including limits, exclusions, and unsuccessful
+falsification tests; provenance does not establish the hypothesis. For an investigation, cite the
 actual observed gap in cases[].observations even when all three roles are false. Those observations
 motivate the inquiry without establishing its hypothesis. related_entry_version_ids alone is
 context, not an inquiry basis. Do not relabel missing information as support or a test.

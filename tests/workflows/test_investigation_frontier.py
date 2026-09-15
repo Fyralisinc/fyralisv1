@@ -164,6 +164,12 @@ class CrashOnceStore:
     def activate(self, *args: Any, **kwargs: Any) -> Any:
         return self.delegate.activate(*args, **kwargs)
 
+    def validate_opening(self, *args: Any, **kwargs: Any) -> Any:
+        return self.delegate.validate_opening(*args, **kwargs)
+
+    def search_open(self, *args: Any, **kwargs: Any) -> Any:
+        return self.delegate.search_open(*args, **kwargs)
+
     def apply_effects(
         self, tenant_id: TenantId, semantic_run_id: RunId, *args: Any, **kwargs: Any
     ) -> Any:

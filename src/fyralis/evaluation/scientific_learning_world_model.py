@@ -135,7 +135,14 @@ class WorldModelLearningPhaseReceipt(Contract):
     observed_state_versions: Annotated[int, Field(ge=3)]
     frontier_disposition: Literal["no_work", "queued"]
     seed_dispositions: tuple[
-        Literal["no_candidate", "investigation", "learned_belief", "admission_rejected"], ...
+        Literal[
+            "no_candidate",
+            "investigation",
+            "learned_belief",
+            "admission_rejected",
+            "reviewed_without_change",
+        ],
+        ...,
     ]
     provider_calls: Annotated[int, Field(ge=0)]
     replay_call_free: bool
@@ -273,7 +280,8 @@ class ProviderFreeWorldModelScientificLearningModel:
                     "is limited to the observed projects.",
                 ),
             }[family]
-            return fixture_output(request,
+            return fixture_output(
+                request,
                 decision="learned_belief",
                 basis_entry_version_ids=tuple(
                     sorted(
@@ -315,7 +323,8 @@ class ProviderFreeWorldModelScientificLearningModel:
         revised_dimension = (
             f"{active.dimension} and review sequence" if family == "threshold" else active.dimension
         )
-        return fixture_output(request,
+        return fixture_output(
+            request,
             decision="learned_belief",
             basis_entry_version_ids=tuple(
                 sorted({entry.entry_version_id for case in grounding for entry in case.entries})
@@ -402,25 +411,22 @@ class ScientificLearningWorldModelRunner:
                 )
                 for seed_id in frontier.seed_ids
             )
-            outcomes = (
-                ()
-                if not seed_requests
-                else self._loop.run_seed_batch(seed_requests)
-            )
+            outcomes = () if not seed_requests else self._loop.run_seed_batch(seed_requests)
             completed = tuple(item for item in outcomes if item is not None)
             after_calls = (
                 len(self._model.discovery_requests),
                 len(self._model.hypothesis_requests),
             )
             frontier_replay = self._loop.run_frontier_once(frontier_request)
-            replayed_seeds = tuple(
-                self._loop.run_next_seed(request) for request in seed_requests
-            )
-            replay_call_free = after_calls == (
-                len(self._model.discovery_requests),
-                len(self._model.hypothesis_requests),
-            ) and frontier_replay.replayed and all(
-                item is not None and item.replayed for item in replayed_seeds
+            replayed_seeds = tuple(self._loop.run_next_seed(request) for request in seed_requests)
+            replay_call_free = (
+                after_calls
+                == (
+                    len(self._model.discovery_requests),
+                    len(self._model.hypothesis_requests),
+                )
+                and frontier_replay.replayed
+                and all(item is not None and item.replayed for item in replayed_seeds)
             )
             phase_receipts.append(
                 WorldModelLearningPhaseReceipt(
@@ -439,9 +445,7 @@ class ScientificLearningWorldModelRunner:
                 break
         counts, lineage = self._inspect(tenant_id, objects[corpus.fallback_owner_key].object_id)
         phases = tuple(phase_receipts)
-        expected_observed_versions = sum(
-            len(phase.state_versions) for phase in corpus.phases
-        )
+        expected_observed_versions = sum(len(phase.state_versions) for phase in corpus.phases)
         passed = all(
             (
                 tuple(item.frontier_disposition for item in phases) == ("queued", "queued"),
@@ -499,9 +503,7 @@ class ScientificLearningWorldModelRunner:
         latest_evidence_id: EvidenceId | None = None
         for ordinal, version in enumerate(phase.state_versions, start=1):
             owner = objects[version.object_key]
-            source_key = (
-                f"{phase.phase_id}:{version.entry_key}:v{version.entry_version}"
-            )
+            source_key = f"{phase.phase_id}:{version.entry_key}:v{version.entry_version}"
             content = f"{owner.canonical_name}: {version.statement}"
             evidence = self._application.evidence.append(
                 EvidenceCandidate(
@@ -644,6 +646,7 @@ class ScientificLearningWorldModelRunner:
         self, tenant_id: TenantId, fallback_owner_id: ObjectId
     ) -> tuple[dict[str, int], dict[str, bool]]:
         with self._connect() as connection:
+
             def count(query: str) -> int:
                 row = connection.execute(query, (str(tenant_id),)).fetchone()
                 if row is None:
@@ -654,9 +657,7 @@ class ScientificLearningWorldModelRunner:
                 "assimilation_jobs": count(
                     "SELECT count(*) FROM workflow_assimilation.jobs WHERE tenant_id=%s"
                 ),
-                "evidence_items": count(
-                    "SELECT count(*) FROM evidence.items WHERE tenant_id=%s"
-                ),
+                "evidence_items": count("SELECT count(*) FROM evidence.items WHERE tenant_id=%s"),
                 "observed_state_versions": count(
                     """
                     SELECT count(*) FROM semantic_runs.object_local_state_entry_versions
@@ -707,8 +708,7 @@ class ScientificLearningWorldModelRunner:
                     lifecycle_pairs.append((predecessor, successor))
         same_lineage = bool(lifecycle_pairs)
         one_active_successor = any(
-            cast(str, successor[1]) in active_ids
-            and cast(str, predecessor[1]) not in active_ids
+            cast(str, successor[1]) in active_ids and cast(str, predecessor[1]) not in active_ids
             for predecessor, successor in lifecycle_pairs
         )
         belief_retired = any(

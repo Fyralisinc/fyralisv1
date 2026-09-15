@@ -1,0 +1,183 @@
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+import pytest
+
+from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers.learning_material import material_context
+from fyralis.semantic_loop.scientific_learning import (
+    LearningDiscoveryRequest,
+    LearningFrontierEntry,
+)
+from tests.providers.test_learning_material import request_with_entries
+
+
+def _drive(invoke, select, prepare):
+    class BoundaryChecked(Exception):
+        pass
+
+    request = LearningDiscoveryRequest(
+        learning_run_id="selection-preparation",
+        frontier_entries=(
+            LearningFrontierEntry(
+                learning_sequence=1,
+                entry_id="entry",
+                entry_version_id="entry-0",
+                object_id="project",
+                object_name="Project",
+                dimension="ownership",
+                statement="Ownership remains temporary through August 7.",
+            ),
+        ),
+    )
+    provider = CodexCliProvider(CodexCliConfig())
+    with (
+        patch("fyralis.providers.codex_cli.CodexSearchMcpServer") as server,
+        patch.object(provider, "_run_structured_stage") as stage,
+    ):
+        endpoint = server.return_value.__enter__.return_value
+        endpoint.url = "http://localhost/mcp"
+        endpoint.token_environment_variable = "TEST_LEARNING_TOKEN"
+        endpoint.token = "test-token"
+
+        def inspect(**_):
+            invoke(server.call_args.kwargs["learning_pass_tools"])
+            # These boundary tests deliberately stop before publication/final settlement.
+            raise BoundaryChecked
+
+        stage.side_effect = inspect
+        with pytest.raises(BoundaryChecked):
+            provider.run_learning_pass_with_tools(request, select, prepare)
+
+
+def _question():
+    request = request_with_entries()
+    return SimpleNamespace(
+        initial=request,
+        current=lambda: request,
+        search=Mock(),
+        submit=Mock(),
+        reject=Mock(),
+    )
+
+
+def test_selection_returns_one_preparation_and_repeats_only_acknowledge():
+    question = _question()
+    select = Mock(return_value=("seed", "later"))
+    prepare = Mock(return_value=question)
+
+    def invoke(tools):
+        selected = tools["select_learning_questions"]({"result": {"seeds": []}})
+        assert selected["seed_ids"] == ["seed", "later"]
+        context = selected["prepared_question"]
+        assert context["seed_id"] == "seed"
+        assert context["question"] == question.initial.hypothesis
+        assert context["target"]["statement"] == material_context(question.initial).target.statement
+        assert len(context["index"]) == len(material_context(question.initial).index)
+        assert context["owners"][0]["object_id"].startswith("O")
+        prepare.assert_called_once_with("seed")
+        assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
+            "seed_ids": ["seed", "later"],
+        }
+        assert tools["prepare_learning_question"]({"seed_id": "seed"}) == context
+        prepare.assert_called_once_with("seed")
+        select.assert_called_once()
+
+    _drive(invoke, select, prepare)
+
+
+def test_empty_selection_never_prepares_material():
+    prepare = Mock(side_effect=AssertionError("Empty selection must not prepare"))
+
+    def invoke(tools):
+        for _ in range(2):
+            assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
+                "seed_ids": [],
+            }
+
+    select = Mock(return_value=())
+    _drive(invoke, select, prepare)
+    select.assert_called_once()
+    prepare.assert_not_called()
+
+
+def test_preparation_failure_keeps_selection_and_its_remaining_correction_budget():
+    select = Mock(return_value=("seed",))
+    prepare = Mock(side_effect=[ValueError("Material unavailable"), _question()])
+
+    def invoke(tools):
+        for _ in range(2):
+            with pytest.raises(ValueError):
+                tools["select_learning_questions"]({"result": {"seeds": "invalid"}})
+        select.assert_not_called()
+        prepare.assert_not_called()
+        selected = tools["select_learning_questions"]({"result": {"seeds": []}})
+        assert selected == {"seed_ids": ["seed"], "preparation_error": "Material unavailable"}
+        # This would exhaust the selection budget if preparation's error counted as selection.
+        assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
+            "seed_ids": ["seed"],
+        }
+        assert prepare.call_count == 1
+        recovered = tools["prepare_learning_question"]({"seed_id": "seed"})
+        assert recovered["seed_id"] == "seed"
+        assert prepare.call_count == 2
+        select.assert_called_once()
+
+    _drive(invoke, select, prepare)
+
+
+def test_infrastructure_failure_is_not_disguised_as_a_recoverable_tool_result():
+    select = Mock(return_value=("seed",))
+    prepare = Mock(side_effect=RuntimeError("Database interrupted"))
+
+    def invoke(tools):
+        with pytest.raises(RuntimeError, match="Database interrupted"):
+            tools["select_learning_questions"]({"result": {"seeds": []}})
+        assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
+            "seed_ids": ["seed"],
+        }
+        select.assert_called_once()
+        prepare.assert_called_once_with("seed")
+
+    _drive(invoke, select, prepare)
+
+
+def test_acknowledged_selection_cannot_be_replaced_after_preparation_failure():
+    select = Mock(return_value=("seed",))
+    prepare = Mock(side_effect=ValueError("Material unavailable"))
+
+    def invoke(tools):
+        tools["select_learning_questions"]({"result": {"seeds": []}})
+        replacement = {
+            "seeds": [
+                {
+                    "ordinal": 1,
+                    "hypothesis": "Compare ownership changes.",
+                    "why_useful": "New responsibility could change delivery expectations.",
+                    "focus_object_ids": ["O1"],
+                    "source_entry_version_ids": ["S1"],
+                }
+            ],
+        }
+        with pytest.raises(ValueError, match="already acknowledged"):
+            tools["select_learning_questions"]({"result": replacement})
+        select.assert_called_once()
+        prepare.assert_called_once()
+
+    _drive(invoke, select, prepare)
+
+
+def test_invalid_host_selection_does_not_prepare_and_retains_existing_budget():
+    select = Mock(side_effect=ValueError("Required maintenance missing"))
+    prepare = Mock()
+
+    def invoke(tools):
+        for _ in range(3):
+            with pytest.raises(ValueError, match="Required maintenance missing"):
+                tools["select_learning_questions"]({"result": {"seeds": []}})
+        with pytest.raises(ValueError, match="correction budget exhausted"):
+            tools["select_learning_questions"]({"result": {"seeds": []}})
+        prepare.assert_not_called()
+        assert select.call_count == 3
+
+    _drive(invoke, select, prepare)

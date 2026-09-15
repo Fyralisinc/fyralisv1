@@ -398,7 +398,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessmen
         ].startswith("The complete warranted answer")
         assert (
             state_schema["properties"]["add"]["items"]["properties"]["statement"]["maxLength"]
-            == 1_980
+            == 1_959  # Reserve the host-applied qualification prefix.
         )
         assert (
             state_schema["properties"]["add"]["items"]["properties"]["basis_evidence_handles"][
@@ -416,7 +416,7 @@ def test_codex_cli_exposes_and_parses_one_semantic_object_state_update(assessmen
         ] == ["governing_fact", "attributed_report", "qualified_synthesis"]
         assert (
             state_schema["properties"]["revise"]["items"]["properties"]["statement"]["maxLength"]
-            == 1_980
+            == 1_959  # Host reserves qualification prefix for both ADD and REVISE.
         )
         assert (
             state_schema["properties"]["close"]["items"]["properties"]["reason"]["maxLength"]
@@ -1207,6 +1207,8 @@ def test_codex_cli_provider_fails_closed_without_echoing_provider_stderr() -> No
         ("authentication required", "authentication"),
         ("requested model is unavailable", "model_unavailable"),
         ("invalid response schema", "response_schema"),
+        ("2026-09-15T18:40:23.40123 invalid_json_schema", "response_schema"),
+        ("2026-09-15T18:40:23.429123 request failed", "network"),
         ("HTTP 429 rate limit", "rate_limit"),
         ("network connection failed", "network"),
         ("invalid value in config", "configuration"),
@@ -1701,7 +1703,7 @@ def test_current_learning_wire_cannot_emit_the_saved_missing_dimension_failure()
     with pytest.raises(ValidationError, match="learned_belief proposal is incomplete"):
         LearningHypothesisOutput.model_validate_json(raw)
     schema = _learning_hypothesis_schema()
-    assert schema["title"] == "learning-hypothesis-wire-v2"
+    assert schema["title"] == "learning-hypothesis-wire-v3"
     proposal = schema["properties"]["proposal"]["anyOf"][0]
     dimension = proposal["properties"]["dimension"]
     assert "dimension" in proposal["required"]

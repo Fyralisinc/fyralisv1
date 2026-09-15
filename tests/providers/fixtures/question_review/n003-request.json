@@ -1,0 +1,638 @@
+{
+  "signal_type_catalog_version": "signal-types-v6",
+  "signal_types": [
+    {
+      "signal_type": "rook_fixture.notion.content",
+      "description": "The complete selected authored page body of a synthetic Notion revision. Preserve document scope and effective dates; proposals and reported arrangements do not by themselves establish execution."
+    }
+  ],
+  "sources": [
+    {
+      "handle": {
+        "kind": "source_instance",
+        "token": "h_a6433cb12526db116cd083d8"
+      },
+      "source_type": "notion",
+      "semantic_role": "company source",
+      "authority_notes": "source-authored company material",
+      "freshness_notes": "released by availability"
+    }
+  ],
+  "evidence": [
+    {
+      "handle": {
+        "kind": "evidence",
+        "token": "h_24c2887afc29e22349fa732e"
+      },
+      "content": "# July allocation\nAnchor \u2014 Priya driving; Evan reviewing storage changes. Quarry \u2014 Evan driving.\nLoom \u2014 Farah research decision, Ben experiments, Luis engine integration; Sara/Nikhil evaluation.\nLens \u2014 Sara, with Mei on capture manifests. Harbor \u2014 Alex Chen engineering, Noah product.\nRelay \u2014 Alex Morgan SDK, Bea examples, Grace customer check. Cedar \u2014 Ilya; Farah protects two\nuninterrupted research days each week. Cedar is not on the Harbor release checklist.\n\nHana owns fault-injection acceptance, not the feature implementations. Tomas/Leo own operational\nreadiness tasks. Zoe reviews isolation. Oscar and Sofia own the console work. Help on another team's\nticket does not automatically change the delivery owner; put staffing changes in writing.\nAlex Chen plans leave August 10\u201321. We will name coverage closer to the date.",
+      "source_handle": {
+        "kind": "source_instance",
+        "token": "h_a6433cb12526db116cd083d8"
+      },
+      "signal_type": "rook_fixture.notion.content",
+      "recorded_at": "2026-07-02T18:55:00+05:45",
+      "source_created_at": null,
+      "source_updated_at": "2026-07-02T18:55:00+05:45",
+      "source_item_key": "july-allocation",
+      "revision_key": "1",
+      "predecessor_revision_key": null,
+      "quality_flags": [],
+      "bound_object_handles": [
+        {
+          "kind": "object",
+          "token": "h_32f3f5db5cf1c4a23d1d5ffb"
+        },
+        {
+          "kind": "object",
+          "token": "h_d48311d4bf636a457ed3faf7"
+        },
+        {
+          "kind": "object",
+          "token": "h_df4bfbf9d1619b8faebf9cc5"
+        },
+        {
+          "kind": "object",
+          "token": "h_0e7392e0fee08b892745bdb7"
+        },
+        {
+          "kind": "object",
+          "token": "h_4f7ed604990a902f2f85decb"
+        },
+        {
+          "kind": "object",
+          "token": "h_a26d4670a8a98b00be201dfb"
+        },
+        {
+          "kind": "object",
+          "token": "h_1c5e5701f8ff62a7e67c0a3c"
+        },
+        {
+          "kind": "object",
+          "token": "h_c2886bf1fec91c19355735aa"
+        },
+        {
+          "kind": "object",
+          "token": "h_0271b7c5e8320ea8c231e53d"
+        },
+        {
+          "kind": "object",
+          "token": "h_f7d322aa5f159f065ff56a28"
+        },
+        {
+          "kind": "object",
+          "token": "h_7db3cef2660d005a03ff8883"
+        },
+        {
+          "kind": "object",
+          "token": "h_5c59400d080b75418cfcdd33"
+        },
+        {
+          "kind": "object",
+          "token": "h_ab0b3382d9dbaa50a5860ffe"
+        },
+        {
+          "kind": "object",
+          "token": "h_2d944733da9e9fde6cc73949"
+        },
+        {
+          "kind": "object",
+          "token": "h_032cec8db406abdfd4440b53"
+        },
+        {
+          "kind": "object",
+          "token": "h_d5872c7816521e9b38ee01b4"
+        },
+        {
+          "kind": "object",
+          "token": "h_97af7804d01797877910da98"
+        },
+        {
+          "kind": "object",
+          "token": "h_f0df207b67961de7e8bf1f98"
+        },
+        {
+          "kind": "object",
+          "token": "h_b6de02a4fac34f4b969c7f8a"
+        },
+        {
+          "kind": "object",
+          "token": "h_6efd7e9e5100f123b3e8d70a"
+        },
+        {
+          "kind": "object",
+          "token": "h_e25a1621d79eaf749da53271"
+        },
+        {
+          "kind": "object",
+          "token": "h_f172f53251e03578109fc45c"
+        },
+        {
+          "kind": "object",
+          "token": "h_2e2b4d39d43988d6553216cb"
+        },
+        {
+          "kind": "object",
+          "token": "h_0745bfa034b8aac26954d086"
+        },
+        {
+          "kind": "object",
+          "token": "h_a44dbd9ef277764a84d21dc7"
+        },
+        {
+          "kind": "object",
+          "token": "h_b7cfa3cff036ee989c4b37b7"
+        }
+      ],
+      "references": []
+    }
+  ],
+  "trigger_evidence_handles": [
+    {
+      "kind": "evidence",
+      "token": "h_24c2887afc29e22349fa732e"
+    }
+  ],
+  "object_catalog": [
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_32f3f5db5cf1c4a23d1d5ffb"
+      },
+      "kind": "person",
+      "canonical_name": "Hana Park",
+      "aliases": [
+        "@hana",
+        "U18"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_b59ac7b5779c662e4085240a"
+      },
+      "kind": "organization",
+      "canonical_name": "Tidal Instruments",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_28ae50baa077210cc6cca301"
+      },
+      "kind": "person",
+      "canonical_name": "Evan Brooks",
+      "aliases": [
+        "@evan",
+        "U06"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d48311d4bf636a457ed3faf7"
+      },
+      "kind": "project",
+      "canonical_name": "Relay",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_ed7341e958cacf449f77417c"
+      },
+      "kind": "person",
+      "canonical_name": "Victor Allen",
+      "aliases": [
+        "@victor",
+        "U24"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_df4bfbf9d1619b8faebf9cc5"
+      },
+      "kind": "project",
+      "canonical_name": "Harbor",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_0e7392e0fee08b892745bdb7"
+      },
+      "kind": "person",
+      "canonical_name": "Grace Liu",
+      "aliases": [
+        "@grace",
+        "U23"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_4f7ed604990a902f2f85decb"
+      },
+      "kind": "person",
+      "canonical_name": "Luis Ortega",
+      "aliases": [
+        "@luis",
+        "U07"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_a26d4670a8a98b00be201dfb"
+      },
+      "kind": "person",
+      "canonical_name": "Zoe Hart",
+      "aliases": [
+        "@zoe",
+        "U16"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_1c5e5701f8ff62a7e67c0a3c"
+      },
+      "kind": "person",
+      "canonical_name": "Sofia Laurent",
+      "aliases": [
+        "@sofia",
+        "U20"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_c2886bf1fec91c19355735aa"
+      },
+      "kind": "person",
+      "canonical_name": "Ben Okafor",
+      "aliases": [
+        "@ben",
+        "U11"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_45cbb12a89c30d29b8f3a070"
+      },
+      "kind": "person",
+      "canonical_name": "Jonah Reed",
+      "aliases": [
+        "@jonah",
+        "U02"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_63d8218e229c2c99b6c9d739"
+      },
+      "kind": "person",
+      "canonical_name": "Camille Dubois",
+      "aliases": [
+        "@camille",
+        "U25"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_5df174dad34520fb073bdd05"
+      },
+      "kind": "organization",
+      "canonical_name": "Juniper Fleet",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_0271b7c5e8320ea8c231e53d"
+      },
+      "kind": "person",
+      "canonical_name": "Sara Kim",
+      "aliases": [
+        "@sara",
+        "U12"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_f7d322aa5f159f065ff56a28"
+      },
+      "kind": "person",
+      "canonical_name": "Mei Tan",
+      "aliases": [
+        "@mei",
+        "U14"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_7db3cef2660d005a03ff8883"
+      },
+      "kind": "project",
+      "canonical_name": "Quarry",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_5c59400d080b75418cfcdd33"
+      },
+      "kind": "system",
+      "canonical_name": "Loom",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_ab0b3382d9dbaa50a5860ffe"
+      },
+      "kind": "person",
+      "canonical_name": "Bea Collins",
+      "aliases": [
+        "@bea",
+        "U22"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_2d944733da9e9fde6cc73949"
+      },
+      "kind": "person",
+      "canonical_name": "Ilya Sokolov",
+      "aliases": [
+        "@ilya",
+        "U10"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_032cec8db406abdfd4440b53"
+      },
+      "kind": "system",
+      "canonical_name": "Lens",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d5872c7816521e9b38ee01b4"
+      },
+      "kind": "project",
+      "canonical_name": "Cedar",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_284a05de9635991c27ac91e8"
+      },
+      "kind": "person",
+      "canonical_name": "Morgan Bell",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_97af7804d01797877910da98"
+      },
+      "kind": "person",
+      "canonical_name": "Leo Martins",
+      "aliases": [
+        "@leo",
+        "U17"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_f0df207b67961de7e8bf1f98"
+      },
+      "kind": "person",
+      "canonical_name": "Nikhil Rao",
+      "aliases": [
+        "@nikhil",
+        "U13"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_51e52e705b6f21fc6f37902e"
+      },
+      "kind": "person",
+      "canonical_name": "Elena Markovic",
+      "aliases": [
+        "@elena",
+        "U01"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_b6de02a4fac34f4b969c7f8a"
+      },
+      "kind": "system",
+      "canonical_name": "Anchor",
+      "aliases": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_6efd7e9e5100f123b3e8d70a"
+      },
+      "kind": "person",
+      "canonical_name": "Oscar Diaz",
+      "aliases": [
+        "@oscar",
+        "U19"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_e25a1621d79eaf749da53271"
+      },
+      "kind": "person",
+      "canonical_name": "Alex Morgan",
+      "aliases": [
+        "@amorgan",
+        "U09"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_bde1a8a6ee103c2feb55be79"
+      },
+      "kind": "person",
+      "canonical_name": "Mina Patel",
+      "aliases": [
+        "@mina",
+        "U03"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_f172f53251e03578109fc45c"
+      },
+      "kind": "person",
+      "canonical_name": "Alex Chen",
+      "aliases": [
+        "@achen",
+        "U08"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_2e2b4d39d43988d6553216cb"
+      },
+      "kind": "person",
+      "canonical_name": "Noah Williams",
+      "aliases": [
+        "@noah",
+        "U21"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_0745bfa034b8aac26954d086"
+      },
+      "kind": "person",
+      "canonical_name": "Priya Nair",
+      "aliases": [
+        "@priya",
+        "U05"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_a44dbd9ef277764a84d21dc7"
+      },
+      "kind": "person",
+      "canonical_name": "Tomas Silva",
+      "aliases": [
+        "@tomas",
+        "U15"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_b7cfa3cff036ee989c4b37b7"
+      },
+      "kind": "person",
+      "canonical_name": "Farah Qureshi",
+      "aliases": [
+        "@farah",
+        "U04"
+      ]
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_6cd1f4b6940b7caba1b87eef"
+      },
+      "kind": "organization",
+      "canonical_name": "Rook Systems",
+      "aliases": []
+    }
+  ],
+  "objects": [
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d48311d4bf636a457ed3faf7"
+      },
+      "kind": "project",
+      "canonical_name": "Relay",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_7db3cef2660d005a03ff8883"
+      },
+      "kind": "project",
+      "canonical_name": "Quarry",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_5c59400d080b75418cfcdd33"
+      },
+      "kind": "system",
+      "canonical_name": "Loom",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_032cec8db406abdfd4440b53"
+      },
+      "kind": "system",
+      "canonical_name": "Lens",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_d5872c7816521e9b38ee01b4"
+      },
+      "kind": "project",
+      "canonical_name": "Cedar",
+      "aliases": [],
+      "write_scope": "direct",
+      "beliefs": []
+    },
+    {
+      "object": {
+        "kind": "object",
+        "token": "h_f172f53251e03578109fc45c"
+      },
+      "kind": "person",
+      "canonical_name": "Alex Chen",
+      "aliases": [
+        "@achen",
+        "U08"
+      ],
+      "write_scope": "direct",
+      "beliefs": []
+    }
+  ],
+  "company_timeline_cutoff": "2026-07-03T20:30:00+05:45",
+  "stable_questions": [],
+  "activated_investigations": [],
+  "allowed_tools": [
+    "update_object_state",
+    "no_change"
+  ],
+  "max_questions_per_search": 4,
+  "remaining_search_rounds": 0,
+  "protocol_issue_codes": [],
+  "protocol_version": "capability-calls-v56"
+}

@@ -154,3 +154,203 @@ def test_private_mcp_debug_result_sink_is_disabled_by_default() -> None:
     with CodexSearchMcpServer(_callback(calls)) as server:  # type: ignore[arg-type]
         asyncio.run(_exercise(server))
     assert len(calls) == 2
+
+
+@pytest.mark.parametrize("tool", ["prepare_learning_question", "search_state_history"])
+@pytest.mark.parametrize("malformed", [False, True])
+def test_native_material_json_roundtrip_preserves_resumed_inquiry(tool, malformed):
+    from fyralis.providers.learning_handles import LearningHandles
+    from fyralis.providers.learning_material import material_context
+    from fyralis.semantic_loop.scientific_learning import LearningInvestigationContext
+    from tests.providers.test_learning_material import request_with_entries
+
+    request = request_with_entries().model_copy(
+        update={
+            "investigation": LearningInvestigationContext(
+                investigation_id="inquiry",
+                question="Did the receiver remain assigned?",
+                resolution_need="Dated confirmation after the block.",
+                focus_object_ids=("project",),
+            )
+        }
+    )
+    view = LearningHandles().issue(material_context(request).model_dump(mode="json"))
+    if malformed:
+        view["inquiry"]["focus_object_ids"] = [3]
+    callbacks = {tool: lambda _: view}
+    with CodexSearchMcpServer(None, learning_pass_tools=callbacks) as server:
+
+        async def invoke():
+            async with (
+                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+                streamable_http_client(server.url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                args = {"seed_id": "seed"}
+                if tool == "search_state_history":
+                    args["questions"] = ["Did responsibility persist?"]
+                result = await session.call_tool(tool, args)
+                assert result.is_error == malformed, result
+                if not malformed:
+                    assert result.structured_content == view
+                    assert result.content[0].text == "Learning result is in structuredContent."
+
+        asyncio.run(invoke())
+
+
+def test_batch_identity_tools_use_resolvable_strict_schemas():
+    calls = []
+
+    def lookup(value):
+        calls.append(value)
+        return {"sources": []}
+
+    def apply(value):
+        calls.append(value)
+        return {"state_ready": True}
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            tools = await session.list_tools()
+            assert {t.name for t in tools.tools} == {
+                "search_memory",
+                "lookup_objects",
+                "apply_identity_decisions",
+            }
+            result = await session.call_tool(
+                "lookup_objects", {"lookup": {"sources": [{"source": "S1", "names": ["Lantern"]}]}}
+            )
+            assert not result.is_error, result
+            bad = await session.call_tool(
+                "apply_identity_decisions",
+                {"batch": {"sources": [], "finish": True}, "tenant": "forged"},
+            )
+            assert bad.is_error
+            result = await session.call_tool(
+                "apply_identity_decisions", {"batch": {"sources": [], "finish": True}}
+            )
+            assert not result.is_error, result
+            assert result.structured_content["state_ready"]
+            assert len(calls) == 2
+
+    with CodexSearchMcpServer(
+        _callback([]), identity_batch_tools={"lookup": lookup, "apply": apply}
+    ) as server:
+        asyncio.run(exercise(server))
+
+
+def test_search_delivers_context_refresh_after_execution():
+    calls = []
+    receipts = []
+
+    def refresh():
+        assert calls, "Search must run before the context is refreshed"
+        return {"new_state_entry": "Tidal entry"} if len(calls) == 1 else {}
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            first = await session.call_tool("search_memory", {"questions": ["find Tidal"]})
+            second = await session.call_tool("search_memory", {"questions": ["check Tidal"]})
+            assert first.structured_content["context_delta"] == {"new_state_entry": "Tidal entry"}
+            assert second.structured_content["context_delta"] == {}
+
+    with CodexSearchMcpServer(
+        _callback(calls), refresh_context=refresh, tool_result_sink=receipts.append
+    ) as server:
+        asyncio.run(exercise(server))
+    assert any(
+        r.get("result", {}).get("context_delta") == {"new_state_entry": "Tidal entry"}
+        for r in receipts
+    )
+
+
+@pytest.mark.parametrize("mode", ["plain", "native", "shared_batch"])
+def test_search_delivery_has_one_material_copy_and_preserves_full_audit(mode):
+    """Exercise SDK plus our extension; SDK-only conversion misses the real wire view."""
+    import copy
+
+    receipts = []
+    old_text = "Sara owns the harness alignment; its status is In Progress."
+    state_answer = "Sara's assignment/status is In Progress; research remains open."
+    raw = {
+        "search": {
+            "ordinal": 1,
+            "results": {
+                "visible_evidence": [{
+                    "handle": "E1", "content": old_text, "author_locator": "U12",
+                    "source_locator": "jira/LNS-22", "heading_path": ["Harness"],
+                }],
+                "resolved_objects": [{"handle": "P1", "canonical_name": "Sara"}],
+                "current_propositions": [{"handle": "M1", "meaning": "Supported memory"}],
+                "evidence_candidates": ["E1"],
+            },
+            "truncated": True,
+            "omissions": ["Evidence budget"],
+        },
+        "identity_evidence_ids": {"E1": "canonical-E1"},
+        "remaining_search_rounds": 0,
+        "result_digest": "d" * 64,
+    }
+    delta = {
+        "objects": {"upsert": [{
+            "object": "P1", "current_beliefs": [{
+                "belief": "status", "stable_question": "What is Sara's assignment/status?",
+                "current_answer": state_answer,
+            }],
+        }], "remove": []},
+        "evidence": {"upsert": [{"handle": "E1", "content": old_text}], "remove": []},
+    }
+    original = copy.deepcopy(raw)
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            result = await session.call_tool("search_memory", {"questions": ["Find Sara's status"]})
+            assert not result.is_error
+            data = result.structured_content
+            serialized = json.dumps(result.model_dump(mode="json"))
+            assert serialized.count(old_text) == 1
+            assert data["identity_evidence_ids"] == raw["identity_evidence_ids"]
+            assert data["result_digest"] == raw["result_digest"]
+            assert data["search"]["truncated"]
+            assert data["search"]["omissions"] == ["Evidence budget"]
+            assert data["search"]["results"]["current_propositions"]
+            if mode == "plain":
+                assert data == raw
+            else:
+                assert next(iter(data)) == "context_delta"
+                assert serialized.index(state_answer) < serialized.index(old_text)
+                assert serialized.count(state_answer) == 1
+                assert "visible_evidence" not in data["search"]["results"]
+                assert "resolved_objects" not in data["search"]["results"]
+                assert data["context_delta"] == delta
+                assert data["search"]["results"]["source_metadata"] == [{
+                    "handle": "E1", "author_locator": "U12",
+                    "source_locator": "jira/LNS-22", "heading_path": ["Harness"],
+                }]
+
+    with CodexSearchMcpServer(
+        lambda _: SimpleNamespace(model_dump=lambda **_: copy.deepcopy(raw)),
+        refresh_context=(lambda: delta) if mode != "plain" else None,
+        identity_batch_tools={"lookup": lambda _: {}, "apply": lambda _: {}}
+        if mode == "shared_batch" else None,
+        tool_result_sink=receipts.append,
+    ) as server:
+        asyncio.run(exercise(server))
+    assert raw == original
+    assert receipts[0]["result"]["search"] == original["search"]

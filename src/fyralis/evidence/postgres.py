@@ -766,12 +766,66 @@ class EvidenceLedger:
             )
             return tuple(_row_to_route_event(row) for row in rows)
 
+    def claim_identity_sources(
+        self,
+        tenant_id: TenantId,
+        evidence_ids: tuple[EvidenceId, ...],
+        worker_id: str,
+        lease_until: datetime,
+    ) -> tuple[EvidenceRouteEvent, ...]:
+        """Exclusively claim held fresh routes; ordinary workers still cannot see them."""
+        if not evidence_ids or len(evidence_ids) > 8 or len(set(evidence_ids)) != len(evidence_ids):
+            raise ValueError("shared identity requires one to eight unique sources")
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            rows = cursor.execute(
+                "SELECT event_id,evidence_id FROM evidence.route_outbox WHERE tenant_id=%s "
+                "AND evidence_id=ANY(%s) AND NOT identity_ready AND semantic_route='assimilate'",
+                (str(tenant_id), list(evidence_ids)),
+            ).fetchall()
+        by_source = {r["evidence_id"]: r["event_id"] for r in rows}
+        if len(rows) != len(evidence_ids):
+            raise OutboxClaimConflict(
+                "shared batch requires held ASSIMILATE routes for every source"
+            )
+        return self.claim_outbox_events(
+            tenant_id,
+            tuple(by_source[str(e)] for e in evidence_ids),
+            worker_id,
+            lease_until,
+            _identity_ready=False,
+        )
+
+    def outbox_batch_published(self, tenant_id: TenantId, event_ids: tuple[str, ...]) -> bool:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT count(*) FROM evidence.route_outbox WHERE tenant_id=%s "
+                "AND event_id=ANY(%s) AND status='published'",
+                (str(tenant_id), list(event_ids)),
+            ).fetchone()
+        return bool(event_ids) and row is not None and row[0] == len(event_ids)
+
+    def release_outbox_batch(
+        self,
+        tenant_id: TenantId,
+        event_ids: tuple[str, ...],
+        worker_id: str,
+    ) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                "UPDATE evidence.route_outbox SET "
+                "status='pending',claimed_by=NULL,lease_until=NULL "
+                "WHERE tenant_id=%s AND event_id=ANY(%s) AND claimed_by=%s AND status='processing'",
+                (str(tenant_id), list(event_ids), worker_id),
+            )
+
     def claim_outbox_events(
         self,
         tenant_id: TenantId,
         event_ids: tuple[str, ...],
         worker_id: str,
         lease_until: datetime,
+        *,
+        _identity_ready: bool = True,
     ) -> tuple[EvidenceRouteEvent, ...]:
         now = self._clock.now()
         if not event_ids or len(event_ids) > 100 or len(event_ids) != len(set(event_ids)):
@@ -790,7 +844,7 @@ class EvidenceLedger:
                     WITH selected AS (
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
-                        WHERE identity_ready AND tenant_id = %s
+                        WHERE identity_ready = %s AND tenant_id = %s
                           AND event_id = ANY(%s::text[])
                           AND (
                               status = 'pending'
@@ -813,6 +867,7 @@ class EvidenceLedger:
                     RETURNING outbox.*
                     """,
                 (
+                    _identity_ready,
                     str(tenant_id),
                     list(event_ids),
                     now,

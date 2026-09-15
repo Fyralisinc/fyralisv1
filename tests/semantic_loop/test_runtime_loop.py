@@ -1226,6 +1226,24 @@ def test_bootstrap_evidence_outside_model_boundary_cannot_support_memory(
     assert proposition.basis_evidence_ids == frozenset({trigger.evidence_id})
 
 
+class ReferenceFaultAdmission(TrustedAdmission):
+    """Exercise historical reference-diagnostic recovery without restoring pronoun rejection.
+
+    Current observed-State admission intentionally accepts grammatical references. These tests
+    target the runtime's frozen sibling/repair machinery, so inject the diagnostic at that boundary.
+    """
+
+    def bind_object_states(self, calls, *args, **kwargs):
+        from fyralis.semantic_loop.errors import ReferenceAdmissionError
+
+        for call in calls:
+            for addition in call.add:
+                if addition.statement.startswith(("They ", "Their ")):
+                    raise ReferenceAdmissionError((addition.statement.split()[0],))
+        return super().bind_object_states(calls, *args, **kwargs)
+
+
+@pytest.mark.parametrize("inject_reference_fault", [False, True])
 def test_one_local_repair_covers_all_independently_invalid_state_siblings(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
@@ -1233,6 +1251,7 @@ def test_one_local_repair_covers_all_independently_invalid_state_siblings(
     object_registry: ObjectRegistry,
     memory_ledger: MemoryLedger,
     tenant: TenantId,
+    inject_reference_fault: bool,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     viewer = principal(tenant)
@@ -1304,17 +1323,22 @@ def test_one_local_repair_covers_all_independently_invalid_state_siblings(
         provider,
         retrieval,
         retrieval,
-        TrustedAdmission(evidence_ledger, object_registry),
+        (ReferenceFaultAdmission if inject_reference_fault else TrustedAdmission)(
+            evidence_ledger, object_registry
+        ),
         memory_ledger,
         PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
         object_state_store=state_store,
     ).run(_run_request(tenant, viewer, context))
 
     assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
-    assert outcome.semantic_repairs == 1
+    assert outcome.semantic_repairs == int(inject_reference_fault)
     assert outcome.memory_commit is not None
     assert outcome.object_state_receipt is not None
     assert len(outcome.object_state_receipt.updates) == 2
+    if not inject_reference_fault:
+        assert len(provider.requests) == 1
+        return
     scope = provider.requests[1].repair_scope
     assert scope is not None
     assert scope.original_ordinals == (2, 3)
@@ -1420,7 +1444,7 @@ def test_mixed_state_and_investigation_repair_uses_typed_focus_not_resolution_pr
         provider,
         retrieval,
         retrieval,
-        TrustedAdmission(evidence_ledger, object_registry),
+        ReferenceFaultAdmission(evidence_ledger, object_registry),
         memory_ledger,
         PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
         investigation_store,
@@ -5182,7 +5206,7 @@ def test_width_twenty_state_reference_repair_only_rewrites_prose_atomically(
         provider,
         retrieval,
         retrieval,
-        TrustedAdmission(evidence_ledger, object_registry),
+        ReferenceFaultAdmission(evidence_ledger, object_registry),
         memory_ledger,
         PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
         object_state_store=state_store,
@@ -5790,6 +5814,7 @@ def test_runtime_exposes_referenced_active_state_for_cross_owner_close(
         assert closed.active_entries == ()
 
 
+@pytest.mark.parametrize("operation", ["revise", "add"])
 def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
@@ -5797,6 +5822,7 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
     object_registry: ObjectRegistry,
     memory_ledger: MemoryLedger,
     tenant: TenantId,
+    operation: str,
 ) -> None:
     retrieval = PostgresRetrieval(connection_factory)
     viewer = principal(tenant)
@@ -5888,6 +5914,15 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
                 calls=(
                     UpdateObjectStateCall(
                         object=affected.object_handle,
+                        add=(
+                            StateEntryAdd(
+                                dimension="Nimbus acceptance status",
+                                statement="Atlas rollout's required Nimbus approval is granted.",
+                                basis_evidence_handles=request.context.trigger.evidence_handles,
+                            ),
+                        )
+                        if operation == "add"
+                        else (),
                         revise=(
                             StateEntryRevision(
                                 entry=affected.entries[0].entry,
@@ -5895,7 +5930,9 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
                                 statement=("Atlas rollout's required Nimbus approval is granted."),
                                 basis_evidence_handles=request.context.trigger.evidence_handles,
                             ),
-                        ),
+                        )
+                        if operation == "revise"
+                        else (),
                     ),
                 )
             )
@@ -5917,8 +5954,13 @@ def test_runtime_revises_affected_existing_entry_without_direct_owner_binding(
     assert not provider.request.required_state_review_entry_handles
     current = state_store.load_version(tenant, viewer, atlas.object_id, 2)
     assert current is not None
-    assert current.active_entries[0].entry_version == 2
-    assert current.active_entries[0].statement.endswith("Nimbus approval is granted.")
+    assert current.active_entries[0].entry_version == (2 if operation == "revise" else 1)
+    assert any(e.statement.endswith("Nimbus approval is granted.") for e in current.active_entries)
+    if operation == "add":
+        assert len(current.active_entries) == 2
+        assert any(
+            e.statement.endswith("Nimbus approval is pending.") for e in current.active_entries
+        )
 
 
 def test_admission_context_uses_objects_added_by_exact_evidence_hydration(

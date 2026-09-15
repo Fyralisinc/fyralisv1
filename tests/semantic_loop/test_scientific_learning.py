@@ -637,7 +637,7 @@ def test_targeted_hypothesis_inherits_issued_target_and_dimension() -> None:
     assert trusted_output.proposal.text == model_output.proposal.text
 
 
-def test_frontier_carries_unselected_state_once_then_drops_it(
+def test_frontier_does_not_resend_dismissed_state_after_durable_subject_review(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
@@ -713,7 +713,8 @@ def test_frontier_carries_unselected_state_once_then_drops_it(
     )
     assert second.disposition == "queued"
     second_issued = {item.entry_version_id for item in model.discovery_requests[1].frontier_entries}
-    assert first_unselected <= second_issued
+    assert first_unselected.isdisjoint(second_issued)
+    assert first.subject_opportunities  # Audited discovery decisions replace blind carryover.
 
     third = loop.run_frontier_once(
         ScientificLearningFrontierRequest(
@@ -1216,7 +1217,7 @@ def test_scientific_learning_writes_one_admitted_synthesized_belief(
     assert outcome is not None and outcome.disposition == "learned_belief"
     assert outcome.admission_receipt is not None
     assert outcome.admission_receipt.disposition == "candidate"
-    assert outcome.admission_receipt.shadow_learning_version == "shadow-learning-v4"
+    assert outcome.admission_receipt.shadow_learning_version == "shadow-learning-v5"
     assert outcome.admission_receipt.reviewed_falsification_test_trajectory_ids
     with connection_factory() as connection:
         response_row = connection.execute(
@@ -1247,6 +1248,36 @@ def test_scientific_learning_writes_one_admitted_synthesized_belief(
             (str(tenant),),
         ).fetchone()
     assert count == (1,)
+
+
+def test_frontier_does_not_require_review_of_the_same_support_already_in_a_belief(
+    connection_factory, instant, evidence_ledger, object_registry, tenant
+):
+    model = ScientificModel(
+        write=True, contextualize_non_support=True, neutralize_first_non_support=True
+    )
+    loop, frontier, request = _runtime(
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        model,
+        fallback_owner=True,
+    )
+    loop.run_frontier_once(frontier)
+    outcome = loop.run_next_seed(request)
+    assert outcome is not None and outcome.disposition == "learned_belief"
+    # A discovery consumer can encounter support already found through earlier history reads.
+    probe = frontier.model_copy(
+        update={
+            "learning_run_id": RunId("known-support-probe"),
+            "learning_scope": "known-support-probe",
+        }
+    )
+    batch, _ = loop._claim_frontier(probe)
+    assert batch["model_request"]["active_synthesized_entries"]
+    assert not batch["model_request"]["required_challenges"]
 
 
 def test_scientific_learning_accepts_issued_semantic_owner_without_shared_connector(
@@ -1601,6 +1632,18 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
     assert revised_belief.predecessor_version_id == first_belief.entry_version_id
     assert "narrows the earlier belief" in revised_belief.statement
 
+    # Re-encountering older versions (or the current supporting version itself) cannot
+    # mandate another review. A genuinely newer revision was challenged above.
+    known_support_probe = second_frontier_request.model_copy(
+        update={
+            "learning_run_id": RunId("lifecycle-known-support-probe"),
+            "learning_scope": "lifecycle-known-support-probe",
+        }
+    )
+    known_batch, _ = loop._claim_frontier(known_support_probe)
+    assert known_batch["model_request"]["active_synthesized_entries"]
+    assert not known_batch["model_request"]["required_challenges"]
+
     discovery_calls = len(model.discovery_requests)
     hypothesis_calls = len(model.hypothesis_requests)
     frontier_replay = loop.run_frontier_once(second_frontier_request)
@@ -1634,7 +1677,7 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
     seed_row, _ = loop._claim_seed(seed_request)
     assert seed_row is not None
     seed = LearningSeedProposal.model_validate(seed_row["seed_json"])
-    model_request = loop._initial_hypothesis_context(seed_request, frontier.seed_ids[0], seed)
+    model_request = loop.prepare_question(seed_request, frontier.seed_ids[0], seed)
     support: list[LearningTrajectory] = []
     owners: set[ObjectId] = set()
     for trajectory in model_request.trajectories:
@@ -1817,7 +1860,7 @@ def test_scientific_learning_accepts_derived_focus_from_more_than_eight_trajecto
     )
     assert seed_row is not None
     seed = LearningSeedProposal.model_validate(seed_row["seed_json"])
-    model_request = loop._initial_hypothesis_context(seed_request, frontier.seed_ids[0], seed)
+    model_request = loop.prepare_question(seed_request, frontier.seed_ids[0], seed)
     owners = tuple(ObjectId(f"object-{index:02d}") for index in range(9))
     trajectories = tuple(
         LearningTrajectory(
@@ -1980,7 +2023,8 @@ def test_completed_previous_contract_replays_without_reinterpreting_or_reclaimin
             (previous_version, str(tenant), str(frontier_request.learning_run_id)),
         )
         before = connection.execute(
-            "SELECT terminal_outcome FROM semantic_runs.learning_seeds WHERE tenant_id=%s AND seed_id=%s",
+            "SELECT terminal_outcome FROM semantic_runs.learning_seeds "
+            "WHERE tenant_id=%s AND seed_id=%s",
             (str(tenant), request.seed_id),
         ).fetchone()
     replay_frontier = loop.run_frontier_once(frontier_request)
@@ -1992,7 +2036,8 @@ def test_completed_previous_contract_replays_without_reinterpreting_or_reclaimin
     with connection_factory() as connection:
         assert (
             connection.execute(
-                "SELECT terminal_outcome FROM semantic_runs.learning_seeds WHERE tenant_id=%s AND seed_id=%s",
+                "SELECT terminal_outcome FROM semantic_runs.learning_seeds "
+                "WHERE tenant_id=%s AND seed_id=%s",
                 (str(tenant), request.seed_id),
             ).fetchone()
             == before

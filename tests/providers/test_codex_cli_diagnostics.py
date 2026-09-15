@@ -253,3 +253,33 @@ sys.stdout.flush()
     assert events[-1]["cli_event_count"] == 1
     assert len([event for event in events if event["event"] == "cli_progress"]) == 1
     assert "caf" not in json.dumps(events)
+
+
+def test_completed_mcp_rejection_is_counted_without_raw_material():
+    value = _safe_progress_event(
+        json.dumps(
+            {
+                "type": "item.completed",
+                "item": {
+                    "type": "mcp_tool_call",
+                    "id": "call-1",
+                    "tool": "apply_identity_decisions",
+                    "status": "completed",
+                    "arguments": {"private": "source text"},
+                    "result": {
+                        "structured_content": {
+                            "status": "rejected",
+                            "unfinished_source": "S2",
+                            "pending_sources": ["S2", "S3"],
+                            "accepted": ["S1"],
+                            "error": "mention quote is absent from trigger",
+                            "context": "private source text",
+                        }
+                    },
+                },
+            }
+        ).encode()
+    )
+    assert value["submission_status"] == "rejected"
+    assert value["unfinished_source"] == "S2" and value["tool_call_id"] == "call-1"
+    assert "private" not in json.dumps(value)

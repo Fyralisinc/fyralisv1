@@ -54,6 +54,8 @@ def test_identity_and_reference_checks_share_one_repair(
         ids.append(result.evidence.evidence_id)
     viewer = principal(tenant)
     retrieval = PostgresRetrieval(connection_factory)
+    from fyralis.retrieval import RetrievalBudget
+
     context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -61,6 +63,7 @@ def test_identity_and_reference_checks_share_one_repair(
             mode=BootstrapMode.ASSIMILATION,
             scope_id=RunId("language-check"),
             trigger_evidence_ids=tuple(ids),
+            budget=RetrievalBudget(max_characters=100_000),
         ),
     )
 
@@ -81,7 +84,8 @@ def test_identity_and_reference_checks_share_one_repair(
             if request.repair_scope:
                 self.diagnostics = request.repair_scope.issues[0].code
                 assert "person_identity_not_authorized" in self.diagnostics
-                assert ("unresolved_reference[She]" in self.diagnostics) == (reference == "She")
+                # Grammatical pronouns are no longer standalone identity obligations.
+                assert "unresolved_reference[She]" not in self.diagnostics
                 with connection_factory() as c:
                     assert (
                         c.execute(

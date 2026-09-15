@@ -100,7 +100,7 @@ def object_local_state_scope_allows(
     if write_scope == "visible_support_only":
         return operation == "support"
     if write_scope == "affected_existing":
-        return operation in {"keep", "revise", "close", "support"}
+        return True
     return operation in {"keep", "close"}
 
 
@@ -1224,7 +1224,7 @@ class PostgresObjectLocalStateStore:
                 )
                 SELECT *
                 FROM candidates
-                ORDER BY seeded DESC, named DESC, dimension_rank DESC, lexical_rank DESC,
+                ORDER BY seeded DESC, named DESC, lexical_rank DESC, dimension_rank DESC,
                          created_at DESC, access_scope_digest,
                          object_id, candidate_entry_id
                 LIMIT %s
@@ -2590,8 +2590,15 @@ def _validate_current_entry_evidence(
         authorized.update(ObjectId(item) for item in predecessor["support_grounded_object_ids"])
     if predecessor is not None and mutation.operation == "close":
         authorized.update(ObjectId(item) for item in predecessor["support_grounded_object_ids"])
-    # Native authorship authorizes naming the source reporter, never the owning subject.
-    # Resolve registered author lineage independently from body mention bindings.
+    authorized.update(_registered_evidence_authors(cursor, tenant_id, evidence_ids))
+    if not people <= authorized:
+        raise ObjectLocalStateConflict("State-entry Person identity authorization changed")
+
+
+def _registered_evidence_authors(
+    cursor: Any, tenant_id: TenantId, evidence_ids: list[str]
+) -> set[ObjectId]:
+    """Registered authorship grounds reporter attribution, not owning-subject identity."""
     cursor.execute(
         """WITH RECURSIVE authors(object_id) AS (
             SELECT ref.object_id FROM evidence.items item
@@ -2607,9 +2614,7 @@ def _validate_current_entry_evidence(
         ) SELECT object_id FROM authors""",
         (str(tenant_id), evidence_ids, str(tenant_id)),
     )
-    authorized.update(ObjectId(row["object_id"]) for row in cursor.fetchall())
-    if not people <= authorized:
-        raise ObjectLocalStateConflict("State-entry Person identity authorization changed")
+    return {ObjectId(row["object_id"]) for row in cursor.fetchall()}
 
 
 def _validate_state_support(
@@ -2801,6 +2806,13 @@ def _validate_synthesized_entry_basis(
         (str(tenant_id), [str(item) for item in expected_objects]),
     )
     people = {ObjectId(row["object_id"]) for row in cursor.fetchall()}
+    # Match observed-State attribution authority. Inherited reporters need not also
+    # be mentioned in the body of their own messages. Do not extend owner authority.
+    inherited = {object_id for _, objects in support for object_id in objects}
+    authors = _registered_evidence_authors(
+        cursor, tenant_id, [str(item) for item in expected_evidence]
+    )
+    authorized.update((authors & inherited) - {target_object_id})
     if not people <= authorized:
         raise ObjectLocalStateConflict("synthesized State Person identity authorization changed")
 
@@ -2866,6 +2878,36 @@ def _current_evidence_visible(
     return {row["evidence_id"] for row in cursor.fetchall()} == {str(item) for item in evidence_ids}
 
 
+def _mark_pending_learning_support(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    rows: list[dict[str, Any]],
+) -> None:
+    """Project current operational review status, never change a State version or its basis.
+
+    This warning describes outstanding work at read time, not an assertion about the
+    historical snapshot. Only already authorized synthesized entries can receive it.
+    """
+    targets = [row["entry_id"] for row in rows if row.get("formation_mode") == "synthesized"]
+    if not targets:
+        return
+    cursor.execute(
+        """
+        SELECT DISTINCT target_entry_id FROM semantic_runs.learning_pending_work
+        WHERE tenant_id = %s AND access_scope_digest = %s
+          AND work_kind = 'maintenance' AND target_entry_id = ANY(%s)
+        """,
+        (str(tenant_id), _access_scope_digest(principal), targets),
+    )
+    pending = {row["target_entry_id"] for row in cursor.fetchall()}
+    for row in rows:
+        if row["entry_id"] in pending:
+            row["basis_quality_flags"] = sorted(
+                set(row.get("basis_quality_flags") or ()) | {"learning_support_review_pending"}
+            )
+
+
 def _visible_entry_records_at_snapshot(
     cursor: Any,
     tenant_id: TenantId,
@@ -2886,6 +2928,7 @@ def _visible_entry_records_at_snapshot(
     )
     visible_owners = {row["object_id"] for row in cursor.fetchall()}
     rows = [row for row in rows if row["object_id"] in visible_owners]
+    _mark_pending_learning_support(cursor, tenant_id, principal, rows)
     return tuple(
         _entry_record(row).model_copy(
             update={
@@ -2928,6 +2971,7 @@ def _visible_entry_records_current(
     )
     visible_owners = {row["object_id"] for row in cursor.fetchall()}
     rows = [row for row in rows if row["object_id"] in visible_owners]
+    _mark_pending_learning_support(cursor, tenant_id, principal, rows)
     return tuple(
         _entry_record(row).model_copy(
             update={

@@ -47,6 +47,8 @@ class IdentityContext(Contract):
     context: tuple[IdentitySource, ...] = ()
     candidates: tuple[IdentityCandidate, ...] = ()
     candidate_coverage_complete: bool = True
+    # Trusted preparation receipt: exact name/alias lookups, never global absence proof.
+    checked_candidate_names: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
 
     @property
     def sources(self) -> tuple[IdentitySource, ...]:
@@ -137,10 +139,39 @@ def anchor_identity_output(
         if not quotes:
             raise IdentityValidationError("mention quote is absent from the trigger")
         for start, end in quotes:
-            for left, right in _source_spans(
-                context.trigger.text[start:end], proposal.mention.text
-            ):
-                spans.add((start + left, start + right))
+            mention_spans = _source_spans(context.trigger.text[start:end], proposal.mention.text)
+            if not mention_spans:
+                # Mentions may begin mid-sentence while their exact source quote begins a
+                # sentence. Normalize only that first letter, then store source spelling.
+                fragment = proposal.mention.text
+                variants = {
+                    fragment[:1].lower() + fragment[1:],
+                    fragment[:1].upper() + fragment[1:],
+                }
+                mention_spans = tuple(
+                    sorted(
+                        {
+                            span
+                            for variant in variants
+                            for span in _source_spans(context.trigger.text[start:end], variant)
+                        }
+                    )
+                )
+            for left, right in mention_spans:
+                absolute_left, absolute_right = start + left, start + right
+                source = context.trigger.text
+                # Locate a mention, not a substring inside another word (I in UI, it in its).
+                if (source[absolute_left].isalnum() or source[absolute_left] == "_") and (
+                    absolute_left > 0
+                    and (source[absolute_left - 1].isalnum() or source[absolute_left - 1] == "_")
+                ):
+                    continue
+                if (source[absolute_right - 1].isalnum() or source[absolute_right - 1] == "_") and (
+                    absolute_right < len(source)
+                    and (source[absolute_right].isalnum() or source[absolute_right] == "_")
+                ):
+                    continue
+                spans.add((absolute_left, absolute_right))
         if not spans:
             raise IdentityValidationError("mention is absent from its trigger quote")
         if len(spans) != 1:
@@ -219,7 +250,7 @@ def validate_identity_output(context: IdentityContext, output: IdentityOutput) -
     local = set()
     local_names = set()
     spans = set()
-    for proposal in output.proposals:
+    for proposal_index, proposal in enumerate(output.proposals):
         mention = proposal.mention
         if context.trigger.text[mention.start : mention.end] != mention.text:
             raise IdentityValidationError("mention is not an exact trigger span")
@@ -264,8 +295,13 @@ def validate_identity_output(context: IdentityContext, output: IdentityOutput) -
         if proposal.action == "match" and len(proposal.targets) > 1 and len(exact) > 1:
             raise IdentityValidationError("an exact-name collision does not establish a collective")
         if proposal.action == "create":
-            if not context.candidate_coverage_complete:
-                raise IdentityValidationError("cannot infer novelty from incomplete candidates")
+            if not context.candidate_coverage_complete and (
+                not proposal.name
+                or normalize_alias(proposal.name) not in context.checked_candidate_names
+            ):
+                raise IdentityValidationError(
+                    "cannot infer novelty from incomplete candidates; look up the proposed name"
+                )
             if (
                 not proposal.local_id
                 or proposal.local_id in local
@@ -286,9 +322,25 @@ def validate_identity_output(context: IdentityContext, output: IdentityOutput) -
         else:
             if any(x is not None for x in (proposal.local_id, proposal.name, proposal.kind)):
                 raise IdentityValidationError("only create can define an identity")
-            if any(t not in candidates and t not in local for t in proposal.targets):
+            unissued = [t for t in proposal.targets if t not in candidates and t not in local]
+            if unissued:
+                label = normalize_alias(mention.text)
+                relevant = [
+                    {"name": c.name, "object_id": str(c.object_id)}
+                    for c in context.candidates
+                    if any(
+                        label == normalize_alias(name)
+                        or set(label.split()) <= set(normalize_alias(name).split())
+                        for name in (c.name, *c.aliases)
+                    )
+                ]
                 raise IdentityValidationError(
-                    "target was not issued or created earlier in this batch"
+                    "target was not issued or created earlier in this batch; "
+                    f"proposal {proposal_index + 1}, mention {mention.text!r}, "
+                    f"targets {unissued!r}. "
+                    f"Already-issued matching-label candidates: {relevant!r}. "
+                    "Copy the exact issued ID if supported; candidates are not automatic matches. "
+                    "Correct this proposal and retain the other supported proposals."
                 )
             required = (
                 1 if proposal.action == "match" else 2 if proposal.action == "ambiguous" else 0
@@ -449,18 +501,20 @@ def merge_identity_excerpts(context: IdentityContext) -> IdentityContext:
                 merged = item
                 continue
             overlap = min(len(merged.text) - offset, len(item.text))
-            if merged.text[offset:offset + overlap] != item.text[:overlap]:
+            if merged.text[offset : offset + overlap] != item.text[:overlap]:
                 raise IdentityValidationError("overlapping source windows disagree")
             hints = tuple(dict.fromkeys((*merged.prior_bindings, *item.prior_bindings)))
-            merged = merged.model_copy(update={
-                "text": merged.text + item.text[overlap:], "prior_bindings": hints,
-            })
+            merged = merged.model_copy(
+                update={
+                    "text": merged.text + item.text[overlap:],
+                    "prior_bindings": hints,
+                }
+            )
         unions.append(merged)
 
     # Shared unions are issued once, not repeated in every candidate's evidence list.
     existing = {(s.evidence_id, s.source_start, s.text) for s in context.sources}
-    additions = tuple(dict.fromkeys(
-        s for s in unions
-        if (s.evidence_id, s.source_start, s.text) not in existing
-    ))
+    additions = tuple(
+        dict.fromkeys(s for s in unions if (s.evidence_id, s.source_start, s.text) not in existing)
+    )
     return context.model_copy(update={"context": (*context.context, *additions)})

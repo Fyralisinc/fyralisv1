@@ -10,7 +10,7 @@ from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from datetime import UTC, datetime
 from threading import Lock, Thread
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 from mcp.server import MCPServer
 from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
@@ -22,7 +22,13 @@ from uvicorn import Config, Server
 
 from fyralis.foundation import FyralisError
 from fyralis.objects import IdentityModelOutput, IdentityValidationError
-from fyralis.semantic_loop import InlineSearchExecutor, InlineSearchQuestions
+from fyralis.providers.identity_batch import IdentityBatchDecisions, IdentityBatchLookup
+from fyralis.providers.learning_material import MaterialContext, MaterialRead
+from fyralis.providers.learning_wire import learning_hypothesis_schema
+from fyralis.semantic_loop import (
+    InlineSearchExecutor,
+    InlineSearchQuestions,
+)
 
 _HOST = "127.0.0.1"
 McpEventSink = Callable[[dict[str, object]], None]
@@ -36,6 +42,14 @@ def _identity_json_input(value: object) -> IdentityModelOutput:
     return IdentityModelOutput.model_validate_json(json.dumps(value))
 
 
+def _batch_input(value: Any) -> IdentityBatchDecisions:
+    return IdentityBatchDecisions.model_validate_json(json.dumps(value))
+
+
+def _batch_lookup_input(value: Any) -> IdentityBatchLookup:
+    return IdentityBatchLookup.model_validate_json(json.dumps(value))
+
+
 class _StrictSearchArguments(Extension):
     """Reject fields the SDK's generated function schema would otherwise ignore."""
 
@@ -43,6 +57,11 @@ class _StrictSearchArguments(Extension):
 
     def __init__(self, rejected: Callable[[str], None]) -> None:
         self._rejected = rejected
+        self.invalid_learning_submit: Callable[[object], dict[str, object]] | None = None
+        self.pass_arguments: dict[str, set[str]] | None = None
+        self.pass_calls = 0
+        self.result_label = "Learning result is in structuredContent."
+        self.budget_label = "Learning pass tool budget exhausted"
 
     async def intercept_tool_call(
         self,
@@ -50,14 +69,104 @@ class _StrictSearchArguments(Extension):
         ctx: ServerRequestContext[Any, Any],
         call_next: CallNext,
     ) -> HandlerResult:
-        expected = {"search_memory": {"questions"}, "apply_identity_decisions": {"decisions"}}
-        if params.name in expected and set(params.arguments or {}) != expected[params.name]:
+        expected = {
+            "search_memory": {"questions"},
+            "apply_identity_decisions": {"decisions"},
+            "lookup_objects": {"names"},
+            "search_state_history": {"questions"},
+            "submit_learning_result": {"result"},
+        }
+        if self.pass_arguments is not None:
+            self.pass_calls += 1
+            if self.pass_calls > 32:
+                return CallToolResult(
+                    content=[TextContent(type="text", text=self.budget_label)],
+                    is_error=True,
+                )
+            expected = self.pass_arguments
+        supplied = set(params.arguments or {})
+        invalid = params.name in expected and supplied != expected[params.name]
+        if invalid:
             self._rejected(f"{params.name}_invalid_arguments")
+            if params.name == "submit_learning_result" and self.invalid_learning_submit is not None:
+                result = self.invalid_learning_submit(params.arguments)
+                return CallToolResult(
+                    content=[
+                        TextContent(
+                            type="text",
+                            text=self.result_label
+                            if self.pass_arguments is not None
+                            else json.dumps(result),
+                        )
+                    ],
+                    structured_content=result,
+                )
             return CallToolResult(
                 content=[TextContent(type="text", text=f"{params.name}_invalid_arguments")],
                 is_error=True,
             )
-        return await call_next(ctx)
+        response = await call_next(ctx)
+        if (
+            (self.pass_arguments is not None or params.name == "search_memory")
+            and isinstance(response, CallToolResult)
+            and not response.is_error
+            and response.structured_content is not None
+        ):
+            # Native clients receive the typed material once, not duplicated as JSON text.
+            label = (
+                "Search result is in structuredContent. Merge context_delta when present."
+                if params.name == "search_memory"
+                else self.result_label
+            )
+            if response.structured_content.get("context_delta") == {}:
+                label += " No context changes; retain all previously issued State and Evidence."
+            response = response.model_copy(
+                update={"content": [TextContent(type="text", text=label)]}
+            )
+        return response
+
+
+def _reconciliation_search_view(payload: dict[str, Any]) -> dict[str, Any]:
+    """Deliver canonical State/Evidence once; retain full Search receipts on the server."""
+    view = {"context_delta": payload["context_delta"], **payload}
+    search = payload.get("search")
+    if isinstance(search, dict) and isinstance(search.get("results"), dict):
+        # The initial reconciliation packet plus merged deltas already supplies these
+        # exact sources and Objects. Keep ranking, coverage, propositions and identity IDs.
+        view["search"] = {
+            **search,
+            "results": {
+                key: value
+                for key, value in search["results"].items()
+                if key not in {"visible_evidence", "resolved_objects"}
+            },
+        }
+        # Keep source metadata absent from the reconciliation renderer (for example
+        # native authors, document headings and locators), without another body copy.
+        repeated = {
+            "content",
+            "surface",
+            "source_handle",
+            "signal_type",
+            "recorded_at",
+            "source_item_key",
+            "revision_key",
+            "predecessor_revision_key",
+            "quality_flags",
+            "author_object_handle",
+            "bound_object_handles",
+            "references",
+            "parent_item_id",
+        }
+        view["search"]["results"]["source_metadata"] = [
+            {
+                key: value
+                for key, value in item.items()
+                if key not in repeated and value is not None and value != []
+            }
+            for item in search["results"].get("visible_evidence", [])
+        ]
+    return view
 
 
 class _BearerAuthApp:
@@ -108,16 +217,49 @@ class CodexSearchMcpServer:
 
     def __init__(
         self,
-        execute_search: InlineSearchExecutor,
+        execute_search: InlineSearchExecutor | None,
         *,
+        refresh_context: Callable[[], dict[str, Any]] | None = None,
         event_sink: McpEventSink | None = None,
         tool_result_sink: McpEventSink | None = None,
         event_context: dict[str, object] | None = None,
         apply_identity: Callable[[IdentityModelOutput], dict[str, object]] | None = None,
+        lookup_identity: Callable[[tuple[str, ...]], dict[str, object]] | None = None,
+        learning_search: Callable[[tuple[str, ...]], dict[str, object]] | None = None,
+        submit_learning: Callable[[object], dict[str, object]] | None = None,
+        learning_pass_tools: dict[str, Callable[[dict[str, Any]], dict[str, object]]] | None = None,
+        discovery_schema: dict[str, object] | None = None,
+        identity_batch_tools: dict[str, Callable[..., dict[str, object]]] | None = None,
+        state_review_tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
+        lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> None:
+        if identity_batch_tools is not None and any(
+            x is not None
+            for x in (apply_identity, lookup_identity, learning_search, learning_pass_tools)
+        ):
+            raise ValueError("shared batch owns its identity tool surface")
+        if lookup_identity is not None and apply_identity is None:
+            raise ValueError("identity lookup requires the identity session")
+        if learning_pass_tools is not None:
+            if any(
+                item is not None
+                for item in (execute_search, apply_identity, learning_search, submit_learning)
+            ):
+                raise ValueError("Learning pass owns its separate four-tool surface")
+        elif learning_search is not None or submit_learning is not None:
+            if (
+                learning_search is None
+                or submit_learning is None
+                or execute_search is not None
+                or apply_identity is not None
+            ):
+                raise ValueError("Learning requires its own Search and submission tools only")
+        elif execute_search is None:
+            raise ValueError("Search executor is required")
         self.token = secrets.token_urlsafe(32)
         self.token_environment_variable = f"FYRALIS_MCP_TOKEN_{secrets.token_hex(8).upper()}"
         self.session_id = f"mcp_{secrets.token_hex(12)}"
+        self._refresh_context = refresh_context
         self._execute_search = execute_search
         self._event_sink = event_sink
         self._tool_result_sink = tool_result_sink
@@ -127,76 +269,251 @@ class CodexSearchMcpServer:
         self._socket: socket.socket | None = None
         self._server: Server | None = None
         self._thread: Thread | None = None
+        strict_arguments = _StrictSearchArguments(self._reject)
         self._mcp = MCPServer(
             "fyralis-private-search",
             instructions=(
-                "Authorized Fyralis investigation tools. Identity decisions are writes."
+                "Authorized State-history Search and trusted Learning submission."
+                if learning_search is not None or learning_pass_tools is not None
+                else "Authorized Fyralis investigation tools. Identity decisions are writes."
                 if apply_identity is not None
                 else "Read-only access to the current Fyralis semantic Search session."
             ),
-            extensions=[_StrictSearchArguments(self._reject)],
+            extensions=[strict_arguments],
             log_level="ERROR",
         )
 
-        @self._mcp.tool(
-            name="search_memory",
-            description=(
-                "Search the authorized frozen Fyralis memory using one to four focused semantic "
-                "questions. Authority, scope, limits, and ranking are fixed by Fyralis."
-            ),
-            structured_output=True,
-        )
-        def search_memory(
-            questions: Annotated[
-                tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
-                Field(min_length=1, max_length=4),
-            ],
-        ) -> dict[str, object]:
-            with self._execution_lock:
-                self._call_ordinal += 1
-                ordinal = self._call_ordinal
-                started = time.monotonic()
-                normalized = tuple(" ".join(item.split()) for item in questions)
-                self._emit(
-                    "tool_call_started",
-                    tool_call_ordinal=ordinal,
-                    questions=normalized,
-                )
-                try:
-                    value = InlineSearchQuestions(questions=questions)
-                    result = self._execute_search(value)
-                    payload = result.model_dump(mode="json")
-                    elapsed = max(0, round((time.monotonic() - started) * 1_000))
-                    summary = _result_summary(payload)
+        if execute_search is not None:
+
+            @self._mcp.tool(
+                name="search_memory",
+                description=(
+                    "Search the authorized frozen Fyralis memory using one to four "
+                    "focused semantic "
+                    "questions. Merge context_delta into prior context first when present: "
+                    "it supplies existing State questions and Evidence for reconciliation. "
+                    "Search metadata retains coverage and omissions. Authority, scope, limits, "
+                    "and ranking are fixed by Fyralis."
+                ),
+                structured_output=True,
+            )
+            def search_memory(
+                questions: Annotated[
+                    tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
+                    Field(min_length=1, max_length=4),
+                ],
+            ) -> dict[str, object]:
+                with self._execution_lock:
+                    self._call_ordinal += 1
+                    ordinal = self._call_ordinal
+                    started = time.monotonic()
+                    normalized = tuple(" ".join(item.split()) for item in questions)
                     self._emit(
-                        "tool_call_completed",
+                        "tool_call_started",
                         tool_call_ordinal=ordinal,
                         questions=normalized,
-                        elapsed_milliseconds=elapsed,
-                        **summary,
                     )
+                    try:
+                        value = InlineSearchQuestions(questions=questions)
+                        assert self._execute_search is not None
+                        result = self._execute_search(value)
+                        payload = result.model_dump(mode="json")
+                        if self._refresh_context is not None:
+                            payload["context_delta"] = self._refresh_context()
+                        elapsed = max(0, round((time.monotonic() - started) * 1_000))
+                        summary = _result_summary(payload)
+                        self._emit(
+                            "tool_call_completed",
+                            tool_call_ordinal=ordinal,
+                            questions=normalized,
+                            elapsed_milliseconds=elapsed,
+                            **summary,
+                        )
+                        self._emit_tool_result(
+                            {
+                                "event": "tool_result",
+                                "mcp_session_id": self.session_id,
+                                "tool_call_ordinal": ordinal,
+                                "questions": normalized,
+                                "result": payload,
+                                **self._event_context,
+                            }
+                        )
+                        return (
+                            _reconciliation_search_view(payload)
+                            if self._refresh_context is not None
+                            else payload
+                        )
+                    except (FyralisError, ValueError, RuntimeError) as error:
+                        code = getattr(error, "code", None)
+                        safe_code = (
+                            code if isinstance(code, str) and code else "search_memory_rejected"
+                        )
+                        self._emit(
+                            "tool_call_rejected",
+                            tool_call_ordinal=ordinal,
+                            questions=normalized,
+                            elapsed_milliseconds=max(
+                                0, round((time.monotonic() - started) * 1_000)
+                            ),
+                            error_code=safe_code[:160],
+                        )
+                        raise ToolError(safe_code[:160]) from None
+
+        if identity_batch_tools is not None:
+            strict_arguments.result_label = "Identity batch result is in structuredContent."
+            strict_arguments.budget_label = "Shared conversation tool budget exhausted"
+            strict_arguments.pass_arguments = {
+                "search_memory": {"questions"},
+                "lookup_objects": {"lookup"},
+                "apply_identity_decisions": {"batch"},
+            }
+
+            @self._mcp.tool(
+                name="lookup_objects",
+                structured_output=True,
+                description="Look up names for multiple incoming sources in one request.",
+            )
+            def lookup_objects_batch(
+                lookup: Annotated[IdentityBatchLookup, BeforeValidator(_batch_lookup_input)],
+            ) -> dict[str, object]:
+                with self._execution_lock:
+                    return identity_batch_tools["lookup"](lookup)
+
+            @self._mcp.tool(
+                name="apply_identity_decisions",
+                structured_output=True,
+                description=(
+                    "Apply identities in source order. Finish records untouched omitted no-ops "
+                    "and issues State context. Read and merge structuredContent.context_delta "
+                    "before deciding changes or no change. Once state_ready is true, do not "
+                    "finish again to read State; an empty delta retains earlier context."
+                ),
+            )
+            def apply_identity_batch(
+                batch: Annotated[IdentityBatchDecisions, BeforeValidator(_batch_input)],
+            ) -> dict[str, object]:
+                with self._execution_lock:
+                    result = identity_batch_tools["apply"](batch)
+                    self._emit_tool_result(
+                        {"event": "identity_batch_result", "result": result, **self._event_context}
+                    )
+                    return result
+
+        if state_review_tools is not None or lookup_investigations is not None:
+            if state_review_tools is not None and (
+                learning_search is not None or learning_pass_tools is not None
+            ):
+                raise ValueError("State review belongs to Assimilation")
+            if strict_arguments.pass_arguments is None:
+                strict_arguments.pass_arguments = {"search_memory": {"questions"}}
+                if apply_identity is not None:
+                    strict_arguments.pass_arguments["apply_identity_decisions"] = {"decisions"}
+                if lookup_identity is not None:
+                    strict_arguments.pass_arguments["lookup_objects"] = {"names"}
+            if learning_search is None and learning_pass_tools is None:
+                strict_arguments.result_label = "Trusted review result is in structuredContent."
+                strict_arguments.budget_label = "Assimilation conversation tool budget exhausted"
+
+        if state_review_tools is not None:
+            assert strict_arguments.pass_arguments is not None
+            strict_arguments.pass_arguments.update(
+                {
+                    "stage_state_changes": {"submission"},
+                    "amend_state_changes": {"amendment"},
+                }
+            )
+
+            def review_result(operation: str, value: dict[str, Any]) -> dict[str, object]:
+                with self._execution_lock:
+                    try:
+                        result = state_review_tools[operation](value)
+                    except (ValueError, TypeError, KeyError) as error:
+                        result = {"status": "rejected", "reason": str(error)}
                     self._emit_tool_result(
                         {
-                            "event": "tool_result",
-                            "mcp_session_id": self.session_id,
-                            "tool_call_ordinal": ordinal,
-                            "questions": normalized,
-                            "result": payload,
+                            "event": "state_review_" + operation,
+                            "result": result,
                             **self._event_context,
                         }
                     )
-                    return payload
-                except (FyralisError, ValueError, RuntimeError) as error:
-                    code = getattr(error, "code", None)
-                    safe_code = code if isinstance(code, str) and code else "search_memory_rejected"
-                    self._emit(
-                        "tool_call_rejected",
-                        tool_call_ordinal=ordinal,
-                        questions=normalized,
-                        elapsed_milliseconds=max(0, round((time.monotonic() - started) * 1_000)),
-                        error_code=safe_code[:160],
+                    return result
+
+            @self._mcp.tool(
+                name="stage_state_changes",
+                structured_output=True,
+                description="Stage the complete proposed final submission without publishing. "
+                "Review returned affected answers and removed meaning. One draft owns changes.",
+            )
+            def stage_state_changes(submission: dict[str, Any]) -> dict[str, object]:
+                return review_result("stage", submission)
+
+            @self._mcp.tool(
+                name="amend_state_changes",
+                structured_output=True,
+                description="Amend the staged draft in place using digest, replacements and "
+                "acknowledgements. Return only reviewed_draft digest when settled.",
+            )
+            def amend_state_changes(amendment: dict[str, Any]) -> dict[str, object]:
+                return review_result("amend", amendment)
+
+        if lookup_investigations is not None:
+            assert strict_arguments.pass_arguments is not None
+            strict_arguments.pass_arguments["lookup_investigations"] = {"query"}
+
+            @self._mcp.tool(
+                name="lookup_investigations",
+                structured_output=True,
+                description="Read-only equivalent-inquiry lookup before opening a new one. "
+                "Use question, resolution_need, focus_objects and optional offset/limit. "
+                "Stable IDs authorize reuse, never mutable decisions.",
+            )
+            def lookup_investigations_tool(query: dict[str, Any]) -> dict[str, object]:
+                with self._execution_lock:
+                    try:
+                        result = lookup_investigations(query)
+                    except (ValueError, TypeError, KeyError) as error:
+                        result = {
+                            "status": "rejected",
+                            "reason": str(error),
+                            "instruction": "Correct the lookup query using the currently issued "
+                            "Object handles; do not invent identifiers.",
+                        }
+                    self._emit_tool_result(
+                        {
+                            "event": "investigation_lookup_result",
+                            "result": result,
+                            **self._event_context,
+                        }
                     )
-                    raise ToolError(safe_code[:160]) from None
+                    return result
+
+        if lookup_identity is not None:
+
+            @self._mcp.tool(
+                name="lookup_objects",
+                description=(
+                    "Look up one to eight Object names/alias tokens in the authorized snapshot. "
+                    "Returns identity cards and scoped collision coverage, "
+                    "never global absence proof."
+                ),
+                structured_output=True,
+            )
+            def lookup_objects(
+                names: Annotated[
+                    tuple[Annotated[str, Field(min_length=1, max_length=200)], ...],
+                    Field(min_length=1, max_length=8),
+                ],
+            ) -> dict[str, object]:
+                with self._execution_lock:
+                    try:
+                        result = lookup_identity(names)
+                    except IdentityValidationError as error:
+                        return {"status": "rejected", "reason": str(error)}
+                    self._emit_tool_result(
+                        {"event": "identity_lookup_result", "result": result, **self._event_context}
+                    )
+                    return result
 
         if apply_identity is not None:
 
@@ -223,12 +540,203 @@ class CodexSearchMcpServer:
                         )
                         # These are source-contract errors from the trusted executor. Preserve
                         # the useful reason for repair; never turn rejection into acceptance.
-                        return {"status": "rejected", "reason": str(error), "accepted": False}
+                        rejected = {"status": "rejected", "reason": str(error), "accepted": False}
+                        self._emit_tool_result(
+                            {
+                                "event": "identity_rejected_result",
+                                "result": rejected,
+                                **self._event_context,
+                            }
+                        )
+                        return rejected
                     self._emit("identity_call_completed", tool_result_digest=_digest(result))
                     self._emit_tool_result(
                         {"event": "identity_result", "result": result, **self._event_context}
                     )
                     return result
+
+        if learning_search is not None and submit_learning is not None:
+
+            def learning_call(
+                name: str, action: Callable[[], dict[str, object]]
+            ) -> dict[str, object]:
+                with self._execution_lock:
+                    self._call_ordinal += 1
+                    ordinal = self._call_ordinal
+                    self._emit("learning_tool_started", tool=name, tool_call_ordinal=ordinal)
+                    started = time.monotonic()
+                    try:
+                        result = action()
+                    except ValueError as error:
+                        result = {"status": "rejected", "reason": str(error)}
+                    self._emit(
+                        "learning_tool_completed",
+                        tool=name,
+                        tool_call_ordinal=ordinal,
+                        tool_result_digest=_digest(result),
+                        elapsed_milliseconds=round((time.monotonic() - started) * 1000),
+                    )
+                    self._emit_tool_result(
+                        {
+                            "event": "learning_tool_result",
+                            "tool": name,
+                            "tool_call_ordinal": ordinal,
+                            "result": result,
+                            **self._event_context,
+                        }
+                    )
+                    return result
+
+            strict_arguments.invalid_learning_submit = lambda envelope: learning_call(
+                "submit_learning_result", lambda: submit_learning(envelope)
+            )
+
+            @self._mcp.tool(
+                name="search_state_history",
+                structured_output=True,
+                description=(
+                    "Search authorized observed State histories for missing comparisons or "
+                    "counterexamples. Does not search raw Evidence. "
+                    "One round, up to three questions."
+                ),
+            )
+            def search_state_history(
+                questions: Annotated[
+                    tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
+                    Field(min_length=1, max_length=3),
+                ],
+            ) -> dict[str, object]:
+                return learning_call("search_state_history", lambda: learning_search(questions))
+
+            @self._mcp.tool(
+                name="submit_learning_result",
+                structured_output=True,
+                description=(
+                    "Submit the final Learning assessment to trusted code. Returns acceptance "
+                    "or a precise rejection. Submission may publish a learned belief or "
+                    "Investigation when connected to a writer."
+                ),
+            )
+            def submit_learning_result(
+                result: Annotated[Any, Field(json_schema_extra=learning_hypothesis_schema())],
+            ) -> dict[str, object]:
+                return learning_call(
+                    "submit_learning_result", lambda: submit_learning({"result": result})
+                )
+
+        if learning_pass_tools is not None:
+            strict_arguments.pass_arguments = {
+                "select_learning_questions": {"result"},
+                "prepare_learning_question": {"seed_id"},
+                "read_learning_material": {"seed_id", "entry_version_ids"},
+                "search_state_history": {"seed_id", "questions"},
+                "submit_learning_result": {"seed_id", "result"},
+            }
+
+            def pass_call(name: str, payload: dict[str, Any]) -> dict[str, object]:
+                with self._execution_lock:
+                    self._call_ordinal += 1
+                    if self._call_ordinal > 32:
+                        raise ValueError("Learning pass tool budget exhausted")
+                    self._emit(
+                        "learning_tool_started", tool=name, tool_call_ordinal=self._call_ordinal
+                    )
+                    try:
+                        result = learning_pass_tools[name](payload)
+                    except ValueError as error:
+                        result = {"status": "rejected", "reason": str(error)}
+                    self._emit(
+                        "learning_tool_completed",
+                        tool=name,
+                        tool_call_ordinal=self._call_ordinal,
+                        tool_result_digest=_digest(result),
+                    )
+                    self._emit_tool_result(
+                        {
+                            "event": "learning_tool_result",
+                            "tool": name,
+                            "result": result,
+                            **self._event_context,
+                        }
+                    )
+                    return result
+
+            def select_learning_questions(result: Any) -> dict[str, object]:
+                """Select questions and return seed_ids plus the first prepared_question context.
+
+                Read/Search/submit the first question directly. A preparation_error leaves
+                selection acknowledged; use prepare_learning_question to recover. Repeated
+                selection returns seed_ids only, without preparing or repeating material.
+                """
+                return pass_call("select_learning_questions", {"result": result})
+
+            # Resolve this request-specific annotation before SDK signature introspection.
+            select_learning_questions.__annotations__["result"] = Annotated[
+                Any, Field(json_schema_extra=cast(dict[str, Any], discovery_schema or {}))
+            ]
+            self._mcp.add_tool(select_learning_questions, structured_output=True)
+            strict_arguments.invalid_learning_submit = lambda envelope: pass_call(
+                "submit_learning_result",
+                {
+                    "seed_id": envelope.get("seed_id") if isinstance(envelope, dict) else None,
+                    "invalid_envelope": envelope,
+                },
+            )
+
+            def material_call(name: str, payload: dict[str, Any]) -> dict[str, object]:
+                result = pass_call(name, payload)
+                if result.get("status") == "rejected":
+                    raise ToolError(str(result["reason"]))
+                return result
+
+            @self._mcp.tool(name="prepare_learning_question", structured_output=True)
+            def prepare_learning_question(seed_id: str) -> MaterialContext:
+                """Prepare a later question or recover material; selection prepares the first."""
+                # Callbacks emit JSON-shaped material, including strict nested contracts.
+                return MaterialContext.model_validate_json(
+                    json.dumps(material_call("prepare_learning_question", {"seed_id": seed_id}))
+                )
+
+            @self._mcp.tool(name="read_learning_material", structured_output=True)
+            def read_learning_material(
+                seed_id: str,
+                entry_version_ids: Annotated[list[str], Field(min_length=1, max_length=6)],
+            ) -> MaterialRead:
+                """Return exact structured observed or synthesized records already issued here."""
+                return MaterialRead.model_validate(
+                    material_call(
+                        "read_learning_material",
+                        {"seed_id": seed_id, "entry_version_ids": entry_version_ids},
+                    )
+                )
+
+            @self._mcp.tool(name="search_state_history", structured_output=True)
+            def pass_search_state_history(
+                seed_id: str,
+                questions: Annotated[
+                    tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
+                    Field(min_length=1, max_length=3),
+                ],
+            ) -> MaterialContext:
+                """Search once; merge returned index entries and replace other context fields."""
+                return MaterialContext.model_validate_json(
+                    json.dumps(
+                        material_call(
+                            "search_state_history", {"seed_id": seed_id, "questions": questions}
+                        )
+                    )
+                )
+
+            @self._mcp.tool(name="submit_learning_result", structured_output=True)
+            def pass_submit_learning_result(
+                seed_id: str,
+                result: Annotated[Any, Field(json_schema_extra=learning_hypothesis_schema())],
+            ) -> dict[str, object]:
+                return pass_call("submit_learning_result", {"seed_id": seed_id, "result": result})
+
+        if lookup_investigations is not None:
+            assert strict_arguments.pass_arguments is not None
+            strict_arguments.pass_arguments["lookup_investigations"] = {"query"}
 
     @property
     def port(self) -> int:

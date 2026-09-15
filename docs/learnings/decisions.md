@@ -5951,6 +5951,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260829-211 — Require one explicit decision for every issued stable question
 
+> 2026-09-14 status: the total issued-belief decision requirement is superseded in current
+> runtime by the source-linked optional-review policy below. Preserve the original rationale as
+> history; it is not a current requirement to return every visible entry or Object row.
+
 - Status: implemented and qualified provider-free; no live call, selector change, E100, scale or
   production action was authorized.
 - Context: v3 made unchanged answers structurally precise but still allowed sparse output. SR01
@@ -8451,3 +8455,585 @@ output with Object/binding effects and their cutoffs. Invalid tool proposals do 
 envelope; a different accepted proposal requires explicit correction. The future coordinator must link
 Search and workflow receipts and check checkpoint baselines before rollout. This decision does not
 establish that the outer coordinator is implemented.
+
+## 2026-09-11 — Prove continuous Learning through a single-question assessment core
+
+The authorized Learning experiment uses the existing authenticated MCP transport with only
+`search_state_history` and `submit_learning_result`. The model keeps one conversation across Search
+and final assessment. Trusted code checks refreshed issued references, permits the existing single
+scoped repair, and prevents a callback retry after a possibly indeterminate publication exception.
+It does not expose identity mutation or raw-Evidence Search tools to Learning.
+
+The first core is explicitly invoked and assessment-only; it grants no durable write authority.
+Production Scientific Learning, five-batch scheduling and standalone provider selection remain as
+before. No schema, migration, flag or worker is added. Preserve all screen failures. Proceed to
+shared public runtime seams and durable pass integration only after reviewing the semantic and cost
+results, not merely because the tool transport works. See the unified Learning plan and G0 report.
+
+## 2026-09-11 — Separate bounded submission formatting from semantic admission
+
+Use one current compact Learning wire schema for standalone output and MCP submission. The MCP
+parameter accepts raw data so formatting errors reach a counted boundary rather than bypassing it
+in the SDK. At most two format corrections are permitted. Missing/empty assessment cases are an
+incomplete submission; populated unsupported claims still face normal semantic admission. A format
+error during a frozen reference repair terminates it rather than permitting a rewritten claim.
+
+Keep accepted-output idempotency and indeterminate-publication protection. No new semantic defaults,
+worker paths, schema/migration changes or configurable repair subsystem. Historical domain decoding
+remains available to existing readers; its legacy fields are not advertised by the new tool.
+
+## 2026-09-11 — Share Learning host operations under the existing lifecycle
+
+Expose preparation, Search expansion and final submission on PostgresScientificLearningLoop and
+route ordinary Learning through them. Preserve claim/attempt journaling and existing semantic
+admission and writer recovery rather than implement a second publication path. These are trusted
+host operations: a native coordinator must acknowledge the output against its issued expanded
+context before calling submission. Do not expose a direct MCP-to-writer shortcut. No new schema
+or session framework is introduced by this extraction.
+
+## 2026-09-12 — Acknowledged native submission owns durable Learning recovery
+
+Persist initial/issued context linked to the original attempt, preserving its initial request digest.
+Atomically acknowledge output against the saved expanded packet before shared admission/publication.
+Recover acknowledged output via existing writer/seed receipts even if the provider's closing response
+is lost. An unacknowledged conversation remains indeterminate; do not restart it and reset correction
+budgets. Ordinary Search replay remains unchanged; native recovery restores the exact issued packet.
+Keep explicit single-question invocation until whole-pass and worker qualification justify adoption.
+
+## 2026-09-12 — Separate question selection from on-demand preparation within one pass
+
+Use four concrete tools rather than overload one payload: select the bounded question set, prepare
+a selected question when needed, Search and submit by seed ID. On-demand preparation includes earlier
+accepted synthesized context. Reuse the same per-question correction and admission implementations.
+A small durable pass marker links existing frontier/question receipts; siblings publish independently.
+One shared session is counted at the pass, with zero additional calls for its question outcomes.
+Default adoption remains gated on paired live evidence and worker qualification.
+
+## 2026-09-12 — Preserve attribution and issued evidence through Learning
+
+Use one registered source-author lookup for observed and synthesized supporting attribution, without
+turning reporter authorship into owning-subject authority. Preserve explicitly selected State versions
+through history loading and all previously issued versions through the single Search merge. Eight
+remains the neighborhood selection budget, not a DTO ceiling that may silently remove selected basis.
+Existing admitted-basis and history-count bounds remain; old context JSON is still readable.
+
+Reference corrections may restore exact contiguous source spans omitted through explicit ellipses;
+they may not invent words or rewrite the claim. Do not offer a partial repair while another invalid
+observation is frozen. Native terminal rejections persist delivered output plus admission_rejected
+atomically; required maintenance and uncertain publication remain unresolved. No worker adoption is
+implied. See artifacts/unified-learning-rook-repair/report.md for proof and lifecycle accounting.
+
+## 2026-09-12 — One full reassessment for unrepairable native Learning quotations
+
+Supersede immediate first-submission rejection only when issued-source quotations are unsupported
+and existing narrow correction cannot repair the complete response. Supply every invalid issued-source
+quote with its exact source statement and error; allow one complete revised assessment/proposal or
+withdrawal. Do not fuzzy-match quotations or expand authority. Share the existing one semantic-correction
+allowance with narrow repair, freeze the context, close Search and terminate a second invalid attempt.
+Both native single-question and whole-pass paths use the same handler. Standalone journaled narrow
+repair and existing admission/publication/recovery contracts remain unchanged; no default adoption.
+
+## 2026-09-12 — Share worker lifecycle without adopting a new default
+
+Expose one protected Learning-pass execution method in BackgroundLearningWorker. Keep existing
+standalone execution as its default, preserving incremental seed outcome receipts on failure.
+The clone-only pilot overrides that method to use the public native pass; scheduling, locks,
+frozen inputs and completion handling are not duplicated. No production selector or flag is added
+before downstream QA/adoption. The test adapter remains evaluation-only until explicit adoption
+and cleanup under Learning runtime/provider integration ownership.
+
+## 2026-09-12 — Drain a frozen worker job using existing bounded pass receipts
+
+A worker job completes only when its frozen eligible observed-State backlog is exhausted. Continue
+bounded Learning passes under the same snapshot, cutoff, principal and company fallback with IDs
+derived from prior pass progress. Replay the chain before creating a new continuation; never select
+a continuation from the global cursor alone, since frontier completion can precede question completion.
+Recover previously premature successful jobs without new batches, retaining their prior result inside
+the corrected completion. New jobs keep the five-batch rule. No schema/config/new default is needed;
+existing failure and indeterminate-session policies stay unchanged.
+
+## 2026-09-12 — Separate investigation preparation from rereading
+
+In continuous whole-pass Learning, first preparation returns the packet; repeats return a compact
+notice. A bounded reader serves only already-issued current material, including paginated complete
+question text when client truncation is possible. Search delivers changes without requiring another
+preparation. Keep full authoritative context for validation; changing delivery must not widen Search,
+reference authority or admission. Preserve tool budgets and standalone defaults. No persisted delivery
+state or compatibility flag is needed for this ephemeral conversation behavior.
+
+## 2026-09-12 — Replace packet navigation with structured Learning material
+
+User authorized the structured-material plan. Native pass preparation returns a compact typed index,
+inline target and inquiry/owner orientation. Scoped batch reads serve exact observed and synthesized
+records with explicit kind; Search updates the same index. Remove packet strings/offset pagination.
+Reuse shared semantic instructions and full trusted context; do not alter admission, budgets,
+persistence, standalone defaults or original receipts. Qualify the frozen failed question before
+expanding. See docs/plans/fyralis-v1-learning-structured-material.md for lifecycle and cleanup gates.
+
+The structured-material live screen also established that native MCP responses must not duplicate the
+complete typed payload in textual content. Native preparation/read/Search now deliver exact data in
+structuredContent with a short content notice; existing other tool paths remain unchanged. Map the new
+truncated_history_ids field explicitly to the existing incomplete-history rule. Before asserting a
+pending state persists as current from incomplete history, check later resolution with available Search
+or keep the conclusion explicitly bounded to dated observations. This is not a universal Search mandate
+or a new admission validator. The v1 screen's accepted-but-stale outputs remain failed semantic evidence.
+
+V3 navigation settles one selected question before preparing the next within the same model
+conversation. Do not display several complete material responses together. Four-index batching caused
+visible truncation in every v2 backlog pass even after single-response duplication was removed. This is
+provider guidance, not a new execution validator, phase machine, model session, search limit or storage
+policy. Sequential question preparation also retains the existing ability to expose earlier accepted
+synthesized context to the next question. The independent Learning-versus-Assimilation worker schedule
+is unchanged.
+
+## 2026-09-13 — Compact native Learning references and acknowledgements
+
+User authorized token-efficiency implementation in a new branch, with small live checks only.
+Native delivery uses compact discovery JSON and conversation-local O/S/E handles over canonical
+Object, immutable State-version and logical entry IDs. Decode before existing authority/admission;
+never transform source text or persist handles as identity. Same-question permissions still apply.
+All native MCP results deliver substantive data once; successful publication returns settlement
+instead of the full stored audit receipt. Preserve rejection diagnostics and existing repair budgets.
+Standalone defaults, semantic policy, persistence/migrations and historical receipts are unchanged.
+Lifecycle and active consumers: docs/plans/fyralis-v1-learning-token-efficiency.md.
+
+Token-efficiency closeout: keep seed/history/lineage/inquiry identifiers in their existing form.
+The existing string-based material views accept handles without a new domain schema. Successful
+acknowledgements return status/seed/disposition; do not fabricate a version ID absent from the stored
+write receipt. Do not add cross-question index delivery state for a gross residual opportunity of
+about3.7% of remaining projected input before replacement-membership cost. Native v2 guidance uses
+readable names in model-authored prose; the translator still never rewrites prose or source quotes.
+
+
+## 2026-09-13 — Bundle only the first preparation with acknowledged selection
+
+User authorized removing mechanical Learning handoffs. Successful native selection returns seed_ids
+plus one prepared_question using the shared existing prepare operation. Do not prepare all questions
+up front: later packets must retain earlier accepted findings, and multi-packet displays have already
+truncated in live tests. Repeated selection returns only IDs; explicit prepare remains for later
+questions and material recovery. A preparation ValueError is reported separately as preparation_error
+with the acknowledged seed IDs, outside selection's correction budget. Other exceptions preserve the
+existing durable failure/recovery path. Empty selection prepares nothing.
+
+This supersedes only the separate first preparation handoff from the September12 delivery decision.
+It adds no new persisted phase, compatibility flag, context compaction, authority or semantic rule.
+120 provider-free tests and one bounded frozen-question live check establish operation and measured
+usage on that case, not autonomous quality equivalence or default adoption. The generated proposal's
+re-entry-condition omission remains visible in the report; no example-specific prompt patch was added.
+
+
+## 2026-09-13 — Mandatory maintenance requires a newer supporting State revision
+
+A discovery frontier can encounter a version that an existing belief already learned through Search.
+Logical entry overlap alone therefore does not establish changed support. Group the belief's recorded
+basis by logical entry and require an incoming entry_version strictly greater than its latest recorded
+basis revision before generating a required challenge. Equal and older revisions remain available for
+optional model-directed comparison, but do not mandate another review. Preserve all frozen historical
+frontiers rather than rewriting their obligations. Native and standalone discovery share this builder;
+no new state, prompt rule, contract version or migration is required. The actual Rook probe removes
+one already-cited challenge while preserving the genuinely newer support challenge.154 provider-free
+tests pass; the single live pass preceded this fix and is not post-fix live qualification.
+
+## 2026-09-13 — Question-aware optional Learning context within existing bounds
+
+Use the actual investigation question to rank already eligible optional current State heads before
+recency, with distinct lexical overlap in dimension/body. Preserve explicit source/belief pins,
+current-before-history ordering, recency ties, access and frozen snapshot semantics. Search expansion
+uses its search questions; initial preparation uses the seed hypothesis. Lexical State Search ranks
+full-text relevance before title-only relevance after seeded/named priority. No new embeddings or
+schema, expanded budget or semantic validator. Shared standalone preparation follows this rule;
+native-only coverage guidance is explicitly declared against unchanged latest-main semantic prompts.
+Full completeness is not inferred from the retrieval repair: the live model still dropped a read
+latency-scope qualification. Evidence: artifacts/learning-question-coverage-repair/report.md.
+
+## 2026-09-13 — Do not promote the failed inference-limit wrapper
+
+The concrete materiality paragraph and use of existing contribution_explanation did not retain the
+accepted JF-9 scope in the paired broad case. Restore the previous wrapper, preserving earlier context
+and Search repairs. Do not infer superiority from isolated successful responses or turn quote-valid
+submissions into coverage proof. No new assessment field, extra model stage or production rollout is
+adopted here. Paired evidence and rejected implementation: artifacts/learning-inference-limits/report.md.
+
+## 2026-09-13 — Source typing and initial-letter identity anchoring
+
+The identity-only Rook adapter now emits source-derived native_signal_type so its Evidence can enter
+current belief reconciliation. Bump adapter2→3 and reject incompatible resumes; never rewrite the
+failed immutable source rows. The real first20% run also exposed mention "the console" inside exact
+quote "The console...". After exact/whitespace lookup fails, permit an initial-letter case variant
+for mention location only and preserve the canonical source substring. Quote/support validation and
+ambiguity remain unchanged; internal case changes do not qualify. This does not weaken identity
+eligibility. Replay of the original model response is allowed only under byte-identical rendered
+request and is explicitly labeled as recovery, not a fresh model call or predefined identity.
+Evidence and lifecycle inventory: artifacts/rook-first20-auto/plan.md. The completed recovered48-record
+campaign and remaining semantic failures are in artifacts/rook-first20-auto/report.md; no clean
+first-attempt or full-company qualification is claimed.
+
+
+## DEC-20260913-COMPACT-IDENTITY — Scoped lookup and compact shared identity
+
+Accepted under the user's approved Object-resolution efficiency plan. Native identity remains trusted
+outside the model; compact candidate cards are orientation, not Evidence for business claims.
+A partial registry packet cannot prove absence. Persist source-authorized name/alias lookup coverage
+in the prepared identity receipt and require a completed check for a proposed creation name. Lexical
+name tokens retrieve possible full names without inventing aliases or merging identities. Truncation
+withholds that check. Existing exact source support and access/cutoff/concurrency validation remain.
+Use keyed context deltas after identity acceptance and record no-op identity in trusted code when
+there is no material model decision. This replaces the old packet concatenation only in the
+experimental shared provider entry point. Ordinary ingestion/correction remains until the production
+batch/recovery and total-cost gates pass. Evidence: artifacts/identity-efficiency-implementation/.
+
+
+## DEC-20260913-SHARED-BATCH — Keep shared inference outside the State journal until final output
+
+The explicit fresh-source shared path holds existing workflow routes and uses source-ordered atomic
+identity checkpoints. Read-only State selection reuses the actual runtime selector; it does not open
+an inflight State attempt while the provider is still resolving identities. Persist content-free
+Search membership and the final output/snapshot, then use the real semantic conversation/writer.
+Only accepted identity Object/binding cutoffs advance; unrelated writes stop the fence. Search
+membership is not reranked on recovery, and rehydration does not claim new-binding search coverage.
+Normal inference is shared; existing bounded semantic repair remains separately invoked if required.
+No default adoption: the bounded paired sample preserved meaning but did not reduce total input.
+Preserve ordinary identity/reconciliation and prior receipts until the existing G1/G2 cleanup gates.
+
+
+## DEC-20260913-JOINT-INITIAL-STATE — Accept creation and initial State in one terminal submission
+
+- Status: accepted for the experimental shared batch path; no default adoption.
+- Decision: permit a final identity_batch plus ordinary reconciliation with source-qualified local
+  creation references as State owners. Accept identity first, resolve only accepted creations with
+  empty selected State, and preserve all normal parser/compiler/admission checks and final receipts.
+- Existing Objects still require selected State through tool continuation. This is one model
+  submission, not one database transaction; an accepted identity survives rejected dependent State.
+- Evidence: 54 provider-free tests; no measured live token or latency benefit. Final-schema overhead
+  makes a bounded matched live comparison necessary before an efficiency claim.
+- Lifecycle and proof: artifacts/shared-identity-batch/joint-submission-report.md.
+
+## 2026-09-13 — Extend DEC-20260913-JOINT-INITIAL-STATE to Investigation focus
+
+The same accepted source-local creation reference may appear in new Investigation focus_objects.
+Resolve it after identity acceptance and require membership in the ordinary issued Object catalog.
+This supersedes the State-owner-only restriction; it does not permit local names as Evidence,
+rewrite arbitrary strings, bypass investigation admission, or remove existing-State continuation.
+61 provider-free tests pass. Live outcome and lifecycle are recorded separately in the new paired
+run and artifacts/shared-identity-batch/joint-investigation-implementation.md. No default adoption.
+
+
+## 2026-09-13 — Preserve repair protocol; size Rook pilot budget explicitly
+
+Compact repair retains the originating protocol_version when reconstructing validated turn data;
+serialized prompt omissions must not select a different runtime protocol. Keep the16-action global
+default; this Rook pilot uses32actions for its25-person source directory. No schema/public-contract
+change. The subsequent terminal novelty failure is preserved and has not been silently bypassed.
+
+
+## 2026-09-13 — Reuse batch checks with refreshed authority; bound terminal repair
+
+For the experimental shared batch, source-specific persisted lookup names retain their provenance
+but can authorize a refresh of the same proposed creation name in another source's context. They
+are not reusable proof of absence. Refresh under current source authority and accepted-prefix
+registry version; if candidates appear, request source-specific model review before creation. Keep
+same-name distinct Objects possible and require grounded semantic identity decisions.
+
+One rejected joint identity terminal submission may invoke one additional bounded provider stage
+inside the same private MCP scope. Supply the exact rejection, previous submission, current issued
+context and accepted local mappings. Do not regenerate accepted identities or admit dependent State
+until identity completes; do not permit omitted rejected sources to pass as implicit no-ops. This
+supersedes immediate failure only for that rejection boundary, not general parser/State failures.
+No schema/config/default change; no live cost or semantic-quality claim.
+
+
+## 2026-09-13 — Already-issued batch triggers can ground sibling identity decisions
+
+The shared batch support allowlist includes its frozen trigger IDs in addition to actual Search
+membership. These sources were already issued in identity_sources; another Search is not required
+to grant access again. Extend only explicitly cited sources and retain exact quote, principal and
+cutoff checks. Source order governs commit, not the scope of interpretation. Clarify operational
+responsibility versus reporter attribution and source accounting versus State coverage in the shared
+wrapper without a new semantic completeness validator or schema. Preserve the latest main base and
+ordinary paths. Bounded live recovery improves the named cases; reliability and decomposition remain
+unqualified. See artifacts/shared-identity-batch/rook48-20260914T061159Z/report.md.
+
+
+## 2026-09-13 — Bounded terminal belief-reference correction
+
+After a shared-batch final State parser reports an unissued handle, permit one correction only when
+invalid belief fields belong to issued Objects with existing candidates. Model output selects from
+that owner's exact issued belief IDs or refuses. Apply only those fields and reparse the unchanged
+proposal; preserve membership, ownership, duplicates and ordinary State admission. No fuzzy repair,
+new handle contract or regeneration of statements. Dynamic removal schema accepts the same belief
+namespace as existing-belief decisions; runtime membership remains authoritative. This is a private
+shared-provider fault boundary, not a general semantic retry or default-path redesign. No live
+qualification claimed. Evidence: artifacts/shared-identity-batch/belief-reference-repair-report.md.
+
+
+## 2026-09-14 — Reviewed new questions are the proposals, not a parallel checklist
+
+In experimental shared batches, nominate independently changing new questions by trigger before
+revisiting issued State. Each source has candidates or a short explanation of no new questions.
+Candidates are scoped State proposals or Evidence-only considerations with a reason. New answers
+live only here in the wire response and normalize into canonical reconciliation. Existing-belief
+decisions remain in response.objects. This removes the shared route that bypassed source review,
+without a persistent candidate ledger, Objects per fact or an extra normal-path LLM call.
+
+Validate review membership and citation visibility, not the semantic adequacy of omission reasons.
+Ordinary identity, ownership and State admission stay authoritative. Captured provider receipts
+expose consideration; their presence does not prove all candidates were discovered. Existing saved
+canonical outputs replay unchanged. No legacy fallback for unreviewed fresh shared responses,
+feature flag, migration or ordinary-path adoption. Bounded live recall/cost remain under the
+existing Rook gate; the current proof is provider-free only.
+
+## 2026-09-14 — Cross-object State writes are evidence-grounded, not trigger-membership-bound
+
+User explicitly authorized relaxing batch owner restrictions. Direct and selected affected owners
+permit ordinary ADD/REVISE/CLOSE/SUPPORT; a consequence can concern another object without a direct
+trigger binding. State selection loads full visible related-owner State and admits Search-reached
+objects as targets. Compact reconciliation preserves affected_existing rather than downgrading it.
+The historical label remains for provenance; it no longer means existing-entry-only. Current
+Evidence, identity and stale-basis validation remain; this is not proof that every generated claim
+is entailed. Person identity authorization is unchanged. Read/support-only visibility does not grant
+write access; synthesized entries remain protected. Historical referenced_close_only is retained for
+frozen requests only. No automatic company reassignment and no extra retry loop were added.
+
+## 2026-09-14 — One State meaning policy across ordinary and shared reconciliation
+
+Extract the ordinary State meaning policy into `OBJECT_STATE_MEANING_GUIDANCE` and reuse its exact
+bytes in belief reconciliation, including native Search and both shared identity entry points.
+Keep transport-specific operations and wire accounting separate. Useful practices, explanations,
+reported lessons and historical outcomes need no newly invented immediate action consequence.
+Interpret source meanings before matching existing questions; separate independent responsibilities
+while retaining a claim's participants, conditions, dates and evidential status together.
+
+When revising an answer, compare predecessor meaning against the new Evidence, including unchanged
+scope and unresolved qualifications. Explicit corrections replace superseded values. The existing
+`retains_existing_meaning` flag controls support lineage; it does not preserve omitted text or prove
+semantic completeness. Keep identity, citation, visibility, admission and storage checks unchanged.
+No new model stage, patch language, compatibility path, question registry or automatic repartitioning
+of already stored broad entries is introduced. This is a policy alignment, not a guarantee of model
+compliance; bounded generated-State transition tests must report remaining omissions explicitly.
+
+
+## 2026-09-14 — Reject the unproven capture-scope prompt clarification
+
+The controlled capture test fails both with one readiness question and with separate capture,
+schema and manifest questions. Do not adopt question splitting as a proven cure for this case or
+retain an additional generic predicate/scope instruction merely because mechanical tests pass.
+That single candidate failed the frozen arrival test and was restored exactly. Keep the previously
+authorized shared meaning policy and the current identity/citation/admission contracts unchanged.
+
+The three-record shared workflow succeeds mechanically after a timeout retry, but historical mention
+of uncertainty does not satisfy the frozen requirement to retain its current unresolved status.
+Explicit later confirmation passes. These results do not close semantic preservation, general
+question decomposition, live Search-dependent qualification or terminal semantic-attempt recovery.
+No new State schema, validator or extra model stage is adopted from this small diagnostic.
+Evidence: artifacts/shared-identity-batch/capture-question-boundaries-20260914/report.md.
+
+
+## 2026-09-14 — Optional review also governs shared belief reconciliation
+
+The Sept 9 optional KEEP policy supersedes the Aug 29 total issued-belief provider accounting
+requirement in current runtime. Required review is the existing source-linked set selected by
+Semantic runtime; Object relevance or late visibility alone does not require a decision. The shared
+projection carries that exact set, the provider renders it, and parser and compiler enforce it.
+Other visible entries may be omitted with no State mutation. Explicit unaffected decisions for
+required entries compile to KEEP; omitted entries never receive invented review assertions.
+Identity membership, owner scope, duplicate decisions and citation/admission checks remain intact.
+Ordinary revision/repair routing stays unchanged; shared continuation gains the same review rule.
+
+Use the same compact model-facing reconciliation renderer for initial context and later identity
+or Search deltas. Internal request dumps remain authoritative journal data, not a second live
+model-facing State format. All three Codex reconciliation delta producers now share this renderer.
+No database migration, compatibility flag, second architecture or extra model call is introduced.
+The adapter request gains required-review handles and typed ReconciledObject gains explicit keeps;
+the public API snapshot is refreshed. Historical requests read empty defaults; historical failure
+receipts retain their original results. Evidence: optional-review-uniform-state-20260914 artifacts.
+
+Native standalone Search may issue State/Object handles after its output schema is rendered. Apply
+the existing dynamic-handle schema mode whenever native Search is available, not only during shared
+identity. Do not freeze the schema to initial handles while validating final output against later
+handles. Exact final membership/owner validation remains authoritative. This was added after the
+frozen Rook continuation and is provider-free qualified by the actual-schema five-to63 regression.
+
+
+## 2026-09-14 — Existing-question reconciliation precedes new-question nomination
+
+An incoming source can be represented correctly on a new Object while leaving another Object's
+current answer stale. Shared assimilation must first reconcile affected existing questions across
+relevant owners; only additional understanding belongs in new questions. Preserve optional omission
+for unrelated entries and ordinary identity/citation/write-scope validation. This is guidance and
+ordering in the same conversation, not a new completeness validator or second model stage.
+
+Deliver State first and Evidence once through the canonical reconciliation context. MCP Search keeps
+full audit/replay material internally and source metadata/coverage for the model. Preserve known
+author handles explicitly; do not optimize away authorship or document scope with duplicated text.
+Select narrow required source-linked reviews from trusted full support/corroboration independently
+of rendered provenance. Display compression is not an authority or review policy input.
+
+No persistent/public schema change, migration, configuration flag or new compatibility path. New
+source-review fields are not required. The Sara sequence has provider-free mechanical proof; a live
+model choosing the missed revision remains unqualified. Historical runs and their judgments stand.
+
+
+## 2026-09-14 — Shared identity repair has one coordinator-owned disposition
+
+Tool and terminal submissions now share pending-source authority in the batch coordinator. A
+rejected material proposal and later submitted sources cannot become implicit no-ops. Correct,
+retain supported uncertainty, or explicitly withdraw an empty pending source with a reason;
+untouched ordinary no-ops remain implicit. Persist compact recovery metadata before acknowledging
+rejection, and reconcile accepted work against immutable identity receipts after restart. Recovery
+metadata is not identity authority. One forward-only workflow recovery column; no dual writer/flag.
+
+Candidate availability follows what the conversation actually issued. Trusted exact-ID preparation
+can make a candidate shown for another source available locally, with source visibility and registry
+fences preserved; it grants neither a match nor novelty proof. Search publishes the mapping needed
+for that same rule. Fresh ambiguous locator results leave the source uncommitted; return locations
+instead of dropping a submitted identity. Historical partial acceptance remains historical evidence.
+
+Source-local typed uncertainty can support uncertain State under any appropriate owner. Use the
+source label; candidate alternatives are not participant assertions. Observed-State grammatical
+pronouns no longer manufacture unresolved Objects. Explicit registered names retain authorization;
+other lexical-grounding consumers are unchanged, and no pronoun identity is inferred.
+
+Necessary repair gets relevant source material and target State/inquiries. Unrelated active inquiries
+do not force a full company packet. Preserve alternative already-issued support for a diagnostic,
+predecessors, original host authority and frozen siblings. Prune tools whose targets are not part of
+the repair projection; no source text truncation or higher retry budget. Live qualification is
+recorded separately in the repair-prevention artifact report.
+
+
+2026-09-14 bounded-gate refinement: withdrawal_reason covers partial removal of previously submitted
+identity mentions too. Track their normalized source-label multiplicity across failed retries;
+this is a declaration-preservation check, not an every-noun annotation requirement or semantic
+entailment validator. Changed locators preserve their source label; removal requires explanation.
+Initial identity-context Evidence is part of actual conversation issuance and is persisted as IDs
+in the same private recovery payload. No additional retrieval call or permission is implied.
+
+
+## 2026-09-14 — One shared source-review route for changed answers
+
+A mandatory source review must be able to target an existing State question directly. The private
+candidate carries an issued belief ID and predecessor-retention flag for revisions, or null ID and
+an independent question for additions. Normalize once into the existing ordinary reconciliation
+compiler. Reserve shared response.objects for unchanged support/review and removals. Its changed
+answer route is superseded, not left as a second active path. Replace the base output-shape text in
+the shared prompt; ordinary nonshared and Learning contracts remain unchanged. Rename the empty
+review explanation to no_additional_changes_reason. No schema migration or compatibility flag.
+
+This is routing, not semantic completeness validation: no fuzzy automatic targeting, no blanket KEEP
+requirement, and no extra model call. Exact IDs, writable owners and source support remain checked
+by ordinary admission. Historical private payloads and source snapshots remain immutable; persisted
+semantic receipts use unchanged contracts. New live semantic success is not implied by scripted tests.
+
+
+## 2026-09-14 — Account for declared source-level changes without all-entry review
+
+Status: superseded for comparison-list accounting by the 2026-09-15 single-authority decision below. State-reason acceptance and other admission safeguards remain in force.
+
+The shared source row declares existing_answer_updates before candidates, or explains why no
+existing answers change. Enforce equality with existing-target proposals citing that source,
+including a combined proposal hosted in another source row. This is model-declared work accounting,
+not an oracle for affected entries, a fuzzy target matcher or a blanket KEEP obligation. Existing
+reference/owner validation stays in the ordinary parser, including its established repair path.
+
+Accept optional State reason text as non-authoritative explanation and omit it from compiled State.
+Generate conditional candidate/source shapes consistent with local validation instead of allowing
+strings/nullable shapes that hidden checks reject. No new model stage, schema migration, persisted
+comparison, compatibility flag or retry limit. Historical receipts remain immutable.
+
+
+## 2026-09-15 — Executable proposals are the sole source of State changes
+
+Accepted. Supersedes the private existing_answer_updates list and its exact-equality gate. The
+source review contains a required natural-language existing_answer_comparison before candidates.
+Keep comparison of current answers explicit, but do not require the model to reproduce executable
+targets in a second list. Candidates alone specify changes; prose cannot authorize or synthesize a
+missing operation. Corroborating Evidence need not independently change every answer it supports.
+
+Remove both old metadata fields, their conditional schema variants, duplicate-list normalization
+and tests requiring rejection of additional proposals. No compatibility flag or legacy runtime
+reader. Accepted persisted output already excludes source reviews, so no migration is required.
+Historical raw responses remain unchanged; test-only wire translation is explicit. Identity,
+issued targets, source citations, writable scope and semantic admission stay authoritative.
+
+This prevents the demonstrated bookkeeping stop without another model call or generic retry layer.
+It does not prove that comparison prose is true or that all semantic changes were proposed; those
+remain quality-evaluation concerns. Evidence: artifacts/source-comparison-single-authority-20260915/.
+
+
+## 2026-09-15 — Existing-State readiness is independent of proposed writes
+
+Accepted. A shared identity/assimilation finalization may not publish if terminal identity
+acceptance exposes existing State answers that were not in the conversation's delivered context.
+This applies to no-change output and proposed new-owner answers, not only existing-entry revisions.
+The ordinary path applies identity and reads State before judgment. Joint initial-State creation
+remains allowed when it exposes no additional existing answers needing comparison.
+
+The provider checks the terminal delta before parsing/admitting the final semantic response. If
+existing answers arrive too late, retain accepted identity and use the existing single bounded
+terminal correction with explicit existing_state_not_reviewed diagnostics and the ordinary flat
+current_beliefs/current_answer context. Do not expand retry budgets or require a KEEP decision for
+every exposed entry. Remove duplicate context_delta from correction diagnostics when the full
+current_context is already present. Empty deltas retain previous context; no registry re-send or
+new persistence protocol is introduced. Candidates remain the only executable State proposals.
+
+This is a delivery-order guarantee, not proof of model attention or semantic completeness.
+Evidence: artifacts/state-context-readiness-20260915/.
+
+
+## 2026-09-15 — Compiled operations outrank redundant no-change accounting
+Accepted during authorized Rook continuation. A trigger can cause no change to one question yet support a valid operation on another. After validating target, basis and operation, subtract its trigger basis from no-change accounting rather than rejecting the batch for overlap. Invalid or missing trigger references still fail; no operation is invented, dropped or changed. This extends the existing single executable authority decision. Evidence: artifacts/rook238-continuation-20260915/accounting-repair/.
+
+
+## 2026-09-15 — Exact existing-entry ownership can recover an unissued owner typo
+During source-candidate normalization only, an unissued Object token may be replaced by the unique authoritative owner of its exact issued existing State-entry ID. No fuzzy matching; never infer new-entry ownership, accept an unknown entry, or override a different valid issued owner. Continue normal owner/source/admission validation after mapping. Raw model output remains unchanged in receipts. Triggered by call16's mistyped Priya Object handle with correct ANC-44 State ID.
+
+
+## 2026-09-15 — Fit maintenance by reducing uncommitted Learning frontiers
+When mandatory challenges exceed per-pass capacity, retry frontier selection with a smaller prefix after the failed claim transaction rolls back. Keep the public request/digest, frozen upper cutoff, four-question bound and all mandatory maintenance. Commit only the smaller through-sequence; normal worker drainage processes the rest. Preserve minimum frontier size and stop at3 if an indivisible fan-out cannot fit. No migration or extra model call for selection; persisted requests replay before selection. Evidence: artifacts/rook238-continuation-20260915/learning-bound-repair/.
+
+### 2026-09-15 — Exact Learning clause-ending normalization
+
+Treat a display period replacing an immediately following source semicolon, comma or colon as formatting, returning the exact source clause words for support accounting. Do not alter source/model bytes, accept changed words, infer references, or weaken target, owner or publication checks. This replaces the redundant model-mediated correction for the same mechanically unique span.
+
+
+## 2026-09-15 — One staged State draft and durable Learning obligations
+
+Accepted under the semantic-consistency repair plan: State proposals are staged once and finalized
+by digest. A bounded shortlist of affected observed answers and removed meaning is reviewed; no
+mandatory KEEP for all visible State and no second executable comparison list. Semantic judgment
+remains the model's. `inherit_prior_support` names the live flag accurately: it controls Evidence
+lineage, never preservation of omitted prose. Archived `retains_existing_meaning` inputs and the
+historic domain field remain readable; active schemas emit only the new spelling.
+
+Investigation lookup has reuse-only stable IDs and does not grant mutation authority. Exact
+matches can reuse cheaply; possible matches require explicit distinctness or canonical reuse.
+Superseded duplicates stay historical and do not imply empirical resolution. Learning retains all
+pending obligations independently of a four-question pass, reserves a subject opportunity when
+available, and acknowledges only frozen reviewed versions. The worker drains its frozen backlog
+without another five-batch event. A retained maintenance conclusion can produce a no-write receipt;
+Search/index previews alone cannot authorize quoted conclusions. Current pending-support warnings
+are operational metadata at read time, not historical facts.
+
+
+## 2026-09-15 — Citation lineage is distinct from corroboration
+
+An explicitly assessed exclusion, limit or failed falsification test remains in a learned
+conclusion's publication provenance without increasing its positive grounding count. Current
+admission derives this lineage from assessed exact observation references, not redundant model
+basis lists. Trusted context marks all-assessed provenance and emits shadow-learning-v5; unmarked
+historical contexts retain v4 receipt/digest interpretation. No Evidence/State migration is needed.
+The Learning admission boundary owns that historical reader until an explicitly authorized
+archival migration removes all retained v4 replay/recovery consumers.
+
+State maintenance retains commitments as commitments unless the specific action is confirmed.
+New questions separate independently changing implementation and acceptance statuses while keeping
+result scope, uncertainty and success criteria attached to the claim they qualify. This is shared
+semantic guidance, not a new lexical validator or a mandate to split every clause.
+
+
+## 2026-09-15 — Accept bounded semantic qualification for merge
+
+The user authorized local-main integration despite residual numerical-summary compression.
+Qualifications remain in assessed/cited sources; this acceptance does not certify every summary
+or remove grounding requirements. The lookup correction has actual-MCP integration proof, not
+direct exercise in the final successful live Sara conversation. No additional live run is required
+for this merge; preserve the exact qualified code and known limitations.

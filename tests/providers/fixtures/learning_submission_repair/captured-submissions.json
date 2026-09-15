@@ -1,0 +1,192 @@
+[
+  {
+    "type": "mcp_tool_call",
+    "tool": "submit_learning_result",
+    "arguments": {
+      "result": {
+        "assessment": "learned_belief",
+        "claim_change": "new",
+        "comparison_unit": "One release-readiness decision for a distinct release, identified by the release, the dated ownership condition, and the approval or blocking outcome.",
+        "cases": [
+          {
+            "case_id": "Atlas release A17, July 8-9",
+            "grounding": true,
+            "falsification": false,
+            "counterexample": false,
+            "observations": [
+              {
+                "entry_version_id": "release-1-v1",
+                "clause": "Atlas release A17 was held July 8 because no rollback receiver was assigned."
+              },
+              {
+                "entry_version_id": "release-1-v1",
+                "clause": "After Evan accepted rollback ownership July 9, release A17 was approved."
+              }
+            ]
+          },
+          {
+            "case_id": "Beacon release B4, July 21-22",
+            "grounding": true,
+            "falsification": false,
+            "counterexample": false,
+            "observations": [
+              {
+                "entry_version_id": "release-2-v1",
+                "clause": "Beacon release B4 was held July 21 because no rollback receiver was assigned."
+              },
+              {
+                "entry_version_id": "release-2-v1",
+                "clause": "After Luis accepted rollback ownership July 22, release B4 was approved."
+              }
+            ]
+          },
+          {
+            "case_id": "Comet release C9, July 25-26",
+            "grounding": false,
+            "falsification": true,
+            "counterexample": true,
+            "observations": [
+              {
+                "entry_version_id": "release-3-v1",
+                "clause": "Comet release C9 had Priya assigned as rollback receiver on July 25."
+              },
+              {
+                "entry_version_id": "release-3-v1",
+                "clause": "Release C9 remained blocked by a checksum verification failure on July 26."
+              }
+            ]
+          }
+        ],
+        "proposal": {
+          "owner_object_id": "obj_a7f40b6d3019833e87c2e08fa0724bc2",
+          "dimension": "release rollback readiness",
+          "text": "In the recorded A17 and B4 release-readiness decisions, the absence of a rollback receiver was an explicit reason for holding the release, and approval followed acceptance of rollback ownership. Assigned rollback ownership was not sufficient for approval: C9 remained blocked by a checksum verification failure despite having a rollback receiver. This comparison is limited to these three releases and does not establish that rollback ownership is universally required, that accepting it caused approval, or that it overrides other readiness checks.",
+          "resolution_test": null
+        },
+        "limits": "The records provide only three release cases. A17 and B4 establish an explicit hold reason and temporal sequence, not sole causation; C9 demonstrates another independent blocker. No observed case here shows approval without rollback ownership, but the search result does not justify treating that unobserved pattern as impossible."
+      }
+    },
+    "status": "failed",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Error executing tool submit_learning_result: 8 validation errors for submit_learning_resultArguments\nresult.claim_change\n  Extra inputs are not permitted [type=extra_forbidden, input_value='new', input_type=str]"
+        }
+      ]
+    }
+  },
+  {
+    "type": "mcp_tool_call",
+    "tool": "submit_learning_result",
+    "arguments": {
+      "result": {
+        "decision": "learned_belief",
+        "reason": "Cross-release comparison.",
+        "assessment": {
+          "claim_change": "new",
+          "comparison_unit": "One distinct release-readiness decision.",
+          "cases": [],
+          "case_separation": "A17, B4, and C9 are distinct releases with different participants, dates, and outcomes.",
+          "contribution": "additional_understanding",
+          "contribution_explanation": "Compares the role and limit of rollback ownership across releases.",
+          "related_entry_version_ids": [
+            "release-1-v1",
+            "release-2-v1",
+            "release-3-v1"
+          ],
+          "owner_object_id": "obj_a7f40b6d3019833e87c2e08fa0724bc2",
+          "owner_reason": "The claim compares multiple projects, so the issued company fallback is the appropriate owner."
+        },
+        "proposal": {
+          "dimension": "release rollback readiness",
+          "text": "test",
+          "resolution_test": null
+        }
+      }
+    },
+    "status": "completed",
+    "result": null
+  },
+  {
+    "type": "mcp_tool_call",
+    "tool": "submit_learning_result",
+    "arguments": {
+      "result": {
+        "decision": "learned_belief",
+        "reason": "Across three distinct release decisions, two records explicitly tie a hold to missing rollback ownership and then record approval after ownership was accepted, while the third is a contrary observation to sufficiency because another readiness failure kept the release blocked despite an assigned receiver.",
+        "assessment": {
+          "claim_change": "new",
+          "comparison_unit": "One distinct release-readiness decision, identified by release, project, dated rollback-ownership condition, and approval or blocking outcome.",
+          "cases": [
+            {
+              "scope": "Atlas release A17 on July 8-9, with Evan's rollback acceptance and the release decision.",
+              "grounding": true,
+              "falsification_test": false,
+              "counterexample": false,
+              "observations": [
+                {
+                  "entry_version_id": "release-1-v1",
+                  "quote": "Atlas release A17 was held July 8 because no rollback receiver was assigned."
+                },
+                {
+                  "entry_version_id": "release-1-v1",
+                  "quote": "After Evan accepted rollback ownership July 9, release A17 was approved."
+                }
+              ]
+            },
+            {
+              "scope": "Beacon release B4 on July 21-22, with Luis's rollback acceptance and the release decision.",
+              "grounding": true,
+              "falsification_test": false,
+              "counterexample": false,
+              "observations": [
+                {
+                  "entry_version_id": "release-2-v1",
+                  "quote": "Beacon release B4 was held July 21 because no rollback receiver was assigned."
+                },
+                {
+                  "entry_version_id": "release-2-v1",
+                  "quote": "After Luis accepted rollback ownership July 22, release B4 was approved."
+                }
+              ]
+            },
+            {
+              "scope": "Comet release C9 on July 25-26, with Priya assigned as rollback receiver and the checksum-blocked release decision.",
+              "grounding": false,
+              "falsification_test": true,
+              "counterexample": true,
+              "observations": [
+                {
+                  "entry_version_id": "release-3-v1",
+                  "quote": "Comet release C9 had Priya assigned as rollback receiver on July 25."
+                },
+                {
+                  "entry_version_id": "release-3-v1",
+                  "quote": "Release C9 remained blocked by a checksum verification failure on July 26."
+                }
+              ]
+            }
+          ],
+          "case_separation": "A17, B4, and C9 are separate releases on different projects, dates, and named participants, so they are three empirical cases rather than three Object histories counted as observations. The two clauses for each release are grouped into that release's single case. The evidence is limited to these three records: A17 and B4 show an explicit hold reason and sequence, not sole causation, while C9 establishes that another readiness check can block approval. No observed approval-without-owner case was recovered, but that absence cannot establish universal necessity.",
+          "contribution": "additional_understanding",
+          "contribution_explanation": "The individual statuses are already observed, but their bounded comparison adds the previously unrepresented relationship that rollback ownership was an explicit readiness condition in two cases yet was not sufficient for approval in the third.",
+          "related_entry_version_ids": [
+            "release-1-v1",
+            "release-2-v1",
+            "release-3-v1"
+          ],
+          "owner_object_id": "obj_a7f40b6d3019833e87c2e08fa0724bc2",
+          "owner_reason": "The conclusion compares Atlas, Beacon, and Comet rather than a property of Atlas alone, so the issued Rook Systems company fallback is the appropriate owner. Ownership does not broaden the finding beyond these three releases."
+        },
+        "proposal": {
+          "dimension": "release rollback readiness",
+          "text": "In the recorded A17 and B4 release-readiness decisions, having no assigned rollback receiver was an explicit reason for holding the release, and approval followed acceptance of rollback ownership. Rollback ownership was not sufficient for approval across the observed cases: C9 remained blocked by a checksum verification failure despite an assigned rollback receiver. This relationship is limited to A17, B4, and C9 and does not establish universal necessity, sole causation, or that rollback ownership overrides other readiness checks.",
+          "resolution_test": null
+        }
+      }
+    },
+    "status": "completed",
+    "result": null
+  }
+]

@@ -14518,6 +14518,14 @@
         "title": "Candidates",
         "type": "array"
       },
+      "checked_candidate_names": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Checked Candidate Names",
+        "type": "array"
+      },
       "context": {
         "default": [],
         "items": {
@@ -15558,6 +15566,31 @@
   },
   "fyralis.objects.identity_service.PreparedIdentity": {
     "$defs": {
+      "IdentityAnchoringIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "mention": {
+            "$ref": "#/$defs/IdentityMention"
+          },
+          "proposal_index": {
+            "minimum": 0,
+            "title": "Proposal Index",
+            "type": "integer"
+          },
+          "reason": {
+            "const": "ambiguous_location",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_index",
+          "mention",
+          "reason"
+        ],
+        "title": "IdentityAnchoringIssue",
+        "type": "object"
+      },
       "IdentityCandidate": {
         "additionalProperties": false,
         "properties": {
@@ -15613,6 +15646,14 @@
             "title": "Candidates",
             "type": "array"
           },
+          "checked_candidate_names": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Checked Candidate Names",
+            "type": "array"
+          },
           "context": {
             "default": [],
             "items": {
@@ -15629,6 +15670,65 @@
           "trigger"
         ],
         "title": "IdentityContext",
+        "type": "object"
+      },
+      "IdentityMention": {
+        "additionalProperties": false,
+        "properties": {
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "quote"
+        ],
+        "title": "IdentityMention",
+        "type": "object"
+      },
+      "IdentityOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "model_response_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Model Response Json"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/$defs/IdentityProposal"
+            },
+            "maxItems": 100,
+            "title": "Proposals",
+            "type": "array"
+          },
+          "unanchored_mentions": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentityAnchoringIssue"
+            },
+            "title": "Unanchored Mentions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "proposals"
+        ],
+        "title": "IdentityOutput",
         "type": "object"
       },
       "IdentityPriorBinding": {
@@ -15663,6 +15763,94 @@
           "status"
         ],
         "title": "IdentityPriorBinding",
+        "type": "object"
+      },
+      "IdentityProposal": {
+        "additionalProperties": false,
+        "description": "Trusted canonical decision; offsets are calculated by code.",
+        "properties": {
+          "action": {
+            "enum": [
+              "match",
+              "create",
+              "ambiguous",
+              "unresolved",
+              "not_entity"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "author_fallback": {
+            "default": false,
+            "title": "Author Fallback",
+            "type": "boolean"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObjectKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "local_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Local Id"
+          },
+          "mention": {
+            "$ref": "#/$defs/Mention"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "support": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/IdentitySupport"
+            },
+            "title": "Support",
+            "type": "array"
+          },
+          "targets": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "mention"
+        ],
+        "title": "IdentityProposal",
         "type": "object"
       },
       "IdentityResult": {
@@ -15829,6 +16017,53 @@
         "title": "IdentitySource",
         "type": "object"
       },
+      "IdentitySupport": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "quote": {
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "quote"
+        ],
+        "title": "IdentitySupport",
+        "type": "object"
+      },
+      "Mention": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start",
+          "end"
+        ],
+        "title": "Mention",
+        "type": "object"
+      },
       "ObjectKind": {
         "enum": [
           "person",
@@ -15846,6 +16081,17 @@
     "properties": {
       "context": {
         "$ref": "#/$defs/IdentityContext"
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/IdentityOutput"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "result": {
         "anyOf": [
@@ -25877,6 +26123,20 @@
         "title": "Elapsed Milliseconds",
         "type": "integer"
       },
+      "identity_evidence_ids": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Identity Evidence Ids",
+        "type": "object"
+      },
+      "identity_object_ids": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Identity Object Ids",
+        "type": "object"
+      },
       "remaining_search_rounds": {
         "maximum": 4,
         "minimum": 0,
@@ -25989,6 +26249,20 @@
             "title": "Materiality",
             "type": "string"
           },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
           "question": {
             "maxLength": 1000,
             "minLength": 1,
@@ -26000,6 +26274,26 @@
             "minLength": 1,
             "title": "Resolution Need",
             "type": "string"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
           },
           "seed_evidence_handles": {
             "items": {
@@ -26232,6 +26526,14 @@
             },
             "maxItems": 16,
             "title": "Beliefs",
+            "type": "array"
+          },
+          "keep": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+            },
+            "title": "Keep",
             "type": "array"
           },
           "object": {
@@ -26733,6 +27035,15 @@
             "default": null,
             "title": "Effective At"
           },
+          "formation_mode": {
+            "default": "observed",
+            "enum": [
+              "observed",
+              "synthesized"
+            ],
+            "title": "Formation Mode",
+            "type": "string"
+          },
           "lifecycle": {
             "$ref": "#/$defs/ObjectLocalStateLifecycle"
           },
@@ -26996,6 +27307,7 @@
           "write_scope": {
             "enum": [
               "direct",
+              "affected_existing",
               "visible_support_only",
               "referenced_close_only"
             ],
@@ -27246,6 +27558,14 @@
         "minimum": 0,
         "title": "Remaining Search Rounds",
         "type": "integer"
+      },
+      "required_state_review_entry_handles": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+        },
+        "title": "Required State Review Entry Handles",
+        "type": "array"
       },
       "signal_type_catalog_version": {
         "minLength": 1,
@@ -27714,6 +28034,14 @@
         "title": "Beliefs",
         "type": "array"
       },
+      "keep": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+        },
+        "title": "Keep",
+        "type": "array"
+      },
       "object": {
         "$ref": "#/$defs/RunHandle"
       },
@@ -27825,6 +28153,15 @@
         ],
         "default": null,
         "title": "Effective At"
+      },
+      "formation_mode": {
+        "default": "observed",
+        "enum": [
+          "observed",
+          "synthesized"
+        ],
+        "title": "Formation Mode",
+        "type": "string"
       },
       "lifecycle": {
         "$ref": "#/$defs/ObjectLocalStateLifecycle"
@@ -28237,6 +28574,15 @@
             "default": null,
             "title": "Effective At"
           },
+          "formation_mode": {
+            "default": "observed",
+            "enum": [
+              "observed",
+              "synthesized"
+            ],
+            "title": "Formation Mode",
+            "type": "string"
+          },
           "lifecycle": {
             "$ref": "#/$defs/ObjectLocalStateLifecycle"
           },
@@ -28325,6 +28671,7 @@
       "write_scope": {
         "enum": [
           "direct",
+          "affected_existing",
           "visible_support_only",
           "referenced_close_only"
         ],
@@ -29108,6 +29455,20 @@
         "title": "Normalized Question",
         "type": "string"
       },
+      "novelty_reason": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Novelty Reason"
+      },
       "question": {
         "maxLength": 1000,
         "minLength": 1,
@@ -29119,6 +29480,26 @@
         "minLength": 1,
         "title": "Resolution Need",
         "type": "string"
+      },
+      "reuse_investigation_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Reuse Investigation Id"
+      },
+      "reviewed_investigation_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Reviewed Investigation Ids",
+        "type": "array"
       },
       "seed_evidence_ids": {
         "items": {
@@ -29587,7 +29968,6 @@
             "items": {
               "$ref": "#/$defs/LearningStateEntryVersion"
             },
-            "maxItems": 8,
             "minItems": 1,
             "title": "Entries",
             "type": "array"
@@ -29912,7 +30292,8 @@
               "shadow-learning-v1",
               "shadow-learning-v2",
               "shadow-learning-v3",
-              "shadow-learning-v4"
+              "shadow-learning-v4",
+              "shadow-learning-v5"
             ],
             "title": "Shadow Learning Version",
             "type": "string"
@@ -30193,7 +30574,6 @@
         "items": {
           "$ref": "#/$defs/LearningStateEntryVersion"
         },
-        "maxItems": 8,
         "minItems": 1,
         "title": "Entries",
         "type": "array"
@@ -32605,12 +32985,29 @@
         "title": "Open Investigation Questions",
         "type": "array"
       },
+      "pending_work_claims": {
+        "default": [],
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Pending Work Claims",
+        "type": "array"
+      },
       "required_challenges": {
         "default": [],
         "items": {
           "$ref": "#/$defs/LearningSeedProposal"
         },
         "title": "Required Challenges",
+        "type": "array"
+      },
+      "required_subjects": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/LearningSeedProposal"
+        },
+        "title": "Required Subjects",
         "type": "array"
       },
       "resumable_investigations": {
@@ -32796,7 +33193,8 @@
               "search",
               "no_candidate",
               "investigation",
-              "learned_belief"
+              "learned_belief",
+              "reviewed_without_change"
             ],
             "title": "Decision",
             "type": "string"
@@ -32987,6 +33385,20 @@
             "default": null,
             "title": "Dimension"
           },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
           "resolution_test": {
             "anyOf": [
               {
@@ -33005,6 +33417,26 @@
             "default": false,
             "title": "Retire",
             "type": "boolean"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
           },
           "target_entry_version_id": {
             "anyOf": [
@@ -33166,6 +33598,24 @@
             ],
             "default": null
           },
+          "maintenance_source_entry_version_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Maintenance Source Entry Version Ids",
+            "type": "array"
+          },
+          "open_inquiry_candidates": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Open Inquiry Candidates",
+            "type": "array"
+          },
           "owner_candidates": {
             "items": {
               "$ref": "#/$defs/LearningOwnerCandidate"
@@ -33173,6 +33623,15 @@
             "maxItems": 8,
             "minItems": 1,
             "title": "Owner Candidates",
+            "type": "array"
+          },
+          "prior_assessed_clauses": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Prior Assessed Clauses",
             "type": "array"
           },
           "search_rounds": {
@@ -33436,7 +33895,6 @@
             "items": {
               "$ref": "#/$defs/LearningStateEntryVersion"
             },
-            "maxItems": 8,
             "minItems": 1,
             "title": "Entries",
             "type": "array"
@@ -33571,7 +34029,8 @@
               "search",
               "no_candidate",
               "investigation",
-              "learned_belief"
+              "learned_belief",
+              "reviewed_without_change"
             ],
             "title": "Decision",
             "type": "string"
@@ -33762,6 +34221,20 @@
             "default": null,
             "title": "Dimension"
           },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
           "resolution_test": {
             "anyOf": [
               {
@@ -33780,6 +34253,26 @@
             "default": false,
             "title": "Retire",
             "type": "boolean"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
           },
           "target_entry_version_id": {
             "anyOf": [
@@ -33998,6 +34491,20 @@
             "default": null,
             "title": "Dimension"
           },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
           "resolution_test": {
             "anyOf": [
               {
@@ -34016,6 +34523,26 @@
             "default": false,
             "title": "Retire",
             "type": "boolean"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
           },
           "target_entry_version_id": {
             "anyOf": [
@@ -34082,7 +34609,8 @@
           "search",
           "no_candidate",
           "investigation",
-          "learned_belief"
+          "learned_belief",
+          "reviewed_without_change"
         ],
         "title": "Decision",
         "type": "string"
@@ -34502,7 +35030,6 @@
             "items": {
               "$ref": "#/$defs/LearningStateEntryVersion"
             },
-            "maxItems": 8,
             "minItems": 1,
             "title": "Entries",
             "type": "array"
@@ -34556,6 +35083,24 @@
         ],
         "default": null
       },
+      "maintenance_source_entry_version_ids": {
+        "default": [],
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": "Maintenance Source Entry Version Ids",
+        "type": "array"
+      },
+      "open_inquiry_candidates": {
+        "default": [],
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Open Inquiry Candidates",
+        "type": "array"
+      },
       "owner_candidates": {
         "items": {
           "$ref": "#/$defs/LearningOwnerCandidate"
@@ -34563,6 +35108,15 @@
         "maxItems": 8,
         "minItems": 1,
         "title": "Owner Candidates",
+        "type": "array"
+      },
+      "prior_assessed_clauses": {
+        "default": [],
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Prior Assessed Clauses",
         "type": "array"
       },
       "repair": {
@@ -34677,6 +35231,20 @@
         "default": null,
         "title": "Dimension"
       },
+      "novelty_reason": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Novelty Reason"
+      },
       "resolution_test": {
         "anyOf": [
           {
@@ -34695,6 +35263,26 @@
         "default": false,
         "title": "Retire",
         "type": "boolean"
+      },
+      "reuse_investigation_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Reuse Investigation Id"
+      },
+      "reviewed_investigation_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Reviewed Investigation Ids",
+        "type": "array"
       },
       "target_entry_version_id": {
         "anyOf": [
@@ -34802,7 +35390,6 @@
             "items": {
               "$ref": "#/$defs/LearningStateEntryVersion"
             },
-            "maxItems": 8,
             "minItems": 1,
             "title": "Entries",
             "type": "array"
@@ -34996,6 +35583,15 @@
         },
         "maxItems": 4,
         "title": "Seed Ids",
+        "type": "array"
+      },
+      "subject_opportunities": {
+        "default": [],
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Subject Opportunities",
         "type": "array"
       },
       "tenant_id": {
@@ -35349,7 +35945,8 @@
               "shadow-learning-v1",
               "shadow-learning-v2",
               "shadow-learning-v3",
-              "shadow-learning-v4"
+              "shadow-learning-v4",
+              "shadow-learning-v5"
             ],
             "title": "Shadow Learning Version",
             "type": "string"
@@ -35401,7 +35998,8 @@
           "no_candidate",
           "investigation",
           "learned_belief",
-          "admission_rejected"
+          "admission_rejected",
+          "reviewed_without_change"
         ],
         "title": "Disposition",
         "type": "string"
@@ -35417,7 +36015,7 @@
       },
       "provider_calls": {
         "maximum": 3,
-        "minimum": 1,
+        "minimum": 0,
         "title": "Provider Calls",
         "type": "integer"
       },
@@ -35773,6 +36371,20 @@
         "title": "Materiality",
         "type": "string"
       },
+      "novelty_reason": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Novelty Reason"
+      },
       "question": {
         "maxLength": 1000,
         "minLength": 1,
@@ -35784,6 +36396,26 @@
         "minLength": 1,
         "title": "Resolution Need",
         "type": "string"
+      },
+      "reuse_investigation_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Reuse Investigation Id"
+      },
+      "reviewed_investigation_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Reviewed Investigation Ids",
+        "type": "array"
       },
       "seed_evidence_handles": {
         "items": {
@@ -38481,6 +39113,862 @@
       "statement"
     ]
   },
+  "fyralis.semantic_loop.types.PriorSearch": {
+    "$defs": {
+      "BootstrapMode": {
+        "enum": [
+          "assimilation",
+          "reconciliation",
+          "answer"
+        ],
+        "title": "BootstrapMode",
+        "type": "string"
+      },
+      "BudgetReport": {
+        "additionalProperties": false,
+        "properties": {
+          "consumed_characters": {
+            "minimum": 0,
+            "title": "Consumed Characters",
+            "type": "integer"
+          },
+          "consumed_results": {
+            "minimum": 0,
+            "title": "Consumed Results",
+            "type": "integer"
+          },
+          "lane_reports": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RetrievalLaneReport"
+            },
+            "title": "Lane Reports",
+            "type": "array"
+          },
+          "mandatory_closure_results": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Mandatory Closure Results",
+            "type": "integer"
+          },
+          "max_characters": {
+            "minimum": 256,
+            "title": "Max Characters",
+            "type": "integer"
+          },
+          "max_results": {
+            "minimum": 1,
+            "title": "Max Results",
+            "type": "integer"
+          },
+          "omitted_results": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Omitted Results",
+            "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "max_results",
+          "max_characters",
+          "consumed_results",
+          "consumed_characters"
+        ],
+        "title": "BudgetReport",
+        "type": "object"
+      },
+      "CandidateBackendSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "dimensions": {
+            "minimum": 1,
+            "title": "Dimensions",
+            "type": "integer"
+          },
+          "generation_id": {
+            "minLength": 1,
+            "title": "Generation Id",
+            "type": "string"
+          },
+          "indexed_evidence_sequence": {
+            "minimum": 0,
+            "title": "Indexed Evidence Sequence",
+            "type": "integer"
+          },
+          "indexed_semantic_version": {
+            "minimum": 0,
+            "title": "Indexed Semantic Version",
+            "type": "integer"
+          },
+          "model_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Model Digest",
+            "type": "string"
+          },
+          "model_id": {
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generation_id",
+          "model_id",
+          "model_digest",
+          "dimensions",
+          "indexed_semantic_version",
+          "indexed_evidence_sequence"
+        ],
+        "title": "CandidateBackendSnapshot",
+        "type": "object"
+      },
+      "CoverageLimitations": {
+        "additionalProperties": false,
+        "properties": {
+          "access_policy_version": {
+            "minimum": 1,
+            "title": "Access Policy Version",
+            "type": "integer"
+          },
+          "access_scope_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Access Scope Digest",
+            "type": "string"
+          },
+          "binding_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Binding Cutoff Sequence",
+            "type": "integer"
+          },
+          "document_catalog_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Catalog Version",
+            "type": "integer"
+          },
+          "document_entitlement_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Entitlement Version",
+            "type": "integer"
+          },
+          "evidence_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Evidence Cutoff Sequence",
+            "type": "integer"
+          },
+          "object_cutoff_version": {
+            "minimum": 0,
+            "title": "Object Cutoff Version",
+            "type": "integer"
+          },
+          "omissions": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Omissions",
+            "type": "array"
+          },
+          "searched_sources": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Searched Sources",
+            "type": "array"
+          },
+          "semantic_cutoff_version": {
+            "minimum": 0,
+            "title": "Semantic Cutoff Version",
+            "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "searched_sources",
+          "evidence_cutoff_sequence",
+          "semantic_cutoff_version",
+          "object_cutoff_version",
+          "binding_cutoff_sequence",
+          "access_policy_version",
+          "access_scope_digest"
+        ],
+        "title": "CoverageLimitations",
+        "type": "object"
+      },
+      "HandleKind": {
+        "enum": [
+          "evidence",
+          "object",
+          "proposition",
+          "source_instance"
+        ],
+        "title": "HandleKind",
+        "type": "string"
+      },
+      "InformationNeedCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "omissions": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Omissions",
+            "type": "array"
+          },
+          "programs_attempted": {
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Programs Attempted",
+            "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "unavailable_pathways": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Unavailable Pathways",
+            "type": "array"
+          }
+        },
+        "required": [
+          "programs_attempted"
+        ],
+        "title": "InformationNeedCoverage",
+        "type": "object"
+      },
+      "InformationNeedResult": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "$ref": "#/$defs/InformationNeedCoverage"
+          },
+          "need_id": {
+            "pattern": "^need-[1-4]$",
+            "title": "Need Id",
+            "type": "string"
+          },
+          "ordinal": {
+            "maximum": 4,
+            "minimum": 1,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "program_receipts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ProgramReceiptSummary"
+            },
+            "title": "Program Receipts",
+            "type": "array"
+          },
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "relevant_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Relevant Handles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "need_id",
+          "ordinal",
+          "question",
+          "coverage"
+        ],
+        "title": "InformationNeedResult",
+        "type": "object"
+      },
+      "ProgramReceiptSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_count": {
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Candidate Count",
+            "type": "integer"
+          },
+          "pathway": {
+            "minLength": 1,
+            "title": "Pathway",
+            "type": "string"
+          },
+          "program_id": {
+            "minLength": 1,
+            "title": "Program Id",
+            "type": "string"
+          },
+          "unavailable": {
+            "default": false,
+            "title": "Unavailable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "program_id",
+          "pathway",
+          "candidate_count"
+        ],
+        "title": "ProgramReceiptSummary",
+        "type": "object"
+      },
+      "ReconciliationCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "complete": {
+            "default": true,
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "note": {
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "pending_target_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Pending Target Handles",
+            "type": "array"
+          },
+          "scope_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scope Id"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "ReconciliationCoverage",
+        "type": "object"
+      },
+      "RetrievalBudget": {
+        "additionalProperties": false,
+        "properties": {
+          "max_characters": {
+            "default": 20000,
+            "maximum": 100000,
+            "minimum": 256,
+            "title": "Max Characters",
+            "type": "integer"
+          },
+          "max_results": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Max Results",
+            "type": "integer"
+          }
+        },
+        "title": "RetrievalBudget",
+        "type": "object"
+      },
+      "RetrievalLane": {
+        "enum": [
+          "proposition",
+          "evidence"
+        ],
+        "title": "RetrievalLane",
+        "type": "string"
+      },
+      "RetrievalLaneReport": {
+        "additionalProperties": false,
+        "properties": {
+          "lane": {
+            "$ref": "#/$defs/RetrievalLane"
+          },
+          "offered_results": {
+            "minimum": 0,
+            "title": "Offered Results",
+            "type": "integer"
+          },
+          "omitted_results": {
+            "minimum": 0,
+            "title": "Omitted Results",
+            "type": "integer"
+          },
+          "selected_results": {
+            "minimum": 0,
+            "title": "Selected Results",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lane",
+          "offered_results",
+          "selected_results",
+          "omitted_results"
+        ],
+        "title": "RetrievalLaneReport",
+        "type": "object"
+      },
+      "RetrievalReason": {
+        "enum": [
+          "trigger",
+          "previous_revision",
+          "direct_target",
+          "provenance",
+          "object_intersection",
+          "lexical",
+          "source_local",
+          "recent_evidence",
+          "successor_history",
+          "counterevidence_candidate",
+          "optional_acceleration",
+          "exact_reference",
+          "semantic",
+          "source",
+          "actor",
+          "temporal",
+          "revision",
+          "lifecycle",
+          "document_neighbor",
+          "fused"
+        ],
+        "title": "RetrievalReason",
+        "type": "string"
+      },
+      "RetrievalSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "access_policy_version": {
+            "minimum": 1,
+            "title": "Access Policy Version",
+            "type": "integer"
+          },
+          "access_scope_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Access Scope Digest",
+            "type": "string"
+          },
+          "binding_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Binding Cutoff Sequence",
+            "type": "integer"
+          },
+          "candidate_backend": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CandidateBackendSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "candidate_backend_omission": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Candidate Backend Omission"
+          },
+          "compiler_version": {
+            "default": "deterministic-query-v3",
+            "minLength": 1,
+            "title": "Compiler Version",
+            "type": "string"
+          },
+          "document_catalog_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Catalog Version",
+            "type": "integer"
+          },
+          "document_entitlement_version": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Document Entitlement Version",
+            "type": "integer"
+          },
+          "evidence_cutoff_sequence": {
+            "minimum": 0,
+            "title": "Evidence Cutoff Sequence",
+            "type": "integer"
+          },
+          "frozen_at": {
+            "format": "date-time",
+            "title": "Frozen At",
+            "type": "string"
+          },
+          "fusion_version": {
+            "default": "integer-rrf-v4",
+            "minLength": 1,
+            "title": "Fusion Version",
+            "type": "string"
+          },
+          "object_cutoff_version": {
+            "minimum": 0,
+            "title": "Object Cutoff Version",
+            "type": "integer"
+          },
+          "program_version": {
+            "default": "retrieval-algebra-v3",
+            "minLength": 1,
+            "title": "Program Version",
+            "type": "string"
+          },
+          "scope_id": {
+            "title": "Scope Id",
+            "type": "string"
+          },
+          "semantic_cutoff_version": {
+            "minimum": 0,
+            "title": "Semantic Cutoff Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scope_id",
+          "frozen_at",
+          "evidence_cutoff_sequence",
+          "semantic_cutoff_version",
+          "object_cutoff_version",
+          "binding_cutoff_sequence",
+          "access_policy_version",
+          "access_scope_digest"
+        ],
+        "title": "RetrievalSnapshot",
+        "type": "object"
+      },
+      "RunHandle": {
+        "additionalProperties": false,
+        "description": "An opaque run-local reference issued to the semantic model.",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/HandleKind"
+          },
+          "token": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "token"
+        ],
+        "title": "RunHandle",
+        "type": "object"
+      },
+      "SearchAnchorSet": {
+        "additionalProperties": false,
+        "properties": {
+          "current_proposition_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Current Proposition Handles",
+            "type": "array"
+          },
+          "historical_proposition_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Historical Proposition Handles",
+            "type": "array"
+          },
+          "mode": {
+            "$ref": "#/$defs/BootstrapMode"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "shown_evidence_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Shown Evidence Handles",
+            "type": "array"
+          },
+          "shown_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Shown Handles",
+            "type": "array"
+          },
+          "source_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Source Handles",
+            "type": "array"
+          },
+          "trigger_evidence_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Trigger Evidence Handles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "SearchAnchorSet",
+        "type": "object"
+      },
+      "SearchReplayPayload": {
+        "additionalProperties": false,
+        "description": "Content-free recipe for access-checked reconstruction of one Search result.",
+        "properties": {
+          "budget_report": {
+            "$ref": "#/$defs/BudgetReport"
+          },
+          "counterevidence_candidate_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Counterevidence Candidate Ids",
+            "type": "array"
+          },
+          "current_proposition_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Current Proposition Ids",
+            "type": "array"
+          },
+          "directly_affected_proposition_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Directly Affected Proposition Ids",
+            "type": "array"
+          },
+          "evidence_candidate_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Candidate Ids",
+            "type": "array"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "historical_proposition_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Historical Proposition Ids",
+            "type": "array"
+          },
+          "information_needs": {
+            "items": {
+              "$ref": "#/$defs/InformationNeedResult"
+            },
+            "title": "Information Needs",
+            "type": "array"
+          },
+          "object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Object Ids",
+            "type": "array"
+          },
+          "plan_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Plan Digest",
+            "type": "string"
+          },
+          "result_count": {
+            "minimum": 0,
+            "title": "Result Count",
+            "type": "integer"
+          },
+          "retrieval_coverage": {
+            "$ref": "#/$defs/CoverageLimitations"
+          },
+          "source_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Source Handles",
+            "type": "array"
+          },
+          "unsettled_reconciliation_coverage": {
+            "$ref": "#/$defs/ReconciliationCoverage"
+          },
+          "version": {
+            "const": 1,
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "why_retrieved": {
+            "items": {
+              "$ref": "#/$defs/WhyRetrieved"
+            },
+            "title": "Why Retrieved",
+            "type": "array"
+          }
+        },
+        "required": [
+          "evidence_ids",
+          "object_ids",
+          "current_proposition_ids",
+          "historical_proposition_ids",
+          "directly_affected_proposition_ids",
+          "source_handles",
+          "evidence_candidate_ids",
+          "counterevidence_candidate_ids",
+          "unsettled_reconciliation_coverage",
+          "retrieval_coverage",
+          "budget_report",
+          "why_retrieved",
+          "information_needs",
+          "plan_digest",
+          "result_count"
+        ],
+        "title": "SearchReplayPayload",
+        "type": "object"
+      },
+      "SearchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "anchors": {
+            "$ref": "#/$defs/SearchAnchorSet"
+          },
+          "budget": {
+            "$ref": "#/$defs/RetrievalBudget",
+            "default": {
+              "max_characters": 20000,
+              "max_results": 20
+            }
+          },
+          "hard_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Hard Object Handles",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "snapshot": {
+            "$ref": "#/$defs/RetrievalSnapshot"
+          }
+        },
+        "required": [
+          "questions",
+          "snapshot",
+          "anchors"
+        ],
+        "title": "SearchRequest",
+        "type": "object"
+      },
+      "WhyRetrieved": {
+        "additionalProperties": false,
+        "properties": {
+          "handle": {
+            "$ref": "#/$defs/RunHandle"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/$defs/RetrievalReason"
+            },
+            "minItems": 1,
+            "title": "Reasons",
+            "type": "array"
+          },
+          "score": {
+            "minimum": 0,
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "handle",
+          "reasons",
+          "score"
+        ],
+        "title": "WhyRetrieved",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "replay": {
+        "$ref": "#/$defs/SearchReplayPayload"
+      },
+      "request": {
+        "$ref": "#/$defs/SearchRequest"
+      }
+    },
+    "required": [
+      "request",
+      "replay"
+    ]
+  },
   "fyralis.semantic_loop.types.ProtocolIssue": {
     "additionalProperties": false,
     "properties": {
@@ -39008,6 +40496,20 @@
             "title": "Materiality",
             "type": "string"
           },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
           "question": {
             "maxLength": 1000,
             "minLength": 1,
@@ -39019,6 +40521,26 @@
             "minLength": 1,
             "title": "Resolution Need",
             "type": "string"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
           },
           "seed_evidence_handles": {
             "items": {
@@ -40036,6 +41558,20 @@
             "title": "Materiality",
             "type": "string"
           },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
           "question": {
             "maxLength": 1000,
             "minLength": 1,
@@ -40047,6 +41583,26 @@
             "minLength": 1,
             "title": "Resolution Need",
             "type": "string"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
           },
           "seed_evidence_handles": {
             "items": {
@@ -42510,6 +44066,93 @@
         "title": "HandleKind",
         "type": "string"
       },
+      "InformationNeedCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "omissions": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Omissions",
+            "type": "array"
+          },
+          "programs_attempted": {
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Programs Attempted",
+            "type": "integer"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "unavailable_pathways": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Unavailable Pathways",
+            "type": "array"
+          }
+        },
+        "required": [
+          "programs_attempted"
+        ],
+        "title": "InformationNeedCoverage",
+        "type": "object"
+      },
+      "InformationNeedResult": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "$ref": "#/$defs/InformationNeedCoverage"
+          },
+          "need_id": {
+            "pattern": "^need-[1-4]$",
+            "title": "Need Id",
+            "type": "string"
+          },
+          "ordinal": {
+            "maximum": 4,
+            "minimum": 1,
+            "title": "Ordinal",
+            "type": "integer"
+          },
+          "program_receipts": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/ProgramReceiptSummary"
+            },
+            "title": "Program Receipts",
+            "type": "array"
+          },
+          "question": {
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "relevant_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Relevant Handles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "need_id",
+          "ordinal",
+          "question",
+          "coverage"
+        ],
+        "title": "InformationNeedResult",
+        "type": "object"
+      },
       "PrincipalContext": {
         "additionalProperties": false,
         "properties": {
@@ -42542,6 +44185,57 @@
           "policy_version"
         ],
         "title": "PrincipalContext",
+        "type": "object"
+      },
+      "PriorSearch": {
+        "additionalProperties": false,
+        "description": "Trusted coordinator-issued Search recipe; no source text is duplicated.",
+        "properties": {
+          "replay": {
+            "$ref": "#/$defs/SearchReplayPayload"
+          },
+          "request": {
+            "$ref": "#/$defs/SearchRequest"
+          }
+        },
+        "required": [
+          "request",
+          "replay"
+        ],
+        "title": "PriorSearch",
+        "type": "object"
+      },
+      "ProgramReceiptSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_count": {
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Candidate Count",
+            "type": "integer"
+          },
+          "pathway": {
+            "minLength": 1,
+            "title": "Pathway",
+            "type": "string"
+          },
+          "program_id": {
+            "minLength": 1,
+            "title": "Program Id",
+            "type": "string"
+          },
+          "unavailable": {
+            "default": false,
+            "title": "Unavailable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "program_id",
+          "pathway",
+          "candidate_count"
+        ],
+        "title": "ProgramReceiptSummary",
         "type": "object"
       },
       "ReconciliationCoverage": {
@@ -42593,6 +44287,27 @@
         ],
         "title": "ResolutionKind",
         "type": "string"
+      },
+      "RetrievalBudget": {
+        "additionalProperties": false,
+        "properties": {
+          "max_characters": {
+            "default": 20000,
+            "maximum": 100000,
+            "minimum": 256,
+            "title": "Max Characters",
+            "type": "integer"
+          },
+          "max_results": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Max Results",
+            "type": "integer"
+          }
+        },
+        "title": "RetrievalBudget",
+        "type": "object"
       },
       "RetrievalLane": {
         "enum": [
@@ -42808,6 +44523,239 @@
         ],
         "title": "RunMode",
         "type": "string"
+      },
+      "SearchAnchorSet": {
+        "additionalProperties": false,
+        "properties": {
+          "current_proposition_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Current Proposition Handles",
+            "type": "array"
+          },
+          "historical_proposition_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Historical Proposition Handles",
+            "type": "array"
+          },
+          "mode": {
+            "$ref": "#/$defs/BootstrapMode"
+          },
+          "object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Object Handles",
+            "type": "array"
+          },
+          "shown_evidence_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Shown Evidence Handles",
+            "type": "array"
+          },
+          "shown_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Shown Handles",
+            "type": "array"
+          },
+          "source_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Source Handles",
+            "type": "array"
+          },
+          "trigger_evidence_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Trigger Evidence Handles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "SearchAnchorSet",
+        "type": "object"
+      },
+      "SearchReplayPayload": {
+        "additionalProperties": false,
+        "description": "Content-free recipe for access-checked reconstruction of one Search result.",
+        "properties": {
+          "budget_report": {
+            "$ref": "#/$defs/BudgetReport"
+          },
+          "counterevidence_candidate_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Counterevidence Candidate Ids",
+            "type": "array"
+          },
+          "current_proposition_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Current Proposition Ids",
+            "type": "array"
+          },
+          "directly_affected_proposition_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Directly Affected Proposition Ids",
+            "type": "array"
+          },
+          "evidence_candidate_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Candidate Ids",
+            "type": "array"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "historical_proposition_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Historical Proposition Ids",
+            "type": "array"
+          },
+          "information_needs": {
+            "items": {
+              "$ref": "#/$defs/InformationNeedResult"
+            },
+            "title": "Information Needs",
+            "type": "array"
+          },
+          "object_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Object Ids",
+            "type": "array"
+          },
+          "plan_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Plan Digest",
+            "type": "string"
+          },
+          "result_count": {
+            "minimum": 0,
+            "title": "Result Count",
+            "type": "integer"
+          },
+          "retrieval_coverage": {
+            "$ref": "#/$defs/CoverageLimitations"
+          },
+          "source_handles": {
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Source Handles",
+            "type": "array"
+          },
+          "unsettled_reconciliation_coverage": {
+            "$ref": "#/$defs/ReconciliationCoverage"
+          },
+          "version": {
+            "const": 1,
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "why_retrieved": {
+            "items": {
+              "$ref": "#/$defs/WhyRetrieved"
+            },
+            "title": "Why Retrieved",
+            "type": "array"
+          }
+        },
+        "required": [
+          "evidence_ids",
+          "object_ids",
+          "current_proposition_ids",
+          "historical_proposition_ids",
+          "directly_affected_proposition_ids",
+          "source_handles",
+          "evidence_candidate_ids",
+          "counterevidence_candidate_ids",
+          "unsettled_reconciliation_coverage",
+          "retrieval_coverage",
+          "budget_report",
+          "why_retrieved",
+          "information_needs",
+          "plan_digest",
+          "result_count"
+        ],
+        "title": "SearchReplayPayload",
+        "type": "object"
+      },
+      "SearchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "anchors": {
+            "$ref": "#/$defs/SearchAnchorSet"
+          },
+          "budget": {
+            "$ref": "#/$defs/RetrievalBudget",
+            "default": {
+              "max_characters": 20000,
+              "max_results": 20
+            }
+          },
+          "hard_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Hard Object Handles",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "snapshot": {
+            "$ref": "#/$defs/RetrievalSnapshot"
+          }
+        },
+        "required": [
+          "questions",
+          "snapshot",
+          "anchors"
+        ],
+        "title": "SearchRequest",
+        "type": "object"
       },
       "SemanticExecutionConfig": {
         "additionalProperties": false,
@@ -43046,6 +44994,14 @@
       },
       "principal": {
         "$ref": "#/$defs/PrincipalContext"
+      },
+      "prior_searches": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/PriorSearch"
+        },
+        "title": "Prior Searches",
+        "type": "array"
       },
       "semantic_run_id": {
         "title": "Semantic Run Id",
@@ -45664,6 +47620,20 @@
             "title": "Materiality",
             "type": "string"
           },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
           "question": {
             "maxLength": 1000,
             "minLength": 1,
@@ -45675,6 +47645,26 @@
             "minLength": 1,
             "title": "Resolution Need",
             "type": "string"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
           },
           "seed_evidence_handles": {
             "items": {
@@ -47955,6 +49945,20 @@
             "title": "Materiality",
             "type": "string"
           },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
           "question": {
             "maxLength": 1000,
             "minLength": 1,
@@ -47966,6 +49970,26 @@
             "minLength": 1,
             "title": "Resolution Need",
             "type": "string"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
           },
           "seed_evidence_handles": {
             "items": {
@@ -49073,6 +51097,20 @@
             "title": "Materiality",
             "type": "string"
           },
+          "novelty_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Novelty Reason"
+          },
           "question": {
             "maxLength": 1000,
             "minLength": 1,
@@ -49084,6 +51122,26 @@
             "minLength": 1,
             "title": "Resolution Need",
             "type": "string"
+          },
+          "reuse_investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reuse Investigation Id"
+          },
+          "reviewed_investigation_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviewed Investigation Ids",
+            "type": "array"
           },
           "seed_evidence_handles": {
             "items": {

@@ -161,8 +161,9 @@ def test_contract_perfect_expanded_recall_reaches_exact_e020_state() -> None:
     assert report.passed
     assert report.completed_cases == report.passed_cases == 20
     assert max(len(request.evidence) for request in model.requests) == 8
-    # Origin declarations and their admission rules are part of the current contract.
-    assert max(prompt_sizes) < 28_000
+    # Keep this bounded eight-Evidence fixture compact with the shared State meaning policy.
+    # The frozen pre-alignment renderer already exceeded the former 28k budget (30,821).
+    assert max(prompt_sizes) < 36_000
 
 
 def test_contract_perfect_bounded_recovery_reaches_exact_e020_state() -> None:

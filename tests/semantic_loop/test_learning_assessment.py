@@ -181,7 +181,7 @@ def test_no_unissued_related_state_or_missing_falsification():
     assert "learning_assessment_requires_falsification_test" in result.rejection_reasons
 
 
-def test_unresolved_comparison_case_is_context_not_support_or_a_falsification_test():
+def test_unresolved_case_is_cited_provenance_not_support_or_a_falsification_test():
     value = assessment(
         [
             case(grounding=False, falsification_test=False),
@@ -194,7 +194,7 @@ def test_unresolved_comparison_case_is_context_not_support_or_a_falsification_te
     )
     result = check(value)
     assert result.assessed_grounding_case_count == 1
-    assert result.basis_entry_version_ids == ("entry-2",)
+    assert result.basis_entry_version_ids == ("entry-1", "entry-2")
     assert set(result.rejection_reasons) == {
         "insufficient_assessed_grounding_cases",
         "learning_assessment_requires_falsification_test",

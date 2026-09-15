@@ -112,7 +112,6 @@ def _request(
             ReconciliationSignalType(
                 signal_type=SIGNAL_TYPE,
                 description="A Jira issue description.",
-
             ),
         ),
         sources=(
@@ -173,8 +172,9 @@ def _request(
     )
 
 
-def test_compile_new_belief_to_add() -> None:
-    request = _request(with_belief=False)
+@pytest.mark.parametrize("scope", ["direct", "affected_existing"])
+def test_compile_new_belief_to_add(scope) -> None:
+    request = _request(with_belief=False, write_scope=scope)
     output = BeliefReconciliationOutput(
         objects=(
             ReconciledObject(
@@ -182,7 +182,6 @@ def test_compile_new_belief_to_add() -> None:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
-
                         topic="execution status",
                         statement="Atlas is currently blocked.",
                         basis_evidence_handles=(E2,),
@@ -199,12 +198,6 @@ def test_compile_new_belief_to_add() -> None:
     assert call.object == ATLAS  # type: ignore[union-attr]
     assert call.add[0].dimension == "execution status"  # type: ignore[union-attr]
     assert call.add[0].lifecycle == ObjectLocalStateLifecycle.CONTINUOUS  # type: ignore[union-attr]
-
-
-
-
-
-
 
 
 def test_compile_changed_existing_belief_to_revision() -> None:
@@ -513,7 +506,6 @@ def test_compile_orders_state_opening_and_activated_decision_deterministically()
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
-
                         topic="execution status",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement="Atlas is blocked by an unresolved security dependency.",
@@ -583,7 +575,6 @@ def test_compile_rejects_duplicate_new_topic() -> None:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
-
                         topic=" Execution   Status ",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement="Atlas remains queued.",
@@ -833,6 +824,7 @@ def test_reconciliation_request_projects_state_only_assimilation_and_source_revi
     assert request.evidence[-1].surface == "Atlas project board"
     assert request.evidence[-1].parent_item_id == "parent-comment"
     from fyralis.providers.codex_cli import _belief_reconciliation_payload
+
     evidence_packet = _belief_reconciliation_payload(request)["evidence"]
     assert evidence_packet[-1]["surface"] == "Atlas project board"
     assert evidence_packet[-1]["parent_item_id"] == "parent-comment"
@@ -1074,3 +1066,27 @@ def test_reconciliation_request_projects_state_only_assimilation_and_source_revi
 
     assert repaired.calls == (NoChangeCall(reason="Fallback control."),)
     assert fallback.called
+
+
+def test_valid_operation_takes_precedence_over_redundant_no_change_label() -> None:
+    output = BeliefReconciliationOutput(
+        objects=(
+            ReconciledObject(
+                object=ATLAS,
+                remove=(
+                    RemovedBelief(
+                        belief=B1,
+                        disposition=ObjectLocalStateCloseDisposition.RESOLVED,
+                        reason="Atlas work completed.",
+                        basis_evidence_handles=(E2,),
+                    ),
+                ),
+            ),
+        ),
+        no_change_evidence_handles=(E2,),
+    )
+    response = compile_reconciliation(_request(), output)
+    assert len(response.calls) == 1
+    assert response.calls[0].close[0].entry == B1
+    # Accounting normalization must not erase a proposed operation or fabricate a no-change act.
+    assert not isinstance(response.calls[0], NoChangeCall)

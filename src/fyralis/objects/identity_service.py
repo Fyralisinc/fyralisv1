@@ -23,7 +23,7 @@ from fyralis.objects.discovery import (
     IdentityValidationError,
     validate_identity_output,
 )
-from fyralis.objects.identity_context import IdentityContextReader
+from fyralis.objects.identity_context import IdentityContextReader, identity_candidate_names
 from fyralis.objects.payload import normalize_alias
 from fyralis.objects.postgres import (
     ConnectionFactory,
@@ -72,6 +72,7 @@ class PreparedIdentity(Contract):
 
     context: IdentityContext
     result: IdentityResult | None = None
+    output: IdentityOutput | None = None
 
 
 class IdentityService:
@@ -218,6 +219,34 @@ class IdentityService:
                 )
             raise
 
+    def preview_compact(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        *,
+        names: tuple[str, ...] | None = None,
+    ) -> IdentityContext:
+        """Candidate orientation without prematurely preparing a later batch member."""
+        trigger = self._evidence.get(tenant, trigger_id, principal)
+        if trigger is None:
+            raise IdentityValidationError("trigger not visible")
+        if names is not None and (not 1 <= len(names) <= 8 or any(len(n) > 200 for n in names)):
+            raise IdentityValidationError("bounded lookup requires one to eight names")
+        normalized = tuple(normalize_alias(n) for n in names) if names is not None else ()
+        context, _ = self._contexts.read(
+            tenant,
+            principal,
+            trigger_id,
+            (),
+            None,
+            candidate_names=normalized
+            if names is not None
+            else identity_candidate_names(trigger.candidate.content),
+            checked_names=normalized,
+        )
+        return context
+
     def prepare(
         self,
         tenant: TenantId,
@@ -227,6 +256,8 @@ class IdentityService:
         *,
         context_ids: tuple[EvidenceId, ...] = (),
         as_of_sequence: int | None = None,
+        compact: bool = False,
+        expected_registry_version: int | None = None,
     ) -> PreparedIdentity:
         """Freeze identity context without invoking a model or releasing source routing."""
         if tenant != principal.tenant_id or not command_id.strip():
@@ -239,6 +270,8 @@ class IdentityService:
             model=self._model.model_version,
             as_of_sequence=as_of_sequence,
         )
+        if compact:
+            request["identity_protocol"] = "compact-v1"
         digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
@@ -266,14 +299,26 @@ class IdentityService:
                         json.dumps(saved["request_json"]["context"])
                     ),
                     result=result,
+                    output=IdentityOutput.model_validate_json(json.dumps(saved["output_json"])),
                 )
             context = IdentityContext.model_validate_json(
                 json.dumps(saved["request_json"]["context"])
             )
         else:
+            trigger = self._evidence.get(tenant, trigger_id, principal)
+            if trigger is None:
+                raise IdentityValidationError("trigger not visible")
+            names = identity_candidate_names(trigger.candidate.content) if compact else None
             context, version = self._contexts.read(
-                tenant, principal, trigger_id, context_ids, as_of_sequence
+                tenant,
+                principal,
+                trigger_id,
+                context_ids,
+                as_of_sequence,
+                candidate_names=names,
             )
+            if expected_registry_version is not None and version != expected_registry_version:
+                raise IdentityValidationError("shared identity registry fence changed")
             envelope = dict(
                 context=context.model_dump(mode="json"), registry_version=version, request=request
             )
@@ -294,6 +339,12 @@ class IdentityService:
                     raise IdentityValidationError(
                         "concurrent identity request; replay after completion"
                     )
+        if (
+            saved
+            and expected_registry_version is not None
+            and (saved["request_json"]["registry_version"] != expected_registry_version)
+        ):
+            raise IdentityValidationError("shared identity prepared fence changed")
         self._authorize_context(tenant, principal, context)
         return PreparedIdentity(context=context)
 
@@ -353,8 +404,21 @@ class IdentityService:
             old = IdentityContext.model_validate_json(json.dumps(saved["request_json"]["context"]))
             ids = tuple(dict.fromkeys((*(s.evidence_id for s in old.context), *evidence_ids)))
             context, version = self._contexts.read(
-                tenant, principal, trigger_id, ids, request["as_of_sequence"]
+                tenant,
+                principal,
+                trigger_id,
+                ids,
+                request["as_of_sequence"],
+                candidate_names=() if request.get("identity_protocol") == "compact-v1" else None,
             )
+            if request.get("identity_protocol") == "compact-v1":
+                context = context.model_copy(
+                    update={
+                        "candidates": old.candidates,
+                        "checked_candidate_names": old.checked_candidate_names,
+                    }
+                )
+                self._authorize_context(tenant, principal, context)
             if version != saved["request_json"]["registry_version"]:
                 raise IdentityValidationError("identity registry changed; prepare a new request")
             cursor.execute(
@@ -366,6 +430,139 @@ class IdentityService:
                     str(tenant),
                     command_id,
                 ),
+            )
+            return context
+
+    def lookup_prepared_objects(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        command_id: str,
+        names: tuple[str, ...],
+    ) -> IdentityContext:
+        """Persist scoped collision checks before creation; no LLM or global enumeration."""
+        if not 1 <= len(names) <= 8 or any(not n.strip() or len(n) > 200 for n in names):
+            raise IdentityValidationError(
+                "lookup requires one to eight names of at most 200 characters"
+            )
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            saved = cursor.execute(
+                "SELECT * FROM objects.identity_runs "
+                "WHERE tenant_id=%s AND command_id=%s FOR UPDATE",
+                (str(tenant), command_id),
+            ).fetchone()
+            if saved is None:
+                raise IdentityValidationError("identity request has not been prepared")
+            request = saved["request_json"]["request"]
+            if (
+                tenant != principal.tenant_id
+                or request["principal"] != principal.model_dump(mode="json")
+                or request["trigger"] != str(trigger_id)
+                or request["model"] != self._model.model_version
+                or request.get("identity_protocol") != "compact-v1"
+            ):
+                raise IdentityValidationError("prepared identity request changed")
+            if saved["status"] != "prepared" or saved["output_json"] is not None:
+                raise IdentityValidationError("identity context is already decided")
+            old = IdentityContext.model_validate_json(json.dumps(saved["request_json"]["context"]))
+            checked = tuple(
+                dict.fromkeys((*old.checked_candidate_names, *(normalize_alias(n) for n in names)))
+            )
+            if len(checked) > 64:
+                raise IdentityValidationError(
+                    "identity lookup budget exhausted; retain uncertainty"
+                )
+            scope = tuple(dict.fromkeys(normalize_alias(n) for n in names))
+            found, version = self._contexts.read(
+                tenant,
+                principal,
+                trigger_id,
+                tuple(s.evidence_id for s in old.context),
+                request["as_of_sequence"],
+                candidate_names=scope,
+                checked_names=scope,
+            )
+            if version != saved["request_json"]["registry_version"]:
+                raise IdentityValidationError("identity registry changed; prepare a new request")
+            candidates = {c.object_id: c for c in (*old.candidates, *found.candidates)}
+            if len(candidates) > 128:
+                raise IdentityValidationError(
+                    "identity candidate budget exhausted; retain uncertainty"
+                )
+            context = old.model_copy(
+                update={
+                    "candidates": tuple(candidates.values()),
+                    "checked_candidate_names": tuple(
+                        dict.fromkeys(
+                            (*old.checked_candidate_names, *found.checked_candidate_names)
+                        )
+                    ),
+                }
+            )
+            self._authorize_context(tenant, principal, context)
+            cursor.execute(
+                "UPDATE objects.identity_runs SET request_json=request_json || %s "
+                "WHERE tenant_id=%s AND command_id=%s",
+                (Jsonb({"context": context.model_dump(mode="json")}), str(tenant), command_id),
+            )
+            return context
+
+    def issue_prepared_objects(
+        self,
+        tenant: TenantId,
+        principal: PrincipalContext,
+        trigger_id: EvidenceId,
+        command_id: str,
+        object_ids: tuple[ObjectId, ...],
+    ) -> IdentityContext:
+        """Trusted coordinator supplies exact previously delivered IDs, never novelty checks."""
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            saved = cursor.execute(
+                "SELECT * FROM objects.identity_runs "
+                "WHERE tenant_id=%s AND command_id=%s FOR UPDATE",
+                (str(tenant), command_id),
+            ).fetchone()
+            if saved is None:
+                raise IdentityValidationError("identity request has not been prepared")
+            request = saved["request_json"]["request"]
+            if (
+                tenant != principal.tenant_id
+                or request["principal"] != principal.model_dump(mode="json")
+                or request["trigger"] != str(trigger_id)
+                or request["model"] != self._model.model_version
+                or request.get("identity_protocol") != "compact-v1"
+            ):
+                raise IdentityValidationError("prepared identity request changed")
+            if saved["status"] != "prepared" or saved["output_json"] is not None:
+                raise IdentityValidationError("identity context is already decided")
+            old = IdentityContext.model_validate_json(json.dumps(saved["request_json"]["context"]))
+            found, version = self._contexts.read(
+                tenant,
+                principal,
+                trigger_id,
+                tuple(s.evidence_id for s in old.context),
+                request["as_of_sequence"],
+                candidate_names=(),
+                candidate_ids=object_ids,
+            )
+            if version != saved["request_json"]["registry_version"]:
+                raise IdentityValidationError("identity registry changed; prepare a new request")
+            if not set(object_ids) <= {c.object_id for c in found.candidates}:
+                raise IdentityValidationError(
+                    "issued candidate is no longer visible in source scope"
+                )
+            candidates = {c.object_id: c for c in (*old.candidates, *found.candidates)}
+            if len(candidates) > 128:
+                raise IdentityValidationError(
+                    "identity candidate budget exhausted; retain uncertainty"
+                )
+            context = old.model_copy(update={"candidates": tuple(candidates.values())})
+            self._authorize_context(tenant, principal, context)
+            cursor.execute(
+                "UPDATE objects.identity_runs SET request_json=request_json || %s "
+                "WHERE tenant_id=%s AND command_id=%s",
+                (Jsonb({"context": context.model_dump(mode="json")}), str(tenant), command_id),
             )
             return context
 

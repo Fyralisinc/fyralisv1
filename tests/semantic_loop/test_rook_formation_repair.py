@@ -138,6 +138,8 @@ def test_recorded_fifteen_additions_pass_corrected_sources_and_real_admission(
         saved.append(result.evidence.evidence_id)
     viewer = principal(tenant)
     retrieval = PostgresRetrieval(connection_factory)
+    from fyralis.retrieval import RetrievalBudget
+
     context = retrieval.bootstrap(
         tenant,
         viewer,
@@ -145,6 +147,7 @@ def test_recorded_fifteen_additions_pass_corrected_sources_and_real_admission(
             mode=BootstrapMode.ASSIMILATION,
             scope_id=RunId("rook-fixed-proposal"),
             trigger_evidence_ids=tuple(saved),
+            budget=RetrievalBudget(max_characters=100_000),
         ),
     )
     by_content = {r["content"]: r["record_id"] for r in rows}

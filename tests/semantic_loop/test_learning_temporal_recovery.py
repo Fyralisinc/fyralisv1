@@ -5,9 +5,6 @@ from pathlib import Path
 import pytest
 
 from fyralis.semantic_loop.learning_reference_repair import (
-    LearningReferenceRepairOutput,
-    LearningReferenceReplacement,
-    apply_reference_repair,
     prepare_reference_repair,
 )
 from fyralis.semantic_loop.scientific_learning import (
@@ -49,28 +46,13 @@ def test_pending_observations_ground_an_inquiry_without_supporting_its_hypothesi
         validate_learning_basis(request.trajectories, empty)
 
 
-def test_live_terminal_punctuation_error_has_only_an_exact_source_span_repair():
+def test_live_terminal_punctuation_resolves_to_exact_source_without_a_repair():
     request, raw, output = packet("quote")
-    with pytest.raises(ValueError, match="unsupported quote"):
-        validate_learning_assessment_references(request, output)
-    repair = prepare_reference_repair(request, raw)
-    assert repair is not None and len(repair.issues) == 3
-    assert all(i.path.endswith("/quote") and len(i.issued_references) == 1 for i in repair.issues)
-    patch = LearningReferenceRepairOutput(
-        replacements=tuple(
-            LearningReferenceReplacement(path=i.path, replacement=i.issued_references[0])
-            for i in repair.issues
-        )
-    )
-    recovered = apply_reference_repair(repair, patch)
-    validate_learning_assessment_references(
-        request.model_copy(update={"repair": repair}), recovered
-    )
-    assert recovered.proposal == output.proposal and recovered.reason == output.reason
-    assert [c.grounding for c in recovered.assessment.cases] == [
-        c.grounding for c in output.assessment.cases
-    ]
-    assert repair.rejected_response_json.encode() == raw
+    # The current resolver accepts source-equivalent terminal clause punctuation.
+    # Keep the captured failed receipt unchanged; no new model call is necessary.
+    validate_learning_assessment_references(request, output)
+    assert prepare_reference_repair(request, raw) is None
+    assert output.model_dump(mode="json")["proposal"] is not None
 
 
 def test_unsupported_words_are_not_repaired_as_punctuation():

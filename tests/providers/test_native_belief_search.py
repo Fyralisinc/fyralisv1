@@ -27,9 +27,12 @@ from tests.providers.test_codex_cli import _request
 
 def native_turn():
     base = _request()
+    # Native tool schemas use production h_* Object handles, unlike the older text fixture.
+    object_handle = RunHandle(kind=HandleKind.OBJECT, token="h_object_1")
     evidence = base.context.visible_evidence[0].model_copy(
         update={
             "handle": RunHandle(kind=HandleKind.EVIDENCE, token="h_trigger"),
+            "bound_object_handles": (object_handle,),
             "signal_type": "issue_tracker.issue.fields.description",
             "content": "Atlas approval is unclear; the governing record is missing here.",
         }
@@ -43,10 +46,15 @@ def native_turn():
                 SemanticToolName.UPDATE_OBJECT_STATE,
                 SemanticToolName.NO_CHANGE,
             ),
-            "object_state_target_handles": (base.context.resolved_objects[0].handle,),
+            "object_state_target_handles": (object_handle,),
             "context": base.context.model_copy(
                 update={
                     "visible_evidence": (evidence,),
+                    "resolved_objects": (
+                        base.context.resolved_objects[0].model_copy(
+                            update={"handle": object_handle}
+                        ),
+                    ),
                     "trigger": base.context.trigger.model_copy(
                         update={
                             "evidence_handle": evidence.handle,
@@ -131,7 +139,7 @@ def test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication
                                 "decision": "current",
                                 "stable_question": "What is Atlas launch approval?",
                                 "current_answer": "Atlas launch approval is granted.",
-                                "retains_existing_meaning": False,
+                                "inherit_prior_support": False,
                                 "admission_path": "direct_durable",
                                 "consequence": "The approval governs Atlas launch.",
                                 "basis_evidence_handles": [
@@ -150,6 +158,7 @@ def test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication
         }
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         assert '"search_questions"' not in json.dumps(schema)
+        result = {"result": result}
         jsonschema.validate(result, schema)
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(result))
         return subprocess.CompletedProcess(command, 0, "", "")

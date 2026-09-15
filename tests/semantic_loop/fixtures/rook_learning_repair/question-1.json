@@ -1,0 +1,241 @@
+{
+  "provenance": "run-20260912T164933Z/rook-2-whole; exact rejected response and subset of issued context",
+  "request": {
+    "seed_id": "qualification-rook:seed:1:5c6074e9d35b",
+    "hypothesis": "Across the completed Anchor ANC-51 documentation closeout, Quarry QRY-32 shipment, Cedar workshop-draft submission, and Harbor shadow-pilot acceptance, which adjacent broader claims remained unestablished, and does comparing the completion artifact with its explicit exclusions reveal a reusable boundary between a finished milestone and broader product, research, or deployment readiness?",
+    "why_useful": "The frontier records four concrete but different completion events: a documentation correction that did not change the engine or acceptance evidence, a bounded idle-buffer release that did not cover Quarry\u2019s full roadmap, a paper submission that did not establish review acceptance or production integration, and a customer pilot acceptance that did not establish purchase, general availability, or multi-region authorization. Comparing what each artifact actually completed with what remained outside it could establish whether these cases share a bounded milestone-versus-readiness distinction without treating any single event as a general rule.",
+    "target_entry_version_id": null,
+    "investigation": null,
+    "trajectories": [
+      {
+        "trajectory_id": "case:obj_4276928746a977687908820540cadb3b",
+        "episode_id": "object:obj_4276928746a977687908820540cadb3b",
+        "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "context_truncated": true,
+        "entries": [
+          {
+            "object_id": "obj_4276928746a977687908820540cadb3b",
+            "state_version": 10,
+            "state_effect_digest": "7ecc75f401e62f04d76348c1d752d79650f6acd7ea0a0b8d9cd233cbde54ca50",
+            "entry_version_id": "olstev_70a76774f29313c15b60250ba6669818",
+            "dimension": "Who owns and reviews Quarry's QRY-32 idle-buffer work?",
+            "statement": "Attributed report: Mei Tan accepted responsibility for Quarry's bounded QRY-32 idle-readback-buffer implementation, while Evan Brooks remained the design and storage-change reviewer; Mei Tan explicitly said the assignment did not cover Quarry's full cold-tier roadmap. On July 28, Mei Tan and Nikhil Rao reported that the first requested acceptance run passed with the capture and tier pinned and Nikhil Rao already agreed as receiver. The issue moved from Review to Done with Mei Tan still assigned, and Evan Brooks had reviewed the storage design. By August 24, Evan Brooks reported that QRY-32 had shipped and remained shipped; the completed scope remained the idle-buffer release rather than all Quarry performance work.",
+            "source_lineage_ids": [
+              "ev_1d8512379c4aae9504e992a873998414",
+              "ev_50ca35ecd69dc3d7cce5caeabc514bf6",
+              "ev_6a3785f842118927b152668e254c502b",
+              "ev_764877607f5606a7b66ffda1f2dcf72a",
+              "ev_8c3f6decf8ab207d11d477a76a230a58",
+              "ev_984c77af5d2d4054f0b9d363a139d28c",
+              "ev_f03c72a56e89da28f182394881ab2784"
+            ]
+          }
+        ]
+      },
+      {
+        "trajectory_id": "case:obj_a63b7499a21c0afca0c7046da77d35f9",
+        "episode_id": "object:obj_a63b7499a21c0afca0c7046da77d35f9",
+        "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "context_truncated": true,
+        "entries": [
+          {
+            "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+            "state_version": 24,
+            "state_effect_digest": "4a4b4589817cb1a6a707d107477b4524a25bfe1451680e08c138342259e8c0bb",
+            "entry_version_id": "olstev_d323f661d572c1bc39af1d3eff665888",
+            "dimension": "What is the scope and target timing of the Juniper Fleet shadow pilot for Harbor?",
+            "statement": "Attributed report: Harbor's Juniper Fleet pilot scope is a single-region, fixed-scheduling, read-only shadow whose isolated output does not serve operational dashboards; Loom, multi-region, general availability, and deletion guarantees remain outside scope. Morgan Bell accepted the written scope, including keeping JF-9 visible but outside the latency gate, and the mirrored feed was enabled at 11:12 UTC on August 7. On August 28, Morgan Bell and Juniper Fleet's operations lead accepted the outcome of the agreed shadow-pilot scope with the JF-9 exception and unresolved backup-deletion question acknowledged. This milestone did not establish a purchase, broader launch authorization, general availability, or an approved launch date for multi-region work.",
+            "source_lineage_ids": [
+              "ev_1014906586c7dd456eae9b7be6559c38",
+              "ev_17cfbd302ebc6e45c4b714116ae5658b",
+              "ev_1b103a8387b67cf9ca2542dffe40c6bb",
+              "ev_2292ccff76829af332ed72c0c1463a1d",
+              "ev_283f9d2f21f6b9e45aa3003046a0063d",
+              "ev_2b1287d506bca2ac4fd6744e56647794",
+              "ev_3cc9054d8ffbfbc173bd1e70a597f4c9",
+              "ev_4732529744f93b90604d776656134d00",
+              "ev_5719f0158a9575cdac4d487e7cb7ee9a",
+              "ev_5938cb02a8ce163698d01317e93bcea0",
+              "ev_5b2d8e918574038f80e87aad555a6c58",
+              "ev_5c629f396cfc72f4ce71435abcdb18f0",
+              "ev_620d85125ff3b11a6099ba27f022cf1b",
+              "ev_72cfe1e9843f85b255d782b536ec3eec",
+              "ev_7b838bb4d103e8b832aecab0331695af",
+              "ev_93d98ac4d52acad2671b2f8077df7b65",
+              "ev_9fb946b1379118ce7434fe736eb32f83",
+              "ev_9ff0726bc67268e0be0b0d8ebdc40063",
+              "ev_a6b9f69451810a119e32fd0e6f7fdc6c",
+              "ev_ae37992db1608e18379e25c499fdf222",
+              "ev_d45579e88178a6bf310c5d6377c063de",
+              "ev_dd7fcb2d180adc64405cbc12146cc40e"
+            ]
+          }
+        ]
+      },
+      {
+        "trajectory_id": "case:obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "episode_id": "object:obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "context_truncated": true,
+        "entries": [
+          {
+            "object_id": "obj_ec27be9d6721c7737e1138c34d19cc6e",
+            "state_version": 15,
+            "state_effect_digest": "18289627c7279a070efe6367eaace1f1e10b160541cc746cb00639043f42f245",
+            "entry_version_id": "olstev_8776f712282009566b310d890c45762e",
+            "dimension": "What did Anchor's ANC-51 documentation follow-up change?",
+            "statement": "Attributed report: Anchor's ANC-51 documentation follow-up was completed with Bea Collins assigned, and the sequence description was corrected to match the accepted reset order. Evan Brooks and the ANC-51 issue explicitly reported that this documentation closeout did not change the underlying ANC-46 30-run result, add an engine change or deployment, supply a new acceptance run, or establish multi-region failover.",
+            "source_lineage_ids": [
+              "ev_0449f9a5486271a341fe360eb3c0817d",
+              "ev_46fcf2cdc5b52fba18663de5050a50a3"
+            ]
+          }
+        ]
+      },
+      {
+        "trajectory_id": "case:obj_f6beb27166feb810fdde045292826e5d",
+        "episode_id": "object:obj_f6beb27166feb810fdde045292826e5d",
+        "access_scope_digest": "7bed83284bbec06d4dce6b01ab06859fdc8b67d1bd36a33197e65da4456410b7",
+        "entries": [
+          {
+            "object_id": "obj_f6beb27166feb810fdde045292826e5d",
+            "state_version": 4,
+            "state_effect_digest": "576f3223fe62631ddf30691fb509c11b2a717351931e6bde02c810ee81a585df",
+            "entry_version_id": "olstev_02ee7154c3ec9de41a28643419ce8f26",
+            "dimension": "What is the status and scope of Cedar's workshop-draft submission?",
+            "statement": "Attributed report: On August 28, Ilya Sokolov reported that Cedar's workshop draft was submitted and closed the submission task. The completed task establishes submission only; the workshop review outcome, adversarial-key experiments, and production integration remain uncompleted or unestablished, and Cedar remains separate from Harbor's release decision.",
+            "source_lineage_ids": [
+              "ev_2ec9a52e312565d1025f676bcbe53494",
+              "ev_c5321637255bd31103ce9c5929cad1c1"
+            ]
+          }
+        ]
+      }
+    ],
+    "owner_candidates": [
+      {
+        "object_id": "obj_4276928746a977687908820540cadb3b",
+        "object_name": "Quarry",
+        "object_kind": "project"
+      },
+      {
+        "object_id": "obj_a63b7499a21c0afca0c7046da77d35f9",
+        "object_name": "Harbor",
+        "object_kind": "project"
+      },
+      {
+        "object_id": "obj_ec27be9d6721c7737e1138c34d19cc6e",
+        "object_name": "Anchor",
+        "object_kind": "project"
+      },
+      {
+        "object_id": "obj_f6beb27166feb810fdde045292826e5d",
+        "object_name": "Cedar",
+        "object_kind": "project"
+      },
+      {
+        "object_id": "obj_29faf6765d5e317940a97c522673610f",
+        "object_name": "Experiment 12: adaptive operator choice",
+        "object_kind": "document"
+      },
+      {
+        "object_id": "obj_387fe071c3fdacfc8c94d100ef202646",
+        "object_name": "Relay",
+        "object_kind": "project"
+      },
+      {
+        "object_id": "obj_3a664cac897ef28180c1a23c563204fb",
+        "object_name": "Lens",
+        "object_kind": "project"
+      },
+      {
+        "object_id": "obj_e3e51b6cf53051167b936aaeaaf83005",
+        "object_name": "Rook Systems",
+        "object_kind": "organization",
+        "is_company_fallback": true
+      }
+    ],
+    "active_synthesized_entries": [],
+    "search_rounds": []
+  },
+  "output": {
+    "assessment": {
+      "claim_change": "new",
+      "comparison_unit": "A completed milestone paired with the immediately adjacent broader outcomes that the same observed State explicitly says it did not establish.",
+      "cases": [
+        {
+          "scope": "Anchor ANC-51 documentation closeout",
+          "observations": [
+            {
+              "entry_version_id": "olstev_8776f712282009566b310d890c45762e",
+              "quote": "Anchor's ANC-51 documentation follow-up was completed with Bea Collins assigned, and the sequence description was corrected to match the accepted reset order. ... this documentation closeout did not change the underlying ANC-46 30-run result, add an engine change or deployment, supply a new acceptance run, or establish multi-region failover."
+            }
+          ],
+          "grounding": true,
+          "falsification_test": true,
+          "counterexample": false
+        },
+        {
+          "scope": "Quarry QRY-32 idle-buffer shipment",
+          "observations": [
+            {
+              "entry_version_id": "olstev_70a76774f29313c15b60250ba6669818",
+              "quote": "By August 24, Evan Brooks reported that QRY-32 had shipped and remained shipped; the completed scope remained the idle-buffer release rather than all Quarry performance work."
+            }
+          ],
+          "grounding": true,
+          "falsification_test": true,
+          "counterexample": false
+        },
+        {
+          "scope": "Cedar workshop-draft submission",
+          "observations": [
+            {
+              "entry_version_id": "olstev_02ee7154c3ec9de41a28643419ce8f26",
+              "quote": "On August 28, Ilya Sokolov reported that Cedar's workshop draft was submitted and closed the submission task. The completed task establishes submission only; the workshop review outcome, adversarial-key experiments, and production integration remain uncompleted or unestablished."
+            }
+          ],
+          "grounding": true,
+          "falsification_test": true,
+          "counterexample": false
+        },
+        {
+          "scope": "Harbor Juniper Fleet shadow-pilot acceptance",
+          "observations": [
+            {
+              "entry_version_id": "olstev_d323f661d572c1bc39af1d3eff665888",
+              "quote": "On August 28, Morgan Bell and Juniper Fleet's operations lead accepted the outcome of the agreed shadow-pilot scope with the JF-9 exception and unresolved backup-deletion question acknowledged. This milestone did not establish a purchase, broader launch authorization, general availability, or an approved launch date for multi-region work."
+            }
+          ],
+          "grounding": true,
+          "falsification_test": true,
+          "counterexample": false
+        }
+      ],
+      "case_separation": "The cases are four distinct milestone events on four projects with different completed artifacts: documentation, a shipped bounded implementation, a research submission, and a customer pilot outcome. They are not independent estimates of a population rate, and their explicit boundary language may reflect a shared reporting convention; the conclusion is therefore limited to these four observed milestones.",
+      "contribution": "additional_understanding",
+      "contribution_explanation": "Each source separately states its milestone and exclusions; comparing them adds the cross-project understanding that four unlike completion labels all preserve an artifact-specific boundary and cannot be substituted for adjacent readiness claims. It does not claim this occurs for all company milestones or that the wording causes better decisions.",
+      "related_entry_version_ids": [
+        "olstev_8776f712282009566b310d890c45762e",
+        "olstev_70a76774f29313c15b60250ba6669818",
+        "olstev_02ee7154c3ec9de41a28643419ce8f26",
+        "olstev_d323f661d572c1bc39af1d3eff665888"
+      ],
+      "owner_object_id": "obj_e3e51b6cf53051167b936aaeaaf83005",
+      "owner_reason": "This is a bounded cross-project comparison rather than a property of any one project, so the issued Rook Systems company fallback is the appropriate owner."
+    },
+    "decision": "learned_belief",
+    "reason": "Four distinct completed milestones support a bounded cross-project comparison, with each case explicitly preserving adjacent unestablished outcomes and no observed counterexample among the selected cases.",
+    "search_questions": [],
+    "grounding_trajectory_ids": [],
+    "falsification_trajectory_ids": [],
+    "counterexample_trajectory_ids": [],
+    "proposal": {
+      "text": "Across the observed Anchor ANC-51 documentation closeout, Quarry QRY-32 shipment, Cedar workshop-draft submission, and Harbor shadow-pilot acceptance, completion remained bounded to the named artifact or agreed scope: none of those milestones by itself established the adjacent engine or deployment change, full Quarry performance scope, workshop acceptance or production integration, or Harbor purchase, general availability, or multi-region authorization. This is a descriptive relationship limited to these four milestones, not a company-wide frequency or causal rule.",
+      "dimension": "How do bounded milestone completions relate to adjacent readiness claims across Anchor, Quarry, Cedar, and Harbor?",
+      "resolution_test": null,
+      "target_entry_version_id": null,
+      "retire": false
+    }
+  }
+}

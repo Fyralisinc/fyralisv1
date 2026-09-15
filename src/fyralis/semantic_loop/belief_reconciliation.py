@@ -32,6 +32,7 @@ from fyralis.semantic_loop.tools import (
     StateEntryAdd,
     StateEntryClosure,
     StateEntryEpistemicForm,
+    StateEntryKeep,
     StateEntryRevision,
     StateEntrySupport,
     UpdateObjectStateCall,
@@ -55,7 +56,7 @@ from fyralis.semantic_loop.types import (
 )
 
 NonEmpty = Annotated[str, Field(min_length=1)]
-WriteScope = Literal["direct", "visible_support_only", "referenced_close_only"]
+WriteScope = Literal["direct", "affected_existing", "visible_support_only", "referenced_close_only"]
 AdmissionPath = Literal["direct_durable", "existing_consequence", "new_consequence"]
 InvestigationAssessmentDisposition = Literal["open", "covered_existing", "none"]
 ReconciliationInvestigationDecision = Annotated[
@@ -124,6 +125,7 @@ class ReconciliationEvidence(Contract):
 
 
 class ReconciliationBeliefContext(Contract):
+    formation_mode: Literal["observed", "synthesized"] = "observed"
     belief: ObjectLocalStateEntryHandle
     topic: NonEmpty
     lifecycle: ObjectLocalStateLifecycle
@@ -204,6 +206,7 @@ class BeliefReconciliationRequest(Contract):
     trigger_evidence_handles: Annotated[tuple[RunHandle, ...], Field(min_length=1)]
     object_catalog: tuple[ReconciliationIssuedObject, ...]
     objects: tuple[ReconciliationObjectContext, ...]
+    required_state_review_entry_handles: tuple[ObjectLocalStateEntryHandle, ...] = ()
     company_timeline_cutoff: datetime
     company_state_fallback_handle: RunHandle | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -279,6 +282,9 @@ class BeliefReconciliationRequest(Contract):
         )
         if len(belief_tokens) != len(set(belief_tokens)):
             raise ValueError("reconciliation belief handles must be globally unique")
+        required = tuple(handle.token for handle in self.required_state_review_entry_handles)
+        if len(required) != len(set(required)) or not set(required) <= set(belief_tokens):
+            raise ValueError("required State reviews must be unique issued beliefs")
         belief_basis = {
             handle
             for item in self.objects
@@ -374,6 +380,7 @@ class RemovedBelief(Contract):
 
 class ReconciledObject(Contract):
     object: RunHandle
+    keep: tuple[ObjectLocalStateEntryHandle, ...] = ()
     beliefs: Annotated[tuple[ReconciledBelief, ...], Field(max_length=16)] = ()
     remove: Annotated[tuple[RemovedBelief, ...], Field(max_length=16)] = ()
 
@@ -381,10 +388,13 @@ class ReconciledObject(Contract):
     def nonempty_unique_changes(self) -> ReconciledObject:
         if self.object.kind != HandleKind.OBJECT:
             raise ValueError("reconciled target requires an Object handle")
-        if not self.beliefs and not self.remove:
+        if not self.beliefs and not self.remove and not self.keep:
             raise ValueError("reconciled Object requires at least one belief change")
         existing = tuple(item.belief.token for item in self.beliefs if item.belief is not None)
         removed = tuple(item.belief.token for item in self.remove)
+        kept = tuple(item.token for item in self.keep)
+        if len(kept) != len(set(kept)) or set(kept) & (set(existing) | set(removed)):
+            raise ValueError("one belief cannot be kept and otherwise decided together")
         if len(existing) != len(set(existing)) or len(removed) != len(set(removed)):
             raise ValueError("one belief may occur only once in one reconciliation section")
         if set(existing) & set(removed):
@@ -497,11 +507,16 @@ class ReconciliationSemanticModel:
             callable(supports) and supports(request) and callable(getattr(delegate, method, None))
         )
 
+    @property
+    def supports_investigation_lookup(self) -> bool:
+        return bool(getattr(self._reconciler, "supports_investigation_lookup", False))
+
     def deliberate_with_search(
         self,
         request: SemanticTurnRequest,
         execute_search: InlineSearchExecutor,
         current_turn: Callable[[], SemanticTurnRequest],
+        lookup_investigations: Callable[[dict[str, object]], dict[str, object]] | None = None,
     ) -> SemanticTurnResponse:
         if not self.supports_inline_search(request):
             raise SemanticModelPreflightError("inline_search_provider_unsupported")
@@ -511,7 +526,13 @@ class ReconciliationSemanticModel:
             return cast(SemanticTurnResponse, method(request, execute_search, current_turn))
         method = getattr(self._reconciler, "reconcile_beliefs_with_search", None)
         assert callable(method)
-        output = method(request, execute_search, current_turn)
+        output = (
+            method(
+                request, execute_search, current_turn, lookup_investigations=lookup_investigations
+            )
+            if lookup_investigations is not None and self.supports_investigation_lookup
+            else method(request, execute_search, current_turn)
+        )
         return compile_reconciliation(reconciliation_request(current_turn()), output)
 
     def render_prompt(self, request: SemanticTurnRequest) -> str:
@@ -571,11 +592,7 @@ def reconciliation_request(
         entries = () if state is None else state.entries
         if any(entry.dimension is None for entry in entries):
             raise ValueError("legacy dimensionless State must be closed before reconciliation")
-        adapter_scope: WriteScope = (
-            "referenced_close_only"
-            if state is not None and state.write_scope == "affected_existing"
-            else cast(WriteScope, "direct" if state is None else state.write_scope)
-        )
+        adapter_scope: WriteScope = "direct" if state is None else state.write_scope
         objects.append(
             ReconciliationObjectContext(
                 object=handle,
@@ -660,6 +677,7 @@ def reconciliation_request(
             for item in object_by_handle.values()
         ),
         objects=tuple(objects),
+        required_state_review_entry_handles=turn.required_state_review_entry_handles,
         activated_investigations=turn.activated_investigations,
         allowed_tools=tuple(
             item
@@ -743,6 +761,11 @@ def compile_reconciliation(
         revisions: list[StateEntryRevision] = []
         supports: list[StateEntrySupport] = []
         closures: list[StateEntryClosure] = []
+        keeps: list[StateEntryKeep] = []
+        for handle in result.keep:
+            if handle.token not in existing:
+                raise ValueError("reconciliation keeps an inactive or foreign belief")
+            keeps.append(StateEntryKeep(entry=handle, reason="Explicitly reviewed as unaffected."))
         changed_existing: set[str] = set()
 
         for belief in result.beliefs:
@@ -801,6 +824,16 @@ def compile_reconciliation(
                 )
                 accounted.update(independent_triggers)
                 mechanical_no_change.update(basis_triggers - independent_triggers)
+                if (
+                    not independent_triggers
+                    and belief.belief in request.required_state_review_entry_handles
+                ):
+                    keeps.append(
+                        StateEntryKeep(
+                            entry=belief.belief,
+                            reason="Explicit current answer matches the issued answer.",
+                        )
+                    )
                 supports.extend(
                     StateEntrySupport(
                         entry=belief.belief,
@@ -849,20 +882,31 @@ def compile_reconciliation(
                 )
             )
 
-        if additions or revisions or closures or supports:
+        if additions or revisions or closures or supports or keeps:
             calls_by_object[result.object] = UpdateObjectStateCall(
                 object=result.object,
                 add=tuple(additions),
                 revise=tuple(revisions),
                 close=tuple(closures),
                 support=tuple(supports),
+                keep=tuple(keeps),
             )
+
+    reviewed: set[ObjectLocalStateEntryHandle] = set()
+    for call in calls_by_object.values():
+        reviewed.update(item.entry for item in call.keep)
+        reviewed.update(item.entry for item in call.revise)
+        reviewed.update(item.entry for item in call.close)
+        reviewed.update(item.entry for item in call.support)
+    if not set(request.required_state_review_entry_handles) <= reviewed:
+        raise ValueError("required State review decision is missing")
 
     no_change = set(output.no_change_evidence_handles) | mechanical_no_change
     if not no_change <= trigger_evidence:
         raise ValueError("no-change accounting may reference only trigger Evidence")
-    if no_change & accounted:
-        raise ValueError("one trigger cannot be both changed and no-change Evidence")
+    # A source may be unchanged locally yet support another accepted State operation.
+    # Executable operations determine accounting; redundant no-change labels do not veto them.
+    no_change -= accounted
     if complete_trigger_accounting and accounted | no_change != trigger_evidence:
         raise ValueError("every trigger Evidence item must be accounted for exactly once")
 
@@ -950,6 +994,7 @@ def _belief_context(entry: ObjectLocalStateEntryContext) -> ReconciliationBelief
     assert entry.dimension is not None
     return ReconciliationBeliefContext(
         belief=entry.entry,
+        formation_mode=entry.formation_mode,
         topic=entry.dimension,
         lifecycle=entry.lifecycle,
         statement=entry.statement,
