@@ -218,3 +218,5 @@ discovery or original-memory rewrite gates. The branch is not merged.
 2026-09-15 merge acceptance: the user authorized local-main integration with summary precision
 retained as a known non-blocking limitation. This supersedes the earlier merge hold, not the
 remaining semantic-quality proof boundaries. See docs/reports/semantic-consistency-merge-20260915.md.
+
+Local-main fast-forward completed on 2026-09-15 at runtime commit f58ab2c9; no remote push.

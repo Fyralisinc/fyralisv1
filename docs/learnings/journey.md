@@ -1,7 +1,7 @@
 # Implementation journey
 
-Merge acceptance (2026-09-15): user authorized merging the qualified semantic-consistency branch
-into local main with numerical-summary compression recorded as a non-blocking quality limitation.
+Merged into local main (2026-09-15): qualified semantic-consistency runtime commit f58ab2c9
+was fast-forwarded from a20340c4, with numerical-summary compression accepted as non-blocking.
 Targeted source/State/citation gates and 498 provider/app tests pass; this is not complete semantic
 preservation or production qualification. Historical local-main notes and raw receipts are preserved.
 See docs/reports/semantic-consistency-merge-20260915.md for the merge scope and proof boundaries.

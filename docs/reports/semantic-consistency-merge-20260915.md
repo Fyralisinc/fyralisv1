@@ -1,6 +1,6 @@
 # Semantic consistency: accepted local-main integration
 
-The user authorized this merge on 2026-09-15 after accepting residual numerical-summary compression as non-blocking.
+The user authorized this merge on 2026-09-15 after accepting residual numerical-summary compression as non-blocking. Local main fast-forwarded from a20340c4 to runtime commit f58ab2c9. Backup ref: codex/backup-main-before-semantic-20260915. The original main documentation patch also remains in a named stash; its historical content is incorporated in the committed notes. No remote push.
 
 ## Included runtime
 

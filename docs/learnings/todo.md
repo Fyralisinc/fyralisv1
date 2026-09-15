@@ -1454,3 +1454,6 @@ See artifacts/evaluation/merged-learning-worker-v1/report.md.
 not a merge blocker, as explicitly accepted by the user. Complete semantic preservation, autonomous
 discovery and live exercise of the final lookup correction remain unclaimed. Retain regression
 cases and source-grounded answers; original-memory rewrite and production adoption are separate.
+
+2026-09-15 local merge completed at runtime commit f58ab2c9 (fast-forward from a20340c4).
+This closes the local integration gate only; the documented quality limitations remain open.
