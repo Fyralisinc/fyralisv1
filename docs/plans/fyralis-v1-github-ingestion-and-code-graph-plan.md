@@ -1598,3 +1598,25 @@ against a frozen question set, with a new partial authority if they prove determ
 resource-bounded. Implementation, precise call, dynamic-dispatch and impact claims remain closed.
 The full evidence and exact artifact digests are in
 `docs/reports/github-alpen-level2-candidate-quality-20260916.md`.
+
+## 39. GH-J3C exact language-server point-query qualification
+
+GH-J3C is locally complete on 2026-09-16 as an evaluation-only boundary. It adds a strict
+content-free transcript scorer whose output always denies graph-import authority. Every transcript
+binds tool name/version, exact Repository identity and commit, and one normalized answer per frozen
+question; missing, extra, duplicate, ambiguous and wrong answers fail closed.
+
+Against the exact GH-J2 public commits, `gopls v0.16.2` answered all five Go questions and produced
+byte-identical normalized transcripts across two isolated replays. rust-analyzer
+`0.3.3049-standalone` answered four of five across two byte-identical isolated sessions. Its
+`TaskStore::get` result points to the blanket `Arc<T>` implementation rather than the pre-frozen
+trait declaration, so the result remains failed instead of changing the expected answer after
+observation.
+
+Point queries avoid trusting an invalid whole-repository SCIP artifact, but they introduce a
+stateful resource boundary. Observed fresh-process Go queries took 6.44–7.68 seconds and roughly
+1.24–1.60 GiB peak RSS. No graph edge is imported. Before a Go-only partial navigation authority is
+proposed, a persistent-session gate must prove cold/warm behavior, bounded concurrency, restart,
+exact-commit cache invalidation and isolation. Rust requires a separately frozen alternate-target
+or multi-hop rule. The detailed evidence is in
+`docs/reports/github-alpen-language-server-point-quality-20260916.md`.

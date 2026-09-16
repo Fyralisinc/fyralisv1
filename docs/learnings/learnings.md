@@ -5698,3 +5698,15 @@ Future guardrail: inspect an external analyzer's actual command path before runn
 Treat language/build tools as code execution, isolate them at the operating-system boundary, and
 make only sandboxed evidence admissible. A whole-index tool also remains rejected when independent
 validity checks fail, even if a small frozen navigation sample succeeds.
+
+## LRN-20260916-CODE-INDEX-09 — Point navigation avoids whole-index trust, not operational cost
+
+Go language-server point queries answered every frozen target even though the corresponding
+whole-repository SCIP artifact failed lint and one occurrence was ambiguous. The improvement comes
+from asking the language engine a scoped semantic question, not from making the invalid artifact
+safe. Fresh-process queries still consumed seconds and over a GiB each.
+
+Future guardrail: give point-query answers a distinct partial authority and bind caches to exact
+tool/Repository/commit/method/position identity. Require healthy workspace readiness, persistent
+session resource measurements, restart determinism and access rechecks. Never relabel definition
+navigation as complete references, precise calls or impact.

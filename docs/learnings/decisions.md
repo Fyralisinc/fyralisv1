@@ -8835,3 +8835,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Point-query evaluation may proceed provider-free against exact public commits, but implementation,
   precise calls, dynamic dispatch, impact, persistence, model use and production activation remain
   separately gated.
+
+## DEC-20260916-291 — Prefer qualified point navigation over invalid whole-index extraction
+
+- Status: accepted for the GH-J3C evaluation direction only; no graph import, runtime service or
+  production activation is approved.
+- Authority: on 2026-09-16 the project/change owner directed local GitHub graph work to continue
+  after the exact public semantic-index assessment.
+- Decision: treat commit-bound language-server point queries as the next candidate for partial exact
+  navigation instead of filtering or importing the rejected whole-repository SCIP artifacts. Keep
+  the normalized transcript explicitly non-authoritative. Require one exact answer per frozen
+  question and deterministic replay before considering a language-specific runtime boundary.
+- Reason: Go point queries answered 5/5 frozen questions and removed the SCIP token ambiguity,
+  while Rust remained 4/5 under the unchanged target. Point queries therefore improve useful
+  navigation without repairing an invalid artifact, but do not establish complete graph coverage.
+- Consequences: the qualified graph remains Level 1. A Go-only persistent-session prototype may be
+  evaluated next with isolation and resource gates. Rust alternate targets, references,
+  implementations, calls, dynamic dispatch, impact, persistence, model use and activation remain
+  separately gated.

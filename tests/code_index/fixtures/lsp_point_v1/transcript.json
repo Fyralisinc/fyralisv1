@@ -1,0 +1,1 @@
+{"version":"v1","language":"rust","tool":{"name":"synthetic-lsp","version":"1.0.0"},"repository":{"repository_id":101,"full_name":"example/project","commit_sha":"1111111111111111111111111111111111111111"},"answers":[{"question_id":"call-load","locations":[{"path":"src/api.rs","line":4}]},{"question_id":"ref-store","locations":[{"path":"src/api.rs","line":2}]}]}

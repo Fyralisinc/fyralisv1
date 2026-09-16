@@ -37,7 +37,9 @@ dated journey entries are append-only and preserve what happened, including mist
   cross-file Rust/Go semantics, model retrieval or production activation is claimed. GH-J3A froze
   a semantic-index qualification contract, and GH-J3B has now rejected representative
   whole-repository rust-analyzer/scip-go artifacts: each answered 4/5 exact public Alpen navigation
-  questions, but neither passed independent SCIP lint. No Rust/Go semantic edge is imported.
+  questions, but neither passed independent SCIP lint. GH-J3C now shows deterministic language-
+  server point navigation at 5/5 for Go and 4/5 for Rust, but its transcripts explicitly authorize
+  no import. No Rust/Go semantic edge is imported.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15452,3 +15454,44 @@ repository-wide pytest run remains non-green on the pre-existing evaluation/scri
 ignored `artifacts/evaluation/...` bundles are absent from this checkout; no code-index test failed.
 Repository-wide formatting remains independently non-green on 81 pre-existing files (683 files
 formatted). Neither broader baseline is described as passing.
+
+## 2026-09-16 — Completed GH-J3C language-server point-query qualification
+
+Tests were written first and failed because no point-query transcript contract existed. The new
+evaluation-only scorer binds exact tool and Repository/commit identity, requires exactly one answer
+for every frozen question, rejects malformed/missing/extra/duplicate/ambiguous/wrong data and
+always denies graph-import authority. Its immutable sanitized fixture authorizes neither runtime
+nor import.
+
+`gopls v0.16.2` answered all five exact Go questions and produced byte-identical normalized
+transcripts across two isolated runs. rust-analyzer `0.3.3049-standalone` answered four of five and
+also replayed byte-identically. The Rust failure is retained: `TaskStore::get` resolves to the
+blanket `Arc<T>` implementation rather than the frozen trait declaration. No post-observation
+fixture edit was made.
+
+Both accepted runs used no-network Bubblewrap isolation, read-only source/tool inputs and only
+external disposable writable caches. An initial Rust client issued requests before a healthy
+quiescent workspace and its empty answers were rejected; the corrected client waits for explicit
+server readiness. One Go replay used the wrong working directory, failed immediately and produced
+no accepted transcript. Reproducible module/build caches were deleted; protected transcripts,
+raw diagnostic output, timings and pinned tool binaries remain external.
+
+Lifecycle accounting:
+
+- Added: an evaluation-only point-transcript scorer, immutable sanitized fixture/tests, an exact
+  public quality report and protected external evidence.
+- Modified: the GitHub plan and decision/TODO/learning records only.
+- Superseded: point queries are now the preferred candidate experiment over whole-index filtering;
+  no existing runtime or authority is superseded.
+- Retired or deleted: reproducible external Go/Cargo query caches only.
+- Preserved: qualified Level-1 graphs, Python SCIP import, embeddings, acquisition,
+  Evidence/Object/State/Think, connectors, schemas and deployment behavior.
+- Deferred: a Go persistent-session operational gate, a Rust alternate-target contract and all
+  Rust/Go semantic import/reference/implementation/call/impact activation remain TODO-20260916-087.
+
+Validation passed all six point-transcript tests, the combined point/SCIP qualification tests, the
+provider-free code-index suite with expected PostgreSQL skips, repository Ruff lint, strict mypy
+across 208 source files, architecture, public-contract, release-input and diff checks, plus
+changed-file formatting. The immediately preceding GH-J3B repository-wide run remains explicitly
+non-green on missing ignored evaluation artifacts, and repository-wide formatting remains
+non-green on 81 pre-existing files; this isolated boundary does not relabel either baseline.
