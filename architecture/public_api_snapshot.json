@@ -1482,6 +1482,155 @@
       "error_digests"
     ]
   },
+  "fyralis.code_index.types.CodeIndexAuthorityV1": {
+    "additionalProperties": false,
+    "properties": {
+      "active": {
+        "title": "Active",
+        "type": "boolean"
+      },
+      "allowed_repository_ids": {
+        "items": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "title": "Allowed Repository Ids",
+        "type": "array"
+      },
+      "connector_installation_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "active",
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "allowed_repository_ids"
+    ]
+  },
+  "fyralis.code_index.types.CodeIndexBuildReceiptV1": {
+    "additionalProperties": false,
+    "properties": {
+      "analyzed_blobs": {
+        "minimum": 0,
+        "title": "Analyzed Blobs",
+        "type": "integer"
+      },
+      "chunk_count": {
+        "minimum": 0,
+        "title": "Chunk Count",
+        "type": "integer"
+      },
+      "edge_count": {
+        "minimum": 0,
+        "title": "Edge Count",
+        "type": "integer"
+      },
+      "error_digests": {
+        "items": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "title": "Error Digests",
+        "type": "array"
+      },
+      "excluded_files": {
+        "minimum": 0,
+        "title": "Excluded Files",
+        "type": "integer"
+      },
+      "failed_files": {
+        "minimum": 0,
+        "title": "Failed Files",
+        "type": "integer"
+      },
+      "generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Generation Id",
+        "type": "string"
+      },
+      "graph_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Graph Digest",
+        "type": "string"
+      },
+      "parsed_files": {
+        "minimum": 0,
+        "title": "Parsed Files",
+        "type": "integer"
+      },
+      "reused_blob_analyses": {
+        "minimum": 0,
+        "title": "Reused Blob Analyses",
+        "type": "integer"
+      },
+      "schema_version": {
+        "const": "code-index-build-v1",
+        "default": "code-index-build-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "selected_files": {
+        "minimum": 0,
+        "title": "Selected Files",
+        "type": "integer"
+      },
+      "status": {
+        "const": "current",
+        "title": "Status",
+        "type": "string"
+      },
+      "symbol_count": {
+        "minimum": 0,
+        "title": "Symbol Count",
+        "type": "integer"
+      },
+      "total_files": {
+        "minimum": 0,
+        "title": "Total Files",
+        "type": "integer"
+      },
+      "tree_sitter_complete": {
+        "title": "Tree Sitter Complete",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "generation_id",
+      "status",
+      "graph_digest",
+      "total_files",
+      "selected_files",
+      "parsed_files",
+      "excluded_files",
+      "failed_files",
+      "reused_blob_analyses",
+      "analyzed_blobs",
+      "chunk_count",
+      "symbol_count",
+      "edge_count",
+      "tree_sitter_complete",
+      "error_digests"
+    ]
+  },
   "fyralis.code_index.types.CodeIndexGenerationIdentityV1": {
     "additionalProperties": false,
     "properties": {
@@ -1796,6 +1945,94 @@
     "required": [
       "node_kind",
       "node_key"
+    ]
+  },
+  "fyralis.code_index.types.CodeSearchHitV1": {
+    "additionalProperties": false,
+    "properties": {
+      "end_line": {
+        "minimum": 1,
+        "title": "End Line",
+        "type": "integer"
+      },
+      "generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Generation Id",
+        "type": "string"
+      },
+      "hit_kind": {
+        "enum": [
+          "chunk",
+          "symbol"
+        ],
+        "title": "Hit Kind",
+        "type": "string"
+      },
+      "node_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Node Key",
+        "type": "string"
+      },
+      "path": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Path",
+        "type": "string"
+      },
+      "provider_repository_id": {
+        "minimum": 1,
+        "title": "Provider Repository Id",
+        "type": "integer"
+      },
+      "qualified_name": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Qualified Name"
+      },
+      "repository_commit_sha": {
+        "pattern": "^[a-f0-9]{40}$",
+        "title": "Repository Commit Sha",
+        "type": "string"
+      },
+      "start_line": {
+        "minimum": 1,
+        "title": "Start Line",
+        "type": "integer"
+      },
+      "text": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Text"
+      }
+    },
+    "required": [
+      "hit_kind",
+      "node_key",
+      "generation_id",
+      "provider_repository_id",
+      "repository_commit_sha",
+      "path",
+      "start_line",
+      "end_line",
+      "qualified_name",
+      "text"
     ]
   },
   "fyralis.code_index.types.CodeSymbolV1": {

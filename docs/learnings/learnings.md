@@ -5570,3 +5570,15 @@ mandatory discarded accessible comment meaning and turned a valid provider respo
 assertion failure. Preserve unrestricted content under its exact source, Project and issue
 identities; attach a Person only when the provider supplies an immutable actor ID. Never invent an
 `Anonymous` identity, and test both absent and present attribution in the same capture.
+
+## LRN-20260916-CODE-INDEX-01 — Qualified names are not unique syntax occurrences
+
+Python overload declarations intentionally repeat one qualified function name. A chunk locator
+based only on its structural names therefore collapsed distinct source occurrences and generated
+duplicate parent/child and self-neighbor edges, even though symbol IDs already carried exact spans.
+
+Every derived syntax occurrence must include an exact source locator as well as its human-readable
+structural path. Parentage and sibling grouping must use that occurrence path rather than the
+possibly repeated qualified name. Test overloads and repeated nested declarations, require unique
+chunk/symbol/edge IDs, and run at least one exact real-repository corpus before treating sanitized
+syntax fixtures as adequate.

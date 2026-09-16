@@ -13,6 +13,8 @@ dependencies = [
   "pydantic>=2.11,<3",
   "psycopg[binary]>=3.2,<4",
   "uvicorn>=0.35,<1",
+  "tree-sitter==0.25.2",
+  "tree-sitter-python==0.25.0",
 ]
 
 [project.scripts]

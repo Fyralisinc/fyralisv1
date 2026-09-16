@@ -13,11 +13,13 @@ from fyralis.code_index import (
     CodeEdgeV1,
     CodeFileV1,
     CodeGraphCoverageV1,
+    CodeIndexAuthorityV1,
     CodeIndexGenerationIdentityV1,
     CodeIndexGenerationStatusV1,
     CodeIndexGenerationV1,
     CodeNodeKindV1,
     CodeNodeReferenceV1,
+    CodeSearchHitV1,
     CodeSymbolV1,
     canonical_code_index_generation_identity_bytes_v1,
     derive_code_index_generation_id_v1,
@@ -65,6 +67,46 @@ def test_generation_is_bound_to_exact_authority_commit_and_policy_digests() -> N
                     "tree_sitter_grammars": ["python@synthetic-v1", "python@synthetic-v1"],
                 },
             },
+        )
+
+
+def test_runtime_authority_can_represent_total_repository_revocation() -> None:
+    authority = CodeIndexAuthorityV1(
+        active=True,
+        tenant_id="tenant-synthetic",
+        source_instance_id="github:synthetic",
+        connector_installation_id="installation-synthetic",
+        installation_generation=3,
+        allowed_repository_ids=(),
+    )
+
+    assert authority.allowed_repository_ids == ()
+
+
+def test_search_hit_payload_is_discriminated_by_hit_kind() -> None:
+    base = {
+        "node_key": "chunk_v1_" + "1" * 64,
+        "generation_id": "gix_v1_" + "2" * 64,
+        "provider_repository_id": 501,
+        "repository_commit_sha": "a" * 40,
+        "path": "src/retry.py",
+        "start_line": 1,
+        "end_line": 2,
+    }
+
+    with pytest.raises(ValidationError, match="chunk hit"):
+        CodeSearchHitV1(
+            **base,
+            hit_kind="chunk",
+            qualified_name="retry.resume",
+            text="def resume(): ...",
+        )
+    with pytest.raises(ValidationError, match="symbol hit"):
+        CodeSearchHitV1(
+            **base,
+            hit_kind="symbol",
+            qualified_name="retry.resume",
+            text="def resume(): ...",
         )
 
 

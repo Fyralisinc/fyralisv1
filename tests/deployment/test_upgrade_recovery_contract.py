@@ -279,7 +279,7 @@ def test_artifact_evidence_is_derived_from_exact_manifest_and_wheel(tmp_path: Pa
     assert evidence.wheel_digest == hashlib.sha256(wheel.read_bytes()).hexdigest()
     assert evidence.database_access_policy_digest == hashlib.sha256(POLICY.read_bytes()).hexdigest()
     assert evidence.migration_set_digest == bundle.migration_set_digest
-    assert len(inventory) == 56
+    assert len(inventory) == 57
 
     wheel.write_bytes(wheel.read_bytes() + b"tampered")
     with pytest.raises(RuntimeError, match="wheel digest"):
@@ -356,7 +356,7 @@ def test_artifact_loader_inspects_the_same_wheel_bytes_it_hashes(
     evidence, inventory = load_artifact_evidence(manifest_path, wheel)
 
     assert evidence.wheel_digest == hashlib.sha256(original_wheel).hexdigest()
-    assert len(inventory) == 56
+    assert len(inventory) == 57
     assert wheel.read_bytes() == b"replacement after captured read"
 
 

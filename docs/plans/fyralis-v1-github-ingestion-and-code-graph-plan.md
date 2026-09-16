@@ -2,8 +2,8 @@
 
 - **Date:** 2026-09-16
 - **Status:** architecture accepted by the project/change owner on 2026-09-16 under DEC-277
-- **Implementation authorization:** GH-A contracts and fixtures only; no migration, provider
-  access, credential use, model change, production transport, or activation
+- **Implementation authorization:** local/provider-free GH-A through GH-E; no live provider access,
+  credential use, model change, production transport, deployment, or activation
 - **Initial target:** GitHub Cloud, local/provider-free qualification first
 - **Later target:** the governed S3/Kafka production path and separate GitHub live qualification
 - **Research basis:**
@@ -1171,3 +1171,48 @@ This local access fence is deliberately not a production authorization overlay o
 provider-authority store. It cannot authorize a live worker, user-specific visibility, a deployed
 role or model egress. Live GitHub, graph extraction, Kafka/S3, production access lifecycle and
 production Think activation remain in GH-I, GH-E–H, GH-K and the governing production gates.
+
+## 25. GH-E implementation record
+
+GH-E is locally complete on 2026-09-16 for Python only. The required extraction comparison selected
+a small V1-owned Tree-sitter pipeline over CocoIndex for this boundary. Official Tree-sitter Python
+bindings and the Python grammar provide the exact concrete syntax tree and byte/point ranges needed
+by the accepted graph contract with two pinned packages. CocoIndex provides a broader incremental
+dataflow, lineage, scheduling and target-maintenance control plane; adopting it here would duplicate
+Fyralis-owned generation identity, PostgreSQL projection, access checks, receipts, recovery and
+atomic promotion before measured evidence justified that second architecture. This is a scoped
+selection, not a permanent rejection of CocoIndex. Sources:
+[Tree-sitter Python](https://github.com/tree-sitter/py-tree-sitter/blob/master/README.md) and
+[CocoIndex](https://github.com/cocoindex-io/cocoindex).
+The lock contains exact versions and hashes; both installed distributions include MIT license
+files, support Python 3.12, and introduce no runtime service, credential, network or build execution.
+
+The derived PostgreSQL projection now stores exact-commit generations, a single access-hideable
+current Repository head, Level-0 file inventory, tenant/path/content-addressed analysis reuse,
+Python module/class/function/method chunks and symbols, structural edges, coverage and a
+content-free build receipt. Builds are serialized per tenant/source/Repository, staged and promoted
+atomically. A crash before promotion rolls back all staged rows. Rebuilding the same generation is
+idempotent only when its graph digest is identical; different output is an integrity conflict.
+
+Every build and query revalidates active tenant, source, connector installation, installation
+generation and Repository allowlist authority. `.git`, virtual environments, dependency/vendor and
+build directories are pruned; symlinks, binary/invalid UTF-8, oversized and unsupported-language
+files are excluded explicitly. Only current visible generations participate in bounded lexical,
+exact-symbol or structural-neighbor retrieval. Python parse errors produce partial coverage and
+never a false completeness claim.
+
+Provider-free qualification covers 50,000 synthetic inventory paths, Unicode, overloads, malformed
+syntax, repeated-name lexical parentage, add/edit/delete behavior, unchanged-blob reuse, duplicate
+concurrent builds through one service, crash/retry, same-generation conflicts,
+cross-tenant/access/install-generation denial, bounded returned source text and structural
+expansion.
+An exact archive of V1 commit `ed64514ab57b0a5f625eaf8e3632a741be638478` produced 988 files,
+573 parsed Python files, 8,619 chunks, 8,046 symbols and 39,082 structural edges with zero parse
+failures; exact-symbol lookup found `IngestionCoordinator`, and replay returned the identical
+receipt. That proof used a disposable database and no provider, credential, model or networked
+analyzer.
+
+GH-E adds no SCIP, embeddings, manifest/workflow edges, code-to-State contract, model call, live
+GitHub access, Kafka/S3, worker, deployment or production activation. The code graph remains a
+rebuildable answer/search projection and cannot support canonical Evidence or State. GH-F remains a
+separate value/embedding gate; GH-G remains the first possible SCIP gate.

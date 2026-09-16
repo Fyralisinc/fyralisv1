@@ -8558,3 +8558,11 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   source references and freshly supplied installation/access authority. The provider-free Think
   preflight and controller bind and recheck that authority; this is a local proof, not a durable
   production access overlay, live-provider approval, model-egress approval or Think activation.
+- GH-E implementation: select Python as the first provider-free language and use pinned
+  `tree-sitter==0.25.2` plus `tree-sitter-python==0.25.0` in a small V1-owned structural pipeline.
+  Do not adopt CocoIndex in this boundary because its persistent incremental/control-plane layer
+  overlaps Fyralis-owned generation, PostgreSQL, lineage, recovery, access and promotion semantics;
+  reconsider it only against measured maintenance value. Store Level-0/1 output as a rebuildable
+  exact-commit PostgreSQL projection, require current installation/Repository authority for every
+  build and query, and keep it outside Evidence, Objects, State and model inputs. This authorizes no
+  live GitHub access, SCIP, embeddings, model integration, production transport or activation.

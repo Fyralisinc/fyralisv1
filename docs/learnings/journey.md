@@ -10,7 +10,7 @@ dated journey entries are append-only and preserve what happened, including mist
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
   access by the merge itself.
-- GitHub now has an accepted two-lane architecture and GH-A through GH-D are locally complete.
+- GitHub now has an accepted two-lane architecture and GH-A through GH-E are locally complete.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -18,7 +18,8 @@ dated journey entries are append-only and preserve what happened, including mist
   migration, canonical Evidence write, graph runtime, model change or production transport. GH-B
   adds disabled provider-free acquisition/webhook verification; GH-C adds sealed local replay,
   deterministic normalization and trusted pure Evidence adaptation; GH-D adds guarded PostgreSQL
-  import, exact Repository/actor grounding, current-access fencing and provider-free Think proof.
+  import, exact Repository/actor grounding, current-access fencing and provider-free Think proof;
+  GH-E adds a Python-only exact-commit file/syntax graph with guarded local retrieval.
 - The engineering-lead ingestion architecture guide now describes the complete proposed
   source-to-raw-custody-to-Evidence-to-grounding/authorization-to-Think-to-State/answer flow. It
   distinguishes current executable behavior, proposed production boundaries, and external gates;
@@ -14916,3 +14917,40 @@ Lifecycle accounting:
   downstream Think batching, production defaults and every live/model/transport gate.
 - Deferred: a durable provider authority/access overlay, user-specific authorization, live GitHub,
   production runtime/transport and all graph/index work remain in later named boundaries.
+
+## 2026-09-16 — Completed GitHub GH-E Python structural code index
+
+GH-E selected the smallest owned extraction core after comparing direct Tree-sitter with
+CocoIndex. The implementation pins the Tree-sitter Python binding and grammar, inventories an exact
+snapshot, emits deterministic Python chunks/symbols/structural edges, reuses unchanged analyses,
+and atomically promotes one access-hideable PostgreSQL generation. Bounded lexical, exact-symbol
+and graph-neighbor reads require matching tenant, source, connector installation, installation
+generation and Repository allowlist authority on every query.
+
+Tests were written first and failed on the absent runtime. The first exact-repository proof then
+found duplicate edge IDs around overloaded declarations: qualified structural paths alone were not
+unique when several definitions intentionally shared a name. The finalized chunk locator includes
+the exact declaration line, overload coverage rejects duplicate/self-neighbor edges, and a clean
+rerun indexed exact commit `ed64514ab57b0a5f625eaf8e3632a741be638478` with 988 files, 573 parsed
+Python files, 8,619 chunks, 8,046 symbols, 39,082 edges and no parse failure. Replay was identical
+and exact-symbol retrieval found `IngestionCoordinator`.
+
+Final self-review also removed SQL wildcard behavior from exact-symbol lookup, bounded source text
+returned by lexical search to 20,000 characters per hit, made parser ownership local to each
+analysis call, and keyed containment/sibling relationships by unique lexical occurrence rather
+than repeated qualified name. It also rejects oversized search terms and a generation replay from
+a different connector-installation identity. Focused regressions failed before each correction
+and passed after it; the parentage correction is included in the pinned chunking-policy digest.
+
+Lifecycle accounting:
+
+- Added: two pinned parser packages, one forward retrieval migration, Python selection/parser/
+  generation/search services, public build/access/search contracts and provider-free tests.
+- Modified: the migration bundle and release locks, public API snapshot, GitHub plan, decision and
+  implementation records.
+- Superseded: no runtime or contract. The broader CocoIndex option was not adopted.
+- Retired or deleted: nothing.
+- Preserved: Evidence, Object, Memory, Think, GitHub work ingestion, Slack/Notion/Jira, production
+  transport and all live/model gates.
+- Deferred: embeddings, SCIP, manifest/cross-repository edges, code-to-State/model integration,
+  live GitHub, production access overlays, S3/Kafka and deployment remain their named boundaries.

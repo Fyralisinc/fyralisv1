@@ -287,3 +287,85 @@ class CodeGraphCoverageV1(Contract):
         if len(self.error_digests) != len(set(self.error_digests)):
             raise ValueError("coverage error digests must be unique")
         return self
+
+
+class CodeIndexAuthorityV1(Contract):
+    """Current trusted installation scope for build and query operations."""
+
+    active: bool
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    allowed_repository_ids: tuple[PositiveInteger, ...]
+
+    @field_validator("tenant_id", "source_instance_id")
+    @classmethod
+    def authority_identity_is_not_blank(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("code-index authority identity cannot be blank")
+        return normalized
+
+    @field_validator("allowed_repository_ids", mode="before")
+    @classmethod
+    def repository_ids_are_unique_and_sorted(cls, value: object) -> object:
+        if isinstance(value, (list, tuple)) and all(type(item) is int for item in value):
+            if len(value) != len(set(value)):
+                raise ValueError("code-index Repository IDs must be unique")
+            return tuple(sorted(value))
+        return value
+
+
+class CodeIndexBuildReceiptV1(Contract):
+    schema_version: Literal["code-index-build-v1"] = "code-index-build-v1"
+    generation_id: GenerationId
+    status: Literal["current"]
+    graph_digest: Sha256Hex
+    total_files: NonNegativeInteger
+    selected_files: NonNegativeInteger
+    parsed_files: NonNegativeInteger
+    excluded_files: NonNegativeInteger
+    failed_files: NonNegativeInteger
+    reused_blob_analyses: NonNegativeInteger
+    analyzed_blobs: NonNegativeInteger
+    chunk_count: NonNegativeInteger
+    symbol_count: NonNegativeInteger
+    edge_count: NonNegativeInteger
+    tree_sitter_complete: bool
+    error_digests: tuple[Sha256Hex, ...]
+
+    @model_validator(mode="after")
+    def counts_are_coherent(self) -> "CodeIndexBuildReceiptV1":
+        if self.selected_files + self.excluded_files != self.total_files:
+            raise ValueError("code-index receipt file counts do not partition inventory")
+        if self.parsed_files + self.failed_files != self.selected_files:
+            raise ValueError("code-index receipt parse counts do not cover selection")
+        if self.reused_blob_analyses + self.analyzed_blobs != self.selected_files:
+            raise ValueError("code-index receipt analysis counts do not cover selection")
+        if self.tree_sitter_complete != (self.failed_files == 0):
+            raise ValueError("code-index receipt completeness does not match failures")
+        if len(self.error_digests) != len(set(self.error_digests)):
+            raise ValueError("code-index receipt error digests must be unique")
+        return self
+
+
+class CodeSearchHitV1(Contract):
+    hit_kind: Literal["chunk", "symbol"]
+    node_key: NonBlank
+    generation_id: GenerationId
+    provider_repository_id: PositiveInteger
+    repository_commit_sha: CommitSha
+    path: NonBlank
+    start_line: PositiveInteger
+    end_line: PositiveInteger
+    qualified_name: NonBlank | None
+    text: NonBlank | None
+
+    @model_validator(mode="after")
+    def payload_matches_hit_kind(self) -> "CodeSearchHitV1":
+        if self.hit_kind == "symbol" and (self.qualified_name is None or self.text is not None):
+            raise ValueError("symbol hit requires only a qualified name")
+        if self.hit_kind == "chunk" and (self.text is None or self.qualified_name is not None):
+            raise ValueError("chunk hit requires only source text")
+        return self
