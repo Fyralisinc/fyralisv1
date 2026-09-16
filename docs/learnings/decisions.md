@@ -8566,3 +8566,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   exact-commit PostgreSQL projection, require current installation/Repository authority for every
   build and query, and keep it outside Evidence, Objects, State and model inputs. This authorizes no
   live GitHub access, SCIP, embeddings, model integration, production transport or activation.
+
+## DEC-20260916-278 — Split the code-embedding gate at provider/model authority
+
+- Status: accepted for GH-F0 evaluation only; learned-model selection, persistence and runtime use
+  remain unapproved.
+- Authority: the user directed work to continue on 2026-09-16 after GH-E and the assistant
+  recommended an evaluation-only provider-free value gate before adding embeddings.
+- Decision: freeze a sanitized structural-chunk corpus and compare equal-budget text/structural,
+  local vector-candidate and fused lanes. The local candidate uses a digest-pinned 512-dimensional
+  alias/feature hash with no new dependency or provider call. Treat a win as evidence for the lane,
+  not evidence for a production model. Preserve misses and emit an immutable supply-chain receipt.
+- Consequences: GH-F0 may add evaluation code, fixtures, tests and a receipt only. It adds no code
+  embedding table, migration, generation activation, query path, background work, data egress,
+  model input, State authority or production setting. Full GH-F requires a concrete approved model
+  or provider and representative quality/security/operations qualification.
+- Evidence: `artifacts/evaluation/github-code-embedding-ablation-v1/provider-free.json` and focused
+  deterministic replay tests.

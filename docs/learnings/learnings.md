@@ -5582,3 +5582,15 @@ structural path. Parentage and sibling grouping must use that occurrence path ra
 possibly repeated qualified name. Test overloads and repeated nested declarations, require unique
 chunk/symbol/edge IDs, and run at least one exact real-repository corpus before treating sanitized
 syntax fixtures as adequate.
+
+## LRN-20260916-CODE-INDEX-02 — A semantic surrogate proves lane mechanics, not model quality
+
+A frozen alias/feature-hashing candidate improved code-chunk top-one recall without a new package
+or provider, which is useful evidence that vector-candidate fusion can recover text-mismatch cases.
+The same run still confused a class chunk with its target method, and its curated aliases supplied
+the semantic equivalence under test.
+
+Future guardrail: use deterministic semantic surrogates to prove budgets, ranking, replay and
+receipt mechanics only. Do not select a production embedding model, create persistence or claim
+general semantic quality until the exact proposed model passes a representative frozen ablation
+with access, cost, latency, resource and supply-chain evidence.

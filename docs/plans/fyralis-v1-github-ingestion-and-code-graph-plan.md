@@ -2,7 +2,8 @@
 
 - **Date:** 2026-09-16
 - **Status:** architecture accepted by the project/change owner on 2026-09-16 under DEC-277
-- **Implementation authorization:** local/provider-free GH-A through GH-E; no live provider access,
+- **Implementation authorization:** local/provider-free GH-A through GH-E plus GH-F0 evaluation;
+  no learned embedding model, embedding persistence, live provider access,
   credential use, model change, production transport, deployment, or activation
 - **Initial target:** GitHub Cloud, local/provider-free qualification first
 - **Later target:** the governed S3/Kafka production path and separate GitHub live qualification
@@ -971,7 +972,8 @@ No boundary begins until this plan's required decisions are explicitly approved.
 | GH-C | deterministic work normalizer, adapter, sealed direct capture/replay | normalized/Evidence parity, replay/conflict proof; no graph/Think |
 | GH-D | local PostgreSQL Evidence import, exact Repository/actor grounding, access fence, provider-free Think preflight | fail-closed routes and one scripted Think proof; no live provider/model |
 | GH-E | code-index Level 0-1: file inventory, Tree-sitter chunks, structural graph, lexical/exact retrieval | generation/rebuild/access/scale proof; no SCIP/model integration |
-| GH-F | optional embeddings over structural chunks using the existing generation discipline | ablation proves value; model/config/supply-chain receipt |
+| GH-F0 | provider-free structural-chunk embedding-value preflight only | frozen ablation and supply-chain receipt; no runtime authorization |
+| GH-F | optional learned embeddings over structural chunks using the existing generation discipline | representative-model ablation proves value; approved model/config/supply-chain receipt |
 | GH-G | SCIP definition/reference import for one selected language/toolchain | isolated indexer, coverage and exact-navigation qualification |
 | GH-H | manifest/workflow dependencies and approved cross-repository mapping | no guessed repo/System edges; multi-repo retrieval proof |
 | GH-I | live GitHub Cloud qualification against an explicitly consenting sandbox | permissions/rate/revision/lifecycle/counts; still not production |
@@ -1216,3 +1218,27 @@ GH-E adds no SCIP, embeddings, manifest/workflow edges, code-to-State contract, 
 GitHub access, Kafka/S3, worker, deployment or production activation. The code graph remains a
 rebuildable answer/search projection and cannot support canonical Evidence or State. GH-F remains a
 separate value/embedding gate; GH-G remains the first possible SCIP gate.
+
+## 26. GH-F0 provider-free embedding-value preflight
+
+GH-F0 is locally complete on 2026-09-16. It deliberately stops before code-index persistence or
+runtime search changes. A frozen synthetic Python corpus is parsed through the GH-E Tree-sitter
+analyzer into structural symbol chunks. Six fixed questions compare equal top-one budgets for the
+existing text/structural reference lane, a local 512-dimensional alias/feature-hashing candidate,
+and weighted rank fusion. The candidate is deterministic, digest-pinned and uses no new package,
+provider, credential, network access or model call.
+
+The text/structural lane retained 3/3 controls and found 0/3 synonym-heavy semantic targets. The
+local vector candidate retained 3/3 controls and found 2/3 semantic targets. Fusion retained 3/3
+controls and found 1/3 semantic targets, improving overall top-one recall from 3/6 to 4/6. The
+remaining class-versus-method misses are preserved rather than tuned away. Reversed input replay
+is byte-identical. The versioned receipt is
+`artifacts/evaluation/github-code-embedding-ablation-v1/provider-free.json`.
+
+This proves only that an optional candidate lane can add retrieval value on the frozen mechanical
+corpus. The alias table deliberately supplies controlled semantic equivalence; it is not a learned
+model-quality result and is not a suitable production embedder. GH-F remains open until an owner
+approves a concrete local model or external provider/data-egress choice and that exact candidate
+passes a representative frozen ablation, generation persistence/reuse, access-first search,
+failure recovery, resource and supply-chain gates. No model is selected and no runtime,
+persistence, migration, dependency, code-to-State or Think behavior is added by GH-F0.

@@ -10,7 +10,8 @@ dated journey entries are append-only and preserve what happened, including mist
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
   access by the merge itself.
-- GitHub now has an accepted two-lane architecture and GH-A through GH-E are locally complete.
+- GitHub now has an accepted two-lane architecture, GH-A through GH-E are locally complete, and
+  GH-F0 has completed the provider-free embedding-value preflight without authorizing GH-F runtime.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -20,6 +21,8 @@ dated journey entries are append-only and preserve what happened, including mist
   deterministic normalization and trusted pure Evidence adaptation; GH-D adds guarded PostgreSQL
   import, exact Repository/actor grounding, current-access fencing and provider-free Think proof;
   GH-E adds a Python-only exact-commit file/syntax graph with guarded local retrieval.
+  GH-F0 freezes a sanitized structural-chunk ablation and shows bounded candidate-lane value with
+  no learned model, persistence, provider call, dependency, or runtime wiring.
 - The engineering-lead ingestion architecture guide now describes the complete proposed
   source-to-raw-custody-to-Evidence-to-grounding/authorization-to-Think-to-State/answer flow. It
   distinguishes current executable behavior, proposed production boundaries, and external gates;
@@ -14954,3 +14957,29 @@ Lifecycle accounting:
   transport and all live/model gates.
 - Deferred: embeddings, SCIP, manifest/cross-repository edges, code-to-State/model integration,
   live GitHub, production access overlays, S3/Kafka and deployment remain their named boundaries.
+
+## 2026-09-16 — Completed GitHub GH-F0 provider-free embedding-value preflight
+
+Tests were written first and failed because no code-embedding ablation or runner existed. The
+implemented evaluator parses a six-file sanitized Python fixture into GH-E structural chunks and
+compares text/structural, local vector-candidate and fused top-one lanes over three controls and
+three synonym-heavy cases. The digest-pinned 512-dimensional candidate uses only local alias and
+feature hashing. It makes no provider/model/network call and introduces no dependency.
+
+The text/structural baseline passed 3/3 controls and 0/3 semantic cases. The vector candidate
+passed 3/3 controls and 2/3 semantic cases. Fusion passed 3/3 controls and 1/3 semantic cases, so
+overall fused recall improved from 3/6 to 4/6 without a control regression. The retained misses
+show that class and method chunks still compete; the fixture and scorer were not edited to hide
+that limit. Reversed order reproduced the exact report and the committed immutable receipt.
+
+Lifecycle accounting:
+
+- Added: one evaluation-only module, one runner, a sanitized frozen fixture, focused tests and one
+  content-free provider-free receipt.
+- Modified: the GitHub plan and repository learning records only.
+- Superseded, retired or deleted: nothing.
+- Preserved: GH-E runtime, schema and generation identity; all Evidence/Object/Memory/Think paths;
+  GitHub work ingestion; Slack/Notion/Jira; dependencies and deployment settings.
+- Deferred: the learned model/provider choice, code-embedding persistence/reuse/search, access and
+  failure qualification, representative quality, data egress and activation remain GH-F under
+  TODO-20260916-082. SCIP and every later boundary remain unchanged.
