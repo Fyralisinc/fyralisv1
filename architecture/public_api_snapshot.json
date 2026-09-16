@@ -16198,6 +16198,92 @@
       "current_gap"
     ]
   },
+  "fyralis.app.goal_host.GoalHostPolicy": {
+    "$defs": {
+      "PrincipalContext": {
+        "additionalProperties": false,
+        "properties": {
+          "compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "policy_version": {
+            "minimum": 1,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "principal_id": {
+            "title": "Principal Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "principal_id",
+          "policy_version"
+        ],
+        "title": "PrincipalContext",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "actor_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Actor Object Id"
+      },
+      "clarification_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Clarification Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "declaration_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Declaration Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "principal": {
+        "$ref": "#/$defs/PrincipalContext"
+      },
+      "refresh_owner_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Refresh Owner Object Ids",
+        "type": "array",
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "principal"
+    ]
+  },
   "fyralis.app.source_trial.CompanySourceImportReceiptV1": {
     "additionalProperties": false,
     "properties": {

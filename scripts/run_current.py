@@ -11,8 +11,9 @@ from itertools import count
 from pathlib import Path
 
 import psycopg
+from pydantic import SecretStr
 
-from fyralis.app import SharedIdentityBatchRunner, compose_runtime
+from fyralis.app import GoalApiHttpApp, GoalHostPolicy, SharedIdentityBatchRunner, compose_runtime
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, PrincipalId, TenantId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.codex_transport import _run_process
@@ -37,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
             "learning-status",
             "resume-learning",
             "refresh-gaps",
+            "serve-goals",
         ),
     )
     parser.add_argument(
@@ -51,6 +53,10 @@ def main(argv: list[str] | None = None) -> int:
         help="Explicit owner scope authorized for this bounded gap worker invocation",
     )
     parser.add_argument("--max-gap-refreshes", type=int, default=1)
+    parser.add_argument("--goal-actor-object-id")
+    parser.add_argument("--declare-goal-owner-object-id", action="append", default=[])
+    parser.add_argument("--clarify-goal-owner-object-id", action="append", default=[])
+    parser.add_argument("--port", type=int, default=8788)
     parser.add_argument("--job-id")
     parser.add_argument("--tenant")
     parser.add_argument("--principal")
@@ -74,6 +80,22 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("refresh-gaps requires at least one --gap-owner-object-id")
     if not 1 <= args.max_gap_refreshes <= 16:
         parser.error("--max-gap-refreshes must be between 1 and 16")
+    host_secret = os.environ.get("FYRALIS_GOAL_API_TOKEN", "")
+    if args.action == "serve-goals":
+        if len(host_secret.encode()) < 32:
+            parser.error("serve-goals requires a strong FYRALIS_GOAL_API_TOKEN (at least 32 bytes)")
+        if not 1 <= args.port <= 65535:
+            parser.error("port must be between 1 and 65535")
+        if (
+            args.declare_goal_owner_object_id or args.clarify_goal_owner_object_id
+        ) and not args.goal_actor_object_id:
+            parser.error("human writes require --goal-actor-object-id")
+    elif (
+        args.goal_actor_object_id
+        or args.declare_goal_owner_object_id
+        or args.clarify_goal_owner_object_id
+    ):
+        parser.error("Goal human-write grants apply only to serve-goals")
     budget = ConversationBudget(
         calls=args.max_calls, input_bytes=args.max_input_bytes, input_tokens=args.max_input_tokens
     )
@@ -131,13 +153,16 @@ def main(argv: list[str] | None = None) -> int:
                 "timeout_seconds": timeout,
             },
         )
+        provider_environment = dict(environment or {})
+        # Transport merges overrides with the parent environment; blank the host credential.
+        provider_environment["FYRALIS_GOAL_API_TOKEN"] = ""
         try:
             return _run_process(
                 command,
                 prompt,
                 workspace,
                 timeout,
-                child_environment=environment,
+                child_environment=provider_environment,
                 diagnostic_sink=event,
             )
         finally:
@@ -159,18 +184,41 @@ def main(argv: list[str] | None = None) -> int:
         mcp_event_sink=event,
         mcp_tool_result_sink=event,
     )
+    principal = (
+        PrincipalContext(
+            tenant_id=TenantId(args.tenant),
+            principal_id=PrincipalId(args.principal),
+            compartments=frozenset(args.compartment),
+            policy_version=args.policy_version,
+        )
+        if args.action != "inspect"
+        else None
+    )
+    goal_policy = (
+        GoalHostPolicy(
+            principal=principal,
+            actor_object_id=ObjectId(args.goal_actor_object_id)
+            if args.goal_actor_object_id
+            else None,
+            declaration_owner_object_ids=frozenset(
+                ObjectId(x) for x in args.declare_goal_owner_object_id
+            ),
+            clarification_owner_object_ids=frozenset(
+                ObjectId(x) for x in args.clarify_goal_owner_object_id
+            ),
+            refresh_owner_object_ids=frozenset(ObjectId(x) for x in args.gap_owner_object_id),
+        )
+        if principal is not None and args.action in {"serve-goals", "refresh-gaps"}
+        else None
+    )
     app = compose_runtime(
         connect,
         provider,
         identity_model=provider,
-        goal_gap_authorizer=lambda principal, goal: (
-            args.action == "refresh-gaps"
-            and args.authorize_live
-            and str(goal.owner_object_id) in args.gap_owner_object_id
-        ),
-        goal_gap_worker_authorizer=lambda principal: (
-            args.action == "refresh-gaps" and args.authorize_live
-        ),
+        goal_gap_authorizer=goal_policy.gap_authorizer if goal_policy else None,
+        goal_gap_worker_authorizer=goal_policy.worker_authorizer if goal_policy else None,
+        goal_declaration_authorizer=goal_policy.declaration_authorizer if goal_policy else None,
+        goal_clarification_authorizer=goal_policy.clarification_authorizer if goal_policy else None,
         scientific_learning_model=provider,
         belief_reconciliation_model=provider,
         normal_write_capabilities=(
@@ -197,6 +245,8 @@ def main(argv: list[str] | None = None) -> int:
         "goal_gaps": "independent bounded worker; ordinary selected-Goal QA and Search",
         "gap_owner_object_ids": args.gap_owner_object_id,
         "max_gap_refreshes": args.max_gap_refreshes,
+        "goal_host_policy": goal_policy.model_dump(mode="json") if goal_policy else None,
+        "goal_api_bind": f"127.0.0.1:{args.port}" if args.action == "serve-goals" else None,
         "workflow_lease_seconds": app.workflow_lease_duration.total_seconds(),
         "provider": asdict(provider.config),
         "conversation_allowances": {
@@ -211,12 +261,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(selection, sort_keys=True, indent=2))
         return 0
     save("configuration.json", selection)
-    principal = PrincipalContext(
-        tenant_id=TenantId(args.tenant),
-        principal_id=PrincipalId(args.principal),
-        compartments=frozenset(args.compartment),
-        policy_version=args.policy_version,
-    )
+    assert principal is not None
     if args.action == "learning-status":
         assert app.learning_worker is not None
         print(json.dumps(app.learning_worker.inspect_job(principal, args.job_id), indent=2))
@@ -233,6 +278,25 @@ def main(argv: list[str] | None = None) -> int:
             "job_id": args.job_id,
         },
     )
+    if args.action == "serve-goals":
+        import uvicorn
+
+        assert goal_policy is not None
+        host = GoalApiHttpApp(app, bearer_secret=SecretStr(host_secret), policy=goal_policy)
+        save("usage.json", budget.snapshot())
+        try:
+            uvicorn.run(
+                host,
+                host="127.0.0.1",
+                port=args.port,
+                proxy_headers=False,
+                access_log=False,
+                server_header=False,
+                log_level="warning",
+            )
+        finally:
+            save("usage.json", budget.snapshot())
+        return 0
     if args.action == "assimilate":
         result = SharedIdentityBatchRunner(
             app,

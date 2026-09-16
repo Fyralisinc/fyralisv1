@@ -145,3 +145,73 @@ def test_gap_worker_idle_command_is_bounded_and_makes_no_provider_call(
     assert result["processed"] == result["failed"] == 0
     configuration = json.loads((receipts / "configuration.json").read_text())
     assert configuration["gap_owner_object_ids"] == ["known-owner"]
+
+
+def test_goal_host_requires_secret_and_attributed_write_scope(monkeypatch, tmp_path):
+    monkeypatch.delenv("FYRALIS_GOAL_API_TOKEN", raising=False)
+    with pytest.raises(SystemExit):
+        run_current.main(["serve-goals"])
+    monkeypatch.setenv("FYRALIS_GOAL_API_TOKEN", "a" * 40)
+    with pytest.raises(SystemExit):
+        run_current.main(["serve-goals", "--declare-goal-owner-object-id", "owner"])
+
+
+@pytest.mark.parametrize("shutdown_signal", (False, True))
+def test_goal_host_command_binds_loopback_with_private_server_owned_grants(
+    monkeypatch, tmp_path, capsys, shutdown_signal
+):
+    import uvicorn
+
+    captured = []
+    secret = "test-only-bearer-secret-" + "x" * 32
+    monkeypatch.setenv("FYRALIS_GOAL_API_TOKEN", secret)
+    monkeypatch.setenv("FYRALIS_DATABASE_URL", "unused-startup-database")
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("host startup does not read a database or invoke a model")
+
+    def serve(application, **kwargs):
+        captured.append(kwargs)
+        assert kwargs["host"] == "127.0.0.1"
+        assert kwargs["proxy_headers"] is False
+        assert kwargs["access_log"] is False
+        assert secret not in repr(application)
+        if shutdown_signal:
+            raise SystemExit(0)
+
+    monkeypatch.setattr(uvicorn, "run", serve)
+    monkeypatch.setattr(run_current.psycopg, "connect", forbidden)
+    monkeypatch.setattr(run_current, "_run_process", forbidden)
+    receipts = tmp_path / "server"
+    arguments = [
+        "serve-goals",
+        "--authorize-live",
+        "--tenant",
+        "pilot-tenant",
+        "--principal",
+        "pilot-operator",
+        "--goal-actor-object-id",
+        "person-1",
+        "--declare-goal-owner-object-id",
+        "owner-a",
+        "--gap-owner-object-id",
+        "owner-b",
+        "--max-calls",
+        "8",
+        "--receipts",
+        str(receipts),
+    ]
+    if shutdown_signal:
+        with pytest.raises(SystemExit):
+            run_current.main(arguments)
+    else:
+        assert run_current.main(arguments) == 0
+    config = json.loads((receipts / "configuration.json").read_text())
+    policy = config["goal_host_policy"]
+    assert policy["principal"]["principal_id"] == "pilot-operator"
+    assert policy["declaration_owner_object_ids"] == ["owner-a"]
+    assert policy["refresh_owner_object_ids"] == ["owner-b"]
+    assert policy["clarification_owner_object_ids"] == []
+    assert json.loads((receipts / "usage.json").read_text())["physical_calls"] == 0
+    assert captured and secret not in capsys.readouterr().out
+    assert all(secret not in p.read_text() for p in receipts.glob("*.json"))

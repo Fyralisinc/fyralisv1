@@ -1,6 +1,11 @@
 # Implementation journey
 
-Current position (2026-09-16, Goal-gap backend qualification): the isolated candidate now includes
+Current position (2026-09-16, application integration): Goal backend integrated into local main;
+authenticated loopback host and restricted worker policy implemented and tested. Real-company
+activation is blocked on workspace/source/Goal input; no company data or provider call was used.
+See [integration report](../reports/goal-application-integration-20260916.md).
+
+Prior position (2026-09-16, Goal-gap backend qualification): the isolated candidate now includes
 scoped released gap assessments, supporting inquiries, independent refresh and factual replies.
 The final integrated source-to-recovery scenario passed after the preserved semantic and native
 protocol failures. Broad regressions and focused post-fix checks completed, with exact boundaries
@@ -16532,3 +16537,14 @@ cases (2,159 passed); its one concurrent-history fixture was fixed and three foc
 The later native validation repair passed 70 focused checks. Final static/package/frontend gates
 pass. These are explicitly separate proof layers, not a claim that final bytes received a second
 full-suite rerun or broad production qualification. No further calls were made after 22/24.
+
+## 2026-09-16 — Authorized Goal application integration
+
+Reviewed candidate against clean main, committed source as 9772500f and fast-forwarded main. Raw
+qualification artifacts remain in the original worktree. No actual company authentication host
+existed, so a small bearer host now maps one configured operator to exact principal context and
+separate owner grants; the independent bounded worker shares that scope. HTTP and PostgreSQL
+checks prove wiring and rejection boundaries. Live-company discovery found the configured database
+empty and legacy sources unverified; user workspace/Goal selection is pending. No synthetic fixture
+was relabeled a real pilot. Report records focused checks, the idle SIGTERM accounting repair,
+preserved/added/modified lifecycle, and activation prerequisites. No existing data/schema changed.

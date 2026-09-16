@@ -9317,3 +9317,14 @@ visibility, not a MAX(sequence) watermark or a new company fact authority.
 The projections are written even before a tenant has an operated view. Skipping them merely because
 no Goal/view is visible would lose concurrently committing changes. This is deliberate write/storage
 overhead; no throughput or indefinite-retention claim follows from the indexed lookup proof.
+
+## 2026-09-16 — Single-operator Goal host authority
+
+The repository had injectable APIs and operator commands, but no authenticated company host. Use a
+small loopback ASGI host and an environment-held bearer secret mapped to a complete server-owned
+PrincipalContext. Keep declaration, factual clarification and paid refresh owner grants independent;
+read access alone grants none. Human services retain canonical Person/source-scope validation.
+Use the existing Uvicorn, finite provider receipts and independently invoked worker; do not turn the
+Rook demo or temporary connector-onboarding cookie into company authentication. Remote/SSO and
+continuous scheduling are not implied. Real-company activation requires identified original data
+and scope; the reachable empty company DB and legacy labels do not establish those prerequisites.

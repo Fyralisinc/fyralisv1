@@ -1,5 +1,14 @@
 # Current implementation context
 
+Updated 2026-09-16: declared Goals and gap backend are integrated into local main (9772500f).
+The authenticated single-operator host and exact-principal restricted worker wiring are implemented;
+company activation and the real-company pilot await a verified workspace, sources and Goal selection.
+The configured company database was read-only checked and is empty. See
+[application integration](../reports/goal-application-integration-20260916.md) and
+[operator runbook](../runbooks/goal-api-local-v1.md). Prior implementation proof below remains scoped
+to its original source bytes and isolated synthetic scenarios, not real-company operation.
+
+
 Updated 2026-09-16 for the declared Goal implementation on isolated branch `codex/goal-layer`,
 based on verified local main `17783168`. The underlying 56-item cleanup remains the baseline;
 its historical 1,890-test result is preserved below in the journey, not attributed to this branch.

@@ -244,7 +244,7 @@ class PostgresGoalGapStore:
                FROM semantic_runs.goal_gap_refreshes r
                JOIN semantic_runs.goal_gap_refreshes c ON c.tenant_id=r.tenant_id
                     AND c.refresh_id=r.canonical_refresh_id
-               JOIN semantic_runs.goal_gap_views v ON v.tenant_id=r.tenant_id 
+               JOIN semantic_runs.goal_gap_views v ON v.tenant_id=r.tenant_id
                     AND v.view_id=r.view_id
                WHERE r.tenant_id=%s AND r.refresh_id=%s AND r.principal_digest=%s""",
             (str(principal.tenant_id), refresh_id, gap_principal_digest(principal)),
