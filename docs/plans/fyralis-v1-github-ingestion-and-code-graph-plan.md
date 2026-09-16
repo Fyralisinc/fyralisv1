@@ -1,0 +1,1068 @@
+# Fyralis V1 GitHub ingestion and versioned code-graph plan
+
+- **Date:** 2026-09-16
+- **Status:** architecture accepted by the project/change owner on 2026-09-16 under DEC-277
+- **Implementation authorization:** GH-A contracts and fixtures only; no migration, provider
+  access, credential use, model change, production transport, or activation
+- **Initial target:** GitHub Cloud, local/provider-free qualification first
+- **Later target:** the governed S3/Kafka production path and separate GitHub live qualification
+- **Research basis:**
+  [`../reports/github-ingestion-strategy-v1-20260910.md`](../reports/github-ingestion-strategy-v1-20260910.md)
+- **Governing ingestion plan:**
+  [`fyralis-v1-ingestion-production-readiness-plan.md`](fyralis-v1-ingestion-production-readiness-plan.md)
+- **Product work-package authority:**
+  [`fyralis-v1-full-implementation-plan.md`](fyralis-v1-full-implementation-plan.md) and
+  [`fyralis-v1-controlled-work-package-catalog.md`](fyralis-v1-controlled-work-package-catalog.md)
+
+## 1. Decision summary
+
+GitHub will enter Fyralis through two related but separately governed lanes:
+
+1. **Work-Evidence lane.** Repository metadata, issues, pull requests, comments, reviews, releases,
+   deployments, and selected terminal CI outcomes become immutable V1 Evidence. They are grounded
+   to Repository, Person, Project, and System Objects and may drive existing Think and State after
+   current authorization passes.
+2. **Code-intelligence lane.** Approved default-branch code is parsed, chunked, embedded, and
+   represented in a versioned derived graph tied to an exact repository commit. It supports code
+   search and relationship expansion. It is not canonical Evidence, does not create Objects or
+   State, and does not trigger Think merely because code changed.
+
+The first implementation will run through a direct local composition in this repository, similar
+to the existing sealed trial paths. It will preserve the exact provider-neutral normalized and
+adapter boundary that the later S3/Kafka runtime will use:
+
+```text
+Initial local path
+
+GitHub/mock -> local sealed capture -> GitHub normalizer -> NormalizedEnvelopeV1
+            -> trusted adapter/coordinator -> Evidence -> grounding -> guarded Think
+
+Later production path
+
+GitHub -> raw S3 -> raw Kafka -> the same GitHub normalizer -> NormalizedEnvelopeV1
+       -> normalized Kafka -> the same trusted adapter/coordinator
+       -> Evidence -> grounding/access -> guarded Think
+```
+
+Only custody and delivery change later. Source identities, normalized semantics, canonical content,
+command derivation, Object claims, graph provenance, and access decisions must not fork.
+
+The target code graph is incremental and multi-level:
+
+```text
+Level 0  repository/file/blob inventory
+Level 1  Tree-sitter syntax structure and code chunks
+Level 2  SCIP definitions, references, and implementation relationships where qualified
+Level 3  manifest/workflow dependencies and explicitly approved cross-repository mappings
+Level 4  precise call/impact graph only for qualified language/tool combinations
+```
+
+Levels 0-1 are the first graph implementation. Higher levels are separate gates, not promises
+inferred from installing Tree-sitter or a SCIP indexer.
+
+## 2. Why GitHub needs two lanes
+
+The two lanes answer different questions:
+
+| Question | Authoritative source |
+| --- | --- |
+| What problem was reported? | issue Evidence |
+| What was proposed and reviewed? | PR/comment/review Evidence |
+| Was it approved, merged, released, or deployed? | lifecycle/deployment Evidence |
+| Who participated or was configured as owner? | exact actor references and `CODEOWNERS` Evidence |
+| Where is behavior implemented? | code index at an exact commit |
+| Which symbols refer to one another? | derived code graph with analyzer provenance |
+| What does the company currently believe? | authorized, cited Object-local State |
+
+Embeddings can find code with similar meaning, but they do not prove definitions, references,
+calls, deployment, authorship, or organizational authority. Conversely, a code graph can show that
+one symbol references another but cannot establish why the change was made or whether it reached
+production. Fyralis needs both lanes and must not collapse them into one embeddings table.
+
+## 3. Scope
+
+### 3.1 First local implementation
+
+The first approved implementation should include:
+
+- disabled-by-default GitHub Cloud installation configuration;
+- a read-only GitHub App authority contract and secret references;
+- installation/repository discovery and an exact repository-ID allowlist;
+- sanitized immutable fixtures and a deterministic mock GitHub HTTP/webhook server;
+- bounded repository, issue, PR, comment, review, selected commit, release, deployment, and
+  selected workflow reads;
+- deterministic semantic projections and `NormalizedEnvelopeV1` output;
+- direct sealed local capture and replay, with no provider payload in logs;
+- trusted normalized-envelope-to-Evidence adaptation;
+- a first-class Repository Object proposal and exact actor source references;
+- a local work-Evidence import and guarded provider-free Think proof;
+- default-branch file inventory at an exact commit;
+- Tree-sitter structural chunks and a versioned PostgreSQL code projection;
+- lexical, exact-symbol, and optional embedding search over approved chunks;
+- graph expansion through parent, child, neighbor, and exact structural edges;
+- access removal that immediately hides work and code projections; and
+- content-free receipts, coverage, diagnostics, and scale tests.
+
+### 3.2 Explicitly outside the first implementation
+
+- production S3/Kafka composition or claims;
+- a production webhook endpoint exposed to the internet;
+- GitHub Enterprise Server qualification;
+- all branches, forks, submodules, LFS, binaries, generated or vendored code;
+- build logs, Actions artifacts, packages, caches, or container contents;
+- secret-scanning, Dependabot, code-scanning, or private advisory ingestion;
+- executing arbitrary customer builds to create semantic indices;
+- universal or complete call-graph claims;
+- automatic Person merging by display name or email;
+- automatic Repository-to-System/Project inference from naming conventions;
+- graph-generated Objects, Evidence, Propositions, or State;
+- changing Semantic Loop contracts to admit code-chunk handles;
+- claiming code-only findings as durable State support;
+- user-by-user GitHub authorization unless separately approved;
+- real credentials/data, live GitHub reads, or model calls without their later explicit gates; and
+- production activation or WP15 `connector_qualified` status.
+
+## 4. Complete target flow
+
+```text
+GitHub App installation
+  tenant + installation ID + generation + selected repository IDs + secret references
+        |
+        +---------------- Work-Evidence lane ----------------+
+        |                                                    |
+        | webhook wake-up / bounded backfill / reconciliation|
+        v                                                    |
+  read-only authoritative API hydration                      |
+        v                                                    |
+  exact raw capture + digest                                 |
+        v                                                    |
+  deterministic GitHub semantic projection                  |
+        v                                                    |
+  strict NormalizedEnvelopeV1                                |
+        v                                                    |
+  trusted authority/access/command verification              |
+        v                                                    |
+  immutable Evidence + pending grounding                     |
+        v                                                    |
+  Repository/actor/Project/System grounding                  |
+        v                                                    |
+  current authorization and lifecycle gate                   |
+        v                                                    |
+  existing assimilation/reconciliation batching              |
+        v                                                    |
+  Think -> Object-local State with Evidence citations        |
+                                                             |
+        +---------------- Code-intelligence lane ------------+
+        |                                                    |
+        | default-branch push / scheduled reconciliation     |
+        v                                                    |
+  exact repository commit acquisition                        |
+        v                                                    |
+  file/blob inventory and exclusions                         |
+        v                                                    |
+  Tree-sitter parse/chunk                                    |
+        v                                                    |
+  optional SCIP/manifest analysis                            |
+        v                                                    |
+  staged graph/index generation in PostgreSQL                |
+        v                                                    |
+  integrity + coverage validation                            |
+        v                                                    |
+  atomic current-generation promotion                        |
+        v                                                    |
+  access-checked hybrid search and graph expansion ----------+
+```
+
+The work lane may cause State changes. The code lane initially improves engineering search and
+answers only. A later code-to-State contract must be designed and approved before code excerpts can
+serve as durable State basis.
+
+### 4.1 Worked lifecycle example
+
+Assume a team reports that a payment service loses its GitHub rate-limit checkpoint after a
+restart:
+
+```text
+Issue #81 created
+  "Resume GitHub rate limits from the stored checkpoint"
+        |
+        +-- human comment clarifies the restart failure
+        |
+        v
+PR #94 opened and linked to #81
+  changes RateLimiter + CheckpointStore + tests
+        |
+        +-- inline review asks for generation fencing
+        +-- submitted review approves the corrected revision
+        |
+        v
+PR #94 merged as commit ghi789
+        |
+        +-------------------------------+
+        |                               |
+        v                               v
+work Evidence revisions          graph generation at ghi789
+issue/comment/PR/review/merge     parse only changed blobs
+        |                         reuse unchanged analyses
+        v                         atomically promote if valid
+deployment succeeds                     |
+        |                                v
+        v                         searchable exact symbols,
+Think on grounded Repository      references, tests and spans
+and mapped System
+        |
+        v
+cited State may say the retry/checkpoint change was approved,
+merged and deployed
+```
+
+The issue, comments, PR, review, merge transition, and deployment are canonical Evidence with
+stable source identities and append-only revisions. The Repository is their trusted primary
+Object; actor references remain exact GitHub identities until governed Person resolution succeeds.
+Think can use those records to maintain the organizational facts that the defect existed, a change
+was approved, and it shipped.
+
+The files, functions, chunks, definitions, references, and test relationships at `ghi789` belong to
+the derived code generation. They answer where the behavior is implemented and let retrieval
+assemble the relevant implementation across several files. They do not independently assert that
+the defect existed, that reviewers approved the fix, that it deployed, or that company State should
+change. A later question can combine both lanes: Evidence supplies the decision and delivery
+history, while the exact-commit code graph supplies the implementation context.
+
+## 5. GitHub installation and source authority
+
+### 5.1 Trusted installation contract
+
+The trusted configuration must contain:
+
+```text
+tenant_id
+source_instance_id                   # stable Fyralis ID
+source_type = github
+github_cloud_api_base_url
+github_app_id
+provider_installation_id
+provider_account_id
+installation_generation
+allowed_repository_ids
+approved_history_window
+enabled_resource_capabilities
+credential_private_key_reference
+webhook_secret_reference
+active/suspended state
+API version
+normalizer/adapter/graph policy versions
+```
+
+No provider event, API body, repository file, or user-supplied parameter may select the tenant,
+source instance, installation generation, or repository allowlist.
+
+### 5.2 Recommended read-only permissions
+
+| Permission | Initial use |
+| --- | --- |
+| Metadata | installation and repository identity |
+| Issues | issues, issue/PR conversation comments, timelines |
+| Pull requests | PRs, reviews, inline comments, changed-file metadata |
+| Contents | exact commits, selected files, releases, code indexing |
+| Actions/checks/statuses | optional selected terminal CI results |
+| Deployments | optional deployment/status outcomes |
+| Members | optional exact team/member provenance; separate approval |
+
+No write permission is part of this plan. Administration and security-alert permissions are
+excluded. The connector remains disabled until configuration, secret references, and repository
+IDs have been reviewed.
+
+### 5.3 Source identity
+
+Stable provider IDs are canonical source references:
+
+```text
+github.installation.id
+github.organization.id
+github.repository.id
+github.user.id
+github.team.id
+github.issue.id
+github.pull_request.id
+github.comment.id
+github.review.id
+github.workflow_run.id
+github.deployment.id
+github.release.id
+```
+
+Logins, names, URLs, repository `owner/name`, issue/PR numbers, paths, and branch names are mutable
+locators or aliases. They never define tenant or canonical identity.
+
+## 6. Work-Evidence lane
+
+### 6.1 Resource model
+
+| GitHub resource | V1 Evidence kind | Source item key | Primary Repository relationship |
+| --- | --- | --- | --- |
+| repository snapshot/lifecycle | `document` | `repository/{repository_id}` | `repository_is_primary_subject` |
+| issue snapshot | `ticket` | `issue/{issue_id}` | `issue_belongs_to_repository` |
+| issue/PR conversation comment | `message` | `issue-comment/{comment_id}` | `comment_belongs_to_repository` |
+| pull-request snapshot | `ticket` | `pull-request/{pull_request_id}` | `pr_targets_repository` |
+| submitted review | `message` | `pull-review/{review_id}` | `review_belongs_to_repository` |
+| inline review comment | `message` | `pull-review-comment/{comment_id}` | `review_comment_belongs_to_repository` |
+| timeline transition | `event` | `timeline-event/{event_id}` | resource-specific relationship |
+| selected commit metadata | `event` | `commit/{commit_sha}` | `commit_belongs_to_repository` |
+| workflow/check terminal outcome | `event` | stable run/check ID | `run_executes_for_repository` |
+| deployment/status | `event` | stable deployment/status ID | `deployment_targets_repository` |
+| release snapshot | `document` | `release/{release_id}` | `release_belongs_to_repository` |
+
+Every normalized resource carries one typed trusted primary Repository claim. Provider attributes
+cannot populate the reserved `source_primary_*` namespace.
+
+### 6.2 Deterministic model-facing content
+
+Think does not currently receive arbitrary Evidence attributes. Essential semantics must therefore
+appear in compact deterministic content.
+
+Example PR content:
+
+```text
+Pull request #94: Bound payment-provider retry behavior
+Repository: acme/payment-api (provider repository ID 501)
+State: merged
+Author: github:user:78241
+Base: main @ abc123
+Head: retry-policy @ def456
+Merge commit: ghi789
+Review decision: approved
+Labels: reliability, payments
+Linked issues: #81
+Changed files: src/payments/retry.py; tests/payments/test_retry.py
+
+Description:
+Bound retries and add jitter to prevent retry storms during provider outages.
+```
+
+The canonical renderer normalizes Unicode and timezones, sorts unordered sets, excludes volatile
+counters/presentation fields, and has an immutable version/digest.
+
+### 6.3 Revision rules
+
+- Mutable snapshots use provider `updated_at` plus the stable payload digest and existing conflict
+  behavior. Same revision/different semantic content is quarantined, never arrival-ordered.
+- Immutable provider events use a stable event ID or commit SHA.
+- Comment/review edits append revisions; authenticated deletions create lifecycle overlays or
+  tombstones without erasing historical Evidence.
+- Webhook delivery GUID is transport idempotency only. It is not Evidence identity.
+- A webhook wakes authoritative API hydration; it is not accepted as the complete resource truth.
+- Only semantic fields create a new normalized resource revision. Reactions, counters, avatars,
+  transient URLs, delivery timestamps, and provider response ordering do not.
+
+### 6.4 Object grounding
+
+The architecture requires a first-class `ObjectKind.REPOSITORY`; the current enum does not have
+one. This is a proposed model-contract change and cannot be implemented until approved.
+
+```text
+github.repository.id:501 -> Repository: payment-api
+github.user.id:78241     -> exact GitHub actor source reference
+Repository payment-api  -> explicitly mapped System: Payment Platform
+Repository payment-api  -> explicitly mapped Project: Atlas
+```
+
+Exact GitHub user references may match an already approved Person mapping. They do not merge with
+Slack, Jira, or Notion actors by name or email. Bots remain automation actors.
+
+Issues and PRs remain Evidence/source items, not Objects by default. This avoids an unnecessary
+Object explosion. A later use case may introduce WorkItem Objects through a separate decision.
+
+### 6.5 Think policy
+
+State-driving signals initially include:
+
+- issue intent/status changes;
+- PR intent, draft/readiness, merge/close, and meaningful head/review changes;
+- substantive human comments and reviews;
+- selected terminal CI results;
+- release and deployment outcomes; and
+- repository lifecycle changes.
+
+Intermediate CI states, reactions, counters, routine bot noise, every pushed commit, and every
+changed code chunk do not trigger Think. Existing V1 downstream batching remains unchanged.
+
+## 7. The three graphs
+
+“The GitHub graph” is not one database with equal authority for every relationship. It comprises
+three separately governed graphs.
+
+### 7.1 Canonical company Object graph
+
+Owned by the existing Object Registry:
+
+```text
+Company -> Project -> System -> Repository
+Person  -> approved identity/source references
+```
+
+Only explicit source references, approved mappings, and governed resolution change this graph.
+Code analyzers cannot mutate it.
+
+### 7.2 Derived GitHub work graph
+
+Rebuildable from canonical Evidence/source references:
+
+```text
+Issue      REFERENCES       Pull request
+Pull req   AUTHORED_BY      GitHub actor
+Review     REVIEWS          Pull request
+Pull req   MERGED_AS        Commit SHA
+Deployment DEPLOYS          Commit SHA
+Release    TARGETS          Commit/tag SHA
+```
+
+Every node/edge points back to canonical Evidence IDs or stable source item references. This graph
+accelerates retrieval but never replaces Evidence history.
+
+### 7.3 Derived code graph
+
+Built from an exact repository revision:
+
+```text
+Repository
+  CONTAINS -> File
+File
+  DECLARES -> Class / function / constant
+Class
+  CONTAINS -> Method
+Symbol
+  REFERENCES / IMPLEMENTS / POSSIBLE_CALL -> Symbol
+File or repository
+  DECLARES_DEPENDENCY -> package/workflow/repository reference
+Code chunk
+  PARENT / CHILD / PREVIOUS / NEXT -> code chunk
+```
+
+Each edge has extraction provenance and an authority class. Exact SCIP relationships, declared
+manifest dependencies, and syntax candidates must not be presented as equally certain.
+
+## 8. Code-graph contract
+
+### 8.1 Generation identity
+
+One graph generation is bound to:
+
+```text
+tenant_id
+source_instance_id
+installation_generation
+provider_repository_id
+repository_commit_sha
+branch role (initially default branch only)
+file-selection policy ID/digest
+Tree-sitter grammar bundle ID/digest
+chunking policy ID/digest
+SCIP indexer matrix ID/digest, if enabled
+dependency resolver policy ID/digest
+embedding model ID/digest/dimensions, if enabled
+graph schema version
+```
+
+Changing any semantic component requires a new generation. A current graph is never silently
+reinterpreted with a newer parser, grammar, chunker, indexer, or embedder.
+
+### 8.2 Logical storage model
+
+The first implementation uses PostgreSQL rather than a separate graph database.
+
+```text
+retrieval.code_repository_heads
+  tenant + source + repository -> current generation and exact commit
+
+retrieval.code_index_generations
+  identity/config digests + target commit + BUILDING/READY/CURRENT/FAILED/RETIRED
+
+retrieval.code_generation_files
+  generation + normalized path -> blob digest, language, size, exclusion outcome
+
+retrieval.code_blob_analyses
+  blob digest + analyzer policy -> reusable parse/chunk output digest
+
+retrieval.code_chunks
+  generation + path + chunk key -> symbol, span, text digest, optional embedding
+
+retrieval.code_symbols
+  generation + symbol occurrence ID -> qualified name, kind, path, span
+
+retrieval.code_edges
+  generation + source occurrence -> relationship -> target/unresolved locator
+  + authority class + producer/version + exact provenance
+
+retrieval.code_generation_receipts
+  counts, exclusions, failures, unresolved references, coverage, digests
+```
+
+Tables above are logical architecture names; exact migration names are specified in their owning
+PR.
+PostgreSQL adjacency rows and indexed recursive queries are sufficient initially. A dedicated graph
+database requires measured query/scale evidence and a separate operational decision.
+
+### 8.3 Stable identifiers
+
+```text
+generation_id = digest(repository + commit + all policy/config digests)
+file_key       = normalized repository-relative path within one generation
+blob_key       = Git blob/content digest + analyzer policy digest
+chunk_key      = deterministic structural location + content digest
+symbol_id      = generation + language + qualified symbol + path + exact source span
+edge_id        = generation + source symbol + relationship + target locator + producer
+```
+
+`symbol_id` is an immutable occurrence in one generation, not a promise that renames retain
+identity. A separate logical lookup key may connect an unchanged qualified symbol across
+generations, but it is a retrieval hint—not canonical identity.
+
+### 8.4 Edge authority
+
+| Authority | Meaning | May support factual navigation? |
+| --- | --- | --- |
+| `structural_exact` | Tree-sitter containment/span | yes, within successful parse |
+| `scip_exact` | indexer-resolved definition/reference/implementation | yes, within coverage receipt |
+| `manifest_declared` | exact dependency declared by manifest/lock/workflow | yes, as a declared dependency |
+| `catalog_approved` | owner-approved repo/package/System mapping | yes |
+| `syntactic_candidate` | name-shaped import/call from parsing only | search expansion only |
+| `semantic_candidate` | embedding/LLM similarity | search expansion only; never a graph fact |
+
+Absence of an edge never proves absence of a relationship unless the language/tool coverage
+contract explicitly supports that negative claim.
+
+## 9. Graph extraction tools
+
+### 9.1 Tree-sitter
+
+Tree-sitter provides syntax trees and exact source ranges. Fyralis uses it for:
+
+- language-aware chunk boundaries;
+- file/class/function/method/constant structure;
+- containment, parent/child, and neighbor edges;
+- syntactic import/call candidates; and
+- parse-error/coverage reporting.
+
+It does not generally resolve which runtime definition a dynamic reference invokes.
+
+### 9.2 SCIP
+
+SCIP is a language-neutral index format; language-specific SCIP indexers are tools that emit it.
+Where a qualified indexer and safe environment exist, Fyralis imports:
+
+- symbol definitions and occurrences;
+- cross-file references;
+- implementation/override relationships when supplied; and
+- external package symbol locators.
+
+SCIP is not automatically a complete call graph. Coverage differs by language and build system.
+Indexers requiring dependency installation or compilation run only in a later isolated analyzer
+sandbox with no provider/production credentials, read-only source, bounded CPU/memory/time, and
+default-denied network access.
+
+### 9.3 Manifest and workflow analyzers
+
+Deterministic parsers cover approved files such as:
+
+```text
+pyproject.toml / requirements and lock files
+package.json and lock files
+go.mod / go.sum
+Cargo.toml / Cargo.lock
+pom.xml / Gradle metadata
+Dockerfiles
+GitHub Actions workflow references
+Helm/service-catalog manifests
+CODEOWNERS
+```
+
+Package-to-repository and folder-to-System mapping requires exact package coordinates or explicit
+catalog authority. Similar names never create cross-repository edges.
+
+### 9.4 CocoIndex
+
+CocoIndex is a possible extraction/index-maintenance dependency, not a source of Fyralis authority.
+The first dependency decision must compare a small V1-owned Tree-sitter pipeline with CocoIndex on
+the same fixtures for determinism, incremental behavior, packaging, resource use, failure recovery,
+and license/security posture. Even if selected, Fyralis still owns GitHub authority, generation
+identity, access, graph schema, receipts, Object mapping, and retrieval policy.
+
+## 10. Maintaining and updating the graph
+
+### 10.1 Initial build
+
+```text
+1. Verify active installation generation and repository allowlist.
+2. Resolve the exact default-branch head commit through GitHub.
+3. Create one BUILDING generation bound to that commit and policy digests.
+4. Acquire an exact source snapshot into a disposable, repository-scoped workspace.
+5. Inventory paths/blobs and apply deterministic exclusions.
+6. Reuse matching content-addressed blob analyses.
+7. Parse remaining files with Tree-sitter; emit chunks/symbols/structural edges.
+8. Run approved SCIP/manifest analyzers, if enabled for the capability row.
+9. Resolve only exact supported edges; retain unresolved locators and coverage counts.
+10. Produce embeddings using the generation's exact model, if enabled.
+11. Validate counts, digests, referential integrity, access generation, and target head.
+12. Mark READY, then atomically promote the repository current-generation pointer.
+13. Mark the prior generation RETIRED; preserve or purge it under policy.
+```
+
+No query observes a BUILDING generation.
+
+### 10.2 Incremental update
+
+```text
+push/default-branch wake-up or reconciliation detects new head B
+        |
+        v
+current graph at commit A; stage generation B
+        |
+        +-- unchanged blob -> reuse parse/chunks/embeddings
+        +-- changed blob   -> reparse/rechunk/re-embed
+        +-- new path       -> add
+        +-- deleted path   -> omit from B
+        +-- rename         -> exact Git rename/digest relation when available
+        |
+        v
+re-resolve affected references/dependencies
+        |
+        v
+validate B; compare GitHub current head and installation generation
+        |
+        +-- still valid -> atomic A-to-B promotion
+        `-- superseded/revoked -> do not promote; coalesce toward newest allowed head
+```
+
+Changed files may affect references in unchanged files. Each analyzer declares its invalidation
+scope:
+
+- Tree-sitter local structure: changed blob only;
+- exact project symbol resolution: changed files plus analyzer-required workspace index;
+- manifests/locks: dependent resolution scope;
+- grammar/indexer/policy change: full new generation;
+- unknown impact: conservative full resolution rather than a partial claim.
+
+Rapid pushes are coalesced. Intermediate commits remain addressable from GitHub history but do not
+all require current-branch graph generations. PR Evidence retains their meaningful head SHAs.
+
+### 10.3 Failure behavior
+
+| Failure | Required behavior |
+| --- | --- |
+| parse error in some files | record exclusions/errors; qualify partial coverage; promote only if policy threshold passes |
+| analyzer crash/timeout | fail generation or explicitly omit optional tier; never publish partial tier as complete |
+| embedding outage | structural graph may qualify separately; vector capability remains unavailable |
+| head changes during build | discard/retain non-current receipt and build newest head |
+| installation generation changes | fence build; never promote |
+| repository removed/revoked | hide current graph immediately; stop builds; purge derived data asynchronously |
+| process crash | resume idempotently from generation work receipts or rebuild same generation |
+| same generation ID/different output | integrity conflict and quarantine |
+| unsupported language | file inventory/lexical fallback with explicit no-structure coverage |
+
+### 10.4 Reconciliation
+
+Webhooks provide low latency, not completeness. A periodic reconciliation compares:
+
+- current installation repository inventory;
+- stored repository/head/visibility/archive state;
+- default-branch commit versus current graph generation;
+- work-resource update watermarks and overlap windows;
+- failed/missing graph generations; and
+- permission/capability changes.
+
+It repairs missed webhooks and never interprets one `403` or `404` as deletion.
+
+## 11. Graph-aware retrieval
+
+### 11.1 Query flow
+
+```text
+Question
+  "How does GitHub rate limiting resume after restart?"
+        |
+        v
+trusted scope planner
+  tenant + principal + Repository/Project/System Objects + current access
+        |
+        +-- lexical search: rate limit, Retry-After, checkpoint
+        +-- exact symbol search: RateLimiter, CheckpointStore
+        +-- vector search: retry/resume behavior
+        v
+ranked seed chunks/symbols
+        |
+        v
+bounded graph expansion
+  parents + neighbors + definitions + references + tests + declared dependencies
+        |
+        v
+diversify by file/repository/relation; rerank
+        |
+        v
+exact hydration at the cited generation/commit
+        |
+        v
+bounded result with coverage and provenance receipt
+```
+
+### 11.2 Multiple files and repositories
+
+Multi-repository expansion occurs only through:
+
+- approved Repository-to-System/Project Object relationships;
+- exact SCIP external symbol/package coordinates;
+- declared manifest/lock/workflow dependencies; or
+- an explicit search scope chosen by trusted application code.
+
+Results have per-file and per-repository caps so a monorepo cannot consume the complete context.
+The retrieval receipt records seed lanes, traversed edge types, omitted results, graph generation,
+commit SHA, access policy version, and coverage limitations.
+
+### 11.3 Exact facts
+
+Embeddings locate candidates; they never supply exact values. A rate-limit number, timeout,
+feature flag, or retry count is read from the exact hydrated code/config chunk and reported with
+commit/path/span. Environment overrides and unresolved dynamic configuration must be stated.
+
+### 11.4 Initial model boundary
+
+The current semantic contracts issue Evidence, Object, Proposition, and Source handles. They do
+not issue code-chunk handles, and Memory writes require Evidence support. Therefore:
+
+- code-graph search initially serves engineering search/answering and evaluation;
+- work Evidence remains the only GitHub path that can drive durable State;
+- no code-only State claim is admitted;
+- code results may help humans inspect a State claim but cannot silently become its basis; and
+- a later design must choose between route-suppressed code-snapshot Evidence and a new derived-code
+  citation/provenance contract before Think consumes code directly.
+
+That later choice is a model-layer semantic change and requires explicit owner authorization.
+
+## 12. Authorization and lifecycle
+
+| Operation | Work Evidence | Code/work projections | Current retrieval/Think |
+| --- | --- | --- | --- |
+| app suspended/uninstalled | preserve under retention | immediately hide; stop builds | deny |
+| repository added | none until accepted/backfilled | build after scope acceptance | deny until ready |
+| repository removed | preserve history | immediately hide, later purge | deny |
+| permission narrowed | preserve history | disable affected capabilities | deny affected content |
+| repo renamed/transferred | preserve stable ID and aliases | new generation/account relation | allow only if still authorized |
+| repo archived | append lifecycle Evidence | retain final graph, reduce polling | current policy decides |
+| repo deleted/inaccessible | confirm authoritatively | hide, tombstone, purge by policy | deny |
+| issue transferred | append revision with new repo claim | update work relation | re-evaluate both scopes |
+| comment/review deleted | lifecycle overlay/tombstone | remove current work relation | historical Evidence not currently retrievable if policy denies |
+| force push | append meaningful PR revision | build selected current/default revision | reconcile; never erase old Evidence |
+| review dismissed | append review lifecycle revision | update work relation | reconcile prior approval State |
+| default branch changed | repository revision | build new branch generation then swap | old graph no longer current |
+| actor renamed/removed | keep stable provider ID | update alias/membership | authorship preserved |
+
+The first local implementation may use one explicitly trusted company-model service principal.
+That does not prove per-user GitHub authorization. User-by-user serving requires a later approved
+identity and access overlay.
+
+## 13. Direct local path and later production transport
+
+### 13.1 Temporary direct path
+
+Owner: the GitHub connector workstream.
+
+Purpose: prove source semantics, revisions, graph maintenance, Evidence/grounding behavior, replay,
+and model value without waiting for production transport.
+
+```text
+mock/live-authorized GitHub read
+  -> encrypted credential references
+  -> sealed local raw capture
+  -> deterministic local spool
+  -> NormalizedEnvelopeV1
+  -> existing trusted adapter/coordinator and PostgreSQL Evidence
+```
+
+Restrictions:
+
+- disabled by default;
+- local/disposable infrastructure only until live approval;
+- no claim of durable production custody;
+- exact raw/spool digests and restart receipts;
+- no direct connector import of Evidence/Objects/Workflows/App;
+- application composition owns the temporary handoff; and
+- no alternative Evidence or Think writer.
+
+### 13.2 Retirement gate
+
+The direct transport is superseded when the GitHub source passes the existing raw-S3/raw-Kafka and
+normalized-Kafka composition using the same fixtures and normalized digests. It may be deleted when:
+
+1. mock plus authorized sandbox replay produces identical normalized and Evidence digests through
+   direct and S3/Kafka paths;
+2. Kafka/S3 crash, duplicate, redrive, retention, and access gates pass;
+3. operator/runbook replacement is complete; and
+4. no active script, deployment, test, documentation, or composition root depends on direct
+   custody.
+
+Provider-free fixture replay helpers may remain as test utilities, but production/runtime direct
+composition must be removed. This deferral must be recorded in `docs/learnings/todo.md` when the
+temporary implementation is accepted.
+
+## 14. Package and dependency architecture
+
+```text
+src/fyralis/connectors/github/
+  api.py                 public connector contracts
+  types.py               strict provider DTO/config types
+  client.py              read-only GitHub Cloud HTTP client
+  discovery.py           installation/repository inventory
+  webhooks.py            exact-byte signature/event validation
+  acquisition.py         bounded backfill/reconciliation/checkpoints
+  semantics.py           versioned high-signal projections/rendering
+  normalizer.py          raw provider record -> NormalizedEnvelopeV1/control outcome
+
+src/fyralis/ingestion/github.py
+                         pure trusted normalized envelope -> EvidenceCandidate adapter
+
+src/fyralis/code_index/
+  api.py                 source-neutral graph/index/retrieval contracts
+  types.py               generations, files, chunks, symbols, edges, coverage
+  selection.py           deterministic path/language exclusion policy
+  tree_sitter.py         structural analyzer adapter
+  scip.py                later SCIP import adapter; no build execution
+  manifests.py           deterministic declared-dependency extraction
+  service.py             build/resume/validate/promote generation
+  postgres.py            derived projection storage
+  retrieval.py           hybrid seeds + bounded graph expansion
+
+src/fyralis/app/
+                         static composition, secrets, direct-local command, later runtime roles
+
+tests/connectors/github/
+tests/ingestion/
+tests/code_index/
+tests/fixtures/github/v1/
+```
+
+Proposed dependency rules:
+
+```text
+connectors.github -> foundation, ingestion public contracts
+ingestion.github  -> foundation, evidence, ingestion public contracts
+code_index        -> foundation plus approved retrieval-facing public value types
+app               -> composes all public components
+```
+
+Forbidden:
+
+- `connectors.github` importing Evidence persistence, Objects, Workflows, Semantic Loop, App, or
+  code-index persistence;
+- `code_index` importing connectors internals, Evidence writers, Objects writers, Workflows,
+  Semantic Loop, or App;
+- core packages importing `connectors.github`;
+- provider payloads selecting classes or runtime plugins; and
+- imports from `fyraliscore`, donor service roots, or sibling repositories.
+
+Architecture checks must add scoped GitHub and code-index rules before implementation wiring.
+
+## 15. Persistence and dependency changes
+
+Expected future migrations:
+
+- trusted GitHub installation/repository/capability/checkpoint rows;
+- GitHub work-resource custody/checkpoint receipts for the direct local path;
+- Repository Object-kind migration and source references, if approved;
+- current authorization/lifecycle overlay rows required by the active ingestion plan;
+- derived code-index generation, file, chunk, symbol, edge, embedding, and receipt tables; and
+- current-generation pointer plus access-safe indexes.
+
+Expected new dependencies require their own accepted lock update and supply-chain review:
+
+- a pinned Tree-sitter Python binding;
+- an explicitly pinned grammar bundle or individually pinned grammars;
+- optional pgvector support already expected by the existing vector projection;
+- later external SCIP indexer images/binaries, each pinned by digest and separately qualified; and
+- an HTTP client decision consistent with the repository's minimal-dependency policy.
+
+No dependency is authorized by appearing in this plan. CocoIndex, Tree-sitter grammar packs, and
+SCIP indexers must not be added together speculatively in the first PR.
+
+## 16. Testing and proof matrix
+
+### 16.1 Contracts
+
+- strict schema/version/unknown-field rejection;
+- Unicode/timezone/deterministic ordering;
+- raw bytes differ while stable normalized/Evidence bytes remain equal;
+- stable provider IDs survive rename/transfer;
+- same revision/different semantic content conflict;
+- authority/installation-generation/command collision tests;
+- `source_primary_*` reservation;
+- immutable snapshots for every resource and graph contract; and
+- dependency/architecture/donor-import guards.
+
+### 16.2 Acquisition
+
+- repository allowlist at discovery/request/normalization/import;
+- pagination mutation, overlap, resume, and gap detection;
+- primary/secondary rate limits, timeout, retry, conditional request;
+- malformed/oversized/truncated/provider-shape drift;
+- webhook signature, GUID dedupe, order inversion, and missed-delivery repair;
+- installation generation change mid-page/mid-build; and
+- credential/log/artifact redaction.
+
+### 16.3 Work Evidence
+
+- issue/PR/comment/review create/edit/delete/lifecycle cases;
+- force push, review dismissal, merge, release, deployment, terminal CI;
+- issue transfer and repository move/rename/archive/removal;
+- actor bot/null/deleted/same-name cases;
+- replay and reverse staging produce identical results;
+- exact Repository/actor bindings and no name-based cross-source merges;
+- access loss blocks stored Evidence before Think; and
+- semantic filter prevents volatile updates from creating model work.
+
+### 16.4 Graph build and maintenance
+
+- supported/unsupported language fixtures;
+- parse errors and malformed source;
+- deterministic chunks/symbols/edges across process order;
+- exact spans and UTF-8/Unicode paths;
+- file add/edit/delete/rename and default-branch change;
+- one-function edit reuses unchanged blobs/chunks/embeddings;
+- grammar/chunker/indexer/embedder change creates a new generation;
+- no BUILDING generation is queryable;
+- atomic promotion and crash at every build/promote boundary;
+- head supersession and push burst coalescing;
+- exact vs candidate edge authority never conflated;
+- unresolved references and coverage receipts;
+- repository removal immediately hides the active graph;
+- tenant/repository/generation collision and cross-tenant isolation;
+- monorepo, large-file, generated/vendor/binary exclusions; and
+- rebuild from GitHub snapshot produces the same generation digest.
+
+### 16.5 Retrieval and value
+
+- lexical, exact-symbol, vector, and graph lanes independently measured;
+- parent/neighbor/definition/reference/test expansion;
+- multi-file and approved multi-repository questions;
+- per-file/repository caps and character/result budgets;
+- exact number/config questions hydrate source instead of trusting embeddings;
+- access and commit revalidation before returning excerpts;
+- no-result versus incomplete-coverage language;
+- ablation: text only vs text+vector vs structural graph vs SCIP graph;
+- model/answer quality on decisions, ownership, current implementation, blast radius, and root
+  cause; and
+- marginal quality per stored chunk, query latency, and model token.
+
+### 16.6 Scale
+
+- many repositories and a large monorepo;
+- at least 50,000 files in synthetic/provider-free qualification;
+- rapid push burst during initial backfill;
+- bounded CPU, memory, disk, database size, and embedding calls;
+- restart and rebuild without full unnecessary re-embedding; and
+- retention/purge behavior for retired generations.
+
+## 17. Implementation boundaries
+
+No boundary begins until this plan's required decisions are explicitly approved.
+
+| Boundary | Scope | Exit gate |
+| --- | --- | --- |
+| GH-A | contracts/fixtures only: authority, resource semantics, IDs/revisions, Repository claim, graph schemas | snapshots, architecture guards, zero runtime/provider/dependency/migration change |
+| GH-B | provider-free read-only client, mock server, discovery, bounded poll/backfill, webhook verification | faults/pagination/rate-limit/generation tests; disabled by default |
+| GH-C | deterministic work normalizer, adapter, sealed direct capture/replay | normalized/Evidence parity, replay/conflict proof; no graph/Think |
+| GH-D | local PostgreSQL Evidence import, exact Repository/actor grounding, access fence, provider-free Think preflight | fail-closed routes and one scripted Think proof; no live provider/model |
+| GH-E | code-index Level 0-1: file inventory, Tree-sitter chunks, structural graph, lexical/exact retrieval | generation/rebuild/access/scale proof; no SCIP/model integration |
+| GH-F | optional embeddings over structural chunks using the existing generation discipline | ablation proves value; model/config/supply-chain receipt |
+| GH-G | SCIP definition/reference import for one selected language/toolchain | isolated indexer, coverage and exact-navigation qualification |
+| GH-H | manifest/workflow dependencies and approved cross-repository mapping | no guessed repo/System edges; multi-repo retrieval proof |
+| GH-I | live GitHub Cloud qualification against an explicitly consenting sandbox | permissions/rate/revision/lifecycle/counts; still not production |
+| GH-J | code-context model contract, only if separately approved | cited-access-safe value proof and no unsupported State writes |
+| GH-K | S3/Kafka custody and production hardening under the governing ingestion plan | parity, recovery, security, operations, shadow/canary gates |
+
+Each boundary uses tests first, complete diff review, strongest relevant validation, required
+repository-record updates, and a separate local commit. No later boundary starts automatically when
+an owner/external/model decision is required.
+
+## 18. Lifecycle accounting
+
+### Added by the eventual work
+
+- GitHub source contracts/client/normalizer/adapter;
+- temporary sealed direct capture and replay;
+- Repository Object kind/source claim, if approved;
+- derived work graph and code-index component;
+- graph migrations, fixtures, receipts, diagnostics, and tests; and
+- local operator documentation.
+
+### Modified
+
+- static application composition;
+- architecture dependency rules;
+- installation/access lifecycle policies;
+- Object and retrieval contracts where separately approved;
+- release/dependency lock only in the boundary that owns new dependencies; and
+- repository records after implementation evidence exists.
+
+### Deliberately preserved
+
+- existing `NormalizedEnvelopeV1`, wire/Evidence/command separation;
+- sole Evidence writer and immutable revision semantics;
+- `EVIDENCE_STORED_PENDING_GROUNDING` custody/readiness separation;
+- fail-closed route readiness;
+- existing downstream Think batching;
+- current Memory admission requiring Evidence support;
+- Slack/Notion/Jira behavior and histories; and
+- production-readiness and WP15 gates.
+
+### Superseded and retired later
+
+- the temporary direct GitHub runtime handoff, after S3/Kafka parity and recovery proof;
+- retired graph generations according to approved cache/retention policy; and
+- any extraction dependency that fails deterministic/security/value qualification.
+
+### Not superseded
+
+The code graph does not supersede Evidence, the Object Registry, Memory, Retrieval authority, or
+GitHub itself. It is a deletable and rebuildable projection.
+
+## 19. Accepted GH-A defaults and later required facts
+
+The project/change owner accepted these architectural defaults in DEC-277. Items that depend on an
+actual live sandbox remain intentionally unselected until their later gate.
+
+1. **Repository Object:** add `ObjectKind.REPOSITORY` rather than using `SYSTEM` or `OTHER`.
+2. **Initial work corpus:** repository + issues + PRs + conversation comments + submitted/inline
+   reviews; add releases/deployments/terminal CI when enabled.
+3. **Repository scope:** explicit selected repository IDs; never all-future repositories by default.
+4. **History:** all open work plus the previous 12 months of closed/merged work for the first live
+   sandbox, adjustable only after scale evidence.
+5. **Permissions:** one read-only GitHub App with Metadata, Issues, Pull requests, and Contents;
+   Actions/Checks/Deployments/Members are separately enabled capabilities.
+6. **Authorization audience:** one trusted company-model service principal for the first local/live
+   sandbox; do not claim per-user GitHub visibility.
+7. **Graph storage:** PostgreSQL versioned projection; no graph database initially.
+8. **Graph level:** implement Levels 0-1 first; qualify SCIP one language at a time; do not promise
+   a universal call graph.
+9. **Branches:** current default branch only; PR head/base SHAs stay in Evidence, with on-demand
+   historical code retrieval deferred.
+10. **Languages:** choose the first Tree-sitter grammar set from the consenting sandbox's actual
+    repositories at the GH-E dependency gate; no language or speculative universal grammar bundle
+    is selected by GH-A.
+11. **Extraction dependency:** run a focused Tree-sitter/CocoIndex comparison before selecting the
+    incremental engine; do not add both architectures.
+12. **Code-to-State:** keep code graph answer/retrieval-only until a later model-contract decision.
+13. **Deletion/retention:** access loss hides immediately; historical Evidence follows retention;
+    derived graphs are asynchronously purged and always rebuildable.
+14. **Direct-path ownership:** accept the temporary local composition and its mandatory S3/Kafka
+    retirement gate without treating it as connector qualification.
+15. **Live target:** provide a consenting GitHub Cloud organization and repositories only after
+    provider-free GH-A through the applicable local gates pass; no live target is selected now.
+
+## 20. Confirmation and next action
+
+DEC-277 authorizes implementation to begin with **GH-A only**: contract tests, immutable sanitized
+fixtures, public schemas, architecture rules, and the minimum types needed to satisfy those tests.
+GH-A must not access GitHub, add Tree-sitter/CocoIndex/SCIP dependencies, create migrations, write
+Evidence, run Think, or begin GH-B automatically.
+
+This sequencing prevents provider code, graph tooling, or code embeddings from silently deciding
+the canonical Evidence, Object, access, or model architecture.

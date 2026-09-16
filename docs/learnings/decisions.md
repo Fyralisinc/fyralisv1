@@ -8515,3 +8515,35 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   preflight; record the choice in the frozen controls. This corpus explicitly used 25,000 after a
   fail-closed 24,943-character result. One provider-free batch passed with zero external calls and
   zero State effects. Do not infer approval for the frozen 5,655-call paid ceiling.
+
+## DEC-20260916-277 — Implement GitHub as separate work-Evidence and derived-code lanes
+
+- Status: accepted as the architectural direction and GH-A implementation basis. This does not
+  authorize live GitHub access, credentials, model-layer changes, code-to-State admission,
+  production transport, deployment or activation.
+- Authority: the user, acting as project/change owner, reviewed the proposed GitHub ingestion and
+  code-graph plan and directed implementation to start on 2026-09-16.
+- Work lane: use a read-only GitHub App authority, exact installation generation and repository-ID
+  allowlist. Normalize repository, issue, pull-request, comment, review, selected commit, release,
+  deployment and selected terminal-CI semantics through the existing `NormalizedEnvelopeV1` and
+  sole trusted Evidence writer. Add `ObjectKind.REPOSITORY`; retain exact source-scoped GitHub actor
+  references without name/email-based cross-source merges. Existing Think batching and fail-closed
+  readiness remain unchanged.
+- Code lane: keep exact-commit files, chunks, symbols and relationships in an access-checked,
+  rebuildable PostgreSQL projection, separate from canonical Evidence, Objects and State. Start
+  with default-branch file inventory and Level 0-1 structural extraction. Tree-sitter supplies
+  syntax structure; a SCIP indexer is qualified one language/toolchain at a time later. Embedding
+  and analyzer candidates remain retrieval hints, never authoritative graph facts.
+- Initial defaults: use explicitly selected repository IDs; begin live qualification, when later
+  authorized, with open work plus twelve months of closed/merged history; request only reviewed
+  read capabilities; use one company-model service principal initially; index the current default
+  branch only; select languages from the actual approved sandbox; compare a small V1-owned
+  Tree-sitter path with CocoIndex before selecting an incremental engine; and keep code retrieval
+  answer-only until a separately approved model contract exists.
+- Lifecycle: implement GH-A first with contracts, sanitized immutable fixtures and dependency
+  guards only. Later local boundaries may add the disabled provider-free client, deterministic work
+  adapter, sealed direct handoff and derived graph one boundary at a time. Access loss hides current
+  projections immediately; historical Evidence follows retention and derived graph data is
+  asynchronously purgeable. The temporary direct handoff must be retired after equivalent S3/Kafka
+  parity, recovery, security and operator gates pass. No live organization, repositories, language
+  grammar set, credential, externally visible webhook endpoint or model egress is selected here.

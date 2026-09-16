@@ -5,11 +5,16 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-08
+- Last updated: 2026-09-16
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
   access by the merge itself.
+- GitHub now has an accepted two-lane architecture and GH-A is the next authorized local boundary.
+  Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
+  commit code remains a separately versioned, rebuildable retrieval graph. GH-A is contracts and
+  sanitized fixtures only; no GitHub request, dependency, migration, Evidence write, graph runtime,
+  model change or production transport is authorized by that acceptance.
 - The engineering-lead ingestion architecture guide now describes the complete proposed
   source-to-raw-custody-to-Evidence-to-grounding/authorization-to-Think-to-State/answer flow. It
   distinguishes current executable behavior, proposed production boundaries, and external gates;

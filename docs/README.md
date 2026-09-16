@@ -7,6 +7,9 @@
 - [`plans/fyralis-v1-jira-expedited-trial-integration-plan.md`](plans/fyralis-v1-jira-expedited-trial-integration-plan.md)
   specifies the proposed fast Jira Cloud path into the sealed trial ingestion and existing Think
   workflow without weakening the production-readiness gates.
+- [`plans/fyralis-v1-github-ingestion-and-code-graph-plan.md`](plans/fyralis-v1-github-ingestion-and-code-graph-plan.md)
+  specifies the accepted direct-local GitHub work-Evidence path, versioned code-graph maintenance,
+  retrieval boundary, staged implementation gates, and later S3/Kafka replacement lifecycle.
 - [`runbooks/jira-cloud-trial-handoff-v1.md`](runbooks/jira-cloud-trial-handoff-v1.md) is the
   operator entry point for the complete local Jira trial flow. It distinguishes provider-free
   capture/import/Think and scale proof from the still-gated live-provider and model-egress steps.
@@ -19,6 +22,9 @@
 - [`reports/jira-owner-sandbox-live-scale-v1-20260909.md`](reports/jira-owner-sandbox-live-scale-v1-20260909.md)
   records the 11,301-observation owner-sandbox capture, canonical import, exact cost preflight and
   one provider-free Think batch without exposing payloads or credentials.
+- [`reports/github-ingestion-strategy-v1-20260910.md`](reports/github-ingestion-strategy-v1-20260910.md)
+  evaluates GitHub as a future production source, compares code-search, enterprise-search,
+  engineering-intelligence and catalog approaches, and proposes a two-lane Evidence/code strategy.
 - [`learnings/journey.md`](learnings/journey.md) is the current implementation position and
   chronological engineering record.
 - [`learnings/decisions.md`](learnings/decisions.md) records material choices and rationale.
