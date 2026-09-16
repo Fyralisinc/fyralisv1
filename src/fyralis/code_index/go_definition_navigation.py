@@ -78,6 +78,18 @@ def _repository_path(value: str) -> str:
     return value
 
 
+def validate_go_repository_full_name_v1(value: str) -> str:
+    if type(value) is not str:
+        raise TypeError("repository full name must be a string")
+    normalized = unicodedata.normalize("NFC", value)
+    if normalized != value or _REPOSITORY_FULL_NAME.fullmatch(value) is None:
+        raise ValueError("repository full name must be canonical owner/name")
+    owner, name = value.split("/", 1)
+    if owner in {".", ".."} or name in {".", ".."} or name.endswith(".git"):
+        raise ValueError("repository full name must be canonical owner/name")
+    return value
+
+
 class GoDefinitionSnapshotIdentityV1(Contract):
     """Immutable identity of one custody-backed workspace admitted to one analyzer policy."""
 
@@ -95,13 +107,7 @@ class GoDefinitionSnapshotIdentityV1(Contract):
     @field_validator("repository_full_name")
     @classmethod
     def repository_name_is_canonical(cls, value: str) -> str:
-        normalized = unicodedata.normalize("NFC", value)
-        if normalized != value or _REPOSITORY_FULL_NAME.fullmatch(value) is None:
-            raise ValueError("repository full name must be canonical owner/name")
-        owner, name = value.split("/", 1)
-        if owner in {".", ".."} or name in {".", ".."} or name.endswith(".git"):
-            raise ValueError("repository full name must be canonical owner/name")
-        return value
+        return validate_go_repository_full_name_v1(value)
 
     @field_validator("workspace_tree_policy_sha256")
     @classmethod
@@ -225,8 +231,7 @@ class GoDefinitionNavigationServiceV1:
         self._slots = threading.BoundedSemaphore(GOPLS_DEFINITION_MAX_IN_FLIGHT_V1)
 
     def expected_cache_key(self, identity: CodeIndexGenerationIdentityV1) -> str:
-        identity = _validated_identity(identity)
-        _assert_qualified_generation(identity)
+        identity = validate_go_definition_generation_v1(identity)
         snapshot = self._assert_snapshot_admission(identity)
         return go_definition_session_cache_key_v1(snapshot)
 
@@ -236,8 +241,7 @@ class GoDefinitionNavigationServiceV1:
         identity: CodeIndexGenerationIdentityV1,
         query: GoDefinitionQueryV1,
     ) -> GoDefinitionLocationV1 | None:
-        identity = _validated_identity(identity)
-        _assert_qualified_generation(identity)
+        identity = validate_go_definition_generation_v1(identity)
         query = _validated_query(query)
         if query.generation_id != derive_code_index_generation_id_v1(identity):
             raise ValueError("definition query generation does not match exact identity")
@@ -293,15 +297,7 @@ class GoDefinitionNavigationServiceV1:
             raise ValueError("language-server session cache identity does not match generation")
 
     def _assert_authority(self, identity: CodeIndexGenerationIdentityV1) -> None:
-        authority = _validated_authority(self._authority_reader())
-        if (
-            not authority.active
-            or authority.tenant_id != identity.tenant_id
-            or authority.source_instance_id != identity.source_instance_id
-            or authority.installation_generation != identity.installation_generation
-            or identity.provider_repository_id not in authority.allowed_repository_ids
-        ):
-            raise PermissionError("code-index authority does not cover definition navigation")
+        validate_go_definition_authority_v1(identity, self._authority_reader())
 
     def _assert_snapshot_admission(
         self,
@@ -338,12 +334,16 @@ def _validated_admission(value: GoDefinitionSnapshotAdmissionV1) -> GoDefinition
     )
 
 
-def _validated_identity(value: CodeIndexGenerationIdentityV1) -> CodeIndexGenerationIdentityV1:
+def validate_go_definition_generation_v1(
+    value: CodeIndexGenerationIdentityV1,
+) -> CodeIndexGenerationIdentityV1:
     if type(value) is not CodeIndexGenerationIdentityV1:
         raise TypeError("definition navigation requires exact generation identity")
-    return CodeIndexGenerationIdentityV1.model_validate(
+    identity = CodeIndexGenerationIdentityV1.model_validate(
         value.model_dump(mode="python"), strict=True
     )
+    _assert_qualified_generation(identity)
+    return identity
 
 
 def _validated_query(value: GoDefinitionQueryV1) -> GoDefinitionQueryV1:
@@ -356,6 +356,23 @@ def _validated_authority(value: CodeIndexAuthorityV1) -> CodeIndexAuthorityV1:
     if type(value) is not CodeIndexAuthorityV1:
         raise TypeError("definition navigation requires exact code-index authority")
     return CodeIndexAuthorityV1.model_validate(value.model_dump(mode="python"), strict=True)
+
+
+def validate_go_definition_authority_v1(
+    identity: CodeIndexGenerationIdentityV1,
+    authority: CodeIndexAuthorityV1,
+) -> CodeIndexAuthorityV1:
+    identity = validate_go_definition_generation_v1(identity)
+    authority = _validated_authority(authority)
+    if (
+        not authority.active
+        or authority.tenant_id != identity.tenant_id
+        or authority.source_instance_id != identity.source_instance_id
+        or authority.installation_generation != identity.installation_generation
+        or identity.provider_repository_id not in authority.allowed_repository_ids
+    ):
+        raise PermissionError("code-index authority does not cover Go definition work")
+    return authority
 
 
 def _assert_qualified_generation(identity: CodeIndexGenerationIdentityV1) -> None:

@@ -1729,3 +1729,32 @@ use. A later production boundary must establish a governed writer from verified 
 artifact delivery, hard cgroup CPU/memory/PID controls, telemetry and bounded multi-workspace
 lifecycle before private or deployed use. A snapshot contract supplied by ordinary application
 input is not trusted admission.
+
+## 44. GH-J7 local custody-to-admission materialization
+
+GH-J7-local is complete on 2026-09-16 as a disabled provider-free issuer. A strict content-free
+`GoRepositoryCustodyReceiptV1` binds the qualified generation, Repository ID/name/commit,
+workspace-tree policy and digest, and SHA-256 of the upstream custody receipt. The issuer requires
+the exact upstream receipt bytes, re-derives every bound digest, and rejects identity substitution,
+unqualified generations, links, unsafe paths and non-private artifact stores. Current tenant,
+source-instance, installation-generation and Repository authority is required before work and
+rechecked during copying, immediately before publication and before admission is returned.
+
+For an accepted receipt, the issuer copies the workspace into a caller-owned mode-0700 store under
+the derived snapshot ID. It verifies the source before and after copying, verifies the copy, writes
+canonical custody/snapshot metadata with exclusive creation, flushes bytes and permissions, changes
+files to mode 0400 and directories to 0500, then publishes by atomic rename. Exact replay verifies
+and reuses the artifact; any changed bytes, inventory, link or mode fails closed. A mid-copy source
+change leaves neither a published artifact nor a temporary tree.
+
+The immutable artifact contains only source bytes plus content-free canonical metadata. The active
+admission is returned in memory and is deliberately not stored inside the immutable artifact:
+revocation is mutable authorization state, not snapshot content. This local issuer proves integrity
+and crash-visible publication shape, not production immutability. The same operating-system user
+can change permissions, so production still requires an immutable mount/object version or
+equivalent storage control plus a durable governed admission writer.
+
+A networkless end-to-end replay materialized the already-qualified public gnark workspace, admitted
+the resulting snapshot, launched the pinned sandboxed analyzer, answered all 5/5 frozen questions,
+restarted successfully and left no session state. No GitHub request, private data, database,
+migration, deployed role, graph edge, model or Think path was added.

@@ -52,7 +52,11 @@ dated journey entries are append-only and preserve what happened, including mist
   admission. Snapshot/cache identity binds generation, Repository/name/commit, workspace policy and
   tree, custody receipt, analyzer policy and UTF-16 semantics; both admission and current source
   authority are rechecked around work. The pinned Go matrix passes provider-free tests and the same
-  exact public 5/5 replay, but no admission writer, persistence or deployed caller exists.
+  exact public 5/5 replay. GH-J7-local now adds the only verified local custody-to-admission path:
+  strict content-free upstream custody, repeated current source-authority checks, source/copy
+  hashes, private read-only content-addressed artifacts and atomic publication. Its active
+  admission remains in memory; no durable governed writer, production immutable store or deployed
+  caller exists.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15672,3 +15676,48 @@ suite with expected environment-dependent skips, a 5/5 exact public networkless 
 strict mypy, architecture, public-contract, release-input, diff and changed-file formatting checks.
 The previously recorded broad pytest and repository-format baselines remain explicitly non-green;
 this boundary does not relabel them.
+
+## 2026-09-16 — Completed GH-J7-local custody-to-admission materialization
+
+Tests were written first and failed because no custody issuer module existed. The new strict
+content-free receipt binds the qualified generation, Repository ID/name/commit, workspace-tree
+policy and digest, and upstream custody-receipt digest. The issuer requires the exact upstream
+receipt bytes, verifies all identities and digests, and accepts only absolute non-link source paths
+plus a caller-owned mode-0700 artifact store. Current tenant/source/installation/Repository
+authority is checked before work, after copying, immediately before publication and before return.
+
+Accepted workspaces are copied into a hidden temporary directory, with source and copy re-hashed
+before canonical custody/snapshot metadata is exclusively written. Bytes and modes are flushed,
+files become mode 0400, directories become mode 0500, and atomic rename makes only the complete
+snapshot visible. Exact replay verifies and reuses the artifact; links, substitution, mid-copy
+mutation, changed inventory/metadata/content/modes and unsafe storage fail closed without replacing
+evidence. Active admission is returned in memory and is not embedded in immutable content.
+
+The exact public gnark replay exercised the complete local path: upstream qualification receipt to
+custody receipt, snapshot
+`gds_v1_4b0e40d1a6219ccdb689d1ac9dd63bb6ffed3774638c3b6ed711e61e9b3adeda`,
+read-only artifact, GH-J6 admission, Bubblewrap gopls session and 5/5 frozen definition answers.
+The artifact retained workspace digest
+`921a39141f72b5ec27027ea2b6e60e8f8cd0b7256535cf8c63aa061d6a8a43d8`; restart succeeded and
+session cleanup left zero entries.
+
+Lifecycle accounting:
+
+- Added: one disabled custody issuer module, strict receipt/result contracts, immutable receipt
+  fixture, fourteen provider-free tests and the GH-J7 report.
+- Modified: the Go navigation module exposes its existing Repository-name and qualified-generation
+  validators; plan, decision, TODO, learning and journey records describe the new boundary.
+- Superseded: manual construction as the proposed local custody-to-admission proof path. Direct
+  contract construction remains possible for isolated tests but is not a trusted runtime writer.
+- Retired or deleted: nothing; no active runtime or historical evidence was replaced.
+- Preserved: GH-J5/J6 policies and evidence, pinned analyzer/sandbox behavior, point-only authority,
+  GitHub acquisition, graph/embedding, Evidence/Object/State/Think and deployment behavior.
+- Deferred: immutable/versioned production storage, durable governed admission/revocation,
+  cgroup CPU/memory/PID controls, telemetry, multi-workspace operations, private/deployed use,
+  Rust and every durable semantic relationship/model/Think path remain TODO-20260916-087.
+
+Validation passed the focused custody/snapshot/navigation/process tests, the complete provider-free
+code-index suite with expected environment-dependent skips, a 5/5 networkless public replay, Ruff,
+strict mypy, architecture, public-contract, release-input, diff and changed-file formatting checks.
+The earlier repository-wide suite and repository-format baselines remain explicitly non-green and
+are not relabeled by this boundary.

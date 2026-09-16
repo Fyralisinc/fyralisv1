@@ -8939,3 +8939,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   admission writer backed by verified custody, immutable artifact mounts, hard resource controls,
   telemetry and bounded multi-workspace operations. Point answers remain ephemeral and cannot be
   promoted to graph edges, model context or Think input.
+
+## DEC-20260916-296 — Publish local analyzer artifacts atomically but keep admission mutable
+
+- Status: accepted and implemented for the disabled GH-J7-local provider-free issuer only; no
+  durable admission store, private Repository use, deployed runtime or production storage claim is
+  approved.
+- Authority: on 2026-09-16 the project/change owner directed continued implementation after the
+  GH-J6 local snapshot-admission boundary.
+- Decision: require a strict content-free custody receipt and the exact upstream receipt bytes
+  before issuing an analyzer snapshot. Re-derive the generation, upstream-receipt and workspace
+  digests; copy into a private content-addressed directory; verify source and copy; flush canonical
+  metadata and read-only modes; and publish by atomic rename. Require and repeatedly verify current
+  tenant/source/installation/Repository authority around the work and publication. Store only
+  immutable custody/snapshot metadata with the artifact. Return active admission in memory instead
+  of embedding mutable authorization state in the artifact.
+- Reason: analyzer input must be reproducibly connected to verified custody, while revocation must
+  remain independently changeable. Partial copies must never become visible as valid snapshots,
+  and exact retries must neither duplicate nor overwrite content.
+- Consequences: local callers now have one verified path from upstream custody to GH-J6 admission,
+  and substitution, interrupted copying or tampered replay fails closed. Mode 0400/0500 under a
+  caller-owned directory is defense in depth, not production immutability against the same user.
+  Production still needs immutable/versioned storage, a durable governed admission writer,
+  revocation persistence, hard resource controls, telemetry and multi-workspace operations.

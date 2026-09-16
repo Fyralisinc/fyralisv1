@@ -5767,3 +5767,15 @@ every use with a separately revocable admission and current source authority. Re
 capacity waits, process restarts and immediately before disclosure. Treat an injected admission as
 trusted only when a governed writer has verified the custody chain; a digest-bearing client payload
 is not authorization.
+
+## LRN-20260916-CODE-INDEX-15 — Atomic publication and immutability are different guarantees
+
+Copying into a hidden temporary directory, re-hashing the source and copy, flushing them and using
+an atomic rename ensures readers see either no artifact or one complete verified artifact. Changing
+the published tree to mode 0400/0500 prevents accidental writes, but the owning operating-system
+user can still restore write permission.
+
+Future guardrail: describe local permission hardening as read-only publication, not immutable
+production custody. Use versioned object storage, fs-verity, a read-only mount or an equivalent
+control for production artifacts. Keep revocable admission outside the content-addressed artifact,
+and validate both artifact integrity and current authorization whenever a session is admitted.
