@@ -2,9 +2,10 @@
 
 - **Date:** 2026-09-16
 - **Status:** architecture accepted by the project/change owner on 2026-09-16 under DEC-277
-- **Implementation authorization:** local/provider-free GH-A through GH-E plus GH-F0 through GH-F2
-  evaluation; no embedding persistence, runtime activation, live provider access,
-  credential use, model change, production transport, deployment, or activation
+- **Implementation authorization:** local/provider-free GH-A through GH-F3; GH-F3 permits the
+  disabled code-embedding persistence/query core and optional pinned local runtime only. No live
+  provider access, credential use, code-to-State/model use, production transport, deployment, or
+  activation is authorized
 - **Initial target:** GitHub Cloud, local/provider-free qualification first
 - **Later target:** the governed S3/Kafka production path and separate GitHub live qualification
 - **Research basis:**
@@ -975,7 +976,8 @@ No boundary begins until this plan's required decisions are explicitly approved.
 | GH-F0 | provider-free structural-chunk embedding-value preflight only | frozen ablation and supply-chain receipt; no runtime authorization |
 | GH-F1 | pinned local learned-model candidate preflight only | unchanged frozen ablation, exact model/config/runtime identity and local resource observation; no persistence/runtime authorization |
 | GH-F2 | sanitized representative learned-model benchmark only | 32-case frozen Recall@3 gate beats both references by approved margin with no control regression; no persistence/runtime authorization |
-| GH-F | optional learned embeddings over structural chunks using the existing generation discipline | representative-model ablation proves value; approved model/config/supply-chain receipt |
+| GH-F3 | disabled local learned-vector persistence and semantic query core | exact model/generation binding, reuse, access-first/final fencing, bounded batches and crash/retry proof; no application activation |
+| GH-F-live | artifact distribution, large-repository operations and production activation | approved delivery mechanism, resource/rebuild/access proof and explicit rollout authority |
 | GH-G | SCIP definition/reference import for one selected language/toolchain | isolated indexer, coverage and exact-navigation qualification |
 | GH-H | manifest/workflow dependencies and approved cross-repository mapping | no guessed repo/System edges; multi-repo retrieval proof |
 | GH-I | live GitHub Cloud qualification against an explicitly consenting sandbox | permissions/rate/revision/lifecycle/counts; still not production |
@@ -1301,3 +1303,43 @@ concept; it does not prove large-monorepo precision, multi-language quality, art
 dependency security, persistence/reuse, access-first query, crash/rebuild or production resource
 behavior. No package dependency, model artifact, migration, embedding write, query-path change,
 model input, code-to-State behavior, provider access or deployment setting is added by GH-F2.
+
+## 29. GH-F3 disabled local embedding persistence and retrieval
+
+GH-F3 is locally complete on 2026-09-16. It adds an optional `code-embeddings` dependency group
+for exact `numpy==2.5.3`, `onnxruntime==1.22.1` and `tokenizers==0.22.0`; the default application
+installation and deployed composition do not install or construct it. The model binary is not in
+Git. A caller must inject the exact pinned local artifact directory, and construction verifies the
+seven model/tokenizer/configuration files by SHA-256 before importing the optional runtime. There
+is no download or network path in the loader.
+
+An embedding-enabled code-index identity binds the exact model identity and 768 dimensions into
+the existing immutable generation ID. Canonical embedding input is the NFC-normalized path,
+structural path and chunk text; it deliberately excludes generation/chunk IDs so unchanged exact
+content can reuse a tenant-scoped model/input cache. A forward retrieval migration stores that
+cache separately from exact-generation chunk/vector membership. Both tables are rebuildable
+derived retrieval data, never canonical Evidence, Object or State.
+
+Builds embed only cache misses in fixed batches of at most eight, validate count, dimensions,
+finite values and nonzero vectors, then stage graph and vectors in the existing atomic generation
+transaction. An interruption before promotion leaves neither a queryable generation nor partial
+cache/vector rows. Retry rebuilds safely; a later exact-commit generation reuses only matching
+tenant/model/input vectors.
+
+Semantic search first proves that the exact tenant/source/installation generation has a visible
+current allowlisted Repository generation with the pinned model. Only then may it embed the query.
+The final vector query repeats those current-access predicates to close the check/use window and
+returns the existing bounded code-search hit contract. Inactive, revoked, wrong-installation and
+wrong-Repository authorities return no result and make no embedding call.
+
+The provider-free PostgreSQL proof covers structural-only compatibility, immutable generation
+membership, incremental reuse, access-before-embedding, final access fencing, model mismatch,
+bounded batching, interruption rollback and retry. The real pinned ONNX loader was also exercised
+locally through PostgreSQL build and semantic search; it stored seven exact-generation chunks and
+returned `src/retry.py` first for a paraphrased checkpoint-recovery query.
+
+GH-F3 does not wire the embedder into the application, CLI, background work, GitHub handoff,
+Evidence, grounding, Think or State. It does not install or distribute the model, contact GitHub,
+use company data, alter general Evidence/State embeddings, or qualify production resources. A
+later boundary must separately decide artifact publication/injection, deployment ownership,
+large-monorepo resource behavior, multi-language quality and production activation.

@@ -1,11 +1,18 @@
 import hashlib
 import json
+import math
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 from psycopg import Connection
 
+from fyralis.code_index.embedding import (
+    JINA_CODE_MODEL_DIGEST_V1,
+    JINA_CODE_MODEL_DIMENSIONS_V1,
+    canonical_code_embedding_input_bytes_v1,
+    derive_code_embedding_input_digest_v1,
+)
 from fyralis.code_index.selection import (
     CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     inventory_repository_v1,
@@ -36,12 +43,22 @@ from fyralis.foundation import Clock, SystemClock
 
 ConnectionFactory = Callable[[], Connection[Any]]
 FaultInjector = Callable[[Literal["after_stage", "before_promote"]], None]
+
+
+class CodeEmbeddingModelV1(Protocol):
+    model_digest: str
+    dimensions: int
+
+    def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]: ...
+
+
 _ANALYZER_POLICY_DIGEST_V1 = hashlib.sha256(
     (
         "fyralis-python-analyzer-v1:tree-sitter==0.25.2:tree-sitter-python==0.25.0:"
         + PYTHON_CHUNKING_POLICY_DIGEST_V1
     ).encode()
 ).hexdigest()
+_EMBEDDING_BATCH_SIZE_V1 = 8
 DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1 = hashlib.sha256(
     b"fyralis-code-dependency-resolver-v1\x00disabled"
 ).hexdigest()
@@ -116,6 +133,26 @@ def _canonical_digest(value: object) -> str:
     ).hexdigest()
 
 
+def _vector_literal(vector: tuple[float, ...]) -> str:
+    return "[" + ",".join(format(value, ".17g") for value in vector) + "]"
+
+
+def _validated_embedding_vectors(
+    model: CodeEmbeddingModelV1, texts: tuple[str, ...]
+) -> tuple[tuple[float, ...], ...]:
+    vectors = model.embed(texts)
+    if len(vectors) != len(texts):
+        raise ValueError("code embedding model returned the wrong number of vectors")
+    for vector in vectors:
+        if len(vector) != model.dimensions:
+            raise ValueError("code embedding model returned the wrong vector dimensions")
+        if not all(math.isfinite(value) for value in vector):
+            raise ValueError("code embedding model returned a non-finite value")
+        if not any(value != 0 for value in vector):
+            raise ValueError("code embedding model returned a zero vector")
+    return vectors
+
+
 class CodeIndexServiceV1:
     def __init__(self, connect: ConnectionFactory, *, clock: Clock | None = None) -> None:
         self._connect = connect
@@ -128,6 +165,7 @@ class CodeIndexServiceV1:
         *,
         identity: CodeIndexGenerationIdentityV1,
         authority: CodeIndexAuthorityV1,
+        embedding_model: CodeEmbeddingModelV1 | None = None,
         fault: FaultInjector | None = None,
     ) -> CodeIndexBuildReceiptV1:
         identity = _validated_identity(identity)
@@ -140,9 +178,20 @@ class CodeIndexServiceV1:
             or identity.chunking_policy_digest != PYTHON_CHUNKING_POLICY_DIGEST_V1
             or identity.scip_indexer_matrix_digest is not None
             or identity.dependency_resolver_policy_digest != DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1
-            or identity.embedding_model_digest is not None
         ):
             raise ValueError("GH-E supports only the pinned Python structural capability")
+        embedding_enabled = identity.embedding_model_digest is not None
+        if embedding_enabled:
+            if (
+                identity.embedding_model_digest != JINA_CODE_MODEL_DIGEST_V1
+                or identity.embedding_dimensions != JINA_CODE_MODEL_DIMENSIONS_V1
+                or embedding_model is None
+                or embedding_model.model_digest != identity.embedding_model_digest
+                or embedding_model.dimensions != identity.embedding_dimensions
+            ):
+                raise ValueError("code embedding model identity does not match the generation")
+        elif embedding_model is not None:
+            raise ValueError("code embedding model requires an embedding-enabled generation")
         generation_id = derive_code_index_generation_id_v1(identity)
         inventory = inventory_repository_v1(root, generation_id)
         analyses: dict[str, PythonStructuralAnalysisV1] = {}
@@ -196,6 +245,50 @@ class CodeIndexServiceV1:
         chunks = tuple(item for path in sorted(analyses) for item in analyses[path].chunks)
         symbols = tuple(item for path in sorted(analyses) for item in analyses[path].symbols)
         edges = tuple(item for path in sorted(analyses) for item in analyses[path].edges)
+        embedding_inputs = (
+            {
+                derive_code_embedding_input_digest_v1(
+                    chunk
+                ): canonical_code_embedding_input_bytes_v1(chunk).decode("utf-8")
+                for chunk in chunks
+            }
+            if embedding_enabled
+            else {}
+        )
+        cached_embeddings: dict[str, tuple[float, ...]] = {}
+        if embedding_enabled and embedding_inputs:
+            with self._connect() as connection:
+                rows = connection.execute(
+                    """
+                    SELECT input_digest, embedding::text
+                    FROM retrieval.code_embedding_cache
+                    WHERE tenant_id = %s AND embedding_model_digest = %s
+                      AND input_digest = ANY(%s::text[])
+                    """,
+                    (
+                        str(identity.tenant_id),
+                        identity.embedding_model_digest,
+                        list(embedding_inputs),
+                    ),
+                ).fetchall()
+            cached_embeddings = {
+                str(row[0]): tuple(float(value) for value in json.loads(str(row[1])))
+                for row in rows
+            }
+        missing_digests = tuple(sorted(set(embedding_inputs) - set(cached_embeddings)))
+        new_embeddings: dict[str, tuple[float, ...]] = {}
+        if missing_digests:
+            assert embedding_model is not None
+            for offset in range(0, len(missing_digests), _EMBEDDING_BATCH_SIZE_V1):
+                batch_digests = missing_digests[offset : offset + _EMBEDDING_BATCH_SIZE_V1]
+                vectors = _validated_embedding_vectors(
+                    embedding_model, tuple(embedding_inputs[digest] for digest in batch_digests)
+                )
+                new_embeddings.update(dict(zip(batch_digests, vectors, strict=True)))
+        all_embeddings = {**cached_embeddings, **new_embeddings}
+        reused_embedding_chunks = sum(
+            derive_code_embedding_input_digest_v1(chunk) in cached_embeddings for chunk in chunks
+        )
         receipt = CodeIndexBuildReceiptV1(
             generation_id=generation_id,
             status="current",
@@ -211,6 +304,10 @@ class CodeIndexServiceV1:
             symbol_count=len(symbols),
             edge_count=len(edges),
             tree_sitter_complete=failed == 0,
+            embedding_enabled=embedding_enabled,
+            embedding_complete=embedding_enabled and len(all_embeddings) == len(embedding_inputs),
+            embedded_chunks=(len(chunks) - reused_embedding_chunks) if embedding_enabled else 0,
+            reused_chunk_embeddings=reused_embedding_chunks,
             error_digests=errors,
         )
         with self._connect() as connection, connection.transaction():
@@ -268,6 +365,17 @@ class CodeIndexServiceV1:
             self._insert_files(connection, str(identity.tenant_id), inventory)
             self._insert_analyses(connection, str(identity.tenant_id), cache_writes, now)
             self._insert_graph(connection, str(identity.tenant_id), chunks, symbols, edges)
+            if embedding_enabled:
+                assert identity.embedding_model_digest is not None
+                self._insert_embeddings(
+                    connection,
+                    str(identity.tenant_id),
+                    identity.embedding_model_digest,
+                    chunks,
+                    new_embeddings,
+                    all_embeddings,
+                    now,
+                )
             if fault is not None:
                 fault("after_stage")
             _assert_build_authority(identity, _validated_authority(authority))
@@ -452,6 +560,57 @@ class CodeIndexServiceV1:
             ],
         )
 
+    @staticmethod
+    def _insert_embeddings(
+        connection: Connection[Any],
+        tenant_id: str,
+        model_digest: str,
+        chunks: tuple[CodeChunkV1, ...],
+        new_embeddings: dict[str, tuple[float, ...]],
+        all_embeddings: dict[str, tuple[float, ...]],
+        now: object,
+    ) -> None:
+        connection.cursor().executemany(
+            """
+            INSERT INTO retrieval.code_embedding_cache (
+                tenant_id, embedding_model_digest, input_digest,
+                dimensions, embedding, created_at
+            ) VALUES (%s, %s, %s, %s, %s::vector, %s)
+            ON CONFLICT (tenant_id, embedding_model_digest, input_digest) DO NOTHING
+            """,
+            [
+                (
+                    tenant_id,
+                    model_digest,
+                    input_digest,
+                    JINA_CODE_MODEL_DIMENSIONS_V1,
+                    _vector_literal(vector),
+                    now,
+                )
+                for input_digest, vector in sorted(new_embeddings.items())
+            ],
+        )
+        connection.cursor().executemany(
+            """
+            INSERT INTO retrieval.code_chunk_embeddings (
+                tenant_id, generation_id, chunk_id, embedding_model_digest,
+                input_digest, embedding
+            ) VALUES (%s, %s, %s, %s, %s, %s::vector)
+            """,
+            [
+                (
+                    tenant_id,
+                    chunk.generation_id,
+                    chunk.chunk_id,
+                    model_digest,
+                    input_digest,
+                    _vector_literal(all_embeddings[input_digest]),
+                )
+                for chunk in chunks
+                for input_digest in (derive_code_embedding_input_digest_v1(chunk),)
+            ],
+        )
+
     def reconcile_access(self, authority: CodeIndexAuthorityV1) -> None:
         authority = _validated_authority(authority)
         with self._connect() as connection, connection.transaction():
@@ -595,6 +754,117 @@ class CodeIndexServiceV1:
                 end_line=int(row[5]),
                 qualified_name=str(row[6]),
                 text=None,
+            )
+            for row in rows
+        )
+
+    def search_semantic(
+        self,
+        query: str,
+        *,
+        authority: CodeIndexAuthorityV1,
+        embedding_model: CodeEmbeddingModelV1,
+        limit: int,
+    ) -> tuple[CodeSearchHitV1, ...]:
+        if not query.strip() or len(query) > 2_000 or not 1 <= limit <= 50:
+            raise ValueError("code semantic query and limit must be bounded")
+        if (
+            embedding_model.model_digest != JINA_CODE_MODEL_DIGEST_V1
+            or embedding_model.dimensions != JINA_CODE_MODEL_DIMENSIONS_V1
+        ):
+            raise ValueError("code semantic query requires the pinned embedding model identity")
+        authority = _validated_authority(authority)
+        if not authority.active:
+            return ()
+        with self._connect() as connection:
+            authorized = connection.execute(
+                """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM retrieval.code_repository_heads AS head
+                    JOIN retrieval.code_index_generations AS generation
+                      ON generation.tenant_id = head.tenant_id
+                     AND generation.generation_id = head.current_generation_id
+                    WHERE head.tenant_id = %s AND head.source_instance_id = %s
+                      AND head.visible
+                      AND head.connector_installation_id = %s
+                      AND head.installation_generation = %s
+                      AND head.provider_repository_id = ANY(%s::bigint[])
+                      AND generation.status = 'current'
+                      AND generation.identity ->> 'embedding_model_digest' = %s
+                      AND (generation.identity ->> 'embedding_dimensions')::integer = %s
+                )
+                """,
+                (
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    list(authority.allowed_repository_ids),
+                    embedding_model.model_digest,
+                    embedding_model.dimensions,
+                ),
+            ).fetchone()
+        if authorized is None or not bool(authorized[0]):
+            return ()
+        query_vector = _validated_embedding_vectors(embedding_model, (query,))[0]
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                WITH query_vector AS (SELECT %s::vector(768) AS embedding)
+                SELECT generation.generation_id, generation.provider_repository_id,
+                       generation.repository_commit_sha, chunk.path,
+                       chunk.start_line, chunk.end_line, left(chunk.text, 20000), chunk.chunk_id
+                FROM retrieval.code_repository_heads AS head
+                JOIN retrieval.code_index_generations AS generation
+                  ON generation.tenant_id = head.tenant_id
+                 AND generation.generation_id = head.current_generation_id
+                JOIN retrieval.code_chunks AS chunk
+                  ON chunk.tenant_id = generation.tenant_id
+                 AND chunk.generation_id = generation.generation_id
+                JOIN retrieval.code_chunk_embeddings AS candidate
+                  ON candidate.tenant_id = chunk.tenant_id
+                 AND candidate.generation_id = chunk.generation_id
+                 AND candidate.chunk_id = chunk.chunk_id
+                CROSS JOIN query_vector
+                WHERE head.tenant_id = %s AND head.source_instance_id = %s
+                  AND head.visible
+                  AND head.connector_installation_id = %s
+                  AND head.installation_generation = %s
+                  AND head.provider_repository_id = ANY(%s::bigint[])
+                  AND generation.status = 'current'
+                  AND generation.identity ->> 'embedding_model_digest' = %s
+                  AND (generation.identity ->> 'embedding_dimensions')::integer = %s
+                  AND candidate.embedding_model_digest = %s
+                ORDER BY candidate.embedding <=> query_vector.embedding,
+                         chunk.path, chunk.start_line, chunk.chunk_id
+                LIMIT %s
+                """,
+                (
+                    _vector_literal(query_vector),
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    list(authority.allowed_repository_ids),
+                    embedding_model.model_digest,
+                    embedding_model.dimensions,
+                    embedding_model.model_digest,
+                    limit,
+                ),
+            ).fetchall()
+        return tuple(
+            CodeSearchHitV1(
+                hit_kind="chunk",
+                node_key=str(row[7]),
+                generation_id=str(row[0]),
+                provider_repository_id=int(row[1]),
+                repository_commit_sha=str(row[2]),
+                path=str(row[3]),
+                start_line=int(row[4]),
+                end_line=int(row[5]),
+                qualified_name=None,
+                text=str(row[6]),
             )
             for row in rows
         )

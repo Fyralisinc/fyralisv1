@@ -5594,3 +5594,18 @@ Future guardrail: use deterministic semantic surrogates to prove budgets, rankin
 receipt mechanics only. Do not select a production embedding model, create persistence or claim
 general semantic quality until the exact proposed model passes a representative frozen ablation
 with access, cost, latency, resource and supply-chain evidence.
+
+## LRN-20260916-CODE-INDEX-03 — Derived search needs access checks on both sides of inference
+
+Checking authority only in the vector SQL prevents result disclosure but still spends inference
+for a revoked or wrong-installation caller. Checking only before inference leaves a check/use race
+if access changes while the query vector is computed. The code-index proof exposed both concerns.
+
+Future guardrail: for access-controlled derived retrieval, establish current tenant/source/
+installation/resource authority before expensive query transformation, then repeat the same
+authority constraints when selecting results. An inactive or mismatched caller must cause neither
+an embedding call nor a result, and model work must remain bounded independently of repository
+size.
+
+Evidence: `test_semantic_search_checks_access_before_embedding_query` and
+`test_embedding_build_bounds_model_batch_size` in `tests/code_index/test_postgres_runtime.py`.

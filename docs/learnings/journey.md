@@ -12,8 +12,8 @@ dated journey entries are append-only and preserve what happened, including mist
   access by the merge itself.
 - GitHub now has an accepted two-lane architecture, GH-A through GH-E are locally complete, and
   GH-F0 has completed the provider-free embedding-value preflight, GH-F1 exact-pinned one learned
-  ONNX candidate, and GH-F2 passed its frozen 32-case Python benchmark without authorizing GH-F
-  persistence or runtime.
+  ONNX candidate, GH-F2 passed its frozen 32-case Python benchmark, and GH-F3 added the disabled
+  local persistence/query core without production activation.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -30,7 +30,10 @@ dated journey entries are append-only and preserve what happened, including mist
   from 0/3 to 1/3, a modest candidate result that adds no application dependency or activation.
   GH-F2 freezes eight controls plus 24 semantic questions before inference and passes the approved
   Recall@3 gate: 8/8 controls in every lane and learned fusion 24/24 semantic versus the stronger
-  reference's 19/24. It remains synthetic, Python-only and evaluation-only.
+  reference's 19/24. GH-F3 adds the optional exact local runtime, verified injected artifacts,
+  immutable-generation PostgreSQL vectors, incremental reuse, access-first semantic search,
+  bounded embedding batches and atomic interruption recovery. It remains disabled and has no
+  application/runtime composition, model artifact, live data, Think/State use or production claim.
 - The engineering-lead ingestion architecture guide now describes the complete proposed
   source-to-raw-custody-to-Evidence-to-grounding/authorization-to-Think-to-State/answer flow. It
   distinguishes current executable behavior, proposed production boundaries, and external gates;
@@ -15054,3 +15057,43 @@ Lifecycle accounting:
 - Deferred: application dependency and artifact distribution, embedding generation persistence and
   reuse, access-first query, crash/rebuild, monorepo/multi-language quality, resource scale and
   runtime activation remain full GH-F under TODO-20260916-082. SCIP remains GH-G.
+
+## 2026-09-16 — Completed GitHub GH-F3 disabled local embedding persistence
+
+The owner approved the proposed local posture after GH-F2: exact optional dependencies, no model
+binary in Git, a caller-injected SHA-256-verified artifact, no runtime download and no application
+activation. Tests were written first. The first PostgreSQL run exposed that structural-only builds
+were incorrectly trying to resolve embedding inputs; the implementation was corrected and the
+complete pre-existing structural database suite then passed unchanged. Final review also found an
+unbounded model batch; a failing 12-file regression preceded the fixed maximum batch size of eight.
+
+The completed core accepts only the pinned Jina model digest and 768 dimensions, makes canonical
+Unicode-safe chunk inputs independent of generation IDs, and binds model identity into immutable
+code-index generation identity. A forward migration adds a tenant/model/input reuse cache and
+exact-generation chunk membership. Graph and vectors stage/promote in one transaction, so an
+injected interruption leaves no partial cache or current generation and retry succeeds. Semantic
+search proves current installation/Repository access before embedding a query and repeats that
+authority in the final vector SQL. The real pinned local ONNX files loaded under their exact
+runtime versions; an end-to-end PostgreSQL build stored seven chunk vectors and semantic search
+ranked `src/retry.py` first for a paraphrased checkpoint-recovery query.
+
+The focused code-index, migration/upgrade, architecture, contract, release and retained embedding-
+evaluation suites pass, as do Ruff rules and strict mypy across 202 source files. The repository-
+wide Ruff formatter remains explicitly non-green on the unchanged baseline of 77 pre-existing
+files; every GH-F3 Python file passes the formatter.
+
+Lifecycle accounting:
+
+- Added: one optional dependency group, one digest-verifying local embedder, one forward retrieval
+  migration, exact-generation vector persistence/search and focused unit/PostgreSQL tests.
+- Modified: code-index build receipts and service, migration/release locks, public API snapshot,
+  GitHub plan and implementation records.
+- Superseded: GH-E's rejection of every embedding-enabled generation. Structural-only generations
+  and search remain fully supported; GH-F0/F1/F2 fixtures and receipts remain historical evidence.
+- Retired or deleted: nothing. No compatibility flag or dual-write path was introduced.
+- Preserved: the model artifact remains outside Git; default dependencies and every application,
+  GitHub handoff, Evidence, Object, general retrieval embedding, Think, State, Slack/Notion/Jira,
+  provider and deployment path remain unchanged.
+- Deferred: artifact distribution/deployment, production resource and access qualification,
+  large-monorepo/multi-language quality, live GitHub, activation and all code-to-model semantics
+  remain TODO-20260916-082 or later GitHub boundaries.

@@ -333,6 +333,10 @@ class CodeIndexBuildReceiptV1(Contract):
     symbol_count: NonNegativeInteger
     edge_count: NonNegativeInteger
     tree_sitter_complete: bool
+    embedding_enabled: bool = False
+    embedding_complete: bool = False
+    embedded_chunks: NonNegativeInteger = 0
+    reused_chunk_embeddings: NonNegativeInteger = 0
     error_digests: tuple[Sha256Hex, ...]
 
     @model_validator(mode="after")
@@ -345,6 +349,16 @@ class CodeIndexBuildReceiptV1(Contract):
             raise ValueError("code-index receipt analysis counts do not cover selection")
         if self.tree_sitter_complete != (self.failed_files == 0):
             raise ValueError("code-index receipt completeness does not match failures")
+        if self.embedding_complete and not self.embedding_enabled:
+            raise ValueError("embedding cannot be complete when it is disabled")
+        if not self.embedding_enabled and (
+            self.embedded_chunks != 0 or self.reused_chunk_embeddings != 0
+        ):
+            raise ValueError("disabled embedding cannot report embedded chunks")
+        if self.embedding_enabled and (
+            self.embedded_chunks + self.reused_chunk_embeddings != self.chunk_count
+        ):
+            raise ValueError("embedding counts must cover every code chunk")
         if len(self.error_digests) != len(set(self.error_digests)):
             raise ValueError("code-index receipt error digests must be unique")
         return self

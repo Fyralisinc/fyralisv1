@@ -1,3 +1,11 @@
+from fyralis.code_index.embedding import (
+    JINA_CODE_MODEL_DIGEST_V1,
+    JINA_CODE_MODEL_DIMENSIONS_V1,
+    PINNED_JINA_CODE_MODEL_FILES_V1,
+    PinnedJinaCodeEmbedderV1,
+    canonical_code_embedding_input_bytes_v1,
+    derive_code_embedding_input_digest_v1,
+)
 from fyralis.code_index.selection import (
     CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     CodeInventoryEntryV1,
@@ -40,6 +48,9 @@ from fyralis.code_index.types import (
 __all__ = [
     "CODE_FILE_SELECTION_POLICY_DIGEST_V1",
     "DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1",
+    "JINA_CODE_MODEL_DIGEST_V1",
+    "JINA_CODE_MODEL_DIMENSIONS_V1",
+    "PINNED_JINA_CODE_MODEL_FILES_V1",
     "PYTHON_CHUNKING_POLICY_DIGEST_V1",
     "PYTHON_GRAMMAR_BUNDLE_DIGEST_V1",
     "PYTHON_GRAMMAR_ID_V1",
@@ -62,9 +73,12 @@ __all__ = [
     "CodePathSelectionV1",
     "CodeSearchHitV1",
     "CodeSymbolV1",
+    "PinnedJinaCodeEmbedderV1",
     "PythonStructuralAnalysisV1",
     "PythonStructuralAnalyzerV1",
+    "canonical_code_embedding_input_bytes_v1",
     "canonical_code_index_generation_identity_bytes_v1",
+    "derive_code_embedding_input_digest_v1",
     "derive_code_index_generation_id_v1",
     "inventory_repository_v1",
     "select_code_path_v1",

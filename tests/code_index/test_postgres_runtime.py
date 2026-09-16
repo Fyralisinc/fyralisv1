@@ -10,6 +10,8 @@ from psycopg import Connection
 from fyralis.code_index import (
     CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
+    JINA_CODE_MODEL_DIGEST_V1,
+    JINA_CODE_MODEL_DIMENSIONS_V1,
     PYTHON_CHUNKING_POLICY_DIGEST_V1,
     PYTHON_GRAMMAR_BUNDLE_DIGEST_V1,
     PYTHON_GRAMMAR_ID_V1,
@@ -41,7 +43,7 @@ def _authority(
     )
 
 
-def _identity(commit: str = "a" * 40, *, generation: int = 3):
+def _identity(commit: str = "a" * 40, *, generation: int = 3, embedding: bool = False):
     return CodeIndexGenerationIdentityV1(
         tenant_id="tenant-synthetic",
         source_instance_id="github:synthetic",
@@ -55,10 +57,34 @@ def _identity(commit: str = "a" * 40, *, generation: int = 3):
         chunking_policy_digest=PYTHON_CHUNKING_POLICY_DIGEST_V1,
         scip_indexer_matrix_digest=None,
         dependency_resolver_policy_digest=DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
-        embedding_model_digest=None,
-        embedding_dimensions=None,
+        embedding_model_digest=JINA_CODE_MODEL_DIGEST_V1 if embedding else None,
+        embedding_dimensions=JINA_CODE_MODEL_DIMENSIONS_V1 if embedding else None,
         graph_schema_version=1,
     )
+
+
+class _EmbeddingModel:
+    model_digest = JINA_CODE_MODEL_DIGEST_V1
+    dimensions = JINA_CODE_MODEL_DIMENSIONS_V1
+
+    def __init__(self) -> None:
+        self.inputs: list[tuple[str, ...]] = []
+
+    def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]:
+        self.inputs.append(texts)
+        vectors = []
+        for text in texts:
+            values = [0.0] * self.dimensions
+            if "checkpoint" in text.casefold():
+                values[0] = 1.0
+            elif "stable" in text.casefold():
+                values[1] = 1.0
+            elif "obsolete" in text.casefold():
+                values[2] = 1.0
+            else:
+                values[3] = 1.0
+            vectors.append(tuple(values))
+        return tuple(vectors)
 
 
 def _repository(root: Path, *, changed: bool = False) -> None:
@@ -312,3 +338,204 @@ def test_build_rejects_identity_digests_that_do_not_describe_executed_policies(
             identity=_identity().model_copy(update={"dependency_resolver_policy_digest": "0" * 64}),
             authority=_authority(),
         )
+
+
+def test_embedding_build_search_and_incremental_reuse_are_generation_bound(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    first_root = tmp_path / "first"
+    _repository(first_root)
+    model = _EmbeddingModel()
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+
+    first = service.build(
+        first_root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=model,
+    )
+
+    assert first.embedding_enabled is True
+    assert first.embedding_complete is True
+    assert first.embedded_chunks == first.chunk_count
+    assert first.reused_chunk_embeddings == 0
+    hits = service.search_semantic(
+        "checkpoint recovery", authority=_authority(), embedding_model=model, limit=3
+    )
+    assert hits
+    assert "checkpoint" in (hits[0].text or "")
+
+    second_root = tmp_path / "second"
+    _repository(second_root, changed=True)
+    second = service.build(
+        second_root,
+        identity=_identity("b" * 40, embedding=True),
+        authority=_authority(),
+        embedding_model=model,
+    )
+
+    assert second.embedding_complete is True
+    assert second.reused_chunk_embeddings >= 1
+    assert second.embedded_chunks + second.reused_chunk_embeddings == second.chunk_count
+
+
+def test_semantic_search_checks_access_before_embedding_query(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    _repository(root)
+    model = _EmbeddingModel()
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    service.build(
+        root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=model,
+    )
+    calls_after_build = len(model.inputs)
+
+    assert (
+        service.search_semantic(
+            "checkpoint", authority=_authority(active=False), embedding_model=model, limit=3
+        )
+        == ()
+    )
+    assert (
+        service.search_semantic(
+            "checkpoint",
+            authority=_authority(repositories=(999,)),
+            embedding_model=model,
+            limit=3,
+        )
+        == ()
+    )
+    assert (
+        service.search_semantic(
+            "checkpoint", authority=_authority(generation=4), embedding_model=model, limit=3
+        )
+        == ()
+    )
+    assert len(model.inputs) == calls_after_build
+
+    assert service.search_semantic(
+        "checkpoint", authority=_authority(), embedding_model=model, limit=3
+    )
+    assert len(model.inputs) == calls_after_build + 1
+
+
+def test_semantic_search_rechecks_access_after_query_embedding(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    _repository(root)
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    service.build(
+        root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=_EmbeddingModel(),
+    )
+
+    class _RevokingModel(_EmbeddingModel):
+        def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]:
+            service.reconcile_access(_authority(active=False))
+            return super().embed(texts)
+
+    assert (
+        service.search_semantic(
+            "checkpoint", authority=_authority(), embedding_model=_RevokingModel(), limit=3
+        )
+        == ()
+    )
+
+
+def test_embedding_model_identity_mismatch_fails_before_model_execution(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    _repository(root)
+    model = _EmbeddingModel()
+    model.model_digest = "0" * 64
+
+    with pytest.raises(ValueError, match="embedding model identity"):
+        CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant)).build(
+            root,
+            identity=_identity(embedding=True),
+            authority=_authority(),
+            embedding_model=model,
+        )
+    assert model.inputs == []
+
+
+def test_embedding_stage_rolls_back_with_interrupted_generation(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    _repository(root)
+    model = _EmbeddingModel()
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+
+    with pytest.raises(RuntimeError, match="embedding interruption"):
+        service.build(
+            root,
+            identity=_identity(embedding=True),
+            authority=_authority(),
+            embedding_model=model,
+            fault=lambda point: (
+                (_ for _ in ()).throw(RuntimeError("embedding interruption"))
+                if point == "after_stage"
+                else None
+            ),
+        )
+
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM retrieval.code_chunk_embeddings"
+        ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) FROM retrieval.code_embedding_cache"
+        ).fetchone() == (0,)
+
+    receipt = service.build(
+        root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=model,
+    )
+    assert receipt.embedding_complete is True
+
+
+def test_embedding_build_bounds_model_batch_size(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    root.mkdir()
+    for number in range(12):
+        (root / f"worker_{number}.py").write_text(
+            f"def worker_{number}():\n    return {number}\n", encoding="utf-8"
+        )
+    model = _EmbeddingModel()
+
+    receipt = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant)).build(
+        root,
+        identity=_identity(embedding=True),
+        authority=_authority(),
+        embedding_model=model,
+    )
+
+    assert receipt.embedding_complete is True
+    assert len(model.inputs) > 1
+    assert max(len(batch) for batch in model.inputs) <= 8

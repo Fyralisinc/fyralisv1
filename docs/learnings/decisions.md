@@ -8626,3 +8626,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   application, persistence, search wiring, code-to-State/model input, deployment or activation.
   Synthetic isolated functions do not establish large-monorepo or multi-language quality.
 - Evidence: `artifacts/evaluation/github-code-embedding-representative-v1/local-onnx.json`.
+
+## DEC-20260916-281 — Persist pinned code embeddings as disabled rebuildable retrieval data
+
+- Status: accepted for GH-F3 local/provider-free implementation only; deployment and production
+  activation remain unapproved.
+- Authority: on 2026-09-16 the user, acting as project/change owner, directed work to continue
+  after approving the proposed posture: optional dependencies, no model binary in Git, a locally
+  injected SHA-256-verified artifact, no runtime download, disabled-by-default composition and
+  provider-free persistence/reuse/access/recovery proof.
+- Decision: add exact optional ONNX runtime dependencies but no default/runtime composition; accept
+  only the GH-F2-pinned 768-dimensional Jina V2 model identity and verified local files. Bind the
+  model identity to each immutable code-index generation. Store tenant/model/input cache entries
+  separately from exact-generation chunk/vector membership, embed cache misses in batches of at
+  most eight, and promote vectors atomically with their code graph. Require current exact
+  tenant/source/installation-generation/Repository authority before query embedding and repeat the
+  authority predicates in the final vector query.
+- Consequences: local callers can build, reuse and query derived code vectors without changing
+  canonical Evidence, Objects, State, Think or the existing general retrieval embeddings. The
+  model remains absent from Git and all default application/deployment composition. Model
+  publication/injection, production resource qualification, large-monorepo and multi-language
+  quality, live GitHub, code-to-model use and activation remain later explicit gates.
+- Evidence: `tests/code_index/test_embedding_contracts.py`,
+  `tests/code_index/test_postgres_runtime.py` and migration
+  `migrations/retrieval/004_code_embeddings.sql`.

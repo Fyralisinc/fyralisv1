@@ -1544,6 +1544,22 @@
         "title": "Edge Count",
         "type": "integer"
       },
+      "embedded_chunks": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Embedded Chunks",
+        "type": "integer"
+      },
+      "embedding_complete": {
+        "default": false,
+        "title": "Embedding Complete",
+        "type": "boolean"
+      },
+      "embedding_enabled": {
+        "default": false,
+        "title": "Embedding Enabled",
+        "type": "boolean"
+      },
       "error_digests": {
         "items": {
           "pattern": "^[a-f0-9]{64}$",
@@ -1580,6 +1596,12 @@
       "reused_blob_analyses": {
         "minimum": 0,
         "title": "Reused Blob Analyses",
+        "type": "integer"
+      },
+      "reused_chunk_embeddings": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Reused Chunk Embeddings",
         "type": "integer"
       },
       "schema_version": {
