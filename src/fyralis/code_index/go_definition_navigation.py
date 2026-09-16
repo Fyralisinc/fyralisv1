@@ -305,17 +305,11 @@ class GoDefinitionNavigationServiceV1:
         *,
         expected: GoDefinitionSnapshotIdentityV1 | None = None,
     ) -> GoDefinitionSnapshotIdentityV1:
-        admission = _validated_admission(self._admission_reader())
-        snapshot = admission.snapshot
-        if (
-            not admission.active
-            or snapshot.generation_id != derive_code_index_generation_id_v1(identity)
-            or snapshot.provider_repository_id != identity.provider_repository_id
-            or snapshot.repository_commit_sha != identity.repository_commit_sha
-            or (expected is not None and snapshot != expected)
-        ):
-            raise PermissionError("snapshot admission does not cover definition navigation")
-        return snapshot
+        return validate_go_definition_snapshot_admission_v1(
+            identity,
+            self._admission_reader(),
+            expected=expected,
+        )
 
 
 def _validated_snapshot(value: GoDefinitionSnapshotIdentityV1) -> GoDefinitionSnapshotIdentityV1:
@@ -373,6 +367,26 @@ def validate_go_definition_authority_v1(
     ):
         raise PermissionError("code-index authority does not cover Go definition work")
     return authority
+
+
+def validate_go_definition_snapshot_admission_v1(
+    identity: CodeIndexGenerationIdentityV1,
+    admission: GoDefinitionSnapshotAdmissionV1,
+    *,
+    expected: GoDefinitionSnapshotIdentityV1 | None = None,
+) -> GoDefinitionSnapshotIdentityV1:
+    identity = validate_go_definition_generation_v1(identity)
+    admission = _validated_admission(admission)
+    snapshot = admission.snapshot
+    if (
+        not admission.active
+        or snapshot.generation_id != derive_code_index_generation_id_v1(identity)
+        or snapshot.provider_repository_id != identity.provider_repository_id
+        or snapshot.repository_commit_sha != identity.repository_commit_sha
+        or (expected is not None and snapshot != expected)
+    ):
+        raise PermissionError("snapshot admission does not cover definition navigation")
+    return snapshot
 
 
 def _assert_qualified_generation(identity: CodeIndexGenerationIdentityV1) -> None:

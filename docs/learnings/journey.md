@@ -56,7 +56,10 @@ dated journey entries are append-only and preserve what happened, including mist
   strict content-free upstream custody, repeated current source-authority checks, source/copy
   hashes, private read-only content-addressed artifacts and atomic publication. Its active
   admission remains in memory; no durable governed writer, production immutable store or deployed
-  caller exists.
+  caller exists. GH-J8-local now adds the uncomposed lifecycle owner: one exact resident workspace,
+  same-snapshot reuse with one global two-query bound, fail-fast cross-snapshot capacity, idle
+  reaping and authority/admission-loss retirement. It remains absent from deployed composition and
+  has no hard cgroup enforcement or telemetry.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15721,3 +15724,40 @@ code-index suite with expected environment-dependent skips, a 5/5 networkless pu
 strict mypy, architecture, public-contract, release-input, diff and changed-file formatting checks.
 The earlier repository-wide suite and repository-format baselines remain explicitly non-green and
 are not relabeled by this boundary.
+
+## 2026-09-16 — Completed GH-J8-local Go analyzer-session supervision
+
+Tests were written first and failed because no lifecycle supervisor existed. The new uncomposed
+owner retains at most one exact admitted workspace session. It reuses one navigation service for
+the same snapshot, preserving the existing global two-query admission bound; evicts an idle session
+when another snapshot arrives; rejects cross-snapshot work while a lease is active; and reaps an
+idle session after five monotonic minutes.
+
+Current source authority and exact snapshot admission are required before creation or reuse and
+rechecked before disclosure. Revocation or admission replacement during a query hides the result
+and closes the session after its lease drains. Explicit close rejects new work and drains active
+leases; cache-substituted factory output is closed and never retained. The navigation module only
+exposes its existing strict admission validator so the supervisor and service share one contract.
+
+The exact public gnark replay answered all 5/5 frozen questions through one reused sandboxed
+session, had one resident session before close and left zero state entries afterward.
+
+Lifecycle accounting:
+
+- Added: one disabled provider-free supervisor module, eleven focused lifecycle tests and the GH-J8
+  report.
+- Modified: the navigation module exposes its existing admission validation; plan, decision, TODO,
+  learning and journey records describe the boundary.
+- Superseded: manual per-query session ownership as the proposed local lifecycle path. Direct
+  service/session construction remains supported for isolated component tests.
+- Retired or deleted: nothing; no runtime, schema, migration or historical evidence changed.
+- Preserved: exact custody/materialization, analyzer/sandbox policies, point-only authority,
+  GitHub acquisition and Level-1 graph, embeddings, Evidence/Object/State/Think and deployment.
+- Deferred: deployed composition, durable admission/revocation, immutable production artifacts,
+  hard cgroup CPU/memory/PID limits, telemetry, measured multi-worker capacity, private use, Rust,
+  durable semantic relationships, models and Think remain TODO-20260916-087.
+
+Validation passed the focused lifecycle/navigation tests and exact public 5/5 supervisor replay.
+The complete code-index, lint, type, architecture, contract and release gates are recorded in the
+GH-J8 report. The earlier repository-wide suite and repository-format baselines remain explicitly
+non-green and are not relabeled by this boundary.

@@ -8962,3 +8962,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   caller-owned directory is defense in depth, not production immutability against the same user.
   Production still needs immutable/versioned storage, a durable governed admission writer,
   revocation persistence, hard resource controls, telemetry and multi-workspace operations.
+
+## DEC-20260916-297 — Bound local Go analyzer residency to one exact workspace
+
+- Status: accepted and implemented for the disabled GH-J8-local supervisor only; no deployed
+  worker, production capacity claim or runtime activation is approved.
+- Authority: on 2026-09-16 the project/change owner directed continued local implementation after
+  GH-J7 and no external provider, model or Think authority was required for this provider-free
+  boundary.
+- Decision: retain at most one exact admitted Go workspace session. Reuse one service for the same
+  snapshot so its two-query semaphore remains global; evict only an idle prior snapshot; fail fast
+  when another snapshot owns an active lease; and reap idle sessions after five monotonic minutes.
+  Re-read current source authority and exact admission before reuse and disclosure. On revocation,
+  admission replacement or supervisor shutdown, reject new work immediately and close the session
+  when existing leases drain.
+- Reason: the qualified cold analyzer previously approached 1.7 GiB RSS. Starting multiple cold
+  workspaces or creating a new semaphore per request would defeat the measured safety boundary.
+  A queue, fairness policy and configurable pool are not evidenced needs for the first uncomposed
+  local lifecycle core.
+- Consequences: same-snapshot requests receive warm reuse with a single concurrency limit, while
+  cross-snapshot pressure is explicit and bounded. The fixed local policy is not a production
+  scheduler or hard resource control. Deployed use still requires cgroups, telemetry, durable
+  admission/revocation, immutable artifact delivery and measured worker capacity.

@@ -1758,3 +1758,30 @@ A networkless end-to-end replay materialized the already-qualified public gnark 
 the resulting snapshot, launched the pinned sandboxed analyzer, answered all 5/5 frozen questions,
 restarted successfully and left no session state. No GitHub request, private data, database,
 migration, deployed role, graph edge, model or Think path was added.
+
+## 45. GH-J8 local analyzer-session lifecycle
+
+GH-J8-local is complete on 2026-09-16 as an uncomposed provider-free supervisor. It owns at most
+one admitted Go workspace session. Requests for the same exact snapshot reuse one service and its
+existing global two-query semaphore. A request for another snapshot evicts an idle session, while
+an occupied session returns a typed fail-fast capacity error instead of starting an unbounded cold
+analyzer or queue. An idle session is reaped after a fixed five-minute monotonic deadline.
+
+Every lease requires current tenant/source/installation/Repository authority and exact active
+snapshot admission before creation or reuse. The underlying service repeats those checks around
+capacity, retry and disclosure. Revocation or admission replacement hides an in-flight answer and
+marks the session for closure as soon as its active leases drain; explicit supervisor close does
+the same and rejects new work. Cache-identity substitution closes the returned session and is never
+retained.
+
+The one-workspace policy is intentional for this local boundary: the qualified cold session had
+previously approached 1.7 GiB RSS. This proves deterministic reuse, eviction, idle cleanup and
+access-loss behavior without pretending that local process observation is a production resource
+limit. A real replay reused one sandboxed session for all 5/5 frozen gnark questions and left zero
+state entries after supervisor close.
+
+This boundary adds no deployed worker or composition, admission persistence, scheduler/queue,
+configuration, database/schema/migration, GitHub request, graph edge, model retrieval or Think
+use. Production still requires hard cgroup CPU/memory/PID enforcement, lifecycle telemetry,
+durable governed admission/revocation, immutable/versioned artifact delivery and a measured
+multi-worker capacity policy.

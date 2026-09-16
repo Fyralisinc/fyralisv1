@@ -5779,3 +5779,14 @@ Future guardrail: describe local permission hardening as read-only publication, 
 production custody. Use versioned object storage, fs-verity, a read-only mount or an equivalent
 control for production artifacts. Keep revocable admission outside the content-addressed artifact,
 and validate both artifact integrity and current authorization whenever a session is admitted.
+
+## LRN-20260916-CODE-INDEX-16 — A concurrency limit must live as long as the reused resource
+
+Session reuse is not bounded if each request constructs a fresh service and therefore a fresh
+semaphore around the same process. The process would appear cached while aggregate in-flight work
+could grow without the intended limit.
+
+Future guardrail: store one admission controller with each resident analyzer session, lease that
+pair by exact snapshot identity, and test concurrent calls through the lifecycle owner rather than
+only through the inner service. Treat workspace count and per-workspace query count as separate
+limits; neither substitutes for hard process-tree resource enforcement.
