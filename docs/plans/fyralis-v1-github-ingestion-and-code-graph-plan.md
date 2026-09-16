@@ -2,7 +2,7 @@
 
 - **Date:** 2026-09-16
 - **Status:** architecture accepted by the project/change owner on 2026-09-16 under DEC-277
-- **Implementation authorization:** local/provider-free GH-A through GH-E plus GH-F0 and GH-F1
+- **Implementation authorization:** local/provider-free GH-A through GH-E plus GH-F0 through GH-F2
   evaluation; no embedding persistence, runtime activation, live provider access,
   credential use, model change, production transport, deployment, or activation
 - **Initial target:** GitHub Cloud, local/provider-free qualification first
@@ -974,6 +974,7 @@ No boundary begins until this plan's required decisions are explicitly approved.
 | GH-E | code-index Level 0-1: file inventory, Tree-sitter chunks, structural graph, lexical/exact retrieval | generation/rebuild/access/scale proof; no SCIP/model integration |
 | GH-F0 | provider-free structural-chunk embedding-value preflight only | frozen ablation and supply-chain receipt; no runtime authorization |
 | GH-F1 | pinned local learned-model candidate preflight only | unchanged frozen ablation, exact model/config/runtime identity and local resource observation; no persistence/runtime authorization |
+| GH-F2 | sanitized representative learned-model benchmark only | 32-case frozen Recall@3 gate beats both references by approved margin with no control regression; no persistence/runtime authorization |
 | GH-F | optional learned embeddings over structural chunks using the existing generation discipline | representative-model ablation proves value; approved model/config/supply-chain receipt |
 | GH-G | SCIP definition/reference import for one selected language/toolchain | isolated indexer, coverage and exact-navigation qualification |
 | GH-H | manifest/workflow dependencies and approved cross-repository mapping | no guessed repo/System edges; multi-repo retrieval proof |
@@ -1269,3 +1270,34 @@ requires an owner-approved representative corpus and pass threshold, application
 artifact distribution decision, immutable generation reuse, access-first query, crash/rebuild,
 scale/resource and disabled-by-default activation proof. No migration, index write, query-path
 change, model input, code-to-State behavior, provider access or deployment setting is added here.
+
+## 28. GH-F2 sanitized representative learned-model benchmark
+
+GH-F2 is locally complete on 2026-09-16 as an evaluation-only boundary. The project/change owner
+approved a frozen representative Python corpus and the recommended gate: under one equal Recall@3
+budget, learned fusion must retain the stronger of the text/structural and handcrafted control
+recalls and improve semantic recall by at least 0.15 absolute over the stronger reference.
+
+Before the pinned model ran, the benchmark froze 32 independent sanitized functions and 32 queries:
+eight lexical/exact controls and 24 paraphrased implementation questions spanning acquisition,
+pagination, retries, custody integrity, transactions, idempotency, leases, tenant isolation,
+permission revocation, installation fencing, malformed responses, identity, grounding, batching,
+index generation, incremental reuse and purge. Fixture SHA-256 is
+`486b96bb8d243addee4a3beed17e66b0bfba3f20faeec39a081c297a32d4c7dd`.
+The initial harness attempt made no inference because its generation-ID prefix failed the existing
+GH-E contract; the corrected runner uses the required `gix_v1_<sha256>` identity and has a
+regression test for all 32 parsed documents.
+
+All lanes retained 8/8 controls. Semantic Recall@3 was 19/24 (0.7917) for text/structural, 17/24
+(0.7083) for the handcrafted candidate and 24/24 (1.0) for both learned vector and learned fusion.
+The learned fused gain over the stronger reference was therefore 0.2083 and passed the approved
+0.15 threshold. Reversed replay was exact. Two passes took about 8.11 seconds and reached about
+681 MiB peak RSS in this environment. The immutable receipt is
+`artifacts/evaluation/github-code-embedding-representative-v1/local-onnx.json`.
+
+This qualifies the pinned Jina V2 ONNX candidate for the next engineering decision, not runtime.
+The benchmark is synthetic and Python-only, and each file intentionally isolates one implementation
+concept; it does not prove large-monorepo precision, multi-language quality, artifact distribution,
+dependency security, persistence/reuse, access-first query, crash/rebuild or production resource
+behavior. No package dependency, model artifact, migration, embedding write, query-path change,
+model input, code-to-State behavior, provider access or deployment setting is added by GH-F2.

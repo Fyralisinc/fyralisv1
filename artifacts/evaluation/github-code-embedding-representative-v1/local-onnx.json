@@ -1,0 +1,1526 @@
+{
+  "approved_gate": {
+    "control_rule": "no regression against either reference lane",
+    "limit": 3,
+    "minimum_semantic_recall_gain": 0.15,
+    "semantic_rule": "absolute recall gain over the stronger reference lane"
+  },
+  "authorizes_persistence": false,
+  "authorizes_runtime": false,
+  "claim_boundary": "Sanitized Python retrieval benchmark only; no company code, persistence, runtime activation, code-to-State, Think, provider, or production claim.",
+  "fixture_counts": {
+    "cases": 32,
+    "controls": 8,
+    "files": 32,
+    "semantic": 24
+  },
+  "fixture_sha256": "486b96bb8d243addee4a3beed17e66b0bfba3f20faeec39a081c297a32d4c7dd",
+  "kind": "github_code_embedding_representative_v1",
+  "local_inference_passes": 2,
+  "model_identity": {
+    "artifact_sha256": "ed45870251c9f0cf656e78aab0d37a23489066df8a222bb1c8caf8a45f2cb16d",
+    "configuration_sha256": "6d2b24855faefab510195915157baebd93263e285c0355988594381f36c30bd2",
+    "dimensions": 768,
+    "maximum_tokens": 8192,
+    "pooling_sha256": "6401a8eeaeca1f1fe2b1b46be987dcf2ee6085ec73f7d2263318ffc191dd91d3",
+    "repository_id": "jinaai/jina-embeddings-v2-base-code",
+    "repository_revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+    "runtime_id": "onnxruntime==1.22.1;tokenizers==0.22.0;numpy==2.5.3;provider=CPUExecutionProvider;pooling=attention-mask-mean-l2-v1",
+    "tokenizer_sha256": "b01c78a902aa4facb2f47f95449f48e2f7bbfea5d2472ee2f6ce92323c6f86e5"
+  },
+  "model_identity_digest": "5a61ebfb132e7b68793af480dff3386e1ce6f4c6b7370a4a2f75bc860bf5f795",
+  "model_source": {
+    "files": {
+      "1_Pooling/config.json": "6401a8eeaeca1f1fe2b1b46be987dcf2ee6085ec73f7d2263318ffc191dd91d3",
+      "README.md": "d3fcc84f4fa0b18b54e54a62171b7bb363109e776226edd02c96e105c097f494",
+      "config.json": "e426aa684c7f9a95c5f020aa855faf93a24f065f5fad0c9e17b124670cabdea6",
+      "onnx/model_quantized.onnx": "ed45870251c9f0cf656e78aab0d37a23489066df8a222bb1c8caf8a45f2cb16d",
+      "special_tokens_map.json": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f",
+      "tokenizer.json": "b01c78a902aa4facb2f47f95449f48e2f7bbfea5d2472ee2f6ce92323c6f86e5",
+      "tokenizer_config.json": "f477aeb15ff9f78d3c1ddf2361d2b0b8b20cf55220f839f29a37f3a18efddd89"
+    },
+    "license_from_model_card": "Apache-2.0",
+    "remote_model_code_executed": false,
+    "repository": "jinaai/jina-embeddings-v2-base-code",
+    "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250"
+  },
+  "network_access_performed": false,
+  "physical_model_calls": 0,
+  "provider_free": true,
+  "receipt_digest": "641cea769b541f2c8ef13892e2dc79440874b02f40679194972fca25f75d0cbe",
+  "replay_verified": true,
+  "report": {
+    "authorizes_persistence": false,
+    "authorizes_runtime": false,
+    "handcrafted_model_digest": "5e21a3f0d8914723088525a85566034db129d79bdff971410bf9487b2407d98d",
+    "limit": 3,
+    "minimum_semantic_recall_gain": 0.15,
+    "model_identity": {
+      "artifact_sha256": "ed45870251c9f0cf656e78aab0d37a23489066df8a222bb1c8caf8a45f2cb16d",
+      "configuration_sha256": "6d2b24855faefab510195915157baebd93263e285c0355988594381f36c30bd2",
+      "dimensions": 768,
+      "maximum_tokens": 8192,
+      "pooling_sha256": "6401a8eeaeca1f1fe2b1b46be987dcf2ee6085ec73f7d2263318ffc191dd91d3",
+      "repository_id": "jinaai/jina-embeddings-v2-base-code",
+      "repository_revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+      "runtime_id": "onnxruntime==1.22.1;tokenizers==0.22.0;numpy==2.5.3;provider=CPUExecutionProvider;pooling=attention-mask-mean-l2-v1",
+      "tokenizer_sha256": "b01c78a902aa4facb2f47f95449f48e2f7bbfea5d2472ee2f6ce92323c6f86e5"
+    },
+    "replay_digest": "324c36fcd57e81a4d15d30f0aabd9c7cc0d73d3cfac21528880674e8f8b8466c",
+    "representative_value_observed": true,
+    "schema_version": "github-code-embedding-representative-report-v1",
+    "scores": [
+      {
+        "cases": [
+          {
+            "case_id": "control-batch",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.batch.freeze_fixed_count_batch",
+              "src.concurrency.bound_parallel_hydration",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.batch.freeze_fixed_count_batch"
+          },
+          {
+            "case_id": "control-checksum",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.digest.verify_raw_payload_checksum",
+              "src.webhook.verify_delivery_signature",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.digest.verify_raw_payload_checksum"
+          },
+          {
+            "case_id": "control-exact-symbol",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.symbol.find_exact_symbol",
+              "src.actor.resolve_exact_provider_account",
+              "src.chunk.split_oversized_symbol"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.symbol.find_exact_symbol"
+          },
+          {
+            "case_id": "control-generation",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.promotion.promote_complete_generation",
+              "src.fencing.reject_stale_installation_generation",
+              "src.purge.purge_retired_code_generation"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.promotion.promote_complete_generation"
+          },
+          {
+            "case_id": "control-repository",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.allowlist.require_allowed_repository",
+              "src.access.hide_revoked_repository",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.allowlist.require_allowed_repository"
+          },
+          {
+            "case_id": "control-retry",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.retry.calculate_retry_delay",
+              "src.access.hide_revoked_repository",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.retry.calculate_retry_delay"
+          },
+          {
+            "case_id": "control-revision",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.revision.quarantine_same_revision_conflict",
+              "src.move.reconcile_issue_project_move",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.revision.quarantine_same_revision_conflict"
+          },
+          {
+            "case_id": "control-tenant",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.tenant.enforce_tenant_boundary",
+              "src.access.hide_revoked_repository",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.tenant.enforce_tenant_boundary"
+          },
+          {
+            "case_id": "semantic-actor",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.actor.resolve_exact_provider_account",
+              "src.symbol.find_exact_symbol",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.actor.resolve_exact_provider_account"
+          },
+          {
+            "case_id": "semantic-binary",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.archive.skip_unsupported_binary",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.actor.resolve_exact_provider_account"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.archive.skip_unsupported_binary"
+          },
+          {
+            "case_id": "semantic-concurrency",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.concurrency.bound_parallel_hydration",
+              "src.rich_text.flatten_supported_document_nodes",
+              "src.chunk.split_oversized_symbol"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.concurrency.bound_parallel_hydration"
+          },
+          {
+            "case_id": "semantic-coverage",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.coverage.reject_incomplete_index",
+              "src.purge.purge_retired_code_generation",
+              "src.transaction.rollback_partial_append"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.coverage.reject_incomplete_index"
+          },
+          {
+            "case_id": "semantic-cursor",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.lease.claim_partition_lease",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.actor.resolve_exact_provider_account"
+            ],
+            "reciprocal_rank": 0.043478260869565216,
+            "target_qualified_name": "src.cursor.save_collection_position"
+          },
+          {
+            "case_id": "semantic-deletion",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.deletion.record_confirmed_source_deletion",
+              "src.actor.resolve_exact_provider_account",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.deletion.record_confirmed_source_deletion"
+          },
+          {
+            "case_id": "semantic-fence",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.fencing.reject_stale_installation_generation",
+              "src.access.hide_revoked_repository",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.fencing.reject_stale_installation_generation"
+          },
+          {
+            "case_id": "semantic-grounding",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.routing.hold_route_until_grounded",
+              "src.digest.verify_raw_payload_checksum",
+              "src.webhook.verify_delivery_signature"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.routing.hold_route_until_grounded"
+          },
+          {
+            "case_id": "semantic-health",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.health.build_content_free_health",
+              "src.access.hide_revoked_repository",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.health.build_content_free_health"
+          },
+          {
+            "case_id": "semantic-idempotency",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.lease.claim_partition_lease",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.actor.resolve_exact_provider_account"
+            ],
+            "reciprocal_rank": 0.2,
+            "target_qualified_name": "src.idempotency.reject_duplicate_delivery"
+          },
+          {
+            "case_id": "semantic-large-symbol",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.deletion.record_confirmed_source_deletion",
+              "src.actor.resolve_exact_provider_account",
+              "src.symbol.find_exact_symbol"
+            ],
+            "reciprocal_rank": 0.2,
+            "target_qualified_name": "src.chunk.split_oversized_symbol"
+          },
+          {
+            "case_id": "semantic-lease",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.lease.claim_partition_lease",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.actor.resolve_exact_provider_account"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.lease.claim_partition_lease"
+          },
+          {
+            "case_id": "semantic-malformed",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.response.quarantine_malformed_provider_response",
+              "src.rate_limit.restore_request_budget",
+              "src.chunk.split_oversized_symbol"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.response.quarantine_malformed_provider_response"
+          },
+          {
+            "case_id": "semantic-move",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.move.reconcile_issue_project_move",
+              "src.lease.claim_partition_lease",
+              "src.deletion.record_confirmed_source_deletion"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.move.reconcile_issue_project_move"
+          },
+          {
+            "case_id": "semantic-outbox",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.outbox.publish_after_commit",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.outbox.publish_after_commit"
+          },
+          {
+            "case_id": "semantic-pagination",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.pagination.follow_next_page",
+              "src.response.quarantine_malformed_provider_response",
+              "src.allowlist.require_allowed_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.pagination.follow_next_page"
+          },
+          {
+            "case_id": "semantic-purge",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.purge.purge_retired_code_generation",
+              "src.response.quarantine_malformed_provider_response",
+              "src.webhook.verify_delivery_signature"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.purge.purge_retired_code_generation"
+          },
+          {
+            "case_id": "semantic-rate",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rate_limit.restore_request_budget",
+              "src.outbox.publish_after_commit",
+              "src.cursor.save_collection_position"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rate_limit.restore_request_budget"
+          },
+          {
+            "case_id": "semantic-redaction",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.redaction.redact_credential_from_diagnostics",
+              "src.idempotency.reject_duplicate_delivery",
+              "src.deletion.record_confirmed_source_deletion"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.redaction.redact_credential_from_diagnostics"
+          },
+          {
+            "case_id": "semantic-reuse",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.response.quarantine_malformed_provider_response",
+              "src.digest.verify_raw_payload_checksum",
+              "src.coverage.reject_incomplete_index"
+            ],
+            "reciprocal_rank": 0.14285714285714285,
+            "target_qualified_name": "src.reuse.reuse_unchanged_blob_analysis"
+          },
+          {
+            "case_id": "semantic-revocation",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.coverage.reject_incomplete_index",
+              "src.promotion.promote_complete_generation",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 0.3333333333333333,
+            "target_qualified_name": "src.access.hide_revoked_repository"
+          },
+          {
+            "case_id": "semantic-rich-text",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rich_text.flatten_supported_document_nodes",
+              "src.response.quarantine_malformed_provider_response",
+              "src.archive.skip_unsupported_binary"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rich_text.flatten_supported_document_nodes"
+          },
+          {
+            "case_id": "semantic-rollback",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.transaction.rollback_partial_append",
+              "src.lease.claim_partition_lease",
+              "src.idempotency.reject_duplicate_delivery"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.transaction.rollback_partial_append"
+          },
+          {
+            "case_id": "semantic-webhook",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.response.quarantine_malformed_provider_response",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.pagination.follow_next_page"
+            ],
+            "reciprocal_rank": 0.25,
+            "target_qualified_name": "src.webhook.verify_delivery_signature"
+          }
+        ],
+        "control_recall_at_k": 1.0,
+        "lane": "text_structural",
+        "mean_reciprocal_rank": 0.8490521480331263,
+        "overall_recall_at_k": 0.84375,
+        "semantic_recall_at_k": 0.7916666666666666
+      },
+      {
+        "cases": [
+          {
+            "case_id": "control-batch",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.batch.freeze_fixed_count_batch",
+              "src.concurrency.bound_parallel_hydration",
+              "src.chunk.split_oversized_symbol"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.batch.freeze_fixed_count_batch"
+          },
+          {
+            "case_id": "control-checksum",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.digest.verify_raw_payload_checksum",
+              "src.lease.claim_partition_lease",
+              "src.chunk.split_oversized_symbol"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.digest.verify_raw_payload_checksum"
+          },
+          {
+            "case_id": "control-exact-symbol",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.symbol.find_exact_symbol",
+              "src.chunk.split_oversized_symbol",
+              "src.actor.resolve_exact_provider_account"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.symbol.find_exact_symbol"
+          },
+          {
+            "case_id": "control-generation",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.promotion.promote_complete_generation",
+              "src.fencing.reject_stale_installation_generation",
+              "src.purge.purge_retired_code_generation"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.promotion.promote_complete_generation"
+          },
+          {
+            "case_id": "control-repository",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.allowlist.require_allowed_repository",
+              "src.access.hide_revoked_repository",
+              "src.transaction.rollback_partial_append"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.allowlist.require_allowed_repository"
+          },
+          {
+            "case_id": "control-retry",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.retry.calculate_retry_delay",
+              "src.rate_limit.restore_request_budget",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.retry.calculate_retry_delay"
+          },
+          {
+            "case_id": "control-revision",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.revision.quarantine_same_revision_conflict",
+              "src.chunk.split_oversized_symbol",
+              "src.move.reconcile_issue_project_move"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.revision.quarantine_same_revision_conflict"
+          },
+          {
+            "case_id": "control-tenant",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.tenant.enforce_tenant_boundary",
+              "src.chunk.split_oversized_symbol",
+              "src.reuse.reuse_unchanged_blob_analysis"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.tenant.enforce_tenant_boundary"
+          },
+          {
+            "case_id": "semantic-actor",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.symbol.find_exact_symbol",
+              "src.lease.claim_partition_lease",
+              "src.routing.hold_route_until_grounded"
+            ],
+            "reciprocal_rank": 0.25,
+            "target_qualified_name": "src.actor.resolve_exact_provider_account"
+          },
+          {
+            "case_id": "semantic-binary",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.routing.hold_route_until_grounded",
+              "src.archive.skip_unsupported_binary",
+              "src.promotion.promote_complete_generation"
+            ],
+            "reciprocal_rank": 0.5,
+            "target_qualified_name": "src.archive.skip_unsupported_binary"
+          },
+          {
+            "case_id": "semantic-concurrency",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.concurrency.bound_parallel_hydration",
+              "src.archive.skip_unsupported_binary",
+              "src.chunk.split_oversized_symbol"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.concurrency.bound_parallel_hydration"
+          },
+          {
+            "case_id": "semantic-coverage",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.promotion.promote_complete_generation",
+              "src.coverage.reject_incomplete_index",
+              "src.purge.purge_retired_code_generation"
+            ],
+            "reciprocal_rank": 0.5,
+            "target_qualified_name": "src.coverage.reject_incomplete_index"
+          },
+          {
+            "case_id": "semantic-cursor",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.outbox.publish_after_commit",
+              "src.routing.hold_route_until_grounded",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 0.034482758620689655,
+            "target_qualified_name": "src.cursor.save_collection_position"
+          },
+          {
+            "case_id": "semantic-deletion",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.deletion.record_confirmed_source_deletion",
+              "src.idempotency.reject_duplicate_delivery",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.deletion.record_confirmed_source_deletion"
+          },
+          {
+            "case_id": "semantic-fence",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.fencing.reject_stale_installation_generation",
+              "src.actor.resolve_exact_provider_account",
+              "src.chunk.split_oversized_symbol"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.fencing.reject_stale_installation_generation"
+          },
+          {
+            "case_id": "semantic-grounding",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.routing.hold_route_until_grounded",
+              "src.access.hide_revoked_repository",
+              "src.rate_limit.restore_request_budget"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.routing.hold_route_until_grounded"
+          },
+          {
+            "case_id": "semantic-health",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.health.build_content_free_health",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.lease.claim_partition_lease"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.health.build_content_free_health"
+          },
+          {
+            "case_id": "semantic-idempotency",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.routing.hold_route_until_grounded",
+              "src.allowlist.require_allowed_repository",
+              "src.batch.freeze_fixed_count_batch"
+            ],
+            "reciprocal_rank": 0.07142857142857142,
+            "target_qualified_name": "src.idempotency.reject_duplicate_delivery"
+          },
+          {
+            "case_id": "semantic-large-symbol",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.chunk.split_oversized_symbol",
+              "src.actor.resolve_exact_provider_account",
+              "src.rate_limit.restore_request_budget"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.chunk.split_oversized_symbol"
+          },
+          {
+            "case_id": "semantic-lease",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.lease.claim_partition_lease",
+              "src.redaction.redact_credential_from_diagnostics",
+              "src.health.build_content_free_health"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.lease.claim_partition_lease"
+          },
+          {
+            "case_id": "semantic-malformed",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.response.quarantine_malformed_provider_response",
+              "src.outbox.publish_after_commit",
+              "src.rate_limit.restore_request_budget"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.response.quarantine_malformed_provider_response"
+          },
+          {
+            "case_id": "semantic-move",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.move.reconcile_issue_project_move",
+              "src.lease.claim_partition_lease",
+              "src.health.build_content_free_health"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.move.reconcile_issue_project_move"
+          },
+          {
+            "case_id": "semantic-outbox",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.fencing.reject_stale_installation_generation",
+              "src.access.hide_revoked_repository",
+              "src.redaction.redact_credential_from_diagnostics"
+            ],
+            "reciprocal_rank": 0.047619047619047616,
+            "target_qualified_name": "src.outbox.publish_after_commit"
+          },
+          {
+            "case_id": "semantic-pagination",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.pagination.follow_next_page",
+              "src.webhook.verify_delivery_signature",
+              "src.chunk.split_oversized_symbol"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.pagination.follow_next_page"
+          },
+          {
+            "case_id": "semantic-purge",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.purge.purge_retired_code_generation",
+              "src.outbox.publish_after_commit",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.purge.purge_retired_code_generation"
+          },
+          {
+            "case_id": "semantic-rate",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rate_limit.restore_request_budget",
+              "src.outbox.publish_after_commit",
+              "src.retry.calculate_retry_delay"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rate_limit.restore_request_budget"
+          },
+          {
+            "case_id": "semantic-redaction",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.redaction.redact_credential_from_diagnostics",
+              "src.idempotency.reject_duplicate_delivery",
+              "src.archive.skip_unsupported_binary"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.redaction.redact_credential_from_diagnostics"
+          },
+          {
+            "case_id": "semantic-reuse",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.digest.verify_raw_payload_checksum",
+              "src.rate_limit.restore_request_budget",
+              "src.webhook.verify_delivery_signature"
+            ],
+            "reciprocal_rank": 0.041666666666666664,
+            "target_qualified_name": "src.reuse.reuse_unchanged_blob_analysis"
+          },
+          {
+            "case_id": "semantic-revocation",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.promotion.promote_complete_generation",
+              "src.rate_limit.restore_request_budget",
+              "src.chunk.split_oversized_symbol"
+            ],
+            "reciprocal_rank": 0.08333333333333333,
+            "target_qualified_name": "src.access.hide_revoked_repository"
+          },
+          {
+            "case_id": "semantic-rich-text",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rich_text.flatten_supported_document_nodes",
+              "src.response.quarantine_malformed_provider_response",
+              "src.fencing.reject_stale_installation_generation"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rich_text.flatten_supported_document_nodes"
+          },
+          {
+            "case_id": "semantic-rollback",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.transaction.rollback_partial_append",
+              "src.idempotency.reject_duplicate_delivery",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.transaction.rollback_partial_append"
+          },
+          {
+            "case_id": "semantic-webhook",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.response.quarantine_malformed_provider_response",
+              "src.cursor.save_collection_position",
+              "src.redaction.redact_credential_from_diagnostics"
+            ],
+            "reciprocal_rank": 0.125,
+            "target_qualified_name": "src.webhook.verify_delivery_signature"
+          }
+        ],
+        "control_recall_at_k": 1.0,
+        "lane": "handcrafted_vector_candidate",
+        "mean_reciprocal_rank": 0.7704228243021346,
+        "overall_recall_at_k": 0.78125,
+        "semantic_recall_at_k": 0.7083333333333334
+      },
+      {
+        "cases": [
+          {
+            "case_id": "control-batch",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.batch.freeze_fixed_count_batch",
+              "src.concurrency.bound_parallel_hydration",
+              "src.lease.claim_partition_lease"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.batch.freeze_fixed_count_batch"
+          },
+          {
+            "case_id": "control-checksum",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.digest.verify_raw_payload_checksum",
+              "src.webhook.verify_delivery_signature",
+              "src.reuse.reuse_unchanged_blob_analysis"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.digest.verify_raw_payload_checksum"
+          },
+          {
+            "case_id": "control-exact-symbol",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.symbol.find_exact_symbol",
+              "src.chunk.split_oversized_symbol",
+              "src.actor.resolve_exact_provider_account"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.symbol.find_exact_symbol"
+          },
+          {
+            "case_id": "control-generation",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.promotion.promote_complete_generation",
+              "src.purge.purge_retired_code_generation",
+              "src.fencing.reject_stale_installation_generation"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.promotion.promote_complete_generation"
+          },
+          {
+            "case_id": "control-repository",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.allowlist.require_allowed_repository",
+              "src.access.hide_revoked_repository",
+              "src.tenant.enforce_tenant_boundary"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.allowlist.require_allowed_repository"
+          },
+          {
+            "case_id": "control-retry",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.retry.calculate_retry_delay",
+              "src.rate_limit.restore_request_budget",
+              "src.batch.freeze_fixed_count_batch"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.retry.calculate_retry_delay"
+          },
+          {
+            "case_id": "control-revision",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.revision.quarantine_same_revision_conflict",
+              "src.reuse.reuse_unchanged_blob_analysis",
+              "src.move.reconcile_issue_project_move"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.revision.quarantine_same_revision_conflict"
+          },
+          {
+            "case_id": "control-tenant",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.tenant.enforce_tenant_boundary",
+              "src.lease.claim_partition_lease",
+              "src.concurrency.bound_parallel_hydration"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.tenant.enforce_tenant_boundary"
+          },
+          {
+            "case_id": "semantic-actor",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.actor.resolve_exact_provider_account",
+              "src.lease.claim_partition_lease",
+              "src.idempotency.reject_duplicate_delivery"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.actor.resolve_exact_provider_account"
+          },
+          {
+            "case_id": "semantic-binary",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.archive.skip_unsupported_binary",
+              "src.purge.purge_retired_code_generation",
+              "src.reuse.reuse_unchanged_blob_analysis"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.archive.skip_unsupported_binary"
+          },
+          {
+            "case_id": "semantic-concurrency",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.concurrency.bound_parallel_hydration",
+              "src.retry.calculate_retry_delay",
+              "src.rate_limit.restore_request_budget"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.concurrency.bound_parallel_hydration"
+          },
+          {
+            "case_id": "semantic-coverage",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.coverage.reject_incomplete_index",
+              "src.archive.skip_unsupported_binary",
+              "src.purge.purge_retired_code_generation"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.coverage.reject_incomplete_index"
+          },
+          {
+            "case_id": "semantic-cursor",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.cursor.save_collection_position",
+              "src.pagination.follow_next_page",
+              "src.routing.hold_route_until_grounded"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.cursor.save_collection_position"
+          },
+          {
+            "case_id": "semantic-deletion",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.deletion.record_confirmed_source_deletion",
+              "src.idempotency.reject_duplicate_delivery",
+              "src.transaction.rollback_partial_append"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.deletion.record_confirmed_source_deletion"
+          },
+          {
+            "case_id": "semantic-fence",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.fencing.reject_stale_installation_generation",
+              "src.access.hide_revoked_repository",
+              "src.archive.skip_unsupported_binary"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.fencing.reject_stale_installation_generation"
+          },
+          {
+            "case_id": "semantic-grounding",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.routing.hold_route_until_grounded",
+              "src.transaction.rollback_partial_append",
+              "src.deletion.record_confirmed_source_deletion"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.routing.hold_route_until_grounded"
+          },
+          {
+            "case_id": "semantic-health",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.health.build_content_free_health",
+              "src.redaction.redact_credential_from_diagnostics",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.health.build_content_free_health"
+          },
+          {
+            "case_id": "semantic-idempotency",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.idempotency.reject_duplicate_delivery",
+              "src.transaction.rollback_partial_append",
+              "src.deletion.record_confirmed_source_deletion"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.idempotency.reject_duplicate_delivery"
+          },
+          {
+            "case_id": "semantic-large-symbol",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.chunk.split_oversized_symbol",
+              "src.reuse.reuse_unchanged_blob_analysis",
+              "src.promotion.promote_complete_generation"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.chunk.split_oversized_symbol"
+          },
+          {
+            "case_id": "semantic-lease",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.lease.claim_partition_lease",
+              "src.idempotency.reject_duplicate_delivery",
+              "src.tenant.enforce_tenant_boundary"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.lease.claim_partition_lease"
+          },
+          {
+            "case_id": "semantic-malformed",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.response.quarantine_malformed_provider_response",
+              "src.rate_limit.restore_request_budget",
+              "src.coverage.reject_incomplete_index"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.response.quarantine_malformed_provider_response"
+          },
+          {
+            "case_id": "semantic-move",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.move.reconcile_issue_project_move",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.routing.hold_route_until_grounded"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.move.reconcile_issue_project_move"
+          },
+          {
+            "case_id": "semantic-outbox",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.outbox.publish_after_commit",
+              "src.idempotency.reject_duplicate_delivery",
+              "src.deletion.record_confirmed_source_deletion"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.outbox.publish_after_commit"
+          },
+          {
+            "case_id": "semantic-pagination",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.pagination.follow_next_page",
+              "src.cursor.save_collection_position",
+              "src.concurrency.bound_parallel_hydration"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.pagination.follow_next_page"
+          },
+          {
+            "case_id": "semantic-purge",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.purge.purge_retired_code_generation",
+              "src.coverage.reject_incomplete_index",
+              "src.access.hide_revoked_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.purge.purge_retired_code_generation"
+          },
+          {
+            "case_id": "semantic-rate",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rate_limit.restore_request_budget",
+              "src.fencing.reject_stale_installation_generation",
+              "src.retry.calculate_retry_delay"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rate_limit.restore_request_budget"
+          },
+          {
+            "case_id": "semantic-redaction",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.redaction.redact_credential_from_diagnostics",
+              "src.access.hide_revoked_repository",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.redaction.redact_credential_from_diagnostics"
+          },
+          {
+            "case_id": "semantic-reuse",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.reuse.reuse_unchanged_blob_analysis",
+              "src.digest.verify_raw_payload_checksum",
+              "src.chunk.split_oversized_symbol"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.reuse.reuse_unchanged_blob_analysis"
+          },
+          {
+            "case_id": "semantic-revocation",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.access.hide_revoked_repository",
+              "src.purge.purge_retired_code_generation",
+              "src.allowlist.require_allowed_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.access.hide_revoked_repository"
+          },
+          {
+            "case_id": "semantic-rich-text",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rich_text.flatten_supported_document_nodes",
+              "src.response.quarantine_malformed_provider_response",
+              "src.reuse.reuse_unchanged_blob_analysis"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rich_text.flatten_supported_document_nodes"
+          },
+          {
+            "case_id": "semantic-rollback",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.transaction.rollback_partial_append",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.idempotency.reject_duplicate_delivery"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.transaction.rollback_partial_append"
+          },
+          {
+            "case_id": "semantic-webhook",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.webhook.verify_delivery_signature",
+              "src.response.quarantine_malformed_provider_response",
+              "src.actor.resolve_exact_provider_account"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.webhook.verify_delivery_signature"
+          }
+        ],
+        "control_recall_at_k": 1.0,
+        "lane": "learned_vector_candidate",
+        "mean_reciprocal_rank": 1.0,
+        "overall_recall_at_k": 1.0,
+        "semantic_recall_at_k": 1.0
+      },
+      {
+        "cases": [
+          {
+            "case_id": "control-batch",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.batch.freeze_fixed_count_batch",
+              "src.concurrency.bound_parallel_hydration",
+              "src.lease.claim_partition_lease"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.batch.freeze_fixed_count_batch"
+          },
+          {
+            "case_id": "control-checksum",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.digest.verify_raw_payload_checksum",
+              "src.webhook.verify_delivery_signature",
+              "src.reuse.reuse_unchanged_blob_analysis"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.digest.verify_raw_payload_checksum"
+          },
+          {
+            "case_id": "control-exact-symbol",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.symbol.find_exact_symbol",
+              "src.chunk.split_oversized_symbol",
+              "src.actor.resolve_exact_provider_account"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.symbol.find_exact_symbol"
+          },
+          {
+            "case_id": "control-generation",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.promotion.promote_complete_generation",
+              "src.purge.purge_retired_code_generation",
+              "src.fencing.reject_stale_installation_generation"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.promotion.promote_complete_generation"
+          },
+          {
+            "case_id": "control-repository",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.allowlist.require_allowed_repository",
+              "src.access.hide_revoked_repository",
+              "src.actor.resolve_exact_provider_account"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.allowlist.require_allowed_repository"
+          },
+          {
+            "case_id": "control-retry",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.retry.calculate_retry_delay",
+              "src.rate_limit.restore_request_budget",
+              "src.lease.claim_partition_lease"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.retry.calculate_retry_delay"
+          },
+          {
+            "case_id": "control-revision",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.revision.quarantine_same_revision_conflict",
+              "src.move.reconcile_issue_project_move",
+              "src.reuse.reuse_unchanged_blob_analysis"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.revision.quarantine_same_revision_conflict"
+          },
+          {
+            "case_id": "control-tenant",
+            "category": "control",
+            "ranked_qualified_names": [
+              "src.tenant.enforce_tenant_boundary",
+              "src.lease.claim_partition_lease",
+              "src.routing.hold_route_until_grounded"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.tenant.enforce_tenant_boundary"
+          },
+          {
+            "case_id": "semantic-actor",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.actor.resolve_exact_provider_account",
+              "src.lease.claim_partition_lease",
+              "src.idempotency.reject_duplicate_delivery"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.actor.resolve_exact_provider_account"
+          },
+          {
+            "case_id": "semantic-binary",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.archive.skip_unsupported_binary",
+              "src.purge.purge_retired_code_generation",
+              "src.promotion.promote_complete_generation"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.archive.skip_unsupported_binary"
+          },
+          {
+            "case_id": "semantic-concurrency",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.concurrency.bound_parallel_hydration",
+              "src.retry.calculate_retry_delay",
+              "src.lease.claim_partition_lease"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.concurrency.bound_parallel_hydration"
+          },
+          {
+            "case_id": "semantic-coverage",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.coverage.reject_incomplete_index",
+              "src.purge.purge_retired_code_generation",
+              "src.reuse.reuse_unchanged_blob_analysis"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.coverage.reject_incomplete_index"
+          },
+          {
+            "case_id": "semantic-cursor",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.routing.hold_route_until_grounded",
+              "src.reuse.reuse_unchanged_blob_analysis",
+              "src.cursor.save_collection_position"
+            ],
+            "reciprocal_rank": 0.3333333333333333,
+            "target_qualified_name": "src.cursor.save_collection_position"
+          },
+          {
+            "case_id": "semantic-deletion",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.deletion.record_confirmed_source_deletion",
+              "src.idempotency.reject_duplicate_delivery",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.deletion.record_confirmed_source_deletion"
+          },
+          {
+            "case_id": "semantic-fence",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.fencing.reject_stale_installation_generation",
+              "src.access.hide_revoked_repository",
+              "src.allowlist.require_allowed_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.fencing.reject_stale_installation_generation"
+          },
+          {
+            "case_id": "semantic-grounding",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.routing.hold_route_until_grounded",
+              "src.transaction.rollback_partial_append",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.routing.hold_route_until_grounded"
+          },
+          {
+            "case_id": "semantic-health",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.health.build_content_free_health",
+              "src.access.hide_revoked_repository",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.health.build_content_free_health"
+          },
+          {
+            "case_id": "semantic-idempotency",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.idempotency.reject_duplicate_delivery",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.rate_limit.restore_request_budget"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.idempotency.reject_duplicate_delivery"
+          },
+          {
+            "case_id": "semantic-large-symbol",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.chunk.split_oversized_symbol",
+              "src.promotion.promote_complete_generation",
+              "src.reuse.reuse_unchanged_blob_analysis"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.chunk.split_oversized_symbol"
+          },
+          {
+            "case_id": "semantic-lease",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.lease.claim_partition_lease",
+              "src.idempotency.reject_duplicate_delivery",
+              "src.deletion.record_confirmed_source_deletion"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.lease.claim_partition_lease"
+          },
+          {
+            "case_id": "semantic-malformed",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.response.quarantine_malformed_provider_response",
+              "src.rate_limit.restore_request_budget",
+              "src.routing.hold_route_until_grounded"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.response.quarantine_malformed_provider_response"
+          },
+          {
+            "case_id": "semantic-move",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.move.reconcile_issue_project_move",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.lease.claim_partition_lease"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.move.reconcile_issue_project_move"
+          },
+          {
+            "case_id": "semantic-outbox",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.outbox.publish_after_commit",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.routing.hold_route_until_grounded"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.outbox.publish_after_commit"
+          },
+          {
+            "case_id": "semantic-pagination",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.pagination.follow_next_page",
+              "src.cursor.save_collection_position",
+              "src.rate_limit.restore_request_budget"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.pagination.follow_next_page"
+          },
+          {
+            "case_id": "semantic-purge",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.purge.purge_retired_code_generation",
+              "src.access.hide_revoked_repository",
+              "src.coverage.reject_incomplete_index"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.purge.purge_retired_code_generation"
+          },
+          {
+            "case_id": "semantic-rate",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rate_limit.restore_request_budget",
+              "src.routing.hold_route_until_grounded",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rate_limit.restore_request_budget"
+          },
+          {
+            "case_id": "semantic-redaction",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.redaction.redact_credential_from_diagnostics",
+              "src.access.hide_revoked_repository",
+              "src.response.quarantine_malformed_provider_response"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.redaction.redact_credential_from_diagnostics"
+          },
+          {
+            "case_id": "semantic-reuse",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.digest.verify_raw_payload_checksum",
+              "src.reuse.reuse_unchanged_blob_analysis",
+              "src.coverage.reject_incomplete_index"
+            ],
+            "reciprocal_rank": 0.5,
+            "target_qualified_name": "src.reuse.reuse_unchanged_blob_analysis"
+          },
+          {
+            "case_id": "semantic-revocation",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.access.hide_revoked_repository",
+              "src.purge.purge_retired_code_generation",
+              "src.allowlist.require_allowed_repository"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.access.hide_revoked_repository"
+          },
+          {
+            "case_id": "semantic-rich-text",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.rich_text.flatten_supported_document_nodes",
+              "src.response.quarantine_malformed_provider_response",
+              "src.reuse.reuse_unchanged_blob_analysis"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.rich_text.flatten_supported_document_nodes"
+          },
+          {
+            "case_id": "semantic-rollback",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.transaction.rollback_partial_append",
+              "src.deletion.record_confirmed_source_deletion",
+              "src.idempotency.reject_duplicate_delivery"
+            ],
+            "reciprocal_rank": 1.0,
+            "target_qualified_name": "src.transaction.rollback_partial_append"
+          },
+          {
+            "case_id": "semantic-webhook",
+            "category": "semantic",
+            "ranked_qualified_names": [
+              "src.response.quarantine_malformed_provider_response",
+              "src.webhook.verify_delivery_signature",
+              "src.deletion.record_confirmed_source_deletion"
+            ],
+            "reciprocal_rank": 0.5,
+            "target_qualified_name": "src.webhook.verify_delivery_signature"
+          }
+        ],
+        "control_recall_at_k": 1.0,
+        "lane": "learned_fused_candidate",
+        "mean_reciprocal_rank": 0.9479166666666666,
+        "overall_recall_at_k": 1.0,
+        "semantic_recall_at_k": 1.0
+      }
+    ]
+  },
+  "representative_value_observed": true,
+  "resource_observation": {
+    "elapsed_milliseconds_for_two_passes": 8107,
+    "maximum_rss_bytes": 714194944,
+    "model_artifact_bytes": 161895621
+  },
+  "schema_version": 1
+}

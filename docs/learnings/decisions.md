@@ -8606,3 +8606,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   remains governed by TODO-20260916-082.
 - Evidence:
   `artifacts/evaluation/github-learned-code-embedding-ablation-v1/local-onnx-candidate.json`.
+
+## DEC-20260916-280 — Use a frozen 32-case Recall@3 gate before embedding persistence
+
+- Status: accepted for GH-F2 evaluation only; application dependency, artifact distribution,
+  persistence and runtime activation remain unapproved.
+- Authority: on 2026-09-16 the user, acting as project/change owner, approved the assistant's
+  recommended representative benchmark and pass threshold.
+- Decision: freeze 32 sanitized single-concept Python files, eight lexical/exact controls and 24
+  semantic paraphrase cases before inference. At an equal Recall@3 budget, require learned fusion
+  to retain the stronger reference control recall and improve semantic recall by at least 0.15
+  absolute over the stronger of text/structural and GH-F0 handcrafted-vector references. Bind the
+  fixture, model, configuration and runtime by digest and retain failures without retuning.
+- Result: every lane retained 8/8 controls. Semantic recall was 19/24 for text, 17/24 for the
+  handcrafted candidate and 24/24 for learned vector and learned fusion. The 0.2083 learned-fusion
+  gain passed the fixed threshold with exact reversed replay.
+- Consequences: Jina V2 ONNX is qualified as the Python local candidate for the next engineering
+  decision. The result does not authorize adding ONNX dependencies or model artifacts to the
+  application, persistence, search wiring, code-to-State/model input, deployment or activation.
+  Synthetic isolated functions do not establish large-monorepo or multi-language quality.
+- Evidence: `artifacts/evaluation/github-code-embedding-representative-v1/local-onnx.json`.

@@ -11,8 +11,9 @@ dated journey entries are append-only and preserve what happened, including mist
   It retains both individual feature histories and introduces no production activation or provider
   access by the merge itself.
 - GitHub now has an accepted two-lane architecture, GH-A through GH-E are locally complete, and
-  GH-F0 has completed the provider-free embedding-value preflight and GH-F1 has exact-pinned and
-  locally evaluated one learned ONNX candidate without authorizing GH-F persistence or runtime.
+  GH-F0 has completed the provider-free embedding-value preflight, GH-F1 exact-pinned one learned
+  ONNX candidate, and GH-F2 passed its frozen 32-case Python benchmark without authorizing GH-F
+  persistence or runtime.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -27,6 +28,9 @@ dated journey entries are append-only and preserve what happened, including mist
   GH-F1 runs that unchanged fixture through a SHA-256-pinned Jina V2 code ONNX artifact in a
   disposable dependency environment. It preserves 3/3 controls and improves fused semantic top-one
   from 0/3 to 1/3, a modest candidate result that adds no application dependency or activation.
+  GH-F2 freezes eight controls plus 24 semantic questions before inference and passes the approved
+  Recall@3 gate: 8/8 controls in every lane and learned fusion 24/24 semantic versus the stronger
+  reference's 19/24. It remains synthetic, Python-only and evaluation-only.
 - The engineering-lead ingestion architecture guide now describes the complete proposed
   source-to-raw-custody-to-Evidence-to-grounding/authorization-to-Think-to-State/answer flow. It
   distinguishes current executable behavior, proposed production boundaries, and external gates;
@@ -15019,3 +15023,34 @@ Lifecycle accounting:
 - Deferred: a representative corpus and pass threshold, application dependency/artifact delivery,
   embedding persistence/reuse, access-first query, crash/rebuild, scale and runtime activation
   remain full GH-F under TODO-20260916-082. SCIP and every later boundary remain unchanged.
+
+## 2026-09-16 — Completed GitHub GH-F2 representative local embedding benchmark
+
+The owner approved a broader frozen Python corpus and an exact acceptance rule: at equal Recall@3,
+learned fusion must preserve the stronger reference's control recall and beat the stronger
+text/structural or handcrafted semantic recall by at least 0.15 absolute. Tests were written first
+and failed on the absent benchmark contract and runner. The resulting fixture contains 32
+sanitized single-concept files, eight controls and 24 semantic paraphrases spanning the principal
+GitHub ingestion, custody, access, recovery, identity, grounding and code-index concerns.
+
+The first runner attempt stopped before inference because its descriptive generation prefix did
+not satisfy GH-E's existing `gix_v1_<sha256>` contract. The fixture and threshold remained frozen;
+the runner was corrected to use that contract and a regression now proves all 32 documents parse.
+The retained model run then passed: every lane scored 8/8 controls; semantic Recall@3 was 19/24 for
+text, 17/24 for handcrafted vector and 24/24 for learned vector and fusion. The +0.2083 gain exceeds
+the approved +0.15 threshold. Reversed replay was exact; two passes took about 8.11 seconds and
+about 681 MiB peak RSS in the observed environment.
+
+Lifecycle accounting:
+
+- Added: one frozen representative fixture, one typed four-lane evaluator, one local runner, two
+  focused test files and one immutable receipt.
+- Modified: the GitHub plan plus decision, TODO and journey records.
+- Superseded: the six-case GH-F1 result as sufficient quality evidence; its fixture, receipt and
+  candidate-selection evidence remain preserved.
+- Retired or deleted: nothing.
+- Preserved: GH-E runtime/schema and retrieval, all model artifacts outside the repository, all
+  Evidence/Object/Memory/Think paths, connectors, dependencies, migrations and deployment settings.
+- Deferred: application dependency and artifact distribution, embedding generation persistence and
+  reuse, access-first query, crash/rebuild, monorepo/multi-language quality, resource scale and
+  runtime activation remain full GH-F under TODO-20260916-082. SCIP remains GH-G.
