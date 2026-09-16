@@ -62,7 +62,10 @@ dated journey entries are append-only and preserve what happened, including mist
   has no hard cgroup enforcement or telemetry. GH-J9-local now composes the existing work-Evidence
   importer and Level-1 code builder for one aligned Repository and publishes a combined receipt
   only after both succeed. Its authority is deliberately Repository-scope only; no PR/file,
-  issue/commit, review/symbol or Think relationship is inferred.
+  issue/commit, review/symbol or Think relationship is inferred. GH-J10-local now adds bounded
+  provider-free inspection and deterministic normalization of one PR's exact base/head commits and
+  changed-file manifest. Raw responses remain separate and only in memory; no durable custody,
+  graph edge, retrieval authority or Think path exists yet.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15799,3 +15802,38 @@ The concrete PostgreSQL test and existing code-index PostgreSQL tests are explic
 this environment. Repository lint, type, architecture, contract and release gates are recorded in
 the GH-J9 report; broad pytest and repository formatting remain at their recorded non-green
 baselines.
+
+## 2026-09-16 — Completed GH-J10-local pull-request code-context inspection
+
+Tests were written first and failed because the GitHub connector had no strict representation or
+acquisition path for a pull request's base/head commits and changed files. The new provider-free
+inspection reuses the existing bounded read-only client, exact allowlist and installation-generation
+checks. It obtains one pull detail plus paginated files and produces a deterministic content contract
+containing only stable provider facts. Exact raw bytes and SHA-256 digests remain separate in the
+inspection result for a later custody boundary; volatile URLs and patch bodies do not affect the
+canonical context digest.
+
+The target/base Repository identity is exact. A fork head is retained as source fact but explicitly
+classified as not being the authorized target, so it cannot silently grant code access. Unsafe or
+duplicate paths, malformed commit/blob SHAs, unexpected identities, mismatched counts, truncated
+pagination, authority changes and file/resource bounds fail closed.
+
+Lifecycle accounting:
+
+- Added: strict PR commit/file contracts and canonical bytes/digest, one provider-free inspection
+  path, three immutable sanitized response fixtures and eleven focused tests.
+- Modified: the GitHub public connector surface and plan/decision/TODO/learning/journey records.
+- Superseded: Repository co-membership as the proposed basis for the first narrow PR/file link. GH-J9
+  remains valid for scope composition and retains `repository_scope_only` authority.
+- Retired or deleted: nothing; no runtime, schema, migration or historical artifact changed.
+- Preserved: existing work Evidence, Level-1 graph, analyzers, embeddings, Slack/Notion/Jira,
+  State/Think, deployment and every live-provider control.
+- Deferred: durable raw custody/replay, same-revision conflict persistence, graph/query admission,
+  fork acquisition, deployed composition, model/Think use and production operation remain
+  TODO-20260916-087.
+
+Validation passed all eleven focused tests and the 237-test relevant GitHub connector, Repository-
+composition and code-index suite; 27 PostgreSQL-dependent cases were explicitly skipped, leaving 210
+passes. Ruff lint, changed-file formatting, strict mypy over 214 source files, architecture, public-
+contract and release-input checks pass. The repository-wide Ruff formatting baseline remains
+explicitly non-green at 77 pre-existing files; the broader pytest baseline was not relabeled green.

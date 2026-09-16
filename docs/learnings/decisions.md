@@ -9005,3 +9005,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   partial failure publishes no combined receipt and retry relies on each existing idempotent side.
   Exact generic workspace custody, GitHub PR files/commits, cross-domain retrieval, deployed
   composition, model/Think use and production qualification remain separate gates.
+
+## DEC-20260916-299 — Keep provider PR facts separate from raw payload and link authority
+
+- Status: accepted and implemented for the provider-free GH-J10-local inspection boundary only; no
+  durable custody, graph import, live provider call, model use or production activation is approved.
+- Authority: on 2026-09-16 the project/change owner directed continued implementation after the
+  GH-J9 local Repository composition boundary; no external or production authority was required.
+- Decision: inspect one allowlisted target Repository and pull number through the existing bounded
+  read-only client. Normalize only provider-grounded base/head commits and changed-file facts into a
+  strict deterministic contract. Preserve exact raw bytes and their digests separately. Treat a
+  fork head as recorded metadata, never as acquisition/indexing authority, and give the contract no
+  Evidence, graph-edge or Think semantics by itself.
+- Reason: raw pull responses contain volatile URLs and patch fragments that should not change the
+  identity of the underlying PR-to-commit/file fact. Repository co-membership was too weak, but a
+  provider file manifest still proves only a file relationship—not a symbol, call or causal edge.
+- Consequences: a later custody/import boundary can replay stable exact facts without laundering raw
+  volatility into graph identity. That boundary must detect same-revision/different-content conflict,
+  preserve current access fencing and independently authorize any fork Repository before indexing it.

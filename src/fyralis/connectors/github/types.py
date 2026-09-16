@@ -1,3 +1,5 @@
+import hashlib
+import json
 import unicodedata
 from enum import StrEnum
 from typing import Annotated, Literal
@@ -119,6 +121,125 @@ class GitHubResourceKindV1(StrEnum):
 class GitHubWorkRecordModeV1(StrEnum):
     MUTABLE_SNAPSHOT = "mutable_snapshot"
     IMMUTABLE_EVENT = "immutable_event"
+
+
+class GitHubPullFileStatusV1(StrEnum):
+    ADDED = "added"
+    REMOVED = "removed"
+    MODIFIED = "modified"
+    RENAMED = "renamed"
+    COPIED = "copied"
+    CHANGED = "changed"
+    UNCHANGED = "unchanged"
+
+
+def _normalize_repository_path(value: str) -> str:
+    normalized = unicodedata.normalize("NFC", value)
+    parts = normalized.split("/")
+    if (
+        not normalized
+        or normalized.startswith("/")
+        or "\\" in normalized
+        or "\x00" in normalized
+        or any(part in {"", ".", ".."} for part in parts)
+    ):
+        raise ValueError("GitHub changed-file path must be repository-relative")
+    return normalized
+
+
+class GitHubPullCommitReferenceV1(Contract):
+    repository_id: PositiveInteger | None
+    ref: Annotated[str, Field(min_length=1, max_length=4096)]
+    commit_sha: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
+
+    @field_validator("ref")
+    @classmethod
+    def normalize_ref(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("GitHub pull ref cannot be blank")
+        return normalized
+
+
+class GitHubPullChangedFileV1(Contract):
+    path: Annotated[str, Field(min_length=1, max_length=4096)]
+    previous_path: Annotated[str, Field(min_length=1, max_length=4096)] | None
+    status: GitHubPullFileStatusV1
+    blob_sha: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")] | None
+    additions: Annotated[int, Field(ge=0)]
+    deletions: Annotated[int, Field(ge=0)]
+    changes: Annotated[int, Field(ge=0)]
+
+    @field_validator("path", "previous_path")
+    @classmethod
+    def normalize_path(cls, value: str | None) -> str | None:
+        return None if value is None else _normalize_repository_path(value)
+
+    @model_validator(mode="after")
+    def status_and_counts_are_consistent(self) -> "GitHubPullChangedFileV1":
+        if (self.status is GitHubPullFileStatusV1.RENAMED) != (self.previous_path is not None):
+            raise ValueError("only a renamed GitHub file has a previous path")
+        if self.changes != self.additions + self.deletions:
+            raise ValueError("GitHub changed-file counts do not balance")
+        return self
+
+
+class GitHubPullCodeContextV1(Contract):
+    """Provider-grounded PR-to-commit/file facts; never Evidence or graph edges by itself."""
+
+    schema_version: Literal[1] = 1
+    installation_generation: PositiveInteger
+    target_repository_id: PositiveInteger
+    provider_pull_request_id: PositiveInteger
+    pull_number: PositiveInteger
+    provider_updated_at: AwareDatetime
+    base: GitHubPullCommitReferenceV1
+    head: GitHubPullCommitReferenceV1
+    head_is_target_repository: bool
+    merged_commit_sha: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")] | None
+    provider_changed_file_count: Annotated[int, Field(ge=0, le=3000)]
+    changed_files: Annotated[tuple[GitHubPullChangedFileV1, ...], Field(max_length=3000)]
+
+    @field_validator("changed_files", mode="before")
+    @classmethod
+    def accept_json_files(cls, value: object) -> object:
+        return tuple(value) if isinstance(value, list) else value
+
+    @field_validator("changed_files")
+    @classmethod
+    def sort_and_reject_duplicate_paths(
+        cls, value: tuple[GitHubPullChangedFileV1, ...]
+    ) -> tuple[GitHubPullChangedFileV1, ...]:
+        paths = [item.path for item in value]
+        if len(paths) != len(set(paths)):
+            raise ValueError("GitHub pull repeated a changed-file path")
+        return tuple(sorted(value, key=lambda item: item.path))
+
+    @model_validator(mode="after")
+    def target_and_file_count_are_exact(self) -> "GitHubPullCodeContextV1":
+        if self.base.repository_id != self.target_repository_id:
+            raise ValueError("GitHub pull base is not the target repository")
+        if self.head_is_target_repository != (self.head.repository_id == self.target_repository_id):
+            raise ValueError("GitHub pull head repository classification does not match")
+        if self.provider_changed_file_count != len(self.changed_files):
+            raise ValueError("GitHub pull changed-file count does not match")
+        return self
+
+
+def github_pull_code_context_canonical_bytes_v1(context: GitHubPullCodeContextV1) -> bytes:
+    relationship = context.model_dump(mode="json")
+    # Provider revision controls conflict handling, but is not part of the stable relationship.
+    relationship.pop("provider_updated_at")
+    return json.dumps(
+        relationship,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def derive_github_pull_code_context_digest_v1(context: GitHubPullCodeContextV1) -> str:
+    return hashlib.sha256(github_pull_code_context_canonical_bytes_v1(context)).hexdigest()
 
 
 class GitHubActorKindV1(StrEnum):

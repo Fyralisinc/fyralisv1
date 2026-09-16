@@ -1812,3 +1812,29 @@ The work import and code build are independently idempotent rather than one data
 If either fails, no combined receipt is published; a retry safely replays the completed side. This
 boundary adds no GitHub request, provider credential, migration, deployment/configuration change,
 model call, Think route, inferred graph relationship or production claim.
+
+## 47. GH-J10 local pull-request code-context inspection
+
+GH-J10-local is complete on 2026-09-16 as a provider-free acquisition and contract boundary. One
+bounded read-only inspection obtains the provider pull-request ID and revision time, exact base and
+head Repository IDs/refs/40-character commit SHAs, optional merged commit SHA, authoritative changed-
+file count and the paginated file manifest. Each file retains only its NFC-normalized repository-
+relative current path, optional previous path for a rename, provider status, blob SHA and balanced
+addition/deletion/change counts. The normalized contract is sorted and canonically serialized, while
+the inspection result separately retains the exact raw response bytes and SHA-256 digests for a later
+custody writer.
+
+The target Repository must be allowlisted and the base Repository must equal that target. A fork head
+may be recorded as provider fact, but `head_is_target_repository=false` makes clear that it grants no
+authority to acquire or index the fork. Installation authority is re-read before the pull request,
+before every file page and before disclosure. Identity drift, duplicate/unsafe paths, malformed SHAs,
+unbalanced counts, early pagination, configured bounds and the provider's documented 3,000-file limit
+all fail closed. URLs, patches and other volatile response fields do not enter canonical context
+bytes, so their changes do not rewrite a stable work-to-code fact.
+
+This boundary deliberately does not seal raw responses into durable custody, add a graph or Evidence
+edge, query code, compose a deployed runtime, contact GitHub, add dependencies, change schemas, call a
+model or expose anything to Think. A later boundary must persist and replay the raw inspection under
+the exact installation generation, then admit only proven PR-to-commit/file relationships into an
+access-checked retrieval view. A changed path is not yet a symbol relationship, and a fork head must
+receive its own explicit source authority before any of its code can be indexed.

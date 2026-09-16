@@ -13,7 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, OpenerDirector, ProxyHandler, Request, build_opener
 
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
 from fyralis.connectors.http import SourceHttpLimitsV1
 
@@ -26,6 +26,10 @@ from .types import (
     GitHubAccountTypeV1,
     GitHubCapabilityV1,
     GitHubInstallationAuthorityV1,
+    GitHubPullChangedFileV1,
+    GitHubPullCodeContextV1,
+    GitHubPullCommitReferenceV1,
+    GitHubPullFileStatusV1,
 )
 
 
@@ -182,6 +186,15 @@ class GitHubDefaultBranchSnapshotV1:
     tree_count: int
     tree_truncated: bool
     gitlink_count: int = 0
+
+
+@dataclass(frozen=True)
+class GitHubPullCodeContextInspectionV1:
+    context: GitHubPullCodeContextV1
+    raw_pull_response: bytes
+    raw_pull_digest: str
+    raw_file_responses: tuple[bytes, ...]
+    raw_file_digests: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -556,6 +569,163 @@ def inspect_github_rate_limit_v1(
         remaining=remaining,
         used=used,
         reset_at=datetime.fromtimestamp(reset, tz=UTC),
+    )
+
+
+def _commit_sha(value: object, label: str) -> str:
+    sha = _text(value, label)
+    if re.fullmatch(r"[a-f0-9]{40}", sha) is None:
+        raise GitHubAcquisitionError(f"GitHub returned malformed {label}")
+    return sha
+
+
+def _pull_commit_reference(
+    value: object,
+    *,
+    label: str,
+    repository_required: bool,
+) -> GitHubPullCommitReferenceV1:
+    reference = _object(value, f"pull {label}")
+    raw_repository = reference.get("repo")
+    if raw_repository is None and not repository_required:
+        repository_id = None
+    else:
+        repository_id = _positive_integer(
+            _object(raw_repository, f"pull {label} repository").get("id"),
+            f"pull {label} repository ID",
+        )
+    try:
+        return GitHubPullCommitReferenceV1(
+            repository_id=repository_id,
+            ref=_text(reference.get("ref"), f"pull {label} ref"),
+            commit_sha=_commit_sha(reference.get("sha"), f"pull {label} commit SHA"),
+        )
+    except ValidationError as error:
+        raise GitHubAcquisitionError(f"GitHub returned malformed pull {label}") from error
+
+
+def inspect_github_pull_code_context_v1(
+    configuration: _GitHubAcquisitionConfigurationV1,
+    credential: GitHubRuntimeCredentialV1,
+    *,
+    repository_id: int,
+    pull_number: int,
+    current_authority: Callable[[], GitHubInstallationAuthorityV1],
+    sleep: Callable[[float], None] = time.sleep,
+    opener: OpenerDirector | Any | None = None,
+) -> GitHubPullCodeContextInspectionV1:
+    """Read one exact PR's commit/file facts without creating Evidence or graph edges."""
+    _assert_enabled(configuration)
+    authority = configuration.authority
+    if repository_id not in authority.allowed_repository_ids:
+        raise GitHubAcquisitionError("GitHub repository is not allowlisted")
+    if GitHubCapabilityV1.PULL_REQUESTS not in authority.enabled_capabilities:
+        raise GitHubAcquisitionError("GitHub pull-request capability is not enabled")
+    if pull_number < 1:
+        raise ValueError("GitHub pull number must be positive")
+    _assert_current_authority(authority, current_authority)
+    client = _GitHubReadOnlyClientV1(configuration, credential, sleep=sleep, opener=opener)
+
+    raw_pull, raw_value = client.get(f"/repositories/{repository_id}/pulls/{pull_number}", {})
+    pull = _object(raw_value, "pull-request response")
+    if _positive_integer(pull.get("number"), "pull number") != pull_number:
+        raise GitHubAcquisitionConflict("GitHub pull number changed during inspection")
+    provider_pull_request_id = _positive_integer(pull.get("id"), "pull-request ID")
+    base = _pull_commit_reference(pull.get("base"), label="base", repository_required=True)
+    if base.repository_id != repository_id:
+        raise GitHubAcquisitionConflict("GitHub pull target repository changed during inspection")
+    head = _pull_commit_reference(pull.get("head"), label="head", repository_required=False)
+    provider_updated_at = _timestamp(pull.get("updated_at"), "pull updated time")
+    changed_file_count = _nonnegative_integer(pull.get("changed_files"), "changed-file count")
+    if changed_file_count > 3_000:
+        raise GitHubAcquisitionError("GitHub pull exceeds the provider's 3,000-file inspection cap")
+    if changed_file_count > configuration.max_resources:
+        raise GitHubAcquisitionError("GitHub pull changed-file resource bound exceeded")
+    raw_merged = pull.get("merged_commit_sha")
+    merged_commit_sha = (
+        None if raw_merged is None else _commit_sha(raw_merged, "pull merged commit SHA")
+    )
+
+    files: list[GitHubPullChangedFileV1] = []
+    raw_file_responses: list[bytes] = []
+    raw_file_digests: list[str] = []
+    seen_paths: set[str] = set()
+    page_number = 1
+    while len(files) < changed_file_count:
+        if page_number > configuration.max_pages:
+            raise GitHubAcquisitionError("GitHub pull file page bound exceeded")
+        _assert_current_authority(authority, current_authority)
+        raw_files, raw_page = client.get(
+            f"/repositories/{repository_id}/pulls/{pull_number}/files",
+            {"page": page_number, "per_page": configuration.page_size},
+        )
+        items = _array(raw_page, "pull changed-file page")
+        if not items:
+            raise GitHubAcquisitionConflict("GitHub pull changed-file pagination ended early")
+        raw_file_responses.append(raw_files)
+        raw_file_digests.append(hashlib.sha256(raw_files).hexdigest())
+        for value in items:
+            item = _object(value, "pull changed file")
+            path = _text(item.get("filename"), "changed-file path")
+            if path in seen_paths:
+                raise GitHubAcquisitionConflict(
+                    "GitHub pull repeated a changed-file path during inspection"
+                )
+            seen_paths.add(path)
+            previous_value = item.get("previous_filename")
+            if previous_value is not None and type(previous_value) is not str:
+                raise GitHubAcquisitionError("GitHub returned malformed previous changed-file path")
+            sha_value = item.get("sha")
+            try:
+                parsed = GitHubPullChangedFileV1(
+                    path=path,
+                    previous_path=previous_value,
+                    status=GitHubPullFileStatusV1(
+                        _text(item.get("status"), "changed-file status").casefold()
+                    ),
+                    blob_sha=(
+                        None
+                        if sha_value is None
+                        else _commit_sha(sha_value, "changed-file blob SHA")
+                    ),
+                    additions=_nonnegative_integer(item.get("additions"), "file additions"),
+                    deletions=_nonnegative_integer(item.get("deletions"), "file deletions"),
+                    changes=_nonnegative_integer(item.get("changes"), "file changes"),
+                )
+            except (ValidationError, ValueError) as error:
+                raise GitHubAcquisitionError(
+                    "GitHub returned malformed changed-file metadata"
+                ) from error
+            files.append(parsed)
+        if len(files) > changed_file_count:
+            raise GitHubAcquisitionConflict(
+                "GitHub pull changed-file count changed during inspection"
+            )
+        page_number += 1
+
+    _assert_current_authority(authority, current_authority)
+    try:
+        context = GitHubPullCodeContextV1(
+            installation_generation=authority.installation_generation,
+            target_repository_id=repository_id,
+            provider_pull_request_id=provider_pull_request_id,
+            pull_number=pull_number,
+            provider_updated_at=provider_updated_at,
+            base=base,
+            head=head,
+            head_is_target_repository=head.repository_id == repository_id,
+            merged_commit_sha=merged_commit_sha,
+            provider_changed_file_count=changed_file_count,
+            changed_files=tuple(files),
+        )
+    except ValidationError as error:
+        raise GitHubAcquisitionConflict("GitHub pull context is internally inconsistent") from error
+    return GitHubPullCodeContextInspectionV1(
+        context=context,
+        raw_pull_response=raw_pull,
+        raw_pull_digest=hashlib.sha256(raw_pull).hexdigest(),
+        raw_file_responses=tuple(raw_file_responses),
+        raw_file_digests=tuple(raw_file_digests),
     )
 
 

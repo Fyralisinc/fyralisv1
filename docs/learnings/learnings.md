@@ -5801,3 +5801,15 @@ Future guardrail: make the Repository join useful for scope and access filtering
 exact provider relationship—such as a PR file at a head/base commit—or an independently qualified
 semantic reference before creating a narrower edge. Preserve the source commit and path and never
 reinterpret a current default-branch symbol as the historical review target.
+
+## LRN-20260916-CODE-INDEX-18 — Normalize provider relationships independently of raw volatility
+
+GitHub pull-detail and changed-file responses contain useful source-grounded commit/path facts beside
+volatile URLs and patch fragments. Hashing the whole response as the relationship identity would
+create needless revisions, while discarding the response would remove the evidence needed to audit
+normalization. A fork head also names code without authorizing Fyralis to read that Repository.
+
+Future guardrail: retain and digest exact raw bytes under custody, but derive a separate canonical
+relationship contract from only stable typed facts. Mark whether the head is the authorized target,
+and require independent source authority before indexing a fork. Treat PR-to-file as no stronger than
+PR-to-file-at-commit; symbol, call, causal and Think relationships require later proof.
