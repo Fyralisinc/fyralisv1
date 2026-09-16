@@ -2,11 +2,80 @@ from fyralis.app.compose import (
     RuntimeApplication,
     compose_runtime,
 )
+from fyralis.app.goal_clarifications import (
+    GoalClarificationConflict,
+    GoalClarificationDenied,
+    GoalClarificationReceipt,
+    GoalClarificationService,
+    HumanGoalClarificationRequest,
+)
+from fyralis.app.goal_declaration_http import GoalDeclarationHttpApp
+from fyralis.app.goal_declarations import (
+    CreateGoalRequest,
+    GoalDeclarationAuthorizer,
+    GoalDeclarationConflict,
+    GoalDeclarationDenied,
+    GoalDeclarationGrant,
+    GoalDeclarationReceipt,
+    GoalDeclarationService,
+    ReviseGoalRequest,
+)
+from fyralis.app.goal_gap_http import GoalGapHttpApp
+from fyralis.app.goal_gap_inquiries import GapInquiryAdmission, GapSupportingQuestion
+from fyralis.app.goal_gap_worker import (
+    GoalGapChangeRouter,
+    GoalGapWorker,
+    GoalGapWorkerAuthorizer,
+    GoalGapWorkerDenied,
+    GoalGapWorkerResult,
+)
+from fyralis.app.goal_gaps import (
+    GoalGapAuthorizer,
+    GoalGapDenied,
+    GoalGapHistory,
+    GoalGapRead,
+    GoalGapRefreshRequest,
+    GoalGapService,
+    GoalGapStatus,
+    GoalGapUnavailable,
+    GoalWithGap,
+)
 from fyralis.app.identity_ingestion import IdentityIngestionResult, SourceIdentityIngestor
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 
 __all__ = [
+    "CreateGoalRequest",
+    "GapInquiryAdmission",
+    "GapSupportingQuestion",
+    "GoalClarificationConflict",
+    "GoalClarificationDenied",
+    "GoalClarificationReceipt",
+    "GoalClarificationService",
+    "GoalDeclarationAuthorizer",
+    "GoalDeclarationConflict",
+    "GoalDeclarationDenied",
+    "GoalDeclarationGrant",
+    "GoalDeclarationHttpApp",
+    "GoalDeclarationReceipt",
+    "GoalDeclarationService",
+    "GoalGapAuthorizer",
+    "GoalGapChangeRouter",
+    "GoalGapDenied",
+    "GoalGapHistory",
+    "GoalGapHttpApp",
+    "GoalGapRead",
+    "GoalGapRefreshRequest",
+    "GoalGapService",
+    "GoalGapStatus",
+    "GoalGapUnavailable",
+    "GoalGapWorker",
+    "GoalGapWorkerAuthorizer",
+    "GoalGapWorkerDenied",
+    "GoalGapWorkerResult",
+    "GoalWithGap",
+    "HumanGoalClarificationRequest",
     "IdentityIngestionResult",
+    "ReviseGoalRequest",
     "RuntimeApplication",
     "SharedIdentityBatchRunner",
     "SourceIdentityIngestor",

@@ -159,6 +159,9 @@ class CrashOnceStore:
     def activate(self, *args: Any, **kwargs: Any) -> Any:
         return self.delegate.activate(*args, **kwargs)
 
+    def reauthorize_activation(self, *args: Any, **kwargs: Any) -> None:
+        self.delegate.reauthorize_activation(*args, **kwargs)
+
     def validate_opening(self, *args: Any, **kwargs: Any) -> Any:
         return self.delegate.validate_opening(*args, **kwargs)
 

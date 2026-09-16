@@ -1,0 +1,330 @@
+"""Bounded Goal reads remain scoped, replayable, and separate from write admission."""
+
+from dataclasses import replace
+
+import pytest
+
+from fyralis.semantic_loop import NoChangeCall, SemanticDisposition, SemanticTurnResponse
+from fyralis.semantic_loop.goal_lookup import lookup_goal_page, verify_goal_lookup
+from fyralis.semantic_loop.goals import (
+    GoalLookupCall,
+    GoalOperation,
+    GoalStoreConflict,
+    GoalUpdateCall,
+)
+from tests.goals.test_goal_runtime import prepare, request_for
+
+
+def seeded(connection_factory, provider):
+    app, tenant, viewer, owner, atlas = prepare(connection_factory, provider)
+    seed_request = request_for(app, tenant, viewer, owner, atlas, "seed")
+    app.journal.begin_or_load(seed_request)
+    source = app.retrieval.expose(tenant, viewer, seed_request.context).evidence[0].evidence_id
+    app.goals.apply(
+        tenant,
+        seed_request.semantic_run_id,
+        viewer,
+        tuple(
+            GoalOperation(
+                goal_id=f"lookup-goal-{index:02}",
+                operation="add",
+                ordinal=index + 1,
+                expected_version=0,
+                owner_object_id=owner.object_id,
+                desired_state=f"Rook pursues Atlas milestone {index:02}.",
+                grounded_object_ids=(owner.object_id, atlas.object_id),
+                operation_evidence_ids=(source,),
+                supporting_evidence_ids=(source,),
+                reason="Fixture declares independently identified pursuits.",
+                access_scope_digest=seed_request.context.snapshot.access_scope_digest,
+            )
+            for index in range(35)
+        ),
+        expected_publication_sequence=0,
+    )
+    request = request_for(app, tenant, viewer, owner, atlas, "lookup")
+    return app, request
+
+
+class PagesThenWrite:
+    def __init__(self, *, operation="revise", lookup=True, add_owner="Rook"):
+        self.requests = []
+        self.operation = operation
+        self.lookup = lookup
+        self.add_owner = add_owner
+
+    def deliberate(self, request):
+        self.requests.append(request)
+        owners = {item.canonical_name: item.handle for item in request.context.resolved_objects}
+        if len(self.requests) == 1:
+            assert len(request.goals) == 32
+            assert not request.goal_catalog_complete
+            assert all("milestone 34" not in item.desired_state for item in request.goals)
+        results = request.goal_lookup_results
+        if self.lookup and (not results or results[-1]["next_cursor"] is not None):
+            return SemanticTurnResponse(
+                calls=(
+                    GoalLookupCall(
+                        owner=owners["Rook"],
+                        limit=20,
+                        cursor=None if not results else results[-1]["next_cursor"],
+                    ),
+                )
+            )
+        if self.lookup and self.operation == "revise" and not results[-1]["history"]:
+            assert results[-1]["complete"]
+            target = next(item for item in request.goals if "milestone 34" in item.desired_state)
+            return SemanticTurnResponse(calls=(GoalLookupCall(goal=target.handle, limit=2),))
+        if self.operation == "none":
+            return SemanticTurnResponse(calls=(NoChangeCall(reason="Read comparison only."),))
+        target = next(
+            (item for item in request.goals if "milestone 34" in item.desired_state), None
+        )
+        return SemanticTurnResponse(
+            calls=(
+                GoalUpdateCall(
+                    operation=self.operation,
+                    owner=owners[self.add_owner] if self.operation == "add" else None,
+                    goal=None if self.operation == "add" else target.handle,
+                    desired_state="Rook pursues a newly declared Atlas milestone.",
+                    grounded_objects=(owners["Rook"], owners["Atlas"]),
+                    basis_evidence=request.context.trigger.evidence_handles,
+                    inherit_prior_support=self.operation == "revise",
+                    reason="New source explicitly declares this target.",
+                ),
+            )
+        )
+
+
+@pytest.mark.parametrize("fault", [False, True], ids=["ordinary", "saved-finalization-recovery"])
+def test_pages_recover_omitted_goal_identity_history_and_exact_replay(connection_factory, fault):
+    provider = PagesThenWrite()
+    app, request = seeded(connection_factory, provider)
+    if fault:
+        original = app.goals
+
+        class FailPublicationOnce:
+            failed = False
+
+            def __getattr__(self, name):
+                return getattr(original, name)
+
+            def apply(self, *args, **kwargs):
+                if not self.failed:
+                    self.failed = True
+                    raise RuntimeError("post-lookup publication fault")
+                return original.apply(*args, **kwargs)
+
+        app.semantic_loop._goal_store = FailPublicationOnce()
+        with pytest.raises(RuntimeError, match="post-lookup publication fault"):
+            app.semantic_loop.run(request)
+        assert len(provider.requests) == 4
+    result = app.semantic_loop.run(request)
+    assert result.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+    assert result.goal_receipt.versions[0].goal_id == "lookup-goal-34"
+    assert result.goal_receipt.versions[0].version == 2
+    assert len(provider.requests) == 4
+    assert len(provider.requests[-1].goal_lookup_results[-1]["history"]) == 1
+    replay = app.semantic_loop.run(request)
+    assert replay.replayed and replay.goal_receipt == result.goal_receipt
+    assert len(provider.requests) == 4
+
+
+@pytest.mark.parametrize(
+    "lookup,owner,accepted",
+    [
+        (False, "Rook", False),
+        (True, "Rook", True),
+        (True, "Atlas", False),
+    ],
+)
+def test_add_needs_complete_catalog_for_its_actual_owner(
+    connection_factory, lookup, owner, accepted
+):
+    provider = PagesThenWrite(operation="add", lookup=lookup, add_owner=owner)
+    app, request = seeded(connection_factory, provider)
+    result = app.semantic_loop.run(request)
+    assert (result.goal_receipt is not None) == accepted
+    if not accepted:
+        assert result.goal_rejection.error_code == "goal_catalog_incomplete"
+        assert result.disposition == SemanticDisposition.UNRESOLVED_NO_WRITE
+
+
+def test_cursor_is_scoped_and_lookup_recheck_denies_changed_access(connection_factory):
+    app, request = seeded(connection_factory, PagesThenWrite())
+    exposure = app.retrieval.expose(request.tenant_id, request.principal, request.context)
+    catalog = app.goals.load(
+        request.tenant_id,
+        request.principal,
+        request.context.snapshot,
+        object_ids=tuple(item.object_id for item in exposure.objects),
+    )
+    handles = {item.canonical_name: item.handle for item in request.context.resolved_objects}
+    call = GoalLookupCall(owner=handles["Rook"], limit=20)
+    with pytest.raises(ValueError, match="scope_not_issued"):
+        lookup_goal_page(
+            app.goals,
+            request,
+            exposure,
+            catalog,
+            (),
+            call.model_copy(
+                update={"owner": handles["Rook"].model_copy(update={"token": "never-issued"})}
+            ),
+            1,
+        )
+    first = lookup_goal_page(app.goals, request, exposure, catalog, (), call, 1)
+    assert first.next_cursor and not first.complete
+    for invalid in (
+        call.model_copy(update={"cursor": "invented"}),
+        call.model_copy(update={"cursor": first.next_cursor, "owner": handles["Atlas"]}),
+        call.model_copy(update={"cursor": first.next_cursor, "limit": 10}),
+    ):
+        with pytest.raises(ValueError, match="cursor_not_issued_for_scope"):
+            lookup_goal_page(app.goals, request, exposure, catalog, (first,), invalid, 2)
+
+    class RevokedPage:
+        def load_page(self, *args, **kwargs):
+            page = app.goals.load_page(*args, **kwargs)
+            return replace(
+                page,
+                snapshot=page.snapshot.model_copy(update={"goals": (), "complete": False}),
+                access_complete=False,
+            )
+
+    with pytest.raises(GoalStoreConflict, match="access_changed"):
+        verify_goal_lookup(RevokedPage(), request, first)
+
+
+def revocable_support(app, request):
+    from datetime import UTC, datetime
+
+    from fyralis.connectors import normalize_document
+    from fyralis.evidence import DocumentBlock, DocumentBlockKind
+    from fyralis.foundation import SourceInstanceId
+    from tests.retrieval.conftest import bind_objects
+    from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
+
+    tenant, viewer = request.tenant_id, request.principal
+    prior = app.goals.load(
+        tenant, viewer, request.context.snapshot, goal_ids=("lookup-goal-00",)
+    ).goals[0]
+    owner, atlas = tuple(app.objects.get(tenant, oid, viewer) for oid in prior.grounded_object_ids)
+    if owner.canonical_name != "Rook":
+        owner, atlas = atlas, owner
+    documents = _ledger(app.goals._connect, tenant)
+    support = documents.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                _entitlement(str(viewer.principal_id)),
+                blocks=(
+                    DocumentBlock(
+                        kind=DocumentBlockKind.PARAGRAPH,
+                        text="Rook declares Atlas milestone 00 remains a desired pursuit.",
+                        native_block_id="lookup-goal",
+                    ),
+                ),
+            )
+        ),
+        "lookup-document-support",
+    ).inserted_evidence[0]
+    bind_objects(app.objects, support, (owner, atlas), viewer)
+    revision = request_for(app, tenant, viewer, owner, atlas, "private-support")
+    app.journal.begin_or_load(revision)
+    app.goals.apply(
+        tenant,
+        revision.semantic_run_id,
+        viewer,
+        (
+            GoalOperation(
+                goal_id=prior.goal_id,
+                operation="revise",
+                ordinal=1,
+                expected_version=1,
+                owner_object_id=prior.owner_object_id,
+                desired_state=prior.desired_state,
+                grounded_object_ids=prior.grounded_object_ids,
+                operation_evidence_ids=(support.evidence_id,),
+                supporting_evidence_ids=(support.evidence_id,),
+                reason="Updated independent declaration support.",
+                access_scope_digest=revision.context.snapshot.access_scope_digest,
+            ),
+        ),
+        expected_publication_sequence=35,
+    )
+
+    def revoke():
+        documents.append_document_entitlement(
+            tenant,
+            SourceInstanceId("knowledge-docs"),
+            "annual-plan",
+            _entitlement("different-reader", observed_at=datetime(2026, 9, 17, tzinfo=UTC)),
+            "lookup-support-revocation",
+        )
+
+    return request_for(app, tenant, viewer, owner, atlas, "revocation-read"), revoke
+
+
+@pytest.mark.parametrize("phase", ["finalize", "terminal-replay"])
+def test_lookup_document_revocation_blocks_finalization_and_read_only_replay(
+    connection_factory, phase
+):
+    provider = PagesThenWrite(operation="none")
+    app, request = seeded(connection_factory, provider)
+    request, revoke = revocable_support(app, request)
+    original = provider.deliberate
+
+    def after_pages(turn):
+        response = original(turn)
+        if phase == "finalize" and isinstance(response.calls[0], NoChangeCall):
+            revoke()
+        return response
+
+    provider.deliberate = after_pages
+    if phase == "terminal-replay":
+        result = app.semantic_loop.run(request)
+        assert result.disposition == SemanticDisposition.COMPLETED_NO_CHANGE
+        revoke()
+    with pytest.raises(GoalStoreConflict, match="access_changed"):
+        app.semantic_loop.run(request)
+    assert len(provider.requests) == 3
+
+
+def test_revoked_lookup_rejects_goal_while_valid_state_still_commits(connection_factory):
+    from fyralis.semantic_loop import StateEntryAdd, UpdateObjectStateCall
+
+    provider = PagesThenWrite(operation="add")
+    app, request = seeded(connection_factory, provider)
+    request, revoke = revocable_support(app, request)
+    original = provider.deliberate
+
+    def after_pages(turn):
+        response = original(turn)
+        if isinstance(response.calls[0], GoalUpdateCall):
+            atlas = next(
+                item.handle
+                for item in turn.context.resolved_objects
+                if item.canonical_name == "Atlas"
+            )
+            state = UpdateObjectStateCall(
+                object=atlas,
+                add=(
+                    StateEntryAdd(
+                        dimension="legal readiness",
+                        statement="Atlas legal approval is complete.",
+                        basis_evidence_handles=turn.context.trigger.evidence_handles,
+                    ),
+                ),
+            )
+            revoke()
+            return response.model_copy(update={"calls": (state, *response.calls)})
+        return response
+
+    provider.deliberate = after_pages
+    outcome = app.semantic_loop.run(request)
+    assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES
+    assert outcome.object_state_receipt is not None
+    assert outcome.goal_receipt is None
+    assert outcome.goal_rejection.error_code == "goal_lookup_access_changed"
+    assert len(provider.requests) == 3

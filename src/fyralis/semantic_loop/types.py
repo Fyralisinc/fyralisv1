@@ -19,6 +19,7 @@ from fyralis.foundation import (
 from fyralis.memory import MemoryCommit
 from fyralis.retrieval import (
     BootstrapMode,
+    CanonicalExposure,
     ContextBundle,
     ContextEvidence,
     ContextObject,
@@ -26,6 +27,15 @@ from fyralis.retrieval import (
     ContextSource,
     SearchReplayPayload,
     SearchRequest,
+)
+from fyralis.semantic_loop.goal_gap import GoalGapAnswerDetails, GoalGapRejection
+from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt
+from fyralis.semantic_loop.goals import (
+    GoalContext,
+    GoalLookupCall,
+    GoalReceipt,
+    GoalRejection,
+    GoalUpdateCall,
 )
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
@@ -65,6 +75,7 @@ class RunCapability(StrEnum):
     SEARCH = "search"
     MEMORY_EDIT = "memory_edit"
     OBJECT_STATE = "object_state"
+    GOAL = "goal"
     ANSWER = "answer"
 
 
@@ -82,6 +93,8 @@ class SemanticToolName(StrEnum):
     SAME_AS = "same_as"
     RETIRE = "retire"
     UPDATE_OBJECT_STATE = "update_object_state"
+    UPDATE_GOAL = "update_goal"
+    LOOKUP_GOALS = "lookup_goals"
     # Decode-only historical receipt tool; never issued by the current runtime.
     REVIEW_STATE_COHERENCE = "review_state_coherence"
     OPEN_INVESTIGATION = "open_investigation"
@@ -116,9 +129,29 @@ class InvestigationActivationRoute(StrEnum):
     DIRECT_LINEAGE = "direct_lineage"
 
 
+class InquiryReadReceipt(Contract):
+    investigation_id: NonEmpty
+    digest: Digest
+    evidence_ids: tuple[EvidenceId, ...]
+    object_ids: tuple[ObjectId, ...]
+
+
+class QuestionInputClosure(Contract):
+    """Trusted conservative union of all question inputs, never model-declared citations."""
+
+    version: Literal[1] = 1
+    exposure: CanonicalExposure
+    contexts: tuple[ContextBundle, ...]
+    inquiries: tuple[InquiryReadReceipt, ...] = ()
+    evidence_ids: tuple[EvidenceId, ...]
+    object_ids: tuple[ObjectId, ...]
+    state_entry_ids: tuple[str, ...] = ()
+
+
 class QuestionUncertainty(Contract):
     """Read-only unresolved inquiry; never Evidence or a mutation handle."""
 
+    investigation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     question: Annotated[str, Field(min_length=1, max_length=1_000)]
     materiality: Annotated[str, Field(min_length=1, max_length=1_000)]
     resolution_need: Annotated[str, Field(min_length=1, max_length=2_000)]
@@ -361,6 +394,10 @@ class AnswerSegment(Contract):
 class AnswerOutcome(Contract):
     segments: Annotated[tuple[AnswerSegment, ...], Field(min_length=1)]
     coverage_statement: NonEmpty
+    goal_gap: GoalGapAnswerDetails | None = Field(default=None, exclude_if=lambda v: v is None)
+    goal_gap_rejection: GoalGapRejection | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 class NoChangeCall(Contract):
@@ -383,11 +420,17 @@ class AnswerCall(Contract):
     tool: Literal["answer"] = "answer"
     segments: Annotated[tuple[AnswerSegment, ...], Field(min_length=1)]
     coverage_statement: NonEmpty
+    goal_gap: GoalGapAnswerDetails | None = Field(default=None, exclude_if=lambda v: v is None)
+    goal_gap_rejection: GoalGapRejection | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
     def outcome(self) -> AnswerOutcome:
         return AnswerOutcome(
             segments=self.segments,
             coverage_statement=self.coverage_statement,
+            goal_gap=self.goal_gap,
+            goal_gap_rejection=self.goal_gap_rejection,
         )
 
 
@@ -420,6 +463,8 @@ SemanticCall = Annotated[
     | SameAsCall
     | RetireCall
     | UpdateObjectStateCall
+    | GoalUpdateCall
+    | GoalLookupCall
     | InvestigateCall
     | ContinueInvestigationCall
     | ResolveInvestigationCall
@@ -777,6 +822,7 @@ class SemanticSignalType(Contract):
 
 
 class SemanticTurnRequest(Contract):
+    allow_goal_gap: bool = Field(default=False, exclude_if=lambda v: not v)
     protocol_version: NonEmpty = Field(default="capability-calls-v38", exclude=True)
     provider_attempt_number: Annotated[int, Field(ge=1)] | None = Field(default=None, exclude=True)
     mode: RunMode
@@ -804,12 +850,19 @@ class SemanticTurnRequest(Contract):
     repair_scope: SemanticRepairScope | None = None
     object_dossiers: tuple[ObjectDossier, ...] = ()
     unresolved_evidence_handles: tuple[RunHandle, ...] = ()
+    goals: tuple[GoalContext, ...] = Field(default=(), exclude_if=lambda v: not v)
+    goal_catalog_complete: bool = Field(default=False, exclude_if=lambda v: not v)
+    goal_lookup_results: tuple[dict[str, Any], ...] = Field(default=(), exclude_if=lambda v: not v)
+    goal_contract_version: str | None = Field(default=None, exclude_if=lambda v: v is None)
     object_local_states: tuple[ObjectLocalStateContext, ...] = ()
     object_state_target_handles: tuple[RunHandle, ...] = ()
     company_state_fallback_handle: RunHandle | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     required_state_review_entry_handles: tuple[ObjectLocalStateEntryHandle, ...] = ()
+    max_new_investigations_per_run: Annotated[int, Field(ge=0, le=8)] = Field(
+        default=8, exclude=True
+    )
     max_questions_per_search: Annotated[int, Field(ge=1, le=4)] = 4
     remaining_search_rounds: Annotated[int, Field(ge=0, le=4)]
 
@@ -821,6 +874,13 @@ class SemanticTurnRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_turn(self) -> "SemanticTurnRequest":
+        if (
+            SemanticToolName.UPDATE_GOAL in self.allowed_tools
+            and RunCapability.GOAL not in self.capabilities
+        ):
+            raise ValueError("Goal mutation requires Goal capability")
+        if self.mode == RunMode.QUESTION and RunCapability.GOAL in self.capabilities:
+            raise ValueError("question turns cannot mutate Goals")
         if self.coherence_review is not None:
             if self.mode == RunMode.QUESTION or self.allowed_tools != (
                 SemanticToolName.REVIEW_STATE_COHERENCE,
@@ -1216,6 +1276,7 @@ def merge_context_evidence(
 
 class SemanticTurnResponse(Contract):
     calls: tuple[SemanticCall, ...] = ()
+    goal_rejection: GoalRejection | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="before")
     @classmethod
@@ -1240,6 +1301,8 @@ class SemanticTurnResponse(Contract):
                         SameAsCall,
                         RetireCall,
                         UpdateObjectStateCall,
+                        GoalUpdateCall,
+                        GoalLookupCall,
                         InvestigateCall,
                         ContinueInvestigationCall,
                         ResolveInvestigationCall,
@@ -1257,7 +1320,9 @@ class SemanticTurnResponse(Contract):
 
     @model_validator(mode="after")
     def coherent_call_set(self) -> "SemanticTurnResponse":
-        search_calls = [call for call in self.calls if isinstance(call, SearchCall)]
+        search_calls = [
+            call for call in self.calls if isinstance(call, (SearchCall, GoalLookupCall))
+        ]
         if search_calls and (len(search_calls) != 1 or len(self.calls) != 1):
             raise ValueError("Search must be the only call in one response")
         terminal = [
@@ -1277,6 +1342,7 @@ def _semantic_call_from_json(value: object) -> SemanticCall:
 
 
 class SemanticExecutionConfig(Contract):
+    goal_gap: bool = Field(default=False, exclude_if=lambda v: not v)
     company_state_owner_object_id: ObjectId | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -1321,6 +1387,9 @@ class SemanticRunRequest(Contract):
     context: ContextBundle
     config: SemanticExecutionConfig = SemanticExecutionConfig()
     prior_searches: tuple[PriorSearch, ...] = Field(default=(), exclude_if=lambda value: not value)
+    prior_goal_lookups: tuple[GoalLookupReceipt, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @field_serializer("capabilities", when_used="json")
     def serialize_capabilities(
@@ -1334,6 +1403,15 @@ class SemanticRunRequest(Contract):
             raise ValueError("Semantic run, Principal and context tenants must match")
         if self.context.snapshot.scope_id != self.semantic_run_id:
             raise ValueError("Semantic run ID must match the Retrieval snapshot scope")
+        if self.prior_goal_lookups and (
+            RunCapability.GOAL not in self.capabilities or len(self.prior_goal_lookups) > 8
+        ):
+            raise ValueError("prior Goal lookup requires capability and bounded receipts")
+        if any(
+            r.attempt_number != 0 or r.ordinal != index
+            for index, r in enumerate(self.prior_goal_lookups, 1)
+        ):
+            raise ValueError("shared Goal lookup receipt order changed")
         if len(self.prior_searches) > self.config.max_search_rounds:
             raise ValueError("prior Search exceeds shared budget")
         if self.prior_searches and RunCapability.SEARCH not in self.capabilities:
@@ -1357,6 +1435,10 @@ class SemanticRunRequest(Contract):
             frozenset({RunCapability.OBJECT_STATE}),
             frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
         }
+        valid_capabilities |= {
+            frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+            frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunCapability.GOAL}),
+        }
         if self.capabilities not in valid_capabilities:
             raise ValueError("Semantic run capabilities must match a supported write composition")
         return self
@@ -1376,6 +1458,7 @@ class SemanticDisposition(StrEnum):
 class TriggerSemanticDisposition(StrEnum):
     CONTRIBUTED = "contributed"
     CONTRIBUTED_TO_INVESTIGATION = "contributed_to_investigation"
+    UNRESOLVED = "unresolved"
     NO_CHANGE = "no_change"
     ABSTAINED = "abstained"
 
@@ -1414,6 +1497,8 @@ class SemanticRunOutcome(Contract):
     protocol_corrections: Annotated[int, Field(ge=0)] = 0
     semantic_repairs: Annotated[int, Field(ge=0)] = 0
     memory_commit: MemoryCommit | None = None
+    goal_receipt: GoalReceipt | None = Field(default=None, exclude_if=lambda v: v is None)
+    goal_rejection: GoalRejection | None = Field(default=None, exclude_if=lambda v: v is None)
     object_state_receipt: ObjectLocalStateReceipt | None = None
     investigation_receipt: InvestigationEffectReceipt | None = None
     no_change: NoChange | None = None
@@ -1421,6 +1506,9 @@ class SemanticRunOutcome(Contract):
     answer: AnswerOutcome | None = None
     answer_citations: tuple[AnswerCitation, ...] = ()
     answer_search_coverage: AnswerSearchCoverage | None = None
+    question_inputs: QuestionInputClosure | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     error_code: str | None = None
     trigger_accounting: tuple[TriggerAccounting, ...] = ()
     rejected_noncanonical_calls: tuple[RejectedNoncanonicalCall, ...] = ()
@@ -1449,17 +1537,21 @@ class SemanticRunOutcome(Contract):
             self.no_change,
             self.abstain,
             self.answer,
+            self.goal_receipt,
         )
         if self.disposition == SemanticDisposition.COMPLETED_WITH_WRITES:
-            if (self.memory_commit is None and self.object_state_receipt is None) or any(
-                item is not None for item in (self.no_change, self.abstain, self.answer)
-            ):
+            if (
+                self.memory_commit is None
+                and self.object_state_receipt is None
+                and self.goal_receipt is None
+            ) or any(item is not None for item in (self.no_change, self.abstain, self.answer)):
                 raise ValueError("write outcome requires only compatible effect receipts")
         elif self.disposition == SemanticDisposition.COMPLETED_WITH_INVESTIGATIONS:
             if self.investigation_receipt is None or any(
                 item is not None
                 for item in (
                     self.memory_commit,
+                    self.goal_receipt,
                     self.object_state_receipt,
                     self.no_change,
                     self.abstain,

@@ -5,7 +5,11 @@ from typing import Any
 
 from psycopg import Connection
 
-from fyralis.answering import QuestionAnsweringService
+from fyralis.answering import PostgresGoalGapStore, QuestionAnsweringService
+from fyralis.app.goal_clarifications import GoalClarificationService
+from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationService
+from fyralis.app.goal_gap_worker import GoalGapWorker, GoalGapWorkerAuthorizer
+from fyralis.app.goal_gaps import GoalGapAuthorizer, GoalGapService
 from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.connectors import PostgresDocumentCheckpoints
 from fyralis.evidence import EvidenceLedger
@@ -20,6 +24,7 @@ from fyralis.semantic_loop import (
     STATE_ONLY_PROTOCOL_VERSION,
     BeliefReconciliationModel,
     DeadlineModel,
+    PostgresGoalStore,
     PostgresInvestigationStore,
     PostgresLearningStateWriter,
     PostgresObjectLocalStateStore,
@@ -63,6 +68,12 @@ class RuntimeApplication:
     journal: PostgresRunJournal
     investigations: PostgresInvestigationStore
     object_states: PostgresObjectLocalStateStore
+    goals: PostgresGoalStore
+    goal_declarations: GoalDeclarationService
+    goal_clarifications: GoalClarificationService
+    goal_gaps: GoalGapService
+    goal_gap_worker: GoalGapWorker
+    normal_write_capabilities: frozenset[RunCapability]
     learning: PostgresLearningStateWriter
     scientific_learning_loop: PostgresScientificLearningLoop | None
     learning_worker: BackgroundLearningWorker | None
@@ -97,6 +108,11 @@ def compose_runtime(
     reconciliation_fault_injector: ReconciliationFaultInjector | None = None,
     scientific_learning_model: ScientificLearningModel | None = None,
     belief_reconciliation_model: BeliefReconciliationModel | None = None,
+    goal_declaration_authorizer: GoalDeclarationAuthorizer | None = None,
+    goal_gap_authorizer: GoalGapAuthorizer | None = None,
+    goal_gap_config: SemanticExecutionConfig | None = None,
+    goal_clarification_authorizer: GoalDeclarationAuthorizer | None = None,
+    goal_gap_worker_authorizer: GoalGapWorkerAuthorizer | None = None,
 ) -> RuntimeApplication:
     """Wire every implemented runtime component through its public contract.
 
@@ -194,6 +210,7 @@ def compose_runtime(
         if belief_reconciliation_model is None and state_embedding_transport is None
         else retrieval
     )
+    goals = PostgresGoalStore(connect, clock=clock)
     semantic_loop = SemanticLoop(
         selected_model,
         retrieval,
@@ -205,6 +222,7 @@ def compose_runtime(
         object_states,
         referenced_state_evidence_hydrator,
         search_replay_resolver=retrieval,
+        goal_store=goals,
     )
     if assimilation_batch_policy is not None and assimilation_batch_size != 1:
         raise ValueError("set assimilation_batch_size or assimilation_batch_policy, not both")
@@ -260,8 +278,45 @@ def compose_runtime(
         reconciliation_store,
         evidence,
         evidence,
+        goal_store=goals,
+        object_reader=objects,
+    )
+    goal_gaps = GoalGapService(
+        connect,
+        answering=answering,
+        retrieval=retrieval,
+        goals=goals,
+        store=PostgresGoalGapStore(connect, clock=clock),
+        config=goal_gap_config
+        or config.model_copy(
+            update={
+                "prompt_version": SemanticExecutionConfig().prompt_version,
+                "protocol_version": SemanticExecutionConfig().protocol_version,
+            }
+        ),
+        authorizer=goal_gap_authorizer,
+        clock=clock,
     )
     return RuntimeApplication(
+        goal_gaps=goal_gaps,
+        goal_clarifications=GoalClarificationService(
+            connect,
+            answering=answering,
+            store=PostgresGoalGapStore(connect, clock=clock),
+            authorizer=goal_clarification_authorizer,
+            clock=clock,
+        ),
+        goal_gap_worker=GoalGapWorker(
+            connect,
+            goal_gaps,
+            authorizer=goal_gap_worker_authorizer,
+            clock=clock,
+        ),
+        goals=goals,
+        goal_declarations=GoalDeclarationService(
+            connect, authorizer=goal_declaration_authorizer, clock=clock
+        ),
+        normal_write_capabilities=write_capabilities,
         config=config,
         workflow_lease_duration=workflow_lease_duration,
         evidence=evidence,

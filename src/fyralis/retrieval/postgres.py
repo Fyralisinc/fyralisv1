@@ -401,14 +401,19 @@ class PostgresRetrieval:
         tenant_id: TenantId,
         principal: PrincipalContext,
         request: BootstrapRequest,
+        *,
+        in_write_transaction: bool = False,
     ) -> ContextBundle:
+        # Trusted atomic writers may borrow their existing REPEATABLE READ transaction.
+        # They own its isolation and lifetime; ordinary retrieval remains read-only.
         _same_tenant(tenant_id, principal)
         with (
             self._connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
-            _read_only_repeatable(cursor)
+            if not in_write_transaction:
+                _read_only_repeatable(cursor)
             if request.snapshot is None:
                 canonical_snapshot = _freeze_snapshot(
                     cursor,
@@ -428,6 +433,7 @@ class PostgresRetrieval:
                 principal,
                 snapshot,
                 request,
+                in_write_transaction=in_write_transaction,
             )
 
     def _bounded_bootstrap(
@@ -437,6 +443,8 @@ class PostgresRetrieval:
         principal: PrincipalContext,
         snapshot: RetrievalSnapshot,
         request: BootstrapRequest,
+        *,
+        in_write_transaction: bool = False,
     ) -> ContextBundle:
         current_trigger_ids = request.all_trigger_evidence_ids
         trigger_ids = frozenset(
@@ -544,7 +552,22 @@ class PostgresRetrieval:
                 executions.append(_vector_execution(program, backend))
             else:
                 canonical_programs.append(program)
-        if canonical_programs:
+        if canonical_programs and in_write_transaction:
+            # A borrowed writer connection cannot run concurrent nested savepoints.
+            executions.extend(
+                execute_canonical_program(
+                    cursor,
+                    tenant_id,
+                    principal,
+                    snapshot,
+                    program,
+                    exact_ids=exact_ids,
+                    object_scope=object_scope,
+                    max_candidates=candidate_limit,
+                )
+                for program in canonical_programs
+            )
+        elif canonical_programs:
             with ThreadPoolExecutor(
                 max_workers=min(MAX_PROGRAM_WORKERS, len(canonical_programs)),
                 thread_name_prefix="fyralis-bootstrap",

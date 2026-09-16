@@ -24,6 +24,7 @@ from fyralis.retrieval import (
 )
 from fyralis.semantic_loop import (
     BeliefReconciliationOutput,
+    GoalLookupReceipt,
     InlineSearchExecutor,
     InlineSearchQuestions,
     InlineSearchResult,
@@ -37,8 +38,10 @@ from fyralis.semantic_loop import (
     compact_search_results,
     compile_reconciliation,
     reconciliation_request,
+    verify_goal_lookup_receipt,
 )
 from fyralis.workflows import (
+    AssimilationBatch,
     AssimilationBatchWorkResult,
     AssimilationStatus,
     SharedIdentitySessions,
@@ -55,6 +58,7 @@ class SharedBatchModel(Protocol):
         lookup_batch: Callable[[IdentityBatchLookup], dict[str, Any]],
         current_turn: Callable[[], SemanticTurnRequest],
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> BeliefReconciliationOutput: ...
 
 
@@ -85,6 +89,32 @@ class SharedIdentityBatchRunner:
         self.app, self.sessions, self.model, self.config = app, sessions, model, config
         self.fault = fault or (lambda _: None)
 
+    def _authorize_goal_replay(self, batch: AssimilationBatch, principal: PrincipalContext) -> None:
+        outcome = batch.terminal_outcome
+        if outcome is None:
+            return
+        snapshot = batch.current_attempt.retrieval_snapshot
+        if snapshot is None:
+            raise ValueError("Goal receipt is missing its authorization snapshot")
+        for receipt in self.app.journal.goal_lookup_receipts(
+            batch.tenant_id, outcome.semantic_run_id
+        ):
+            verify_goal_lookup_receipt(
+                self.app.goals, batch.tenant_id, principal, snapshot, receipt
+            )
+        if outcome.goal_receipt is None:
+            return
+        versions = outcome.goal_receipt.versions
+        visible = self.app.goals.load(
+            batch.tenant_id,
+            principal,
+            snapshot,
+            goal_ids=tuple(v.goal_id for v in versions),
+            publication_sequence=max(v.publication_sequence for v in versions),
+        )
+        if {v.version_id for v in visible.goals} != {v.version_id for v in versions}:
+            raise ValueError("Goal receipt support is no longer visible")
+
     def run(
         self, principal: PrincipalContext, sources: tuple[EvidenceId, ...]
     ) -> AssimilationBatchWorkResult:
@@ -97,6 +127,8 @@ class SharedIdentityBatchRunner:
             "config": self.config.model_dump(mode="json"),
             "contract": "shared-identity-batch-v1",
         }
+        if RunCapability.GOAL in self.app.normal_write_capabilities:
+            spec["goal_contract"] = "goal-v1"
         previous = self.sessions.find(tenant, spec)
         if previous is not None:
             batch = self.app.assimilation_batches.get_batch(tenant, previous)
@@ -110,6 +142,7 @@ class SharedIdentityBatchRunner:
             } and self.app.evidence.outbox_batch_published(
                 tenant, tuple(m.event_id for m in batch.members)
             ):
+                self._authorize_goal_replay(batch, principal)
                 return AssimilationBatchWorkResult(batch=batch, acknowledged=True, replayed=True)
         owner = f"shared:{uuid4()}"
         until = datetime.now(UTC) + self.app.workflow_lease_duration
@@ -118,6 +151,10 @@ class SharedIdentityBatchRunner:
         events: tuple[EvidenceRouteEvent, ...] = ()
         try:
             events = self.app.evidence.claim_identity_sources(tenant, sources, owner, until)
+            if len(events) != len(sources):
+                raise ValueError(
+                    "shared batch requires fresh held sources for this capability selection"
+                )
             # Submission order can differ from route order when timestamps tie.
             # Keep the caller spec for replay lookup; execute canonical frozen membership.
             events = tuple(sorted(events, key=lambda event: (event.created_at, event.event_id)))
@@ -134,6 +171,7 @@ class SharedIdentityBatchRunner:
                 self.app.evidence.acknowledge_outbox_batch(
                     tenant, tuple(e.event_id for e in events), owner
                 )
+                self._authorize_goal_replay(batch, principal)
                 return AssimilationBatchWorkResult(batch=batch, acknowledged=True, replayed=True)
             if tuple(m.evidence_id for m in batch.members) != sources:
                 raise ValueError("shared source order differs from frozen batch")
@@ -196,6 +234,11 @@ class SharedIdentityBatchRunner:
                         {"lookup_investigations": session.lookup_investigations}
                         if isinstance(self.model, InvestigationLookupModel)
                         and self.model.supports_investigation_lookup
+                        else {}
+                    ),
+                    **(
+                        {"lookup_goals": session.lookup_goals}
+                        if getattr(self.model, "supports_goal_lookup", False)
                         else {}
                     ),
                 )
@@ -267,6 +310,10 @@ class _BatchSession:
         self.searches = [PriorSearch.model_validate_json(json.dumps(s)) for s in saved["searches"]]
         self.ready = False
         recovery = saved.get("recovery", {})
+        self.goal_lookups = tuple(
+            GoalLookupReceipt.model_validate_json(json.dumps(item))
+            for item in recovery.get("goal_lookups", ())
+        )
         self.pending: dict[str, dict[str, Any]] = recovery.get("pending", {})
         self.withdrawals: dict[str, str] = recovery.get("withdrawals", {})
         self.issued: set[str] = set(recovery.get("issued", ()))
@@ -278,6 +325,7 @@ class _BatchSession:
             self.tenant,
             self.batch_id,
             {
+                "goal_lookups": [item.model_dump(mode="json") for item in self.goal_lookups],
                 "pending": self.pending,
                 "issues": self.issues,
                 "withdrawals": self.withdrawals,
@@ -383,10 +431,11 @@ class _BatchSession:
             semantic_run_id=self.snapshot.scope_id,
             principal=self.principal,
             mode=RunMode.ASSIMILATE,
-            capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
+            capabilities=self.app.normal_write_capabilities,
             context=context,
             config=self.runner.config,
             prior_searches=tuple(seeds),
+            prior_goal_lookups=self.goal_lookups,
         )
 
     def turn(self) -> SemanticTurnRequest:
@@ -640,6 +689,13 @@ class _BatchSession:
                 )
             }
         )
+
+    def lookup_goals(self, payload: dict[str, Any]) -> dict[str, Any]:
+        self.fence()
+        receipt, result = self.app.semantic_loop.lookup_goals(self.request(), payload)
+        self.goal_lookups = (*self.goal_lookups, receipt)
+        self.save_recovery()
+        return result
 
     def lookup_investigations(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self.app.semantic_loop.lookup_investigations(self.request(), payload)

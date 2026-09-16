@@ -176,3 +176,80 @@ def test_unissued_unchanged_owner_is_rejected_before_it_can_lock_the_draft():
 
     with CodexSearchMcpServer(lambda _: None, state_review_tools=session.tools) as server:
         asyncio.run(exercise(server))
+
+
+def test_unsupported_assessment_is_rejected_in_turn_then_corrected_draft_succeeds():
+    import pytest
+
+    from fyralis.semantic_loop import SemanticToolName
+
+    request, payload = case("ANC-46 is open.", "ANC-46 is accepted.")
+    assert SemanticToolName.OPEN_INVESTIGATION not in request.allowed_tools
+    malformed = copy.deepcopy(payload)
+    # Same response-field defect as integrated attempt02; the issued inquiry handle
+    # is not the error and must not be silently removed or normalized.
+    malformed["response"]["investigation_assessment"] = {
+        "disposition": "covered_existing",
+        "reason": "An issued inquiry already covers the uncertainty.",
+        "covered_investigation": "ih_existing",
+    }
+    session = StateReviewSession(lambda: request)
+    with pytest.raises(ValueError, match=r"unexpected=.*investigation_assessment"):
+        session.stage(malformed)
+    staged = session.stage(payload)
+    settled = session.amend(
+        {
+            "digest": staged["draft_digest"],
+            "acknowledgements": [
+                {"review_id": item["review_id"], "reason": "Retain the separate grounded scope."}
+                for item in staged["review_items"]
+            ],
+        }
+    )
+    assert settled["settled"]
+    assert session.finalize({"result": {"reviewed_draft": settled["draft_digest"]}}) == payload
+
+
+def test_required_response_fields_are_validated_before_draft_is_staged():
+    import pytest
+
+    from fyralis.semantic_loop import SemanticToolName
+
+    request, payload = case("ANC-46 is open.", "ANC-46 is accepted.")
+    enabled = request.model_copy(
+        update={
+            "allowed_tools": (*request.allowed_tools, SemanticToolName.OPEN_INVESTIGATION),
+        }
+    )
+    for name in payload["response"]:
+        malformed = copy.deepcopy(payload)
+        del malformed["response"][name]
+        with pytest.raises(ValueError, match="missing="):
+            StateReviewSession(lambda: request).stage(malformed)
+    with pytest.raises(ValueError, match=r"missing=.*investigation_assessment"):
+        StateReviewSession(lambda: enabled).stage(payload)
+
+
+def test_response_capabilities_rechecked_before_amendment_and_settlement():
+    import pytest
+
+    from fyralis.semantic_loop import SemanticToolName
+
+    request, payload = case("ANC-46 is open.", "ANC-46 is accepted.")
+    current = request.model_copy(
+        update={
+            "allowed_tools": (*request.allowed_tools, SemanticToolName.OPEN_INVESTIGATION),
+        }
+    )
+    payload["response"]["investigation_assessment"] = {
+        "disposition": "none",
+        "reason": "No new uncertainty.",
+        "covered_investigation": None,
+    }
+    session = StateReviewSession(lambda: current)
+    staged = session.stage(payload)
+    current = request
+    with pytest.raises(ValueError, match=r"unexpected=.*investigation_assessment"):
+        session.amend({"digest": staged["draft_digest"], "acknowledgements": []})
+    with pytest.raises(ValueError, match=r"unexpected=.*investigation_assessment"):
+        session.finalize({"result": {"reviewed_draft": staged["draft_digest"]}})

@@ -10,7 +10,7 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
-from fyralis.foundation import Clock, SystemClock
+from fyralis.foundation import Clock, RunId, SystemClock, TenantId
 from fyralis.retrieval import SearchReplayPayload, SearchRequest, SearchResultBundle
 from fyralis.semantic_loop.errors import (
     SemanticJournalError,
@@ -18,6 +18,8 @@ from fyralis.semantic_loop.errors import (
     SemanticRunConflict,
     SemanticRunLeaseLost,
 )
+from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt
+from fyralis.semantic_loop.goals import GoalDisposition, GoalSnapshot
 from fyralis.semantic_loop.investigations import InvestigationActivation
 from fyralis.semantic_loop.journal import (
     JournalAttempt,
@@ -305,6 +307,104 @@ class PostgresRunJournal:
             )
             if cursor.rowcount != 1:
                 raise SemanticRunLeaseLost("semantic run Object-state context fence was lost")
+
+    def goal_lookup_receipts(
+        self, tenant_id: TenantId, semantic_run_id: RunId
+    ) -> tuple[GoalLookupReceipt, ...]:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT goal_lookups FROM semantic_runs.runs "
+                "WHERE tenant_id=%s AND semantic_run_id=%s",
+                (str(tenant_id), str(semantic_run_id)),
+            ).fetchone()
+            return (
+                ()
+                if row is None
+                else tuple(_validate_json(GoalLookupReceipt, item) for item in row[0])
+            )
+
+    def record_goal_lookup(
+        self, request: SemanticRunRequest, lease: SemanticRunLease, receipt: GoalLookupReceipt
+    ) -> None:
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            row = self._locked_run(cursor, request)
+            self._validate_lease_row(row, lease)
+            existing = tuple(
+                _validate_json(GoalLookupReceipt, item) for item in row["goal_lookups"]
+            )
+            if receipt.ordinal <= len(existing):
+                if existing[receipt.ordinal - 1] != receipt:
+                    raise SemanticRunConflict("frozen Goal lookup changed")
+                return
+            if receipt.ordinal != len(existing) + 1 or receipt.ordinal > 8:
+                raise SemanticRunConflict("Goal lookup ordinal changed")
+            cursor.execute(
+                "UPDATE semantic_runs.runs SET goal_lookups = %s::jsonb, updated_at = %s "
+                "WHERE tenant_id = %s AND semantic_run_id = %s",
+                (
+                    json.dumps([item.model_dump(mode="json") for item in (*existing, receipt)]),
+                    self._clock.now(),
+                    str(request.tenant_id),
+                    str(request.semantic_run_id),
+                ),
+            )
+
+    def record_goal_context(
+        self, request: SemanticRunRequest, lease: SemanticRunLease, context: GoalSnapshot
+    ) -> None:
+        self._record_goal_value(request, lease, "goal_context", context)
+
+    def record_goal_disposition(
+        self, request: SemanticRunRequest, lease: SemanticRunLease, disposition: GoalDisposition
+    ) -> None:
+        self._record_goal_value(request, lease, "goal_disposition", disposition)
+
+    def _record_goal_value(
+        self,
+        request: SemanticRunRequest,
+        lease: SemanticRunLease,
+        column: str,
+        value: GoalSnapshot | GoalDisposition,
+    ) -> None:
+        # Column comes only from the two methods above, never caller/model data.
+        from psycopg import sql
+
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            row = self._locked_run(cursor, request)
+            self._validate_lease_row(row, lease)
+            existing = row[column]
+            if existing is not None:
+                prior = _validate_json(type(value), existing)
+                if prior == value:
+                    return
+                if not (
+                    column == "goal_disposition"
+                    and isinstance(prior, GoalDisposition)
+                    and prior.operations
+                    and isinstance(value, GoalDisposition)
+                    and value.rejection is not None
+                ):
+                    raise SemanticRunConflict("frozen Goal journal value changed")
+            cursor.execute(
+                sql.SQL(
+                    "UPDATE semantic_runs.runs SET {} = %s::jsonb, updated_at = %s "
+                    "WHERE tenant_id = %s AND semantic_run_id = %s"
+                ).format(sql.Identifier(column)),
+                (
+                    value.model_dump_json(),
+                    self._clock.now(),
+                    str(request.tenant_id),
+                    str(request.semantic_run_id),
+                ),
+            )
 
     def complete_attempt(
         self,
@@ -716,6 +816,19 @@ class PostgresRunJournal:
             for row in cursor.fetchall()
         )
         return JournalSnapshot(
+            goal_lookups=tuple(
+                _validate_json(GoalLookupReceipt, item) for item in run["goal_lookups"]
+            ),
+            goal_context=(
+                None
+                if run["goal_context"] is None
+                else _validate_json(GoalSnapshot, run["goal_context"])
+            ),
+            goal_disposition=(
+                None
+                if run["goal_disposition"] is None
+                else _validate_json(GoalDisposition, run["goal_disposition"])
+            ),
             status=JournalRunStatus(run["status"]),
             semantic_calls=int(run["semantic_calls"]),
             search_count=int(run["search_count"]),

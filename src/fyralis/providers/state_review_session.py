@@ -6,7 +6,12 @@ import copy
 from collections.abc import Callable
 from typing import Any
 
-from fyralis.semantic_loop import BeliefReconciliationRequest, StateChangeReview, question_review
+from fyralis.semantic_loop import (
+    BeliefReconciliationRequest,
+    SemanticToolName,
+    StateChangeReview,
+    question_review,
+)
 
 GUIDANCE = """
 FOCUSED STATE CHANGE REVIEW
@@ -44,7 +49,17 @@ if trusted staging finds
 no affected-answer review necessary. No-change without relevant source-check candidates or
 genuinely new independent State can avoid an extra turn; put that direct envelope inside
 {"result":<envelope>} in final output.
-Tool staging takes the envelope directly, without a result wrapper. If context changes after
+Tool staging takes the complete envelope directly, without a result wrapper. For ordinary
+reconciliation the call shape is:
+{"submission":{"response":{"kind":"finalize","objects":[],"open_investigations":[],
+"investigation_decisions":[],"no_change_evidence_handles":[]}}}
+Also include investigation_assessment and goal_updates INSIDE response when required by the
+current schema. Do not put kind, objects or goal_updates directly under submission.
+When open_investigation is absent from allowed_tools, open_investigations must be [] even in
+staged drafts. Otherwise obey max_new_investigations_per_run; lookup grants no write capability.
+For shared identity batches, submission has response, source_reviews and identity_batch as
+siblings; keep goal_updates inside response. Copy the current schema's complete fields.
+If context changes after
 staging, stage again against current context and settle new review items.
 Do not claim settlement if work remains.
 """
@@ -81,16 +96,23 @@ class StateReviewSession:
         self._request = current_request
         self._ordinary = ordinary
         self._core = StateChangeReview()
+        self._response_fields: frozenset[str] | None = None
         self.tools = {"stage": self.stage, "amend": self.amend}
 
     def stage(self, payload: dict[str, Any]) -> dict[str, Any]:
         request = self._request()
-        return self._core.stage(self._to_reviewed(payload, request), request)
+        reviewed = self._to_reviewed(payload, request)
+        packet = self._core.stage(reviewed, request)
+        self._response_fields = frozenset(reviewed["response"])
+        return packet
 
     def amend(self, value: dict[str, Any]) -> dict[str, Any]:
         if set(value) - {"digest", "replacements", "acknowledgements"}:
             raise ValueError("unknown State amendment field")
-        self._core.refresh(self._request())
+        request = self._request()
+        if self._response_fields is not None:
+            self._check_response_fields(self._response_fields, request)
+        self._core.refresh(request)
         return self._core.amend(
             value["digest"], value.get("replacements"), value.get("acknowledgements")
         )
@@ -100,7 +122,10 @@ class StateReviewSession:
             raise ValueError("State finalization requires the result envelope")
         payload = payload["result"]
         if set(payload) == {"reviewed_draft"}:
-            self._core.refresh(self._request())
+            request = self._request()
+            if self._response_fields is not None:
+                self._check_response_fields(self._response_fields, request)
+            self._core.refresh(request)
             reviewed = self._core.finish(payload["reviewed_draft"])
         else:
             if self._core.has_draft:
@@ -111,6 +136,7 @@ class StateReviewSession:
             direct = StateChangeReview()
             packet = direct.stage(self._to_reviewed(payload, request), request)
             reviewed = direct.finish(packet["draft_digest"])
+        self._check_opening_allowance(reviewed, self._request())
         if self._ordinary:
             result = question_review.normalize(reviewed, self._request())
             result.pop("identity_batch")
@@ -120,10 +146,17 @@ class StateReviewSession:
     def _to_reviewed(
         self, payload: dict[str, Any], request: BeliefReconciliationRequest
     ) -> dict[str, Any]:
+        response = payload.get("response")
+        if isinstance(response, dict):
+            self._check_response_fields(frozenset(response), request)
+        self._check_opening_allowance(payload, request)
         if not self._ordinary or "source_reviews" in payload:
             return payload
         if set(payload) != {"response"} or payload["response"].get("kind") != "finalize":
-            raise ValueError("State review requires a finalization envelope")
+            raise ValueError(
+                'State review requires {"response":{"kind":"finalize",...}} as submission; '
+                "do not pass the bare response body or a result wrapper"
+            )
         result = copy.deepcopy(payload)
         result["identity_batch"] = None
         rows: dict[str, dict[str, Any]] = {
@@ -164,3 +197,48 @@ class StateReviewSession:
             owner["beliefs"] = retained
         result["source_reviews"] = list(rows.values())
         return result
+
+    @staticmethod
+    def _check_response_fields(
+        fields: frozenset[str], request: BeliefReconciliationRequest
+    ) -> None:
+        required = {
+            "kind",
+            "objects",
+            "open_investigations",
+            "investigation_decisions",
+            "no_change_evidence_handles",
+        }
+        if SemanticToolName.OPEN_INVESTIGATION in request.allowed_tools:
+            required.add("investigation_assessment")
+        # Goal sibling defects intentionally reach scoped Goal admission, preserving
+        # valid State. Match the terminal parser's field boundary without dropping data.
+        allowed = required | {"goal_updates"}
+        missing, extra = required - fields, fields - allowed
+        if missing or extra:
+            raise ValueError(
+                "State response fields do not match current capabilities: "
+                f"missing={sorted(missing)}, unexpected={sorted(extra)}. "
+                "Resubmit the complete response envelope; investigation_assessment is "
+                "required only when open_investigation is allowed."
+            )
+
+    @staticmethod
+    def _check_opening_allowance(
+        payload: dict[str, Any], request: BeliefReconciliationRequest
+    ) -> None:
+        response = payload.get("response")
+        if not isinstance(response, dict):
+            return  # The envelope validator below reports its exact required shape.
+        openings = response.get("open_investigations", [])
+        maximum = (
+            request.max_new_investigations_per_run
+            if SemanticToolName.OPEN_INVESTIGATION in request.allowed_tools
+            else 0
+        )
+        if not isinstance(openings, list) or len(openings) > maximum:
+            raise ValueError(
+                f"open_investigations allows at most {maximum} items in this request; "
+                "use [] when disabled. Keep supported State and Goal proposals, and "
+                "resubmit the complete envelope within the issued allowance."
+            )

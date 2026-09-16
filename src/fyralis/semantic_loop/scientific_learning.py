@@ -1475,6 +1475,7 @@ class PostgresScientificLearningLoop:
                             request.principal,
                             opening,
                             evidence_cutoff_sequence=request.snapshot.evidence_cutoff_sequence,
+                            snapshot=request.snapshot,
                         )
                     except ValueError as error:
                         return {
@@ -1548,6 +1549,7 @@ class PostgresScientificLearningLoop:
                 evidence_cutoff_sequence=request.snapshot.evidence_cutoff_sequence,
                 offset=int(payload.get("offset", 0)),
                 limit=int(payload.get("limit", 20)),
+                snapshot=request.snapshot,
             ).model_dump(mode="json")
 
         return NativeLearningQuestion(
@@ -1761,14 +1763,34 @@ class PostgresScientificLearningLoop:
             through = int(chosen_new[-1]["learning_sequence"]) if chosen_new else start
             cursor.execute(
                 """
-                SELECT DISTINCT question FROM semantic_runs.investigations
+                SELECT question, state_evidence_ids,
+                       ARRAY(SELECT seed.evidence_id
+                         FROM semantic_runs.investigation_seed_evidence seed
+                         WHERE seed.tenant_id=inquiry.tenant_id
+                           AND seed.investigation_id=inquiry.investigation_id) AS seed_evidence_ids
+                FROM semantic_runs.investigations inquiry
                 WHERE tenant_id=%s AND status='open'
                   AND (access_compartments || state_access_compartments) <@ %s::text[]
-                ORDER BY question LIMIT 100
+                ORDER BY question, investigation_id LIMIT 100
                 """,
                 (str(request.tenant_id), sorted(request.principal.compartments)),
             )
-            open_investigation_questions = tuple(row["question"] for row in cursor.fetchall())
+            open_investigation_questions = tuple(
+                dict.fromkeys(
+                    row["question"]
+                    for row in cursor.fetchall()
+                    if _current_evidence_visible(
+                        cursor,
+                        request.tenant_id,
+                        request.principal,
+                        tuple(
+                            EvidenceId(item)
+                            for item in set(row["seed_evidence_ids"])
+                            | set(row["state_evidence_ids"])
+                        ),
+                    )
+                )
+            )
             cursor.execute(
                 """
                 SELECT inquiry.*, seed.seed_json,
@@ -2572,6 +2594,7 @@ class PostgresScientificLearningLoop:
                 evidence_cutoff_sequence=request.snapshot.evidence_cutoff_sequence,
                 offset=inquiry_offset,
                 limit=50,
+                snapshot=request.snapshot,
             )
             inquiry_candidates.extend(item.model_dump(mode="json") for item in inquiry_page.items)
             if inquiry_page.next_offset is None:
@@ -3765,6 +3788,8 @@ class PostgresScientificLearningLoop:
                 RunId(seed_id),
                 (effect,),
                 (),
+                principal=request.principal,
+                snapshot=request.snapshot,
                 max_open=100,
                 inactivity_window=10_000,
             )
@@ -4055,6 +4080,8 @@ class PostgresScientificLearningLoop:
             RunId(seed_id),
             (),
             (effect,),
+            principal=request.principal,
+            snapshot=request.snapshot,
             max_open=100,
             inactivity_window=10_000,
         )

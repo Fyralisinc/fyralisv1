@@ -1,4 +1,8 @@
+from __future__ import annotations
+
 import hashlib
+import json
+from typing import TYPE_CHECKING, cast
 
 from fyralis.answering.errors import (
     QuestionCitationError,
@@ -7,12 +11,15 @@ from fyralis.answering.errors import (
 )
 from fyralis.answering.types import (
     GroundedAnswer,
+    QuestionReleaseReceipt,
     QuestionRequest,
     ReleasedAnswerSegment,
     ReleasedCitation,
+    ReleasedQuestionAnswer,
 )
 from fyralis.evidence import DocumentCatalog, DocumentCitationMetadata, EvidenceReader
-from fyralis.foundation import EvidenceId, PropositionId, RunHandle
+from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, PropositionId, RunHandle
+from fyralis.objects import ObjectReader
 from fyralis.retrieval import (
     BootstrapMode,
     Bootstrapper,
@@ -21,8 +28,10 @@ from fyralis.retrieval import (
     ContextEvidence,
     ReconciliationCoverageInput,
     RetrievalBudget,
+    RetrievalSnapshot,
 )
 from fyralis.semantic_loop import (
+    GOAL_READING_GUIDANCE,
     AnswerSearchCoverage,
     RunCapability,
     RunMode,
@@ -32,6 +41,9 @@ from fyralis.semantic_loop import (
     strip_citations,
 )
 from fyralis.workflows import ReconciliationCoverageReader, SemanticRunner
+
+if TYPE_CHECKING:
+    from fyralis.semantic_loop import GoalVersion, PostgresGoalStore
 
 
 class QuestionAnsweringService:
@@ -44,14 +56,30 @@ class QuestionAnsweringService:
         coverage_reader: ReconciliationCoverageReader,
         evidence_reader: EvidenceReader,
         document_catalog: DocumentCatalog | None = None,
+        *,
+        goal_store: PostgresGoalStore | None = None,
+        object_reader: ObjectReader | None = None,
     ) -> None:
         self._bootstrapper = bootstrapper
         self._semantic_runner = semantic_runner
         self._coverage_reader = coverage_reader
         self._evidence_reader = evidence_reader
         self._document_catalog = document_catalog
+        self._goal_store = goal_store
+        self._object_reader = object_reader
 
     def ask(self, request: QuestionRequest) -> GroundedAnswer:
+        return cast(GroundedAnswer, self._ask(request, with_receipt=False))
+
+    def ask_with_receipt(self, request: QuestionRequest) -> ReleasedQuestionAnswer:
+        return cast(ReleasedQuestionAnswer, self._ask(request, with_receipt=True))
+
+    def _ask(
+        self,
+        request: QuestionRequest,
+        *,
+        with_receipt: bool,
+    ) -> GroundedAnswer | ReleasedQuestionAnswer:
         coverage = self._coverage(request)
         bootstrap = BootstrapRequest(
             mode=BootstrapMode.ANSWER,
@@ -69,6 +97,82 @@ class QuestionAnsweringService:
             request.principal,
             bootstrap,
         )
+        selected_goal = None
+        goal_publication_sequence = None
+        goal_processing_warnings: tuple[str, ...] = ()
+        selected_names: dict[ObjectId, str] = {}
+        goal_history: tuple[GoalVersion, ...] = ()
+        goal_history_complete = False
+        if request.goal_id is not None:
+            if self._goal_store is None or self._object_reader is None:
+                raise QuestionNotAnswered("Goal reading is unavailable")
+            goal_context = self._goal_store.load(
+                request.tenant_id,
+                request.principal,
+                context.snapshot,
+                goal_ids=(request.goal_id,),
+                publication_sequence=request.goal_publication_sequence,
+            )
+            if len(goal_context.goals) != 1:
+                raise QuestionNotAnswered("Selected Goal is absent or inaccessible at the snapshot")
+            selected_goal = goal_context.goals[0]
+            goal_publication_sequence = goal_context.publication_sequence
+            selected_names = self._goal_names(request, selected_goal)
+            goal_history = self._goal_history(
+                request, context.snapshot, selected_goal, goal_publication_sequence
+            )
+            goal_history_complete = len(goal_history) == selected_goal.version and all(
+                item.version == selected_goal.version - index
+                for index, item in enumerate(goal_history)
+            )
+            goal_processing_warnings = self._goal_store.processing_warnings(
+                request.tenant_id, request.principal, context.snapshot, selected_goal
+            )
+            orientation = {
+                "goal_id": selected_goal.goal_id,
+                "goal_version_id": selected_goal.version_id,
+                "owner": selected_names[selected_goal.owner_object_id],
+                "desired_state": selected_goal.desired_state,
+                "standing": selected_goal.standing,
+                "status": selected_goal.status,
+                "close_reason": selected_goal.close_reason,
+                "processing_warnings": goal_processing_warnings,
+                "target_history_newest_first": [
+                    {
+                        "version_id": item.version_id,
+                        "version": item.version,
+                        "operation": item.operation,
+                        "desired_state": item.desired_state,
+                        "status": item.status,
+                        "close_reason": item.close_reason,
+                        "recorded_at": item.created_at.isoformat(),
+                        "effective_at": None
+                        if item.effective_at is None
+                        else item.effective_at.isoformat(),
+                    }
+                    for item in goal_history
+                ],
+                "target_history_complete": goal_history_complete,
+                "grounded_objects": [
+                    selected_names[item] for item in selected_goal.grounded_object_ids
+                ],
+            }
+            bootstrap = bootstrap.model_copy(
+                update={
+                    "snapshot": context.snapshot,
+                    "question": (
+                        request.question
+                        + "\nSelected pursuit (orientation, not independent Evidence):\n"
+                        + json.dumps(orientation, sort_keys=True)
+                        + GOAL_READING_GUIDANCE
+                    ),
+                }
+            )
+            context = self._bootstrapper.bootstrap(
+                request.tenant_id,
+                request.principal,
+                bootstrap,
+            )
         outcome = self._semantic_runner.run(
             SemanticRunRequest(
                 tenant_id=request.tenant_id,
@@ -94,7 +198,227 @@ class QuestionAnsweringService:
             raise QuestionCoverageChanged(
                 "semantic workflow coverage changed during final answer release"
             )
-        return _release(request, context, outcome, self._document_catalog, self._evidence_reader)
+        if selected_goal is not None:
+            assert self._goal_store is not None and goal_publication_sequence is not None
+            final_goals = self._goal_store.load(
+                request.tenant_id,
+                request.principal,
+                context.snapshot,
+                goal_ids=(selected_goal.goal_id,),
+                publication_sequence=goal_publication_sequence,
+            )
+            if final_goals.goals != (selected_goal,):
+                raise QuestionNotAnswered("Selected Goal support changed or became inaccessible")
+            if (
+                self._goal_history(
+                    request, context.snapshot, selected_goal, goal_publication_sequence
+                )
+                != goal_history
+            ):
+                raise QuestionNotAnswered("Selected Goal history changed or became inaccessible")
+            if self._goal_names(request, selected_goal) != selected_names:
+                raise QuestionNotAnswered("Selected Goal grounding changed before release")
+            if (
+                self._goal_store.processing_warnings(
+                    request.tenant_id, request.principal, context.snapshot, selected_goal
+                )
+                != goal_processing_warnings
+            ):
+                raise QuestionCoverageChanged("Selected Goal processing changed before release")
+        answer = _release(request, context, outcome, self._document_catalog, self._evidence_reader)
+        if selected_goal is not None:
+            answer = answer.model_copy(
+                update={
+                    "goal_id": selected_goal.goal_id,
+                    "goal_version_id": selected_goal.version_id,
+                    "goal_publication_sequence": goal_publication_sequence,
+                    "goal_processing_warnings": goal_processing_warnings,
+                    "goal_history_version_ids": tuple(item.version_id for item in goal_history),
+                    "goal_history_complete": goal_history_complete,
+                }
+            )
+        if goal_processing_warnings:
+            goal_coverage = answer.coverage_statement.replace(
+                "No known unsettled semantic processing was present in the released context. ", ""
+            )
+            goal_coverage = (
+                "Goal processing is incomplete: "
+                + " ".join(goal_processing_warnings)
+                + " "
+                + goal_coverage
+            )
+            answer = answer.model_copy(
+                update={
+                    "coverage_statement": goal_coverage,
+                    "rendered_text": answer.rendered_text.removesuffix(answer.coverage_statement)
+                    + goal_coverage,
+                }
+            )
+        if selected_goal is not None and not goal_history_complete:
+            history_coverage = (
+                "Goal target history is partial: only bounded authorized versions are shown; "
+                "missing versions do not establish that no other target changes occurred. "
+            ) + answer.coverage_statement
+            answer = answer.model_copy(
+                update={
+                    "coverage_statement": history_coverage,
+                    "rendered_text": answer.rendered_text.removesuffix(answer.coverage_statement)
+                    + history_coverage,
+                }
+            )
+        if not with_receipt:
+            return answer
+        if outcome.question_inputs is None:
+            raise QuestionNotAnswered("Question run has no complete input authorization receipt")
+        released = ReleasedQuestionAnswer(
+            answer=answer,
+            receipt=QuestionReleaseReceipt(
+                request=request.model_copy(
+                    update={
+                        "snapshot": context.snapshot,
+                        "goal_publication_sequence": goal_publication_sequence,
+                    }
+                ),
+                inputs=outcome.question_inputs,
+                bootstrap=bootstrap.model_copy(update={"snapshot": context.snapshot}),
+                coverage=coverage,
+                answer_digest=hashlib.sha256(answer.model_dump_json().encode()).hexdigest(),
+                goal_history=goal_history,
+                goal_names=selected_names,
+                goal_processing_warnings=goal_processing_warnings,
+            ),
+        )
+        self.reauthorize(request.principal, released)
+        return released
+
+    def reauthorize(
+        self,
+        principal: PrincipalContext,
+        released: ReleasedQuestionAnswer,
+        *,
+        require_current_coverage: bool = True,
+    ) -> None:
+        """Authorize a complete saved answer input closure; never invoke the provider."""
+        receipt, answer = released.receipt, released.answer
+        request = receipt.request
+        if (
+            receipt.version != 1
+            or principal != request.principal
+            or answer.tenant_id != principal.tenant_id
+            or answer.question_run_id != request.question_run_id
+            or answer.snapshot != request.snapshot
+            or hashlib.sha256(answer.model_dump_json().encode()).hexdigest()
+            != receipt.answer_digest
+        ):
+            raise QuestionNotAnswered("Question release receipt does not match answer or principal")
+        if require_current_coverage and self._coverage(request) != receipt.coverage:
+            raise QuestionCoverageChanged("Question processing coverage changed since assessment")
+        self._bootstrapper.bootstrap(request.tenant_id, principal, receipt.bootstrap)
+        verifier = getattr(self._semantic_runner, "reauthorize_question_inputs", None)
+        if verifier is None:
+            raise QuestionNotAnswered("Complete question input authorization is unavailable")
+        verifier(
+            SemanticRunRequest(
+                tenant_id=request.tenant_id,
+                semantic_run_id=request.question_run_id,
+                principal=principal,
+                mode=RunMode.QUESTION,
+                capabilities=frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
+                context=receipt.inputs.contexts[0],
+                config=request.config,
+            ),
+            receipt.inputs,
+        )
+        if receipt.object_ids:
+            if self._object_reader is None:
+                raise QuestionNotAnswered("Question Object authorization is unavailable")
+            for object_id in receipt.object_ids:
+                if self._object_reader.get(request.tenant_id, object_id, principal) is None:
+                    raise QuestionNotAnswered("Question input Object is inaccessible")
+        hydrator = getattr(self._bootstrapper, "hydrate_evidence", None)
+        if receipt.evidence_ids:
+            if hydrator is None:
+                raise QuestionNotAnswered("Frozen question input authorization is unavailable")
+            hydrated = hydrator(request.tenant_id, principal, answer.snapshot, receipt.evidence_ids)
+            sources = {item.handle: item for item in hydrated.sources}
+            for context in receipt.inputs.contexts:
+                if any(sources.get(item.handle) != item for item in context.source_context):
+                    raise QuestionNotAnswered(
+                        "Question source descriptor changed or became inaccessible"
+                    )
+        visible = self._evidence_reader.get_many(request.tenant_id, receipt.evidence_ids, principal)
+        if {item.evidence_id for item in visible} != set(receipt.evidence_ids):
+            raise QuestionNotAnswered("Question input Evidence is inaccessible")
+        if receipt.goal_history:
+            if self._goal_store is None or request.goal_publication_sequence is None:
+                raise QuestionNotAnswered("Goal input authorization is unavailable")
+            head = receipt.goal_history[0]
+            current = self._goal_store.load(
+                request.tenant_id,
+                principal,
+                answer.snapshot,
+                goal_ids=(head.goal_id,),
+                publication_sequence=request.goal_publication_sequence,
+            )
+            if (
+                current.goals != (head,)
+                or self._goal_history(
+                    request, answer.snapshot, head, request.goal_publication_sequence
+                )
+                != receipt.goal_history
+            ):
+                raise QuestionNotAnswered("Goal input history changed or became inaccessible")
+            if self._goal_names(request, head) != receipt.goal_names:
+                raise QuestionNotAnswered("Goal input identity changed or became inaccessible")
+            if (
+                self._goal_store.processing_warnings(
+                    request.tenant_id,
+                    principal,
+                    answer.snapshot,
+                    head,
+                )
+                != receipt.goal_processing_warnings
+            ):
+                raise QuestionCoverageChanged("Goal processing changed since assessment")
+        if require_current_coverage and self._coverage(request) != receipt.coverage:
+            raise QuestionCoverageChanged("Question coverage changed during cache authorization")
+
+    def _goal_history(
+        self,
+        request: QuestionRequest,
+        snapshot: RetrievalSnapshot,
+        goal: GoalVersion,
+        publication_sequence: int,
+    ) -> tuple[GoalVersion, ...]:
+        assert self._goal_store is not None
+        versions = self._goal_store.history(
+            request.tenant_id,
+            request.principal,
+            snapshot,
+            goal_id=goal.goal_id,
+            publication_sequence=publication_sequence,
+            limit=8,
+        )
+        if not versions or versions[0] != goal:
+            raise QuestionNotAnswered("Selected Goal history head is inaccessible")
+        selected = []
+        remaining_characters = 8_000
+        for version in versions:
+            if len(version.desired_state) > remaining_characters:
+                break
+            selected.append(version)
+            remaining_characters -= len(version.desired_state)
+        return tuple(selected)
+
+    def _goal_names(self, request: QuestionRequest, goal: GoalVersion) -> dict[ObjectId, str]:
+        assert self._object_reader is not None
+        names = {}
+        for object_id in dict.fromkeys((goal.owner_object_id, *goal.grounded_object_ids)):
+            item = self._object_reader.get(request.tenant_id, object_id, request.principal)
+            if item is None:
+                raise QuestionNotAnswered("Selected Goal owner or grounding is inaccessible")
+            names[object_id] = item.canonical_name
+        return names
 
     def _coverage(self, request: QuestionRequest) -> ReconciliationCoverageInput:
         inputs = self._coverage_reader.coverage(request.tenant_id, request.principal)
@@ -136,7 +460,9 @@ def _release(
     evidence_reader: EvidenceReader,
 ) -> GroundedAnswer:
     if outcome.disposition != SemanticDisposition.ANSWERED or outcome.answer is None:
-        raise QuestionNotAnswered(f"question run ended as {outcome.disposition.value}")
+        raise QuestionNotAnswered(
+            f"question run ended as {outcome.disposition.value}", error_code=outcome.error_code
+        )
     canonical = {item.handle: item.evidence_id for item in outcome.answer_citations}
     evidence_ids = tuple(sorted(set(canonical.values()), key=str))
     source_locators = {
@@ -198,6 +524,8 @@ def _release(
         ]
     )
     return GroundedAnswer(
+        goal_gap=outcome.answer.goal_gap,
+        goal_gap_rejection=outcome.answer.goal_gap_rejection,
         tenant_id=request.tenant_id,
         question_run_id=request.question_run_id,
         question=request.question,

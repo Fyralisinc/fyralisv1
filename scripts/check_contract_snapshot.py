@@ -13,6 +13,7 @@ from fyralis.answering import (
     ReleasedAnswerSegment,
     ReleasedCitation,
 )
+from fyralis.app import CreateGoalRequest, GoalDeclarationGrant, GoalDeclarationReceipt
 from fyralis.app.source_trial import CompanySourceImportReceiptV1
 from fyralis.connectors import (
     DocumentCheckpoint,
@@ -135,6 +136,9 @@ from fyralis.workflows import (
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "architecture" / "public_api_snapshot.json"
 EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
+    CreateGoalRequest,
+    GoalDeclarationGrant,
+    GoalDeclarationReceipt,
     CompanySourceImportReceiptV1,
     NormalizedEnvelopeV1,
     QuestionRequest,
@@ -244,6 +248,7 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
 )
 
 PUBLIC_PACKAGES = (
+    "app",
     "answering",
     "connectors",
     "evidence",

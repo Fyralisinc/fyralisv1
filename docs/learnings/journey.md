@@ -1,6 +1,23 @@
 # Implementation journey
 
-Current position (2026-09-16, full cleanup complete): all 56 original audit items are addressed
+Current position (2026-09-16, Goal-gap backend qualification): the isolated candidate now includes
+scoped released gap assessments, supporting inquiries, independent refresh and factual replies.
+The final integrated source-to-recovery scenario passed after the preserved semantic and native
+protocol failures. Broad regressions and focused post-fix checks completed, with exact boundaries
+in the report. The campaign used 22 of 24 authorized physical calls. No deployment or original company database change occurred.
+See [gap implementation report](../reports/goal-gap-implementation-20260916.md).
+
+Prior position (2026-09-16, declared Goals with external creation): isolated `codex/goal-layer` over
+verified local main `17783168` adds an explicit Goal capability to the existing conversation,
+immutable versioned support/history, independent rejection and recovery, source workflow wiring,
+and selected-Goal answering with current access and processing warnings. Bounded catalog/history
+lookup and reviewed duplicate-target adoption complete the declared core. A callable authenticated declaration service and mountable `POST /goals` now also accept explicit
+user-created pursuits without model inference. State retains independent
+forecasts, promises and outcomes. Main, original databases, historical SQL and failed receipts are
+preserved. See [implementation/proof report](../reports/goal-layer-20260916.md) and
+[usage](../reports/goal-layer-usage.md) for exact qualification and remaining release boundaries.
+
+Prior position (2026-09-16, full cleanup complete): all 56 original audit items are addressed
 on local main based on 632e581c. Changes remain uncommitted. The complete make check gate passes
 in an isolated checkout with no ignored artifacts or Git history: 1,890 current tests plus lint,
 types, architecture, contracts, installed-wheel and frontend checks. Total source is 7,168 lines
@@ -16404,3 +16421,114 @@ Updated the current index, operating guide, source/script inventories, checklist
 receipt. Decisions record execution/recovery/budget boundaries; reusable lessons record complete
 counts, portable gates and actual transport accounting. TODO status closes the cleanup without
 silently activating separately qualified behavioral changes. No commit, push or live operation.
+
+
+## 2026-09-16 — Declared Goal implementation and evidence-led repairs
+
+Implemented the smallest selected-pursuit core first. Three paired read stories showed compatibility
+but no baseline accuracy advantage; a separate actual omitted-Evidence Search gate proved discovery.
+Only after that gate did parallel storage, provider and runtime/answering work begin.
+
+Goal versions, complete support, access/current binding checks, snapshot publication locking and
+journaled admission preserve distinct State atomicity. Real tests cover whole-group rejection,
+concurrency and crash recovery without provider recall. The normalized-source pilot exercises actual
+governed identity, assimilation, Search, citations and recovery. Its initial State precision failure
+was preserved; the unchanged source later passed after a general authorization/observation distinction.
+
+Live failures also exposed strict stage-envelope guidance, same-transaction Investigation sibling
+novelty lookup, lifecycle field-shape errors and an unprojected Investigation allowance. Repairs stay
+at those boundaries; no permissive alternate parser or second Goal worker was introduced. The saved
+first failed proposal recovered without a model after its transactional defect was repaired.
+
+Final review added scoped rejected-processing warnings so an old Goal cannot silently appear fully
+processed after valid sibling State committed. Warning visibility requires all recorded input support,
+including Search/private context. Existing redundant target State is not bulk-deleted; historical
+intention, forecasts and promises require distinct treatment. Exact test/live counts and saved-byte
+limits are kept in the report rather than duplicated as broad production claims here.
+
+
+### Accepted-plan completion review
+
+Completed explicit bounded Goal history/State-source comparison, catalog/history lookup beyond the
+initial 32 heads, durable read replay/current-access checks, and reviewed duplicate-target adoption.
+These additions passed provider-free regressions; earlier live receipts retain their exact older
+candidate bytes. Root final verification is frozen separately and includes migration packaging,
+architecture/public contracts, the full current suite and a manifest of preserved proof artifacts.
+
+
+### Final verification closeout
+
+The frozen full current suite passed 2,004 tests with no file drift. A subsequent combined Search /
+Goal lookup protocol-error recovery test exposed a narrow missing-read reconstruction defect; the
+final correction passed 182 affected-path tests and 41 overlapping targeted native/provider/shared
+checks. Static, architecture, public-contract, wheel/migration and frontend checks pass. Exact code
+manifests, original failures and the distinction between whole-suite and post-fix targeted proof are
+recorded in the implementation report. Work remains uncommitted in the isolated worktree; main and
+existing company databases are unchanged.
+
+
+## 2026-09-16 — External Goal declaration entry point
+
+The user requested direct creation from a future UI. Added a typed backend command and thin ASGI
+adapter, composed with a default-deny owner authorizer. Exact user wording becomes original Evidence;
+trusted authentication supplies the declaring Person. Evidence, bindings, journal, Goal version and
+source-route acknowledgement share one transaction. Retries preserve command identity and conflicts
+reject changed payloads. Independent explicit pursuits bypass only the model catalog-absence rule.
+
+A qualification failure exposed concurrent nested savepoints on the borrowed connection. The
+transactional bootstrap path now executes canonical programs serially on its existing cursor; normal
+read-only Retrieval keeps its parallel path. Named-document private identity support remains protected
+by existing binding flow checks. See the [declaration report](../reports/goal-declarations-20260916.md)
+for checks and limitations. No UI, new migration, alternate Goal store, or provider call was added.
+No existing runtime was retired: signal-derived creation remains valid alongside this distinct command.
+Historical receipts and existing company data remain unchanged.
+
+
+## 2026-09-16 — Goal gap implementation begins
+
+User approved the detailed Goal gap plan with “Go for it.” The existing dirty Goal candidate is
+backed up under artifacts/goal-gap-baseline-20260916-01. Work begins with a frozen evaluation-only
+semantic core and actual Search; no gap schema or normal runtime is expanded before that gate.
+The authorized campaign is bounded to 24 physical calls, including repairs/failures. Main, existing
+company databases and all prior receipts remain preserved. See the Goal-gap plan and consumer audit.
+
+## 2026-09-16 — Goal-gap backend integration and qualification
+
+Delivered released scoped assessments, immutable history/freshness, the independent change/timer
+worker, bounded supporting-inquiry admission and authenticated factual replies/intent revision.
+Five new forward migrations preserve prior Goal JSON. Ordinary QA remains read-only; separate
+admission owns supporting writes, and Learning retains its five-batch cadence. Full input provenance
+is reauthorized, including uncited and Inquiry working sources, on fresh and saved release.
+
+G1 passed four live core cases in eight calls. The first integrated attempt found an unsupported
+negative event claim and stopped after four calls, including the interrupted follow-up. Its receipts
+and database remain preserved. The narrower approval/observation/occurrence guidance is versioned
+as goal-gap-v2, and the evaluation now requires intermediate review before the next live stage.
+The repaired initial answer passed independent root review; remaining integrated results and exact
+regression counts belong to the [implementation report](../reports/goal-gap-implementation-20260916.md).
+
+An overlapping original regression run was stopped to avoid redundant work. A missing authorization
+delegate in a test wrapper and a stale migration-count expectation were corrected; production
+authorization and historical SQL were not weakened. Final source/test manifests are separate from
+all prior frozen attempts. No original artifact or failed receipt was overwritten.
+
+Removed now: no preexisting canonical store or historical record. The evaluation wrapper is absent
+from runtime composition; reproducibility scripts remain outside the installed wheel. No dual gap
+writer or temporary compatibility selector was added. The existing trusted nondocument Investigation
+writer interface remains, while production consumers pass principal and snapshot. Scope limits and
+operational retention costs are explicit in the report and consumer audit.
+
+Records changed meaningfully: current.md, journey.md, decisions.md and learnings.md, plus plan,
+usage, consumer audit and qualification reports. todo.md retains the accepted Goal release exclusions;
+no new postponed implementation or temporary cleanup was agreed during this work. UI, deployment,
+outbound messages and autonomous actions remain outside the approved backend delivery.
+
+Final gap closeout: the successful integrated attempt exercised actual source normalization,
+automatic identity/State/Goal admission, omitted-original Search, three supporting inquiries, two
+normal-source resolutions, one automatic reassessment and exact zero-call replay. The remaining
+actual-occurrence inquiry stayed unresolved; no readiness-to-achievement inference occurred, and
+the superseded timer was removed. Final source drift is empty. Broad regression exercised 2,160
+cases (2,159 passed); its one concurrent-history fixture was fixed and three focused checks passed.
+The later native validation repair passed 70 focused checks. Final static/package/frontend gates
+pass. These are explicitly separate proof layers, not a claim that final bytes received a second
+full-suite rerun or broad production qualification. No further calls were made after 22/24.

@@ -358,9 +358,14 @@ class ContextTrigger(Contract):
     @model_validator(mode="before")
     @classmethod
     def normalize_singular_trigger(cls, value: object) -> object:
-        if not isinstance(value, dict) or "evidence_handle" not in value:
+        if not isinstance(value, dict):
             return value
         normalized = dict(value)
+        # This before-validator crosses JSON into strict Python validation.
+        if isinstance(normalized.get("evidence_handles"), list):
+            normalized["evidence_handles"] = tuple(normalized["evidence_handles"])
+        if "evidence_handle" not in normalized:
+            return normalized
         singular = normalized.pop("evidence_handle")
         if singular is not None:
             if normalized.get("evidence_handles"):

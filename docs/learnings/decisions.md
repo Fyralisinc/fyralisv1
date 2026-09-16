@@ -9212,3 +9212,108 @@ Optional exact vector discovery now streams authorized pages and rejects more th
 historical candidates before embedding. This deliberately preserves ranking rather than truncating
 it. It is a bounded exact scan; no claim of indexed/sublinear retrieval or support for larger vector
 corpora is made. The default operational selection does not enable vector State discovery.
+
+## 2026-09-16 — Goal implementation starts with a declared-pursuit core gate
+
+User authorized the reviewed Goal-layer plan and parallel execution. Goal owns attributable desired
+outcomes; State retains independent forecasts, commitments and observations. Shared Evidence is
+valid when these representations express different meaning. Work proceeds in codex/goal-layer from
+17783168; no normal runtime/schema expansion before evaluation-only G0 demonstrates value.
+
+Source authorship, read access and organizational declaration authority are distinct. Goals confer
+no company-action authority. Natural-language desired state retains conditions and temporal scope;
+no independent priority/progress score or duplicate deadline field is introduced. Four operations
+ADD/REVISE/CLOSE/REOPEN preserve corrections and pursuit history. Abandonment must not stand in for
+invalid inference, and elapsed deadlines do not automatically end continuing pursuits.
+
+The native Goal proposal will be a sibling within the existing finalization response. Existing State
+review freezes the complete draft; Goal changes must not become a second extraction conversation.
+Before sibling effects publish, freeze the Goal admission disposition in the existing run journal;
+this prevents a crash from reinterpreting an initially rejected Goal on recovery. Goal publication
+and snapshot capture share a short tenant publication lock, not a lock across provider inference.
+Detailed gates and lifecycle: ../plans/fyralis-v1-goal-layer.md. These are implementation decisions,
+not claims of completed gates, qualification, activation or deployment.
+
+### 2026-09-16 — Goal selection, rejection and proof boundaries
+
+Goal is an explicit write capability in the existing State conversation and a read-only selection
+in existing answering. Keep the normal State-only default while qualifying declared intent; the
+supported operational selection is `--goals`, not a second worker or compatibility architecture.
+Shared source session identity includes the Goal contract when selected, preventing a prior
+State-only receipt from being presented as Goal-enabled processing. Historical no-Goal receipts
+retain their existing identity.
+
+Freeze complete support and canonical Goal proposals before sibling writes. A rejected Goal does
+not discard valid State, and a rejected-only group cannot become a successful no-op. Goal reads
+remain bounded and access-aware; Search expands Object scope at the original Goal publication
+watermark. Natural-language desired state is the single target contract; no inferred Goal or
+redundant parsed deadline is admitted. Existing target-bearing State is not automatically removed.
+A later migration must distinguish intent from independent promises/forecasts and prove no loss.
+
+
+### Goal lookup and adoption completion
+
+Use the existing gateway for bounded owner/Object catalog pages and issued-Goal history. Freeze read
+receipts at the same publication watermark and recheck current access on replay/finalization; a
+complete narrow scope never means the whole catalog is complete. Keep target changes distinct from
+State-observed progress by supplying authorized version history and original-source discovery.
+
+Adoption cleanup is an explicit reviewed selection of exact admitted Goal and State versions through
+existing State lifecycle operations. It has no automatic text-matching classifier, periodic sync,
+backfill, or new write store. This closes the authorized cleanup requirement without touching any
+existing company database during implementation.
+
+
+## 2026-09-16 — Explicit declarations share canonical Goal admission and storage
+
+An authenticated user command is original Evidence of desired intent, so direct creation needs no
+model interpretation or complete-catalog absence proof. A narrow explicit declaration admission path
+shares grounding and canonical writing with source-derived Goals. Permission to read an owner does
+not authorize declaring for it: the host supplies an owner-specific grant and canonical Person.
+Request JSON cannot set principal, actor or grants. The conservative declaration label includes the
+authenticated principal's compartments; existing binding flow checks reject inaccessible identity
+support. Atomic creation borrows one PostgreSQL connection across existing repositories rather than
+adding a command table, second writer, or asynchronous reconciliation process. Exact retries recheck
+current access and grants. There is no temporary compatibility path or cleanup flag.
+
+
+## 2026-09-16 — Goal gap: released assessments, not another canonical entity
+
+The approved gap represents an authorized released answer about an exact GoalVersion. Its logical
+root is deterministic and is not an Investigation. Separate principal/access views reference
+immutable assessment receipts; reassessment and textual change are distinct. Full model-visible
+input provenance, including uncited inputs, must be reauthorized on release and cached read.
+Current-view publication needs a live Goal-head fence beyond historical QA snapshot safety.
+Supporting Investigations retain their normal lifecycle and require separate narrow admission;
+ordinary QA remains read-only. Gap work cannot write Goal intent or State. Durable scoped refresh
+is independent of ingestion and five-batch Learning. Further dependency machinery is admitted only
+if a named concrete semantic/cost gate shows that bounded root reassessment is insufficient.
+
+## 2026-09-16 — Gap publication, inquiry visibility and factual clarification authority
+
+Gap synthesis remains ordinary read-only Question execution. The application admits its bounded
+inquiry proposals in the same short transaction as released assessment publication, under a
+separate refresh permission. A rejected proposal group rolls back its inquiry effects while keeping
+the valid root answer and an immutable rejection receipt. Every proposal is checked against the
+pre-write inquiry catalog before any sibling is written. Full original-input closure, rather than
+just citations, determines inquiry support/access; larger-than-eight source closures reject the
+group under the existing Investigation contract. Current/frozen document permissions are checked
+by all active inquiry readers/writers, including saved activation recovery.
+
+Factual clarification and intent declaration have separate host policies. A clarification response
+is exact original Evidence queued for normal ingestion; its source cannot serve as Goal-operation
+basis even if a downstream model proposes a mutation. An explicit expected-version revision uses
+the declaration API. Evidence's current access-label representation cannot preserve named-document-
+only grants, so clarification rejects such input scopes rather than publishing a broader source.
+
+Canonical changes feed an indexed consumer delivery projection. A measured anti-join over prior
+receipts rescanned all 1,024 acknowledged records on an empty poll, justifying pending queue indexes.
+Exact change IDs avoid commit-order assumptions. Dynamic watch registration also needs a saved
+PostgreSQL transaction snapshot: newly discovered dependencies can have already-dispatched changes
+that were invisible before QA. Registration catches those transactions up under short ordered
+routing locks; authorized delivery and generation fencing precede publication. This uses database
+visibility, not a MAX(sequence) watermark or a new company fact authority.
+
+The projections are written even before a tenant has an operated view. Skipping them merely because
+no Goal/view is visible would lose concurrently committing changes. This is deliberate write/storage
+overhead; no throughput or indefinite-retention claim follows from the indexed lookup proof.

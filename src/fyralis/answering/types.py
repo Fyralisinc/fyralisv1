@@ -5,22 +5,39 @@ from pydantic import Field, model_validator
 from fyralis.foundation import (
     Contract,
     EvidenceId,
+    ObjectId,
     PrincipalContext,
     RunHandle,
     RunId,
     TenantId,
 )
-from fyralis.retrieval import RetrievalSnapshot
-from fyralis.semantic_loop import SemanticExecutionConfig
+from fyralis.retrieval import BootstrapRequest, ReconciliationCoverageInput, RetrievalSnapshot
+from fyralis.semantic_loop import (
+    GoalGapAnswerDetails,
+    GoalGapRejection,
+    GoalVersion,
+    QuestionInputClosure,
+    SemanticExecutionConfig,
+)
 
 NonEmpty = Annotated[str, Field(min_length=1)]
 
 
 class QuestionRequest(Contract):
+    """Use the returned snapshot and Goal publication pin for exact historical replay.
+
+    A fresh current view uses a new question_run_id; reusing a run ID with changed
+    unpinned context is rejected by the semantic journal rather than silently refreshed.
+    """
+
     tenant_id: TenantId
     question_run_id: RunId
     principal: PrincipalContext
     question: NonEmpty
+    goal_id: NonEmpty | None = Field(default=None, exclude_if=lambda value: value is None)
+    goal_publication_sequence: Annotated[int, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     snapshot: RetrievalSnapshot | None = None
     config: SemanticExecutionConfig = SemanticExecutionConfig(
         max_search_rounds=1,
@@ -30,6 +47,8 @@ class QuestionRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_request(self) -> "QuestionRequest":
+        if self.goal_publication_sequence is not None and self.goal_id is None:
+            raise ValueError("Goal publication pin requires a selected Goal")
         if self.principal.tenant_id != self.tenant_id:
             raise ValueError("question and Principal tenants must match")
         if self.snapshot is not None and self.snapshot.scope_id != self.question_run_id:
@@ -63,6 +82,10 @@ class ReleasedAnswerSegment(Contract):
 
 
 class GroundedAnswer(Contract):
+    goal_gap: GoalGapAnswerDetails | None = Field(default=None, exclude_if=lambda v: v is None)
+    goal_gap_rejection: GoalGapRejection | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     tenant_id: TenantId
     question_run_id: RunId
     question: NonEmpty
@@ -74,3 +97,58 @@ class GroundedAnswer(Contract):
     semantic_calls: Annotated[int, Field(ge=1)]
     searches: Annotated[int, Field(ge=0)]
     replayed: bool = False
+    goal_id: NonEmpty | None = Field(default=None, exclude_if=lambda value: value is None)
+    goal_version_id: NonEmpty | None = Field(default=None, exclude_if=lambda value: value is None)
+    goal_history_version_ids: tuple[NonEmpty, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    goal_history_complete: bool | None = Field(default=None, exclude_if=lambda value: value is None)
+    goal_processing_warnings: tuple[NonEmpty, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    goal_publication_sequence: Annotated[int, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+
+class QuestionReleaseReceipt(Contract):
+    version: int = 1
+    request: QuestionRequest
+    inputs: QuestionInputClosure
+    bootstrap: BootstrapRequest
+    coverage: ReconciliationCoverageInput
+    answer_digest: str
+    goal_history: tuple[GoalVersion, ...] = ()
+    goal_names: dict[ObjectId, str] = Field(default_factory=dict)
+    goal_processing_warnings: tuple[str, ...] = ()
+
+    @property
+    def evidence_ids(self) -> tuple[EvidenceId, ...]:
+        return tuple(
+            sorted(
+                set(self.inputs.evidence_ids)
+                | {
+                    evidence
+                    for goal in self.goal_history
+                    for evidence in goal.supporting_evidence_ids
+                },
+                key=str,
+            )
+        )
+
+    @property
+    def object_ids(self) -> tuple[ObjectId, ...]:
+        return tuple(sorted(set(self.inputs.object_ids) | set(self.goal_names), key=str))
+
+    @property
+    def state_entry_ids(self) -> tuple[str, ...]:
+        return self.inputs.state_entry_ids
+
+    @property
+    def investigation_ids(self) -> tuple[str, ...]:
+        return tuple(item.investigation_id for item in self.inputs.inquiries)
+
+
+class ReleasedQuestionAnswer(Contract):
+    answer: GroundedAnswer
+    receipt: QuestionReleaseReceipt

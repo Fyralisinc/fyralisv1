@@ -6859,3 +6859,78 @@ explicit marker so the non-database command cannot accidentally acquire a databa
 Measure serialized tool responses after their actual transport projection. Canonical receipt JSON
 can be larger than delivered material; neither is actual billed-token usage. Preserve unknown
 provider usage as unknown and state whether a budget stops an in-flight call or the next call.
+
+
+## 2026-09-16 — Goal proof and independent failure accounting
+
+A successful Search call is not discovery proof when all returned Evidence was already in the
+initial packet. Save the actual first packet and demonstrate an omitted material source before
+claiming source discovery. Correct paired baseline answers establish compatibility, not uplift.
+
+Native reviewed-draft terminal output can bypass direct final-output field constraints. Validate
+State operation availability and the actual configured allowance before freezing the draft, and
+provide exact envelope/field diagnostics. Keep separable Goal rejection independent so invalid
+Goal output does not erase valid State.
+
+Independent write-group success needs independent read-side uncertainty. A complete source job and
+valid State receipt do not imply its Goal update succeeded. Preserve rejection metadata, authorize
+its entire input scope, and surface a qualified warning in selected-Goal reads.
+
+Novelty checks must compare a simultaneously proposed group with preexisting candidates, not require
+review of generated sibling IDs unavailable to the model. Exact-question deduplication and later-run
+novelty checks still apply. Preserve the failed transaction and prove recovery from its saved proposal.
+
+
+Native tool reads belong to an attempt even when its final protocol response fails. Recovery must
+restore that attempt's saved Search and other read receipts before reconstructing a subsequent
+attempt's request digest. Otherwise a successful later response cannot recover after a terminal
+receipt interruption. Cover both read-only and writing outcomes with a combined-tool regression.
+
+
+## 2026-09-16 — Borrowed transactions and parallel Retrieval
+
+Sharing one connection makes a compound write atomic, but repositories that parallelize nested
+transactions cannot use that connection concurrently: savepoint exits become out of order. Execute
+transactional bootstrap programs on the owning cursor; retain parallel connections for ordinary
+read-only Retrieval. Failure injection after binding, publication and route acknowledgement verifies
+rollback across the compound command.
+
+## 2026-09-16 — Released answers and asynchronous dependency registration
+
+A final citation list is insufficient authorization provenance: uncited Search results, State
+orientation, source descriptors and inquiry working material can influence prose. Preserve the
+complete input closure and recheck it on cached release. Exact JSON replay also needs testing:
+ContextTrigger's before-validator converted strict JSON tuples into Python lists and broke persisted
+release receipts until normalization was corrected.
+
+An exact durable event queue alone does not close a dynamically discovered dependency race. A
+change may already be dispatched before a new watch is learned. Record pre-bootstrap database
+visibility and catch up newly registered watches, including transactions that allocated IDs early
+but committed late. Scope filtering must happen before public staleness changes, not merely before
+returning answer text.
+
+Keep original source intent distinct from its transport. The factual clarification channel must be
+ineligible as Goal intent support during later assimilation, not only during the immediate HTTP
+transaction. Otherwise a correct zero-model submission handler can still permit an unintended
+intent change downstream.
+
+## 2026-09-16 — Authorization is not occurrence
+
+The first integrated Goal-gap live run correctly discovered omitted Procurement Evidence and
+admitted supporting inquiries, but its answer changed “no launch is approved” into “had not
+launched.” Original Evidence about authorization establishes neither occurrence nor nonoccurrence.
+Preserve the source's claim type and polarity; separately report an unknown actual outcome. Generic
+anti-hallucination guidance did not prevent this error. The failed answer and interrupted next call
+remain immutable evidence under artifacts/goal-gap-integrated-20260916-01. A repaired prompt requires
+fresh semantic qualification; a rendered-instruction test alone cannot establish answer quality.
+Evaluation must inspect an intermediate answer before spending calls on its downstream scenario.
+
+## 2026-09-16 — Reviewed native drafts must be terminally representable
+
+The second integrated attempt produced the valid `result/reviewed_draft` terminal receipt, yet its
+settled draft had `investigation_assessment` while opening new inquiries was disabled. The strict
+final parser correctly rejected that extra field. Validate capability-dependent draft shape before
+returning a settled receipt so the model can correct it in the same conversation. Do not mistake the
+outer reviewed-draft wrapper for the error, add aliases, discard fields, or broaden write authority.
+Native dynamic inquiry schemas must also recognize the actual issued `ih_` handles; ordinary Object
+and Evidence handle prefixes are not interchangeable with Investigation handles.

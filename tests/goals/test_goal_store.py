@@ -1,0 +1,548 @@
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+
+from fyralis.evidence import EvidenceLedger
+from fyralis.foundation import FrozenClock, RunId, TenantId
+from fyralis.objects import ObjectKind, ObjectRegistry
+from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
+from fyralis.semantic_loop import PostgresRunJournal
+from fyralis.semantic_loop.goal_store import PostgresGoalStore
+from fyralis.semantic_loop.goals import GoalOperation, GoalStoreConflict
+from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
+from tests.support.semantic_loop_object_states import _start_run
+
+
+@pytest.fixture
+def scenario(connection_factory, instant):
+    tenant = TenantId("goal-store")
+    viewer = principal(tenant, "private")
+    ledger = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
+    registry = ObjectRegistry(connection_factory, ledger, clock=FrozenClock(instant))
+    owner = register_object(registry, tenant, "Rook", "owner", kind=ObjectKind.ORGANIZATION)
+    project = register_object(registry, tenant, "Atlas", "project")
+    sources = []
+    for index, content in enumerate(
+        (
+            "Rook will launch Atlas by September 30.",
+            "Rook moves Atlas launch to October 15.",
+            "Rook launched Atlas on October 16.",
+        )
+    ):
+        evidence = commit_evidence(
+            ledger, tenant, source="goal-source", item=str(index), content=content
+        )
+        bind_objects(registry, evidence, (owner, project), viewer)
+        sources.append(evidence)
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    context = _start_run(retrieval, journal, tenant, viewer, sources[0], "first")
+    store = PostgresGoalStore(connection_factory, clock=FrozenClock(instant))
+
+    def run(name, index=0, reader=viewer):
+        return _start_run(retrieval, journal, tenant, reader, sources[index], name)
+
+    def op(**changes):
+        fields = dict(
+            goal_id="goal-atlas",
+            operation="add",
+            ordinal=1,
+            expected_version=0,
+            owner_object_id=owner.object_id,
+            desired_state=sources[0].candidate.content,
+            grounded_object_ids=(owner.object_id, project.object_id),
+            operation_evidence_ids=(sources[0].evidence_id,),
+            supporting_evidence_ids=(sources[0].evidence_id,),
+            reason="Explicit owner declaration",
+            access_scope_digest=context.snapshot.access_scope_digest,
+        )
+        return GoalOperation(**(fields | changes))
+
+    return tenant, viewer, sources, context, store, run, op, retrieval, registry, ledger
+
+
+def test_goal_lifecycle_preserves_support_history_and_exact_replay(scenario):
+    tenant, viewer, sources, context, store, run, op, *_ = scenario
+    first = store.apply(tenant, RunId("first"), viewer, (op(),), expected_publication_sequence=0)
+    assert first.versions[0].version == 1
+    assert (
+        store.apply(tenant, RunId("first"), viewer, (op(),), expected_publication_sequence=999)
+        == first
+    )
+    with pytest.raises(GoalStoreConflict, match="replay changed"):
+        store.apply(
+            tenant,
+            RunId("first"),
+            viewer,
+            (op(desired_state="changed"),),
+            expected_publication_sequence=0,
+        )
+    run("revision", 1)
+    revision = op(
+        operation="revise",
+        expected_version=1,
+        desired_state="Launch October 15",
+        operation_evidence_ids=(sources[1].evidence_id,),
+        supporting_evidence_ids=(sources[0].evidence_id, sources[1].evidence_id),
+        inherit_prior_support=True,
+    )
+    second = store.apply(
+        tenant,
+        RunId("revision"),
+        viewer,
+        (revision,),
+        expected_publication_sequence=first.versions[0].publication_sequence,
+    )
+    assert second.versions[0].predecessor_version_id == first.versions[0].version_id
+    old = store.load(
+        tenant,
+        viewer,
+        context.snapshot,
+        goal_ids=("goal-atlas",),
+        publication_sequence=first.versions[0].publication_sequence,
+    )
+    assert old.goals[0].desired_state.endswith("September 30.")
+    run("close", 2)
+    close = op(
+        operation="close",
+        expected_version=2,
+        status="closed",
+        close_reason="achieved",
+        desired_state="Launch October 15",
+        operation_evidence_ids=(sources[2].evidence_id,),
+        supporting_evidence_ids=tuple(s.evidence_id for s in sources),
+        inherit_prior_support=True,
+    )
+    third = store.apply(tenant, RunId("close"), viewer, (close,), expected_publication_sequence=0)
+    run("reopen")
+    reopened = close.model_copy(
+        update={
+            "operation": "reopen",
+            "expected_version": 3,
+            "status": "active",
+            "close_reason": None,
+        }
+    )
+    fourth = store.apply(
+        tenant, RunId("reopen"), viewer, (reopened,), expected_publication_sequence=0
+    )
+    history = store.history(
+        tenant,
+        viewer,
+        context.snapshot,
+        goal_id="goal-atlas",
+        publication_sequence=fourth.versions[0].publication_sequence,
+    )
+    assert [v.version for v in history] == [4, 3, 2, 1]
+    assert third.versions[0].close_reason == "achieved"
+
+
+def test_failed_member_rolls_back_entire_goal_group(scenario, connection_factory):
+    tenant, viewer, _, _, store, _, op, *_ = scenario
+    with pytest.raises(GoalStoreConflict, match="support or grounded"):
+        store.apply(
+            tenant,
+            RunId("first"),
+            viewer,
+            (
+                op(),
+                op(
+                    goal_id="missing",
+                    ordinal=2,
+                    operation_evidence_ids=("absent",),
+                    supporting_evidence_ids=("absent",),
+                ),
+            ),
+            expected_publication_sequence=0,
+        )
+    with connection_factory() as conn:
+        assert conn.execute("SELECT count(*) FROM semantic_runs.goal_entries").fetchone()[0] == 0
+        assert conn.execute("SELECT count(*) FROM semantic_runs.goal_versions").fetchone()[0] == 0
+
+
+def test_concurrent_add_detects_catalog_drift_and_revision_detects_predecessor(scenario):
+    tenant, viewer, _, context, store, run, op, *_ = scenario
+    run("second")
+
+    def write(name):
+        try:
+            return store.apply(
+                tenant, RunId(name), viewer, (op(goal_id=name),), expected_publication_sequence=0
+            )
+        except GoalStoreConflict as error:
+            return error
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(write, ("first", "second")))
+    assert sum(isinstance(result, GoalStoreConflict) for result in results) == 1
+    snapshot = store.load(
+        tenant, viewer, context.snapshot, owner_object_ids=(op().owner_object_id,)
+    )
+    assert len(snapshot.goals) == 1
+    current = snapshot.goals[0]
+    run("stale")
+    with pytest.raises(GoalStoreConflict, match="predecessor version"):
+        store.apply(
+            tenant,
+            RunId("stale"),
+            viewer,
+            (op(goal_id=current.goal_id, operation="revise", expected_version=2),),
+            expected_publication_sequence=snapshot.publication_sequence,
+        )
+
+
+def test_support_replacement_and_scope_filters_do_not_fall_back(scenario):
+    tenant, viewer, sources, context, store, run, op, retrieval, registry, ledger = scenario
+    first = store.apply(tenant, RunId("first"), viewer, (op(),), expected_publication_sequence=0)
+    private = commit_evidence(
+        ledger,
+        tenant,
+        source="goal-source",
+        item="private",
+        content="Rook wants Atlas delayed privately.",
+        compartments=frozenset({"private"}),
+    )
+    objects = tuple(
+        registry.get(tenant, object_id, viewer) for object_id in op().grounded_object_ids
+    )
+    bind_objects(registry, private, objects, viewer)
+    run("private-revision")
+    revised = op(
+        operation="revise",
+        expected_version=1,
+        desired_state="Private launch target",
+        operation_evidence_ids=(private.evidence_id,),
+        supporting_evidence_ids=(private.evidence_id,),
+    )
+    second = store.apply(
+        tenant,
+        RunId("private-revision"),
+        viewer,
+        (revised,),
+        expected_publication_sequence=first.versions[0].publication_sequence,
+    )
+    public = principal(tenant)
+    public_context = retrieval.bootstrap(
+        tenant,
+        public,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("public"),
+            trigger_evidence_id=sources[0].evidence_id,
+        ),
+    )
+    hidden = store.load(tenant, public, public_context.snapshot, goal_ids=("goal-atlas",))
+    assert not hidden.goals
+    assert not hidden.complete
+    page = store.load_page(tenant, public, public_context.snapshot, goal_ids=("goal-atlas",))
+    assert not page.snapshot.goals and not page.access_complete
+    assert page.next_goal_id is None and not page.snapshot.complete
+    scoped = store.load(
+        tenant, public, public_context.snapshot, object_ids=op().grounded_object_ids
+    )
+    assert not scoped.complete
+    assert not store.history(
+        tenant,
+        public,
+        public_context.snapshot,
+        goal_id="goal-atlas",
+        publication_sequence=second.versions[0].publication_sequence,
+    )
+    assert not store.load(tenant, viewer, context.snapshot, goal_ids=("goal-atlas",)).goals
+    with pytest.raises(GoalStoreConflict, match="scope"):
+        store.load(tenant, public, context.snapshot, goal_ids=("goal-atlas",))
+
+
+def test_dropped_inherited_support_owner_change_and_invalid_lifecycle_fail(scenario):
+    tenant, viewer, sources, _, store, run, op, *_ = scenario
+    store.apply(tenant, RunId("first"), viewer, (op(),), expected_publication_sequence=0)
+    run("bad")
+    for changes, message in (
+        (
+            {
+                "inherit_prior_support": True,
+                "operation_evidence_ids": (sources[1].evidence_id,),
+                "supporting_evidence_ids": (sources[1].evidence_id,),
+            },
+            "complete support",
+        ),
+        ({"owner_object_id": op().grounded_object_ids[1]}, "ownership"),
+        ({"operation": "reopen"}, "closed Goal"),
+    ):
+        mutation = op(**({"operation": "revise", "expected_version": 1} | changes))
+        with pytest.raises(GoalStoreConflict, match=message):
+            store.apply(tenant, RunId("bad"), viewer, (mutation,), expected_publication_sequence=0)
+
+
+def test_bounded_catalog_reports_truncation_and_unscoped_is_incomplete(scenario):
+    tenant, viewer, _, context, store, _, op, *_ = scenario
+    store.apply(
+        tenant,
+        RunId("first"),
+        viewer,
+        (op(), op(goal_id="goal-second", ordinal=2)),
+        expected_publication_sequence=0,
+    )
+    result = store.load(
+        tenant, viewer, context.snapshot, owner_object_ids=(op().owner_object_id,), limit=1
+    )
+    assert len(result.goals) == 1
+    assert not result.complete
+    assert not store.load(tenant, viewer, context.snapshot).complete
+    assert not store.load_page(tenant, viewer, context.snapshot).access_complete
+
+
+def test_document_entitlement_revocation_hides_frozen_goal_and_blocks_new_revision(
+    scenario, connection_factory
+):
+    from datetime import UTC, datetime
+
+    from fyralis.connectors import normalize_document
+    from fyralis.evidence import DocumentBlock, DocumentBlockKind
+    from fyralis.foundation import SourceInstanceId
+    from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
+
+    tenant, viewer, _, _, store, _, op, retrieval, registry, _ = scenario
+    documents = _ledger(connection_factory, tenant)
+    receipt = documents.append_document_revision(
+        normalize_document(
+            _occurrence(
+                tenant,
+                _entitlement(str(viewer.principal_id)),
+                blocks=(
+                    DocumentBlock(
+                        kind=DocumentBlockKind.PARAGRAPH,
+                        text="Rook pursues the Atlas launch.",
+                        native_block_id="goal",
+                    ),
+                ),
+            )
+        ),
+        "goal-document",
+    )
+    evidence = receipt.inserted_evidence[0]
+    objects = tuple(
+        registry.get(tenant, object_id, viewer) for object_id in op().grounded_object_ids
+    )
+    bind_objects(registry, evidence, objects, viewer)
+    context = _start_run(
+        retrieval, PostgresRunJournal(connection_factory), tenant, viewer, evidence, "document-goal"
+    )
+    mutation = op(
+        operation_evidence_ids=(evidence.evidence_id,),
+        supporting_evidence_ids=(evidence.evidence_id,),
+    )
+    published = store.apply(
+        tenant, RunId("document-goal"), viewer, (mutation,), expected_publication_sequence=0
+    )
+    assert store.load(tenant, viewer, context.snapshot, goal_ids=(mutation.goal_id,)).goals
+    documents.append_document_entitlement(
+        tenant,
+        SourceInstanceId("knowledge-docs"),
+        "annual-plan",
+        _entitlement("other", observed_at=datetime(2026, 8, 13, tzinfo=UTC)),
+        "revoke",
+    )
+    assert not store.load(tenant, viewer, context.snapshot, goal_ids=(mutation.goal_id,)).goals
+    assert not store.history(
+        tenant,
+        viewer,
+        context.snapshot,
+        goal_id=mutation.goal_id,
+        publication_sequence=published.versions[0].publication_sequence,
+    )
+    # An ADD must not rely on a previously complete catalog after entitlement revocation.
+    with pytest.raises(GoalStoreConflict, match="catalog access changed"):
+        store.apply(
+            tenant,
+            RunId("blocked-add"),
+            viewer,
+            (op(goal_id="public-new-goal"),),
+            expected_publication_sequence=published.versions[0].publication_sequence,
+            catalog_versions=published.versions,
+        )
+    # Receipt recovery is idempotent but does not make it eligible for user-facing release.
+    assert (
+        store.apply(
+            tenant, RunId("document-goal"), viewer, (mutation,), expected_publication_sequence=0
+        )
+        == published
+    )
+    with pytest.raises(GoalStoreConflict, match="predecessor is no longer accessible"):
+        store.apply(
+            tenant,
+            RunId("blocked"),
+            viewer,
+            (mutation.model_copy(update={"operation": "revise", "expected_version": 1}),),
+            expected_publication_sequence=0,
+        )
+
+
+def test_mid_publication_database_failure_rolls_back_and_retry_preserves_sequence(
+    scenario, connection_factory
+):
+    from psycopg.errors import RaiseException
+
+    tenant, viewer, _, context, store, _, op, *_ = scenario
+    with connection_factory() as conn:
+        conn.execute("""CREATE FUNCTION semantic_runs.fail_second_goal() RETURNS trigger
+            LANGUAGE plpgsql AS $$ BEGIN
+            IF NEW.goal_id='goal-second' THEN
+                RAISE EXCEPTION 'injected publication failure'; END IF;
+            RETURN NEW; END $$""")
+        conn.execute("""CREATE TRIGGER fail_second_goal BEFORE INSERT
+            ON semantic_runs.goal_versions FOR EACH ROW
+            EXECUTE FUNCTION semantic_runs.fail_second_goal()""")
+    operations = (op(), op(goal_id="goal-second", ordinal=2))
+    with pytest.raises(RaiseException, match="injected publication failure"):
+        store.apply(tenant, RunId("first"), viewer, operations, expected_publication_sequence=0)
+    assert (
+        store.load(tenant, viewer, context.snapshot, goal_ids=("goal-atlas",)).publication_sequence
+        == 0
+    )
+    with connection_factory() as conn:
+        assert conn.execute("SELECT count(*) FROM semantic_runs.goal_entries").fetchone()[0] == 0
+        conn.execute("DROP TRIGGER fail_second_goal ON semantic_runs.goal_versions")
+    receipt = store.apply(
+        tenant, RunId("first"), viewer, operations, expected_publication_sequence=0
+    )
+    assert receipt.versions[0].publication_sequence > 1
+    assert len(receipt.versions) == 2
+    assert (
+        store.apply(tenant, RunId("first"), viewer, operations, expected_publication_sequence=0)
+        == receipt
+    )
+
+
+def test_processing_warning_requires_scoped_complete_authorized_trigger_support(
+    scenario, connection_factory
+):
+    from psycopg.types.json import Jsonb
+
+    from fyralis.semantic_loop.goals import GoalDisposition, GoalRejection
+
+    tenant, viewer, sources, context, store, run, op, retrieval, _, ledger = scenario
+    published = store.apply(
+        tenant, RunId("first"), viewer, (op(),), expected_publication_sequence=0
+    )
+    goal = published.versions[0]
+    private = commit_evidence(
+        ledger,
+        tenant,
+        source="goal-warning",
+        item="private",
+        content="A private Goal correction.",
+        compartments=frozenset({"private"}),
+    )
+    public = principal(tenant)
+    public_context = retrieval.bootstrap(
+        tenant,
+        public,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=RunId("warnings-public"),
+            trigger_evidence_id=sources[0].evidence_id,
+        ),
+    )
+    future = commit_evidence(
+        ledger,
+        tenant,
+        source="goal-warning",
+        item="future",
+        content="A Goal correction after the frozen Evidence cutoff.",
+    )
+
+    def reject(name, triggers, scope, visibility=None):
+        run(name)
+        disposition = GoalDisposition(
+            scope_object_ids=scope,
+            trigger_evidence_ids=triggers,
+            visibility_evidence_ids=triggers if visibility is None else visibility,
+            rejection=GoalRejection(error_code="goal_proposal_invalid", proposal_digest="a" * 64),
+        )
+        with connection_factory() as connection:
+            connection.execute(
+                "UPDATE semantic_runs.runs SET goal_disposition=%s,updated_at=clock_timestamp() "
+                "WHERE tenant_id=%s AND semantic_run_id=%s",
+                (Jsonb(disposition.model_dump(mode="json")), str(tenant), name),
+            )
+
+    reject("unrelated-warning", (sources[0].evidence_id,), ("other-owner",))
+    reject("absent-warning", ("missing-evidence",), goal.grounded_object_ids)
+    reject("future-warning", (future.evidence_id,), goal.grounded_object_ids)
+    reject(
+        "private-warning",
+        (sources[0].evidence_id,),
+        goal.grounded_object_ids,
+        visibility=(sources[0].evidence_id, private.evidence_id),
+    )
+    reject("legacy-warning", (sources[0].evidence_id,), goal.grounded_object_ids, visibility=())
+    assert not store.processing_warnings(tenant, public, public_context.snapshot, goal)
+    assert not store.processing_warnings(tenant, viewer, context.snapshot, goal)
+
+    # A late rejected interpretation of already-visible Evidence is current operational
+    # uncertainty even when the question's factual Evidence snapshot is pinned earlier.
+    reject("authorized-warning", (sources[1].evidence_id,), goal.grounded_object_ids)
+    warnings = store.processing_warnings(tenant, public, public_context.snapshot, goal)
+    assert warnings == (
+        "A Goal update in this pursuit scope was rejected; "
+        "the stored target may be incomplete or stale.",
+    )
+    run("unrelated-new-goal")
+    store.apply(
+        tenant,
+        RunId("unrelated-new-goal"),
+        viewer,
+        (op(goal_id="another-pursuit"),),
+        expected_publication_sequence=published.versions[0].publication_sequence,
+    )
+    assert store.processing_warnings(tenant, public, public_context.snapshot, goal) == warnings
+
+
+def test_goal_pages_traverse_omitted_heads_at_frozen_publication(scenario):
+    tenant, viewer, _, context, store, run, op, *_ = scenario
+    operations = tuple(op(goal_id=f"goal-{i:03}", ordinal=i + 1) for i in range(35))
+    receipt = store.apply(
+        tenant, RunId("first"), viewer, operations, expected_publication_sequence=0
+    )
+    watermark = receipt.versions[-1].publication_sequence
+    first = store.load_page(
+        tenant, viewer, context.snapshot, owner_object_ids=(op().owner_object_id,)
+    )
+    assert len(first.snapshot.goals) == 32
+    assert first.next_goal_id == "goal-031"
+    assert first.access_complete and not first.snapshot.complete
+    run("later-page-goal")
+    store.apply(
+        tenant,
+        RunId("later-page-goal"),
+        viewer,
+        (op(goal_id="goal-999"),),
+        expected_publication_sequence=watermark,
+    )
+    second = store.load_page(
+        tenant,
+        viewer,
+        context.snapshot,
+        owner_object_ids=(op().owner_object_id,),
+        publication_sequence=first.snapshot.publication_sequence,
+        after_goal_id=first.next_goal_id,
+    )
+    assert tuple(g.goal_id for g in second.snapshot.goals) == ("goal-032", "goal-033", "goal-034")
+    assert second.next_goal_id is None and second.snapshot.complete
+    assert second.access_complete
+    assert (
+        store.load_page(
+            tenant,
+            viewer,
+            context.snapshot,
+            owner_object_ids=(op().owner_object_id,),
+            publication_sequence=watermark,
+            after_goal_id=first.next_goal_id,
+        )
+        == second
+    )
+    with pytest.raises(GoalStoreConflict, match="publication snapshot"):
+        store.load_page(tenant, viewer, context.snapshot, after_goal_id="goal-031")
+    with pytest.raises(GoalStoreConflict, match="page limit"):
+        store.load_page(tenant, viewer, context.snapshot, limit=33)

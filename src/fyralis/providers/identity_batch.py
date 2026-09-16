@@ -44,6 +44,13 @@ def joint_identity_schema(schema: dict[str, Any]) -> dict[str, Any]:
             variant["properties"]["open_investigations"]["items"]["properties"]["focus_objects"][
                 "items"
             ] = {"type": "string", "minLength": 1}
+            goals = variant["properties"].get("goal_updates")
+            if goals is not None:
+                for update in goals["items"]["anyOf"]:
+                    fields = update["properties"]
+                    if fields["owner"].get("type") != "null":
+                        fields["owner"] = {"type": "string", "minLength": 1}
+                    fields["grounded_objects"]["items"] = {"type": "string", "minLength": 1}
     identity = IdentityBatchDecisions.model_json_schema()
 
     def strict(node: object) -> None:

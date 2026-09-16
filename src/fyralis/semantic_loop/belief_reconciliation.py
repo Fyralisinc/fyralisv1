@@ -23,6 +23,13 @@ from fyralis.semantic_loop.api import (
     PromptRenderer,
 )
 from fyralis.semantic_loop.errors import SemanticModelPreflightError
+from fyralis.semantic_loop.goals import (
+    GoalContext,
+    GoalLookupCall,
+    GoalRejection,
+    GoalUpdateCall,
+    goal_digest,
+)
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
@@ -232,6 +239,10 @@ class BeliefReconciliationRequest(Contract):
     )
     stable_questions: tuple[ReconciliationStableQuestion, ...] = ()
     activated_investigations: tuple[ActivatedInvestigation, ...] = ()
+    goals: tuple[GoalContext, ...] = ()
+    goal_lookup_results: tuple[dict[str, Any], ...] = Field(default=(), exclude_if=lambda v: not v)
+    goal_catalog_complete: bool = False
+    max_new_investigations_per_run: Annotated[int, Field(ge=0, le=8)] = 8
     allowed_tools: tuple[SemanticToolName, ...] = (
         SemanticToolName.UPDATE_OBJECT_STATE,
         SemanticToolName.NO_CHANGE,
@@ -331,6 +342,8 @@ class BeliefReconciliationRequest(Contract):
         supported_tools = {
             SemanticToolName.SEARCH_MEMORY,
             SemanticToolName.UPDATE_OBJECT_STATE,
+            SemanticToolName.UPDATE_GOAL,
+            SemanticToolName.LOOKUP_GOALS,
             SemanticToolName.OPEN_INVESTIGATION,
             SemanticToolName.CONTINUE_INVESTIGATION,
             SemanticToolName.RESOLVE_INVESTIGATION,
@@ -451,6 +464,9 @@ class BeliefReconciliationOutput(Contract):
     investigation_assessment: InvestigationAssessment | None = None
     search_questions: tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...] = ()
     no_change_evidence_handles: tuple[RunHandle, ...] = ()
+    goal_updates: tuple[GoalUpdateCall, ...] = ()
+    goal_lookup: GoalLookupCall | None = None
+    goal_rejection: GoalRejection | None = None
 
     @model_validator(mode="after")
     def unique_handles(self) -> BeliefReconciliationOutput:
@@ -461,14 +477,18 @@ class BeliefReconciliationOutput(Contract):
             raise ValueError("no-change accounting requires Evidence handles")
         if len(self.no_change_evidence_handles) != len(set(self.no_change_evidence_handles)):
             raise ValueError("no-change Evidence handles must be unique")
-        if self.search_questions and (
+        if (self.search_questions or self.goal_lookup is not None) and (
             self.objects
             or self.open_investigations
             or self.investigation_decisions
             or self.investigation_assessment is not None
             or self.no_change_evidence_handles
+            or self.goal_updates
+            or self.goal_rejection is not None
         ):
-            raise ValueError("reconciliation Search must be exclusive")
+            raise ValueError("reconciliation lookup must be exclusive")
+        if self.search_questions and self.goal_lookup is not None:
+            raise ValueError("Search and Goal lookup cannot be mixed")
         normalized_questions = tuple(
             " ".join(item.casefold().split()) for item in self.search_questions
         )
@@ -502,6 +522,7 @@ class InlineReconciliationModel(Protocol):
         execute_search: InlineSearchExecutor,
         current_turn: Callable[[], SemanticTurnRequest],
         lookup_investigations: Callable[[dict[str, object]], dict[str, object]] | None = None,
+        lookup_goals: Callable[[dict[str, object]], dict[str, object]] | None = None,
     ) -> BeliefReconciliationOutput: ...
 
 
@@ -555,6 +576,10 @@ class ReconciliationSemanticModel:
         ) and self._fallback.supports_inline_search(request)
 
     @property
+    def supports_goal_lookup(self) -> bool:
+        return bool(getattr(self._reconciler, "supports_goal_lookup", False))
+
+    @property
     def supports_investigation_lookup(self) -> bool:
         return (
             isinstance(self._reconciler, InvestigationLookupModel)
@@ -567,6 +592,7 @@ class ReconciliationSemanticModel:
         execute_search: InlineSearchExecutor,
         current_turn: Callable[[], SemanticTurnRequest],
         lookup_investigations: Callable[[dict[str, object]], dict[str, object]] | None = None,
+        lookup_goals: Callable[[dict[str, object]], dict[str, object]] | None = None,
     ) -> SemanticTurnResponse:
         if not self.supports_inline_search(request):
             raise SemanticModelPreflightError("inline_search_provider_unsupported")
@@ -575,13 +601,12 @@ class ReconciliationSemanticModel:
             return self._fallback.deliberate_with_search(request, execute_search, current_turn)
         assert isinstance(self._reconciler, InlineReconciliationModel)
         method = self._reconciler.reconcile_beliefs_with_search
-        output = (
-            method(
-                request, execute_search, current_turn, lookup_investigations=lookup_investigations
-            )
-            if lookup_investigations is not None and self.supports_investigation_lookup
-            else method(request, execute_search, current_turn)
-        )
+        callbacks = {}
+        if lookup_investigations is not None and self.supports_investigation_lookup:
+            callbacks["lookup_investigations"] = lookup_investigations
+        if lookup_goals is not None and self.supports_goal_lookup:
+            callbacks["lookup_goals"] = lookup_goals
+        output = method(request, execute_search, current_turn, **callbacks)
         return compile_reconciliation(reconciliation_request(current_turn()), output)
 
     def render_prompt(self, request: SemanticTurnRequest) -> str:
@@ -718,6 +743,10 @@ def reconciliation_request(
         objects=tuple(objects),
         required_state_review_entry_handles=turn.required_state_review_entry_handles,
         activated_investigations=turn.activated_investigations,
+        goals=turn.goals,
+        goal_lookup_results=turn.goal_lookup_results,
+        goal_catalog_complete=turn.goal_catalog_complete,
+        max_new_investigations_per_run=turn.max_new_investigations_per_run,
         allowed_tools=tuple(
             item
             for item in turn.allowed_tools
@@ -725,6 +754,8 @@ def reconciliation_request(
             in {
                 SemanticToolName.SEARCH_MEMORY,
                 SemanticToolName.UPDATE_OBJECT_STATE,
+                SemanticToolName.UPDATE_GOAL,
+                SemanticToolName.LOOKUP_GOALS,
                 SemanticToolName.OPEN_INVESTIGATION,
                 SemanticToolName.CONTINUE_INVESTIGATION,
                 SemanticToolName.RESOLVE_INVESTIGATION,
@@ -750,6 +781,11 @@ def compile_reconciliation(
 
     if request.identity_pending:
         raise ValueError("identity investigation context cannot finalize State")
+
+    if output.goal_lookup is not None:
+        if SemanticToolName.LOOKUP_GOALS not in request.allowed_tools:
+            raise ValueError("Goal lookup is not allowed")
+        return SemanticTurnResponse(calls=(output.goal_lookup,))
 
     if output.search_questions:
         if SemanticToolName.SEARCH_MEMORY not in request.allowed_tools:
@@ -940,13 +976,24 @@ def compile_reconciliation(
     if not set(request.required_state_review_entry_handles) <= reviewed:
         raise ValueError("required State review decision is missing")
 
+    goal_updates, goal_rejection = _compile_goal_group(request, output)
+    accounted.update(
+        handle
+        for update in goal_updates
+        for handle in update.basis_evidence
+        if handle in trigger_evidence
+    )
     no_change = set(output.no_change_evidence_handles) | mechanical_no_change
     if not no_change <= trigger_evidence:
         raise ValueError("no-change accounting may reference only trigger Evidence")
     # A source may be unchanged locally yet support another accepted State operation.
     # Executable operations determine accounting; redundant no-change labels do not veto them.
     no_change -= accounted
-    if complete_trigger_accounting and accounted | no_change != trigger_evidence:
+    if (
+        complete_trigger_accounting
+        and goal_rejection is None
+        and accounted | no_change != trigger_evidence
+    ):
         raise ValueError("every trigger Evidence item must be accounted for exactly once")
 
     issued_objects = {item.object for item in request.object_catalog}
@@ -982,7 +1029,10 @@ def compile_reconciliation(
         not calls_by_object
         and not output.open_investigations
         and not output.investigation_decisions
+        and not goal_updates
     ):
+        if goal_rejection is not None:
+            return SemanticTurnResponse(calls=(), goal_rejection=goal_rejection)
         if not complete_trigger_accounting:
             return SemanticTurnResponse(calls=())
         return SemanticTurnResponse(
@@ -995,6 +1045,7 @@ def compile_reconciliation(
             for item in request.objects
             if item.object in calls_by_object
         ),
+        *goal_updates,
         *output.open_investigations,
         *(
             decision_by_token[item.handle.token]
@@ -1002,7 +1053,43 @@ def compile_reconciliation(
             if item.handle.token in decision_by_token
         ),
     )
-    return SemanticTurnResponse(calls=ordered_calls)
+    return SemanticTurnResponse(calls=ordered_calls, goal_rejection=goal_rejection)
+
+
+def _compile_goal_group(
+    request: BeliefReconciliationRequest, output: BeliefReconciliationOutput
+) -> tuple[tuple[GoalUpdateCall, ...], GoalRejection | None]:
+    if output.goal_rejection is not None:
+        return (), output.goal_rejection
+    if not output.goal_updates:
+        return (), None
+    objects = {item.object for item in request.object_catalog}
+    evidence = {item.handle for item in request.evidence}
+    goals = {item.handle for item in request.goals}
+    triggers = set(request.trigger_evidence_handles)
+    try:
+        if SemanticToolName.UPDATE_GOAL not in request.allowed_tools:
+            raise ValueError("Goal updates are not allowed")
+        touched = [item.goal for item in output.goal_updates if item.goal is not None]
+        if len(touched) != len(set(touched)):
+            raise ValueError("one Goal may be updated only once")
+        for item in output.goal_updates:
+            if item.owner is not None and item.owner not in objects:
+                raise ValueError("Goal owner is unissued")
+            if item.goal is not None and item.goal not in goals:
+                raise ValueError("Goal is unissued")
+            if not set(item.grounded_objects) <= objects:
+                raise ValueError("Goal grounding is unissued")
+            if not set(item.basis_evidence) <= evidence or not set(item.basis_evidence) & triggers:
+                raise ValueError("Goal basis requires visible trigger Evidence")
+    except ValueError:
+        return (), GoalRejection(
+            error_code="goal_proposal_invalid",
+            proposal_digest=goal_digest(
+                [item.model_dump(mode="json") for item in output.goal_updates]
+            ),
+        )
+    return output.goal_updates, None
 
 
 def _validate_investigation_assessment(
@@ -1153,6 +1240,17 @@ def resolve_initial_state(
         row["object"] = token
     for opening in payload["response"]["open_investigations"]:
         opening["focus_objects"] = [mappings.get(ref, ref) for ref in opening["focus_objects"]]
+    raw_goals = payload["response"].get("goal_updates", [])
+    if isinstance(raw_goals, list):
+        for update in raw_goals:
+            if not isinstance(update, dict):
+                continue
+            owner = update.get("owner")
+            if isinstance(owner, str):
+                update["owner"] = mappings.get(owner, owner)
+            grounded = update.get("grounded_objects")
+            if isinstance(grounded, list) and all(isinstance(ref, str) for ref in grounded):
+                update["grounded_objects"] = [mappings.get(ref, ref) for ref in grounded]
     # The ordinary parser checks every resulting focus against the issued Object catalog;
     # unresolved local names and invented handles remain invalid, and citations are never mapped.
     return json.dumps(payload).encode()

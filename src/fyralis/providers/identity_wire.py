@@ -122,6 +122,7 @@ class ReconciliationDelta:
                 "source_descriptors": "handle",
                 "object_catalog": "handle",
                 "objects": "object",
+                "goals": "handle",
                 "stable_question_catalog": "stable_question_id",
             }.get(field)
             if isinstance(old, list) and isinstance(new, list) and key_field is not None:

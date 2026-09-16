@@ -1,0 +1,234 @@
+"""Bounded, journalable Goal reads at the run's frozen publication watermark."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from fyralis.foundation import Contract, ObjectId, PrincipalContext, TenantId
+from fyralis.retrieval import RetrievalSnapshot
+from fyralis.semantic_loop.goals import (
+    GoalLookupCall,
+    GoalSnapshot,
+    GoalStoreConflict,
+    GoalVersion,
+    goal_digest,
+)
+
+if TYPE_CHECKING:
+    from fyralis.retrieval import CanonicalExposure
+    from fyralis.semantic_loop.goal_store import PostgresGoalStore
+    from fyralis.semantic_loop.types import SemanticRunRequest
+
+MAX_GOAL_LOOKUPS = 8
+MAX_GOAL_LOOKUP_CHARACTERS = 64000
+
+
+class GoalLookupReceipt(Contract):
+    ordinal: int
+    attempt_number: int
+    call: GoalLookupCall
+    snapshot: GoalSnapshot
+    history: tuple[GoalVersion, ...] = ()
+    after_goal_id: str | None = None
+    next_goal_id: str | None = None
+    access_complete: bool = True
+    next_cursor: str | None = None
+    complete: bool = False
+
+
+def lookup_goal_page(
+    store: PostgresGoalStore,
+    request: SemanticRunRequest,
+    exposure: CanonicalExposure,
+    catalog: GoalSnapshot,
+    receipts: tuple[GoalLookupReceipt, ...],
+    call: GoalLookupCall,
+    attempt_number: int,
+) -> GoalLookupReceipt:
+    from fyralis.semantic_loop.goal_admission import goal_contexts, goal_handle
+
+    if len(receipts) >= MAX_GOAL_LOOKUPS:
+        raise ValueError("goal_lookup_budget_exhausted")
+    objects = {item.handle: item.object_id for item in exposure.objects}
+    if any(
+        handle not in objects for handle in (*call.objects, *((call.owner,) if call.owner else ()))
+    ):
+        raise ValueError("goal_lookup_scope_not_issued")
+    after = None
+    prefix_complete = True
+    if call.cursor is not None:
+        previous = next((r for r in receipts if r.next_cursor == call.cursor), None)
+        if previous is None or previous.call.model_copy(update={"cursor": None}) != call.model_copy(
+            update={"cursor": None}
+        ):
+            raise ValueError("goal_lookup_cursor_not_issued_for_scope")
+        after = previous.next_goal_id
+        prefix_complete = previous.access_complete
+    if call.goal is not None:
+        if call.cursor is not None:
+            raise ValueError("goal_history_cursor_not_supported")
+        version = next((v for v in catalog.goals if goal_handle(v) == call.goal), None)
+        if version is None:
+            raise ValueError("goal_lookup_handle_not_issued")
+        history = store.history(
+            request.tenant_id,
+            request.principal,
+            request.context.snapshot,
+            goal_id=version.goal_id,
+            publication_sequence=catalog.publication_sequence,
+            limit=call.limit,
+        )
+        snapshot = catalog.model_copy(update={"goals": (), "complete": False})
+        complete = len(history) == version.version and all(
+            v.version == version.version - i for i, v in enumerate(history)
+        )
+        result = GoalLookupReceipt(
+            ordinal=len(receipts) + 1,
+            attempt_number=attempt_number,
+            call=call,
+            snapshot=snapshot,
+            history=history,
+            complete=complete,
+        )
+    else:
+        page = store.load_page(
+            request.tenant_id,
+            request.principal,
+            request.context.snapshot,
+            object_ids=tuple(objects[h] for h in call.objects),
+            owner_object_ids=() if call.owner is None else (objects[call.owner],),
+            publication_sequence=catalog.publication_sequence,
+            after_goal_id=after,
+            limit=call.limit,
+        )
+        issued = goal_contexts(page.snapshot, request, set(objects))
+        access_complete = (
+            prefix_complete and page.access_complete and len(issued) == len(page.snapshot.goals)
+        )
+        next_cursor = (
+            None
+            if page.next_goal_id is None
+            else goal_digest(
+                [
+                    str(request.semantic_run_id),
+                    call.model_dump(mode="json"),
+                    page.snapshot.model_dump(mode="json"),
+                    page.next_goal_id,
+                ]
+            )
+        )
+        result = GoalLookupReceipt(
+            ordinal=len(receipts) + 1,
+            attempt_number=attempt_number,
+            call=call,
+            snapshot=page.snapshot,
+            after_goal_id=after,
+            next_goal_id=page.next_goal_id,
+            access_complete=access_complete,
+            next_cursor=next_cursor,
+            complete=page.next_goal_id is None and access_complete,
+        )
+    characters = sum(
+        len(v.desired_state) for r in (*receipts, result) for v in (*r.snapshot.goals, *r.history)
+    )
+    if characters > MAX_GOAL_LOOKUP_CHARACTERS:
+        raise ValueError("goal_lookup_character_budget_exhausted")
+    return result
+
+
+def verify_goal_lookup(
+    store: PostgresGoalStore, request: SemanticRunRequest, receipt: GoalLookupReceipt
+) -> None:
+    verify_goal_lookup_receipt(
+        store, request.tenant_id, request.principal, request.context.snapshot, receipt
+    )
+
+
+def verify_goal_lookup_receipt(
+    store: PostgresGoalStore,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    snapshot: RetrievalSnapshot,
+    receipt: GoalLookupReceipt,
+) -> None:
+    if receipt.call.goal is not None:
+        if not receipt.history:
+            return
+        visible = store.history(
+            tenant_id,
+            principal,
+            snapshot,
+            goal_id=receipt.history[0].goal_id,
+            publication_sequence=receipt.snapshot.publication_sequence,
+            limit=receipt.call.limit,
+        )
+        if visible != receipt.history:
+            raise GoalStoreConflict("goal_lookup_history_access_changed")
+    else:
+        page = store.load_page(
+            tenant_id,
+            principal,
+            snapshot,
+            object_ids=receipt.snapshot.object_ids,
+            owner_object_ids=receipt.snapshot.owner_object_ids,
+            publication_sequence=receipt.snapshot.publication_sequence,
+            after_goal_id=receipt.after_goal_id,
+            limit=receipt.call.limit,
+        )
+        if page.snapshot != receipt.snapshot or page.next_goal_id != receipt.next_goal_id:
+            raise GoalStoreConflict("goal_lookup_page_access_changed")
+
+
+def merge_goal_lookup(catalog: GoalSnapshot, receipt: GoalLookupReceipt) -> GoalSnapshot:
+    if (
+        catalog.publication_sequence != receipt.snapshot.publication_sequence
+        or catalog.access_scope_digest != receipt.snapshot.access_scope_digest
+    ):
+        raise GoalStoreConflict("goal_lookup_snapshot_changed")
+    versions = {v.goal_id: v for v in (*catalog.goals, *receipt.snapshot.goals)}
+    return catalog.model_copy(
+        update={
+            "goals": tuple(sorted(versions.values(), key=lambda v: v.goal_id)),
+            "complete": catalog.complete if receipt.call.goal is not None else False,
+            "owner_object_ids": tuple(
+                sorted(
+                    set(catalog.owner_object_ids) | set(receipt.snapshot.owner_object_ids), key=str
+                )
+            ),
+        }
+    )
+
+
+def complete_lookup_owners(receipts: tuple[GoalLookupReceipt, ...]) -> set[ObjectId]:
+    return {
+        owner
+        for r in receipts
+        if r.complete and r.call.goal is None
+        for owner in r.snapshot.owner_object_ids
+    }
+
+
+def goal_lookup_result(
+    receipt: GoalLookupReceipt, request: SemanticRunRequest, exposure: CanonicalExposure
+) -> dict[str, Any]:
+    from fyralis.semantic_loop.goal_admission import goal_contexts
+
+    handles = {item.handle for item in exposure.objects}
+    current = goal_contexts(receipt.snapshot, request, handles)
+    history = goal_contexts(
+        receipt.snapshot.model_copy(update={"goals": receipt.history}), request, handles
+    )
+    return {
+        "goals": [item.model_dump(mode="json") for item in current],
+        "history": [item.model_dump(mode="json") for item in history],
+        "complete": receipt.complete
+        and len(current) == len(receipt.snapshot.goals)
+        and len(history) == len(receipt.history),
+        "next_cursor": receipt.next_cursor,
+        "publication_sequence": receipt.snapshot.publication_sequence,
+        "remaining_lookups": MAX_GOAL_LOOKUPS - receipt.ordinal,
+        "authority": (
+            "Goal orientation only; history handles cannot authorize mutation. "
+            "Cite original Evidence."
+        ),
+    }

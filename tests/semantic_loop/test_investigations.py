@@ -1195,3 +1195,70 @@ def test_lookup_reuse_supersession_and_replay_preserve_unknowns(
         results = list(workers.map(create, ("concurrent-a", "concurrent-b")))
     assert sum(len(result.opened_investigation_ids) for result in results) == 1
     assert sum(len(result.deduplicated_investigation_ids) for result in results) == 1
+
+
+def test_sibling_openings_do_not_require_lookup_of_unpublished_sibling_ids(
+    connection_factory,
+    instant,
+    evidence_ledger,
+    object_registry,
+    tenant,
+):
+    retrieval = PostgresRetrieval(connection_factory)
+    journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
+    store = PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant))
+    viewer = principal(tenant)
+    atlas = register_object(object_registry, tenant, "Atlas", "sibling-atlas")
+    seed = commit_evidence(
+        evidence_ledger,
+        tenant,
+        source="sibling",
+        item="launch",
+        content="Atlas legal launch approval and rollback launch readiness remain unknown.",
+    )
+    bind_objects(object_registry, seed, (atlas,), viewer)
+    _run(retrieval, journal, tenant, viewer, seed, "sibling-open")
+    openings = tuple(
+        _open_effect(
+            question=question,
+            seed_evidence_ids=(seed.evidence_id,),
+            focus_object_ids=(atlas.object_id,),
+            resolution_need=need,
+            effect_ordinal=ordinal,
+        )
+        for ordinal, (question, need) in enumerate(
+            (
+                ("Is Atlas launch legal approval complete?", "Atlas signed legal approval."),
+                ("Is Atlas launch rollback readiness verified?", "Atlas passing rollback drill."),
+            ),
+            1,
+        )
+    )
+    receipt = store.apply_effects(
+        tenant, RunId("sibling-open"), openings, (), max_open=100, inactivity_window=100
+    )
+    assert len(receipt.opened_investigation_ids) == 2
+    assert (
+        store.apply_effects(
+            tenant, RunId("sibling-open"), openings, (), max_open=100, inactivity_window=100
+        )
+        == receipt
+    )
+    # A later run must still review preexisting candidates; the exemption is same-run only.
+    _run(retrieval, journal, tenant, viewer, seed, "later-open")
+    with pytest.raises(InvestigationStoreConflict, match="novelty"):
+        store.apply_effects(
+            tenant,
+            RunId("later-open"),
+            (
+                _open_effect(
+                    question="Who verifies Atlas launch rollback readiness?",
+                    seed_evidence_ids=(seed.evidence_id,),
+                    focus_object_ids=(atlas.object_id,),
+                    resolution_need="Atlas passing rollback drill and accountable verifier.",
+                ),
+            ),
+            (),
+            max_open=100,
+            inactivity_window=100,
+        )

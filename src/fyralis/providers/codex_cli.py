@@ -23,6 +23,7 @@ from fyralis.objects import (
     anchor_identity_output,
     validate_identity_output,
 )
+from fyralis.providers import goal_gap_wire, goal_wire
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.codex_transport import (
     CodexCliConfig,
@@ -312,6 +313,7 @@ class CodexCliProvider:
         refresh_context: Callable[[], dict[str, Any]] | None = None,
         state_review_tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> Iterator[ProcessRunner]:
         if not self.supports_inline_search(request):
             raise ValueError("inline Search requires the current native Search protocol")
@@ -331,6 +333,7 @@ class CodexCliProvider:
             identity_batch_tools=identity_batch_tools,
             state_review_tools=state_review_tools,
             lookup_investigations=lookup_investigations,
+            lookup_goals=lookup_goals,
         ) as server:
             environment = {server.token_environment_variable: server.token}
             extra_config = _mcp_command_config(
@@ -342,6 +345,7 @@ class CodexCliProvider:
                 or identity_batch_tools is not None,
                 state_review_enabled=state_review_tools is not None,
                 investigation_lookup_enabled=lookup_investigations is not None,
+                goal_lookup_enabled=lookup_goals is not None,
             )
 
             def run(
@@ -362,8 +366,24 @@ class CodexCliProvider:
         request: SemanticTurnRequest,
         execute_search: InlineSearchExecutor,
         current_turn: Callable[[], SemanticTurnRequest],
+        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> SemanticTurnResponse:
-        with self._search_runner(request, execute_search) as runner:
+        with self._search_runner(
+            request,
+            execute_search,
+            lookup_goals=(
+                lambda query: lookup_goals(
+                    goal_wire.parse_lookup(
+                        reconciliation_request(current_turn()), query
+                    ).model_dump(mode="json")
+                )
+            )
+            if lookup_goals is not None
+            else None,
+            refresh_context=(lambda: _provider_payload(current_turn()))
+            if lookup_goals is not None
+            else None,
+        ) as runner:
             return self._deliberate(request, runner)
 
     def reconcile_with_identity(
@@ -450,8 +470,12 @@ class CodexCliProvider:
                     diagnostic_response_bytes=raw,
                 )
             delta = terminal_identity.get("context_delta")
-            if isinstance(delta, dict) and any(
-                owner.get("current_beliefs") for owner in delta.get("objects", {}).get("upsert", [])
+            if isinstance(delta, dict) and (
+                any(
+                    owner.get("current_beliefs")
+                    for owner in delta.get("objects", {}).get("upsert", [])
+                )
+                or delta.get("goals", {}).get("upsert")
             ):
                 raise CodexCliProtocolError(
                     "existing State arrived only after the model's judgment; "
@@ -479,6 +503,7 @@ class CodexCliProvider:
         lookup_batch: Callable[[IdentityBatchLookup], dict[str, Any]],
         current_turn: Callable[[], SemanticTurnRequest],
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> BeliefReconciliationOutput:
         """Shared identity/Search/reconciliation, with one bounded terminal rejection repair."""
         projected = reconciliation_request(request, identity_pending=True)
@@ -575,6 +600,15 @@ as new.
             request,
             execute_search,
             lookup_investigations=lookup_investigations,
+            lookup_goals=(
+                lambda query: lookup_goals(
+                    goal_wire.parse_lookup(
+                        reconciliation_request(current_turn()), query
+                    ).model_dump(mode="json")
+                )
+            )
+            if lookup_goals is not None
+            else None,
             refresh_context=lambda: delivery.update(
                 _belief_reconciliation_payload(
                     reconciliation_request(current_turn(), identity_pending=not ready)
@@ -639,18 +673,20 @@ as new.
                     for owner in terminal_objects.get("upsert", [])
                     for belief in owner.get("current_beliefs", [])
                 ]
-                if result.get("state_ready") and not unread_state:
+                unread_goals = result.get("context_delta", {}).get("goals", {}).get("upsert", [])
+                if result.get("state_ready") and not unread_state and not unread_goals:
                     raw = (
                         json.dumps(payload).encode()
                         if identity is None
                         else resolve_initial_state(payload, result, current_turn())
                     )
                     break
-                if unread_state:
+                if unread_state or unread_goals:
                     result = {
                         **result,
                         "error": "existing_state_not_reviewed",
                         "newly_exposed_state_entries": unread_state,
+                        "newly_exposed_goals": unread_goals,
                     }
                 if attempt == 1:
                     raise CodexCliProtocolError(
@@ -666,7 +702,8 @@ as new.
                         {
                             "instruction": "The previous submission was not published. "
                             "If error is existing_state_not_reviewed, identity is accepted, but "
-                            "existing State arrived only after your answer. Read current_context "
+                            "existing State or Goal context arrived only after your answer. "
+                            "Read current_context "
                             "and reconsider source comparisons and proposed changes, including "
                             "no-change judgments and answers owned by other Objects. Return "
                             "identity_batch:null; no extra identity finish is needed. "
@@ -723,6 +760,7 @@ as new.
             return _parse_belief_reconciliation_response(final_request, corrected)
 
     supports_investigation_lookup = True
+    supports_goal_lookup = True
 
     def reconcile_beliefs_with_search(
         self,
@@ -730,6 +768,7 @@ as new.
         execute_search: InlineSearchExecutor,
         current_turn: Callable[[], SemanticTurnRequest],
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> BeliefReconciliationOutput:
         from fyralis.providers.state_review_session import (
             GUIDANCE as STATE_REVIEW_GUIDANCE,
@@ -748,6 +787,15 @@ as new.
             request,
             execute_search,
             lookup_investigations=lookup_investigations,
+            lookup_goals=(
+                lambda query: lookup_goals(
+                    goal_wire.parse_lookup(
+                        reconciliation_request(current_turn()), query
+                    ).model_dump(mode="json")
+                )
+            )
+            if lookup_goals is not None
+            else None,
             state_review_tools=review_session.tools,
             refresh_context=lambda: delivery.update(
                 _belief_reconciliation_payload(reconciliation_request(current_turn()))
@@ -1619,6 +1667,7 @@ def _mcp_command_config(
     learning_pass: bool = False,
     state_review_enabled: bool = False,
     investigation_lookup_enabled: bool = False,
+    goal_lookup_enabled: bool = False,
 ) -> tuple[str, ...]:
     tool_timeout = max(0.1, min(60.0, provider_timeout_seconds * 0.8))
     prefix = "mcp_servers.fyralis_search"
@@ -1649,6 +1698,8 @@ def _mcp_command_config(
         names += ("stage_state_changes", "amend_state_changes")
     if investigation_lookup_enabled:
         names += ("lookup_investigations",)
+    if goal_lookup_enabled:
+        names += ("lookup_goals",)
     tool_config = tuple(
         value
         for name in names
@@ -1726,6 +1777,16 @@ regenerate frozen siblings.
 
 """
         + write_guidance
+        + (
+            goal_wire.GUIDANCE
+            if SemanticToolName.UPDATE_GOAL in request.allowed_tools
+            else "Goals are attributed intent, not Evidence or completion proof. "
+            "Verify factual claims "
+            "against original Evidence and preserve independent commitments and forecasts.\n"
+            if request.goals
+            else ""
+        )
+        + (goal_gap_wire.GUIDANCE if request.allow_goal_gap else "")
         + "\nSEMANTIC_TURN_REQUEST_JSON_BEGIN\n"
         + json.dumps(
             _provider_payload(request),
@@ -1753,6 +1814,9 @@ If a missing authoritative record determines a consequential fact, Search before
 absence. Search is exclusive.
 
 """
+    goal_guidance = (
+        goal_wire.GUIDANCE if SemanticToolName.UPDATE_GOAL in request.allowed_tools else ""
+    )
     investigation_guidance = ""
     if investigation_tools & set(request.allowed_tools):
         investigation_guidance = """\
@@ -1798,6 +1862,12 @@ faulty basis. Either decision still requires independent trigger accounting: wri
 or put the trigger in `no_change_evidence_handles`; decision Evidence alone does not account for it.
 
 """
+        if SemanticToolName.OPEN_INVESTIGATION not in request.allowed_tools:
+            investigation_guidance += (
+                "Opening is disabled for this request. Omit investigation_assessment entirely "
+                "and keep open_investigations empty. You may still return permitted decisions "
+                "for issued activated inquiries; omission carries an inquiry unchanged.\n\n"
+            )
     repair_guidance = ""
     if request.protocol_issue_codes:
         repair_guidance = """\
@@ -1883,6 +1953,7 @@ visible_support_only permits unaffected in this wire format. Synthesized entries
 """
         + search_guidance
         + investigation_guidance
+        + goal_guidance
         + repair_guidance
         + catalog_guidance
         + """\
@@ -2116,6 +2187,14 @@ def _belief_reconciliation_payload(
             handle.token for handle in request.required_state_review_entry_handles
         ],
     }
+    if SemanticToolName.OPEN_INVESTIGATION in request.allowed_tools:
+        payload["max_new_investigations_per_run"] = request.max_new_investigations_per_run
+    if (
+        request.goals
+        or request.goal_lookup_results
+        or SemanticToolName.UPDATE_GOAL in request.allowed_tools
+    ):
+        payload.update(goal_wire.context(request))
     if request.stable_questions:
         payload["stable_question_catalog"] = [
             {
@@ -2168,6 +2247,9 @@ def _provider_payload(request: SemanticTurnRequest) -> dict[str, object]:
         )
         if isinstance(token, str)
     }
+    for goal in request.goals:
+        model_object_tokens.add(goal.owner.token)
+        model_object_tokens.update(item.token for item in goal.grounded_objects)
     raw_context = payload["context"]
     raw_search_results = payload.get("search_results", [])
     catalog_contexts: list[object] = [raw_context]
@@ -2238,6 +2320,12 @@ def _provider_payload(request: SemanticTurnRequest) -> dict[str, object]:
         ),
         "remaining_search_rounds": payload["remaining_search_rounds"],
     }
+    if (
+        request.goals
+        or request.goal_lookup_results
+        or SemanticToolName.UPDATE_GOAL in request.allowed_tools
+    ):
+        result.update(goal_wire.context(request))
     if request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION:
         result["inline_search"] = {
             "tool": SemanticToolName.SEARCH_MEMORY.value,
@@ -2848,6 +2936,7 @@ def _belief_reconciliation_output_schema(
     max_issued_beliefs_per_object = max((len(item.beliefs) for item in request.objects), default=0)
     investigation_tokens = [item.handle.token for item in request.activated_investigations]
     issued_handle = {"type": "string", "pattern": r"^h_[a-zA-Z0-9_-]+$"}
+    issued_investigation_handle = {"type": "string", "pattern": r"^ih_[a-zA-Z0-9_-]+$"}
     nullable_belief: dict[str, object] = {
         "anyOf": [
             (
@@ -3015,7 +3104,7 @@ def _belief_reconciliation_output_schema(
     investigation_decision = _object_schema(
         {
             "investigation": (
-                issued_handle
+                issued_investigation_handle
                 if dynamic_identity
                 else (
                     {"type": "string", "enum": investigation_tokens}
@@ -3062,7 +3151,7 @@ def _belief_reconciliation_output_schema(
         "open_investigations": {
             "type": "array",
             "items": investigation_opening,
-            "maxItems": 8 if can_open else 0,
+            "maxItems": request.max_new_investigations_per_run if can_open else 0,
         },
         "investigation_decisions": {
             "type": "array",
@@ -3083,7 +3172,7 @@ def _belief_reconciliation_output_schema(
         covered_investigation: dict[str, object] = {
             "anyOf": [
                 *(
-                    [issued_handle]
+                    [issued_investigation_handle]
                     if dynamic_identity
                     else (
                         [{"type": "string", "enum": investigation_tokens}]
@@ -3106,6 +3195,10 @@ def _belief_reconciliation_output_schema(
         "items": {"type": "string", "enum": trigger_tokens},
         "maxItems": len(trigger_tokens),
     }
+    if SemanticToolName.UPDATE_GOAL in request.allowed_tools:
+        finalization_properties["goal_updates"] = goal_wire.schema(
+            request, dynamic=dynamic_identity
+        )
     finalization = _object_schema(finalization_properties)
     variants: list[dict[str, object]] = []
     if can_search:
@@ -3119,6 +3212,15 @@ def _belief_reconciliation_output_schema(
                         "minItems": 1,
                         "maxItems": request.max_questions_per_search,
                     },
+                }
+            )
+        )
+    if not native and SemanticToolName.LOOKUP_GOALS in request.allowed_tools:
+        variants.append(
+            _object_schema(
+                {
+                    "kind": {"type": "string", "const": "lookup_goals"},
+                    "query": goal_wire.lookup_schema(request),
                 }
             )
         )
@@ -3253,6 +3355,20 @@ def _response_schema(
 
 
 def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[str, object]:
+    if tool == SemanticToolName.LOOKUP_GOALS:
+        lookup = goal_wire.lookup_schema(reconciliation_request(request))
+        lookup["properties"]["tool"] = {"type": "string", "const": "lookup_goals"}
+        lookup["required"].append("tool")
+        return lookup
+    if tool == SemanticToolName.UPDATE_GOAL:
+        projected = reconciliation_request(request)
+        variants = goal_wire.schema(
+            projected, dynamic=request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+        )["items"]["anyOf"]
+        for variant in variants:
+            variant["properties"]["tool"] = {"type": "string", "const": "update_goal"}
+            variant["required"].append("tool")
+        return {"anyOf": variants}
     string = {"type": "string", "minLength": 1}
     evidence_tokens = sorted(_issued_handles(request, HandleKind.EVIDENCE))
     object_tokens = sorted(_issued_handles(request, HandleKind.OBJECT))
@@ -3547,6 +3663,16 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
             },
             coverage_statement=string,
         )
+        if request.allow_goal_gap:
+            properties["goal_gap"] = goal_gap_wire.schema(
+                sorted(item.token for item in request.model_evidence_handles),
+                object_tokens,
+                sorted(
+                    item.investigation_id
+                    for item in request.question_uncertainties
+                    if item.investigation_id is not None
+                ),
+            )
     else:  # pragma: no cover - the enum is exhaustively handled above
         raise TypeError(f"unsupported Semantic tool {tool!r}")
     return _object_schema(properties)
@@ -3572,6 +3698,14 @@ def _parse_belief_reconciliation_response(
     if not isinstance(response, dict):
         raise TypeError("reconciliation response body must be an object")
     kind = _required_string(response, "kind")
+    if kind == "lookup_goals":
+        if request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION:
+            raise ValueError("native Goal lookup cannot be a terminal response")
+        if set(response) != {"kind", "query"}:
+            raise ValueError("Goal lookup has an invalid envelope")
+        return BeliefReconciliationOutput(
+            goal_lookup=goal_wire.parse_lookup(request, response["query"])
+        )
     if kind == "search":
         if request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION:
             raise ValueError("native Search cannot be a terminal response")
@@ -3590,6 +3724,10 @@ def _parse_belief_reconciliation_response(
     can_open = SemanticToolName.OPEN_INVESTIGATION in request.allowed_tools
     if can_open:
         expected_finalization.add("investigation_assessment")
+    # A missing or malformed enabled Goal sibling is an explicit scoped rejection.
+    # Unknown envelope fields and malformed State still fail the whole protocol.
+    if "goal_updates" in response:
+        expected_finalization.add("goal_updates")
     if kind != "finalize" or set(response) != expected_finalization:
         raise ValueError("reconciliation response has an invalid envelope")
     payload = response
@@ -3847,7 +3985,14 @@ def _parse_belief_reconciliation_response(
                     evidence_handles=evidence,
                 )
             )
+    goal_updates, goal_rejection = (
+        goal_wire.parse(request, payload.get("goal_updates"))
+        if SemanticToolName.UPDATE_GOAL in request.allowed_tools or "goal_updates" in payload
+        else ((), None)
+    )
     return BeliefReconciliationOutput(
+        goal_updates=goal_updates,
+        goal_rejection=goal_rejection,
         objects=tuple(objects),
         open_investigations=openings,
         investigation_decisions=tuple(decisions),
@@ -3880,14 +4025,21 @@ def _parse_transport_response(
         )
     }
     calls: list[SemanticCall] = []
+    raw_goals = []
     for raw in raw_calls:
         if not isinstance(raw, dict):
             raise TypeError("one semantic call is not an object")
         tool = _required_string(raw, "tool")
         if tool not in allowed:
             raise ValueError("semantic tool is not allowed for this turn")
-        calls.append(_parse_transport_call(request, tool, raw))
-    return SemanticTurnResponse(calls=tuple(calls))
+        if tool == SemanticToolName.UPDATE_GOAL:
+            raw_goals.append({key: value for key, value in raw.items() if key != "tool"})
+        else:
+            calls.append(_parse_transport_call(request, tool, raw))
+    updates, rejection = (
+        goal_wire.parse(reconciliation_request(request), raw_goals) if raw_goals else ((), None)
+    )
+    return SemanticTurnResponse(calls=(*calls, *updates), goal_rejection=rejection)
 
 
 def _parse_transport_call(
@@ -3905,6 +4057,10 @@ def _parse_transport_call(
     def object_handle(token: str, issued: dict[str, RunHandle]) -> RunHandle:
         return _resolved_dynamic_token(request, token, issued, HandleKind.OBJECT)
 
+    if tool == SemanticToolName.LOOKUP_GOALS:
+        return goal_wire.parse_lookup(
+            reconciliation_request(request), {k: v for k, v in raw.items() if k != "tool"}
+        )
     if tool == SemanticToolName.SEARCH_MEMORY:
         return SearchCall(questions=tuple(_string_list(raw, "questions")))
     if tool == SemanticToolName.REMEMBER:
@@ -4071,11 +4227,23 @@ def _parse_transport_call(
         segments = raw.get("segments")
         if not isinstance(segments, list):
             raise TypeError("answer segments must be an array")
+        gap, gap_rejection = goal_gap_wire.parse(
+            request,
+            raw.get("goal_gap"),
+            evidence={
+                token: handle
+                for token, handle in evidence.items()
+                if handle in request.model_evidence_handles
+            },
+            objects=_handle_map(request, HandleKind.OBJECT),
+        )
         return AnswerCall(
             segments=tuple(
                 _parse_answer_segment(item, evidence) for item in segments if isinstance(item, dict)
             ),
             coverage_statement=_required_string(raw, "coverage_statement"),
+            goal_gap=gap,
+            goal_gap_rejection=gap_rejection,
         )
     raise ValueError("unsupported semantic tool")
 

@@ -1520,3 +1520,22 @@ The original audit's separate behavior boundaries remain explicit: real-account 
 continuous native Learning activation and semantic-ranking/prompt experiments require their own
 qualification. State-review regrouping retains its previously agreed deferral. No unfinished
 mechanical cleanup is relabeled as deferred, and no live/production proof is inferred.
+
+
+## 2026-09-16 — Declared Goal release boundary
+
+The authorized initial Goal core admits declared pursuits. Inferred-Goal admission, contribution or
+dependency graphs, action execution, background extraction, broad ranking/caching and automatic
+company-wide backfill remain outside this release, as scoped in the accepted implementation plan.
+Normal defaults remain State-only; explicit `--goals` uses the same existing runtime.
+
+Completed: bounded reviewed adoption cleanup now closes explicitly selected duplicate current-target
+State through existing lifecycle admission, after exact admitted-Goal checks. Tests preserve independent
+forecasts/history and reject changed selection/access. No existing company data was cleaned up.
+Automatic backfill remains outside scope; matching target text alone is never a migration decision. No temporary dual-write or alternate extractor
+was introduced. Prior history and proof wrappers remain reproducibility evidence.
+
+Privileged correction of a revoked/replaced predecessor and explicit resolution/clearing of historical
+processing warnings require a separately governed design; current reads/writes fail closed or retain
+a conservative warning. This entry records the release boundary rather than claiming an unimplemented
+maintenance feature or broad production activation has been completed.

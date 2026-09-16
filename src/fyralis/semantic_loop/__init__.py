@@ -52,6 +52,12 @@ from fyralis.semantic_loop.errors import (
     SemanticRunError,
     SemanticRunLeaseLost,
 )
+from fyralis.semantic_loop.goal_gap import (
+    GoalGapAnswerDetails,
+    GoalGapInquiryProposal,
+    GoalGapRejection,
+    reject_goal_gap,
+)
 from fyralis.semantic_loop.investigations import (
     InvestigationActivation,
     InvestigationCapacityExceeded,
@@ -163,6 +169,7 @@ from fyralis.semantic_loop.types import (
     ContinueInvestigationCall,
     DossierSourceGroup,
     HistoricalObjectStateContext,
+    InquiryReadReceipt,
     InvestigationActivationRoute,
     InvestigationDisposition,
     InvestigationDurability,
@@ -174,6 +181,7 @@ from fyralis.semantic_loop.types import (
     ObjectLocalStateContext,
     ObjectLocalStateEntryContext,
     PriorSearch,
+    QuestionInputClosure,
     RejectInvestigationCall,
     ResolveInvestigationCall,
     RunCapability,
@@ -197,6 +205,7 @@ from fyralis.semantic_loop.types import (
 )
 
 __all__ = [
+    "GOAL_READING_GUIDANCE",
     "INLINE_SEARCH_GUIDANCE",
     "INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION",
     "INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION",
@@ -225,6 +234,22 @@ __all__ = [
     "ContinueInvestigationCall",
     "DeadlineModel",
     "DossierSourceGroup",
+    "GoalAdoptionSelection",
+    "GoalContext",
+    "GoalDisposition",
+    "GoalGapAnswerDetails",
+    "GoalGapInquiryProposal",
+    "GoalGapRejection",
+    "GoalHandle",
+    "GoalLookupCall",
+    "GoalLookupReceipt",
+    "GoalOperation",
+    "GoalReceipt",
+    "GoalRejection",
+    "GoalSnapshot",
+    "GoalStoreConflict",
+    "GoalUpdateCall",
+    "GoalVersion",
     "GroundingAdmissionError",
     "HandleAdmissionError",
     "HistoricalObjectStateContext",
@@ -232,6 +257,7 @@ __all__ = [
     "InlineSearchExecutor",
     "InlineSearchQuestions",
     "InlineSearchResult",
+    "InquiryReadReceipt",
     "InvestigateCall",
     "InvestigationActivation",
     "InvestigationActivationRoute",
@@ -283,6 +309,7 @@ __all__ = [
     "ObjectLocalStateRecord",
     "ObjectLocalStateRevisionSupportMode",
     "PayloadRenderer",
+    "PostgresGoalStore",
     "PostgresInvestigationStore",
     "PostgresLearningStateWriter",
     "PostgresObjectLocalStateStore",
@@ -290,6 +317,7 @@ __all__ = [
     "PostgresScientificLearningLoop",
     "PriorSearch",
     "PromptRenderer",
+    "QuestionInputClosure",
     "ReconciledBelief",
     "ReconciledObject",
     "ReconciliationBeliefContext",
@@ -305,6 +333,7 @@ __all__ = [
     "ReplaceCall",
     "ResolveInvestigationCall",
     "RetireCall",
+    "ReviewedGoalDuplicate",
     "RunCapability",
     "RunMode",
     "SameAsCall",
@@ -349,11 +378,14 @@ __all__ = [
     "TriggerSemanticDisposition",
     "TrustedAdmission",
     "UpdateObjectStateCall",
+    "admit_goal_declaration",
+    "adopt_reviewed_goal_duplicates",
     "apply_reference_repair",
     "citation_tokens",
     "compact_search_results",
     "compile_reconciliation",
     "escape_reserved_citations",
+    "goal_digest",
     "learning_discovery_instructions",
     "learning_hypothesis_instructions",
     "make_object_local_state_entry_effect",
@@ -364,6 +396,7 @@ __all__ = [
     "prepare_reference_repair",
     "reconciliation_request",
     "reference_repair_schema",
+    "reject_goal_gap",
     "render_learning_discovery_prompt",
     "render_learning_hypothesis_batch_prompt",
     "render_learning_hypothesis_prompt",
@@ -373,11 +406,35 @@ __all__ = [
     "unsupported_quote_feedback",
     "validate_learning_assessment_references",
     "validate_learning_hypothesis_batch_output",
+    "verify_goal_lookup_receipt",
 ]
 
 from fyralis.semantic_loop import question_review as question_review
 from fyralis.semantic_loop.belief_reconciliation import (
     resolve_initial_state,
+)
+from fyralis.semantic_loop.goal_admission import admit_goal_declaration
+from fyralis.semantic_loop.goal_adoption import (
+    GoalAdoptionSelection,
+    ReviewedGoalDuplicate,
+    adopt_reviewed_goal_duplicates,
+)
+from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt, verify_goal_lookup_receipt
+from fyralis.semantic_loop.goal_reading import GOAL_READING_GUIDANCE
+from fyralis.semantic_loop.goal_store import PostgresGoalStore
+from fyralis.semantic_loop.goals import (
+    GoalContext,
+    GoalDisposition,
+    GoalHandle,
+    GoalLookupCall,
+    GoalOperation,
+    GoalReceipt,
+    GoalRejection,
+    GoalSnapshot,
+    GoalStoreConflict,
+    GoalUpdateCall,
+    GoalVersion,
+    goal_digest,
 )
 from fyralis.semantic_loop.learning_inquiry_repair import (
     INQUIRY_BASIS_REPAIR_GUIDANCE,

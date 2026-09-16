@@ -241,6 +241,7 @@ class CodexSearchMcpServer:
         identity_batch_tools: dict[str, Callable[..., dict[str, object]]] | None = None,
         state_review_tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
         lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
     ) -> None:
         if identity_batch_tools is not None and any(
             x is not None
@@ -296,7 +297,11 @@ class CodexSearchMcpServer:
 
         self._register_identity_batch(identity_batch_tools, strict_arguments)
 
-        if state_review_tools is not None or lookup_investigations is not None:
+        if (
+            state_review_tools is not None
+            or lookup_investigations is not None
+            or lookup_goals is not None
+        ):
             if state_review_tools is not None and (
                 learning_search is not None or learning_pass_tools is not None
             ):
@@ -314,6 +319,7 @@ class CodexSearchMcpServer:
         self._register_state_review(state_review_tools, strict_arguments)
 
         self._register_investigations(lookup_investigations, strict_arguments)
+        self._register_goals(lookup_goals, strict_arguments)
 
         self._register_identity_lookup(lookup_identity)
 
@@ -505,6 +511,42 @@ class CodexSearchMcpServer:
             )
             def amend_state_changes(amendment: dict[str, Any]) -> dict[str, object]:
                 return review_result("amend", amendment)
+
+    def _register_goals(
+        self,
+        lookup_goals: Callable[[dict[str, Any]], dict[str, Any]] | None,
+        strict_arguments: _StrictSearchArguments,
+    ) -> None:
+        if lookup_goals is None:
+            return
+        assert strict_arguments.pass_arguments is not None
+        strict_arguments.pass_arguments["lookup_goals"] = {"query"}
+
+        @self._mcp.tool(
+            name="lookup_goals",
+            structured_output=True,
+            description="Read-only bounded Goal catalog or target-history lookup. Query has owner "
+            "(issued Object handle or null), objects (issued Object handles), goal (issued Goal "
+            "handle or null), cursor (returned opaque cursor or null), limit (1..32). "
+            "History uses goal only. Catalog uses owner or objects. Preserve scope while paging.",
+        )
+        def lookup_goals_tool(query: dict[str, Any]) -> dict[str, object]:
+            with self._execution_lock:
+                try:
+                    result = lookup_goals(query)
+                    if self._refresh_context is not None:
+                        result = {**result, "context_delta": self._refresh_context()}
+                except (ValueError, TypeError, KeyError) as error:
+                    result = {
+                        "status": "rejected",
+                        "reason": str(error),
+                        "instruction": "Use only currently issued handles and a cursor returned "
+                        "for the exact scope.",
+                    }
+                self._emit_tool_result(
+                    {"event": "goal_lookup_result", "result": result, **self._event_context}
+                )
+                return result
 
     def _register_investigations(
         self,

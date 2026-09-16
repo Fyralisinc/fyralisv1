@@ -1,9 +1,28 @@
 # Current implementation context
 
-Updated 2026-09-16 after the authorized main-branch cleanup. Baseline: `632e581c`.
-All items in the [56-item checklist](../plans/cleanup-checklist-20260916.md) are addressed.
-The isolated current gate passes all 1,890 tests; source is net 7,168 lines smaller including new
-files and frontend formatting. Changes are local and uncommitted. This is provider-free proof.
+Updated 2026-09-16 for the declared Goal implementation on isolated branch `codex/goal-layer`,
+based on verified local main `17783168`. The underlying 56-item cleanup remains the baseline;
+its historical 1,890-test result is preserved below in the journey, not attributed to this branch.
+The Goal change is additive and explicitly selected. Existing company databases and main are
+unchanged. Qualification and exact candidate-byte limits are recorded in
+[Goal implementation report](../reports/goal-layer-20260916.md). The frozen full suite passed 2,004
+tests; a final narrow recovery repair passed 182 affected-path checks. The report preserves the
+exact before/after proof boundary and code manifests.
+
+Explicit authenticated user declarations are also available through `app.goal_declarations.create`
+and a mountable `POST /goals` ASGI adapter. They preserve user wording as original Evidence and
+create canonical Goals without model inference. The host must supply authentication and an
+owner-specific declaration authorizer; the default denies writes. See the separate
+[external declaration report](../reports/goal-declarations-20260916.md) for its newer proof boundary.
+
+The Goal-gap backend is implemented under the approved
+[plan](../plans/fyralis-v1-goal-gap.md): scoped released assessments, history/freshness, independent
+refresh, supporting inquiries and authenticated factual replies. Bounded qualification completed: the final live source-to-recovery scenario passed, including
+actual Search, two inquiry resolutions, automatic reassessment and zero-call replay. Earlier semantic
+and native-protocol failures are preserved; broad regression and post-fix proof remain separately
+identified in the report.
+Existing Goal proof above predates the extension. See the
+[gap implementation report](../reports/goal-gap-implementation-20260916.md) for current evidence.
 
 ## Architecture and selected flow
 
@@ -11,6 +30,15 @@ Source adapters normalize immutable Evidence. Identity establishes governed Obje
 uses authorized Retrieval/Search to revise independent Object State questions. Scientific Learning
 uses observed State history and original Evidence; answered questions pass final citation/access
 checks. State is derived orientation, never independent source authority.
+
+An explicitly selected declared Goal capability records continuing desired outcomes separately
+from State's forecasts, commitments, progress and outcomes. Immutable Goal versions carry complete
+Evidence support and stable Object ownership. One existing conversation proposes both; a rejected
+Goal does not discard valid State. Goal questions use normal Search/citation release and warn about
+authorized rejected processing. `scripts/run_current.py ... --goals` selects this capability;
+normal State-only defaults remain unchanged. Bounded catalog/history lookup uses the same gateway;
+selected QA compares target history with State source discovery. An explicit reviewed adoption API
+closes only selected duplicate target entries. Goal does not grant authority to act for its owner.
 
 `app/compose.py` owns runtime wiring. `providers` owns transport and budgeting; `semantic_loop` owns
 review/admission/writing. Evaluation and CompanyYear tooling are outside the installed package.
@@ -25,7 +53,7 @@ inspects the resolved selection and executes shared assimilation or independent 
 
 ## Current boundaries
 
-- User requires every original cleanup item and fewer total Python lines including new tooling.
+- The earlier mechanical cleanup is complete; Goal is a separately authorized feature addition.
 - Historical receipt/SQL bytes remain evidence. Existing databases are untouched by this cleanup.
 - Current invocation accounting measures transport bytes and reported tokens; allowances apply
   before each physical call. An in-flight call may exceed the remainder.
@@ -33,10 +61,19 @@ inspects the resolved selection and executes shared assimilation or independent 
   candidates; oversized requests fail before embeddings. No approximate index is claimed.
 - Composition validates provider-aware semantic/workflow leases; expired-owner fences remain.
 - Scoped failed Learning inspection/resume preserves prior failures and refuses indeterminate work.
-- The complete current gate passes from an isolated checkout without ignored artifacts or old Git history.
+- The baseline cleanup gate passed from an isolated checkout without ignored artifacts or old Git
+  history. Current Goal candidate verification is recorded in its separate closeout receipt.
 - State review regrouping remains explicitly deferred. Prompt/semantic-policy experiments must be
   separated from mechanical cleanup and qualified against preserved controls.
 - Current tests require PostgreSQL; retained evaluation fixtures are a separate optional gate.
+
+- Goal qualification is bounded to declared pursuits. Inferred intent, automatic broad activation,
+  full-company target-State migration, privileged correction of hidden predecessors and action
+  execution are outside this release. Existing target-bearing State/history remains preserved.
+- New migrations `043_goals.sql`, `044_goal_rejection_scope.sql` and `045_goal_lookup_receipts.sql` append to the unchanged historical
+  bundle. Only dedicated test/pilot databases were migrated here. Prior failed receipts remain evidence.
+- Read-only Goal warnings require current visibility of their complete recorded input scope, not
+  merely a public trigger. No warning is inferred from private processing metadata.
 
 ## Navigation
 

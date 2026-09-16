@@ -107,7 +107,13 @@
         "semantic_runs/039_investigation_novelty.sql",
         "semantic_runs/040_learning_pending_work.sql",
         "semantic_runs/041_synthesized_evidence_capacity.sql",
-        "semantic_runs/042_learning_recovery_history.sql"
+        "semantic_runs/042_learning_recovery_history.sql",
+        "semantic_runs/043_goals.sql",
+        "semantic_runs/044_goal_rejection_scope.sql",
+        "semantic_runs/045_goal_lookup_receipts.sql",
+        "semantic_runs/046_goal_gap_assessments.sql",
+        "semantic_runs/047_goal_gap_change_delivery.sql",
+        "semantic_runs/048_goal_gap_inquiries.sql"
       ]
     },
     {
@@ -117,14 +123,16 @@
         "workflow_assimilation/002_batches.sql",
         "workflow_assimilation/003_reconciliation_fence_indexes.sql",
         "workflow_assimilation/004_shared_identity.sql",
-        "workflow_assimilation/005_identity_recovery.sql"
+        "workflow_assimilation/005_identity_recovery.sql",
+        "workflow_assimilation/006_gap_processing_changes.sql"
       ]
     },
     {
       "name": "workflow_reconciliation",
       "migrations": [
         "workflow_reconciliation/001_schema.sql",
-        "workflow_reconciliation/002_admissions.sql"
+        "workflow_reconciliation/002_admissions.sql",
+        "workflow_reconciliation/003_gap_processing_changes.sql"
       ]
     }
   ]

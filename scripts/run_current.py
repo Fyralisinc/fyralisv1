@@ -20,6 +20,7 @@ from fyralis.providers.conversation_usage import ConversationBudget
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    RunCapability,
     SemanticExecutionConfig,
 )
 from fyralis.workflows import SharedIdentitySessions
@@ -28,8 +29,28 @@ from fyralis.workflows import SharedIdentitySessions
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "action", choices=("inspect", "assimilate", "learn", "learning-status", "resume-learning")
+        "action",
+        choices=(
+            "inspect",
+            "assimilate",
+            "learn",
+            "learning-status",
+            "resume-learning",
+            "refresh-gaps",
+        ),
     )
+    parser.add_argument(
+        "--goals",
+        action="store_true",
+        help="Enable declared Goal updates in the shared assimilation conversation (or inspect it)",
+    )
+    parser.add_argument(
+        "--gap-owner-object-id",
+        action="append",
+        default=[],
+        help="Explicit owner scope authorized for this bounded gap worker invocation",
+    )
+    parser.add_argument("--max-gap-refreshes", type=int, default=1)
     parser.add_argument("--job-id")
     parser.add_argument("--tenant")
     parser.add_argument("--principal")
@@ -47,6 +68,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-input-bytes", type=int, default=20_000_000)
     parser.add_argument("--max-input-tokens", type=int, default=2_000_000)
     args = parser.parse_args(argv)
+    if args.goals and args.action not in {"inspect", "assimilate"}:
+        parser.error("--goals applies only to inspect or assimilate")
+    if args.action == "refresh-gaps" and not args.gap_owner_object_id:
+        parser.error("refresh-gaps requires at least one --gap-owner-object-id")
+    if not 1 <= args.max_gap_refreshes <= 16:
+        parser.error("--max-gap-refreshes must be between 1 and 16")
     budget = ConversationBudget(
         calls=args.max_calls, input_bytes=args.max_input_bytes, input_tokens=args.max_input_tokens
     )
@@ -136,8 +163,21 @@ def main(argv: list[str] | None = None) -> int:
         connect,
         provider,
         identity_model=provider,
+        goal_gap_authorizer=lambda principal, goal: (
+            args.action == "refresh-gaps"
+            and args.authorize_live
+            and str(goal.owner_object_id) in args.gap_owner_object_id
+        ),
+        goal_gap_worker_authorizer=lambda principal: (
+            args.action == "refresh-gaps" and args.authorize_live
+        ),
         scientific_learning_model=provider,
         belief_reconciliation_model=provider,
+        normal_write_capabilities=(
+            frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunCapability.GOAL})
+            if args.goals
+            else None
+        ),
         semantic_config=SemanticExecutionConfig(
             provider_id="codex-cli",
             model_version=f"{args.model}:{args.reasoning_effort}",
@@ -145,12 +185,18 @@ def main(argv: list[str] | None = None) -> int:
             protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
         ),
     )
+    selected_capabilities = sorted(capability.value for capability in app.normal_write_capabilities)
     selection = {
+        "normal_write_capabilities": selected_capabilities,
+        "goal_contract_version": "goal-v1" if args.goals else None,
         "ingestion": "canonical Evidence held with append_for_identity",
         "identity_and_assimilation": "SharedIdentityBatchRunner.reconcile_identity_batch",
         "question_semantics": "ReconciliationSemanticModel with native Search",
         "learning": "standalone frontier and seeds; independent five-batch worker",
         "embeddings": "disabled",
+        "goal_gaps": "independent bounded worker; ordinary selected-Goal QA and Search",
+        "gap_owner_object_ids": args.gap_owner_object_id,
+        "max_gap_refreshes": args.max_gap_refreshes,
         "workflow_lease_seconds": app.workflow_lease_duration.total_seconds(),
         "provider": asdict(provider.config),
         "conversation_allowances": {
@@ -179,6 +225,8 @@ def main(argv: list[str] | None = None) -> int:
         "invocation.json",
         {
             "action": args.action,
+            "normal_write_capabilities": selected_capabilities,
+            "goals": args.goals,
             "principal": principal.model_dump(mode="json"),
             "sources": args.source,
             "fallback_owner": args.fallback_owner_object_id,
@@ -195,6 +243,12 @@ def main(argv: list[str] | None = None) -> int:
         save("result.json", result.model_dump(mode="json"))
         print(result.model_dump_json())
         return 0 if result.acknowledged and result.batch.status == "complete" else 1
+    if args.action == "refresh-gaps":
+        gap_outcome = app.goal_gap_worker.run_once(principal, max_refreshes=args.max_gap_refreshes)
+        gap_result = gap_outcome.model_dump(mode="json")
+        save("result.json", gap_result)
+        print(json.dumps(gap_result, sort_keys=True))
+        return 1 if gap_outcome.failed else 0
     assert app.learning_worker is not None
     if args.action == "resume-learning":
         resumed = app.learning_worker.resume_failed(principal, args.job_id)

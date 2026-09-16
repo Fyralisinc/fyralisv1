@@ -373,3 +373,42 @@ def test_search_delivery_has_one_material_copy_and_preserves_full_audit(mode):
         asyncio.run(exercise(server))
     assert raw == original
     assert receipts[0]["result"]["search"] == original["search"]
+
+
+def test_goal_lookup_gateway_refreshes_issued_context_and_scopes_rejection():
+    calls = []
+
+    def lookup(query):
+        calls.append(query)
+        if query.get("cursor") == "invented":
+            raise ValueError("Goal cursor was not issued")
+        return {
+            "goals": [{"handle": "goal-issued"}],
+            "next_cursor": "opaque-next",
+            "complete": False,
+        }
+
+    async def exercise(server):
+        async with (
+            httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+            streamable_http_client(server.url, http_client=client) as streams,
+            ClientSession(*streams) as session,
+        ):
+            await session.initialize()
+            listed = await session.list_tools()
+            assert {item.name for item in listed.tools} == {"search_memory", "lookup_goals"}
+            page = await session.call_tool("lookup_goals", {"query": {"cursor": None}})
+            assert not page.is_error
+            assert page.structured_content["next_cursor"] == "opaque-next"
+            assert page.structured_content["context_delta"] == {"goals": ["goal-issued"]}
+            rejected = await session.call_tool("lookup_goals", {"query": {"cursor": "invented"}})
+            assert rejected.structured_content["status"] == "rejected"
+            assert "context_delta" not in rejected.structured_content
+            bad_envelope = await session.call_tool("lookup_goals", {"query": {}, "tenant": "other"})
+            assert bad_envelope.is_error
+
+    with CodexSearchMcpServer(
+        _callback([]), lookup_goals=lookup, refresh_context=lambda: {"goals": ["goal-issued"]}
+    ) as server:
+        asyncio.run(exercise(server))
+    assert len(calls) == 2
