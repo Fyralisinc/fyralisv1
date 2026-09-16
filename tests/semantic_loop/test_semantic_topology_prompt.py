@@ -11,7 +11,7 @@ from fyralis.semantic_loop.types import RunMode, SemanticExecutionConfig, Semant
 
 def test_prompt_versions_and_shared_result_first_contract() -> None:
     assert PROMPT_VERSION == "semantic-state-backed-answering-v73-material-uncertainty"
-    assert STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v77-claim-boundaries"
+    assert STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v79-plural-perspectives"
     assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v55"
     assert SemanticExecutionConfig().prompt_version == PROMPT_VERSION
     assert SemanticExecutionConfig().protocol_version == PROTOCOL_VERSION
@@ -21,6 +21,12 @@ def test_prompt_versions_and_shared_result_first_contract() -> None:
             assert prompt.count(" ".join(OBJECT_STATE_MEANING_GUIDANCE.split())) == 1
             for clause in (
                 "Determine the resulting meaning before choosing",
+                "Company truth can be plural",
+                "State ownership is not source authorship",
+                "Do not choose a winner, invent consensus",
+                "Unexplained contradictions even from the same source remain unresolved",
+                "Before concluding no change",
+                "Distinct attributed perspectives are not redundant copies",
                 "Distinguish identity-defining scope from changeable answer values",
                 "do not prove every claim concerns that time",
                 "Do not preserve a superseded operative claim "

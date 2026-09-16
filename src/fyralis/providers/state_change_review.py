@@ -131,10 +131,11 @@ class StateChangeReview:
         for item in compact:
             for source in item.pop("evidence"):
                 sources[source["handle"]] = source
-            proposal = item.pop("proposed_change")
-            proposal_id = "change_" + _digest(proposal)[:16]
-            proposals[proposal_id] = dict(proposal, change_id=proposal_id)
-            item["change_id"] = proposal_id
+            proposal = item.pop("proposed_change", None)
+            if proposal is not None:
+                proposal_id = "change_" + _digest(proposal)[:16]
+                proposals[proposal_id] = dict(proposal, change_id=proposal_id)
+                item["change_id"] = proposal_id
         return {
             "draft_digest": self._digest,
             "settled": not pending,
@@ -143,9 +144,12 @@ class StateChangeReview:
             "evidence": list(sources.values()),
             "retired_review_ids": sorted(previous - self._items.keys()),
             "coverage": "Bounded candidates from issued authorized observed State; not exhaustive.",
-            "instructions": "Amend this draft or explain why each returned answer is unaffected, "
-            "historical, corrected, expired, or relocated. Removed text is review context, not "
-            "a requirement to preserve obsolete wording. Acknowledgment is a model judgment.",
+            "instructions": "Matches nominate comparison, not contradiction or staleness. "
+            "Amend this draft or explain why each answer is unaffected, historical, corrected, "
+            "expired, relocated, a differing perspective, or an unresolved contradiction. "
+            "Preserve attribution, time and scope; an owner label is not a speaker. "
+            "Removed text is review context, not a requirement to preserve obsolete wording. "
+            "Acknowledgment is a model judgment, not proof that perspectives agree.",
         }
 
     def amend(
@@ -254,8 +258,16 @@ class StateChangeReview:
                 dict(removal, object=obj["object"], current_answer="", question=None, removal=True)
                 for removal in obj.get("remove", [])
             )
+        source_checks = [
+            {"source_check": handle.token, "basis_evidence_handles": [handle.token]}
+            for handle in request.trigger_evidence_handles
+            if handle.token in evidence
+        ]
+        sources = {source.handle.token: source for source in request.sources}
         items: dict[str, dict[str, Any]] = {}
-        for change in changes:
+        covered: set[tuple[str, str]] = set()
+        for change in [*changes, *source_checks]:
+            source_check = change.get("source_check")
             target = change.get("belief")
             after = change.get("current_answer") or ""
             before = entries[target][1].statement if target in entries else ""
@@ -264,6 +276,8 @@ class StateChangeReview:
             words = _words(text)
             basis = [evidence[h] for h in change.get("basis_evidence_handles", []) if h in evidence]
             tickets.update(t.lower() for e in basis for t in _TICKET.findall(e.content))
+            if source_check:
+                words = _words(evidence[source_check].content)
             grounded = {
                 h.token
                 for e in basis
@@ -276,8 +290,12 @@ class StateChangeReview:
             for token, (owner, belief) in entries.items():
                 if owner.write_scope == "referenced_close_only" and token != target:
                     continue
+                if source_check and (source_check, token) in covered:
+                    continue
                 other = belief.topic + " " + belief.statement
                 shared = words & _words(other)
+                if source_check:
+                    shared -= _words(owner.canonical_name)
                 exact = tickets & {t.lower() for t in _TICKET.findall(other)}
                 if token == target:
                     rank, reason = 100, "proposed_revision_or_removal"
@@ -291,8 +309,37 @@ class StateChangeReview:
                     continue
                 ranked.append((rank, token, reason))
             ranked.sort(key=lambda item: (-item[0], item[1]))
+            if source_check:
+                # Preserve one narrow, already-grounded cross-owner connection even when
+                # direct-owner word overlap dominates. This nominates review, not truth.
+                linked = []
+                for rank, token, _reason in ranked:
+                    owner, belief = entries[token]
+                    links = {h.token for h in belief.grounded_object_handles} - {owner.object.token}
+                    shared_links = links & grounded
+                    if owner.object.token not in grounded and shared_links:
+                        linked.append((len(shared_links) / len(links), rank, token))
+                linked.sort(key=lambda item: (-item[0], -item[1], item[2]))
+                if linked:
+                    chosen = linked[0][2]
+                    exact_ranked = [item for item in ranked if item[0] >= 50]
+                    bridge = [
+                        item for item in ranked if item[1] == chosen and item not in exact_ranked
+                    ]
+                    remainder = [
+                        item for item in ranked if item not in exact_ranked and item not in bridge
+                    ]
+                    ranked = [*exact_ranked, *bridge, *remainder]
             for _, token, reason in ranked[:7]:
                 owner, belief = entries[token]
+                comparison_evidence = {e.handle.token: e for e in basis}
+                comparison_evidence.update(
+                    {
+                        h.token: evidence[h.token]
+                        for h in belief.basis_evidence_handles
+                        if h.token in evidence
+                    }
+                )
                 item = {
                     "belief": token,
                     "object": owner.object.token,
@@ -304,10 +351,31 @@ class StateChangeReview:
                     if token == target
                     else [],
                     "match": reason,
-                    "proposed_change": change,
-                    "evidence": [{"handle": e.handle.token, "content": e.content} for e in basis],
+                    "review_kind": "source_check" if source_check else "proposed_change",
+                    "evidence": [
+                        {
+                            **e.model_dump(mode="json"),
+                            "handle": e.handle.token,
+                            "source": sources[e.source_handle.token].model_dump(mode="json")
+                            if e.source_handle.token in sources
+                            else None,
+                        }
+                        for e in comparison_evidence.values()
+                    ],
+                    "before_effective_at": belief.effective_at.isoformat()
+                    if belief.effective_at is not None
+                    else None,
+                    "before_basis_evidence_handles": [
+                        h.token for h in belief.basis_evidence_handles
+                    ],
+                    "grounded_object_handles": [h.token for h in belief.grounded_object_handles],
                     "candidate_shortlist_truncated": len(ranked) > 7,
                 }
+                if source_check:
+                    item["source_check"] = source_check
+                else:
+                    item["proposed_change"] = change
+                    covered.update((e.handle.token, token) for e in basis)
                 review_id = "review_" + _digest(item)[:20]
                 items[review_id] = dict(item, review_id=review_id)
         return items

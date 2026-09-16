@@ -13,9 +13,17 @@ from fyralis.semantic_loop import BeliefReconciliationRequest
 GUIDANCE = """
 FOCUSED STATE CHANGE REVIEW
 The private stage_state_changes and amend_state_changes tools stage changes without publishing.
-Before finalizing a revision, removal, or potentially overlapping new answer, call
+Before finalizing a revision, removal, potentially overlapping new answer, or no-change decision
+whose trigger Evidence overlaps issued current answers, call
 stage_state_changes(submission:<your complete proposed final envelope>). It returns one draft
-and a bounded shortlist of affected answers. Read the before/after, removed spans and evidence.
+and a bounded shortlist of possibly affected answers. Source checks may appear even without
+proposed changes. Read the source checks, before/after, removed spans and evidence.
+A match is not a contradiction or an instruction to make accounts agree. Compare attribution,
+time, scope, criteria and modality. Preserve different grounded perspectives and genuinely
+historical claims. Even one source can contradict itself without an established correction;
+retain that uncertainty. Update a current answer only for supported correction or progression,
+not merely a later or different report. State owner is not necessarily the speaker. Acknowledge
+a preserved perspective or unresolved inconsistency with a source-grounded reason.
 Preserve modality as well as content: an obligation, instruction, proposal or condition remains
 one unless Evidence establishes fulfillment. A task marked Done does not independently prove
 every earlier instruction was fulfilled. Keep an unconfirmed requirement as a requirement, not
@@ -35,8 +43,9 @@ single write, not another operation list. Read returned deltas; request Search w
 Once settled, final output is only {"result":{"reviewed_draft":"<draft_digest>"}}.
 Never regenerate operations in final output. An ordinary direct envelope is accepted only
 if trusted staging finds
-no affected-answer review necessary. No-change or genuinely new independent State can avoid an
-extra turn; put that direct envelope inside {"result":<envelope>} in final output.
+no affected-answer review necessary. No-change without relevant source-check candidates or
+genuinely new independent State can avoid an extra turn; put that direct envelope inside
+{"result":<envelope>} in final output.
 Tool staging takes the envelope directly, without a result wrapper. If context changes after
 staging, stage again against current context and settle new review items.
 Do not claim settlement if work remains.

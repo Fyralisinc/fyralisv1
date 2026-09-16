@@ -271,3 +271,139 @@ def test_legacy_identity_noop_cannot_finalize_against_unread_state():
         provider.reconcile_with_identity(
             initial, SharedFixture().context, lambda _: None, apply, lambda: latest
         )
+
+
+@pytest.mark.parametrize("shared", [False, True])
+@pytest.mark.parametrize("acknowledge", [False, True])
+@pytest.mark.parametrize(
+    "before,source,reason",
+    [
+        (
+            "As of July 1, LNS-22 was in progress.",
+            "On July 8, LNS-22 is Done.",
+            "The July 8 completion does not invalidate the explicitly dated July 1 history.",
+        ),
+        (
+            "Mina reports LNS-22 complete; Hana reports LNS-22 still awaiting review. "
+            "No governing correction is established.",
+            "Mina repeats that LNS-22 is complete; this message does not settle Hana's review.",
+            "The repeated Mina account does not supersede Hana's independently attributed "
+            "review account. Preserve both perspectives and their unresolved difference.",
+        ),
+    ],
+)
+def test_native_no_change_requires_source_review_but_can_preserve_perspectives(
+    shared, acknowledge, before, source, reason
+):
+    """Real ordinary/shared MCP finalization cannot use no-change to skip source review."""
+    turn = native_turn()
+    owner = turn.object_state_target_handles[0]
+    evidence = turn.context.visible_evidence[0].model_copy(update={"content": source})
+    turn = turn.model_copy(
+        update={
+            "context": turn.context.model_copy(update={"visible_evidence": (evidence,)}),
+            "object_local_states": (
+                ObjectLocalStateContext(
+                    object_handle=owner,
+                    entries=(
+                        ObjectLocalStateEntryContext(
+                            entry=ObjectLocalStateEntryHandle(token="olste_perspective"),
+                            dimension="What is the recorded LNS-22 account?",
+                            statement=before,
+                        ),
+                    ),
+                ),
+            ),
+        }
+    )
+    terminal = final(owner.token)
+    terminal["response"].pop("investigation_assessment")
+    terminal["response"]["objects"] = []
+    terminal["response"]["no_change_evidence_handles"] = ["h_trigger"]
+    if shared:
+        terminal["identity_batch"] = None
+        terminal = reviewed_fixture(terminal, ["h_trigger"])
+
+    def runner(command, prompt, workspace, timeout, environment):
+        result = terminal
+        if acknowledge:
+            prefix = "mcp_servers.fyralis_search.url="
+            url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
+
+            async def review():
+                async with (
+                    httpx2.AsyncClient(
+                        headers={"Authorization": f"Bearer {next(iter(environment.values()))}"}
+                    ) as http,
+                    streamable_http_client(url, http_client=http) as streams,
+                    ClientSession(*streams) as client,
+                ):
+                    await client.initialize()
+                    staged = await client.call_tool("stage_state_changes", {"submission": terminal})
+                    assert not staged.is_error
+                    packet = staged.structured_content
+                    assert not packet["settled"]
+                    item = next(
+                        i for i in packet["review_items"] if i["belief"] == "olste_perspective"
+                    )
+                    assert item["review_kind"] == "source_check"
+                    assert item["source_check"] == "h_trigger"
+                    assert item["before"] == before
+                    assert item["after"] is None and item["removed_text"] == []
+                    assert any(e["content"] == source for e in packet["evidence"])
+                    unresolved = await client.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "digest": packet["draft_digest"],
+                                "replacements": [],
+                                "acknowledgements": [],
+                            }
+                        },
+                    )
+                    assert not unresolved.structured_content["settled"]
+                    settled = await client.call_tool(
+                        "amend_state_changes",
+                        {
+                            "amendment": {
+                                "digest": packet["draft_digest"],
+                                "replacements": [],
+                                "acknowledgements": [
+                                    {"review_id": i["review_id"], "reason": reason}
+                                    for i in packet["review_items"]
+                                ],
+                            }
+                        },
+                    )
+                    assert settled.structured_content["settled"]
+                    return {"reviewed_draft": settled.structured_content["draft_digest"]}
+
+            result = asyncio.run(review())
+        output = {"result": result}
+        schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
+        jsonschema.validate(output, schema)
+        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(output))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
+
+    def run():
+        if shared:
+            return provider.reconcile_identity_batch(
+                turn,
+                [],
+                lambda _: None,
+                lambda _: {"state_ready": True},
+                lambda _: {},
+                lambda: turn,
+            )
+        return provider.reconcile_beliefs_with_search(turn, lambda _: None, lambda: turn)
+
+    if acknowledge:
+        result = run()
+        assert result.objects == ()
+        assert result.no_change_evidence_handles == (evidence.handle,)
+        assert turn.object_local_states[0].entries[0].statement == before
+    else:
+        with pytest.raises((ValueError, CodexCliProtocolError), match=r"unsettled|invalid"):
+            run()

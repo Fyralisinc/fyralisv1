@@ -1457,3 +1457,14 @@ cases and source-grounded answers; original-memory rewrite and production adopti
 
 2026-09-15 local merge completed at runtime commit f58ab2c9 (fast-forward from a20340c4).
 This closes the local integration gate only; the documented quality limitations remain open.
+
+
+## 2026-09-15 — Defer State review regrouping
+
+Status: deferred. User explicitly requested leaving the current grouping unchanged for now.
+Scope: consolidation of repeated source/State pairs into one review per entry and smaller review
+packets. Owner: State review implementation. Resume only when the user reauthorizes this work;
+qualify a controlled comparison with historical and differing-perspective controls before adoption.
+Preserve the existing bounded per-source review, perspective policy, diagnostic receipts and early
+Object-handle validation. The observed semantic no-change weakness remains open, not fixed or
+reclassified as successful. Current evidence: artifacts/anchor-review-diagnosis-20260915/report.md.

@@ -565,8 +565,16 @@ class ObjectLocalStateEntryContext(Contract):
     supporting_evidence_handles: tuple[RunHandle, ...] = ()
     corroborating_evidence_handles: tuple[RunHandle, ...] = ()
 
+    grounded_object_handles: tuple[RunHandle, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+
     @model_validator(mode="after")
     def coherent_lineage(self) -> "ObjectLocalStateEntryContext":
+        if any(handle.kind != HandleKind.OBJECT for handle in self.grounded_object_handles):
+            raise ValueError("State grounded links require Object handles")
+        if len(self.grounded_object_handles) != len(set(self.grounded_object_handles)):
+            raise ValueError("State grounded Object handles must be unique")
         if self.formation_mode == "synthesized":
             if self.entry_version_id is None or self.learning_receipt_digest is None:
                 raise ValueError("synthesized State context requires exact Learning lineage")

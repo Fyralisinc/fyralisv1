@@ -1,0 +1,58 @@
+{
+  "tenant_id": "rook-shared48",
+  "semantic_run_id": "anchor-selection-aff0c090a4",
+  "mode": "assimilate",
+  "disposition": "completed_with_writes",
+  "semantic_calls": 1,
+  "searches": 0,
+  "repairs": 0,
+  "protocol_corrections": 0,
+  "semantic_repairs": 0,
+  "memory_commit": null,
+  "object_state_receipt": {
+    "updates": [
+      {
+        "object_id": "obj_bf5abe5690dcbdcc72df625f1e245761",
+        "state_version": 14,
+        "effect_digest": "5708b96f660e0325c3ca6ed3d4a271cb55b996ff4f02e2a062a7bbd0e6f312aa"
+      }
+    ],
+    "supports": []
+  },
+  "investigation_receipt": {
+    "opened_investigation_ids": [],
+    "deduplicated_investigation_ids": [],
+    "kept_open_investigation_ids": [
+      "inv_6207c5dc8dfb61a25fdd8a10dd22ded1",
+      "inv_43305006fbf2e6bd766a3499ad586f76",
+      "inv_fd9f240ae161071a9aaae7995d0a5a46"
+    ],
+    "resolved_investigation_ids": [],
+    "rejected_investigation_ids": [],
+    "expired_investigation_ids": [],
+    "open_investigation_backlog": 11,
+    "settlements": []
+  },
+  "no_change": null,
+  "abstain": null,
+  "answer": null,
+  "answer_citations": [],
+  "answer_search_coverage": null,
+  "error_code": null,
+  "trigger_accounting": [
+    {
+      "evidence_id": "ev_39e7cd1f5674c3045291c36a61e177f9",
+      "disposition": "no_change"
+    },
+    {
+      "evidence_id": "ev_a6ac0db1a4747a421ebb6f77f1f9ba4e",
+      "disposition": "contributed"
+    },
+    {
+      "evidence_id": "ev_54a443b84b2a49d6fff859c999381cc7",
+      "disposition": "contributed"
+    }
+  ],
+  "rejected_noncanonical_calls": [],
+  "replayed": false
+}

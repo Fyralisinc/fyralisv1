@@ -2238,6 +2238,15 @@ def _belief_reconciliation_payload(
                         "basis_quality_flags": list(belief.basis_quality_flags),
                         **(
                             {
+                                "grounded_object_handles": [
+                                    h.token for h in belief.grounded_object_handles
+                                ]
+                            }
+                            if belief.grounded_object_handles
+                            else {}
+                        ),
+                        **(
+                            {
                                 "support_capacity": (
                                     "full: use current plus null answer for support, unaffected "
                                     "for no-change, or fully replace; never retain existing meaning"

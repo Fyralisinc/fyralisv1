@@ -139,8 +139,16 @@ class ReconciliationBeliefContext(Contract):
         int, Field(ge=1, le=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE)
     ] = 1
 
+    grounded_object_handles: tuple[RunHandle, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+
     @model_validator(mode="after")
     def quality_flags(self) -> ReconciliationBeliefContext:
+        if any(handle.kind != HandleKind.OBJECT for handle in self.grounded_object_handles):
+            raise ValueError("State grounded links require Object handles")
+        if len(self.grounded_object_handles) != len(set(self.grounded_object_handles)):
+            raise ValueError("State grounded Object handles must be unique")
         if self.basis_quality_flags != tuple(sorted(set(self.basis_quality_flags))):
             raise ValueError("belief quality flags must be unique and ordered")
         if any(handle.kind != HandleKind.EVIDENCE for handle in self.basis_evidence_handles):
@@ -291,6 +299,12 @@ class BeliefReconciliationRequest(Contract):
             for belief in item.beliefs
             for handle in belief.basis_evidence_handles
         }
+        if any(
+            not set(belief.grounded_object_handles) <= set(catalog)
+            for item in self.objects
+            for belief in item.beliefs
+        ):
+            raise ValueError("State grounded links require issued Objects")
         if not belief_basis <= set(evidence):
             raise ValueError("belief basis Evidence must be visible reconciliation Evidence")
         investigation_tokens = tuple(item.handle.token for item in self.activated_investigations)
@@ -1001,6 +1015,7 @@ def _belief_context(entry: ObjectLocalStateEntryContext) -> ReconciliationBelief
         effective_at=entry.effective_at,
         basis_quality_flags=entry.basis_quality_flags,
         basis_evidence_handles=entry.supporting_evidence_handles,
+        grounded_object_handles=entry.grounded_object_handles,
         support_evidence_count=entry.support_evidence_count,
     )
 
@@ -1106,5 +1121,5 @@ def _is_reconciliation_turn(turn: SemanticTurnRequest) -> bool:
         and turn.repair_scope is None
         and RunCapability.OBJECT_STATE in turn.capabilities
         and RunCapability.MEMORY_EDIT not in turn.capabilities
-        and not turn.required_state_review_entry_handles
+        # Required lineage reviews are carried and enforced by the native contract/compiler.
     )

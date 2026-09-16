@@ -1,5 +1,58 @@
 # Implementation journey
 
+Current position (2026-09-15, Anchor persistence closeout): the captured correction now passes
+normal native-MCP/runtime admission and PostgreSQL persistence on a fresh clone, with zero paid
+calls. Exactly one entry revision, all prior history and31+2supporting sources preserved; replay
+changes no database tables. The source-review app fixture is aligned and affected checks pass.
+No mechanical integration blocker found; autonomous semantic no-change reliability remains open,
+and review regrouping remains deferred. No commit/merge/push. See
+artifacts/anchor-persistence-closeout-20260915/report.md.
+
+Anchor linked-State follow-up (2026-09-15): current stored grounded Object links now survive
+State context and native reconciliation delivery, restricted to issued authorized handles. One
+focused cross-owner candidate receives bounded priority after exact-ticket matches; total seven
+per source is unchanged. 429 provider/reconciliation/routing/prompt tests pass, with contracts,
+final lint/types and four selection controls. One isolated live conversation reached the previously
+missed Anchor entry from an empty draft but acknowledged it unchanged: selection PASS, semantic
+recovery FAIL, no State writes. Original/recovery databases and prior history unchanged; replay
+call-free. 86.86s,280284 input(215552cached)/3531 output. Exact ACK rationale was not retained by
+the ephemeral harness. No additional paid run, merge or push; complete recovery remains unqualified.
+Report: artifacts/anchor-selection-20260915/report.md.
+
+Perspective live qualification (2026-09-15): one native conversation on an isolated three-case
+synthetic fixture completed with real PostgreSQL writes and call-free replay. Engineering/Security
+perspectives remain distinct; Sara's same-ID task is Done with old history intact; conflicting Ops
+counts remain attributed and unresolved. Review amended an initial2→0 replacement before publication.
+One paid invocation54.87s,117144input(89344cached)/2407output; zero runtime repairs/Search. Two fixture
+setup failures occurred before provider launch and are preserved. All original/recovery Rook tables
+unchanged. Authored baseline/prebound identities and small context limit proof; Anchor rollback
+shortlist miss and live no-change coverage remain open. No new runtime edits/merge/push.
+Report: artifacts/perspective-live-20260915/report.md.
+
+Perspective-preserving review (2026-09-15), same recovery branch: shared State guidance now
+explicitly preserves attributed disagreement, historical claims and unexplained same-source
+contradictions. Bounded source/State review can activate on no-change drafts; acknowledgment
+can preserve perspectives without rewriting. Source owner is not inferred speaker. Four Rook
+clauses were reclassified from their provenance and remain stale system-current assertions,
+not personal opinions that must agree. Offline captured inputs now surface assignment/acceptance
+omissions; rollback's cross-project dependency still falls outside the seven-per-source shortlist.
+Provider/native MCP regressions, types/lint and public contracts pass after a prompt wording test
+correction. No paid model call, DB rewrite, merge or push; live semantic preservation is unqualified.
+Report: docs/reports/perspective-preserving-state-review-20260915.md.
+
+Targeted Rook recovery (2026-09-15), `codex/rook-targeted-recovery-20260915`: a completed238
+clone was revisited using seven existing sources, without re-ingestion or original DB changes.
+An obsolete required-review dispatch exclusion was repaired;67 focused and14 app tests pass.
+Three reconciliation conversations closed two acceptance inquiries but wrote no State: the four
+known stale answers remained, despite visible correcting material. Changed-proposal review does
+not cover a model decision to propose no changes. One duplicate inquiry was explicitly operator-
+superseded while its canonical deletion unknown stays open. Learning naturally found no new work.
+Three source-cited current/history/comparison answers completed and replayed, bootstrap-only.
+Seven provider invocations include a wrong-name/one-call-limit harness failure; corrected QA passed.
+All83 original tables and clone Evidence/identity/State versions unchanged. Exact provenance and
+remaining semantic gap: artifacts/rook-targeted-recovery-20260915/report.md.
+This is partial recovery, not full semantic repair; branch is not merged or pushed.
+
 Merged into local main (2026-09-15): qualified semantic-consistency runtime commit f58ab2c9
 was fast-forwarded from a20340c4, with numerical-summary compression accepted as non-blocking.
 Targeted source/State/citation gates and 498 provider/app tests pass; this is not complete semantic
@@ -16054,3 +16107,49 @@ User explicitly accepted the remaining summary-precision issue as non-blocking a
 merging to main. Commit the tested runtime, its previously uncommitted dependencies, migrations,
 tests and documentation together; retain raw evaluation receipts locally. Preserve the previous
 main commit and its local historical notes. No extra paid calls, production activation or push.
+
+
+## 2026-09-15 — Instrument the no-change decision before selecting a semantic fix
+
+One exact-input replay on a fresh clone captured the model treating an August 6 drill report as
+historical because later State already recorded the outcome elsewhere. Seven review items shared
+that explanation, although Anchor's August 3 current answer still said incomplete. After 20 items
+were acknowledged and Anchor alone remained, the model proposed the correct scoped update.
+This is evidence of an answer-specific review weakness, not a controlled causal proof about packet
+size or a recovered explanation of the earlier unrecorded run.
+
+No State was saved: an initial unchanged row's Object typo passed staging and could not be corrected
+by restaging once the draft was locked. Final parsing rejected it. New early issued-owner validation
+prevents that particular trap; exact captured post-fix replay passes parsing and compilation with the
+model's own corrected ID and proposed answer, without provider calls or DB writes. 390 provider tests,
+Ruff, mypy and contracts pass. One paid invocation151s,603366input(533888cached)/7015output, eight tool
+calls including four rejected operations, zero runtime repairs/Search, and call-free replay. Original
+DBs and clone State unchanged. No further paid run, merge or push. Diagnostic and live proof boundaries:
+artifacts/anchor-review-diagnosis-20260915/report.md.
+
+
+## 2026-09-15 — Preserve current review grouping and move to mechanical closeout
+
+User deferred review regrouping. Recorded the scope and resume gate in todo.md; no runtime change
+or provider call. The captured corrected proposal has parser/compiler proof but no successful
+persistence in the diagnostic live run. Proposed next gate is replaying that captured proposal through
+normal admission/persistence on a fresh clone, checking history, support and idempotent replay without
+new model calls. This would qualify the mechanical repair, not autonomous semantic judgment.
+
+
+## 2026-09-15 — Persist the captured Anchor correction without another model run
+
+Scripted replay of captured public MCP arguments completed through normal parsing, compilation,
+admission and storage on fresh clone fyralis_anchor_persist_44e42fa5a2. Anchor entry11→12 and Object
+State13→14; exactly one intended revision/effect, original history and all other active entries
+unchanged. The authorized store reader verifies31 earlier sources plus2 new sources. Every clone
+table is unchanged on same-run replay, with zero extra runner calls. Three protected databases
+remain unchanged. This is mechanical proof from a captured proposal, not fresh model judgment.
+
+Preserved an initial harness failure caused by incorrectly expecting inherited citations in the
+new row's direct basis; verification-v2 follows the existing extend-lineage read contract instead.
+Broader checks found181passes and2 obsolete scripted no-change review bypasses; updated that app
+test driver and all4 affected cases pass. Exact runtime matches the prior390-provider-test receipt;
+lint,9-file mypy and contracts pass. No runtime edits this turn, no new policy or regrouping, and
+no commit/merge/push. Branch has no identified mechanical integration blocker; semantic omissions
+remain documented. Report: artifacts/anchor-persistence-closeout-20260915/report.md.

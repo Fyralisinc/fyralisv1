@@ -27044,6 +27044,14 @@
             "title": "Formation Mode",
             "type": "string"
           },
+          "grounded_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Grounded Object Handles",
+            "type": "array"
+          },
           "lifecycle": {
             "$ref": "#/$defs/ObjectLocalStateLifecycle"
           },
@@ -28163,6 +28171,14 @@
         "title": "Formation Mode",
         "type": "string"
       },
+      "grounded_object_handles": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "title": "Grounded Object Handles",
+        "type": "array"
+      },
       "lifecycle": {
         "$ref": "#/$defs/ObjectLocalStateLifecycle"
       },
@@ -28582,6 +28598,14 @@
             ],
             "title": "Formation Mode",
             "type": "string"
+          },
+          "grounded_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Grounded Object Handles",
+            "type": "array"
           },
           "lifecycle": {
             "$ref": "#/$defs/ObjectLocalStateLifecycle"
@@ -38777,6 +38801,14 @@
             "title": "Formation Mode",
             "type": "string"
           },
+          "grounded_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Grounded Object Handles",
+            "type": "array"
+          },
           "learning_receipt_digest": {
             "anyOf": [
               {
@@ -39059,6 +39091,14 @@
         ],
         "title": "Formation Mode",
         "type": "string"
+      },
+      "grounded_object_handles": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/RunHandle"
+        },
+        "title": "Grounded Object Handles",
+        "type": "array"
       },
       "learning_receipt_digest": {
         "anyOf": [
@@ -47952,6 +47992,14 @@
             ],
             "title": "Formation Mode",
             "type": "string"
+          },
+          "grounded_object_handles": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/RunHandle"
+            },
+            "title": "Grounded Object Handles",
+            "type": "array"
           },
           "learning_receipt_digest": {
             "anyOf": [

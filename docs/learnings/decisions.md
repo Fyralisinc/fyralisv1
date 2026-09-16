@@ -9037,3 +9037,52 @@ Qualifications remain in assessed/cited sources; this acceptance does not certif
 or remove grounding requirements. The lookup correction has actual-MCP integration proof, not
 direct exercise in the final successful live Sara conversation. No additional live run is required
 for this merge; preserve the exact qualified code and known limitations.
+
+
+## 2026-09-15 — Required lineage review uses the native reconciliation contract
+
+Required State-review handles must not select a legacy interface by themselves. The native request,
+parser, staged tooling and compiler already carry/enforce them; remove the obsolete dispatch guard.
+Preserve explicit partial semantic-repair fallback and its original call scope. No new prompt, schema,
+migration, flag or alternative runtime. This branch-local correction is independently recorded from
+latest local main; it fixes interface selection, not the observed no-change semantic omission.
+
+
+## 2026-09-15 — Preserve plural perspectives rather than enforce company consensus
+
+User explicitly requires plural company truth. Apparent contradiction is a review question, never
+a mechanical instruction to make answers agree. Compare speaker/source, subject, time, scope,
+criteria and modality. Different grounded positions remain attributed; unexplained contradictions
+even within one source remain unresolved. A newer timestamp alone does not establish correction.
+An explicit correction/withdrawal or evidenced progression of the same work may update its current
+answer while historical records remain intact. State owner is not automatically the reporting actor.
+
+Extend existing bounded ephemeral review from changed proposals to relevant trigger/State pairs
+also when the model proposes no changes. The model can amend or acknowledge differing perspective,
+historical scope, no effect or unresolved inconsistency. No majority voting, truth winner, automatic
+rewrite, global KEEP, new persistent relation schema or unbounded consistency sweep. Four previously
+flagged Rook entries must be evaluated with this distinction rather than treating every differing
+statement as stale. This supersedes any interpretation of prior consistency wording as consensus.
+
+
+## 2026-09-15 — Preserve existing grounded links in bounded State review
+
+Transport current-entry grounded Object links through context, reconciliation and compact native
+input using only already issued authorized Object handles. Do not reconstruct identity from names
+or union historical support relationships into current links. Retain legacy empty-field serialization.
+For source-driven review, prefer one focused cross-owner linked eligible candidate after exact-ticket
+matches, then fill the existing seven slots by prior rank. This changes nomination, not write authority
+or truth adjudication. No persistent relation schema, migration, extra model stage or dual runtime.
+Live nomination succeeded but acknowledgment left the stale clause unchanged; semantic recovery
+is not qualified by this decision.
+
+
+## 2026-09-15 — Integrate perspective-preserving review with bounded proof
+
+User authorized local-main merge after captured-proposal persistence/replay qualification. Include
+perspective policy, no-change source review, existing grounded-link delivery/selection, early
+retained-owner validation and diagnostic argument receipts. Preserve historical compatibility and
+existing exact identity/citation authority. Review regrouping remains deferred; mechanical success
+does not qualify consistent autonomous stale-answer repair. No new paid run or remote push is part
+of this integration. Full prior receipts remain local and archived; commit compact proof records
+and their content manifest alongside the tested code.

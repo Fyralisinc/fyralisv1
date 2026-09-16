@@ -6699,3 +6699,89 @@ Conversely, absent raw documents do not imply a real gap when State already answ
 Compare the full initial model context against returned content and final cited claims. Also
 distinguish learned-State availability from explicit use: both learned entries were supplied in
 ownership QA, but the answer declared only observed State. Do not infer use from similar wording.
+
+
+## 2026-09-15 — Test no-change recovery and actual adapter selection
+
+Reusing already-assimilated Evidence activates lineage review. A legacy dispatch exclusion then
+selected the old State interface even though the native contract/compiler already supported those
+reviews. Prompt-version metadata alone did not establish which interface ran; saved request schema
+and tool receipts did. Remove obsolete selectors only after proving required review still enforced.
+
+The corrected live path still proposed no changes to four visible stale answers. Reviewing affected
+siblings only after a changed candidate is staged cannot catch this class of omission. Qualification
+must include a no-change proposal with a visible stale sibling, and distinguish ordinary no-new-fact
+accounting from completed-memory consistency repair. Correct QA from sources does not prove stale
+State repaired. Preserve original receipts and measure these gates separately.
+
+
+## 2026-09-15 — Attribution distinguishes disagreement from stale synthesis
+
+A person-owned entry may summarize other speakers' reports. Do not infer a personal opinion from
+its owner or convert current synthesis to dated history just because its backing source is old.
+An explicit source correction or same-work progression can supersede a current clause without
+asserting that every employee agrees. Differing scope/criteria and unexplained same-source conflicts
+remain attributed and unresolved. Lexical review nominations establish none of those judgments.
+
+Review should consider bounded trigger/State pairs even if the first proposal is no-change, but
+replay the actual failed empty draft as a separate gate. In captured Rook inputs the source-driven
+review nominated three acceptance/assignment omissions; a paraphrased cross-project rollback
+dependency ranked below the shortlist. Do not claim complete recovery, expand limits blindly or
+tune matching to a gold answer. Distinguish nomination, model judgment and persisted correction.
+
+
+## 2026-09-15 — Exercise provider setup before a bounded paid qualification
+
+A persisted fixture and visible-context preview do not establish that native reconciliation can
+launch. Missing native signal metadata blocked projection before transport; strict JSON round-trip
+also failed before provider use. Reconstruct the frozen request through production Bootstrap with
+exact-equality validation, and exercise the real adapter to a stub process boundary before charging
+the paid-call budget. Preserve failed fixtures rather than rewriting their Evidence. Count actual
+transport starts separately from journal semantic-call attempts.
+
+In the bounded perspective test, the first proposal wrongly superseded a same-source count solely
+with its newer report. Review exposed old/new basis and the model amended to an unresolved conflict
+before publication. Evaluate the persisted version lineage and staged transition, not just final
+prose or run completion. This supports the narrow review mechanism, not broad model reliability.
+
+
+## 2026-09-15 — Separate relationship delivery, review nomination and semantic action
+
+Persisted grounding is ineffective for selection if intermediate State context drops it. Restore only
+authorized current links, then test the actual downstream packet, including crowded direct-owner
+candidates and exact-ticket controls. Nomination is still not correction: the live Anchor run exposed
+the stale clause and completion Evidence together, yet the model acknowledged no change. All State
+rows remained unchanged, so compiler loss is not the failure here. Capture public tool-call arguments
+in diagnostic harnesses; sanitized progress plus tool results and ephemeral sessions cannot recover
+the exact acknowledgment rationale afterward. Do not replace missing evidence with a guessed cause.
+
+
+## 2026-09-15 — Inspect entry-specific explanations and validate before locking a draft
+
+In an exact frozen replay, the model used the same later-history explanation for seven review items,
+including a current answer whose incomplete-status clause contradicted the supplied completion
+Evidence. Existing coverage elsewhere does not establish this answer is current. When review narrowed
+to that answer, it proposed the correction. This supports a focus hypothesis, not proof that packet
+size was the cause. Retain actual tool arguments and distinguish attempted, rejected and accepted
+acknowledgments; completion alone obscures that sequence.
+
+An unchanged response Object typo survived candidate-only stage checks. Restaging its correction was
+forbidden after draft creation, and the amendment shape could not edit that envelope field. Final
+parsing then discarded an otherwise valid correction. Enforce existing issued-owner checks before
+locking the envelope; preserve final parser authority. Provider-free captured replay proves this
+mechanical fix without another model call. Do not count that as fresh live semantic qualification.
+
+
+## 2026-09-15 — Verify inherited State support through the actual read contract
+
+A revision's direct basis need not copy its predecessor's citations. For explicit extend revisions,
+the authorized State reader follows predecessor lineage and exposes the complete support closure;
+corroboration edges serve a different operation. A raw-row union assertion falsely flagged a
+successful31+2source correction. Preserve the failed assertion and version the evaluator against
+the actual contract; verify old/new support through public reads and unchanged history. Do not
+rewrite historical receipts or alter correct storage to satisfy the mistaken assertion.
+
+When source-driven review becomes part of no-change finalization, update scripted app clients as
+well as changed-answer tests. Exercise real MCP acknowledgments and retain the assertion that
+confirming evidence creates no extra State revision. Provider tests alone do not prove all app
+scripted consumers follow the current review contract.

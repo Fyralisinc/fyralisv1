@@ -155,7 +155,7 @@ def test_existing_state_precedes_even_no_change_judgment(
                     basis_evidence_handles=[trigger],
                 )
         response = reviewed_fixture(response, [trigger])
-        if visible is not None and changed:
+        if visible is not None:
             prefix = "mcp_servers.fyralis_search.url="
             url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
 
@@ -173,6 +173,13 @@ def test_existing_state_precedes_even_no_change_judgment(
                     )
                     assert not staged.is_error
                     packet = staged.structured_content
+                    if not changed:
+                        assert packet["proposed_changes"] == []
+                        assert any(
+                            item["belief"] == old["belief"]
+                            and item["review_kind"] == "source_check"
+                            for item in packet["review_items"]
+                        )
                     settled = await session.call_tool(
                         "amend_state_changes",
                         {
@@ -182,7 +189,12 @@ def test_existing_state_precedes_even_no_change_judgment(
                                 "acknowledgements": [
                                     {
                                         "review_id": item["review_id"],
-                                        "reason": "Explicit milestone date correction.",
+                                        "reason": (
+                                            "Explicit milestone date correction."
+                                            if changed
+                                            else "The source confirms the existing August 7 "
+                                            "milestone; its scope and date are unchanged."
+                                        ),
                                     }
                                     for item in packet["review_items"]
                                 ],

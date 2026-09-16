@@ -261,6 +261,11 @@ def normalize(payload: dict[str, Any], request: BeliefReconciliationRequest) -> 
         for belief in owner.beliefs
     }
     for obj in objects:
+        if obj["object"] not in issued_owners:
+            raise ValueError(
+                "response.objects contains an unissued Object handle; copy its exact issued "
+                "handle from current context and resubmit before staging"
+            )
         if any(b["belief"] is None or b["current_answer"] is not None for b in obj["beliefs"]):
             raise ValueError("new State questions and changed answers belong in source_reviews")
     for review in reviews:

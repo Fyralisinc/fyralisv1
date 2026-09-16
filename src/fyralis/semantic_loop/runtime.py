@@ -2935,6 +2935,14 @@ def _object_local_state_contexts(
     if state.object_state_snapshot is None:
         return ()
     handle_by_id = {item.object_id: item.handle for item in state.exposure.objects}
+    issued_link_handles = dict(handle_by_id)
+    issued_state_ids = {item.object_id for item in state.object_state_snapshot.targets} | {
+        item.object_id for item in state.object_state_snapshot.context_objects
+    }
+    for issued_object_id in issued_state_ids:
+        issued_link_handles[issued_object_id] = make_run_handle(
+            request.tenant_id, request.context.snapshot, HandleKind.OBJECT, str(issued_object_id)
+        )
     visible_evidence_handles = {item.handle for item in state.context.visible_evidence}
     history_by_object: dict[ObjectId, list[ObjectLocalStateHistoricalVersion]] = {}
     for window in state.object_state_snapshot.history_windows:
@@ -3041,6 +3049,11 @@ def _object_local_state_contexts(
                         None
                         if entry.dimension is None
                         else sanitize_object_local_state(entry.dimension)
+                    ),
+                    grounded_object_handles=tuple(
+                        issued_link_handles[object_id]
+                        for object_id in entry.grounded_object_ids
+                        if object_id in issued_link_handles
                     ),
                     lifecycle=entry.lifecycle,
                     statement=sanitize_object_local_state(entry.statement),

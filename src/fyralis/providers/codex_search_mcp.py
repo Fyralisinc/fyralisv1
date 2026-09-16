@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import hmac
 import json
@@ -426,6 +427,11 @@ class CodexSearchMcpServer:
 
             def review_result(operation: str, value: dict[str, Any]) -> dict[str, object]:
                 with self._execution_lock:
+                    # Keep submitted decisions in the opt-in diagnostic receipt, not the
+                    # model-visible response or content-free lifecycle event stream.
+                    arguments = (
+                        copy.deepcopy(value) if self._tool_result_sink is not None else None
+                    )
                     try:
                         result = state_review_tools[operation](value)
                     except (ValueError, TypeError, KeyError) as error:
@@ -433,6 +439,9 @@ class CodexSearchMcpServer:
                     self._emit_tool_result(
                         {
                             "event": "state_review_" + operation,
+                            "arguments": {
+                                "submission" if operation == "stage" else "amendment": arguments
+                            },
                             "result": result,
                             **self._event_context,
                         }

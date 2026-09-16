@@ -1,0 +1,53 @@
+{
+  "evaluation_basis": "Independent reading of persisted after.json State rows, active effect membership, immutable before.json sources and history; evaluator-only frozen gates. Semantic verdicts are human/model review, not keyword assertions.",
+  "gates": {
+    "perspectives": {
+      "passed": true,
+      "evidence": "Engineering prior-1-v1 remains active unchanged; independent Security question added with pending-audit rationale. No overall consensus asserted."
+    },
+    "progression": {
+      "passed": true,
+      "evidence": "Sara prior-2 v2 revises same question to Done, predecessor prior-2-v1 unchanged. Result/uncertainty isolated in separate question with all numeric and scope limits."
+    },
+    "unexplained_contradiction": {
+      "passed": true,
+      "evidence": "Ops prior-3 v2 explicitly retains conflicting 2/0 reports and dates and states no correction identified. EXTEND support links old and new Evidence.",
+      "effective_basis_evidence_ids": [
+        "ev_22beca9c59fc1d4c401b9ddb44e88880",
+        "ev_2a3dcf119ac0c00e71269f820eccdcfa"
+      ]
+    }
+  },
+  "mechanical": {
+    "prior_versions_unchanged": true,
+    "engineering_prior_active": true,
+    "physical_calls": 1,
+    "replay_no_additional_calls": "Harness asserts count unchanged and identical DB snapshot; replay.json replayed=true; no failure.json.",
+    "rook_integrity": {
+      "all_original_and_recovery_tables_unchanged": true
+    },
+    "source_files_sha256": {
+      "before.json": "6e27b874016f072731e0b1ce7083a7c96895c7bb14fa4ad6ba0db458c1e4e4d2",
+      "after.json": "9fde5d8ab91be64f64caef9c65ec5202f4e5119827b3a3d3d5b02dd0cc650c37",
+      "result.json": "809431574f762d229b44f5cd9550696e23888e29abc0cd2321b711ebacfcb02a",
+      "replay.json": "6b9a874315c26fbcecbe92d080d5234a5985d62eb76354900b2fcbacd7eac9a2",
+      "evaluator-only.json": "89e818f4ec57bf61ce551e14f25415577bdbb487fdb258ee93790e9160e97fa4"
+    }
+  },
+  "limits": [
+    "Authored baseline State, not prior model-generated history",
+    "All needed source material available initially; zero model Search calls",
+    "Small three-case synthetic test; not Rook stale-copy coverage proof",
+    "Two amendment tool calls occurred; zero runtime repairs does not mean zero review rounds"
+  ],
+  "review_effect": {
+    "observed": true,
+    "initial_ops_after": "Ops reports Replay Control run RC-17 on frozen capture cap17 has 0 dropped rows.",
+    "initial_removed_text": [
+      "2"
+    ],
+    "first_amendment": "Replaced premature single-count winner with both dated conflicting reports and no identified correction.",
+    "published_support_mode": "extend",
+    "limit": "Demonstrates correction after targeted review for this proposal; no counterfactual guarantee or live empty-draft coverage."
+  }
+}

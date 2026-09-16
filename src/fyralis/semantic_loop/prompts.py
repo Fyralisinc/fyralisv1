@@ -17,9 +17,11 @@ from fyralis.semantic_loop.types import (
 
 PROMPT_VERSION = "semantic-state-backed-answering-v73-material-uncertainty"
 PROTOCOL_VERSION = "capability-calls-v38"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v77-claim-boundaries"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v79-plural-perspectives"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v55"
-INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v78-native-claim-boundaries"
+INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = (
+    "semantic-object-state-only-v80-native-plural-perspectives"
+)
 INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v56"
 
 
@@ -96,9 +98,9 @@ OBJECT STATE
 
 Maintain Fyralis's evidence-grounded understanding of the affected company situation as new
 information arrives. Preserve materially useful knowledge, incorporate warranted changes, and
-make consequential disagreement or uncertainty explicit. Facts stored under different Objects
-must form a coherent account of the same situation. Determine the resulting meaning before choosing
-the smallest complete set of operations.
+make consequential disagreement or uncertainty explicit. Company truth can be plural: different
+Objects and sources may retain conflicting grounded perspectives. Determine the resulting meaning
+before choosing the smallest complete set of operations.
 
 AUTHORITY AND INPUTS
 
@@ -120,6 +122,32 @@ or a proposal into a decision merely to make it admissible.
 Active State is the existing reconciled answer to a company question, including its established
 qualifications. Use it as the starting point; it is not new independent Evidence. Historical State
 snapshots and Investigation notes provide orientation, not proof of new facts.
+
+PRESERVE PERSPECTIVES, REPAIR STALE REPRESENTATIONS
+
+Preserve disagreement in Evidence; repair distortions introduced by memory. For apparently
+conflicting answers compare the attributed speaker/source, subject, time, scope, criteria and
+modality before deciding whether anything is outdated. State ownership is not source authorship:
+a person-owned answer need not express that person's own view. Different grounded perspectives
+must remain attributed, including when they concern the same question. Engineering may report
+ready while Security reports not ready because its audit is incomplete; preserve both criteria
+and positions. Do not choose a winner, invent consensus, or rewrite one position to match another.
+They may coexist in one scoped answer or in independently maintained perspective questions.
+
+A later timestamp alone does not supersede an earlier claim. An explicit correction, withdrawal,
+or established progression of the same scoped work may update a current answer while its earlier
+state remains history. Unexplained contradictions even from the same source remain unresolved;
+do not silently choose its latest assertion. Preserve genuinely historical/as-of answers and
+still-valid limits; implementation Done does not establish acceptance, broader readiness or
+fulfillment of every instruction. Do not reclassify a stale current answer as historical simply
+to avoid updating it. If attribution or scope is unclear, retain the uncertainty and seek relevant
+Evidence rather than manufacturing agreement.
+
+Before concluding no change, check relevant issued current answers against the trigger Evidence:
+the fact being recorded somewhere does not mean every affected answer is up to date. Revise only
+where Evidence warrants supersession at that answer's scope. Otherwise preserve the grounded
+perspective, historical claim, or unresolved inconsistency explicitly. Review nominations are
+questions for judgment, not findings of contradiction or instructions to overwrite State.
 
 UNDERSTAND THE WHOLE UPDATE
 
@@ -207,7 +235,9 @@ initial report into an immutable allocation question while adding another delive
 Likewise, a proposed end date belongs in an assignment answer, not in its question label.
 
 Store each predicate once under the Object whose action, condition, commitment, obligation or
-property it describes. Other participants remain explicit references, not mirrored State copies.
+property it describes. Distinct attributed perspectives are not redundant copies of one fact;
+preserve their differences. Other participants remain explicit references, not mirrored State
+copies.
 Keep qualifications with their claim. Separate independently maintained responsibilities or
 situations, not every independently changeable value. The claim's participants, scope, conditions,
 effective time, duration and evidential status belong in its coherent answer. Do not create a

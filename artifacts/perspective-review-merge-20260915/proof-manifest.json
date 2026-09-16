@@ -1,0 +1,2332 @@
+{
+  "artifacts/rook-targeted-recovery-20260915/learning_qa.py": {
+    "size": 18182,
+    "sha256": "25dbe585dffece9620a49b05d4ec94cfd858138e473bb92308018cdcac6bc24f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/lifecycle.md": {
+    "size": 2015,
+    "sha256": "4673a9a82b8cc9cfb625148a2c9a88d77b6d83c10bcef1ae37041e3217235f9f",
+    "included_in_git": true
+  },
+  "artifacts/rook-targeted-recovery-20260915/selector-diagnosis.md": {
+    "size": 2761,
+    "sha256": "8d6dda453a11e293fed8e4a09eb4be90d0806add4bc2ce027d7076939bfedc3d",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/usage.json": {
+    "size": 1997,
+    "sha256": "a75b6f994f66be692b0d56de33451952844d477ebc1496c5226dace4b12e51b3",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance.log": {
+    "size": 206,
+    "sha256": "b6b518175a59090cde40c0aa06ae72b93fb75c0630b9f76a3af051e4cb6a286c",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/provenance.json": {
+    "size": 18434,
+    "sha256": "d9dd87802954238064a0e0ed849a72d84102583eef6cd1178452434c93266ce5",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/reconciliation-usage.json": {
+    "size": 1225,
+    "sha256": "ae3c231585831e270c5aab045034c36169481319739b2f028265b169ee87fbac",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/final-integrity.json": {
+    "size": 231,
+    "sha256": "2c0fe981bd4d1124ffaf3645c824801e8bb332d0377e4963c7c32d30d92c8d11",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/evaluator-preflight.json": {
+    "size": 6088,
+    "sha256": "9f50ca6bb69df3c6b10c37b38267c31106172a8cc0ca5b50bad50fe7f5cdb540",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/reviewed-runtime-deviation.json": {
+    "size": 1139,
+    "sha256": "ee7c18ca6dd56eda2c1d6e3a4b7ee013fe8a3faa7eed2d798df43f9fed7c06bd",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/source-before.json": {
+    "size": 11628,
+    "sha256": "652d049c1da22a463fcccb0216353d5ecbbf073848c6102c77058e978415f706",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/report.md": {
+    "size": 7262,
+    "sha256": "00715fde76fdf3b167419a7a9e0b2462625e30e572619c011edaddc967db92d1",
+    "included_in_git": true
+  },
+  "artifacts/rook-targeted-recovery-20260915/selector-integration-tests.txt": {
+    "size": 100,
+    "sha256": "2d2f3c6177e7536278ae0c9aecc495a2775ed54e80fc5467610c6d8f4b834465",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/targets.json": {
+    "size": 14794,
+    "sha256": "ded67eb79a8e72c1c18769d0efbf7aa53c49a182f9fda4891bc5fd2c61490bea",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/budget.py": {
+    "size": 768,
+    "sha256": "5f554e90df24ad39d989307a398fe6a6c3ab746719a3382962c07ec4e44448eb",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-qa.log": {
+    "size": 1020,
+    "sha256": "f9f3b80f2edd1e289eff9d98ee0103cf9c7999a72eee58e04f4a6dee834724e2",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/clone-final.json": {
+    "size": 11928,
+    "sha256": "ba7272316ea30b4dfac532deb4dd2470a917657e0a5b92bc3605226337434f38",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/source-after-qa-start.json": {
+    "size": 11628,
+    "sha256": "652d049c1da22a463fcccb0216353d5ecbbf073848c6102c77058e978415f706",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/qa-semantic-review.md": {
+    "size": 6621,
+    "sha256": "3aae19af4e5f3bf632b3452879b63cde285c06cae79a052305ffa615bb56b3f5",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-reassessment-v2-source-trace.json": {
+    "size": 185095,
+    "sha256": "6e9b9e4a52c72db9a04250635df3fec7be46439ca713406ab1a808b06342956c",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/selector-tests.txt": {
+    "size": 99,
+    "sha256": "5df47aa3b21329602dc9d6beb67849fd7c41c0c88fae46472253c00f60223213",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2-config.json": {
+    "size": 746,
+    "sha256": "5fa4cbb9d90c824fb2a919e6e2f146e6fa2e74b976b0376020beeedf94d52d53",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-reassessment-v2.md": {
+    "size": 9922,
+    "sha256": "765f76e6ed889d12fbf3a99c685858e2d1785e82100364276918ee01d64e3082",
+    "included_in_git": true
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-qa.log": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency-config.json": {
+    "size": 686,
+    "sha256": "faa101a77bed527a84eedf9eb3f6efe774711dc0628f7860aea0c66f62e673bf",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/targets.md": {
+    "size": 5761,
+    "sha256": "deb9b6b52bc3760117c44b1a89ccafddf991a6605f6ec36c4aac5a9dd5b58989",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/qa-usage-and-prompt-verification.json": {
+    "size": 3472,
+    "sha256": "e8713aaa63b16586b26c16d24889b479ce4b23d252cf8a480cf713728f95bf97",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/audit_nochange_review.py": {
+    "size": 4060,
+    "sha256": "58e5445812964fe0c56b2af3de36da06ae1ab7adf5c4097b721ca1d25b6451b6",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/targets-v2.json": {
+    "size": 13678,
+    "sha256": "615ba9bb9188a5cf0b15fb6aabe3f6d898e9311616c0f03d786905113218aa96",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/reconciliation-semantic-review.md": {
+    "size": 6940,
+    "sha256": "d061b461a4bc5393df745be8f2729c79f7d323910d0d4744dcaf5b20114b282b",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/evaluator-preflight-initial.json": {
+    "size": 3546,
+    "sha256": "f1bc4c429cd46d86e6982498c87a883aed65a65a5fe3605893d6a78cb0768a9e",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/budget.json": {
+    "size": 1203,
+    "sha256": "8e22e02bdc5dd1fb064f5eb9e50dc4bd30a154a22bc005e412e605217882ffc7",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/selector-negative-control.txt": {
+    "size": 4258,
+    "sha256": "3e576024f6433af9576534c967f73bc20339b3085a1f9fe48ff444a81875fce6",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/first-pass-semantic-checks.json": {
+    "size": 3897,
+    "sha256": "aca7e91253cd76af1af111c0207b355a54299e61b80de0f2a829ed35c64a2d3f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/database.json": {
+    "size": 147,
+    "sha256": "25b4b609843aee781176a91beb9dcbb203e5772c9b58a3ecf80b286b00cfd02f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/targets-v3.json": {
+    "size": 14794,
+    "sha256": "ded67eb79a8e72c1c18769d0efbf7aa53c49a182f9fda4891bc5fd2c61490bea",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/clone-before.json": {
+    "size": 11927,
+    "sha256": "12a9eb683db1e31511d10814f5dd2beaad2fc956298c587ae0e102f02fdf1b9e",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-qa-plan.md": {
+    "size": 3117,
+    "sha256": "55bdfcfde4e11f01adef2ac6d517263cecdd01422e2909e4083385276e940da0",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback.log": {
+    "size": 207,
+    "sha256": "99d3a1f06d34fcac33eed48579e644228faeb664a29ed595aab5e97ccb4af383",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-qa.log": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/evaluator-rubric.md": {
+    "size": 6392,
+    "sha256": "189330c717e61dad02260dab5ee54f4a86f915b6501cdeb16f01fc96edcca61d",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-native-v2.log": {
+    "size": 207,
+    "sha256": "bcb2807d0806c8132ef5e7dcbaa3bc8b596fc7745957e977f7a4f63eda93f2be",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/targets-initial.json": {
+    "size": 12377,
+    "sha256": "e1905eb7d529785d0b404f94d8461b4cccb613d08efd929932860de724ac9389",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/reconcile.py": {
+    "size": 9130,
+    "sha256": "0462e7bf68a3e7089bc66e00bb15108b8af49dc31b34ba4ad6333a7d472122d3",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-corrected-qa.log": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/qa-cited-source-review.json": {
+    "size": 108499,
+    "sha256": "f8edd6eade29df811b06eff54b9a63396add4ed11eafd5e896fd0db2be74bfb0",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/source-final.json": {
+    "size": 11628,
+    "sha256": "652d049c1da22a463fcccb0216353d5ecbbf073848c6102c77058e978415f706",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/prepare.py": {
+    "size": 2242,
+    "sha256": "8b89a60b6a8455cd41bd9c66c2cd81034938663bcf3956b840ab9516d10b6dc8",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-config.json": {
+    "size": 741,
+    "sha256": "20ae9b8ed23e7216e76ae3c9124b365e3a3d9bbd5c0bf1e87a2c7f82bdf1b5e1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/first-pass-semantic-review.md": {
+    "size": 3890,
+    "sha256": "c74bde5038645c1c7d7a1c071df1163c577da5d0148b16104ab9c5786a0aca49",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/before.json": {
+    "size": 757171,
+    "sha256": "eb10029878bef37085fb8b5e3958ba8bb2869824c0e916f8c541928220aa8984",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/request.json": {
+    "size": 90176,
+    "sha256": "b21ebe67921472a09646d00bac10117cac19c7ac59b02bca6c7e1673b80b60c4",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/initial-turn.json": {
+    "size": 258066,
+    "sha256": "7ce6d966cb0af9a59ce406bb019cd00537ee0b31c76913bdf29184242063b6db",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/execution-started.json": {
+    "size": 68,
+    "sha256": "da68af2f91208881d6a418e39d0376d684f682752ecb664f10ae43d3e2403bbf",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/outcome.json": {
+    "size": 1696,
+    "sha256": "1afdbea0259e8b2bea1679ae2f8aa30cc9baddfaaaed31eb518e93e96663374d",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/result.json": {
+    "size": 223,
+    "sha256": "90079419153dc1dcc0daced34f64a7095cba451a4439fa0d5f2ef1df774157d8",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/progress.jsonl": {
+    "size": 13102,
+    "sha256": "15cb09f8844b2041c63325b89884c763d91f536708c2078f5c6d02b24b2532b7",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/call-1-request.json": {
+    "size": 143767,
+    "sha256": "98fe0b982f7685e303ac791d3f555be45acb33dd78726900eadc0acab11abe6f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/timings.jsonl": {
+    "size": 42,
+    "sha256": "2281cde12ea2b35ba5f3246898dc973ef2d87e17bdaa0a231b1812b795a53da7",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/replay.json": {
+    "size": 1695,
+    "sha256": "09a4666b09c87912faf90f91227fb31d375d8a0361c928cb592a51313883c748",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/after.json": {
+    "size": 757548,
+    "sha256": "a564fdc548743fedcd743fa22c9e7c53f205e7b4a8aa9cc9b3e22cd762b40c44",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/effective-config.json": {
+    "size": 1009,
+    "sha256": "16963b5ae0efbc9a4e442f847dca4969f22ecd2bb50d9c67b1e64b8792278496",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/semantic-review.md": {
+    "size": 4592,
+    "sha256": "81d6f5a4cd886dfc64579617d149f9e556cee997202860e7cd7cb38f071c4068",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/tools.jsonl": {
+    "size": 912,
+    "sha256": "a979dfb369aac27ae4e5913fe0682d5d1621ac839088234400d66281f80cad28",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/fingerprints.json": {
+    "size": 2975,
+    "sha256": "6bfed78c663ce5c3a643b2b90540c73c58958e6150e2c61045be7047adae0035",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/client-events.jsonl": {
+    "size": 19145,
+    "sha256": "8eaf3142967c11ea9af77a2c2a9862fb67ce95b65669b34eb0124fbc26fb3f70",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/preflight.json": {
+    "size": 258,
+    "sha256": "9f6ce17b841c9ef7f37a100695c959c84edba6ee2fa866f80b20644d125ef01a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/preflight-request.json": {
+    "size": 90176,
+    "sha256": "b21ebe67921472a09646d00bac10117cac19c7ac59b02bca6c7e1673b80b60c4",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/call-1-response.json": {
+    "size": 118,
+    "sha256": "d133350679895c11a8ef63c6aeb61655cdb5fd1822ae440d910e6d35f458644d",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/preflight-turn.json": {
+    "size": 258066,
+    "sha256": "7ce6d966cb0af9a59ce406bb019cd00537ee0b31c76913bdf29184242063b6db",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance-native-v2/mcp.jsonl": {
+    "size": 1056,
+    "sha256": "401d926aac36be3292d43037022ed5874088d5437efb99e1ef36ad4957b57d2a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/pending-audit-before-recovery/learning_checkpoints.json": {
+    "size": 585,
+    "sha256": "0b4a1ea08a3d56d38bc3d0c480b44c93b3f23e43b35a60d902544083774ed4b8",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/pending-audit-before-recovery/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/pending-audit-before-recovery/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/pending-audit-before-recovery/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/operator-supersession/before.json": {
+    "size": 5010,
+    "sha256": "ad0a470180e31482786e72157469a4ee6f2e7368aad2e2ccfdc7cfbff080c7d4",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/operator-supersession/original-source-before.json": {
+    "size": 5002,
+    "sha256": "a61bf3c0af2bdb75b6a45adbf3a634b6c4176c78b1f75210c7f5c56f80f7944f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/operator-supersession/original-source-after.json": {
+    "size": 5002,
+    "sha256": "a61bf3c0af2bdb75b6a45adbf3a634b6c4176c78b1f75210c7f5c56f80f7944f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/operator-supersession/result.json": {
+    "size": 236,
+    "sha256": "7becf440cbf1a59cdaca369805ed88fe5a336e7082e1de68abcd153e096eaf66",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/operator-supersession/replay.json": {
+    "size": 29,
+    "sha256": "4fcb6ef90294db8993428c155bdc7ef881c0fdc146ea0df5821bc47ca9be7b70",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/operator-supersession/after.json": {
+    "size": 5821,
+    "sha256": "4bac7e315b5d479e207a622a74921d08f2f66746d3059b447cd5b6d41ea677a4",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/operator-supersession/decision.json": {
+    "size": 1051,
+    "sha256": "1c088d32706b6b604edca2e5310c38f918037162fd88ecadbe183a48eee5227a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/operator-supersession/immediate-before.json": {
+    "size": 5090,
+    "sha256": "498ec55cfd846568086b45c2c813ea17a655fe98d165223b89460f59334a6b91",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/operator-supersession/equivalence-review.md": {
+    "size": 1042,
+    "sha256": "66cb3cccd14e8315ca578aa8cabb6234cf44d3cf432163361bbc5166e6f0d93f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/operator-supersession/apply.py": {
+    "size": 3756,
+    "sha256": "abad6d46b29314de13b2ed98aae80b460159dfb3e71ca6460e5d37e1ddec0386",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/before.json": {
+    "size": 755832,
+    "sha256": "73b28ad46258d41a545f9beb73f9be6707d6348ba1d52655114a083b560e891b",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/preflight-initial.json": {
+    "size": 258,
+    "sha256": "e8081e43a6dd53f4ca91ba8e2b268100e2ca5ba655b142c0a299cd709ffa2ac4",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/request.json": {
+    "size": 90186,
+    "sha256": "ba21bcf8d7ec55efb6a2afd6479adb5a20e0b0e446a106856af591e7d935729d",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/initial-turn.json": {
+    "size": 255659,
+    "sha256": "e7b47f20540b72e1f8cce10b7df37a58182b7e7037f6d581092311aedbf0ebc4",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/preflight-turn-before-company-config.json": {
+    "size": 255564,
+    "sha256": "b1ebf8dcd2c96a7415c5033d81e4513feab7089af00131d3135d00b784debf34",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/execution-started.json": {
+    "size": 73,
+    "sha256": "022103e9522f1992461653842920e47ffbebd3710007302465c96ce4ddcce5a8",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/outcome.json": {
+    "size": 1701,
+    "sha256": "94dacddc12417cbe301e4a372a3f7407e713ace2d2f403669da7f71ffb50ace0",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/result.json": {
+    "size": 222,
+    "sha256": "46947b8a923b623aa4de4f16bbc8f52af6a3b4ef4070924965d4db468e9aa8f3",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/progress.jsonl": {
+    "size": 8343,
+    "sha256": "27225c779bb44429f61651fac6eab3930f56613ce253132133ac9943e46c53aa",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/call-1-request.json": {
+    "size": 169091,
+    "sha256": "5b32519c8e36803ae4817f54b339d8fd642d114a8ffb4de2e46177037d36888b",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/timings.jsonl": {
+    "size": 42,
+    "sha256": "6f0a58977a0b5b33f783998ec80e2af3a2532da6ff5f75a3e23c0599fc4bb05f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/replay.json": {
+    "size": 1700,
+    "sha256": "64903df2ce1039f55328f2affc263f84ae95179df1a3c4348afd22625eef3234",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/preflight-request-before-company-config.json": {
+    "size": 90102,
+    "sha256": "6dbb3400f99a0cf7ce8d90ca56d1e443b17399f47bde3a93509fc507796414b6",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/after.json": {
+    "size": 756440,
+    "sha256": "9c394adc16fd342b81ca4a119cddddedf69daec9a6e8c944cecfa93339ba6359",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/effective-config.json": {
+    "size": 1009,
+    "sha256": "16963b5ae0efbc9a4e442f847dca4969f22ecd2bb50d9c67b1e64b8792278496",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/preflight-before-company-config.json": {
+    "size": 258,
+    "sha256": "9f6ce17b841c9ef7f37a100695c959c84edba6ee2fa866f80b20644d125ef01a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/preflight-turn-initial.json": {
+    "size": 260129,
+    "sha256": "458c5b1e908d940e834e7cd73ffbc6aa23c1b355c13a33af9410fc8ff908f9c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/fingerprints.json": {
+    "size": 2975,
+    "sha256": "ec90c7022eb7831eee4ba0d7198a5b77fade860e90dbaf35af6713d1ab5c053a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/client-events.jsonl": {
+    "size": 6216,
+    "sha256": "4721b9e5e134247f108039aa99e0c07259653a6d98f0823ced38bee78f95eb74",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/preflight.json": {
+    "size": 258,
+    "sha256": "9f6ce17b841c9ef7f37a100695c959c84edba6ee2fa866f80b20644d125ef01a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/preflight-request.json": {
+    "size": 90186,
+    "sha256": "ba21bcf8d7ec55efb6a2afd6479adb5a20e0b0e446a106856af591e7d935729d",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/call-1-response.json": {
+    "size": 5469,
+    "sha256": "8be65e4cd46333544b8bea49c7a2d0d450112d0ad94f36d10645622b507538d4",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/preflight-request-initial.json": {
+    "size": 93381,
+    "sha256": "e71ea77bf8c3d0ebbf5e2c55bf887c24e59f1b028223742a667ea413f30efc97",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/preflight-turn.json": {
+    "size": 255659,
+    "sha256": "e7b47f20540b72e1f8cce10b7df37a58182b7e7037f6d581092311aedbf0ebc4",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/assignment-and-acceptance/mcp.jsonl": {
+    "size": 1076,
+    "sha256": "aa88c8c01f7779f508417734d7bcd70c30f9583aa029591eb7052f7f618d44b5",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/learning_checkpoints.json": {
+    "size": 878,
+    "sha256": "aad19bd06a0bb5df8aec10f5f3aaced62753cfd862272ae826fc73bbf2b6eda9",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/timing.json": {
+    "size": 117,
+    "sha256": "4f4e4f4ab394eaaecb9d35d0b9e5aee808bbb9138720c8c4c97da7e466051c15",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/original-before.json": {
+    "size": 1039,
+    "sha256": "f6c728441a76279adf964ed2d374a63bc79b33846c9490fe9a3452a9c2cd7c78",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/progress.jsonl": {
+    "size": 3293,
+    "sha256": "a15c14f1a32a580a6629190b9b4b3940d243294968b4e15a6020f21a44eb6488",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/config.json": {
+    "size": 4535,
+    "sha256": "f1cd6f7d85753a5a7cacaebccb3be0e49179d5d11e4c8918aacf6a3b2481cd36",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/bootstrap-1.json": {
+    "size": 59371,
+    "sha256": "d854ef7be3f237c627b0af123dab7acc2b576de2b25affd2cf018a0574cc914a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/execution-hashes.json": {
+    "size": 696,
+    "sha256": "b269fe973e7c52216a32aef0fc3dca7532ad5c19512adcfd6ebab0aa3b68bd23",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/preflight-retrieval.json": {
+    "size": 59371,
+    "sha256": "d854ef7be3f237c627b0af123dab7acc2b576de2b25affd2cf018a0574cc914a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/original-after.json": {
+    "size": 1039,
+    "sha256": "f6c728441a76279adf964ed2d374a63bc79b33846c9490fe9a3452a9c2cd7c78",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/started.json": {
+    "size": 50,
+    "sha256": "f1d817b29d91573d585af11df917c659e9914c4c803041e2dac3ff5063965fa0",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/bootstrap-2.json": {
+    "size": 59371,
+    "sha256": "d854ef7be3f237c627b0af123dab7acc2b576de2b25affd2cf018a0574cc914a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/search-1.json": {
+    "size": 93001,
+    "sha256": "e91abe2293cd43463d1ae92da534b4a50febb6f61a1ffbc34e74133baeab6acb",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/output-1.json": {
+    "size": 315,
+    "sha256": "88dc1055740387dc561c0843afcf43eae5600e152eb985110edfa3b73ce20c4a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/failure.json": {
+    "size": 91,
+    "sha256": "a08671dfe6d23f392752add21a04f56d87f29950d6eb4d26c7a5bc60e3588af8",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/input-1.json": {
+    "size": 155589,
+    "sha256": "a97a89e045ab806c364d51de45868cadb82ba8b5f45cad38060d6d751a68892c",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-nochange-audit-v1/result.json": {
+    "size": 9537,
+    "sha256": "363a243008411635c1a1ed390fb08b4ad7e6fcfd739b8ce6648ae1f1a479e2fb",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-nochange-audit-v1/rollback-miss-diagnostic.json": {
+    "size": 1068,
+    "sha256": "bbcd6c7426730a42336cc16ca7f1d1ea9410cfe38d2cb9ea11d033ee61914491",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-nochange-audit-v1/relaxed-owner-analysis.json": {
+    "size": 11245,
+    "sha256": "733a230781eb1dd8b151d0bd7babc0f90b88c91997a20d2b95d6d33b4623818c",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-nochange-audit-v1/assignment-and-acceptance-native-v2-packet.json": {
+    "size": 38464,
+    "sha256": "d261a05751d10d9e48aa0d8a3ce2517846ac3dd2fb4bec4a62d0b38f0458a17b",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-nochange-audit-v1/rollback-dependency-packet.json": {
+    "size": 45090,
+    "sha256": "1a8be050ea3ee11f077acda8a5ee1a1f5e919fcfb63497721368de192ea158fb",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/before.json": {
+    "size": 757548,
+    "sha256": "a564fdc548743fedcd743fa22c9e7c53f205e7b4a8aa9cc9b3e22cd762b40c44",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/preflight-initial.json": {
+    "size": 258,
+    "sha256": "5859e79fac577e671c3e274bd2de2dc33fd7b60c11a6d0181696fc150a7343bf",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/request.json": {
+    "size": 92687,
+    "sha256": "ea146fbceb5b013e48f665fe2d0c535563944cc1fd130fbb62dd4ad346edf755",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/initial-turn.json": {
+    "size": 260755,
+    "sha256": "578d2610a9d31eb6ddec0a670abb3ff76c06aafcab5d6fee545c328f96306156",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/preflight-turn-before-company-config.json": {
+    "size": 248241,
+    "sha256": "d0220a579e264a037755eafb19edfec63fd4f565e2e6b72f24b86bfe4bd059ba",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/execution-started.json": {
+    "size": 67,
+    "sha256": "61b5ffc01dfef5feb276ae8a5a42aa932358b5b3d134260b2859fbb79a3a354e",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/outcome.json": {
+    "size": 1357,
+    "sha256": "664eae2974596dbebd14f5cc38a4a909fe1ef2d25ac7ee47372d71e680d93e6f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/result.json": {
+    "size": 223,
+    "sha256": "4f78397aa76dc589df4ffbf4bc69a4bf24c70145c7970c053da37eede5e420ee",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/progress.jsonl": {
+    "size": 7416,
+    "sha256": "7f97ef01b1aede233e1f5882ada12a55dfdb03f2de78b10ec6bb5f2d822dbaab",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/call-1-request.json": {
+    "size": 148608,
+    "sha256": "83affc77fbb34a5416a973b91c871dfc50b1fcf1d8379097226a8e612173d56f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/timings.jsonl": {
+    "size": 42,
+    "sha256": "07109333ce4f61988fc8d0e8b6aaba3ccd0e7946e0187024aa21f957fd7c1982",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/replay.json": {
+    "size": 1356,
+    "sha256": "17b81fb98caf25961cb7603a5305da34db4ddca908fc76ea764f87f335a553c7",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/preflight-request-before-company-config.json": {
+    "size": 79451,
+    "sha256": "c1c8f027314acbaf8db6edca238d2fc3db6ae22777e584a74dade508d82cdf12",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/after.json": {
+    "size": 757537,
+    "sha256": "ef752dce02a7001ea23519c2e45ebdc1982fa8186b91b315f02ad9459a778c2f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/effective-config.json": {
+    "size": 1009,
+    "sha256": "16963b5ae0efbc9a4e442f847dca4969f22ecd2bb50d9c67b1e64b8792278496",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/preflight-before-company-config.json": {
+    "size": 258,
+    "sha256": "5859e79fac577e671c3e274bd2de2dc33fd7b60c11a6d0181696fc150a7343bf",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/preflight-turn-initial.json": {
+    "size": 248347,
+    "sha256": "38029f4acb512942f2bec0c5c216fab58dbfff3abf61f4a5218f6157db39f57e",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/fingerprints.json": {
+    "size": 2975,
+    "sha256": "85bd8d72bd58fca7f8280e40c7d05ac6afad7ec6468375cd2cb158feb480ede0",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/client-events.jsonl": {
+    "size": 4470,
+    "sha256": "f32869a6fe94926f46135b01b2b3ef0ccb75071d9e32b3ef1e6221e3a8995d41",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/preflight.json": {
+    "size": 258,
+    "sha256": "d13edc2cc2f492247f162260b8549507f046d3e7658cb4884eee134382a33ff8",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/preflight-request.json": {
+    "size": 92687,
+    "sha256": "ea146fbceb5b013e48f665fe2d0c535563944cc1fd130fbb62dd4ad346edf755",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/call-1-response.json": {
+    "size": 3092,
+    "sha256": "4c412c31b0e01a169fcf0759df8a8e9161e1aeb2358d03a73f8a7d16a7847177",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/preflight-request-initial.json": {
+    "size": 79535,
+    "sha256": "a45d2be64d8ecaceed26a1391625c9b17bf72cb8bdc747daa1cf55264004407e",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/preflight-turn.json": {
+    "size": 260755,
+    "sha256": "578d2610a9d31eb6ddec0a670abb3ff76c06aafcab5d6fee545c328f96306156",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/rollback-dependency/mcp.jsonl": {
+    "size": 1052,
+    "sha256": "1aa465e89898c26399866acb4bed18bf935dabd6c55614fc40e269200cc59d1d",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/learning_checkpoints.json": {
+    "size": 878,
+    "sha256": "aad19bd06a0bb5df8aec10f5f3aaced62753cfd862272ae826fc73bbf2b6eda9",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/timing.json": {
+    "size": 116,
+    "sha256": "dc5c39d1f69c5b842323354aa41541bbbadcc2d4ac5bfe66c6d5ce1ec469e9bf",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/original-before.json": {
+    "size": 1039,
+    "sha256": "f6c728441a76279adf964ed2d374a63bc79b33846c9490fe9a3452a9c2cd7c78",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/result.json": {
+    "size": 11640,
+    "sha256": "cc4a32b3dc7afdf29bcabc98c4277611b5edd8ebbc594a03e1d3519d79fef608",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/progress.jsonl": {
+    "size": 3949,
+    "sha256": "987e87f467782279fe72a896041f7f2b95b3fdd5df2dda7c6640b0fd0569f3f4",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/config.json": {
+    "size": 4533,
+    "sha256": "3ab2578190e3e8407288a737c6b9df43a0e5ae753a61cb8f25861e29ce7f0847",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/bootstrap-1.json": {
+    "size": 59089,
+    "sha256": "b01fb1747028ddf5e3a8216b67d162a2ce4e4839ee223e3404837328feb0eae1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/replay.json": {
+    "size": 71,
+    "sha256": "9f5a7b48c5d3a7a7ad9c6f34cdef7112e32fe3f5a5c191fb574066022b4f378a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/execution-hashes.json": {
+    "size": 696,
+    "sha256": "b269fe973e7c52216a32aef0fc3dca7532ad5c19512adcfd6ebab0aa3b68bd23",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/preflight-retrieval.json": {
+    "size": 59089,
+    "sha256": "b01fb1747028ddf5e3a8216b67d162a2ce4e4839ee223e3404837328feb0eae1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/original-after.json": {
+    "size": 1039,
+    "sha256": "f6c728441a76279adf964ed2d374a63bc79b33846c9490fe9a3452a9c2cd7c78",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/started.json": {
+    "size": 50,
+    "sha256": "6d33d6a8320c0bd4a67e7861026e909afc1ec03aaef98d9e791f3af62d1017c9",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/bootstrap-2.json": {
+    "size": 59089,
+    "sha256": "b01fb1747028ddf5e3a8216b67d162a2ce4e4839ee223e3404837328feb0eae1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/bootstrap-3.json": {
+    "size": 59089,
+    "sha256": "b01fb1747028ddf5e3a8216b67d162a2ce4e4839ee223e3404837328feb0eae1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/output-1.json": {
+    "size": 2980,
+    "sha256": "63e8515faa0ef80a6f269ce9fa7662eaffe0459ffd302e26d65ba85c91560b1d",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/bootstrap-4.json": {
+    "size": 59089,
+    "sha256": "b01fb1747028ddf5e3a8216b67d162a2ce4e4839ee223e3404837328feb0eae1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/input-1.json": {
+    "size": 155289,
+    "sha256": "f092aa42b88435bee265ed441e598bebbeaff73673c668d7839ea225c08ff07e",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/learning_checkpoints.json": {
+    "size": 585,
+    "sha256": "0b4a1ea08a3d56d38bc3d0c480b44c93b3f23e43b35a60d902544083774ed4b8",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/timing.json": {
+    "size": 117,
+    "sha256": "137addfffc693824d5dc93ac7b4c48cc1d18e1f8fc2928bf957baaa1d7f31564",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/original-before.json": {
+    "size": 1039,
+    "sha256": "f6c728441a76279adf964ed2d374a63bc79b33846c9490fe9a3452a9c2cd7c78",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/result.json": {
+    "size": 363,
+    "sha256": "5ca5a2388137ad97294f56028f839bb4a45cfe23e9074b23bcef44a475636b69",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/config.json": {
+    "size": 4628,
+    "sha256": "2b0fa3859cc659c296e3d28ca61d2b02f75dad61c109e69a516aae8b2df2f302",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/replay.json": {
+    "size": 71,
+    "sha256": "42f4cd70824c7631bb52169d6c2c1e58c8f87d1275fd839b5c16157146b36dbb",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/execution-hashes.json": {
+    "size": 696,
+    "sha256": "b269fe973e7c52216a32aef0fc3dca7532ad5c19512adcfd6ebab0aa3b68bd23",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/prepared-batch.json": {
+    "size": 1209,
+    "sha256": "7d89c7f4b41fde658828e701e8f636615656786794feb27d32e39f66af3e7f0d",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/original-after.json": {
+    "size": 1039,
+    "sha256": "f6c728441a76279adf964ed2d374a63bc79b33846c9490fe9a3452a9c2cd7c78",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/started.json": {
+    "size": 50,
+    "sha256": "99abb6b59fc467cd4c32cf586caaca7ec4134d6945ac83701ed0bfc62b307ad0",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/real-observed-delta.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-nochange-audit-v2/result.json": {
+    "size": 29200,
+    "sha256": "9d18e70e22fec080a183a665cb8f832b78bf15139944083f649ba0064d5f72e8",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-nochange-audit-v2/assignment-and-acceptance-native-v2-packet.json": {
+    "size": 49891,
+    "sha256": "ef9e60879e7bbaa8244c609a0fb5ccaddac5cc54c294db06b2e0c2f607d112b2",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-nochange-audit-v2/rollback-dependency-packet.json": {
+    "size": 44788,
+    "sha256": "76888ee8e33b9c8ec64aec1501a7f42bb99f641b33379aa91e544dd98073d4dd",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/perspective-nochange-audit-v2/assessment.md": {
+    "size": 3977,
+    "sha256": "10836a504e31bc82cb37ded2e41c93f7f4f0ed208fed12e75a0bb3e1619cf10a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/learning_checkpoints.json": {
+    "size": 878,
+    "sha256": "aad19bd06a0bb5df8aec10f5f3aaced62753cfd862272ae826fc73bbf2b6eda9",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/timing.json": {
+    "size": 116,
+    "sha256": "d48879f862ab3d8a44d06fa973324fda8cf66e6abacb0d90f13927aae3a41596",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/original-before.json": {
+    "size": 1039,
+    "sha256": "f6c728441a76279adf964ed2d374a63bc79b33846c9490fe9a3452a9c2cd7c78",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/result.json": {
+    "size": 50525,
+    "sha256": "e57aba909e0dad92c9ea859ea7446c61d1b51d755614138d7a306756739b4312",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/progress.jsonl": {
+    "size": 5561,
+    "sha256": "730c2f07829f3209b2a98407dbccd8be712c257642c0a8638c3668d93e4594a6",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/config.json": {
+    "size": 4528,
+    "sha256": "d3ef6cdc9cf37aebe46251d03fa3d45287763a1c71f39409cb7a0f4313a9e3ab",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/bootstrap-1.json": {
+    "size": 65726,
+    "sha256": "c6504a50faa2524f638ebae5790964ffc0c17c02070b202f13ee8a1b446ad78a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/replay.json": {
+    "size": 71,
+    "sha256": "9f5a7b48c5d3a7a7ad9c6f34cdef7112e32fe3f5a5c191fb574066022b4f378a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/execution-hashes.json": {
+    "size": 696,
+    "sha256": "b269fe973e7c52216a32aef0fc3dca7532ad5c19512adcfd6ebab0aa3b68bd23",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/preflight-retrieval.json": {
+    "size": 65726,
+    "sha256": "c6504a50faa2524f638ebae5790964ffc0c17c02070b202f13ee8a1b446ad78a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/original-after.json": {
+    "size": 1039,
+    "sha256": "f6c728441a76279adf964ed2d374a63bc79b33846c9490fe9a3452a9c2cd7c78",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/started.json": {
+    "size": 50,
+    "sha256": "e6358e2ed5550197438db7006ec2bd361b0454b8bd1f608a4e0a043e6f517fb3",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/bootstrap-2.json": {
+    "size": 65726,
+    "sha256": "c6504a50faa2524f638ebae5790964ffc0c17c02070b202f13ee8a1b446ad78a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/bootstrap-3.json": {
+    "size": 65726,
+    "sha256": "c6504a50faa2524f638ebae5790964ffc0c17c02070b202f13ee8a1b446ad78a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/output-1.json": {
+    "size": 5495,
+    "sha256": "2c903595d9c9a000b5c851926c2f987dae8d4ca05f0a681b11caff0323be2f63",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/bootstrap-4.json": {
+    "size": 65726,
+    "sha256": "c6504a50faa2524f638ebae5790964ffc0c17c02070b202f13ee8a1b446ad78a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/input-1.json": {
+    "size": 168370,
+    "sha256": "ac08751e86e355fd368c8b14b133522323f60c327c5e0286fc6434d9cb358ecb",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/learning_checkpoints.json": {
+    "size": 878,
+    "sha256": "aad19bd06a0bb5df8aec10f5f3aaced62753cfd862272ae826fc73bbf2b6eda9",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/timing.json": {
+    "size": 116,
+    "sha256": "15bed9918e091e91340c33b3aa7ae355568f87445d40a4ffba80eed233cd4793",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/original-before.json": {
+    "size": 1039,
+    "sha256": "f6c728441a76279adf964ed2d374a63bc79b33846c9490fe9a3452a9c2cd7c78",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/result.json": {
+    "size": 6914,
+    "sha256": "2101017f30a5aa6c84d7d41da5b1f94c2a4bf04f30920758cc7c486ea7a41132",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/progress.jsonl": {
+    "size": 4433,
+    "sha256": "104d286d7c242a124f22f0093fdb522a1b834a7051db94494cfc96338e9c874f",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/config.json": {
+    "size": 4511,
+    "sha256": "28501a1fd14e6731651450bb1a1d186324ae26dfd109b208c36576c12235ed23",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/bootstrap-1.json": {
+    "size": 60350,
+    "sha256": "22707e322b6cb1eb71f098c64a7aac4a1c633b69630e17298184fc3d770b60c2",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/replay.json": {
+    "size": 71,
+    "sha256": "9f5a7b48c5d3a7a7ad9c6f34cdef7112e32fe3f5a5c191fb574066022b4f378a",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/execution-hashes.json": {
+    "size": 696,
+    "sha256": "b269fe973e7c52216a32aef0fc3dca7532ad5c19512adcfd6ebab0aa3b68bd23",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/preflight-retrieval.json": {
+    "size": 60350,
+    "sha256": "22707e322b6cb1eb71f098c64a7aac4a1c633b69630e17298184fc3d770b60c2",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/original-after.json": {
+    "size": 1039,
+    "sha256": "f6c728441a76279adf964ed2d374a63bc79b33846c9490fe9a3452a9c2cd7c78",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/started.json": {
+    "size": 50,
+    "sha256": "de9398b03968fbf53075323b488e0fb4ae14e2ec67804261783c992460a067ed",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/bootstrap-2.json": {
+    "size": 60350,
+    "sha256": "22707e322b6cb1eb71f098c64a7aac4a1c633b69630e17298184fc3d770b60c2",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/bootstrap-3.json": {
+    "size": 60350,
+    "sha256": "22707e322b6cb1eb71f098c64a7aac4a1c633b69630e17298184fc3d770b60c2",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/output-1.json": {
+    "size": 1775,
+    "sha256": "ee36b26bd32ea68540a6066b47075a41af3f4fe1626faa3ecc243e9c0e67da4d",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/bootstrap-4.json": {
+    "size": 60350,
+    "sha256": "22707e322b6cb1eb71f098c64a7aac4a1c633b69630e17298184fc3d770b60c2",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/input-1.json": {
+    "size": 175615,
+    "sha256": "34ea9361a8dd59ace1ffc46ddc04b8a32b44e6a0c550353450fb7bf2222a3677",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/after/learning_checkpoints.json": {
+    "size": 878,
+    "sha256": "aad19bd06a0bb5df8aec10f5f3aaced62753cfd862272ae826fc73bbf2b6eda9",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/after/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/after/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/history-20260915T215140Z/after/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/after/learning_checkpoints.json": {
+    "size": 878,
+    "sha256": "aad19bd06a0bb5df8aec10f5f3aaced62753cfd862272ae826fc73bbf2b6eda9",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/after/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/after/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/comparison-20260915T215140Z/after/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/after/learning_checkpoints.json": {
+    "size": 878,
+    "sha256": "aad19bd06a0bb5df8aec10f5f3aaced62753cfd862272ae826fc73bbf2b6eda9",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/after/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/after/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/learning-20260915T215057Z/after/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/after/learning_checkpoints.json": {
+    "size": 878,
+    "sha256": "aad19bd06a0bb5df8aec10f5f3aaced62753cfd862272ae826fc73bbf2b6eda9",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/after/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/after/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215309Z/after/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/after/learning_checkpoints.json": {
+    "size": 878,
+    "sha256": "aad19bd06a0bb5df8aec10f5f3aaced62753cfd862272ae826fc73bbf2b6eda9",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/after/background_learning_jobs.json": {
+    "size": 438265,
+    "sha256": "290812cb25e235b3b33ecfc623a1d1e914144944c633c8c25eb6d4edfb6586c1",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/after/learning_seeds.json": {
+    "size": 4336665,
+    "sha256": "941223f6146630ac9a1c4e4a97f9e2b8092f7e57c3ad6299f98e38730b4f2390",
+    "included_in_git": false
+  },
+  "artifacts/rook-targeted-recovery-20260915/current-20260915T215140Z/after/learning_pending_work.json": {
+    "size": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/lifecycle.md": {
+    "size": 1374,
+    "sha256": "2dc6db58845e8c1ec98261daf0345f5b1f866e8ce51205b5f27325912c725ea7",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/core-tests-v2.txt": {
+    "size": 80,
+    "sha256": "a82a0b51cd86fa0131904e08c34ef556963104f0e3677f688117e093ebf2d3fe",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/provider-regressions.txt": {
+    "size": 480,
+    "sha256": "eb97cba55195f478699a8c4226b13c2887cbbed89a2a00a0c3383ccc7aa78582",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/lint-final.txt": {
+    "size": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/policy-final-tests.txt": {
+    "size": 99,
+    "sha256": "43e8a207772d15eaf1c6d862548540f0c5c8786cc7be8b5e7667080534034ead",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/final-tests.txt": {
+    "size": 1717,
+    "sha256": "195a43f6e0ee72c3e45ffa4a19be916b09d0484754f6fe4b86661bbf16f3075c",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/core-tests.txt": {
+    "size": 80,
+    "sha256": "a82a0b51cd86fa0131904e08c34ef556963104f0e3677f688117e093ebf2d3fe",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/core-lifecycle.md": {
+    "size": 2264,
+    "sha256": "9dd3e4da2628f91d4cc95bfc8a9009448c0a56999ff1aa91439f10d647d74a1e",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/types.txt": {
+    "size": 43,
+    "sha256": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/policy-tests.txt": {
+    "size": 80,
+    "sha256": "ecf57d762b443151696ef4727347520d0d5715719bac1e0cd93caddf627ffa61",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/contracts.txt": {
+    "size": 16,
+    "sha256": "075b99fd8cbc2b1950eb260e9d929e549cb2e004d8fd5c63e689a8ca59b1c3c8",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/lint.txt": {
+    "size": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/link-delivery-tests.txt": {
+    "size": 80,
+    "sha256": "06955fb47f16312e5d13266c774a2aa4648c46e423cbe6564a92e25b68e39131",
+    "included_in_git": false
+  },
+  "artifacts/rook-perspective-review-20260915/link-reconciliation-tests.txt": {
+    "size": 80,
+    "sha256": "3a3ed778ecbb161232a9a064caf28fab082c2fe632ff7439eec160feb5317278",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/before.json": {
+    "size": 16626,
+    "sha256": "6e27b874016f072731e0b1ce7083a7c96895c7bb14fa4ad6ba0db458c1e4e4d2",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/lifecycle.md": {
+    "size": 568,
+    "sha256": "3ff1001061a51f0b64605e719c336b66ba960baf9abd5ad55300825094718514",
+    "included_in_git": true
+  },
+  "artifacts/perspective-live-20260915/usage.json": {
+    "size": 328,
+    "sha256": "4f4a64ec1fb2247974a4d5f7ef98c1e89dfb4b4eef303fa23268d1b0acbb96be",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/harness.py": {
+    "size": 12755,
+    "sha256": "ae6b358dbd9234a009afd3ef6c93d8461c084d6e6b50689324f970fc5682334c",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/input-provenance-check.json": {
+    "size": 229,
+    "sha256": "ddab81b71c77a58ae37314cb73143a08d9951775f0775c5e325b2f2cad26a5ab",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/tool-results.jsonl": {
+    "size": 18396,
+    "sha256": "0e741a1b72e7db4ccaab0fc664edcc92b0c2b6c9327d4f9ecb32c632441c8bcf",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/rook-before.json": {
+    "size": 24979,
+    "sha256": "03a018cb29f6a70154208d6cb354ff0cafac080235562ceb66969f89178cc75a",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/rook-after.json": {
+    "size": 24979,
+    "sha256": "03a018cb29f6a70154208d6cb354ff0cafac080235562ceb66969f89178cc75a",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/outcome.json": {
+    "size": 1544,
+    "sha256": "05daeffd1cf0711b4ffaa8809209d8ba2addd17b543c84707278c613c6cf78a7",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/provider-preflight.json": {
+    "size": 284,
+    "sha256": "dc33b9f1e7bfbc1c6557bd9a074fdfde811ff679b1af0e926cf1da6f76f25a45",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/provenance.json": {
+    "size": 18525,
+    "sha256": "379b96feb0175bbc5abc8fb17c4440c11450aad625d727103e2fc11735565ff7",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/result.json": {
+    "size": 159,
+    "sha256": "809431574f762d229b44f5cd9550696e23888e29abc0cd2321b711ebacfcb02a",
+    "included_in_git": true
+  },
+  "artifacts/perspective-live-20260915/candidate.patch": {
+    "size": 23546,
+    "sha256": "8f234fbe6f690f03a5208aea341c00a2da7cc4b21817431b5cc95966d14bec3a",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/progress.jsonl": {
+    "size": 11953,
+    "sha256": "30c92ef3d803f1f558f1bae176d1320cb42f32d4e4cc1f0ffd33d5028760f742",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/report.md": {
+    "size": 4110,
+    "sha256": "593a0d54a419b5ab65913c6ad52a3af700b3ae9ae9332f0e3a97647f6272ed65",
+    "included_in_git": true
+  },
+  "artifacts/perspective-live-20260915/run.log": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/config.json": {
+    "size": 19287,
+    "sha256": "178fb8a9c77de6de90ae0a235c9eb40d2dc1e208f2dcf548176ed785b46268cc",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/input.json": {
+    "size": 62539,
+    "sha256": "9dc8f8c5ce01583256206341bf347ded5e84cab84d116d17dfd1bad3f4cbcf30",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/evaluator-only.json": {
+    "size": 1476,
+    "sha256": "89e818f4ec57bf61ce551e14f25415577bdbb487fdb258ee93790e9160e97fa4",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/output.json": {
+    "size": 118,
+    "sha256": "02fdcad0d46684793f77c22804359a400a1582c3f2324326fff0246fd164968e",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/replay.json": {
+    "size": 1543,
+    "sha256": "6b9a874315c26fbcecbe92d080d5234a5985d62eb76354900b2fcbacd7eac9a2",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/after.json": {
+    "size": 28820,
+    "sha256": "9fde5d8ab91be64f64caef9c65ec5202f4e5119827b3a3d3d5b02dd0cc650c37",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/execution-hashes.json": {
+    "size": 17955,
+    "sha256": "15380ae47e3f3e5a0fa6cb2481fa0b8efbc3c8ece556b2ffa8cf430bb1ac322c",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/seed-provenance.json": {
+    "size": 1056,
+    "sha256": "cd30ec60aa5066129ae3effef116f4e88e61d09acdbb4f9012b106ae65cacf8c",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/started.json": {
+    "size": 47,
+    "sha256": "5fc9065b0ec211050bbf9f6aac141c98f9e5d34b4cb9ddf60ba952b940f80596",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/physical-call.json": {
+    "size": 61,
+    "sha256": "38abcfa05940b699b1e059edb24be3dad25f66e4a8128f5da3eddd1a0b7c49fb",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/preflight.json": {
+    "size": 244,
+    "sha256": "98e8d34e9fbadc9baaa2562fe75ce1cc4121c096c40fe9665588615a42467a1a",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/mcp-events.jsonl": {
+    "size": 920,
+    "sha256": "c43ea4d26409bf19fc2b90ea59ee3ca09f5c4a7c902b52a6039a98bbec5c1675",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/setup-hashes.json": {
+    "size": 17955,
+    "sha256": "15380ae47e3f3e5a0fa6cb2481fa0b8efbc3c8ece556b2ffa8cf430bb1ac322c",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/evaluation.json": {
+    "size": 2776,
+    "sha256": "a20c6982adeda2aa22ad15f90ff8b27235473bc9d599f7292548b1be0c4d3b36",
+    "included_in_git": true
+  },
+  "artifacts/perspective-live-20260915/rook-integrity.json": {
+    "size": 57,
+    "sha256": "a716a7e176844e7d49b0d7b5279c2ab97aaf514151b7a3eee9b6b5346274bbba",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/preflight-turn.json": {
+    "size": 52984,
+    "sha256": "84b0dc603469e0b520455c76754373d717499057f77546af2dd3ca3f9733b2b7",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/evaluation.md": {
+    "size": 3227,
+    "sha256": "84842ca6c0ddd86535f0d5b7087a05cbb9c2f188420fd58c477bf2f8895ce2c3",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/before.json": {
+    "size": 15998,
+    "sha256": "7cf0951c86b484b46f2e917a3a7266029c7b47302eabe7711326219b8dc379c3",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/harness.py": {
+    "size": 12109,
+    "sha256": "8e9c4f0df98563357d685d3b71f38f8a8306597c4d5341015b78934cd4319bfe",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/outcome.json": {
+    "size": 594,
+    "sha256": "eb39dab7249de0355841116e53ee06f2be67ad9e887970facaec23c68973a26d",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/result.json": {
+    "size": 159,
+    "sha256": "5f287619c015a8fab3d1b57eb2f666858455f5eb07afad466849093f5a790bad",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/run.log": {
+    "size": 1684,
+    "sha256": "c67c52ef87f38233c8bfe69c8f2164e3f307acabae4b79e661e3dea00c3d1265",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/config.json": {
+    "size": 18881,
+    "sha256": "a5945afb151488e5d7451bb38477b658b2d40c5b852b1c251edb68052d637abb",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/replay.json": {
+    "size": 593,
+    "sha256": "e35e38cb7ad786d3eb8c387919b690ae1e9c86431324dd6e9568c86fd4f9d49e",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/after.json": {
+    "size": 15998,
+    "sha256": "7cf0951c86b484b46f2e917a3a7266029c7b47302eabe7711326219b8dc379c3",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/execution-hashes.json": {
+    "size": 17955,
+    "sha256": "15380ae47e3f3e5a0fa6cb2481fa0b8efbc3c8ece556b2ffa8cf430bb1ac322c",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/seed-provenance.json": {
+    "size": 1056,
+    "sha256": "75f40d87b99236d764f7fc6ef8c19d02929c04f33b8accfd694454961b8a4804",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/started.json": {
+    "size": 47,
+    "sha256": "b61967b1e71df392492b5a104854b1d020d7d608eb565ed65c915735950ea4fb",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/run-corrected.log": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/pre-provider-loading-failure.log": {
+    "size": 1684,
+    "sha256": "c67c52ef87f38233c8bfe69c8f2164e3f307acabae4b79e661e3dea00c3d1265",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/provider-preflight-diagnostic.json": {
+    "size": 1092,
+    "sha256": "c980ffb185525cebc66f788cd7350bb182654ce03eb8e917e0f102424d8d486d",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/preflight.json": {
+    "size": 244,
+    "sha256": "555530c8ce8eac1d00de74d00121afc43fe8ba492757cb3a7012afabc71a0256",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/setup-hashes.json": {
+    "size": 17955,
+    "sha256": "15380ae47e3f3e5a0fa6cb2481fa0b8efbc3c8ece556b2ffa8cf430bb1ac322c",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/preflight-turn.json": {
+    "size": 51734,
+    "sha256": "c926019d3164a768ca1f84cd7949648da1693170904eb79722bfe39eddeb1e2c",
+    "included_in_git": false
+  },
+  "artifacts/perspective-live-20260915/attempt-1-missing-signal-types/reconstruction-preflight.json": {
+    "size": 85,
+    "sha256": "ccdadb50b4960ae23c292697591c95edb14af0836fa91c16256c7597c667099c",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/lifecycle.md": {
+    "size": 1601,
+    "sha256": "865fafd5ecb9fa4e318595f783c12cad88fa6658339f95eb6774f0aa3371b658",
+    "included_in_git": true
+  },
+  "artifacts/anchor-selection-20260915/tests.txt": {
+    "size": 501,
+    "sha256": "b6cfa0a372d2826626fc5ce3152ac1ed9d7d9fa0f298a5c10bbce76ae3c1d8c4",
+    "included_in_git": true
+  },
+  "artifacts/anchor-selection-20260915/lint-final.txt": {
+    "size": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "included_in_git": true
+  },
+  "artifacts/anchor-selection-20260915/report.md": {
+    "size": 4526,
+    "sha256": "0ad9b8f21e40b8dcb0329b7ed61caf8b404977f2f5da4f76b7e5a3a5708b908f",
+    "included_in_git": true
+  },
+  "artifacts/anchor-selection-20260915/evaluator-only.json": {
+    "size": 615,
+    "sha256": "5677beb008db6ef15f45477512fa217589cc7a8e9be5825255ec1c6d72815f9f",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/selection-final-tests.txt": {
+    "size": 80,
+    "sha256": "c4b808d34f4db00b333696dec1f3a43a2887d8bfe0cb7af07a3cb98ff43a7830",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/baseline.patch": {
+    "size": 33026,
+    "sha256": "e69d7388b0b1d8499c6a85e0e33b8d81fd21b41e8822ad227d4c6c4e1079a03e",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/types.txt": {
+    "size": 43,
+    "sha256": "e317872697c2cbfdefa321527a6efe73290dff3a390b0fa8723b87092eccba6a",
+    "included_in_git": true
+  },
+  "artifacts/anchor-selection-20260915/baseline.json": {
+    "size": 18409,
+    "sha256": "caa6b3f96e9fc3c9c86e5c6f948568a4fca38458c8c8047b24b48e0034199b94",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/selection-tests.txt": {
+    "size": 80,
+    "sha256": "c4b808d34f4db00b333696dec1f3a43a2887d8bfe0cb7af07a3cb98ff43a7830",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/contracts.txt": {
+    "size": 16,
+    "sha256": "075b99fd8cbc2b1950eb260e9d929e549cb2e004d8fd5c63e689a8ca59b1c3c8",
+    "included_in_git": true
+  },
+  "artifacts/anchor-selection-20260915/lint.txt": {
+    "size": 587,
+    "sha256": "56dae8d7f99d308c5b4cab305a5ff3e3d8d5740abc5e39ae5fb9aad258a2b4a9",
+    "included_in_git": true
+  },
+  "artifacts/anchor-selection-20260915/types-final.txt": {
+    "size": 43,
+    "sha256": "e317872697c2cbfdefa321527a6efe73290dff3a390b0fa8723b87092eccba6a",
+    "included_in_git": true
+  },
+  "artifacts/anchor-selection-20260915/live/before.json": {
+    "size": 1929781,
+    "sha256": "a2dcd61c8fffe3787dceb0532505620f0c83a4c77089c19f3932917b23af5048",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/preflight-rendered-input.json": {
+    "size": 165140,
+    "sha256": "68d4553bca1301aa0e0444e60fe75ae4633911b6ea1d17228868805c44e187d5",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/harness.py": {
+    "size": 9433,
+    "sha256": "e55514b238f86d123e9a85e23c833826b7b3ae780598a4105393cd67d4e9c1b6",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/tool-results.jsonl": {
+    "size": 84115,
+    "sha256": "c544f2e0e95e0e69d710b3e6c4d25810739cfb15cffa9b308da2253d647ceab5",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/clone-after-fingerprint.json": {
+    "size": 11928,
+    "sha256": "61a179a0200601e692ac967fb4715915e39f9eb36dc8ab590418f1acf76db0cb",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/outcome.json": {
+    "size": 1340,
+    "sha256": "e8398536525acfd34f9c122511796cda3aed39f09ecce92be5b026cf0ba8ba3a",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/result.json": {
+    "size": 213,
+    "sha256": "d3a7330956914f42601dcbebcf496159d6656fcf4d1e98018b9a69160d590c10",
+    "included_in_git": true
+  },
+  "artifacts/anchor-selection-20260915/live/source-before.json": {
+    "size": 24979,
+    "sha256": "2c5b18b9861c09b8a9e374dd341f868d8c5edc8d114d182d02589101f96d8d1f",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/progress.jsonl": {
+    "size": 16954,
+    "sha256": "0cf24ee92a6f8376aab408f4dd85d40ee9afcfd085e5dec8857875353c424945",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/run.log": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/source-after.json": {
+    "size": 24979,
+    "sha256": "2c5b18b9861c09b8a9e374dd341f868d8c5edc8d114d182d02589101f96d8d1f",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/config.json": {
+    "size": 651,
+    "sha256": "6aa3bc02b98a60eae8d9f86824e4dae413c76751f319bd1cb4e34a313bc12758",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/input.json": {
+    "size": 165140,
+    "sha256": "68d4553bca1301aa0e0444e60fe75ae4633911b6ea1d17228868805c44e187d5",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/execution-runtime-hashes.json": {
+    "size": 17955,
+    "sha256": "268295cc2bffe789662c43450966068cfd84710b092ac6820745bc14cea900aa",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/independent-evaluation.md": {
+    "size": 1983,
+    "sha256": "03a9ff016e7064e8c703f37c231cd533c227e5206130df8375cad43e7cb9f406",
+    "included_in_git": true
+  },
+  "artifacts/anchor-selection-20260915/live/output.json": {
+    "size": 118,
+    "sha256": "80698d3d4b5394c96136cab59dcd0843c93dd2bd821fba40fa7fc05ba677ae67",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/replay.json": {
+    "size": 1339,
+    "sha256": "ed6ef249592287271de4dd115a886b095915ce354f3a822aead62e4b6b69e5c0",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/after.json": {
+    "size": 1929730,
+    "sha256": "b7d0cebd16ddc72b9534a5bc1b7c81701155f02027be2b841464b435e7badd37",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/started.json": {
+    "size": 47,
+    "sha256": "6546e7280f13608d32b43a1eed0e66cbce929db25692cbfca5c0e5f3c9e28ddd",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/preflight-runtime-hashes.json": {
+    "size": 17955,
+    "sha256": "268295cc2bffe789662c43450966068cfd84710b092ac6820745bc14cea900aa",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/frozen-request.json": {
+    "size": 92656,
+    "sha256": "5726ff88a706030b7da1dc0a8708f9cff95db47850de75873181e506ebefecf7",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/independent-evaluation.json": {
+    "size": 9163,
+    "sha256": "f0e3d16b82bd21607e4ab9cc417cdf552e669d15c52003363b063d430e1c7771",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/clone-before-fingerprint.json": {
+    "size": 11928,
+    "sha256": "45171b7d93bfd62ba5ea9d6de2601ad0f810685a235613ab71317525df0c1d7e",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/offline-nochange-probe.json": {
+    "size": 52967,
+    "sha256": "f01d65fb9e42eda8ec01dc41def1792a58880328f705c62faa9cbef40cdb3f52",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/physical-call.json": {
+    "size": 61,
+    "sha256": "ffa3327a5df0d38f0b53f3323ad8c575831a1748eb3407b1685f7b8bcd8bc5b7",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/preflight.json": {
+    "size": 331,
+    "sha256": "f3c7a0c249411b7fd8a519ba5b9628798497f788280e9b753b6f99c37bbb3232",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/mcp-events.jsonl": {
+    "size": 940,
+    "sha256": "1b59f32f4b00cf993b8c819426a36724be6d4270fe7c7f8bb3ada4a4db7193af",
+    "included_in_git": false
+  },
+  "artifacts/anchor-selection-20260915/live/preflight-turn.json": {
+    "size": 306801,
+    "sha256": "271c6a8335875a35573ed4d1691b5ce5b4395f5abb3cbcd93c56e1de6f48fb3e",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/offline-assessment.md": {
+    "size": 3728,
+    "sha256": "57ff590929c9870731226bb36005663617de8d131d771eec5840cbd1ed731e59",
+    "included_in_git": true
+  },
+  "artifacts/anchor-shortlist-followup-20260915/offline_stored_links.py": {
+    "size": 5575,
+    "sha256": "33fe7d66c01169bbe866a116817baf2fa141ffe5cdf3bfc5302b4f0bdc6a692a",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/offline_cross_object.py": {
+    "size": 4887,
+    "sha256": "0e1de751d13c3ea6e2209c2e531ad4b46c73346e0d21925393abe4ce6c079c43",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/offline-stored-links.json": {
+    "size": 376452,
+    "sha256": "1b3176023744a2e198d6fbe0b57c9d3f28d1c828bc00bca20ef40b72a3788b97",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/actual_core_audit.py": {
+    "size": 4434,
+    "sha256": "c22effea563186e13250a079d51af00fafc8a4d5f23bd8648dceae08b5c1bb5b",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/offline-cross-object.json": {
+    "size": 227220,
+    "sha256": "64ef007ae070197f99863b458bb0e1ae8eed917df540ed1ffba8ef82c932f195",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/offline-stored-links.txt": {
+    "size": 1872,
+    "sha256": "76b71c77b44be5c535c3ea7c961bee4ae5f3856f89e5a915367f3db8b97cf575",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/actual-core-audit/rollback-dependency-no_links-packet.json": {
+    "size": 45565,
+    "sha256": "b2e11903af8c7805fffb7c618b0944217ecfde6e35301986bc3321db70065df4",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/actual-core-audit/result.json": {
+    "size": 21715,
+    "sha256": "12bdbe9826cf6bf0decfb9a4cc882b4398176a7bf2a5fa0330fd18e35427dc50",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/actual-core-audit/rollback-dependency-enriched-packet.json": {
+    "size": 50418,
+    "sha256": "f347d15b73e99d156bb8556a26fe031b83c07986af9318377bbb45a307be280c",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/actual-core-audit/assignment-and-acceptance-native-v2-enriched-packet.json": {
+    "size": 55655,
+    "sha256": "e237f4ab01606728591826e6ae686dffb93d863875091480d0211de6f1d18813",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/actual-core-audit/assignment-and-acceptance-native-v2-enriched-turn.json": {
+    "size": 302028,
+    "sha256": "5b101429e059f33f6b167bc06604b26157bfd756a84fa02533caedc54c1a0954",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/actual-core-audit/rollback-dependency-enriched-turn.json": {
+    "size": 304717,
+    "sha256": "25a89ef41109ff8f484247ee23a37b6ba6aa202811932c13e7ac8ea6418c5d98",
+    "included_in_git": false
+  },
+  "artifacts/anchor-shortlist-followup-20260915/actual-core-audit/assignment-and-acceptance-native-v2-no_links-packet.json": {
+    "size": 50927,
+    "sha256": "444389e7208cd14f51e9f952be5ccc026506e290e130f6a3ba7529b9608c05ad",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/lifecycle.md": {
+    "size": 2724,
+    "sha256": "21e5379b44cb71fe063fdd7630f42f67b2cf135460a1735a12b0057cfc993271",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/provider-tests-after-fix.txt": {
+    "size": 501,
+    "sha256": "1addbf87d034672fa0ebe173384419d2cc173a3143c6588a5461e2ebc8376465",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/tests.txt": {
+    "size": 99,
+    "sha256": "c1f463c1cb6c129ec79d12516b158cc259683c742a0b3214229fbbfeb1ba831f",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/lint-final.txt": {
+    "size": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/offline_replay.py": {
+    "size": 3563,
+    "sha256": "acfbe436dc637e26e1d752b785c515825ebf995fdbc0e84c66db22e878218887",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/reconstructed-final.json": {
+    "size": 6061,
+    "sha256": "4919f99708840ae91c9205ef9efefe2c0f3483607996e3d0c65598dcb889fce7",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/report.md": {
+    "size": 8938,
+    "sha256": "8bf20ac9d7e2190b5274f99b0855eb71f342fbd2783e782195a32d2d8ac1f21f",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/offline-replay-console.txt": {
+    "size": 2296,
+    "sha256": "2c2b7f955a696f2046aa9d6cb2ca9fc3e939cd1aa5d2e8e1dc2fa80c387eeda6",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/baseline.patch": {
+    "size": 45702,
+    "sha256": "e2fee56265a880854cb72f99e5cc9c76fa71f47e95010511bd55b8a3b21f3119",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/types.txt": {
+    "size": 42,
+    "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/baseline.json": {
+    "size": 18403,
+    "sha256": "c59442f6246e8811006d3a81784114438d1e5f1dbc27836814c6f8c5da62c25e",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/counterfactual-parsed.json": {
+    "size": 4648,
+    "sha256": "6e7abb4d7f748e0412a3d816d8bda5d954feb521898e603e67606a8cceb54a20",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/contracts.txt": {
+    "size": 16,
+    "sha256": "075b99fd8cbc2b1950eb260e9d929e549cb2e004d8fd5c63e689a8ca59b1c3c8",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/final-runtime-hashes.json": {
+    "size": 17955,
+    "sha256": "aead22e2692c1bdd4ed768370c7fa4e11872a7c1fa13355ba4663c1da4e81bd2",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/lint.txt": {
+    "size": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/early-owner-replay-console.txt": {
+    "size": 538,
+    "sha256": "2728991c007a75d771aa368dc022cd168fbfd1facbedd45c4cfca3530f9f512f",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/runtime-delta.json": {
+    "size": 439,
+    "sha256": "32278d9b2d57ec654fede03ff04ced6e39e7f729c9ee741e70c92380f48d0614",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/types-final.txt": {
+    "size": 43,
+    "sha256": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/offline-replay.json": {
+    "size": 2296,
+    "sha256": "2c2b7f955a696f2046aa9d6cb2ca9fc3e939cd1aa5d2e8e1dc2fa80c387eeda6",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/evaluation.json": {
+    "size": 5248,
+    "sha256": "29b8bd9ad97ce84d63a43417bd493d5a704f83342dc6d3ba3fa413663c60bfcd",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/early_owner_replay.py": {
+    "size": 2703,
+    "sha256": "bcc87fb6b2c2f13477c57e0dbcd1a7d8f6188de9c06efb280ea8f0d06e5b952b",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/early-owner-replay.json": {
+    "size": 6388,
+    "sha256": "6e65cff0c473d38b02fc3338e7fac111526777a16ec3a694bae4b29244a78904",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/before.json": {
+    "size": 1929781,
+    "sha256": "a2dcd61c8fffe3787dceb0532505620f0c83a4c77089c19f3932917b23af5048",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/preflight-rendered-input.json": {
+    "size": 165140,
+    "sha256": "68d4553bca1301aa0e0444e60fe75ae4633911b6ea1d17228868805c44e187d5",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/harness.py": {
+    "size": 9676,
+    "sha256": "50d0d47acd190a8997a28d1314fee1a29ea4a9f1bd6c46fc46f19374cf2ee66f",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/tool-results.jsonl": {
+    "size": 96600,
+    "sha256": "0f56b020fe5b8c05bc9577cefbf937a28b3570fa838d1fd87ee50a66881c3f00",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/clone-after-fingerprint.json": {
+    "size": 11928,
+    "sha256": "810a57abe2a326855f6d477934bed214b5d24aaa999549505869db55084079fe",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/outcome.json": {
+    "size": 592,
+    "sha256": "07d77714cd8df5f613270a560f9e4d919ee827addff27a37587fc9acc56bfc33",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/result.json": {
+    "size": 201,
+    "sha256": "bdc7750a7f81705541f72ad0db5a1a9a83180c917471e0c8baa1fd16b9b1350a",
+    "included_in_git": true
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/provider-exception.json": {
+    "size": 2319,
+    "sha256": "68618bd997a7ea7a5d32f045d7b524709cc2d723bcaf2fdbbf3727ddec12867f",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/source-before.json": {
+    "size": 24979,
+    "sha256": "2c5b18b9861c09b8a9e374dd341f868d8c5edc8d114d182d02589101f96d8d1f",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/progress.jsonl": {
+    "size": 28267,
+    "sha256": "974bb215628f9aa00ca024cc8e1741b4bf485924b0b914b1ed081c126a5ba017",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/source-after.json": {
+    "size": 24979,
+    "sha256": "2c5b18b9861c09b8a9e374dd341f868d8c5edc8d114d182d02589101f96d8d1f",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/config.json": {
+    "size": 651,
+    "sha256": "97d10cf5ec759c57640cd5d2e3c080c967a7e46b666032523a4c949635392a65",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/input.json": {
+    "size": 165140,
+    "sha256": "68d4553bca1301aa0e0444e60fe75ae4633911b6ea1d17228868805c44e187d5",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/execution-runtime-hashes.json": {
+    "size": 17955,
+    "sha256": "6f0fe00a696fd6f1c55c511866f6975f500a453752a188ad6677c12affd03042",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/output.json": {
+    "size": 118,
+    "sha256": "8ef5baf78b40debdc3602ac336693fc76a4e0a9ede30063d6b24100d637dff62",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/replay.json": {
+    "size": 591,
+    "sha256": "0b8eb78daaac73d4719dd5cf09e6ef2130e2c5bb7b561c7b7d68c19bc9ee0437",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/after.json": {
+    "size": 1929781,
+    "sha256": "a2dcd61c8fffe3787dceb0532505620f0c83a4c77089c19f3932917b23af5048",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/started.json": {
+    "size": 47,
+    "sha256": "77f985e0e9e343ff9a72d65b625d712d7e170cc26380b3858a1c0c2ed0829222",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/preflight-runtime-hashes.json": {
+    "size": 17955,
+    "sha256": "6f0fe00a696fd6f1c55c511866f6975f500a453752a188ad6677c12affd03042",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/frozen-request.json": {
+    "size": 92656,
+    "sha256": "5726ff88a706030b7da1dc0a8708f9cff95db47850de75873181e506ebefecf7",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/clone-before-fingerprint.json": {
+    "size": 11928,
+    "sha256": "45171b7d93bfd62ba5ea9d6de2601ad0f810685a235613ab71317525df0c1d7e",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/preflight-console.txt": {
+    "size": 332,
+    "sha256": "fb841a0c9518f42eefe5b1f8cd656f5897f2ecdaed850dd7f99928919aeecd41",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/physical-call.json": {
+    "size": 61,
+    "sha256": "8b54808b72a800c8d64e21cc1f09c124603c3cd278bc845bd63207abcc8e7c76",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/console.txt": {
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/preflight.json": {
+    "size": 331,
+    "sha256": "f3c7a0c249411b7fd8a519ba5b9628798497f788280e9b753b6f99c37bbb3232",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/mcp-events.jsonl": {
+    "size": 940,
+    "sha256": "f8b79089199fabaedfcfe3e57960c1f2765a2d06a55a0d3173d2a68539c0ec3b",
+    "included_in_git": false
+  },
+  "artifacts/anchor-review-diagnosis-20260915/live/preflight-turn.json": {
+    "size": 306801,
+    "sha256": "271c6a8335875a35573ed4d1691b5ce5b4395f5abb3cbcd93c56e1de6f48fb3e",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/before.json": {
+    "size": 1929781,
+    "sha256": "a2dcd61c8fffe3787dceb0532505620f0c83a4c77089c19f3932917b23af5048",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/integration-tests.txt": {
+    "size": 63872,
+    "sha256": "dac28687a12af137ff15f7b679d2671e17ffc32a6af16ddb7f0a668d063e1583",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/lifecycle.md": {
+    "size": 2594,
+    "sha256": "51c393bc5e7e8681b75d952aaef825ef169903e7e27a4497c8c8c91bb02ca3df",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/tool-results.jsonl": {
+    "size": 84253,
+    "sha256": "612d918907e5478e8a66d2ec2e9df31eb1830c23f494bffcb3cf3efb7e7f8023",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/scripted-sequence.json": {
+    "size": 233,
+    "sha256": "2f88ab83bec70095ba9ba630c32cbdb185fd44867ba930a96256de9c3b2d7935",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/outcome.json": {
+    "size": 1578,
+    "sha256": "5bd77a00e435920dced961868cb15ff78f5dc3cfc82faabc675cd440192474bc",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/runtime-hashes.json": {
+    "size": 17955,
+    "sha256": "aead22e2692c1bdd4ed768370c7fa4e11872a7c1fa13355ba4663c1da4e81bd2",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/result.json": {
+    "size": 240,
+    "sha256": "15fde8a5e47fc88c2c1df0fbb0612730de348c0820feefe34d12467a846650e0",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/clone-after-first-fingerprint-v2.json": {
+    "size": 11928,
+    "sha256": "69c10c28bb5cc00e0ba381f35d68afdc7aaa591427fb5ad91a0f3df90c3651e9",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/source-before.json": {
+    "size": 37631,
+    "sha256": "46143bbdfb09481c82d5c6acf6f9004b4d5fb31da5e7868273126a9ec2981662",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/report.md": {
+    "size": 7998,
+    "sha256": "695eadd73b517bac29e957e3d7dc04c0b94699e2ad804d2137f03739448ca459",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/source-after.json": {
+    "size": 37631,
+    "sha256": "46143bbdfb09481c82d5c6acf6f9004b4d5fb31da5e7868273126a9ec2981662",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/config.json": {
+    "size": 649,
+    "sha256": "9f9ad4750cbeecbd49122c5a121f14374e27b391c676698f025cd9c4332bd5fc",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/input.json": {
+    "size": 165140,
+    "sha256": "68d4553bca1301aa0e0444e60fe75ae4633911b6ea1d17228868805c44e187d5",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/source-after-v2.json": {
+    "size": 37631,
+    "sha256": "46143bbdfb09481c82d5c6acf6f9004b4d5fb31da5e7868273126a9ec2981662",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/replay-v2.json": {
+    "size": 1577,
+    "sha256": "7343dc5796393d2997b524aa61fe0c8fd97fb388ca8b1ea12cfde0f3bac50973",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/output.json": {
+    "size": 111,
+    "sha256": "863a106911a466d868c6ec21bf7af6113edd41242da65a2009d8a98d7c7de31e",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/verification-v2-console.txt": {
+    "size": 1197,
+    "sha256": "3be587e2353cd99a6b9b1313f0a7caf0904e109957b6e6430cf3add427324927",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/merge-readiness.json": {
+    "size": 438,
+    "sha256": "3d49d211b500d9d9cdfaa7a76cc0320dba82bc4b818b742abee8403f4a155139",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/prior-provider-test-applicability.json": {
+    "size": 220,
+    "sha256": "66cae0238cfdc3324b35958c239301cf8dfc78ea26a8c4fc04dd09e32043264e",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/after.json": {
+    "size": 1935369,
+    "sha256": "61e2a0648d1fa9c33dab8d75dc04635697009edd78302dda64f76044ef719063",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/baseline.patch": {
+    "size": 53406,
+    "sha256": "52845f87a84d9858acd5fb2b893a426a0d6764c458487720a7192309c0e913fd",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/types.txt": {
+    "size": 43,
+    "sha256": "46984ca20bf69f7b14ec1fd9bd82101d56a4e109e68f016fd2a04f22481b09b3",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/clone-after-replay-fingerprint-v2.json": {
+    "size": 11928,
+    "sha256": "69c10c28bb5cc00e0ba381f35d68afdc7aaa591427fb5ad91a0f3df90c3651e9",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/started.json": {
+    "size": 117,
+    "sha256": "22558ede1be2e38d57b3312e6ca6ab3333e201770649a53b78e9676f80486bd6",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/baseline.json": {
+    "size": 18410,
+    "sha256": "f18697561432e17d3fe3b12125b0cfac39e5c502f243d6d7764d70e4447e206a",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/replay.py": {
+    "size": 8523,
+    "sha256": "03b721efc9417c63359ba24df70792d504394ceb0566b427ab6ea18897a67f07",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/frozen-request.json": {
+    "size": 92656,
+    "sha256": "5726ff88a706030b7da1dc0a8708f9cff95db47850de75873181e506ebefecf7",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/clone-before-fingerprint.json": {
+    "size": 11928,
+    "sha256": "45171b7d93bfd62ba5ea9d6de2601ad0f810685a235613ab71317525df0c1d7e",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/contracts.txt": {
+    "size": 16,
+    "sha256": "075b99fd8cbc2b1950eb260e9d929e549cb2e004d8fd5c63e689a8ca59b1c3c8",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/after-finally.json": {
+    "size": 1935369,
+    "sha256": "61e2a0648d1fa9c33dab8d75dc04635697009edd78302dda64f76044ef719063",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/lint.txt": {
+    "size": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/verification-v2.json": {
+    "size": 1197,
+    "sha256": "3be587e2353cd99a6b9b1313f0a7caf0904e109957b6e6430cf3add427324927",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/after-support.json": {
+    "size": 1431,
+    "sha256": "e0b98d34f7f36fdf9ca0e45c37d4a1732a705c584640c0cfac5492cfdf1bed73",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/failure.json": {
+    "size": 427,
+    "sha256": "a89b9d8df2ce491f12112b40c7f080f70f6c3206c11d4a082d21025aaf65c7e6",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/console.txt": {
+    "size": 578,
+    "sha256": "19b83a1aaf250f3e38d8b0662e548330dc78cfb357dc2c16094e24e2a5d076fe",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/before-support.json": {
+    "size": 1431,
+    "sha256": "e0b98d34f7f36fdf9ca0e45c37d4a1732a705c584640c0cfac5492cfdf1bed73",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/mcp-events.jsonl": {
+    "size": 940,
+    "sha256": "ba796ed458589309053c3cbea485612659bc3550ad72fa1eaa1b81a53630f413",
+    "included_in_git": false
+  },
+  "artifacts/anchor-persistence-closeout-20260915/verified-entry-v2.json": {
+    "size": 7793,
+    "sha256": "289d70e4be545918e82b4e25dbcd9d94fb4dffd44d2e00ee518e06016d2a698c",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/readiness-tests-corrected.txt": {
+    "size": 99,
+    "sha256": "05ce8ada4694a33dcd1b7f8ce383e7881e2253eaa2e3ee99a3cfb704a755ff6d",
+    "included_in_git": true
+  },
+  "artifacts/anchor-persistence-closeout-20260915/verify_v2.py": {
+    "size": 5714,
+    "sha256": "91f0b1dd191f547903bc9b7e78948737bd4eb7c8388841fa87f6391136f4db1f",
+    "included_in_git": false
+  }
+}
