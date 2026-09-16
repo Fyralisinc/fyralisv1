@@ -14824,3 +14824,28 @@ Lifecycle accounting:
 - Deferred: GitHub acquisition/webhooks/backfill remain GH-B; normalization/Evidence adaptation,
   direct custody, grounding, code extraction, storage, embeddings, SCIP, live provider access,
   S3/Kafka and production qualification remain their explicit later boundaries.
+
+## 2026-09-16 — Completed GitHub GH-B provider-free acquisition boundary
+
+Tests were written first and failed at collection because no GitHub acquisition runtime existed.
+GH-B now supplies a read-only client restricted to a literal loopback origin, deterministic
+repository discovery, fixed collection endpoints, bounded page-number polling/resume, exact raw
+page bytes and digests, overlap/conflict checks, current-authority fencing, bounded retry/rate-limit
+behavior and exact-byte webhook verification with process-local GUID deduplication. The sanitized
+mock server proves GitHub's object-shaped repository pages and array-shaped work pages without any
+provider access.
+
+Lifecycle accounting:
+
+- Added: provider-free acquisition/error/webhook modules, runtime-only immutable result records,
+  sanitized fixture manifest, loopback mock-server tests and a GH-B implementation record.
+- Modified: the GitHub public runtime exports and the capability-order validator so strict Python
+  construction preserves already-typed enum values rather than converting them back to strings.
+- Superseded, retired or deleted: nothing; no earlier GitHub or other connector path was replaced.
+- Preserved: the GH-A authority/work/graph contracts and snapshots, disabled-by-default authority,
+  all Slack/Notion/Jira behavior, canonical ingestion/Evidence semantics, Object/access/readiness,
+  Think batching, migrations, dependencies and deployment composition.
+- Deferred: GitHub App credential minting and secret resolution, durable raw custody/checkpoints,
+  normalization/adapter parity, Repository/actor grounding, graph extraction/storage/retrieval,
+  live provider qualification, S3/Kafka, production operations and Think remain in their named
+  later boundaries. No compatibility path or feature flag was introduced by GH-B.

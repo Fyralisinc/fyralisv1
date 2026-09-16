@@ -79,6 +79,11 @@ class GitHubInstallationAuthorityV1(Contract):
     @classmethod
     def capabilities_are_unique_and_sorted(cls, value: object) -> object:
         if isinstance(value, (list, tuple)):
+            if all(isinstance(item, GitHubCapabilityV1) for item in value):
+                enum_values = tuple(value)
+                if len(enum_values) != len(set(enum_values)):
+                    raise ValueError("enabled GitHub capabilities must be unique")
+                return tuple(sorted(enum_values, key=lambda item: item.value))
             strings = [
                 item.value if isinstance(item, GitHubCapabilityV1) else item for item in value
             ]

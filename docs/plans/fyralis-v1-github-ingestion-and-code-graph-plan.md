@@ -1085,3 +1085,34 @@ It adds no HTTP client, webhook receiver, acquisition loop, normalizer, ingestio
 repository Object kind, migration, persistence, parser, embedding, SCIP indexer, runtime wiring,
 Evidence write, Object mutation, Think behavior, dependency or deployment setting. GH-B remains a
 separate provider-free boundary and does not inherit a live-provider or production claim from GH-A.
+
+## 22. GH-B implementation record
+
+GH-B is locally complete on 2026-09-16. It adds a provider-free, read-only acquisition core that is
+usable only with a literal loopback mock origin and an explicitly enabled trusted authority. The
+connector remains disabled by default because the governing authority contract still defaults to
+`enabled=false`; no application or deployment composition enables it.
+
+The boundary proves:
+
+- paginated installation-repository discovery, exact trusted-account checks, allowlist
+  intersection and failure when an allowlisted repository is absent;
+- fixed read-only endpoints for issue/PR snapshots, conversation comments, inline review comments
+  and submitted reviews, with bounded pages, resources, requests, response bytes, timeouts and
+  retries;
+- explicit page-number resume, deterministic UTC `since` queries, overlap deduplication and
+  same-ID/different-content conflict rejection;
+- current-authority checks before every work-page request, so an installation-generation or
+  authority change fences the running cycle before another provider call;
+- primary/secondary rate-limit fail-closed behavior, ambiguous `403`/`404` handling, malformed
+  response rejection and safe credential/body-free errors; and
+- exact-body HMAC-SHA-256 webhook authentication, canonical delivery-GUID validation, trusted
+  installation/repository checks and a bounded process-local duplicate guard. A verified webhook
+  is only a hydration wake-up and never canonical resource truth.
+
+Immutable sanitized fixtures and a deterministic loopback HTTP server exercise provider response
+shapes without contacting GitHub. GH-B adds no GitHub App JWT or installation-token minting, secret
+resolver, live GitHub request, durable checkpoint/custody store, normalizer, normalized envelope,
+Evidence adapter/write, Object behavior, graph build, parser/indexer, database migration, worker,
+Kafka/S3 path, Think behavior, dependency or deployment enablement. Durable capture/replay and
+semantic normalization remain GH-C; live GitHub Cloud compatibility remains GH-I.

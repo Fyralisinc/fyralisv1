@@ -1,0 +1,504 @@
+import hashlib
+import hmac
+import json
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.error import URLError
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+from pydantic import SecretStr
+
+from fyralis.connectors.github import (
+    GitHubAccessOrExistenceUnknown,
+    GitHubAcquisitionConflict,
+    GitHubAcquisitionError,
+    GitHubCollectionV1,
+    GitHubProviderFreeAcquisitionConfigV1,
+    GitHubRuntimeCredentialV1,
+    GitHubWebhookDeliveryGuardV1,
+    discover_github_repositories_v1,
+    poll_github_collection_v1,
+    verify_github_webhook_v1,
+)
+from fyralis.connectors.github.types import (
+    GitHubAccountTypeV1,
+    GitHubCapabilityV1,
+    GitHubInstallationAuthorityV1,
+    GitHubSecretReferenceV1,
+)
+from fyralis.connectors.http import SourceHttpLimitsV1
+
+FIXTURES = Path(__file__).parent / "fixtures" / "github" / "acquisition_v1"
+NOW = datetime(2026, 9, 16, 12, 30, tzinfo=UTC)
+
+
+class MockState:
+    def __init__(self, responses: list[tuple[int, dict[str, str], bytes]]) -> None:
+        self.responses = responses
+        self.requests: list[dict[str, Any]] = []
+
+
+@contextmanager
+def mock_github(
+    responses: list[tuple[int, dict[str, str], bytes]],
+) -> Iterator[tuple[str, MockState]]:
+    state = MockState(responses)
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            state.requests.append(
+                {
+                    "method": "GET",
+                    "path": self.path,
+                    "authorization": self.headers.get("Authorization"),
+                    "api_version": self.headers.get("X-GitHub-Api-Version"),
+                    "accept": self.headers.get("Accept"),
+                }
+            )
+            status, headers, body = state.responses.pop(0)
+            self.send_response(status)
+            for name, value in headers.items():
+                self.send_header(name, value)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: object) -> None:
+            return
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}", state
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def fixture(name: str) -> bytes:
+    return (FIXTURES / name).read_bytes()
+
+
+def authority(**changes: object) -> GitHubInstallationAuthorityV1:
+    values: dict[str, object] = {
+        "tenant_id": "tenant-synthetic",
+        "source_instance_id": "github:synthetic",
+        "connector_installation_id": "installation-synthetic",
+        "installation_generation": 7,
+        "enabled": True,
+        "github_app_id": 2001,
+        "provider_installation_id": 3001,
+        "provider_account_id": 7001,
+        "provider_account_type": GitHubAccountTypeV1.ORGANIZATION,
+        "allowed_repository_ids": (501, 902),
+        "approved_closed_history_days": 365,
+        "enabled_capabilities": (
+            GitHubCapabilityV1.ISSUES,
+            GitHubCapabilityV1.METADATA,
+            GitHubCapabilityV1.PULL_REQUESTS,
+        ),
+        "credential_private_key_reference": GitHubSecretReferenceV1(
+            secret_id="vault://synthetic/github/key"
+        ),
+        "webhook_secret_reference": GitHubSecretReferenceV1(
+            secret_id="vault://synthetic/github/webhook"
+        ),
+        "github_api_version": "2022-11-28",
+        "normalizer_policy_version": "github-normalizer-v1",
+        "adapter_policy_version": "github-adapter-v1",
+        "graph_policy_version": "github-graph-v1",
+    }
+    values.update(changes)
+    return GitHubInstallationAuthorityV1(**values)
+
+
+def config(base_url: str, **changes: object) -> GitHubProviderFreeAcquisitionConfigV1:
+    values: dict[str, object] = {
+        "authority": authority(),
+        "base_url": base_url,
+        "http_limits": SourceHttpLimitsV1(
+            request_timeout_seconds=2,
+            max_attempts=3,
+            max_retry_after_seconds=30,
+            max_response_bytes=64 * 1024,
+        ),
+        "page_size": 2,
+        "max_pages": 3,
+        "max_resources": 10,
+        "max_requests": 12,
+    }
+    values.update(changes)
+    return GitHubProviderFreeAcquisitionConfigV1(**values)
+
+
+def credential() -> GitHubRuntimeCredentialV1:
+    return GitHubRuntimeCredentialV1(secret=SecretStr("synthetic-installation-token"))
+
+
+def test_discovery_intersects_exact_allowlist_and_uses_read_only_headers() -> None:
+    with mock_github(
+        [
+            (200, {}, fixture("repositories_page_1.json")),
+            (200, {}, fixture("repositories_page_2.json")),
+        ]
+    ) as (base_url, server):
+        result = discover_github_repositories_v1(config(base_url), credential())
+
+    assert [repository.repository_id for repository in result.repositories] == [501, 902]
+    assert result.ignored_repository_ids == (777,)
+    assert all(request["method"] == "GET" for request in server.requests)
+    assert {request["authorization"] for request in server.requests} == {
+        "Bearer synthetic-installation-token"
+    }
+    assert {request["api_version"] for request in server.requests} == {"2022-11-28"}
+    assert {request["accept"] for request in server.requests} == {"application/vnd.github+json"}
+    assert parse_qs(urlsplit(server.requests[0]["path"]).query) == {
+        "page": ["1"],
+        "per_page": ["2"],
+    }
+
+
+def test_discovery_fails_on_missing_allowlisted_repository_or_wrong_account() -> None:
+    one_page = json.dumps(
+        {
+            "total_count": 1,
+            "repositories": [
+                {
+                    "id": 501,
+                    "name": "atlas-api",
+                    "full_name": "synthetic/atlas-api",
+                    "owner": {"id": 9999, "type": "Organization"},
+                }
+            ],
+        }
+    ).encode()
+    with (
+        mock_github([(200, {}, one_page)]) as (base_url, _),
+        pytest.raises(GitHubAcquisitionError, match="trusted account"),
+    ):
+        discover_github_repositories_v1(config(base_url), credential())
+
+    correct_owner = one_page.replace(b"9999", b"7001")
+    with (
+        mock_github([(200, {}, correct_owner)]) as (base_url, _),
+        pytest.raises(GitHubAcquisitionError, match="allowlisted repositories are missing"),
+    ):
+        discover_github_repositories_v1(config(base_url), credential())
+
+
+def test_bounded_poll_reads_arrays_resumes_and_preserves_exact_raw_bytes() -> None:
+    with mock_github(
+        [(200, {}, fixture("issues_page_1.json")), (200, {}, fixture("issues_page_2.json"))]
+    ) as (base_url, server):
+        configuration = config(base_url)
+        outcome = poll_github_collection_v1(
+            configuration,
+            credential(),
+            repository_id=501,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+            updated_since=datetime(2026, 9, 1, tzinfo=UTC),
+            current_authority=lambda: configuration.authority,
+        )
+
+    assert [page.page_number for page in outcome.pages] == [1, 2]
+    assert outcome.pages[0].raw_response == fixture("issues_page_1.json")
+    assert outcome.pages[0].raw_digest == hashlib.sha256(fixture("issues_page_1.json")).hexdigest()
+    assert outcome.checkpoint.complete is True
+    assert outcome.checkpoint.next_page_number == 3
+    query = parse_qs(urlsplit(server.requests[0]["path"]).query)
+    assert urlsplit(server.requests[0]["path"]).path == "/repositories/501/issues"
+    assert query == {
+        "direction": ["asc"],
+        "page": ["1"],
+        "per_page": ["2"],
+        "since": ["2026-09-01T00:00:00Z"],
+        "sort": ["updated"],
+        "state": ["all"],
+    }
+
+    with mock_github([(200, {}, fixture("issues_page_2.json"))]) as (base_url, resumed):
+        resumed_config = config(base_url)
+        resumed_outcome = poll_github_collection_v1(
+            resumed_config,
+            credential(),
+            repository_id=501,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+            start_page=2,
+            current_authority=lambda: resumed_config.authority,
+        )
+    assert parse_qs(urlsplit(resumed.requests[0]["path"]).query)["page"] == ["2"]
+    assert resumed_outcome.pages[0].page_number == 2
+
+
+def test_pull_review_endpoint_is_fixed_and_requires_pull_number() -> None:
+    with mock_github([(200, {}, fixture("pull_reviews.json"))]) as (base_url, server):
+        configuration = config(base_url)
+        outcome = poll_github_collection_v1(
+            configuration,
+            credential(),
+            repository_id=501,
+            collection=GitHubCollectionV1.PULL_REVIEWS,
+            parent_number=94,
+            current_authority=lambda: configuration.authority,
+        )
+    assert urlsplit(server.requests[0]["path"]).path == "/repositories/501/pulls/94/reviews"
+    assert len(outcome.pages[0].items) == 1
+
+
+@pytest.mark.parametrize(
+    ("collection", "expected_path"),
+    [
+        (GitHubCollectionV1.ISSUE_COMMENTS, "/repositories/501/issues/comments"),
+        (GitHubCollectionV1.REVIEW_COMMENTS, "/repositories/501/pulls/comments"),
+    ],
+)
+def test_global_comment_endpoints_are_fixed(
+    collection: GitHubCollectionV1, expected_path: str
+) -> None:
+    with mock_github([(200, {}, fixture("pull_reviews.json"))]) as (base_url, server):
+        configuration = config(base_url)
+        poll_github_collection_v1(
+            configuration,
+            credential(),
+            repository_id=501,
+            collection=collection,
+            current_authority=lambda: configuration.authority,
+        )
+    assert urlsplit(server.requests[0]["path"]).path == expected_path
+
+
+def test_disabled_unallowlisted_and_stale_generation_fail_before_next_http() -> None:
+    with mock_github([]) as (base_url, server):
+        disabled = config(base_url, authority=authority(enabled=False))
+        with pytest.raises(GitHubAcquisitionError, match="disabled"):
+            discover_github_repositories_v1(disabled, credential())
+        enabled = config(base_url)
+        with pytest.raises(GitHubAcquisitionError, match="allowlisted"):
+            poll_github_collection_v1(
+                enabled,
+                credential(),
+                repository_id=999,
+                collection=GitHubCollectionV1.WORK_ITEMS,
+                current_authority=lambda: enabled.authority,
+            )
+    assert server.requests == []
+
+    with mock_github([(200, {}, fixture("issues_page_1.json"))]) as (base_url, server):
+        configuration = config(base_url)
+        calls = 0
+
+        def rotated_authority() -> GitHubInstallationAuthorityV1:
+            nonlocal calls
+            calls += 1
+            return configuration.authority if calls == 1 else authority(installation_generation=8)
+
+        with pytest.raises(GitHubAcquisitionConflict, match="installation authority changed"):
+            poll_github_collection_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                collection=GitHubCollectionV1.WORK_ITEMS,
+                current_authority=rotated_authority,
+            )
+    assert len(server.requests) == 1
+
+
+def test_overlap_is_idempotent_but_same_id_different_content_conflicts() -> None:
+    first = json.loads(fixture("issues_page_1.json"))
+    assert isinstance(first, list)
+    same_overlap = json.dumps([first[1]]).encode()
+    with mock_github([(200, {}, fixture("issues_page_1.json")), (200, {}, same_overlap)]) as (
+        base_url,
+        _,
+    ):
+        configuration = config(base_url)
+        outcome = poll_github_collection_v1(
+            configuration,
+            credential(),
+            repository_id=501,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+            current_authority=lambda: configuration.authority,
+        )
+    assert outcome.resource_count == 2
+
+    first[1]["title"] = "mutated title"
+    conflict = json.dumps([first[1]]).encode()
+    with mock_github([(200, {}, fixture("issues_page_1.json")), (200, {}, conflict)]) as (
+        base_url,
+        _,
+    ):
+        configuration = config(base_url)
+        with pytest.raises(GitHubAcquisitionConflict, match="different content"):
+            poll_github_collection_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                collection=GitHubCollectionV1.WORK_ITEMS,
+                current_authority=lambda: configuration.authority,
+            )
+
+
+def test_page_resource_and_request_bounds_fail_without_silent_truncation() -> None:
+    full_page = fixture("issues_page_1.json")
+    with mock_github([(200, {}, full_page)]) as (base_url, _):
+        configuration = config(base_url, max_pages=1)
+        with pytest.raises(GitHubAcquisitionError, match="page bound"):
+            poll_github_collection_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                collection=GitHubCollectionV1.WORK_ITEMS,
+                current_authority=lambda: configuration.authority,
+            )
+    with mock_github([(200, {}, full_page)]) as (base_url, _):
+        configuration = config(base_url, max_resources=1)
+        with pytest.raises(GitHubAcquisitionError, match="resource bound"):
+            poll_github_collection_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                collection=GitHubCollectionV1.WORK_ITEMS,
+                current_authority=lambda: configuration.authority,
+            )
+
+
+@pytest.mark.parametrize("status", [403, 404])
+def test_access_or_existence_failures_are_ambiguous_not_deletions(status: int) -> None:
+    with mock_github([(status, {}, b'{"message":"hidden"}')]) as (base_url, _):
+        configuration = config(base_url)
+        with pytest.raises(GitHubAccessOrExistenceUnknown) as raised:
+            poll_github_collection_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                collection=GitHubCollectionV1.WORK_ITEMS,
+                current_authority=lambda: configuration.authority,
+            )
+    assert raised.value.status_code == status
+    assert "delet" not in str(raised.value).casefold()
+
+
+def test_malformed_json_and_primary_rate_limit_fail_closed() -> None:
+    with mock_github([(200, {}, b'[{"id":1,"id":2}]')]) as (base_url, _):
+        configuration = config(base_url)
+        with pytest.raises(GitHubAcquisitionError, match="malformed JSON"):
+            poll_github_collection_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                collection=GitHubCollectionV1.WORK_ITEMS,
+                current_authority=lambda: configuration.authority,
+            )
+    with mock_github([(403, {"X-RateLimit-Remaining": "0"}, b'{"message":"limited"}')]) as (
+        base_url,
+        _,
+    ):
+        configuration = config(base_url)
+        with pytest.raises(GitHubAcquisitionError, match="configured bound"):
+            poll_github_collection_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                collection=GitHubCollectionV1.WORK_ITEMS,
+                current_authority=lambda: configuration.authority,
+            )
+
+
+def test_rate_limit_and_transport_retry_are_bounded_and_safe(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sleeps: list[float] = []
+    with mock_github(
+        [(403, {"Retry-After": "2"}, b"secret body"), (200, {}, fixture("issues_page_2.json"))]
+    ) as (base_url, _):
+        configuration = config(base_url)
+        outcome = poll_github_collection_v1(
+            configuration,
+            credential(),
+            repository_id=501,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+            current_authority=lambda: configuration.authority,
+            sleep=sleeps.append,
+        )
+    assert outcome.resource_count == 1
+    assert sleeps == [2.0]
+
+    class FailingOpener:
+        def open(self, *args: object, **kwargs: object) -> object:
+            raise URLError(TimeoutError("synthetic timeout with synthetic-installation-token"))
+
+    configuration = config("http://127.0.0.1:43123")
+    with pytest.raises(GitHubAcquisitionError) as raised:
+        poll_github_collection_v1(
+            configuration,
+            credential(),
+            repository_id=501,
+            collection=GitHubCollectionV1.WORK_ITEMS,
+            current_authority=lambda: configuration.authority,
+            sleep=sleeps.append,
+            opener=FailingOpener(),
+        )
+    assert "synthetic-installation-token" not in repr(raised.value)
+
+
+def test_webhook_uses_exact_body_signature_authority_and_guid_dedupe() -> None:
+    body = fixture("webhook_issue.json")
+    secret = SecretStr("synthetic-webhook-secret")
+    signature = (
+        "sha256=" + hmac.new(secret.get_secret_value().encode(), body, hashlib.sha256).hexdigest()
+    )
+    headers = {
+        "X-GitHub-Delivery": "8c5c9d52-73f9-4d41-aab3-2af2a7c93d20",
+        "X-GitHub-Event": "issues",
+        "X-Hub-Signature-256": signature,
+    }
+    delivery = verify_github_webhook_v1(authority(), headers=headers, body=body, secret=secret)
+    assert delivery.repository_id == 501
+    assert delivery.installation_generation == 7
+    assert delivery.payload_digest == hashlib.sha256(body).hexdigest()
+
+    guard = GitHubWebhookDeliveryGuardV1(max_delivery_ids=2)
+    assert guard.accept(delivery) is True
+    assert guard.accept(delivery) is False
+
+    with pytest.raises(GitHubAcquisitionError, match="signature"):
+        verify_github_webhook_v1(authority(), headers=headers, body=body + b" ", secret=secret)
+    forged = json.dumps({**json.loads(body), "repository": {"id": 999}}).encode()
+    forged_signature = (
+        "sha256=" + hmac.new(secret.get_secret_value().encode(), forged, hashlib.sha256).hexdigest()
+    )
+    with pytest.raises(GitHubAcquisitionError, match="allowlisted"):
+        verify_github_webhook_v1(
+            authority(),
+            headers={**headers, "X-Hub-Signature-256": forged_signature},
+            body=forged,
+            secret=secret,
+        )
+
+
+def test_provider_free_base_url_must_be_literal_loopback() -> None:
+    with pytest.raises(ValueError, match="loopback"):
+        config("https://api.github.com")
+
+
+def test_provider_free_fixtures_are_immutable_and_sanitized() -> None:
+    manifest = json.loads(fixture("manifest.json"))
+    assert isinstance(manifest, dict)
+    files = manifest["files"]
+    assert isinstance(files, dict)
+    for name, expected_digest in files.items():
+        assert isinstance(name, str)
+        assert isinstance(expected_digest, str)
+        assert hashlib.sha256(fixture(name)).hexdigest() == expected_digest
+    joined = b"".join(fixture(name) for name in sorted(files))
+    assert b"api.github.com" not in joined
+    assert b"github.com/" not in joined
+    assert b"ghs_" not in joined
+    assert b"PRIVATE KEY" not in joined

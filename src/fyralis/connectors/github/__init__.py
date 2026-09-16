@@ -1,3 +1,20 @@
+from fyralis.connectors.github.acquisition import (
+    GitHubAcquisitionCheckpointV1,
+    GitHubCollectionV1,
+    GitHubDiscoveredRepositoryV1,
+    GitHubDiscoveryResultV1,
+    GitHubPollOutcomeV1,
+    GitHubProviderFreeAcquisitionConfigV1,
+    GitHubRawPageV1,
+    GitHubRuntimeCredentialV1,
+    discover_github_repositories_v1,
+    poll_github_collection_v1,
+)
+from fyralis.connectors.github.errors import (
+    GitHubAccessOrExistenceUnknown,
+    GitHubAcquisitionConflict,
+    GitHubAcquisitionError,
+)
 from fyralis.connectors.github.types import (
     GitHubAccountTypeV1,
     GitHubActorKindV1,
@@ -11,17 +28,38 @@ from fyralis.connectors.github.types import (
     GitHubWorkRecordModeV1,
     GitHubWorkRecordV1,
 )
+from fyralis.connectors.github.webhooks import (
+    GitHubVerifiedWebhookV1,
+    GitHubWebhookDeliveryGuardV1,
+    verify_github_webhook_v1,
+)
 
 __all__ = [
+    "GitHubAccessOrExistenceUnknown",
     "GitHubAccountTypeV1",
+    "GitHubAcquisitionCheckpointV1",
+    "GitHubAcquisitionConflict",
+    "GitHubAcquisitionError",
     "GitHubActorKindV1",
     "GitHubActorReferenceV1",
     "GitHubCapabilityV1",
+    "GitHubCollectionV1",
+    "GitHubDiscoveredRepositoryV1",
+    "GitHubDiscoveryResultV1",
     "GitHubInstallationAuthorityV1",
+    "GitHubPollOutcomeV1",
     "GitHubPrimaryRepositoryClaimV1",
+    "GitHubProviderFreeAcquisitionConfigV1",
+    "GitHubRawPageV1",
     "GitHubRepositoryRelationshipV1",
     "GitHubResourceKindV1",
+    "GitHubRuntimeCredentialV1",
     "GitHubSecretReferenceV1",
+    "GitHubVerifiedWebhookV1",
+    "GitHubWebhookDeliveryGuardV1",
     "GitHubWorkRecordModeV1",
     "GitHubWorkRecordV1",
+    "discover_github_repositories_v1",
+    "poll_github_collection_v1",
+    "verify_github_webhook_v1",
 ]
