@@ -2,8 +2,8 @@
 
 - **Date:** 2026-09-16
 - **Status:** architecture accepted by the project/change owner on 2026-09-16 under DEC-277
-- **Implementation authorization:** local/provider-free GH-A through GH-E plus GH-F0 evaluation;
-  no learned embedding model, embedding persistence, live provider access,
+- **Implementation authorization:** local/provider-free GH-A through GH-E plus GH-F0 and GH-F1
+  evaluation; no embedding persistence, runtime activation, live provider access,
   credential use, model change, production transport, deployment, or activation
 - **Initial target:** GitHub Cloud, local/provider-free qualification first
 - **Later target:** the governed S3/Kafka production path and separate GitHub live qualification
@@ -973,6 +973,7 @@ No boundary begins until this plan's required decisions are explicitly approved.
 | GH-D | local PostgreSQL Evidence import, exact Repository/actor grounding, access fence, provider-free Think preflight | fail-closed routes and one scripted Think proof; no live provider/model |
 | GH-E | code-index Level 0-1: file inventory, Tree-sitter chunks, structural graph, lexical/exact retrieval | generation/rebuild/access/scale proof; no SCIP/model integration |
 | GH-F0 | provider-free structural-chunk embedding-value preflight only | frozen ablation and supply-chain receipt; no runtime authorization |
+| GH-F1 | pinned local learned-model candidate preflight only | unchanged frozen ablation, exact model/config/runtime identity and local resource observation; no persistence/runtime authorization |
 | GH-F | optional learned embeddings over structural chunks using the existing generation discipline | representative-model ablation proves value; approved model/config/supply-chain receipt |
 | GH-G | SCIP definition/reference import for one selected language/toolchain | isolated indexer, coverage and exact-navigation qualification |
 | GH-H | manifest/workflow dependencies and approved cross-repository mapping | no guessed repo/System edges; multi-repo retrieval proof |
@@ -1242,3 +1243,29 @@ approves a concrete local model or external provider/data-egress choice and that
 passes a representative frozen ablation, generation persistence/reuse, access-first search,
 failure recovery, resource and supply-chain gates. No model is selected and no runtime,
 persistence, migration, dependency, code-to-State or Think behavior is added by GH-F0.
+
+## 27. GH-F1 pinned local learned-model candidate preflight
+
+GH-F1 is locally complete on 2026-09-16 as an evaluation boundary only. The project/change owner
+authorized the recommended local, no-data-egress model check but did not authorize persistence or
+runtime activation. The candidate is `jinaai/jina-embeddings-v2-base-code` at exact repository
+revision `516f4baf13dec4ddddda8631e019b5737c8bc250`, using its official 162 MB quantized ONNX
+artifact, tokenizer, configuration and mean-pooling configuration. Every input artifact is
+SHA-256 verified before inference. The evaluator executes no remote model code and uses an
+isolated temporary `onnxruntime==1.22.1`, `tokenizers==0.22.0`, `numpy==2.5.3` CPU environment;
+none of those packages became application dependencies.
+
+The GH-F0 fixture remained byte-identical. At equal top-one budgets, the text/structural baseline
+retained 3/3 controls and found 0/3 semantic cases. Learned-vector and learned-fused lanes retained
+3/3 controls and found 1/3 semantic cases. Reversed replay was identical. Two local inference
+passes took about 1.47 seconds and reached about 445 MiB peak RSS in this one observed environment.
+The immutable receipt is
+`artifacts/evaluation/github-learned-code-embedding-ablation-v1/local-onnx-candidate.json`.
+
+This is a modest candidate result, not full GH-F: it improves on the text baseline but does not
+outperform GH-F0's handcrafted vector lane, and six synthetic cases are not a representative
+quality corpus. It authorizes neither embedding persistence nor runtime search. Full GH-F still
+requires an owner-approved representative corpus and pass threshold, application dependency and
+artifact distribution decision, immutable generation reuse, access-first query, crash/rebuild,
+scale/resource and disabled-by-default activation proof. No migration, index write, query-path
+change, model input, code-to-State behavior, provider access or deployment setting is added here.

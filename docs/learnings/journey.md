@@ -11,7 +11,8 @@ dated journey entries are append-only and preserve what happened, including mist
   It retains both individual feature histories and introduces no production activation or provider
   access by the merge itself.
 - GitHub now has an accepted two-lane architecture, GH-A through GH-E are locally complete, and
-  GH-F0 has completed the provider-free embedding-value preflight without authorizing GH-F runtime.
+  GH-F0 has completed the provider-free embedding-value preflight and GH-F1 has exact-pinned and
+  locally evaluated one learned ONNX candidate without authorizing GH-F persistence or runtime.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -23,6 +24,9 @@ dated journey entries are append-only and preserve what happened, including mist
   GH-E adds a Python-only exact-commit file/syntax graph with guarded local retrieval.
   GH-F0 freezes a sanitized structural-chunk ablation and shows bounded candidate-lane value with
   no learned model, persistence, provider call, dependency, or runtime wiring.
+  GH-F1 runs that unchanged fixture through a SHA-256-pinned Jina V2 code ONNX artifact in a
+  disposable dependency environment. It preserves 3/3 controls and improves fused semantic top-one
+  from 0/3 to 1/3, a modest candidate result that adds no application dependency or activation.
 - The engineering-lead ingestion architecture guide now describes the complete proposed
   source-to-raw-custody-to-Evidence-to-grounding/authorization-to-Think-to-State/answer flow. It
   distinguishes current executable behavior, proposed production boundaries, and external gates;
@@ -14983,3 +14987,35 @@ Lifecycle accounting:
 - Deferred: the learned model/provider choice, code-embedding persistence/reuse/search, access and
   failure qualification, representative quality, data egress and activation remain GH-F under
   TODO-20260916-082. SCIP and every later boundary remain unchanged.
+
+## 2026-09-16 — Completed GitHub GH-F1 pinned local model-candidate preflight
+
+The owner authorized the recommended local, no-data-egress model check, not persistence or runtime
+activation. Tests were written first and failed on the absent learned-model evaluator and runner.
+The completed evaluation contract binds repository revision, artifact/tokenizer/configuration/
+pooling hashes, local runtime identity, dimensions and maximum token count; rejects wrong-size,
+non-finite and zero vectors; and keeps `authorizes_runtime=false` in the typed result.
+
+The selected candidate is `jinaai/jina-embeddings-v2-base-code` at exact revision
+`516f4baf13dec4ddddda8631e019b5737c8bc250`. Its official quantized ONNX, tokenizer, configuration,
+pooling configuration and pinned model card were downloaded and SHA-256 verified. Inference ran on
+CPU in an isolated temporary environment with `onnxruntime==1.22.1`, `tokenizers==0.22.0` and
+`numpy==2.5.3`; no remote model code ran and no package was added to the application.
+
+The original six-case fixture remained byte-identical. Text/structural retained 3/3 controls and
+found 0/3 semantic top-one targets; learned vector and learned fusion retained all controls and
+found 1/3 semantic targets. Reversed replay was exact. Two passes took about 1.47 seconds and used
+about 445 MiB peak RSS in this environment. The immutable receipt records every artifact hash and
+keeps both persistence and runtime unauthorized.
+
+Lifecycle accounting:
+
+- Added: one evaluation-only learned-model contract, one optional local ONNX runner, two focused
+  test files and one immutable candidate receipt.
+- Modified: the GitHub plan plus decision, TODO and journey records.
+- Superseded, retired or deleted: nothing.
+- Preserved: GH-E schema/runtime and lexical/exact/graph retrieval; GH-F0 fixture and receipt; all
+  Evidence/Object/Memory/Think, Slack/Notion/Jira, provider and deployment paths.
+- Deferred: a representative corpus and pass threshold, application dependency/artifact delivery,
+  embedding persistence/reuse, access-first query, crash/rebuild, scale and runtime activation
+  remain full GH-F under TODO-20260916-082. SCIP and every later boundary remain unchanged.

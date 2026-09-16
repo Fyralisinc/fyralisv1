@@ -8583,3 +8583,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   or provider and representative quality/security/operations qualification.
 - Evidence: `artifacts/evaluation/github-code-embedding-ablation-v1/provider-free.json` and focused
   deterministic replay tests.
+
+## DEC-20260916-279 — Qualify Jina V2 code ONNX as a local candidate without activating it
+
+- Status: accepted for GH-F1 evaluation only; persistence, application dependencies and runtime
+  activation remain unapproved.
+- Authority: on 2026-09-16 the user, acting as project/change owner, directed work to continue
+  after the assistant proposed the local, no-data-egress model qualification.
+- Decision: evaluate `jinaai/jina-embeddings-v2-base-code` at exact revision
+  `516f4baf13dec4ddddda8631e019b5737c8bc250` through its official quantized ONNX artifact. Verify
+  every model/tokenizer/configuration file by SHA-256, use the model-card-prescribed attention-mask
+  mean pooling plus L2 normalization, execute CPU inference in a disposable dependency environment
+  and retain the unchanged GH-F0 fixture and equal top-one budget. Never execute remote model code.
+- Reason: the candidate is code-oriented, Apache-2.0 according to its pinned model card, small
+  enough for local qualification and published with an official ONNX artifact. The newer Jina
+  0.5B code model's non-commercial license is unsuitable as a default product candidate, while a
+  general MiniLM model is not code-specific.
+- Consequences: the candidate preserved 3/3 controls and improved learned-fused semantic top-one
+  recall from 0/3 to 1/3 with exact replay. This modest result permits further representative
+  evaluation only. It adds no application dependency, model artifact, embedding schema, index
+  write, query wiring, model input, State authority, production setting or activation. Full GH-F
+  remains governed by TODO-20260916-082.
+- Evidence:
+  `artifacts/evaluation/github-learned-code-embedding-ablation-v1/local-onnx-candidate.json`.
