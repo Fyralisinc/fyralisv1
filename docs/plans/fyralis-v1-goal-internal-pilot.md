@@ -1,0 +1,32 @@
+# Autonomous internal Fyralis Goal pilot
+
+User delegated company/Goal selection with “go for it yourself” after authorizing integration,
+scoped operation and a real-company pilot. Choose Fyralis’s actual development work: immutable
+Git metadata, original repository report excerpts, actual execution receipts and transparently
+transcribed current-session approval. This is an internal project pilot, not external customer
+deployment, source connector capture, or synthetic Rook/Atlas data. Alpen is demo-flagged with
+unverified provenance and is excluded. Original company and legacy databases remain untouched.
+
+## Lifecycle and scope
+
+Current admission requires source projection semantics for every supporting item. Existing catalog
+entries are provider-specific and cannot truthfully label local Git/report records. Add only two
+attributed-report projections (local repository records and explicitly transcribed local sessions),
+bumping the catalog version with focused tests. Preserve every existing definition and ceiling.
+Add a reproducible bounded qualification script and immutable source/provenance receipts. No schema,
+migration, generic importer framework, provider stack, UI, scheduler or permissions widening.
+No superseded runtime path or temporary compatibility behavior is introduced.
+
+Use a fresh isolated database and a manually provisioned local operator Person. Discover the project
+owner through actual automatic identity/State assimilation, then create one approved Goal through
+the authenticated API. Read/queue through the same server-owned scope and operate its bounded worker.
+Search must discover an omitted original runbook; root reviews the first answer before later actual
+host/verification records are assimilated and the worker refreshes the gap. Replay should spend zero
+new calls. Record real inquiry behavior without demanding manufactured uncertainty or resolution.
+
+Freeze eight original records, runtime/main provenance and a total eight physical calls / 600,000
+reported input-token allowance (in-flight calls may exceed token remainder). No automatic extension
+or external customer claim. Preserve failures and narrow proof distinctions. Goal text is the exact
+selected proposal approved in this conversation; the transcript is agent-captured, not source-account
+authentication. The internal pilot can prove API and evidence-flow usefulness; customer data access,
+external capture, production scale and ongoing operation remain separate qualification boundaries.

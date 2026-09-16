@@ -21,7 +21,7 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         for item in native_source_profiles()
     }
 
-    assert catalog.version == "signal-types-v7"
+    assert catalog.version == "signal-types-v8"
     assert len(catalog.digest) == 64
     assert len(profile_keys) == 48
     assert {item.signal_type for item in catalog.definitions} == profile_keys | {
@@ -31,6 +31,8 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         "notion.page.blocks",
         "jira.issue.snapshot",
         "jira.comment.body",
+        "local_repository.record.content",
+        "local_session.transcript.content",
     }
     ceilings = {item.signal_type: item.epistemic_ceiling for item in catalog.definitions}
     assert (
@@ -73,3 +75,20 @@ def test_document_reports_have_no_surviving_act_only_origination_policy() -> Non
     assert all(
         "Origination requires" not in item.description for item in signal_type_catalog().definitions
     )
+
+
+@pytest.mark.parametrize(
+    "key",
+    ["local_repository.record.content", "local_session.transcript.content"],
+)
+def test_local_records_have_explicit_attributed_report_ceiling(key: str) -> None:
+    assert signal_type_epistemic_ceiling(key) == SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
+    selected = signal_type_definitions((key,))
+    assert len(selected) == 1 and selected[0].signal_type == key
+    if key == "local_repository.record.content":
+        assert "does not establish production deployment" in selected[0].description
+        assert "original output" in selected[0].description
+    else:
+        assert "agent-transcribed" in selected[0].description
+        assert "proof of an external identity" in selected[0].description
+        assert "not a verbatim user declaration" in selected[0].description

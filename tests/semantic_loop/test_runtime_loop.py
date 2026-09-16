@@ -326,7 +326,7 @@ def test_object_state_activates_precise_search_and_old_new_evidence_synthesis(
     assert first_outcome.memory_commit is None
     assert first_outcome.object_state_receipt is not None
     assert first_provider.requests[0].object_local_states == ()
-    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v7"
+    assert first_provider.requests[0].signal_type_catalog_version == "signal-types-v8"
     assert first_provider.requests[0].signal_types[0].model_dump(mode="json") == {
         "signal_type": "issue_tracker.issue.fields.description",
         "description": (

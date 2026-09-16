@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v7`
+Catalog-Version: `signal-types-v8`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -319,3 +319,22 @@ attribution and uncertainty. Reporter/assignee metadata is not authorship proof 
 The rendered body of one Jira issue comment with its issue/Project context and source author when
 provided. Preserve the comment's claim strength and scope. A missing author remains unknown;
 never substitute the importing account or infer authority from visibility alone.
+
+## `local_repository.record.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+Verbatim content of a local repository document, Git metadata record or execution receipt.
+Preserve the recorded author, revision, timestamps, scope and provenance limitations. A document
+records its claims; Git metadata records a commit; an execution receipt reports its specific run.
+A commit or test claim does not establish production deployment, customer adoption or general
+correctness. Preserve distinctions between original output and an agent's report of that output.
+
+## `local_session.transcript.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An explicitly agent-transcribed record of a real user/assistant conversation. Preserve speaker
+attribution, exact recorded wording, context and transcription limitations. It is not an independently
+captured external message or proof of an external identity. An assistant's summary of user intent is
+not a verbatim user declaration; a plan or approval does not establish execution or completion.
