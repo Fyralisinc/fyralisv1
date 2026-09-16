@@ -8758,3 +8758,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: future runner receipts can truthfully describe exact initial-history semantics.
   The first live receipt remains unchanged and the corrected path is only provider-free qualified;
   live pagination, mutation, revocation and generation behavior remain TODO-20260916-085.
+
+## DEC-20260916-287 — Add Rust and Go as a separately identified Level-1 capability
+
+- Status: accepted and implemented for the local/provider-free GH-J1 boundary only; public Alpen
+  qualification, precise cross-file intelligence, models and production activation remain separate.
+- Authority: on 2026-09-16 the project/change owner selected public Alpen Labs repositories as the
+  representative next qualification target, identified Rust and Go as the immediate languages and
+  directed implementation and quality analysis to continue.
+- Decision: pin the official Rust and Go Tree-sitter grammar packages and extend the owned Level-1
+  extractor with syntax-proven declarations, structural chunks and parent/sibling relationships.
+  Preserve the existing Python-only profile exactly and introduce a distinct Python/Rust/Go profile
+  whose selection, grammar bundle, chunking and analyzer identities bind the complete language set.
+- Reason: language syntax support is feasible once per language and is useful without pretending it
+  supplies cross-file semantics. A distinct capability profile prevents a historical Python
+  generation or cached analysis from silently changing meaning after dependency expansion.
+- Consequences: Rust and Go exact-commit trees can use the same guarded rebuildable projection and
+  retrieval contracts. Tree-sitter output remains Level 1: cross-file definitions/references,
+  calls, trait/interface implementations and impact paths require separately qualified SCIP or
+  language-native indexers. Public-repository execution and its graph-quality claim require a
+  separate receipt and do not authorize model egress, Think or production deployment.

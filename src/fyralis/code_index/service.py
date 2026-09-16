@@ -25,15 +25,22 @@ from fyralis.code_index.scip import (
 )
 from fyralis.code_index.selection import (
     CODE_FILE_SELECTION_POLICY_DIGEST_V1,
+    MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     inventory_repository_v1,
 )
 from fyralis.code_index.tree_sitter import (
+    GO_GRAMMAR_ID_V1,
+    MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1,
+    MULTI_LANGUAGE_GRAMMAR_BUNDLE_DIGEST_V1,
     PYTHON_CHUNKING_POLICY_DIGEST_V1,
     PYTHON_GRAMMAR_BUNDLE_DIGEST_V1,
     PYTHON_GRAMMAR_ID_V1,
-    PythonStructuralAnalysisV1,
+    RUST_GRAMMAR_ID_V1,
+    GoStructuralAnalyzerV1,
     PythonStructuralAnalyzerV1,
-    rebind_python_analysis_v1,
+    RustStructuralAnalyzerV1,
+    StructuralAnalysisV1,
+    rebind_structural_analysis_v1,
 )
 from fyralis.code_index.types import (
     CodeChunkV1,
@@ -65,10 +72,21 @@ class CodeEmbeddingModelV1(Protocol):
     def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]: ...
 
 
+class StructuralAnalyzerV1(Protocol):
+    def analyze(self, generation_id: str, path: str, source: bytes) -> StructuralAnalysisV1: ...
+
+
 _ANALYZER_POLICY_DIGEST_V1 = hashlib.sha256(
     (
         "fyralis-python-analyzer-v1:tree-sitter==0.25.2:tree-sitter-python==0.25.0:"
         + PYTHON_CHUNKING_POLICY_DIGEST_V1
+    ).encode()
+).hexdigest()
+_MULTI_LANGUAGE_ANALYZER_POLICY_DIGEST_V1 = hashlib.sha256(
+    (
+        "fyralis-multi-language-analyzer-v1:tree-sitter==0.25.2:"
+        "tree-sitter-go==0.25.0:tree-sitter-python==0.25.0:"
+        "tree-sitter-rust==0.24.2:" + MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1
     ).encode()
 ).hexdigest()
 _EMBEDDING_BATCH_SIZE_V1 = 8
@@ -105,7 +123,7 @@ def _assert_build_authority(
         raise PermissionError("code-index build authority does not cover the generation")
 
 
-def _analysis_json(value: PythonStructuralAnalysisV1) -> dict[str, object]:
+def _analysis_json(value: StructuralAnalysisV1) -> dict[str, object]:
     return {
         "chunks": [item.model_dump(mode="json") for item in value.chunks],
         "symbols": [item.model_dump(mode="json") for item in value.symbols],
@@ -114,11 +132,11 @@ def _analysis_json(value: PythonStructuralAnalysisV1) -> dict[str, object]:
     }
 
 
-def _analysis_from_json(value: object) -> PythonStructuralAnalysisV1:
+def _analysis_from_json(value: object) -> StructuralAnalysisV1:
     if not isinstance(value, dict):
         raise CodeIndexIntegrityError("cached code analysis is not an object")
     try:
-        return PythonStructuralAnalysisV1(
+        return StructuralAnalysisV1(
             chunks=tuple(
                 CodeChunkV1.model_validate_json(json.dumps(item), strict=True)
                 for item in value["chunks"]
@@ -244,7 +262,11 @@ class CodeIndexServiceV1:
     def __init__(self, connect: ConnectionFactory, *, clock: Clock | None = None) -> None:
         self._connect = connect
         self._clock = clock or SystemClock()
-        self._analyzer = PythonStructuralAnalyzerV1()
+        self._analyzers: dict[str, StructuralAnalyzerV1] = {
+            "python": PythonStructuralAnalyzerV1(),
+            "rust": RustStructuralAnalyzerV1(),
+            "go": GoStructuralAnalyzerV1(),
+        }
 
     def build(
         self,
@@ -260,13 +282,34 @@ class CodeIndexServiceV1:
         identity = _validated_identity(identity)
         authority = _validated_authority(authority)
         _assert_build_authority(identity, authority)
-        if (
-            identity.file_selection_policy_digest != CODE_FILE_SELECTION_POLICY_DIGEST_V1
-            or identity.tree_sitter_grammar_bundle_digest != PYTHON_GRAMMAR_BUNDLE_DIGEST_V1
-            or identity.tree_sitter_grammars != (PYTHON_GRAMMAR_ID_V1,)
-            or identity.chunking_policy_digest != PYTHON_CHUNKING_POLICY_DIGEST_V1
-        ):
-            raise ValueError("code indexing supports only the pinned Python structural capability")
+        python_profile = (
+            identity.file_selection_policy_digest == CODE_FILE_SELECTION_POLICY_DIGEST_V1
+            and identity.tree_sitter_grammar_bundle_digest == PYTHON_GRAMMAR_BUNDLE_DIGEST_V1
+            and identity.tree_sitter_grammars == (PYTHON_GRAMMAR_ID_V1,)
+            and identity.chunking_policy_digest == PYTHON_CHUNKING_POLICY_DIGEST_V1
+        )
+        multi_profile = (
+            identity.file_selection_policy_digest
+            == MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1
+            and identity.tree_sitter_grammar_bundle_digest
+            == MULTI_LANGUAGE_GRAMMAR_BUNDLE_DIGEST_V1
+            and identity.tree_sitter_grammars
+            == tuple(sorted((GO_GRAMMAR_ID_V1, PYTHON_GRAMMAR_ID_V1, RUST_GRAMMAR_ID_V1)))
+            and identity.chunking_policy_digest == MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1
+        )
+        if not python_profile and not multi_profile:
+            raise ValueError(
+                "code indexing supports only a pinned Python structural capability "
+                "or exact pinned multi-language structural capability profile"
+            )
+        enabled_languages = (
+            frozenset({"python", "rust", "go"}) if multi_profile else frozenset({"python"})
+        )
+        analyzer_policy_digest = (
+            _MULTI_LANGUAGE_ANALYZER_POLICY_DIGEST_V1
+            if multi_profile
+            else _ANALYZER_POLICY_DIGEST_V1
+        )
         dependency_enabled = (
             identity.dependency_resolver_policy_digest != DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1
         )
@@ -285,7 +328,8 @@ class CodeIndexServiceV1:
         scip_enabled = identity.scip_indexer_matrix_digest is not None
         if scip_enabled:
             if (
-                identity.scip_indexer_matrix_digest != SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1
+                not python_profile
+                or identity.scip_indexer_matrix_digest != SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1
                 or scip_import is None
             ):
                 raise ValueError("SCIP import requires the pinned Python indexer matrix")
@@ -304,7 +348,9 @@ class CodeIndexServiceV1:
         elif embedding_model is not None:
             raise ValueError("code embedding model requires an embedding-enabled generation")
         generation_id = derive_code_index_generation_id_v1(identity)
-        inventory = inventory_repository_v1(root, generation_id)
+        inventory = inventory_repository_v1(
+            root, generation_id, enabled_languages=enabled_languages
+        )
         dependency_analysis: ManifestDependencyAnalysisV1 | None = None
         if dependency_enabled:
             dependency_analysis = analyze_manifest_dependencies_v1(
@@ -313,7 +359,7 @@ class CodeIndexServiceV1:
                 inventory=inventory,
                 repository_mappings=repository_mappings,
             )
-        analyses: dict[str, PythonStructuralAnalysisV1] = {}
+        analyses: dict[str, StructuralAnalysisV1] = {}
         reused = 0
         analyzed = 0
         with self._connect() as connection:
@@ -327,21 +373,24 @@ class CodeIndexServiceV1:
                   AND analyzer_policy_digest = %s
                   AND blob_digest = ANY(%s::text[])
                 """,
-                (str(identity.tenant_id), _ANALYZER_POLICY_DIGEST_V1, digests),
+                (str(identity.tenant_id), analyzer_policy_digest, digests),
             ).fetchall()
         cached = {(str(row[0]), str(row[1])): _analysis_from_json(row[2]) for row in cached_rows}
-        cache_writes: dict[tuple[str, str], PythonStructuralAnalysisV1] = {}
+        cache_writes: dict[tuple[str, str], StructuralAnalysisV1] = {}
         for entry in inventory:
             if entry.file.excluded:
                 continue
             assert entry.content is not None
             existing = cached.get((entry.file.blob_digest, entry.file.path))
             if existing is None:
-                analysis = self._analyzer.analyze(generation_id, entry.file.path, entry.content)
+                assert entry.file.language is not None
+                analysis = self._analyzers[entry.file.language].analyze(
+                    generation_id, entry.file.path, entry.content
+                )
                 cache_writes[(entry.file.blob_digest, entry.file.path)] = analysis
                 analyzed += 1
             else:
-                analysis = rebind_python_analysis_v1(existing, generation_id)
+                analysis = rebind_structural_analysis_v1(existing, generation_id)
                 reused += 1
             analyses[entry.file.path] = analysis
         graph_value: dict[str, object] = {
@@ -547,7 +596,13 @@ class CodeIndexServiceV1:
                 ),
             )
             self._insert_files(connection, str(identity.tenant_id), inventory)
-            self._insert_analyses(connection, str(identity.tenant_id), cache_writes, now)
+            self._insert_analyses(
+                connection,
+                str(identity.tenant_id),
+                cache_writes,
+                analyzer_policy_digest,
+                now,
+            )
             self._insert_graph(connection, str(identity.tenant_id), chunks, symbols, edges)
             if scip_import is not None:
                 self._insert_references(connection, str(identity.tenant_id), scip_import.references)
@@ -644,7 +699,8 @@ class CodeIndexServiceV1:
     def _insert_analyses(
         connection: Connection[Any],
         tenant_id: str,
-        values: dict[tuple[str, str], PythonStructuralAnalysisV1],
+        values: dict[tuple[str, str], StructuralAnalysisV1],
+        analyzer_policy_digest: str,
         now: object,
     ) -> None:
         connection.cursor().executemany(
@@ -659,7 +715,7 @@ class CodeIndexServiceV1:
                     tenant_id,
                     key[0],
                     key[1],
-                    _ANALYZER_POLICY_DIGEST_V1,
+                    analyzer_policy_digest,
                     json.dumps(_analysis_json(analysis)),
                     now,
                 )
@@ -956,6 +1012,7 @@ class CodeIndexServiceV1:
                   AND (
                     symbol.qualified_name = %s
                     OR right(symbol.qualified_name, length(%s) + 1) = '.' || %s
+                    OR right(symbol.qualified_name, length(%s) + 2) = '::' || %s
                   )
                 ORDER BY symbol.qualified_name, symbol.path, symbol.start_line
                 LIMIT %s
@@ -966,6 +1023,8 @@ class CodeIndexServiceV1:
                     authority.connector_installation_id,
                     authority.installation_generation,
                     list(authority.allowed_repository_ids),
+                    query,
+                    query,
                     query,
                     query,
                     query,

@@ -5653,3 +5653,16 @@ comment first defeats the approved closed-history bound.
 Future guardrail: query the complete open set and bounded closed set first, freeze and bound that
 selection, then fetch complete child conversations only for selected parents. Give each query scope
 and parent a distinct custody identity, and bind the cutoff to a trusted recorded reference time.
+
+## LRN-20260916-CODE-INDEX-06 — Language expansion must create a new capability identity
+
+Adding `.rs` and `.go` to path selection initially made the existing `python-only` selection digest
+false and would have allowed non-Python content to reach a Python analyzer. Parser version pinning
+alone was insufficient because selection, chunking, dispatch and cached-analysis meaning all changed
+together.
+
+Future guardrail: preserve historical generation semantics and bind the exact supported language
+set into selection, grammar-bundle, chunking and analyzer-cache identities. Route from the trusted
+inventory language and reject mixed or partial profiles rather than guessing a parser from content.
+Audit retrieval syntax at the same time: a native qualified-name separator is part of language
+support, and parser-only tests will not expose a suffix query that still assumes Python notation.

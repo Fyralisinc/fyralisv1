@@ -30,6 +30,9 @@ dated journey entries are append-only and preserve what happened, including mist
   subsequent provider-free correction now implements the accepted exact initial-history policy:
   all open work, only the approved updated closed window, and complete comment/review threads for
   that selected work. It has not been rerun live and does not retroactively change the first receipt.
+  GH-J1 adds an independently identified Python/Rust/Go Level-1 profile with pinned grammars,
+  deterministic structural extraction and unchanged access controls. Public Alpen execution and
+  graph-quality assessment remain the next boundary; no Level-2 Rust/Go semantics are claimed.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15285,3 +15288,44 @@ Lifecycle accounting:
   webhooks, production transport and deployed configuration.
 - Deferred: a newly authorized live run of the corrected path plus pagination, revision, deletion,
   access and installation-generation lifecycle evidence remain TODO-20260916-085.
+
+## 2026-09-16 — Completed GitHub GH-J1 Rust and Go Level-1 structural capability
+
+The owner selected public Alpen Labs repositories as the next representative graph target and
+identified Rust and Go as the immediate languages. Tests were written first and failed because the
+two analyzers were absent. GH-J1 now pins the official Rust and Go Tree-sitter grammars, extracts
+deterministic types, traits, impl blocks, functions and receiver methods from sanitized immutable
+fixtures, fails closed on parse errors, and wires both languages into the existing guarded graph
+service through a separately digest-bound Python/Rust/Go capability profile.
+
+Self-review caught that simply extending path selection would have made the existing `python-only`
+policy digest false and could have sent Rust/Go files through the Python analyzer. The final design
+keeps the historical Python policy and generation meaning unchanged, requires an exact distinct
+multi-language profile, routes each selected file by its recorded language, and separates its
+analysis cache identity. A first disposable PostgreSQL attempt was non-green because plain
+PostgreSQL lacked the repository's required pgvector extension. The corrected pgvector run then
+exposed that exact-symbol suffix search understood `.` but not Rust's `::`; the regression was
+fixed and all 20 code-index PostgreSQL tests passed. Tree-sitter edges remain syntax-only; no
+cross-file reference, call or implementation relationship is claimed.
+
+Lifecycle accounting:
+
+- Added: two exact hash-locked grammar dependencies, Rust/Go analyzers, a separate multi-language
+  capability identity, immutable sanitized fixtures and mixed-profile persistence/search coverage.
+- Modified: code-path selection can accept an explicit supported-language set; the code-index
+  service routes the multi-language profile without changing access checks or storage schema.
+- Superseded: nothing. Existing Python-only policy, generations, analyzer cache and SCIP behavior
+  are deliberately preserved as versioned compatibility, not a temporary dual runtime.
+- Retired or deleted: nothing.
+- Preserved: GitHub acquisition/Evidence, Object/State/Think, embedding activation, production
+  transport and deployed configuration.
+- Deferred: exact public Alpen acquisition, representative graph-quality measurement and every
+  Level-2+ Rust/Go semantic relationship remain TODO-20260916-086.
+
+Validation was intentionally not summarized as globally green. Ruff lint, strict mypy,
+architecture, contract snapshots, release inputs, changed-file formatting, provider-free
+code-index tests and all 20 disposable-pgvector code-index tests passed. The repository-wide
+formatter remains non-green on 81 pre-existing files. The full test run also remains non-green on
+unrelated evaluation/script tests, including many whose required ignored
+`artifacts/evaluation/...` bundles are absent from this checkout; no code-index test failed in the
+final relevant run, and the broader failures were preserved rather than relabeled as passing.

@@ -14,6 +14,10 @@ _POLICY_DESCRIPTION = (
     "exclude-symlink-binary-oversize"
 )
 CODE_FILE_SELECTION_POLICY_DIGEST_V1 = hashlib.sha256(_POLICY_DESCRIPTION.encode()).hexdigest()
+MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1 = hashlib.sha256(
+    b"fyralis-code-selection-v1:python-rust-go;"
+    b"exclude-vcs-venv-node_modules-vendor-dist-build;exclude-symlink-binary-oversize"
+).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -40,12 +44,20 @@ def _validated_path(path: str) -> str:
     return path
 
 
-def select_code_path_v1(path: str) -> CodePathSelectionV1:
+def select_code_path_v1(
+    path: str, *, enabled_languages: frozenset[str] = frozenset({"python"})
+) -> CodePathSelectionV1:
     normalized = _validated_path(path)
+    if not enabled_languages or not enabled_languages <= {"python", "rust", "go"}:
+        raise ValueError("enabled code languages must be a non-empty supported subset")
     if any(segment in _EXCLUDED_DIRECTORIES for segment in normalized.split("/")[:-1]):
         return CodePathSelectionV1(language=None, exclusion_reason="excluded_directory")
-    if normalized.endswith(".py"):
+    if normalized.endswith(".py") and "python" in enabled_languages:
         return CodePathSelectionV1(language="python", exclusion_reason=None)
+    if normalized.endswith(".rs") and "rust" in enabled_languages:
+        return CodePathSelectionV1(language="rust", exclusion_reason=None)
+    if normalized.endswith(".go") and "go" in enabled_languages:
+        return CodePathSelectionV1(language="go", exclusion_reason=None)
     return CodePathSelectionV1(language=None, exclusion_reason="unsupported_language")
 
 
@@ -56,6 +68,7 @@ def inventory_repository_v1(
     maximum_file_bytes: int = 1_000_000,
     maximum_inventory_files: int = 100_000,
     maximum_inventory_bytes: int = 2_000_000_000,
+    enabled_languages: frozenset[str] = frozenset({"python"}),
 ) -> tuple[CodeInventoryEntryV1, ...]:
     if maximum_file_bytes < 1 or maximum_inventory_files < 1 or maximum_inventory_bytes < 1:
         raise ValueError("code inventory bounds must be positive")
@@ -75,7 +88,7 @@ def inventory_repository_v1(
                 raise ValueError("code repository exceeds the file inventory bound")
             absolute = directory_path / filename
             relative = absolute.relative_to(resolved_root).as_posix()
-            selection = select_code_path_v1(relative)
+            selection = select_code_path_v1(relative, enabled_languages=enabled_languages)
             exclusion = selection.exclusion_reason
             content: bytes | None = None
             metadata = absolute.lstat()

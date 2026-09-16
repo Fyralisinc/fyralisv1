@@ -1501,3 +1501,32 @@ stable parent ordering, invalid-time rejection and normalization compatibility. 
 uses this path for future fresh outputs, but no provider request was made in this boundary and the
 first live receipt was not rewritten. Therefore the corrected behavior still requires explicit
 fresh live-read authority, and the lifecycle/production gates in TODO-20260916-085 remain open.
+
+## 35. GH-J1 provider-free Rust and Go Level-1 capability
+
+GH-J1 is locally complete on 2026-09-16. It extends the exact-commit structural lane to the two
+languages evidenced by the selected Alpen Labs public-repository qualification target: Rust and
+Go. The owned extractor pins `tree-sitter-rust==0.24.2` and `tree-sitter-go==0.25.0`, emits module/
+package, type, trait, implementation, function and receiver-method chunks and symbols, and retains
+only syntax-proven declaration, containment and lexical-neighbor edges with
+`structural_exact` authority. Invalid syntax fails closed for the complete file.
+
+The historical Python-only selection, grammar, chunking and analyzer identities remain executable
+and unchanged. A separate Python/Rust/Go profile binds the exact sorted grammar set and distinct
+selection, grammar-bundle, chunking and analyzer-policy digests. Therefore a multi-language build
+cannot reinterpret or reuse a Python-only generation silently. The same tenant, source,
+installation-generation and Repository allowlist checks continue to guard build and retrieval; the
+new profile does not add a schema, model input, State authority, background worker or activation.
+
+Sanitized immutable Rust and Go fixtures prove deterministic Unicode-safe extraction, Rust impl and
+trait methods, Go receiver methods, parse-error closure, language selection and mixed-generation
+storage/search coverage. Existing Python, SCIP and manifest regressions remain unchanged. The two
+new grammar packages are direct hash-locked runtime dependencies because production extraction code
+imports them; both are MIT licensed. This is Level 1 only: Tree-sitter does not establish cross-file
+definitions, references, calls, trait/interface implementation resolution or impact paths.
+
+The next boundary is a separate exact-commit public-Repository qualification lane. It may acquire a
+named public Alpen Repository without App credentials, build the disabled local graph and produce a
+content-free quality receipt. It must not treat public visibility as model-egress, Think,
+production-deployment or cross-Repository authority, and any authenticated high-volume path remains
+separately governed.

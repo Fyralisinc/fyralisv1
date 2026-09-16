@@ -12,11 +12,16 @@ from psycopg import Connection
 from fyralis.code_index import (
     CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
+    GO_GRAMMAR_ID_V1,
     JINA_CODE_MODEL_DIGEST_V1,
     JINA_CODE_MODEL_DIMENSIONS_V1,
+    MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1,
+    MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
+    MULTI_LANGUAGE_GRAMMAR_BUNDLE_DIGEST_V1,
     PYTHON_CHUNKING_POLICY_DIGEST_V1,
     PYTHON_GRAMMAR_BUNDLE_DIGEST_V1,
     PYTHON_GRAMMAR_ID_V1,
+    RUST_GRAMMAR_ID_V1,
     SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1,
     CodeIndexAuthorityV1,
     CodeIndexGenerationIdentityV1,
@@ -59,6 +64,7 @@ def _identity(
     scip: bool = False,
     repository: int = 501,
     dependency_mappings: tuple[CodeRepositoryMappingV1, ...] | None = None,
+    multi_language: bool = False,
 ):
     return CodeIndexGenerationIdentityV1(
         tenant_id="tenant-synthetic",
@@ -67,10 +73,26 @@ def _identity(
         provider_repository_id=repository,
         repository_commit_sha=commit,
         branch_role="default",
-        file_selection_policy_digest=CODE_FILE_SELECTION_POLICY_DIGEST_V1,
-        tree_sitter_grammar_bundle_digest=PYTHON_GRAMMAR_BUNDLE_DIGEST_V1,
-        tree_sitter_grammars=(PYTHON_GRAMMAR_ID_V1,),
-        chunking_policy_digest=PYTHON_CHUNKING_POLICY_DIGEST_V1,
+        file_selection_policy_digest=(
+            MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1
+            if multi_language
+            else CODE_FILE_SELECTION_POLICY_DIGEST_V1
+        ),
+        tree_sitter_grammar_bundle_digest=(
+            MULTI_LANGUAGE_GRAMMAR_BUNDLE_DIGEST_V1
+            if multi_language
+            else PYTHON_GRAMMAR_BUNDLE_DIGEST_V1
+        ),
+        tree_sitter_grammars=(
+            tuple(sorted((GO_GRAMMAR_ID_V1, PYTHON_GRAMMAR_ID_V1, RUST_GRAMMAR_ID_V1)))
+            if multi_language
+            else (PYTHON_GRAMMAR_ID_V1,)
+        ),
+        chunking_policy_digest=(
+            MULTI_LANGUAGE_CHUNKING_POLICY_DIGEST_V1
+            if multi_language
+            else PYTHON_CHUNKING_POLICY_DIGEST_V1
+        ),
         scip_indexer_matrix_digest=SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1 if scip else None,
         dependency_resolver_policy_digest=(
             DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1
@@ -150,6 +172,34 @@ def _scip_fixture_import(identity: CodeIndexGenerationIdentityV1, root: Path):
         sources=sources,
         symbols=symbols,
     )
+
+
+def test_multi_language_profile_builds_and_searches_rust_go_and_python(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    root.mkdir()
+    fixtures = Path(__file__).parent / "fixtures" / "rust_go_v1"
+    shutil.copyfile(fixtures / "consensus.rs", root / "consensus.rs")
+    shutil.copyfile(fixtures / "verifier.go", root / "verifier.go")
+    (root / "helper.py").write_text("def checkpoint():\n    return 42\n", encoding="utf-8")
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+
+    receipt = service.build(
+        root,
+        identity=_identity(multi_language=True),
+        authority=_authority(),
+    )
+
+    assert receipt.selected_files == 3
+    assert receipt.parsed_files == 3
+    assert receipt.failed_files == 0
+    assert service.search_exact_symbol("BlockVerifier.Verify", authority=_authority(), limit=5)
+    rust = service.search_exact_symbol("BlockVerifier::verify", authority=_authority(), limit=5)
+    assert {item.qualified_name for item in rust} == {"consensus::BlockVerifier::verify"}
+    assert service.search_exact_symbol("checkpoint", authority=_authority(), limit=5)
 
 
 def test_build_promote_search_rebuild_and_incremental_blob_reuse(
