@@ -8815,3 +8815,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   may qualify lint-clean definition/reference and call-site navigation as an explicitly partial
   capability on representative exact commits, but implementation, dynamic call and impact claims
   remain closed until independently proved.
+
+## DEC-20260916-290 — Reject the representative whole-repository Rust/Go SCIP artifacts
+
+- Status: accepted and executed for the GH-J3B evaluation boundary only; no semantic graph import
+  or runtime activation is approved.
+- Authority: on 2026-09-16 the project/change owner directed the exact public Alpen graph work to
+  continue after approving the frozen semantic-indexer evaluation direction.
+- Decision: reject both representative whole-repository SCIP artifacts because independent current
+  SCIP lint is non-clean, despite each answering four of five pre-frozen navigation questions.
+  Retain the qualified Tree-sitter Level-1 graph and do not filter lint failures, synthesize missing
+  definitions or selectively import apparently useful occurrences. Evaluate language-server point
+  queries separately before defining any partial semantic authority.
+- Reason: selected correct answers do not make an internally inconsistent repository index a safe
+  graph projection. The Rust tool also performs compile-time dependency work implicitly, so a
+  disabled analysis setting is not an execution boundary; accepted evaluations require OS-level
+  isolation.
+- Consequences: Rust/Go cross-file semantic navigation remains unavailable to runtime retrieval.
+  Point-query evaluation may proceed provider-free against exact public commits, but implementation,
+  precise calls, dynamic dispatch, impact, persistence, model use and production activation remain
+  separately gated.

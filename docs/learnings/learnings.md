@@ -5686,3 +5686,15 @@ A semantic index can correctly answer selected definition/call-site questions wh
 format lint, and a lint-clean index can omit an important relationship class entirely. Measure both
 with frozen questions. Do not repair, discard or silently trust invalid relationships merely to
 raise coverage, and do not label a reference at call syntax as a complete runtime call graph.
+
+## LRN-20260916-CODE-INDEX-08 — Analyzer configuration is not an execution sandbox
+
+rust-analyzer's SCIP command performs compile-time dependency checking for build-output discovery
+even when build-script and procedural-macro analysis are disabled. Configuration narrowed analysis
+but did not prevent compilation. The accepted representative run therefore needed a networkless OS
+sandbox with read-only source, toolchain and input caches and a disposable writable output.
+
+Future guardrail: inspect an external analyzer's actual command path before running untrusted code.
+Treat language/build tools as code execution, isolate them at the operating-system boundary, and
+make only sandboxed evidence admissible. A whole-index tool also remains rejected when independent
+validity checks fail, even if a small frozen navigation sample succeeds.

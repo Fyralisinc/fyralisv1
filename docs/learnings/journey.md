@@ -34,7 +34,10 @@ dated journey entries are append-only and preserve what happened, including mist
   deterministic structural extraction and unchanged access controls. Public Alpen execution and
   graph-quality assessment are now complete under GH-J2: exact public commits parsed 1,480/1,480
   selected files with clean integrity and deterministic replay. The result remains Level 1; no
-  cross-file Rust/Go semantics, model retrieval or production activation is claimed.
+  cross-file Rust/Go semantics, model retrieval or production activation is claimed. GH-J3A froze
+  a semantic-index qualification contract, and GH-J3B has now rejected representative
+  whole-repository rust-analyzer/scip-go artifacts: each answered 4/5 exact public Alpen navigation
+  questions, but neither passed independent SCIP lint. No Rust/Go semantic edge is imported.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15405,3 +15408,47 @@ the pre-existing evaluation/script failures are dominated by ignored `artifacts/
 bundles absent from this checkout; no code-index test failed. Repository-wide formatting also
 remains non-green on the same 81 pre-existing files (682 files formatted). Neither baseline is
 relabeled as passing.
+
+## 2026-09-16 — Completed GH-J3B exact public Alpen semantic-index qualification
+
+Five Rust and five Go navigation questions were frozen against the exact GH-J2 public commits
+before evaluation. The current SCIP CLI emits snake-case JSON, so the content-free evaluator gained
+strict dual-spelling compatibility and rejects simultaneous spellings as ambiguous. It still emits
+no edge and admission still requires every question plus clean independent lint.
+
+The accepted Rust run used rust-analyzer `0.3.3049-standalone` in a networkless Bubblewrap sandbox
+after source inspection showed its SCIP command always requests compile-time dependency checking.
+It answered 4/5 questions, while current SCIP lint reported 93,453 errors and 6 warnings. The
+accepted Go run used `scip-go==0.2.7` with implementation relationships and tests skipped in a
+networkless sandbox. It also answered 4/5 questions, while lint reported 43,709 errors and 37
+warnings. Both artifacts were rejected; no selective edge import, lint filtering or
+missing-definition synthesis was added.
+
+Two earlier Rust attempts were interrupted while establishing the command's execution boundary;
+one had begun compiling public dependencies before interruption. No artifact from either attempt
+was admitted. Reproducible Cargo and Go caches were removed after measurement; exact indexes,
+diagnostics, lint and timing evidence remain protected outside Git. Because the outer Bubblewrap
+measurement did not capture child peak RSS, this boundary makes no representative memory claim.
+
+Lifecycle accounting:
+
+- Added: exact-commit frozen question manifests, a content-free quality report and protected
+  external representative artifacts.
+- Modified: diagnostic SCIP JSON spelling support and the GitHub plan/decision/TODO/learning
+  records.
+- Superseded: GH-J3A's proposal that a lint-clean partial whole-repository navigation mode might be
+  admitted after representative evaluation.
+- Retired or deleted: reproducible external build/module caches only; no source, runtime path,
+  schema or historical evidence was deleted.
+- Preserved: qualified Level-1 graphs, Python SCIP import, embeddings, GitHub acquisition,
+  Evidence/Object/State/Think, other connectors, databases and deployment behavior.
+- Deferred: a frozen language-server point-query experiment and every Rust/Go semantic import,
+  implementation/call/impact claim and activation remain TODO-20260916-087.
+
+Validation passed the seven semantic-qualification tests, the provider-free code-index suite (with
+expected PostgreSQL skips), repository Ruff lint, strict mypy across 207 source files,
+architecture, public-contract, release-input and diff checks, plus changed-file formatting. The
+repository-wide pytest run remains non-green on the pre-existing evaluation/script failures whose
+ignored `artifacts/evaluation/...` bundles are absent from this checkout; no code-index test failed.
+Repository-wide formatting remains independently non-green on 81 pre-existing files (683 files
+formatted). Neither broader baseline is described as passing.

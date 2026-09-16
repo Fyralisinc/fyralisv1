@@ -1574,3 +1574,27 @@ The detailed evidence is in
 lint-clean partial navigation modes against frozen questions on exact public Alpen commits. It must
 not label reference navigation as a precise runtime call graph, import candidate relationships,
 activate retrieval/models/Think, or weaken the implementation and impact gates.
+
+## 38. GH-J3B exact public Alpen semantic-index qualification
+
+GH-J3B is locally complete on 2026-09-16 as an evaluation-only boundary. Five Rust and five Go
+navigation questions were frozen against the exact public commits qualified in GH-J2 before either
+index was scored. The evaluator now accepts the current SCIP CLI's snake-case JSON spelling as
+well as the already-tested camel-case spelling, while rejecting ambiguous dual spellings. This is
+diagnostic compatibility only; it adds no importer or graph authority.
+
+The accepted Rust measurement ran rust-analyzer `0.3.3049-standalone` inside a networkless
+Bubblewrap sandbox because source inspection established that its SCIP command invokes
+compile-time dependency checking even when build-script and proc-macro analysis are disabled. It
+answered 4/5 questions, but SCIP CLI `v0.10.0` lint reported 93,453 errors and 6 warnings. The Go
+measurement used `scip-go==0.2.7` with implementation relationships and tests skipped in a
+networkless sandbox of the same class; it answered 4/5 questions, but lint reported 43,709 errors
+and 37 warnings.
+Neither whole-repository artifact is admissible.
+
+Fyralis therefore retains the qualified Tree-sitter Level-1 graph and imports no Rust/Go semantic
+relationship from these artifacts. A later experiment may compare language-server point queries
+against a frozen question set, with a new partial authority if they prove deterministic and
+resource-bounded. Implementation, precise call, dynamic-dispatch and impact claims remain closed.
+The full evidence and exact artifact digests are in
+`docs/reports/github-alpen-level2-candidate-quality-20260916.md`.

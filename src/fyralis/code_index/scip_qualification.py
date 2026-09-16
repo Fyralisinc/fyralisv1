@@ -96,6 +96,14 @@ def _only_fields(value: dict[str, Any], fields: set[str], *, context: str) -> No
         raise ValueError(f"{context} has unknown field: {unknown[0]}")
 
 
+def _spelling(value: dict[str, Any], camel: str, snake: str, *, default: object = None) -> object:
+    if camel in value and snake in value:
+        raise ValueError(f"SCIP JSON has ambiguous field spelling: {camel}")
+    if camel in value:
+        return value[camel]
+    return value.get(snake, default)
+
+
 def _nonblank(value: object, *, context: str) -> str:
     if not isinstance(value, str) or not value.strip() or value != value.strip():
         raise ValueError(f"{context} must be a nonblank string")
@@ -215,7 +223,7 @@ def evaluate_scip_semantic_questions_v1(
     root = _json_object(payload, context="SCIP index")
     _only_fields(root, {"metadata", "documents", "externalSymbols"}, context="SCIP index")
     metadata = _object(root.get("metadata"), context="SCIP metadata")
-    tool = _object(metadata.get("toolInfo"), context="SCIP tool info")
+    tool = _object(_spelling(metadata, "toolInfo", "tool_info"), context="SCIP tool info")
     if tool.get("name") != expected_tool_name or tool.get("version") != expected_tool_version:
         raise ValueError("SCIP tool identity does not match the qualification matrix")
 
@@ -224,14 +232,17 @@ def evaluate_scip_semantic_questions_v1(
     paths: set[str] = set()
     for raw_document in _array(root.get("documents"), context="SCIP documents"):
         document = _object(raw_document, context="SCIP document")
-        path = _path(document.get("relativePath"), context="SCIP document path")
+        path = _path(
+            _spelling(document, "relativePath", "relative_path"),
+            context="SCIP document path",
+        )
         if path in paths:
             raise ValueError("SCIP document paths must be unique")
         paths.add(path)
         for raw_occurrence in _array(document.get("occurrences", []), context="SCIP occurrences"):
             occurrence = _object(raw_occurrence, context="SCIP occurrence")
             symbol = _nonblank(occurrence.get("symbol"), context="SCIP occurrence symbol")
-            roles = occurrence.get("symbolRoles", 0)
+            roles = _spelling(occurrence, "symbolRoles", "symbol_roles", default=0)
             if type(roles) is not int or roles < 0:
                 raise ValueError("SCIP occurrence roles must be a nonnegative integer")
             occurrences.append(
@@ -250,7 +261,15 @@ def evaluate_scip_semantic_questions_v1(
             ):
                 relationship = _object(raw_relationship, context="SCIP relationship")
                 target = _nonblank(relationship.get("symbol"), context="SCIP relationship symbol")
-                if relationship.get("isImplementation") is True:
+                if (
+                    _spelling(
+                        relationship,
+                        "isImplementation",
+                        "is_implementation",
+                        default=False,
+                    )
+                    is True
+                ):
                     relationships.add((owner, target))
 
     occurrence_tuple = tuple(occurrences)
