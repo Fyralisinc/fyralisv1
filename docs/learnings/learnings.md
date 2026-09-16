@@ -5790,3 +5790,14 @@ Future guardrail: store one admission controller with each resident analyzer ses
 pair by exact snapshot identity, and test concurrent calls through the lifecycle owner rather than
 only through the inner service. Treat workspace count and per-workspace query count as separate
 limits; neither substitutes for hard process-tree resource enforcement.
+
+## LRN-20260916-CODE-INDEX-17 — Shared Repository scope is not a work-to-code relationship
+
+An issue, pull request, review and code generation can all be authorized for the same Repository
+without proving that any particular work item changed, discussed or caused any particular file or
+symbol. Joining them solely on Repository ID would create plausible but unsupported context.
+
+Future guardrail: make the Repository join useful for scope and access filtering only. Require an
+exact provider relationship—such as a PR file at a head/base commit—or an independently qualified
+semantic reference before creating a narrower edge. Preserve the source commit and path and never
+reinterpret a current default-branch symbol as the historical review target.

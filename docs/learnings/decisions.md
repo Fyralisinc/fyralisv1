@@ -8984,3 +8984,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   cross-snapshot pressure is explicit and bounded. The fixed local policy is not a production
   scheduler or hard resource control. Deployed use still requires cgroups, telemetry, durable
   admission/revocation, immutable artifact delivery and measured worker capacity.
+
+## DEC-20260916-298 — Compose GitHub work and code only at Repository scope
+
+- Status: accepted and implemented for the disabled GH-J9-local composition boundary only; no
+  deployed composition, work-to-code edge, model use or production activation is approved.
+- Authority: on 2026-09-16 the project/change owner directed implementation toward the useful
+  end-to-end GitHub integration path after clarifying that additional analyzer operations work was
+  not the immediate priority.
+- Decision: run the existing canonical GitHub work importer and Level-1 code-index builder under
+  one exact tenant/source/installation-generation/Repository boundary and publish a content-free
+  combined receipt only after both succeed. Give the combined result
+  `repository_scope_only` authority. Do not infer PR-to-file, issue-to-commit, review-to-symbol or
+  call/impact relationships from Repository co-membership.
+- Reason: Evidence and the code graph already existed but could be invoked with independently
+  mismatched authority. Aligning them makes the local integration executable, while a synthetic
+  cross-edge would be more damaging than leaving an unavailable relationship explicit.
+- Consequences: a caller can now produce aligned work Evidence and an exact-identity structural
+  code generation in one replayable local operation. The two stores are not one transaction; a
+  partial failure publishes no combined receipt and retry relies on each existing idempotent side.
+  Exact generic workspace custody, GitHub PR files/commits, cross-domain retrieval, deployed
+  composition, model/Think use and production qualification remain separate gates.

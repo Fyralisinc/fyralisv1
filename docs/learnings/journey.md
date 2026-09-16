@@ -59,7 +59,10 @@ dated journey entries are append-only and preserve what happened, including mist
   caller exists. GH-J8-local now adds the uncomposed lifecycle owner: one exact resident workspace,
   same-snapshot reuse with one global two-query bound, fail-fast cross-snapshot capacity, idle
   reaping and authority/admission-loss retirement. It remains absent from deployed composition and
-  has no hard cgroup enforcement or telemetry.
+  has no hard cgroup enforcement or telemetry. GH-J9-local now composes the existing work-Evidence
+  importer and Level-1 code builder for one aligned Repository and publishes a combined receipt
+  only after both succeed. Its authority is deliberately Repository-scope only; no PR/file,
+  issue/commit, review/symbol or Think relationship is inferred.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15761,3 +15764,38 @@ Validation passed the focused lifecycle/navigation tests and exact public 5/5 su
 The complete code-index, lint, type, architecture, contract and release gates are recorded in the
 GH-J8 report. The earlier repository-wide suite and repository-format baselines remain explicitly
 non-green and are not relabeled by this boundary.
+
+## 2026-09-16 — Completed GH-J9-local GitHub work-and-code composition
+
+Tests were written first and failed because no application composition module existed. The new
+disabled service validates one exact Repository across current GitHub authority, code-index
+authority, source descriptor, every normalized primary Repository claim and the code-generation
+identity before invoking either existing subsystem. It then runs the canonical work importer and
+Level-1 structural code builder and atomically publishes a content-free combined receipt only after
+both receipts agree with the frozen authority.
+
+The receipt binds work corpus/readiness and code generation/commit/graph/coverage, but assigns only
+`repository_scope_only` link authority. It does not claim that a PR changed a file, an issue caused
+a commit or a review targets a current symbol. The code graph remains content-bound by its existing
+graph digest; this composition does not independently prove that the supplied workspace was
+acquired from the declared Git commit.
+
+Lifecycle accounting:
+
+- Added: one disabled application composition module, a strict content-free receipt, nine
+  provider-free tests, one concrete PostgreSQL integration test and the GH-J9 report.
+- Modified: plan, decision, TODO, learning and current/dated journey records.
+- Superseded: independently invoking the two local products without a shared authority check as the
+  proposed integration path. Their individual APIs and historical receipts remain supported.
+- Retired or deleted: nothing; no schema, migration, runtime role or historical evidence changed.
+- Preserved: all connector/acquisition, Evidence/grounding/readiness, code-index/analyzer,
+  embeddings, State/Think and deployment behavior.
+- Deferred: the concrete integration replay is unexecuted here because PostgreSQL is unavailable;
+  exact generic workspace custody, PR-file/head/base acquisition, narrower work-to-code retrieval,
+  deployed composition, models, Think and production operation remain TODO-20260916-087.
+
+The nine provider-free composition tests and relevant GitHub normalization/code-index suite pass.
+The concrete PostgreSQL test and existing code-index PostgreSQL tests are explicitly skipped in
+this environment. Repository lint, type, architecture, contract and release gates are recorded in
+the GH-J9 report; broad pytest and repository formatting remain at their recorded non-green
+baselines.

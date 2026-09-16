@@ -1785,3 +1785,30 @@ configuration, database/schema/migration, GitHub request, graph edge, model retr
 use. Production still requires hard cgroup CPU/memory/PID enforcement, lifecycle telemetry,
 durable governed admission/revocation, immutable/versioned artifact delivery and a measured
 multi-worker capacity policy.
+
+## 46. GH-J9 local work-and-code Repository composition
+
+GH-J9-local is complete on 2026-09-16 as a disabled application boundary over the existing GitHub
+work importer and Level-1 code-index builder. One invocation accepts only normalized GitHub
+Evidence snapshots for one Repository and one code-generation identity. Before either subsystem is
+called, it requires the same tenant, source instance, connector installation, installation
+generation and Repository ID across the GitHub authority, code authority, descriptor, normalized
+claims and generation identity.
+
+After the existing work importer has produced canonical Evidence, exact Repository/actor grounding
+and ready routes, the existing code service builds the structural graph. A content-free mode-0600
+composition receipt binds both original receipt digests, the Evidence corpus and readiness counts,
+the code generation/commit and graph digest, and structural coverage. It explicitly labels the
+only combined authority as `repository_scope_only`.
+
+Repository co-membership is not evidence that a pull request changed a file, that an issue caused a
+commit, or that a review refers to the current default-branch version of a symbol. GH-J9 therefore
+creates no work-to-code edge and exposes no code to Think. The current composition also trusts the
+existing code-generation input and content-bound graph receipt; it does not independently prove
+that a caller-supplied workspace came from the named Git commit. Exact generic workspace custody
+and provider-supplied PR file/commit associations remain later gates.
+
+The work import and code build are independently idempotent rather than one database transaction.
+If either fails, no combined receipt is published; a retry safely replays the completed side. This
+boundary adds no GitHub request, provider credential, migration, deployment/configuration change,
+model call, Think route, inferred graph relationship or production claim.
