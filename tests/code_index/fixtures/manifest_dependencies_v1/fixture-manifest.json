@@ -1,0 +1,10 @@
+{
+  "schema_version": "fyralis-manifest-dependency-fixture-v1",
+  "authorizes_runtime": false,
+  "files": {
+    ".github/workflows/duplicate.yml": "7dab3b20b0f11e74f1c3fa9289f5765e5817c4564b7317ae2ac5ed2adcac75b8",
+    ".github/workflows/verify.yml": "620caa7b639c46fbee017d1b40867da5e90a32437d62f7246d0afecdbc24e88c",
+    "package.json": "0ec1f5f90fa47b8cdcc03ac217cea089cd0fb4e41bd60f2e2968183aa685e3dc",
+    "pyproject.toml": "f6bf39af738bc22fb00f09b85033d63ab53354bfa2cbd240e6d7d3f154b7aec2"
+  }
+}

@@ -1539,6 +1539,46 @@
         "title": "Chunk Count",
         "type": "integer"
       },
+      "dependency_complete": {
+        "default": false,
+        "title": "Dependency Complete",
+        "type": "boolean"
+      },
+      "dependency_declaration_count": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Dependency Declaration Count",
+        "type": "integer"
+      },
+      "dependency_document_count": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Dependency Document Count",
+        "type": "integer"
+      },
+      "dependency_enabled": {
+        "default": false,
+        "title": "Dependency Enabled",
+        "type": "boolean"
+      },
+      "dependency_ignored_references": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Dependency Ignored References",
+        "type": "integer"
+      },
+      "dependency_mapped_declarations": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Dependency Mapped Declarations",
+        "type": "integer"
+      },
+      "dependency_unmapped_declarations": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Dependency Unmapped Declarations",
+        "type": "integer"
+      },
       "edge_count": {
         "minimum": 0,
         "title": "Edge Count",
@@ -2177,6 +2217,91 @@
       "authority",
       "producer",
       "producer_version"
+    ]
+  },
+  "fyralis.code_index.types.CodeRepositoryDependencyV1": {
+    "additionalProperties": false,
+    "properties": {
+      "approval_reference": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Approval Reference",
+        "type": "string"
+      },
+      "declaration_path": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Declaration Path",
+        "type": "string"
+      },
+      "external_locator": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "External Locator",
+        "type": "string"
+      },
+      "source_generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Source Generation Id",
+        "type": "string"
+      },
+      "source_provider_repository_id": {
+        "minimum": 1,
+        "title": "Source Provider Repository Id",
+        "type": "integer"
+      },
+      "target_generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Target Generation Id",
+        "type": "string"
+      },
+      "target_provider_repository_id": {
+        "minimum": 1,
+        "title": "Target Provider Repository Id",
+        "type": "integer"
+      },
+      "target_repository_commit_sha": {
+        "pattern": "^[a-f0-9]{40}$",
+        "title": "Target Repository Commit Sha",
+        "type": "string"
+      }
+    },
+    "required": [
+      "source_generation_id",
+      "source_provider_repository_id",
+      "declaration_path",
+      "external_locator",
+      "target_generation_id",
+      "target_provider_repository_id",
+      "target_repository_commit_sha",
+      "approval_reference"
+    ]
+  },
+  "fyralis.code_index.types.CodeRepositoryMappingV1": {
+    "additionalProperties": false,
+    "properties": {
+      "approval_reference": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Approval Reference",
+        "type": "string"
+      },
+      "external_locator": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "External Locator",
+        "type": "string"
+      },
+      "target_provider_repository_id": {
+        "minimum": 1,
+        "title": "Target Provider Repository Id",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "external_locator",
+      "target_provider_repository_id",
+      "approval_reference"
     ]
   },
   "fyralis.code_index.types.CodeSearchHitV1": {

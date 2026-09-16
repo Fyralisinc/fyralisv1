@@ -17,7 +17,9 @@ dated journey entries are append-only and preserve what happened, including mist
   Python SCIP clean-index importer, generation-scoped exact references and access-checked exact
   navigation. Its immutable fixture passes, but representative-repository SCIP qualification is
   explicitly deferred because the pinned indexer's output failed independent lint and exceeded
-  1 GiB peak RSS.
+  1 GiB peak RSS. GH-H adds strict declared-dependency extraction and digest-bound approved
+  Repository mappings for Python, npm and GitHub Actions manifests, with access checks on both
+  repositories and no inferred ownership.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15139,3 +15141,41 @@ Lifecycle accounting:
 - Deferred: representative lint-clean indexing, environment discovery, operational resource and
   deployment qualification under TODO-20260916-083; GH-H and all live/production gates remain
   separate.
+
+## 2026-09-16 — Completed GitHub GH-H declared dependency and approved mapping core
+
+The owner directed work to continue after GH-G. Tests were written first and failed on the absent
+manifest analyzer, policy digest, receipt fields and multi-Repository query. The first passing
+implementation used a workflow line scanner; review added a shell-block canary that exposed a
+false dependency, so the scanner was replaced before commit by safe structural YAML parsing with
+duplicate-key rejection. PEP 508 requirements use `packaging`, and npm manifests use strict JSON
+with duplicate-key rejection.
+
+The disabled code-index build can now emit `manifest_declared` file-to-package/action edges from
+`pyproject.toml`, `package.json` and GitHub Actions job/step `uses` fields. Local, container and
+dynamic workflow references are counted but not promoted. A package/action reaches a Repository
+only through a trusted `CodeRepositoryMappingV1`; its exact locator, provider ID and approval
+reference participate in the dependency policy and generation identity. Query joins only current
+visible source and target generations under the exact tenant/source/installation/allowlist
+authority, so access narrowing removes the path immediately.
+
+The immutable fixture yields eight exact declarations across three documents, three ignored
+workflow references and two approved mappings. Unit and PostgreSQL proof cover deterministic
+reorder, Unicode, malformed/duplicate inputs, post-inventory changes, policy substitution,
+inventory generation/size enforcement, unapproved targets, same-generation content conflicts,
+tenant isolation and target revocation.
+
+Lifecycle accounting:
+
+- Added: one deterministic manifest analyzer, one approved-mapping contract and policy digest,
+  dependency receipt coverage, guarded multi-Repository navigation, immutable fixture and tests.
+- Modified: code-index service/types/public exports, direct dependency metadata and lock, public
+  API snapshot, GitHub plan and implementation records.
+- Superseded: the dependency-disabled-only build restriction. Disabled generations remain fully
+  compatible; no dual writer or runtime feature flag was introduced.
+- Retired or deleted: the uncommitted line-oriented workflow scanner was removed after its false-
+  fact regression. No historical migration or receipt was changed.
+- Preserved: existing structural, embedding and SCIP generations; all provider, Evidence, Object,
+  State, Think, Slack/Notion/Jira, transport and deployment composition paths.
+- Deferred: additional manifest ecosystems and a durable governed mapping catalog under
+  TODO-20260916-084; live GitHub and every production/model gate remain separate.

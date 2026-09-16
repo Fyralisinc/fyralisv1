@@ -13,6 +13,12 @@ from fyralis.code_index.embedding import (
     canonical_code_embedding_input_bytes_v1,
     derive_code_embedding_input_digest_v1,
 )
+from fyralis.code_index.manifests import (
+    DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
+    ManifestDependencyAnalysisV1,
+    analyze_manifest_dependencies_v1,
+    derive_dependency_resolver_policy_digest_v1,
+)
 from fyralis.code_index.scip import (
     SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1,
     ScipPythonImportV1,
@@ -40,6 +46,8 @@ from fyralis.code_index.types import (
     CodeNodeKindV1,
     CodeNodeReferenceV1,
     CodeReferenceV1,
+    CodeRepositoryDependencyV1,
+    CodeRepositoryMappingV1,
     CodeSearchHitV1,
     CodeSymbolV1,
     derive_code_index_generation_id_v1,
@@ -64,9 +72,6 @@ _ANALYZER_POLICY_DIGEST_V1 = hashlib.sha256(
     ).encode()
 ).hexdigest()
 _EMBEDDING_BATCH_SIZE_V1 = 8
-DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1 = hashlib.sha256(
-    b"fyralis-code-dependency-resolver-v1\x00disabled"
-).hexdigest()
 
 
 class CodeIndexIntegrityError(RuntimeError):
@@ -249,6 +254,7 @@ class CodeIndexServiceV1:
         authority: CodeIndexAuthorityV1,
         embedding_model: CodeEmbeddingModelV1 | None = None,
         scip_import: ScipPythonImportV1 | None = None,
+        repository_mappings: tuple[CodeRepositoryMappingV1, ...] = (),
         fault: FaultInjector | None = None,
     ) -> CodeIndexBuildReceiptV1:
         identity = _validated_identity(identity)
@@ -259,9 +265,23 @@ class CodeIndexServiceV1:
             or identity.tree_sitter_grammar_bundle_digest != PYTHON_GRAMMAR_BUNDLE_DIGEST_V1
             or identity.tree_sitter_grammars != (PYTHON_GRAMMAR_ID_V1,)
             or identity.chunking_policy_digest != PYTHON_CHUNKING_POLICY_DIGEST_V1
-            or identity.dependency_resolver_policy_digest != DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1
         ):
             raise ValueError("code indexing supports only the pinned Python structural capability")
+        dependency_enabled = (
+            identity.dependency_resolver_policy_digest != DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1
+        )
+        if dependency_enabled:
+            if identity.dependency_resolver_policy_digest != (
+                derive_dependency_resolver_policy_digest_v1(repository_mappings)
+            ):
+                raise ValueError("dependency resolver policy does not match approved mappings")
+            if any(
+                mapping.target_provider_repository_id not in authority.allowed_repository_ids
+                for mapping in repository_mappings
+            ):
+                raise PermissionError("repository mapping target is outside current authority")
+        elif repository_mappings:
+            raise ValueError("disabled dependency resolver cannot accept repository mappings")
         scip_enabled = identity.scip_indexer_matrix_digest is not None
         if scip_enabled:
             if (
@@ -285,6 +305,14 @@ class CodeIndexServiceV1:
             raise ValueError("code embedding model requires an embedding-enabled generation")
         generation_id = derive_code_index_generation_id_v1(identity)
         inventory = inventory_repository_v1(root, generation_id)
+        dependency_analysis: ManifestDependencyAnalysisV1 | None = None
+        if dependency_enabled:
+            dependency_analysis = analyze_manifest_dependencies_v1(
+                root,
+                generation_id=generation_id,
+                inventory=inventory,
+                repository_mappings=repository_mappings,
+            )
         analyses: dict[str, PythonStructuralAnalysisV1] = {}
         reused = 0
         analyzed = 0
@@ -343,7 +371,8 @@ class CodeIndexServiceV1:
                 symbols=symbols,
             )
         scip_edges = () if scip_import is None else scip_import.edges
-        edges = (*structural_edges, *scip_edges)
+        dependency_edges = () if dependency_analysis is None else dependency_analysis.edges
+        edges = (*structural_edges, *scip_edges, *dependency_edges)
         graph_value["scip"] = (
             None
             if scip_import is None
@@ -351,6 +380,19 @@ class CodeIndexServiceV1:
                 "index_digest": scip_import.index_digest,
                 "references": [item.model_dump(mode="json") for item in scip_import.references],
                 "edges": [item.model_dump(mode="json") for item in scip_import.edges],
+            }
+        )
+        graph_value["dependencies"] = (
+            None
+            if dependency_analysis is None
+            else {
+                "documents": dependency_analysis.document_count,
+                "declarations": [
+                    {"path": item.path, "external_locator": item.external_locator}
+                    for item in dependency_analysis.declarations
+                ],
+                "ignored_references": dependency_analysis.ignored_reference_count,
+                "edges": [item.model_dump(mode="json") for item in dependency_analysis.edges],
             }
         )
         graph_digest = _canonical_digest(graph_value)
@@ -428,6 +470,23 @@ class CodeIndexServiceV1:
             ),
             scip_unresolved_references=(
                 0 if scip_import is None else scip_import.unresolved_reference_count
+            ),
+            dependency_enabled=dependency_enabled,
+            dependency_complete=dependency_enabled,
+            dependency_document_count=(
+                0 if dependency_analysis is None else dependency_analysis.document_count
+            ),
+            dependency_declaration_count=(
+                0 if dependency_analysis is None else len(dependency_analysis.declarations)
+            ),
+            dependency_mapped_declarations=(
+                0 if dependency_analysis is None else dependency_analysis.mapped_declaration_count
+            ),
+            dependency_unmapped_declarations=(
+                0 if dependency_analysis is None else dependency_analysis.unmapped_declaration_count
+            ),
+            dependency_ignored_references=(
+                0 if dependency_analysis is None else dependency_analysis.ignored_reference_count
             ),
             embedding_enabled=embedding_enabled,
             embedding_complete=embedding_enabled and len(all_embeddings) == len(embedding_inputs),
@@ -1114,6 +1173,97 @@ class CodeIndexServiceV1:
                 authority=CodeEdgeAuthorityV1(str(row[8])),
                 producer=str(row[9]),
                 producer_version=str(row[10]),
+            )
+            for row in rows
+        )
+
+    def repository_dependencies(
+        self,
+        provider_repository_id: int,
+        *,
+        authority: CodeIndexAuthorityV1,
+        limit: int,
+    ) -> tuple[CodeRepositoryDependencyV1, ...]:
+        if type(provider_repository_id) is not int or provider_repository_id < 1:
+            raise ValueError("dependency lookup requires a positive Repository ID")
+        if not 1 <= limit <= 100:
+            raise ValueError("dependency lookup limit must be bounded")
+        authority = _validated_authority(authority)
+        if not authority.active or provider_repository_id not in authority.allowed_repository_ids:
+            return ()
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT source_generation.generation_id, source_head.provider_repository_id,
+                       declaration.source_key, declaration.target_key,
+                       target_generation.generation_id, target_head.provider_repository_id,
+                       target_generation.repository_commit_sha, mapping.producer_version
+                FROM retrieval.code_repository_heads AS source_head
+                JOIN retrieval.code_index_generations AS source_generation
+                  ON source_generation.tenant_id = source_head.tenant_id
+                 AND source_generation.generation_id = source_head.current_generation_id
+                JOIN retrieval.code_edges AS declaration
+                  ON declaration.tenant_id = source_generation.tenant_id
+                 AND declaration.generation_id = source_generation.generation_id
+                 AND declaration.relationship = 'declares_dependency'
+                 AND declaration.authority = 'manifest_declared'
+                 AND declaration.source_kind = 'file'
+                 AND declaration.target_kind = 'external_package'
+                JOIN retrieval.code_edges AS mapping
+                  ON mapping.tenant_id = declaration.tenant_id
+                 AND mapping.generation_id = declaration.generation_id
+                 AND mapping.source_kind = 'external_package'
+                 AND mapping.source_key = declaration.target_key
+                 AND mapping.relationship = 'references'
+                 AND mapping.authority = 'catalog_approved'
+                 AND mapping.target_kind = 'repository'
+                JOIN retrieval.code_repository_heads AS target_head
+                  ON target_head.tenant_id = source_head.tenant_id
+                 AND target_head.source_instance_id = source_head.source_instance_id
+                 AND mapping.target_key =
+                     'github_repository_id:' || target_head.provider_repository_id::text
+                JOIN retrieval.code_index_generations AS target_generation
+                  ON target_generation.tenant_id = target_head.tenant_id
+                 AND target_generation.generation_id = target_head.current_generation_id
+                WHERE source_head.tenant_id = %s
+                  AND source_head.source_instance_id = %s
+                  AND source_head.provider_repository_id = %s
+                  AND source_head.visible AND target_head.visible
+                  AND source_head.connector_installation_id = %s
+                  AND target_head.connector_installation_id = %s
+                  AND source_head.installation_generation = %s
+                  AND target_head.installation_generation = %s
+                  AND source_head.provider_repository_id = ANY(%s::bigint[])
+                  AND target_head.provider_repository_id = ANY(%s::bigint[])
+                  AND source_generation.status = 'current'
+                  AND target_generation.status = 'current'
+                ORDER BY declaration.source_key, declaration.target_key,
+                         target_head.provider_repository_id
+                LIMIT %s
+                """,
+                (
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    provider_repository_id,
+                    authority.connector_installation_id,
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    authority.installation_generation,
+                    list(authority.allowed_repository_ids),
+                    list(authority.allowed_repository_ids),
+                    limit,
+                ),
+            ).fetchall()
+        return tuple(
+            CodeRepositoryDependencyV1(
+                source_generation_id=str(row[0]),
+                source_provider_repository_id=int(row[1]),
+                declaration_path=str(row[2]),
+                external_locator=str(row[3]),
+                target_generation_id=str(row[4]),
+                target_provider_repository_id=int(row[5]),
+                target_repository_commit_sha=str(row[6]),
+                approval_reference=str(row[7]),
             )
             for row in rows
         )

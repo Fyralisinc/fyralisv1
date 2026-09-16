@@ -24,8 +24,10 @@ from fyralis.code_index import (
     CodeIndexServiceV1,
     CodeNodeKindV1,
     CodeNodeReferenceV1,
+    CodeRepositoryMappingV1,
     PythonStructuralAnalyzerV1,
     derive_code_index_generation_id_v1,
+    derive_dependency_resolver_policy_digest_v1,
     import_scip_python_json_v1,
 )
 from fyralis.foundation import FrozenClock
@@ -55,12 +57,14 @@ def _identity(
     generation: int = 3,
     embedding: bool = False,
     scip: bool = False,
+    repository: int = 501,
+    dependency_mappings: tuple[CodeRepositoryMappingV1, ...] | None = None,
 ):
     return CodeIndexGenerationIdentityV1(
         tenant_id="tenant-synthetic",
         source_instance_id="github:synthetic",
         installation_generation=generation,
-        provider_repository_id=501,
+        provider_repository_id=repository,
         repository_commit_sha=commit,
         branch_role="default",
         file_selection_policy_digest=CODE_FILE_SELECTION_POLICY_DIGEST_V1,
@@ -68,7 +72,11 @@ def _identity(
         tree_sitter_grammars=(PYTHON_GRAMMAR_ID_V1,),
         chunking_policy_digest=PYTHON_CHUNKING_POLICY_DIGEST_V1,
         scip_indexer_matrix_digest=SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1 if scip else None,
-        dependency_resolver_policy_digest=DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
+        dependency_resolver_policy_digest=(
+            DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1
+            if dependency_mappings is None
+            else derive_dependency_resolver_policy_digest_v1(dependency_mappings)
+        ),
         embedding_model_digest=JINA_CODE_MODEL_DIGEST_V1 if embedding else None,
         embedding_dimensions=JINA_CODE_MODEL_DIMENSIONS_V1 if embedding else None,
         graph_schema_version=1,
@@ -371,7 +379,7 @@ def test_build_rejects_identity_digests_that_do_not_describe_executed_policies(
             identity=_identity().model_copy(update={"file_selection_policy_digest": "0" * 64}),
             authority=_authority(),
         )
-    with pytest.raises(ValueError, match="pinned Python structural capability"):
+    with pytest.raises(ValueError, match="dependency resolver policy"):
         service.build(
             root,
             identity=_identity().model_copy(update={"dependency_resolver_policy_digest": "0" * 64}),
@@ -717,3 +725,100 @@ def test_scip_references_roll_back_with_interrupted_generation(
         ).scip_complete
         is True
     )
+
+
+def test_manifest_dependencies_require_approved_mapping_and_both_repository_access(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    mapping = CodeRepositoryMappingV1(
+        external_locator="github:fyralisinc/platform-workflows",
+        target_provider_repository_id=502,
+        approval_reference="catalog-change-17",
+    )
+    authority = _authority(repositories=(501, 502))
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    target_root = tmp_path / "target"
+    _repository(target_root)
+    service.build(
+        target_root,
+        identity=_identity(commit="b" * 40, repository=502),
+        authority=authority,
+    )
+    source_root = tmp_path / "source"
+    shutil.copytree(Path(__file__).parent / "fixtures" / "manifest_dependencies_v1", source_root)
+    (source_root / ".github/workflows/duplicate.yml").unlink()
+    (source_root / "app.py").write_text("def app():\n    return 'atlas'\n")
+    identity = _identity(dependency_mappings=(mapping,))
+
+    receipt = service.build(
+        source_root,
+        identity=identity,
+        authority=authority,
+        repository_mappings=(mapping,),
+    )
+
+    assert receipt.dependency_enabled is True
+    assert receipt.dependency_complete is True
+    assert receipt.dependency_document_count == 3
+    assert receipt.dependency_declaration_count == 8
+    assert receipt.dependency_mapped_declarations == 1
+    assert receipt.dependency_unmapped_declarations == 7
+    assert receipt.dependency_ignored_references == 3
+    dependencies = service.repository_dependencies(501, authority=authority, limit=20)
+    assert len(dependencies) == 1
+    assert dependencies[0].declaration_path == ".github/workflows/verify.yml"
+    assert dependencies[0].external_locator == "github:fyralisinc/platform-workflows"
+    assert dependencies[0].target_provider_repository_id == 502
+    assert dependencies[0].target_repository_commit_sha == "b" * 40
+    assert dependencies[0].approval_reference == "catalog-change-17"
+    narrowed = _authority(repositories=(501,))
+    assert service.repository_dependencies(501, authority=narrowed, limit=20) == ()
+    wrong_tenant = authority.model_copy(update={"tenant_id": "tenant-other"})
+    assert service.repository_dependencies(501, authority=wrong_tenant, limit=20) == ()
+
+    package = source_root / "package.json"
+    package.write_text(package.read_text().replace('"react": "^19.0.0"', '"react": "^20.0.0"'))
+    with pytest.raises(CodeIndexIntegrityError, match="same generation"):
+        service.build(
+            source_root,
+            identity=identity,
+            authority=authority,
+            repository_mappings=(mapping,),
+        )
+
+    service.reconcile_access(_authority(repositories=(501,)))
+    assert service.repository_dependencies(501, authority=authority, limit=20) == ()
+
+
+def test_manifest_mapping_policy_mismatch_fails_before_persistence(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    shutil.copytree(Path(__file__).parent / "fixtures" / "manifest_dependencies_v1", root)
+    (root / ".github/workflows/duplicate.yml").unlink()
+    approved = CodeRepositoryMappingV1(
+        external_locator="github:fyralisinc/platform-workflows",
+        target_provider_repository_id=502,
+        approval_reference="catalog-change-17",
+    )
+    substituted = approved.model_copy(update={"target_provider_repository_id": 999})
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+
+    with pytest.raises(ValueError, match="dependency resolver policy"):
+        service.build(
+            root,
+            identity=_identity(dependency_mappings=(approved,)),
+            authority=_authority(repositories=(501, 502, 999)),
+            repository_mappings=(substituted,),
+        )
+    with pytest.raises(PermissionError, match="outside current authority"):
+        service.build(
+            root,
+            identity=_identity(dependency_mappings=(substituted,)),
+            authority=_authority(repositories=(501, 502)),
+            repository_mappings=(substituted,),
+        )

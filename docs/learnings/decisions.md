@@ -8676,3 +8676,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: `tests/code_index/fixtures/scip_python_v1/`,
   `tests/code_index/test_scip_import.py`, `tests/code_index/test_postgres_runtime.py` and migration
   `migrations/retrieval/005_code_references.sql`.
+
+## DEC-20260916-283 — Separate declared dependencies from approved Repository mappings
+
+- Status: accepted for the GH-H local/provider-free core only; catalog operations, live GitHub,
+  application composition and production activation remain unapproved.
+- Authority: on 2026-09-16 the user, acting as project/change owner, directed implementation to
+  continue after the GH-G boundary.
+- Decision: structurally parse only `pyproject.toml`, `package.json` and GitHub Actions workflows
+  in the first boundary. Emit exact package/action declarations with `manifest_declared` authority.
+  Emit a Repository edge only when trusted caller configuration supplies an exact canonical
+  locator, provider Repository ID and approval reference. Bind the complete sorted mapping set into
+  the generation's dependency-resolver policy digest. Require current matching authority and
+  visible current generations for both repositories when navigating the mapping.
+- Reason: a package or action name is useful exact declaration evidence but does not prove which
+  GitHub Repository or company System owns it. Keeping catalog approval separate preserves that
+  distinction and makes mapping changes create a new immutable generation.
+- Consequences: cross-repository navigation is deterministic, provenance-carrying and immediately
+  hidden after either Repository loses access. Unmapped declarations remain useful external
+  locators and never become guessed Repository edges. Exact `packaging==26.3` and `PyYAML==6.0.3`
+  become direct runtime dependencies and part of policy identity; no schema migration or
+  canonical-data path changes.
+- Evidence: `tests/code_index/test_manifests.py`, the immutable
+  `tests/code_index/fixtures/manifest_dependencies_v1/` corpus, and multi-Repository PostgreSQL
+  tests in `tests/code_index/test_postgres_runtime.py`.

@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 import unicodedata
 from enum import StrEnum
 from typing import Annotated, Literal
@@ -63,6 +64,24 @@ class CodeNodeKindV1(StrEnum):
 class CodeNodeReferenceV1(Contract):
     node_kind: CodeNodeKindV1
     node_key: NonBlank
+
+
+class CodeRepositoryMappingV1(Contract):
+    external_locator: NonBlank
+    target_provider_repository_id: PositiveInteger
+    approval_reference: NonBlank
+
+    @field_validator("external_locator")
+    @classmethod
+    def locator_is_exact_and_canonical(cls, value: str) -> str:
+        patterns = (
+            r"pypi:[a-z0-9]+(?:-[a-z0-9]+)*",
+            r"npm:(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*",
+            r"github:[a-z0-9][a-z0-9_.-]*/[a-z0-9][a-z0-9_.-]*",
+        )
+        if not any(re.fullmatch(pattern, value) for pattern in patterns):
+            raise ValueError("repository mapping external locator must be canonical")
+        return value
 
 
 def _validate_repository_relative_path(value: str) -> str:
@@ -375,6 +394,13 @@ class CodeIndexBuildReceiptV1(Contract):
     scip_reference_count: NonNegativeInteger = 0
     scip_resolved_references: NonNegativeInteger = 0
     scip_unresolved_references: NonNegativeInteger = 0
+    dependency_enabled: bool = False
+    dependency_complete: bool = False
+    dependency_document_count: NonNegativeInteger = 0
+    dependency_declaration_count: NonNegativeInteger = 0
+    dependency_mapped_declarations: NonNegativeInteger = 0
+    dependency_unmapped_declarations: NonNegativeInteger = 0
+    dependency_ignored_references: NonNegativeInteger = 0
     embedding_enabled: bool = False
     embedding_complete: bool = False
     embedded_chunks: NonNegativeInteger = 0
@@ -414,6 +440,21 @@ class CodeIndexBuildReceiptV1(Contract):
             self.scip_reference_count
         ):
             raise ValueError("SCIP reference counts must cover every imported reference")
+        dependency_counts = (
+            self.dependency_document_count,
+            self.dependency_declaration_count,
+            self.dependency_mapped_declarations,
+            self.dependency_unmapped_declarations,
+            self.dependency_ignored_references,
+        )
+        if self.dependency_complete and not self.dependency_enabled:
+            raise ValueError("dependency analysis cannot be complete when it is disabled")
+        if not self.dependency_enabled and any(dependency_counts):
+            raise ValueError("disabled dependency analysis cannot report coverage")
+        if self.dependency_mapped_declarations + self.dependency_unmapped_declarations != (
+            self.dependency_declaration_count
+        ):
+            raise ValueError("dependency mapping counts must cover every declaration")
         if self.embedding_complete and not self.embedding_enabled:
             raise ValueError("embedding cannot be complete when it is disabled")
         if not self.embedding_enabled and (
@@ -448,3 +489,19 @@ class CodeSearchHitV1(Contract):
         if self.hit_kind == "chunk" and (self.text is None or self.qualified_name is not None):
             raise ValueError("chunk hit requires only source text")
         return self
+
+
+class CodeRepositoryDependencyV1(Contract):
+    source_generation_id: GenerationId
+    source_provider_repository_id: PositiveInteger
+    declaration_path: NonBlank
+    external_locator: NonBlank
+    target_generation_id: GenerationId
+    target_provider_repository_id: PositiveInteger
+    target_repository_commit_sha: CommitSha
+    approval_reference: NonBlank
+
+    @field_validator("declaration_path")
+    @classmethod
+    def declaration_path_is_repository_relative(cls, value: str) -> str:
+        return _validate_repository_relative_path(value)

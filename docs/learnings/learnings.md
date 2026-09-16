@@ -5621,3 +5621,14 @@ Future guardrail: validate the complete external artifact independently before i
 allowed subset, capture lint output as a build result rather than trusting process status, and
 require an explicit clean assertion at the import boundary. Keep sanitized protocol/mechanics
 proof separate from representative toolchain and resource qualification.
+
+## LRN-20260916-CODE-INDEX-05 — Parse dependency structure, then apply authority separately
+
+A workflow line scanner would have interpreted `uses: attacker/not-an-action@v1` inside a shell
+block as a repository dependency. Even a correctly parsed package or action name proves only that
+the source declares a locator; it does not prove which Repository or System owns that locator.
+
+Future guardrail: parse manifests with their real safe structural format and reject duplicate or
+malformed inputs. Preserve exact external locators as declared facts, then require a separate
+trusted, version-bound approval before creating organizational or cross-repository edges. Recheck
+access on both ends when traversing the result.

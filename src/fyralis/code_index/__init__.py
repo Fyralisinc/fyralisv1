@@ -6,6 +6,13 @@ from fyralis.code_index.embedding import (
     canonical_code_embedding_input_bytes_v1,
     derive_code_embedding_input_digest_v1,
 )
+from fyralis.code_index.manifests import (
+    DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
+    DeclaredDependencyV1,
+    ManifestDependencyAnalysisV1,
+    analyze_manifest_dependencies_v1,
+    derive_dependency_resolver_policy_digest_v1,
+)
 from fyralis.code_index.scip import (
     SCIP_CLI_LINUX_AMD64_BINARY_SHA256_V1,
     SCIP_CLI_LINUX_AMD64_TARBALL_SHA256_V1,
@@ -23,11 +30,7 @@ from fyralis.code_index.selection import (
     inventory_repository_v1,
     select_code_path_v1,
 )
-from fyralis.code_index.service import (
-    DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
-    CodeIndexIntegrityError,
-    CodeIndexServiceV1,
-)
+from fyralis.code_index.service import CodeIndexIntegrityError, CodeIndexServiceV1
 from fyralis.code_index.tree_sitter import (
     PYTHON_CHUNKING_POLICY_DIGEST_V1,
     PYTHON_GRAMMAR_BUNDLE_DIGEST_V1,
@@ -50,6 +53,8 @@ from fyralis.code_index.types import (
     CodeNodeKindV1,
     CodeNodeReferenceV1,
     CodeReferenceV1,
+    CodeRepositoryDependencyV1,
+    CodeRepositoryMappingV1,
     CodeSearchHitV1,
     CodeSymbolV1,
     canonical_code_index_generation_identity_bytes_v1,
@@ -89,16 +94,22 @@ __all__ = [
     "CodeNodeReferenceV1",
     "CodePathSelectionV1",
     "CodeReferenceV1",
+    "CodeRepositoryDependencyV1",
+    "CodeRepositoryMappingV1",
     "CodeSearchHitV1",
     "CodeSymbolV1",
+    "DeclaredDependencyV1",
+    "ManifestDependencyAnalysisV1",
     "PinnedJinaCodeEmbedderV1",
     "PythonStructuralAnalysisV1",
     "PythonStructuralAnalyzerV1",
     "ScipPythonImportV1",
+    "analyze_manifest_dependencies_v1",
     "canonical_code_embedding_input_bytes_v1",
     "canonical_code_index_generation_identity_bytes_v1",
     "derive_code_embedding_input_digest_v1",
     "derive_code_index_generation_id_v1",
+    "derive_dependency_resolver_policy_digest_v1",
     "import_scip_python_json_v1",
     "inventory_repository_v1",
     "select_code_path_v1",

@@ -1384,3 +1384,42 @@ GH-G adds no Node package to the application, indexer execution path, CLI/backgr
 GitHub request, company data, model input, Evidence/Object/State/Think change, production
 transport, deployment setting or activation. SCIP-disabled structural and embedding generations
 remain compatible. GH-H and every live/production boundary remain separate.
+
+## 31. GH-H declared dependencies and approved cross-repository navigation
+
+GH-H is locally complete on 2026-09-16 for three initial deterministic surfaces:
+`pyproject.toml` PEP 508 project/optional dependencies, `package.json` dependency groups, and
+GitHub Actions job/step `uses` references. Python requirements are parsed with `packaging`; JSON
+rejects duplicate keys; workflows are structurally parsed with PyYAML's safe loader plus duplicate-
+key rejection. Local actions, container actions and dynamic expressions are counted as ignored,
+not converted into external graph facts. Shell text that happens to contain `uses:` is not parsed
+as workflow structure.
+
+Every exact declaration produces a file-to-external-package `DECLARES_DEPENDENCY` edge with
+`manifest_declared` authority. An external package/action locator reaches a Repository only through
+a caller-supplied `CodeRepositoryMappingV1` containing the exact canonical locator, immutable
+provider Repository ID and approval reference. The sorted complete mapping set and approvals are
+bound into the generation's dependency-resolver digest. Similar names, repository URLs, package
+metadata and manifest text never create a mapping.
+
+Mapped navigation returns a target only while both source and target Repository generations are
+current and visible under the same tenant, source instance, connector installation, installation
+generation and allowlist authority. Access narrowing hides the relationship immediately. Manifest
+documents and dependency edges participate in the existing graph digest, atomic generation
+promotion, idempotent replay and same-generation/different-content conflict behavior. No new table
+is needed because the existing exact-generation edge schema already represents both declaration
+and approved-catalog provenance.
+
+The immutable fixture proves eight declarations from three documents, three explicitly ignored
+workflow references, two approved mappings, deterministic input reorder, Unicode, malformed and
+duplicate-key rejection, post-inventory mutation detection, policy substitution rejection,
+cross-tenant/access denial and target revocation. `packaging==26.3` (Apache-2.0 or BSD-2-Clause)
+and `pyyaml==6.0.3` (MIT) become direct runtime dependencies because production code imports them;
+both were already present with hashes in the resolved repository lock, and their exact versions
+are part of the dependency policy identity.
+
+GH-H remains disabled unless a caller selects the dependency policy and supplies the exact trusted
+mapping set. It adds no GitHub request, catalog mutation API, application composition, background
+worker, model input, Evidence/Object/State/Think change, S3/Kafka path, deployed setting or
+production activation. Additional manifest ecosystems and an operational catalog owner remain
+TODO-20260916-084. Live GitHub qualification remains GH-I.
