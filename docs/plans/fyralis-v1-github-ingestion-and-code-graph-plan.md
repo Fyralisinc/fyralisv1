@@ -1450,3 +1450,28 @@ provider call, webhook exposure, live data, deployed setting, Evidence/model beh
 production activation is added. The required human inputs and the still-open gate are recorded in
 `docs/runbooks/github-app-live-qualification-v1.md`. GH-I-live remains blocked on an explicitly
 consenting target and externally held App credentials.
+
+## 33. First bounded GH-I-live qualification
+
+The project/change owner authorized a single read-only live boundary on 2026-09-16 for private
+Repository `Fyralisinc/fyralisv1` (`1353755231`) through installation `162190117`. The runner fixes
+the Cloud origin, asks for only Contents/Issues/Metadata/Pull-requests read permissions and that one
+Repository ID, verifies the returned scope, and rechecks immutable installation authority around
+provider operations. The external PEM and output directory must be absolute, outside the checkout
+and protected; no credential value enters configuration, logs, receipts or Git.
+
+The boundary ends at sealed local raw custody and deterministic normalized envelopes. It does not
+write canonical Evidence or a database, build a code graph, expose a webhook, invoke a model, enable
+Think or alter deployed configuration. The content-free receipt binds authority IDs, discovered
+Repository, exact default-branch commit/tree counts, history window, custody digest, normalized
+digests/counts and before/after rate snapshots.
+
+The first run passed exact token scope, singular discovery and complete tree inspection: 2,622
+blobs, 305 trees, zero gitlinks and no truncation at default-branch commit
+`a20340c4d6bced681b869a20950f3a5fc494cd6f`. Four acquired streams contained one pull request and no
+comments or reviews, producing one normalized envelope. This establishes only basic real-provider
+compatibility. The accepted all-open plus 12-month-closed policy is not yet exactly implemented by
+the current single `since` query: stale open items remain an explicit gap. The corpus also did not
+exercise multiple pages, revisions, deletion ambiguity, permission narrowing/revocation or
+installation-generation rollover. Consequently GH-I-live and production remain open under
+TODO-20260916-085; the result is not a route, deployment, model or Think authorization.

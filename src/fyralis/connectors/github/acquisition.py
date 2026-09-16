@@ -1,6 +1,7 @@
 import hashlib
 import ipaddress
 import json
+import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -9,7 +10,7 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, OpenerDirector, ProxyHandler, Request, build_opener
 
 from pydantic import SecretStr
@@ -166,6 +167,30 @@ class GitHubPollOutcomeV1:
     resource_count: int
 
 
+@dataclass(frozen=True)
+class GitHubDefaultBranchSnapshotV1:
+    installation_generation: int
+    repository_id: int
+    full_name: str
+    private: bool
+    archived: bool
+    default_branch: str
+    commit_sha: str
+    blob_count: int
+    tree_count: int
+    tree_truncated: bool
+    gitlink_count: int = 0
+
+
+@dataclass(frozen=True)
+class GitHubRateLimitSnapshotV1:
+    installation_generation: int
+    limit: int
+    remaining: int
+    used: int
+    reset_at: datetime
+
+
 def _closed_json(raw: bytes) -> object:
     def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
         result: dict[str, object] = {}
@@ -199,6 +224,18 @@ def _positive_integer(value: object, label: str) -> int:
     return value
 
 
+def _nonnegative_integer(value: object, label: str) -> int:
+    if type(value) is not int or value < 0:
+        raise GitHubAcquisitionError(f"GitHub returned malformed {label}")
+    return value
+
+
+def _boolean(value: object, label: str) -> bool:
+    if type(value) is not bool:
+        raise GitHubAcquisitionError(f"GitHub returned malformed {label}")
+    return value
+
+
 def _text(value: object, label: str) -> str:
     if type(value) is not str or not value.strip() or len(value) > 4096:
         raise GitHubAcquisitionError(f"GitHub returned malformed {label}")
@@ -224,7 +261,10 @@ class _GitHubReadOnlyClientV1:
         if not path.startswith("/") or "?" in path or "#" in path:
             raise ValueError("GitHub request path must be absolute and query-free")
         authority = self.configuration.authority
-        url = f"{self.configuration.base_url}{path}?{urlencode(query)}"
+        encoded_query = urlencode(query)
+        url = f"{self.configuration.base_url}{path}"
+        if encoded_query:
+            url = f"{url}?{encoded_query}"
         request = Request(
             url,
             method="GET",
@@ -361,6 +401,138 @@ def discover_github_repositories_v1(
         installation_generation=configuration.authority.installation_generation,
         repositories=tuple(discovered[item] for item in sorted(allowed)),
         ignored_repository_ids=tuple(sorted(discovered.keys() - allowed)),
+    )
+
+
+def _assert_current_authority(
+    expected: GitHubInstallationAuthorityV1,
+    current_authority: Callable[[], GitHubInstallationAuthorityV1],
+) -> None:
+    if current_authority() != expected:
+        raise GitHubAcquisitionConflict("GitHub installation authority changed during inspection")
+
+
+def inspect_github_default_branch_v1(
+    configuration: _GitHubAcquisitionConfigurationV1,
+    credential: GitHubRuntimeCredentialV1,
+    *,
+    repository_id: int,
+    current_authority: Callable[[], GitHubInstallationAuthorityV1],
+    sleep: Callable[[float], None] = time.sleep,
+    opener: OpenerDirector | Any | None = None,
+) -> GitHubDefaultBranchSnapshotV1:
+    _assert_enabled(configuration)
+    authority = configuration.authority
+    if repository_id not in authority.allowed_repository_ids:
+        raise GitHubAcquisitionError("GitHub repository is not allowlisted")
+    if GitHubCapabilityV1.CONTENTS not in authority.enabled_capabilities:
+        raise GitHubAcquisitionError("GitHub contents capability is not enabled")
+    _assert_current_authority(authority, current_authority)
+    client = _GitHubReadOnlyClientV1(configuration, credential, sleep=sleep, opener=opener)
+
+    _, raw_repository = client.get(f"/repositories/{repository_id}", {})
+    repository = _object(raw_repository, "repository response")
+    if _positive_integer(repository.get("id"), "repository ID") != repository_id:
+        raise GitHubAcquisitionConflict("GitHub repository identity changed during inspection")
+    owner = _object(repository.get("owner"), "repository owner")
+    if (
+        _positive_integer(owner.get("id"), "repository owner ID") != authority.provider_account_id
+        or _text(owner.get("type"), "repository owner type").casefold()
+        != authority.provider_account_type.value
+    ):
+        raise GitHubAcquisitionError("GitHub repository is outside the trusted account")
+    full_name = _text(repository.get("full_name"), "repository full name")
+    default_branch = _text(repository.get("default_branch"), "default branch")
+    private = _boolean(repository.get("private"), "repository visibility")
+    archived = _boolean(repository.get("archived"), "repository archive state")
+
+    _assert_current_authority(authority, current_authority)
+    _, raw_branch = client.get(
+        f"/repositories/{repository_id}/branches/{quote(default_branch, safe='')}", {}
+    )
+    branch = _object(raw_branch, "default branch response")
+    if _text(branch.get("name"), "default branch name") != default_branch:
+        raise GitHubAcquisitionConflict("GitHub default branch changed during inspection")
+    commit = _object(branch.get("commit"), "default branch commit")
+    commit_sha = _text(commit.get("sha"), "default branch commit SHA")
+    if re.fullmatch(r"[a-f0-9]{40}", commit_sha) is None:
+        raise GitHubAcquisitionError("GitHub returned malformed default branch commit SHA")
+
+    _assert_current_authority(authority, current_authority)
+    _, raw_tree = client.get(
+        f"/repositories/{repository_id}/git/trees/{commit_sha}", {"recursive": 1}
+    )
+    tree_response = _object(raw_tree, "default branch tree response")
+    if _text(tree_response.get("sha"), "default branch tree SHA") != commit_sha:
+        raise GitHubAcquisitionConflict("GitHub default branch tree changed during inspection")
+    truncated = _boolean(tree_response.get("truncated"), "default branch tree coverage")
+    if truncated:
+        raise GitHubAcquisitionError("GitHub default branch tree is truncated")
+    entries = _array(tree_response.get("tree"), "default branch tree")
+    seen_paths: set[str] = set()
+    blob_count = 0
+    tree_count = 0
+    gitlink_count = 0
+    for raw_entry in entries:
+        entry = _object(raw_entry, "default branch tree entry")
+        path = _text(entry.get("path"), "default branch tree path")
+        if path in seen_paths:
+            raise GitHubAcquisitionConflict("GitHub default branch tree repeated a path")
+        seen_paths.add(path)
+        entry_type = _text(entry.get("type"), "default branch tree entry type")
+        if entry_type == "blob":
+            blob_count += 1
+        elif entry_type == "tree":
+            tree_count += 1
+        elif entry_type == "commit":
+            gitlink_count += 1
+        else:
+            raise GitHubAcquisitionError("GitHub returned unsupported tree entry type")
+    _assert_current_authority(authority, current_authority)
+    return GitHubDefaultBranchSnapshotV1(
+        installation_generation=authority.installation_generation,
+        repository_id=repository_id,
+        full_name=full_name,
+        private=private,
+        archived=archived,
+        default_branch=default_branch,
+        commit_sha=commit_sha,
+        blob_count=blob_count,
+        tree_count=tree_count,
+        tree_truncated=False,
+        gitlink_count=gitlink_count,
+    )
+
+
+def inspect_github_rate_limit_v1(
+    configuration: _GitHubAcquisitionConfigurationV1,
+    credential: GitHubRuntimeCredentialV1,
+    *,
+    current_authority: Callable[[], GitHubInstallationAuthorityV1],
+    sleep: Callable[[float], None] = time.sleep,
+    opener: OpenerDirector | Any | None = None,
+) -> GitHubRateLimitSnapshotV1:
+    _assert_enabled(configuration)
+    authority = configuration.authority
+    _assert_current_authority(authority, current_authority)
+    client = _GitHubReadOnlyClientV1(configuration, credential, sleep=sleep, opener=opener)
+    _, raw_rate = client.get("/rate_limit", {})
+    response = _object(raw_rate, "rate-limit response")
+    resources = _object(response.get("resources"), "rate-limit resources")
+    core = _object(resources.get("core"), "core rate limit")
+    limit = _positive_integer(core.get("limit"), "core rate-limit ceiling")
+    remaining = _nonnegative_integer(core.get("remaining"), "core rate-limit remaining")
+    used = _nonnegative_integer(core.get("used"), "core rate-limit used")
+    reset = _positive_integer(core.get("reset"), "core rate-limit reset")
+    if remaining > limit or used > limit:
+        raise GitHubAcquisitionError("GitHub core rate-limit counters exceed ceiling")
+    _assert_current_authority(authority, current_authority)
+    return GitHubRateLimitSnapshotV1(
+        installation_generation=authority.installation_generation,
+        limit=limit,
+        remaining=remaining,
+        used=used,
+        reset_at=datetime.fromtimestamp(reset, tz=UTC),
     )
 
 

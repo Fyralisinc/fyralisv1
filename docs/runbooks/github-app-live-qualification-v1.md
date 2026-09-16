@@ -51,3 +51,9 @@ The live gate must record content-free evidence for App identity, returned token
 Repository discovery, history counts, pagination, rate headers, revision ordering, deletion/access
 behavior and safe diagnostics. It remains a sandbox compatibility result—not production approval,
 deployment authorization, model egress or permission to enable Think.
+
+The first bounded runner is `scripts/run_github_live_qualification.py`. It accepts only non-secret
+authority IDs on the command line, plus an absolute path to a mode-0600 PEM and an absolute fresh
+output directory outside the checkout. It writes protected raw/normalized artifacts and a
+content-free `qualification-receipt.json`; it does not store the PEM or minted token. A successful
+small run does not close the pagination, stale-open, revision, deletion, access or generation gates.

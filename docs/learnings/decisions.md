@@ -8721,3 +8721,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Cloud configuration is added. No secret value, live target, live request, runtime activation,
   Evidence/model change or production claim is authorized. GH-I-live still requires explicit
   target consent and externally resolved App credentials.
+
+## DEC-20260916-285 — Keep the first GitHub live gate read-only and artifact-only
+
+- Status: accepted and executed for the named bounded qualification only; production and remaining
+  GH-I-live lifecycle gates remain unapproved.
+- Authority: on 2026-09-16 Sarthak Sharma, acting as project/change owner, authorized read-only
+  access to only private Repository `Fyralisinc/fyralisv1` (`1353755231`) through GitHub App
+  installation `162190117`, with bounded local artifacts. The authorization explicitly excluded
+  GitHub writes, other Repositories, model egress, Think, deployment and production.
+- Decision: mint an exact selected-Repository/read-only installation token from the externally held
+  mode-0600 key; verify discovery, default-branch tree coverage and rate snapshots; capture only the
+  approved work-item window; then stop after protected raw custody and normalized envelopes. Emit a
+  content-free receipt and never compose Evidence persistence, code indexing, models or Think.
+- Consequences: the first run establishes real Cloud authentication, exact scope, discovery, tree
+  completeness and basic capture/normalization compatibility. Its tiny work-item corpus cannot
+  prove pagination, stale-open coverage, revisions, deletion, permission revocation/narrowing or
+  generation rollover. Those remain TODO-20260916-085, and this decision is not production approval.

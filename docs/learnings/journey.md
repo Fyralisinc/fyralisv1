@@ -21,8 +21,12 @@ dated journey entries are append-only and preserve what happened, including mist
   Repository mappings for Python, npm and GitHub Actions manifests, with access checks on both
   repositories and no inferred ownership. GH-I-local now adds provider-free GitHub App JWT
   signing, exact selected-Repository/read-only installation-token verification and a fixed GitHub
-  Cloud client configuration using only injected transport. GH-I-live remains blocked on a
-  consenting target and external credentials; no provider request or runtime activation occurred.
+  Cloud client configuration using only injected transport. The first bounded GH-I-live read now
+  verifies exact selected-Repository scope, Cloud discovery, an untruncated default-branch tree,
+  one-year work-item acquisition, sealed local custody and deterministic normalization against the
+  explicitly authorized private `Fyralisinc/fyralisv1` Repository. It made no GitHub write,
+  database write, model call or runtime activation. Exact stale-open history, pagination under
+  load, revision/deletion/access lifecycle and production operation remain unqualified.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15213,3 +15217,36 @@ Lifecycle accounting:
   deployment and production-transport behavior; the connector remains disabled by default.
 - Deferred: selecting a consenting target, external secret resolution/composition, every real
   provider request and live lifecycle observation remain GH-I-live under TODO-20260916-085.
+
+## 2026-09-16 — Completed first bounded GitHub GH-I-live read
+
+Sarthak Sharma, acting as project/change owner, authorized read-only qualification of private
+Repository `Fyralisinc/fyralisv1` (`1353755231`) through App installation `162190117`, expressly
+excluding every other Repository, GitHub writes, model egress, Think, deployment and production.
+Tests were written first and failed on the absent live runner. The implemented runner loads a
+mode-0600 external PEM, requests and verifies an exact selected-Repository/read-only token, checks
+current authority between operations, discovers the allowlisted Repository, verifies the complete
+default-branch tree, captures a bounded one-year work-item window, seals raw pages and writes
+deterministic normalized envelopes plus a content-free receipt to a protected external directory.
+
+The authorized run verified one private Repository, default branch `main` at commit
+`a20340c4d6bced681b869a20950f3a5fc494cd6f`, 2,622 blobs, 305 trees, zero gitlinks and no tree
+truncation. Four collection streams produced one pull-request observation, no comments/reviews and
+one normalized envelope. GitHub's two `/rate_limit` samples were non-monotonic across reset windows,
+so they are retained as observed rather than claimed as request accounting. Credentials were not
+logged or stored. Exact stale-open history, multi-page behavior, revisions, deletion, permission
+narrowing/revocation, installation-generation changes and production recovery remain open.
+
+Lifecycle accounting:
+
+- Added: a bounded live-qualification runner, protected content-free receipt/report and focused
+  orchestration tests.
+- Modified: read-only acquisition with exact default-branch/tree and rate-limit inspection, public
+  connector exports, the GitHub plan/runbook and implementation records.
+- Superseded: GH-I-local's claim that no live target or provider request had been selected. The
+  provider-free tests and all historical artifacts remain valid.
+- Retired or deleted: nothing; no compatibility path or runtime activation was introduced.
+- Preserved: GitHub App write denial, exact one-Repository authority, all Evidence/database/Object/
+  State/Think paths, code-index runtime, webhooks, deployment and production transports.
+- Deferred: the remaining GH-I-live lifecycle/history/scale observations and every production gate
+  remain TODO-20260916-085.

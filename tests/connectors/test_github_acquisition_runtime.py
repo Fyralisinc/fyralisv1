@@ -19,10 +19,14 @@ from fyralis.connectors.github import (
     GitHubAcquisitionConflict,
     GitHubAcquisitionError,
     GitHubCollectionV1,
+    GitHubDefaultBranchSnapshotV1,
     GitHubProviderFreeAcquisitionConfigV1,
+    GitHubRateLimitSnapshotV1,
     GitHubRuntimeCredentialV1,
     GitHubWebhookDeliveryGuardV1,
     discover_github_repositories_v1,
+    inspect_github_default_branch_v1,
+    inspect_github_rate_limit_v1,
     poll_github_collection_v1,
     verify_github_webhook_v1,
 )
@@ -163,6 +167,135 @@ def test_discovery_intersects_exact_allowlist_and_uses_read_only_headers() -> No
         "page": ["1"],
         "per_page": ["2"],
     }
+
+
+def test_default_branch_and_rate_limit_inspection_are_bounded_and_exact() -> None:
+    repository = json.dumps(
+        {
+            "id": 501,
+            "full_name": "synthetic-org/atlas-api",
+            "private": True,
+            "archived": False,
+            "default_branch": "main",
+            "owner": {"id": 7001, "type": "Organization"},
+        }
+    ).encode()
+    branch = json.dumps({"name": "main", "commit": {"sha": "a" * 40}}).encode()
+    tree = json.dumps(
+        {
+            "sha": "a" * 40,
+            "truncated": False,
+            "tree": [
+                {"path": "README.md", "type": "blob", "sha": "b" * 40, "size": 42},
+                {"path": "src", "type": "tree", "sha": "c" * 40},
+            ],
+        }
+    ).encode()
+    rate = json.dumps(
+        {
+            "resources": {
+                "core": {"limit": 5_000, "remaining": 4_990, "reset": 1_789_560_000, "used": 10}
+            }
+        }
+    ).encode()
+    with mock_github(
+        [(200, {}, repository), (200, {}, branch), (200, {}, tree), (200, {}, rate)]
+    ) as (
+        base_url,
+        server,
+    ):
+        configuration = config(
+            base_url,
+            authority=authority(
+                enabled_capabilities=(
+                    GitHubCapabilityV1.CONTENTS,
+                    GitHubCapabilityV1.ISSUES,
+                    GitHubCapabilityV1.METADATA,
+                    GitHubCapabilityV1.PULL_REQUESTS,
+                )
+            ),
+        )
+        repository_result = inspect_github_default_branch_v1(
+            configuration,
+            credential(),
+            repository_id=501,
+            current_authority=lambda: configuration.authority,
+        )
+        rate_result = inspect_github_rate_limit_v1(
+            configuration,
+            credential(),
+            current_authority=lambda: configuration.authority,
+        )
+
+    assert repository_result == GitHubDefaultBranchSnapshotV1(
+        installation_generation=7,
+        repository_id=501,
+        full_name="synthetic-org/atlas-api",
+        private=True,
+        archived=False,
+        default_branch="main",
+        commit_sha="a" * 40,
+        blob_count=1,
+        tree_count=1,
+        tree_truncated=False,
+    )
+    assert rate_result == GitHubRateLimitSnapshotV1(
+        installation_generation=7,
+        limit=5_000,
+        remaining=4_990,
+        used=10,
+        reset_at=datetime.fromtimestamp(1_789_560_000, tz=UTC),
+    )
+    assert [item["path"].split("?")[0] for item in server.requests] == [
+        "/repositories/501",
+        "/repositories/501/branches/main",
+        f"/repositories/501/git/trees/{'a' * 40}",
+        "/rate_limit",
+    ]
+
+
+def test_default_branch_inspection_rejects_truncated_tree_and_authority_change() -> None:
+    repository = json.dumps(
+        {
+            "id": 501,
+            "full_name": "synthetic-org/atlas-api",
+            "private": True,
+            "archived": False,
+            "default_branch": "main",
+            "owner": {"id": 7001, "type": "Organization"},
+        }
+    ).encode()
+    branch = json.dumps({"name": "main", "commit": {"sha": "a" * 40}}).encode()
+    tree = json.dumps({"sha": "a" * 40, "truncated": True, "tree": []}).encode()
+    with mock_github([(200, {}, repository), (200, {}, branch), (200, {}, tree)]) as (
+        base_url,
+        _,
+    ):
+        configuration = config(
+            base_url,
+            authority=authority(
+                enabled_capabilities=(
+                    GitHubCapabilityV1.CONTENTS,
+                    GitHubCapabilityV1.ISSUES,
+                    GitHubCapabilityV1.METADATA,
+                    GitHubCapabilityV1.PULL_REQUESTS,
+                )
+            ),
+        )
+        with pytest.raises(GitHubAcquisitionError, match="truncated"):
+            inspect_github_default_branch_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                current_authority=lambda: configuration.authority,
+            )
+
+    with pytest.raises(GitHubAcquisitionConflict, match="authority changed"):
+        inspect_github_rate_limit_v1(
+            config("http://127.0.0.1:43123"),
+            credential(),
+            current_authority=lambda: authority(installation_generation=8),
+        )
 
 
 def test_discovery_fails_on_missing_allowlisted_repository_or_wrong_account() -> None:
