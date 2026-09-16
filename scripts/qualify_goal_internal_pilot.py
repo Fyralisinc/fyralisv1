@@ -78,6 +78,46 @@ def campaign_budget(prior_usage=None):
     return budget, {"prior_usage": provenance, "starting_usage": budget.snapshot()}
 
 
+def resume_context(receipts, corpus, prior_usage):
+    """Validate the one saved, completed initial batch before reusing its pilot database."""
+    if receipts is None:
+        return None
+    if prior_usage is None:
+        raise ValueError("Resume requires the preserved run's --prior-usage")
+    frozen_corpus = (receipts / "corpus.json").read_bytes()
+    if json.loads(frozen_corpus) != corpus:
+        raise ValueError("Resume corpus differs from the preserved run")
+    if prior_usage.read_bytes() != (receipts / "usage.json").read_bytes():
+        raise ValueError("Resume prior usage differs from the preserved run")
+    initial_bytes = (receipts / "initial-assimilation.json").read_bytes()
+    initial = json.loads(initial_bytes)
+    if (
+        initial.get("acknowledged") is not True
+        or initial.get("batch", {}).get("status") != "complete"
+    ):
+        raise ValueError("Resume requires an acknowledged complete initial assimilation")
+    configuration_bytes = (receipts / "configuration.json").read_bytes()
+    configuration = json.loads(configuration_bytes)
+    database = configuration["database"]
+    if not isinstance(database, str) or not database.startswith("fyralis_internal_goal_"):
+        raise ValueError("Resume database is not an isolated internal pilot")
+    return {
+        "receipts": str(receipts.resolve()),
+        "database": database,
+        "initial_batch_id": initial["batch"]["batch_id"],
+        "configuration_sha256": hashlib.sha256(configuration_bytes).hexdigest(),
+        "corpus_sha256": hashlib.sha256(frozen_corpus).hexdigest(),
+        "initial_assimilation_sha256": hashlib.sha256(initial_bytes).hexdigest(),
+    }
+
+
+def discovered_objects(connection, tenant):
+    return connection.execute(
+        "SELECT object_id,canonical_name,object_kind FROM objects.objects WHERE tenant_id=%s",
+        (str(tenant),),
+    ).fetchall()
+
+
 def wait_for_first_gap_review(receipts, assessment_id):
     decision_path = receipts / "first-gap-review.json"
     (receipts / "first-gap-review-request.json").write_text(
@@ -227,14 +267,17 @@ def main():
     parser.add_argument(
         "--prior-usage", type=Path, help="Preserved campaign usage to carry forward"
     )
+    parser.add_argument(
+        "--resume-receipts", type=Path, help="Reuse a preserved completed initial batch"
+    )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--live", action="store_true")
     mode.add_argument("--preflight-only", action="store_true")
     args = parser.parse_args()
     corpus = load_corpus(args.corpus)
     if args.preflight_only:
-        if args.prior_usage is not None:
-            parser.error("--prior-usage applies only to --live campaign continuation")
+        if args.prior_usage is not None or args.resume_receipts is not None:
+            parser.error("Continuation arguments apply only to --live")
         validation_viewer = PrincipalContext(
             tenant_id="internal-pilot-preflight", principal_id="preflight", policy_version=1
         )
@@ -258,7 +301,9 @@ def main():
         return 0
     if args.receipts is None:
         parser.error("--live requires a new --receipts directory")
+    resume = resume_context(args.resume_receipts, corpus, args.prior_usage)
     budget, accounting = campaign_budget(args.prior_usage)
+    initial_replay_required = resume is not None
     args.receipts.mkdir(parents=True, exist_ok=False)
     root = Path(__file__).resolve().parents[1]
 
@@ -266,6 +311,8 @@ def main():
         (args.receipts / name).write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
 
     save("campaign-accounting.json", accounting)
+    if resume is not None:
+        save("resume-provenance.json", resume)
     save("usage.json", budget.snapshot())
     save("corpus.json", corpus)
     for record in corpus["records"]:
@@ -279,6 +326,8 @@ def main():
             stream.write(json.dumps(value, sort_keys=True) + "\n")
 
     def run_process(command, prompt, workspace, timeout, environment=None):
+        if initial_replay_required:
+            raise RuntimeError("Saved initial assimilation must replay without a provider call")
         schema = Path(command[command.index("--output-schema") + 1])
         response = Path(command[command.index("--output-last-message") + 1])
         budget.begin_call(prompt, schema.read_bytes())
@@ -351,13 +400,14 @@ def main():
         dest = args.receipts / "runtime-source" / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(current)
-    database = "fyralis_internal_goal_" + uuid.uuid4().hex[:12]
+    database = resume["database"] if resume else "fyralis_internal_goal_" + uuid.uuid4().hex[:12]
     save(
         "configuration.json",
         {
             "created_at": datetime.now(UTC).isoformat(),
             "database": database,
             "database_preserved": True,
+            "resumed_from": resume,
             "physical_call_limit": 8,
             "input_token_limit": 600000,
             **accounting,
@@ -373,15 +423,17 @@ def main():
         },
     )
     admin_dsn = os.environ.get("FYRALIS_TEST_ADMIN_DSN", "postgresql:///postgres")
-    with psycopg.connect(admin_dsn, autocommit=True) as admin:
-        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
+    if resume is None:
+        with psycopg.connect(admin_dsn, autocommit=True) as admin:
+            admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
     dsn = make_conninfo(admin_dsn, dbname=database)
 
     def connect():
         return psycopg.connect(dsn)
 
-    with connect() as conn:
-        apply_migrations(conn)
+    if resume is None:
+        with connect() as conn:
+            apply_migrations(conn)
 
     class RecordedProvider(CodexCliProvider):
         def __init__(self):
@@ -451,15 +503,29 @@ def main():
             app, viewer, [r for r in corpus["records"] if r["phase"] == "initial"]
         )
         runner = SharedIdentityBatchRunner(app, SharedIdentitySessions(connect), model, config)
+        initial_calls_before = budget.snapshot()["physical_calls"]
         initial_result = runner.run(viewer, initial)
         save("initial-assimilation.json", initial_result.model_dump(mode="json"))
         if not initial_result.acknowledged:
             raise ValueError("Original initial record assimilation did not complete")
+        if resume is not None:
+            if (
+                not initial_result.replayed
+                or initial_result.batch.batch_id != resume["initial_batch_id"]
+                or budget.snapshot()["physical_calls"] != initial_calls_before
+            ):
+                raise ValueError("Saved initial assimilation did not replay exactly without calls")
+            save(
+                "initial-replay.json",
+                {
+                    "batch_id": initial_result.batch.batch_id,
+                    "replayed": True,
+                    "new_physical_calls": 0,
+                },
+            )
+        initial_replay_required = False
         with connect() as conn:
-            objects = conn.execute(
-                "SELECT object_id,canonical_name,kind FROM objects.objects WHERE tenant_id=%s",
-                (str(viewer.tenant_id),),
-            ).fetchall()
+            objects = discovered_objects(conn, viewer.tenant_id)
         save("automatically-discovered-objects.json", [list(row) for row in objects])
         owner = None
         for name in corpus["owner_names"]:

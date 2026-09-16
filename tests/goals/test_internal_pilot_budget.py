@@ -137,3 +137,52 @@ def test_fresh_campaign_remains_unchanged():
     budget, provenance = pilot.campaign_budget()
     assert budget.snapshot() == asdict(ConversationUsage())
     assert provenance["prior_usage"] is None
+
+
+def resume_receipts(tmp_path):
+    prior, _ = saved_usage(tmp_path)
+    corpus = {"records": [{"id": "original", "source_sha256": "preserved"}]}
+    (tmp_path / "corpus.json").write_text(json.dumps(corpus))
+    (tmp_path / "configuration.json").write_text(
+        json.dumps({"database": "fyralis_internal_goal_saved"})
+    )
+    (tmp_path / "initial-assimilation.json").write_text(
+        json.dumps(
+            {"acknowledged": True, "batch": {"status": "complete", "batch_id": "saved-batch"}}
+        )
+    )
+    return corpus, prior
+
+
+def test_resume_uses_saved_database_only_after_exact_receipt_checks(tmp_path):
+    corpus, prior = resume_receipts(tmp_path)
+    context = pilot.resume_context(tmp_path, corpus, prior)
+    assert context["database"] == "fyralis_internal_goal_saved"
+    assert context["initial_batch_id"] == "saved-batch"
+    assert (
+        context["corpus_sha256"]
+        == hashlib.sha256((tmp_path / "corpus.json").read_bytes()).hexdigest()
+    )
+    with pytest.raises(ValueError, match="corpus differs"):
+        pilot.resume_context(tmp_path, {"records": []}, prior)
+    with pytest.raises(ValueError, match="prior-usage"):
+        pilot.resume_context(tmp_path, corpus, None)
+    other = tmp_path / "different-usage.json"
+    other.write_text("{}")
+    with pytest.raises(ValueError, match="usage differs"):
+        pilot.resume_context(tmp_path, corpus, other)
+
+
+def test_resume_rejects_unfinished_or_unacknowledged_initial_batch(tmp_path):
+    corpus, prior = resume_receipts(tmp_path)
+    for acknowledged, status in ((False, "complete"), (True, "failed"), (True, "running")):
+        (tmp_path / "initial-assimilation.json").write_text(
+            json.dumps(
+                {
+                    "acknowledged": acknowledged,
+                    "batch": {"status": status, "batch_id": "saved-batch"},
+                }
+            )
+        )
+        with pytest.raises(ValueError, match="acknowledged complete"):
+            pilot.resume_context(tmp_path, corpus, prior)
