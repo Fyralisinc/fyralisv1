@@ -1838,3 +1838,30 @@ model or expose anything to Think. A later boundary must persist and replay the 
 the exact installation generation, then admit only proven PR-to-commit/file relationships into an
 access-checked retrieval view. A changed path is not yet a symbol relationship, and a fork head must
 receive its own explicit source authority before any of its code can be indexed.
+
+## 48. GH-J11 local PR custody and exact file-link query
+
+GH-J11-local is complete on 2026-09-16 as a provider-free custody/replay and query boundary. The
+GH-J10 pull detail and changed-file pages now use the existing single-host custody primitive:
+authority is bound before bytes, and raw objects, receipts and checkpoints become durable in that
+order before one sealed manifest is published. Interrupted multi-page capture resumes from the
+verified durable prefix. Exact replay reconstructs the normalized context solely from sealed bytes;
+raw tamper, authority/generation substitution, wrong PR identity, changed prefixes and a second
+relationship under the same provider revision all fail closed. The content-free custody receipt is
+deterministically reconstructed from that manifest and relationship rather than maintained as a
+second mutable truth.
+
+An uncomposed application query can now join the custody-backed relationship to one exact GH-J9
+composition receipt. It requires current aligned acquisition, trusted GitHub and code-index
+authorities plus a principal allowed by the Repository access label, and re-reads current GitHub and
+code authority before disclosure. A code generation at the PR base commit returns paths that existed
+on the base side: added/copied destinations are omitted and renames use `previous_path`. A generation
+at an authorized same-Repository head returns current paths and omits removed files. A fork head,
+unmatched commit, revoked/narrowed authority or denied principal fails closed.
+
+The result authorizes only `github_pr_changed_file_exact` locators at an exact Repository commit. It
+does not assert that a path was selected or parsed into a code node, and creates no durable graph edge,
+symbol/review/call relationship, Evidence, model context or Think route. The current custody is a
+local mode-hardened trial store, not production immutable storage. A later boundary may join these
+locators to exact code-generation file inventory and expose bounded retrieval, but only after proving
+the file exists in that generation and preserving the same access checks.

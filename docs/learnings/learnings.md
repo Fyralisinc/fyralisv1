@@ -5813,3 +5813,14 @@ Future guardrail: retain and digest exact raw bytes under custody, but derive a 
 relationship contract from only stable typed facts. Mark whether the head is the authorized target,
 and require independent source authority before indexing a fork. Treat PR-to-file as no stronger than
 PR-to-file-at-commit; symbol, call, causal and Think relationships require later proof.
+
+## LRN-20260916-CODE-INDEX-19 — A changed-file path is meaningful only on a named commit side
+
+A pull-request manifest describes a transition between base and head. Added paths do not exist on the
+base, removed paths do not exist on the head, and a rename has different valid paths on each side.
+Attaching every current filename to both commits would create false historical file relationships.
+
+Future guardrail: bind work-to-file queries to one exact code-generation commit and explicitly choose
+base or authorized same-Repository head. Omit files absent on that side and use the previous path for
+base-side renames. Keep the result a file locator until the selected code generation independently
+proves that path exists and current principal/source access still permits disclosure.

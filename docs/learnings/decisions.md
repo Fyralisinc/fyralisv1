@@ -9023,3 +9023,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: a later custody/import boundary can replay stable exact facts without laundering raw
   volatility into graph identity. That boundary must detect same-revision/different-content conflict,
   preserve current access fencing and independently authorize any fork Repository before indexing it.
+
+## DEC-20260916-300 — Project PR files by exact commit side from custody-backed facts
+
+- Status: accepted and implemented for the provider-free GH-J11-local boundary only; no durable
+  graph import, deployed query, model/Think use or production storage claim is approved.
+- Authority: on 2026-09-16 the project/change owner directed continued implementation after the
+  GH-J10 provider-free inspection boundary; no external provider or production authority was used.
+- Decision: seal one PR detail/files response chain with the existing trial custody ordering and
+  replay normalization from those exact bytes. Reconstruct one content-free custody receipt from the
+  sealed manifest. Join it to an exact GH-J9 code-generation commit only at query time after current
+  GitHub authority, code authority and principal access checks. Project paths according to whether
+  the generation is the PR base or authorized same-Repository head; reject fork heads and unmatched
+  commits.
+- Reason: persisting a generic PR-to-path edge loses which version of a renamed, added or removed file
+  exists at a queried commit. A query-time side projection preserves provider semantics and avoids a
+  second mutable relationship store while still making the first narrow work-to-code fact usable.
+- Consequences: callers can retrieve exact PR-changed-file locators for an aligned generation, but
+  not code nodes or content. Production still requires immutable/versioned custody, durable governed
+  composition/admission and a proven file-in-generation join before code retrieval or model use.

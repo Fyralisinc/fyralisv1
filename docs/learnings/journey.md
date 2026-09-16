@@ -65,7 +65,9 @@ dated journey entries are append-only and preserve what happened, including mist
   issue/commit, review/symbol or Think relationship is inferred. GH-J10-local now adds bounded
   provider-free inspection and deterministic normalization of one PR's exact base/head commits and
   changed-file manifest. Raw responses remain separate and only in memory; no durable custody,
-  graph edge, retrieval authority or Think path exists yet.
+  graph edge, retrieval authority or Think path exists yet. GH-J11-local now seals and replays those
+  exact responses with durable local custody and exposes an uncomposed, access-checked query for
+  commit-side-correct PR file locators. It still creates no code node/edge or Think context.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15835,5 +15837,46 @@ Lifecycle accounting:
 Validation passed all eleven focused tests and the 237-test relevant GitHub connector, Repository-
 composition and code-index suite; 27 PostgreSQL-dependent cases were explicitly skipped, leaving 210
 passes. Ruff lint, changed-file formatting, strict mypy over 214 source files, architecture, public-
+contract and release-input checks pass. The repository-wide Ruff formatting baseline remains
+explicitly non-green at 77 pre-existing files; the broader pytest baseline was not relabeled green.
+
+## 2026-09-16 — Completed GH-J11-local PR custody and file-link query
+
+Tests were written first and failed because GH-J10 ended with in-memory raw responses and no safe
+way to relate a PR manifest to an exact code generation. The new connector custody path reuses the
+existing raw-object, receipt, checkpoint and manifest ordering. It verifies GH-J10 digests and
+normalization before storage, resumes an interrupted durable prefix, seals one exact PR resource and
+reconstructs its content-free receipt during replay. Same-revision/different-relationship delivery,
+authority substitution, wrong resource identity and raw tamper fail closed.
+
+The new disabled application query aligns the custody receipt, current trusted GitHub Repository
+access, current code authority, principal compartments and one GH-J9 composition receipt. It returns
+only paths valid at the composition's exact base or same-Repository head commit. Added/copied paths
+are absent from base results, removed paths are absent from head results and renames use their
+historical base path. Fork heads and unmatched commits are rejected. These are exact file locators,
+not proof of an indexed node, symbol, review target, call edge or causal relationship.
+
+The first architecture run rejected direct application imports from nested connector packages. The
+query was corrected to consume the existing public `fyralis.connectors` boundary, and the required
+custody/query contracts were explicitly exported there; the architecture gate then passed.
+
+Lifecycle accounting:
+
+- Added: one connector custody/replay module, one uncomposed application query module, five custody
+  tests, five access/query tests and the GH-J11 report.
+- Modified: GH-J10 acquisition now exposes one pure raw-response normalizer used identically by live
+  inspection and custody replay; the connector public surface and architecture records were updated.
+- Superseded: in-memory-only PR context as the proposed narrow work-to-code path. GH-J10 inspection
+  remains the producer and GH-J9 Repository composition remains the broader scope receipt.
+- Retired or deleted: nothing; no schema, migration, runtime role or historical evidence changed.
+- Preserved: GitHub work Evidence, Level-1/semantic graph behavior, analyzers, embeddings,
+  Slack/Notion/Jira, State/Think and every live-provider/deployment control.
+- Deferred: production immutable custody, durable governed query composition, exact file-in-generation
+  proof, code-content retrieval, model/Think use and production activation remain
+  TODO-20260916-087.
+
+Validation passed all ten focused tests and the 247-test relevant GitHub connector, Repository-
+composition and code-index suite; 27 PostgreSQL-dependent cases were explicitly skipped, leaving 220
+passes. Ruff lint, changed-file formatting, strict mypy over 216 source files, architecture, public-
 contract and release-input checks pass. The repository-wide Ruff formatting baseline remains
 explicitly non-green at 77 pre-existing files; the broader pytest baseline was not relabeled green.

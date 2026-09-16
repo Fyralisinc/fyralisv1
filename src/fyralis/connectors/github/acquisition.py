@@ -604,30 +604,35 @@ def _pull_commit_reference(
         raise GitHubAcquisitionError(f"GitHub returned malformed pull {label}") from error
 
 
-def inspect_github_pull_code_context_v1(
-    configuration: _GitHubAcquisitionConfigurationV1,
-    credential: GitHubRuntimeCredentialV1,
+def normalize_github_pull_code_context_responses_v1(
+    authority: GitHubInstallationAuthorityV1,
     *,
     repository_id: int,
     pull_number: int,
-    current_authority: Callable[[], GitHubInstallationAuthorityV1],
-    sleep: Callable[[float], None] = time.sleep,
-    opener: OpenerDirector | Any | None = None,
-) -> GitHubPullCodeContextInspectionV1:
-    """Read one exact PR's commit/file facts without creating Evidence or graph edges."""
-    _assert_enabled(configuration)
-    authority = configuration.authority
+    raw_pull_response: bytes,
+    raw_file_responses: tuple[bytes, ...],
+) -> GitHubPullCodeContextV1:
+    """Normalize already-captured PR responses without making a provider request."""
+    if type(authority) is not GitHubInstallationAuthorityV1:
+        raise TypeError("GitHub pull normalization requires exact installation authority")
+    if (
+        type(raw_pull_response) is not bytes
+        or type(raw_file_responses) is not tuple
+        or any(type(item) is not bytes for item in raw_file_responses)
+    ):
+        raise TypeError("GitHub pull normalization requires exact raw response bytes")
+    authority = GitHubInstallationAuthorityV1.model_validate(
+        authority.model_dump(mode="python"), strict=True
+    )
+    if not authority.enabled:
+        raise GitHubAcquisitionError("GitHub connector is disabled")
     if repository_id not in authority.allowed_repository_ids:
         raise GitHubAcquisitionError("GitHub repository is not allowlisted")
     if GitHubCapabilityV1.PULL_REQUESTS not in authority.enabled_capabilities:
         raise GitHubAcquisitionError("GitHub pull-request capability is not enabled")
     if pull_number < 1:
         raise ValueError("GitHub pull number must be positive")
-    _assert_current_authority(authority, current_authority)
-    client = _GitHubReadOnlyClientV1(configuration, credential, sleep=sleep, opener=opener)
-
-    raw_pull, raw_value = client.get(f"/repositories/{repository_id}/pulls/{pull_number}", {})
-    pull = _object(raw_value, "pull-request response")
+    pull = _object(_closed_json(raw_pull_response), "pull-request response")
     if _positive_integer(pull.get("number"), "pull number") != pull_number:
         raise GitHubAcquisitionConflict("GitHub pull number changed during inspection")
     provider_pull_request_id = _positive_integer(pull.get("id"), "pull-request ID")
@@ -639,31 +644,19 @@ def inspect_github_pull_code_context_v1(
     changed_file_count = _nonnegative_integer(pull.get("changed_files"), "changed-file count")
     if changed_file_count > 3_000:
         raise GitHubAcquisitionError("GitHub pull exceeds the provider's 3,000-file inspection cap")
-    if changed_file_count > configuration.max_resources:
-        raise GitHubAcquisitionError("GitHub pull changed-file resource bound exceeded")
     raw_merged = pull.get("merged_commit_sha")
     merged_commit_sha = (
         None if raw_merged is None else _commit_sha(raw_merged, "pull merged commit SHA")
     )
 
     files: list[GitHubPullChangedFileV1] = []
-    raw_file_responses: list[bytes] = []
-    raw_file_digests: list[str] = []
     seen_paths: set[str] = set()
-    page_number = 1
-    while len(files) < changed_file_count:
-        if page_number > configuration.max_pages:
-            raise GitHubAcquisitionError("GitHub pull file page bound exceeded")
-        _assert_current_authority(authority, current_authority)
-        raw_files, raw_page = client.get(
-            f"/repositories/{repository_id}/pulls/{pull_number}/files",
-            {"page": page_number, "per_page": configuration.page_size},
-        )
-        items = _array(raw_page, "pull changed-file page")
+    for raw_page in raw_file_responses:
+        items = _array(_closed_json(raw_page), "pull changed-file page")
         if not items:
-            raise GitHubAcquisitionConflict("GitHub pull changed-file pagination ended early")
-        raw_file_responses.append(raw_files)
-        raw_file_digests.append(hashlib.sha256(raw_files).hexdigest())
+            raise GitHubAcquisitionConflict(
+                "GitHub pull changed-file capture contains an empty page"
+            )
         for value in items:
             item = _object(value, "pull changed file")
             path = _text(item.get("filename"), "changed-file path")
@@ -697,15 +690,10 @@ def inspect_github_pull_code_context_v1(
                     "GitHub returned malformed changed-file metadata"
                 ) from error
             files.append(parsed)
-        if len(files) > changed_file_count:
-            raise GitHubAcquisitionConflict(
-                "GitHub pull changed-file count changed during inspection"
-            )
-        page_number += 1
-
-    _assert_current_authority(authority, current_authority)
+    if changed_file_count == 0 and raw_file_responses:
+        raise GitHubAcquisitionConflict("GitHub pull with no changed files has file pages")
     try:
-        context = GitHubPullCodeContextV1(
+        return GitHubPullCodeContextV1(
             installation_generation=authority.installation_generation,
             target_repository_id=repository_id,
             provider_pull_request_id=provider_pull_request_id,
@@ -720,6 +708,80 @@ def inspect_github_pull_code_context_v1(
         )
     except ValidationError as error:
         raise GitHubAcquisitionConflict("GitHub pull context is internally inconsistent") from error
+
+
+def inspect_github_pull_code_context_v1(
+    configuration: _GitHubAcquisitionConfigurationV1,
+    credential: GitHubRuntimeCredentialV1,
+    *,
+    repository_id: int,
+    pull_number: int,
+    current_authority: Callable[[], GitHubInstallationAuthorityV1],
+    sleep: Callable[[float], None] = time.sleep,
+    opener: OpenerDirector | Any | None = None,
+) -> GitHubPullCodeContextInspectionV1:
+    """Read one exact PR's commit/file facts without creating Evidence or graph edges."""
+    _assert_enabled(configuration)
+    authority = configuration.authority
+    if repository_id not in authority.allowed_repository_ids:
+        raise GitHubAcquisitionError("GitHub repository is not allowlisted")
+    if GitHubCapabilityV1.PULL_REQUESTS not in authority.enabled_capabilities:
+        raise GitHubAcquisitionError("GitHub pull-request capability is not enabled")
+    if pull_number < 1:
+        raise ValueError("GitHub pull number must be positive")
+    _assert_current_authority(authority, current_authority)
+    client = _GitHubReadOnlyClientV1(configuration, credential, sleep=sleep, opener=opener)
+
+    raw_pull, raw_value = client.get(f"/repositories/{repository_id}/pulls/{pull_number}", {})
+    pull = _object(raw_value, "pull-request response")
+    if _positive_integer(pull.get("number"), "pull number") != pull_number:
+        raise GitHubAcquisitionConflict("GitHub pull number changed during inspection")
+    _positive_integer(pull.get("id"), "pull-request ID")
+    base = _pull_commit_reference(pull.get("base"), label="base", repository_required=True)
+    if base.repository_id != repository_id:
+        raise GitHubAcquisitionConflict("GitHub pull target repository changed during inspection")
+    _pull_commit_reference(pull.get("head"), label="head", repository_required=False)
+    _timestamp(pull.get("updated_at"), "pull updated time")
+    changed_file_count = _nonnegative_integer(pull.get("changed_files"), "changed-file count")
+    if changed_file_count > 3_000:
+        raise GitHubAcquisitionError("GitHub pull exceeds the provider's 3,000-file inspection cap")
+    if changed_file_count > configuration.max_resources:
+        raise GitHubAcquisitionError("GitHub pull changed-file resource bound exceeded")
+    if pull.get("merged_commit_sha") is not None:
+        _commit_sha(pull.get("merged_commit_sha"), "pull merged commit SHA")
+
+    raw_file_responses: list[bytes] = []
+    raw_file_digests: list[str] = []
+    observed_files = 0
+    page_number = 1
+    while observed_files < changed_file_count:
+        if page_number > configuration.max_pages:
+            raise GitHubAcquisitionError("GitHub pull file page bound exceeded")
+        _assert_current_authority(authority, current_authority)
+        raw_files, raw_page = client.get(
+            f"/repositories/{repository_id}/pulls/{pull_number}/files",
+            {"page": page_number, "per_page": configuration.page_size},
+        )
+        items = _array(raw_page, "pull changed-file page")
+        if not items:
+            raise GitHubAcquisitionConflict("GitHub pull changed-file pagination ended early")
+        raw_file_responses.append(raw_files)
+        raw_file_digests.append(hashlib.sha256(raw_files).hexdigest())
+        observed_files += len(items)
+        if observed_files > changed_file_count:
+            raise GitHubAcquisitionConflict(
+                "GitHub pull changed-file count changed during inspection"
+            )
+        page_number += 1
+
+    _assert_current_authority(authority, current_authority)
+    context = normalize_github_pull_code_context_responses_v1(
+        authority,
+        repository_id=repository_id,
+        pull_number=pull_number,
+        raw_pull_response=raw_pull,
+        raw_file_responses=tuple(raw_file_responses),
+    )
     return GitHubPullCodeContextInspectionV1(
         context=context,
         raw_pull_response=raw_pull,

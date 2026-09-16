@@ -19,8 +19,11 @@ from fyralis.connectors.github import (
     GitHubActorReferenceV1,
     GitHubInstallationAuthorityV1,
     GitHubPrimaryRepositoryClaimV1,
+    GitHubPullCodeContextCustodyReceiptV1,
+    GitHubPullFileStatusV1,
     GitHubSecretReferenceV1,
     GitHubWorkRecordV1,
+    replay_github_pull_code_context_v1,
 )
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
@@ -54,6 +57,7 @@ from fyralis.connectors.runtime import (
     JiraTrialObservationSpoolV2,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
+    TrialFileCustody,
     TrialObservationSpool,
     TrialObservationSpoolManifestV1,
 )
@@ -78,6 +82,8 @@ __all__ = [
     "GitHubActorReferenceV1",
     "GitHubInstallationAuthorityV1",
     "GitHubPrimaryRepositoryClaimV1",
+    "GitHubPullCodeContextCustodyReceiptV1",
+    "GitHubPullFileStatusV1",
     "GitHubSecretReferenceV1",
     "GitHubWorkRecordV1",
     "JiraAcquisitionError",
@@ -111,10 +117,12 @@ __all__ = [
     "SyntheticConnector",
     "SyntheticDocumentConnector",
     "SyntheticRawEvent",
+    "TrialFileCustody",
     "TrialObservationSpool",
     "TrialObservationSpoolManifestV1",
     "normalize_document",
     "normalize_jira_trial_capture_v2",
     "normalize_synthetic",
+    "replay_github_pull_code_context_v1",
     "validate_trial_base_url",
 ]

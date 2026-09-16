@@ -3125,6 +3125,84 @@
     },
     "required": []
   },
+  "fyralis.connectors.github.pull_context.GitHubPullCodeContextCustodyReceiptV1": {
+    "additionalProperties": false,
+    "properties": {
+      "capture_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Capture Digest",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 1024,
+        "minLength": 1,
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "link_authority": {
+        "const": "custody_only",
+        "default": "custody_only",
+        "title": "Link Authority",
+        "type": "string"
+      },
+      "provider_pull_request_id": {
+        "minimum": 1,
+        "title": "Provider Pull Request Id",
+        "type": "integer"
+      },
+      "provider_updated_at": {
+        "format": "date-time",
+        "title": "Provider Updated At",
+        "type": "string"
+      },
+      "pull_number": {
+        "minimum": 1,
+        "title": "Pull Number",
+        "type": "integer"
+      },
+      "relationship_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Relationship Digest",
+        "type": "string"
+      },
+      "repository_id": {
+        "minimum": 1,
+        "title": "Repository Id",
+        "type": "integer"
+      },
+      "schema_version": {
+        "const": "github-pull-code-context-custody-v1",
+        "default": "github-pull-code-context-custody-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "repository_id",
+      "pull_number",
+      "provider_pull_request_id",
+      "provider_updated_at",
+      "relationship_digest",
+      "capture_digest"
+    ]
+  },
   "fyralis.connectors.github.types.GitHubActorReferenceV1": {
     "$defs": {
       "GitHubActorKindV1": {
