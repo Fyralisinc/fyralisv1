@@ -32,7 +32,9 @@ dated journey entries are append-only and preserve what happened, including mist
   that selected work. It has not been rerun live and does not retroactively change the first receipt.
   GH-J1 adds an independently identified Python/Rust/Go Level-1 profile with pinned grammars,
   deterministic structural extraction and unchanged access controls. Public Alpen execution and
-  graph-quality assessment remain the next boundary; no Level-2 Rust/Go semantics are claimed.
+  graph-quality assessment are now complete under GH-J2: exact public commits parsed 1,480/1,480
+  selected files with clean integrity and deterministic replay. The result remains Level 1; no
+  cross-file Rust/Go semantics, model retrieval or production activation is claimed.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15329,3 +15331,42 @@ formatter remains non-green on 81 pre-existing files. The full test run also rem
 unrelated evaluation/script tests, including many whose required ignored
 `artifacts/evaluation/...` bundles are absent from this checkout; no code-index test failed in the
 final relevant run, and the broader failures were preserved rather than relabeled as passing.
+
+## 2026-09-16 — Completed GitHub GH-J2 public Alpen graph qualification
+
+The owner directed representative public Alpen testing after GH-J1. Tests were written first and
+failed because no public qualification contract existed. The implemented lane verifies an exact
+public Repository identity and commit with unauthenticated official GitHub responses, then extracts
+the exact codeload archive under archive/file/expanded-byte bounds. Redirects, credentials, path
+traversal, links, multiple roots, duplicate/case-colliding paths and non-regular files fail closed.
+Raw source exists only in a disposable temporary directory; the external receipt contains no source
+body.
+
+The first-party Rust `alpenlabs/alpen` commit parsed 727/727 selected files into 11,428 symbols and
+59,470 edges. The `alpenlabs/gnark` Go fork parsed 753/753 files into 8,927 symbols and 43,217
+edges. Both produced zero duplicate node IDs, dangling edges and symbol/span-name mismatches. An
+exact Alpen replay was byte-identical. The quality review classifies definition discovery and
+within-file retrieval as useful, while explicitly rejecting any Level-2 claim: calls, references,
+trait/interface implementations, impact and cross-Repository relationships remain absent.
+
+Lifecycle accounting:
+
+- Added: bounded public metadata/archive validation, a disabled public qualification runner,
+  provider-free security/quality tests, protected external receipts and the Alpen quality report.
+- Modified: the GitHub plan and implementation/decision/TODO/learning records only; no schema,
+  deployed configuration, source ingestion route or model contract changed.
+- Superseded: GH-J1's unexecuted public qualification proposal. Its local fixtures and tests remain
+  active evidence.
+- Retired or deleted: raw downloaded repositories were deleted with disposable temporary trees; no
+  credential or runtime compatibility path was created.
+- Preserved: the GitHub App private lane, Evidence/Object/State/Think, code-index PostgreSQL access
+  controls, embedding disablement and production transport/deployment gates.
+- Deferred: build-aware Rust/Go Level-2 intelligence and its quality/resource gates remain
+  TODO-20260916-087.
+
+Validation passed Ruff lint, strict mypy, architecture, contract snapshots, release inputs, all
+provider-free code-index tests and the three live public runs. The exact Alpen rerun receipt matched
+byte-for-byte. External directories were mode 0700 and their only files were mode-0600 receipts;
+no raw tree remained. PostgreSQL tests were skipped in this boundary because the disposable
+pgvector instance had been removed after GH-J1's 20/20 pass. The broader repository suite and
+formatter retain the explicitly recorded unrelated non-green baseline; no claim upgrades them.

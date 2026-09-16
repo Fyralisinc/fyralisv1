@@ -5666,3 +5666,16 @@ set into selection, grammar-bundle, chunking and analyzer-cache identities. Rout
 inventory language and reject mixed or partial profiles rather than guessing a parser from content.
 Audit retrieval syntax at the same time: a native qualified-name separator is part of language
 support, and parser-only tests will not expose a suffix query that still assumes Python notation.
+
+## LRN-20260916-CODE-INDEX-07 — Parse success measures syntax coverage, not semantic graph quality
+
+Both representative repositories parsed every selected file and produced tens of thousands of
+edges, yet the Level-1 policy intentionally emitted zero cross-file semantic relationships. The Go
+graph also emitted no symbol-containment relationship because receiver methods are top-level syntax
+declarations. A large clean edge count can therefore look much richer than the questions it can
+actually answer.
+
+Future guardrail: report selected-file coverage separately from all-file coverage, classify edge
+authorities and relationships, and state answerable question classes explicitly. Require a frozen
+definition/reference/caller/implementation/impact evaluation before calling a build-aware candidate
+Level 2. Never infer organizational ownership from a public fork.

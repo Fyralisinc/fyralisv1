@@ -8778,3 +8778,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   calls, trait/interface implementations and impact paths require separately qualified SCIP or
   language-native indexers. Public-repository execution and its graph-quality claim require a
   separate receipt and do not authorize model egress, Think or production deployment.
+
+## DEC-20260916-288 — Qualify public code by exact archive without borrowing App authority
+
+- Status: accepted and executed for the named GH-J2 public Repository reads only; private access,
+  authenticated scale, models and production activation remain separate.
+- Authority: on 2026-09-16 the project/change owner selected public Alpen Labs repositories for
+  representative Rust/Go testing and directed implementation, execution and graph-quality analysis.
+- Decision: create a distinct unauthenticated public qualification lane instead of bypassing or
+  weakening the selected-Repository GitHub App client. Require exact Repository ID/name/commit
+  verification, fixed official GitHub origins, no redirects or credentials, bounded safe archive
+  extraction, disposable raw source and content-free external receipts.
+- Reason: public source does not require an App installation, but visibility alone does not provide
+  an authority record or make unbounded archive handling safe. A separate exact lane preserves the
+  private connector's fail-closed scope while producing representative parser evidence quickly.
+- Consequences: GH-J2 proves deterministic Level-1 syntax behavior on exact public commits. It does
+  not qualify private repositories, GitHub rate behavior, durable production graph builds, code
+  model retrieval or cross-file semantics. The Go fork proves parser/toolchain corpus compatibility,
+  not that the code is an authoritative first-party Alpen decision record.

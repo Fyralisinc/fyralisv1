@@ -1530,3 +1530,24 @@ named public Alpen Repository without App credentials, build the disabled local 
 content-free quality receipt. It must not treat public visibility as model-egress, Think,
 production-deployment or cross-Repository authority, and any authenticated high-volume path remains
 separately governed.
+
+## 36. GH-J2 exact public-Repository qualification
+
+GH-J2 is complete on 2026-09-16 for two exact public commits. The disabled runner accepts only a
+canonical lowercase owner/name, expected positive Repository ID and full commit SHA. It verifies
+the unauthenticated GitHub metadata and commit responses, downloads only that commit from the fixed
+GitHub codeload origin, rejects redirects, credentials, unsafe archive paths, links, duplicate/
+case-colliding paths and configured byte/file expansion overflow, then deletes raw source with its
+temporary directory. Its external mode-0600 receipt contains identities, digests, counts and graph
+integrity measurements but no source body.
+
+`alpenlabs/alpen` at `3ff81c5b69ee3d791e11c62dc272ed5989b81e6c` parsed 727/727
+selected files into 11,428 symbols and 59,470 structural edges. `alpenlabs/gnark` at
+`56ce84b08e0e53c3e6324fc51bf5220c7c1f224e` parsed 753/753 selected Go files into 8,927
+symbols and 43,217 structural edges. Both had zero duplicate node IDs, dangling edges or
+symbol/span-name mismatches. An exact Alpen rerun produced a byte-identical receipt.
+
+The result passes Level 1 only. The Go Repository is an Alpen public fork and proves Go parser/scale
+compatibility, not first-party organizational truth. The graph has no cross-file semantic edge and
+cannot answer exact calls, references, implementations or impact. The detailed assessment and next
+Level-2 gate are in `docs/reports/github-alpen-level1-graph-quality-20260916.md`.
