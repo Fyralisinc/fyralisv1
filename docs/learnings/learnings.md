@@ -5733,3 +5733,25 @@ tenant or installation generations.
 Future guardrail: bind analyzer sessions to the complete generation identity and recheck authority
 after admission waits, after restart and immediately before disclosure. Keep a partial point result
 ephemeral unless a separately qualified importer proves the corresponding relationship class.
+
+## LRN-20260916-CODE-INDEX-12 — ASCII navigation does not prove an LSP coordinate encoding
+
+All frozen Go questions used ASCII tokens, so their character offsets were identical under UTF-8
+and UTF-16. The first real adapter correctly rejected `gopls v0.16.2` because it did not explicitly
+negotiate the UTF-8 label that the service had assigned. Under LSP, omission means UTF-16 code units.
+
+Future guardrail: include a non-BMP Unicode position in protocol qualification, treat an omitted
+encoding according to the exact protocol version, and bind coordinate semantics into the analyzer
+cache policy. Never infer an encoding from successful ASCII-only locations.
+
+## LRN-20260916-CODE-INDEX-13 — A read-only source bind still needs private snapshot custody
+
+Making a caller path read-only inside a sandbox prevents the analyzer from changing it but does not
+prevent a host process from changing the underlying path during analysis. GH-J5 instead verifies,
+copies and re-verifies the exact source tree into a private disposable session and rechecks that
+snapshot before restart.
+
+Future guardrail: separate source acquisition from analyzer custody. Production should mount an
+immutable content-addressed artifact or equivalent TOCTOU-safe snapshot, then delete all analyzer
+caches with the session. Digest checks around a mutable external toolchain remain local evidence,
+not a substitute for immutable production artifact delivery.

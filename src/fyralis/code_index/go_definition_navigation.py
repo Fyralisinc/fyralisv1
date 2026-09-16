@@ -37,7 +37,7 @@ GOPLS_DEFINITION_TOOL_BINARY_SHA256_V1 = (
     "671e294bbb52b0aa4880600f017d029cdc22410b3d7dc1f53daf78636568a21a"
 )
 GOPLS_DEFINITION_CONFIGURATION_SHA256_V1 = (
-    "cdc92ed444cc154dc3dfb8c9cdeadea9aeb5a7c34737776cc6b978b0a32b7398"
+    "676470aac60ad85f53eeea95fd167edd7358a12b0d4e64d8ddca74f73f5e095b"
 )
 GOPLS_DEFINITION_REPOSITORY_ID_V1 = 986979814
 GOPLS_DEFINITION_REPOSITORY_FULL_NAME_V1 = "alpenlabs/gnark"
@@ -65,7 +65,7 @@ class GoDefinitionQueryV1(Contract):
     path: str = Field(min_length=1, max_length=4096)
     line: PositiveInteger
     character: int = Field(ge=0, le=1_000_000)
-    position_encoding: Literal["utf-8"] = "utf-8"
+    position_encoding: Literal["utf16_code_unit"] = "utf16_code_unit"
 
     @field_validator("path")
     @classmethod
@@ -88,7 +88,7 @@ class GoDefinitionLocationV1(LanguageServerDefinitionLocationV1):
     generation_id: GenerationId
     provider_repository_id: PositiveInteger
     repository_commit_sha: CommitSha
-    position_encoding: Literal["utf-8"] = "utf-8"
+    position_encoding: Literal["utf16_code_unit"] = "utf16_code_unit"
     authority: Literal["language_server_exact_definition"]
 
 

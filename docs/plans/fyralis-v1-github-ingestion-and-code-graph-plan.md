@@ -1644,7 +1644,7 @@ impact, private/production execution, models and Think remain closed. Evidence i
 ## 41. GH-J4 disabled Go exact-definition service core
 
 GH-J4 is locally complete on 2026-09-16 as a provider-free, uncomposed service core. It introduces
-strict one-based-line/zero-based-UTF-8-column query and location contracts plus the distinct
+strict one-based-line/zero-based-UTF-16-code-unit query and location contracts plus the distinct
 `language_server_exact_definition` result authority. The result contains only an exact generation,
 Repository/commit and point location; it cannot contain source text and does not create or persist
 a graph edge.
@@ -1664,3 +1664,35 @@ injected fake session. A later operational boundary must implement an OS-sandbox
 adapter and repeat process, cleanup, access-change and resource tests before any private or deployed
 use. Go references, implementations, calls and impact remain unavailable; Rust remains outside this
 service; models and Think remain closed.
+
+## 42. GH-J5 sandboxed Go language-server adapter
+
+GH-J5 is locally complete on 2026-09-16 as a disabled exact-public-commit adapter. It verifies the
+complete gnark workspace tree, `gopls` binary and Go 1.23.8 toolchain tree before launch; copies the
+workspace into a caller-owned mode-0700 disposable session; and exposes only that copy, the pinned
+toolchain, the pinned analyzer and `/usr` read-only inside Bubblewrap. The sandbox unshares all
+namespaces, has no network or host-root mount, drops capabilities, clears the environment and gives
+the analyzer only disposable cache paths. The complete session directory is deleted on close and
+after failed initialization.
+
+The adapter implements bounded stdio JSON-RPC, LSP initialization, document opening, concurrent
+response dispatch, exact workspace-only location normalization, graceful shutdown and supervised
+restart. Messages are capped at 8 MiB, results at 32 locations, requests at 30 seconds and the
+process tree at 2 GiB observed RSS. The service remains the authority boundary and admits at most
+two definition requests. Restart revalidates the private snapshot, analyzer and toolchain before a
+new process can answer.
+
+The first real adapter attempt failed closed because `gopls v0.16.2` omits `positionEncoding`,
+which means the LSP default UTF-16 code-unit coordinate system—not UTF-8. The uncomposed GH-J4
+contract and tests were corrected, line bounds now count UTF-16 code units, and a new immutable
+process-policy digest invalidates the earlier service cache identity. The historical GH-J3D receipt
+is unchanged because its frozen questions used ASCII positions and it authorized no runtime.
+
+The accepted exact public run answered all five frozen gnark questions in sequential, concurrent
+and restarted modes with the same content-free transcript digest. It started in 3.641 seconds,
+completed the slowest first-pass query in 1.182 seconds, completed the five-request concurrent batch
+in 16 ms, restarted and revalidated in 3.640 seconds, and peaked at 228,404 KiB process-tree RSS.
+This is local exact-matrix proof only. There is no deployed caller, GitHub access, durable cache,
+graph import, model retrieval or Think use. Production still requires an immutable artifact mount or
+equivalent TOCTOU-safe custody, hard cgroup CPU/memory/PID enforcement, lifecycle telemetry and a
+per-Repository admission contract rather than the current single exact public tree.

@@ -8892,3 +8892,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   deployed behavior. A later boundary must supply and qualify a sandboxed process/workspace adapter.
   Private Repository access, broad Go support, Rust, persistence, retrieval/model use and Think
   remain independently gated.
+
+## DEC-20260916-294 — Isolate gopls and bind its real UTF-16 process policy
+
+- Status: accepted and implemented for GH-J5 local exact-public-commit qualification only; no
+  deployed runtime, private Repository or production activation is approved.
+- Authority: on 2026-09-16 the project/change owner directed continued implementation after GH-J4
+  and had already authorized exact public Alpen Repository graph qualification without model or
+  Think use.
+- Decision: run the qualified analyzer only in a networkless, capability-free Bubblewrap namespace
+  over a verified disposable read-only workspace snapshot, pinned analyzer and pinned Go toolchain.
+  Use the LSP default UTF-16 code-unit coordinates because `gopls v0.16.2` does not advertise another
+  encoding. Bind that coordinate system, workspace/toolchain identities, sandbox shape and resource
+  limits into a new service-configuration digest. Keep source authority in the GH-J4 service rather
+  than duplicating it in the transport adapter.
+- Reason: the first real adapter launch rejected the prior UTF-8 assertion. The historical questions
+  were ASCII-only, so they proved locations but not coordinate negotiation. An analyzer also reads
+  untrusted source and may invoke toolchain processes, making OS isolation and exact artifact
+  identity part of correctness rather than deployment polish.
+- Consequences: the earlier uncomposed UTF-8-labelled contract and cache identity are superseded
+  before activation; historical receipts remain evidence and are not rewritten. The adapter is
+  usable only for the pinned public tree and still has no deployed caller. Production requires
+  TOCTOU-safe immutable artifact custody, hard cgroup CPU/memory/PID controls, telemetry and a
+  governed per-Repository admission contract.

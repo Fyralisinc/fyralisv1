@@ -11,7 +11,8 @@ persist graph data, expose source bodies, call a model or affect Think.
 ## Implemented boundary
 
 - Strict query and point-location contracts use normalized Repository-relative paths, positive
-  one-based lines and zero-based UTF-8 columns.
+  one-based lines and zero-based UTF-16 code-unit columns. GH-J5 corrected the earlier UTF-8 label
+  after the real pinned server confirmed the LSP default; no deployed consumer existed.
 - The only positive authority is `language_server_exact_definition`; no reference, call,
   implementation or impact authority is inferred.
 - The session identity binds the exact `gopls v0.16.2` binary/configuration and public

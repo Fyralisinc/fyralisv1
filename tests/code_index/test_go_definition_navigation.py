@@ -61,7 +61,7 @@ def _query(identity: CodeIndexGenerationIdentityV1) -> GoDefinitionQueryV1:
         path="test/engine.go",
         line=132,
         character=25,
-        position_encoding="utf-8",
+        position_encoding="utf16_code_unit",
     )
 
 
@@ -115,7 +115,7 @@ def test_exact_definition_is_access_checked_and_returns_no_source_body() -> None
         path="frontend/api.go",
         line=13,
         character=6,
-        position_encoding="utf-8",
+        position_encoding="utf16_code_unit",
         authority="language_server_exact_definition",
     )
     assert "text" not in result.model_dump()

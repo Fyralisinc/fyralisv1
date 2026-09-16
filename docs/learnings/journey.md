@@ -43,7 +43,11 @@ dated journey entries are append-only and preserve what happened, including mist
   qualifies only an exact-definition service candidate. GH-J4 adds its disabled provider-free core:
   strict generation/session identity, repeated access checks, two-request admission, one supervised
   timeout retry and ephemeral point-only authority. It has no process adapter or deployed caller and
-  imports no Rust/Go semantic edge.
+  imports no Rust/Go semantic edge. GH-J5 now adds the disabled sandboxed process adapter for the
+  exact public gnark matrix. Its verified private workspace snapshot, pinned gopls/toolchain,
+  networkless capability-free Bubblewrap process, bounded UTF-16 JSON-RPC, RSS enforcement, restart
+  and complete cleanup pass synthetic tests and a 5/5 exact public replay. It still has no deployed
+  caller and persists no semantic edge.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15574,3 +15578,46 @@ expected PostgreSQL skips, repository Ruff lint, strict mypy, architecture, publ
 release-input and diff checks, plus changed-file formatting. The previously recorded broad pytest
 and repository-format baselines remain explicitly non-green for unrelated missing ignored
 evaluation artifacts and 81 pre-existing unformatted files; this boundary does not relabel them.
+
+## 2026-09-16 — Completed GH-J5 sandboxed gopls adapter
+
+Tests were written first and failed because no process adapter existed. The new disabled adapter
+verifies exact workspace, analyzer and complete toolchain trees; copies source into a private
+disposable snapshot; launches under a networkless, capability-free, clear-environment Bubblewrap
+namespace; and implements bounded concurrent stdio JSON-RPC, restart, process-tree RSS enforcement
+and complete cleanup. It is uncomposed and carries no source authority of its own.
+
+The first real launch failed closed before a query: `gopls v0.16.2` omitted
+`positionEncoding`, which means the LSP default UTF-16 code-unit coordinate system. The earlier
+ASCII-only questions could not distinguish that from UTF-8. Before activation, GH-J4's uncomposed
+contracts/tests were corrected to UTF-16 code units and a new immutable service-process policy
+changed the cache identity. Historical GH-J3D receipts remain unchanged and authorize no runtime.
+
+The final exact public run answered 5/5 frozen gnark questions at the expected file/line in
+sequential, concurrent and restarted modes. All modes had transcript digest
+`8c7d65f08a431c601d83ed3ee5f6b86cb43141e1a8eb8230d221f1b828293587`.
+Verified snapshot/toolchain/readiness took 3,641 ms, the slowest first-pass query 1,182 ms, five
+concurrent submissions 16 ms, verified restart/readiness 3,640 ms and peak process-tree RSS was
+228,404 KiB. The disposable state directory was empty after close.
+
+Lifecycle accounting:
+
+- Added: one disabled adapter, immutable synthetic LSP/process-policy fixtures, thirteen adapter
+  tests and the GH-J5 report.
+- Modified: the uncomposed GH-J4 coordinate contract/tests and GitHub plan/decision/TODO/learning/
+  journey records.
+- Superseded: the unactivated UTF-8 coordinate label and prior service-session configuration digest.
+- Retired or deleted: no runtime, schema or historical evidence; run-local copied source and caches
+  were deleted automatically.
+- Preserved: existing graph/acquisition/embedding behavior, connectors, schemas, Evidence/Object/
+  State/Think behavior, deployment configuration and all historical qualification evidence.
+- Deferred: governed generic Repository admission, immutable production artifact custody, hard
+  cgroup CPU/memory/PID enforcement, telemetry, multi-workspace operations, private/deployed use,
+  Rust and durable semantic relationships/model retrieval remain TODO-20260916-087.
+
+Validation passed thirteen adapter tests, all twenty-seven combined GH-J4/J5 tests, the complete
+provider-free code-index suite with expected PostgreSQL skips, repository Ruff lint, strict mypy,
+architecture, public-contract, release-input and diff checks, plus changed-file formatting. The
+previously recorded broad pytest and repository-format baselines remain explicitly non-green for
+unrelated missing ignored evaluation artifacts and 81 pre-existing unformatted files; this boundary
+does not relabel them.
