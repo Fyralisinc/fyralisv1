@@ -11,6 +11,7 @@ from typing import Any
 from psycopg import Connection
 from psycopg.rows import dict_row
 
+from fyralis.evidence import resolve_native_signal_type
 from fyralis.foundation import (
     Clock,
     EvidenceId,
@@ -3933,7 +3934,7 @@ def _context_evidence(
         content=evidence.content,
         source_handle=_source_handle(tenant_id, snapshot, evidence),
         source_locator=evidence.source_locator,
-        signal_type=_signal_type(evidence.attributes),
+        signal_type=resolve_native_signal_type(evidence.source_id, evidence.attributes),
         surface=dict(evidence.attributes).get("surface"),
         parent_item_id=dict(evidence.attributes).get("parent_item_id"),
         recorded_at=evidence.recorded_at,
@@ -3985,13 +3986,6 @@ def _quality_flags(attributes: tuple[tuple[str, str], ...]) -> tuple[str, ...]:
             if key.startswith("quality.") and value.casefold() in {"1", "true", "yes"}
         )
     )
-
-
-def _signal_type(attributes: tuple[tuple[str, str], ...]) -> str | None:
-    values = tuple(value for key, value in attributes if key == "native_signal_type")
-    if len(values) > 1:
-        raise ValueError("Evidence has duplicate native signal types")
-    return values[0] if values else None
 
 
 def _context_object(

@@ -10,7 +10,7 @@ from typing import Annotated
 
 from pydantic import Field, model_validator
 
-from fyralis.foundation import Contract
+from fyralis.foundation import Contract, SourceInstanceId
 
 NonEmpty = Annotated[str, Field(min_length=1)]
 _CATALOG_RESOURCE = "signal_types.md"
@@ -54,6 +54,22 @@ class SignalTypeCatalog(Contract):
         if len(keys) != len(set(keys)):
             raise ValueError("signal-type catalog keys must be unique")
         return self
+
+
+_BUILTIN_SIGNAL_TYPES = {
+    "fyralis:human-goal-declarations:v1": "human_goal_declaration.event.content",
+    "fyralis:human-goal-clarifications:v1": "human_goal_clarification.event.content",
+}
+
+
+def resolve_native_signal_type(
+    source_instance_id: SourceInstanceId, attributes: tuple[tuple[str, str], ...]
+) -> str | None:
+    """Project built-in v1 canonical formats without changing immutable Evidence payloads."""
+    values = tuple(value for key, value in attributes if key == "native_signal_type")
+    if len(values) > 1:
+        raise ValueError("Evidence has duplicate native signal types")
+    return values[0] if values else _BUILTIN_SIGNAL_TYPES.get(str(source_instance_id))
 
 
 def native_signal_type_key(source_key: str, object_type: str, content_path: str) -> str:

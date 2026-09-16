@@ -9328,3 +9328,23 @@ Use the existing Uvicorn, finite provider receipts and independently invoked wor
 Rook demo or temporary connector-onboarding cookie into company authentication. Remote/SSO and
 continuous scheduling are not implied. Real-company activation requires identified original data
 and scope; the reachable empty company DB and legacy labels do not establish those prerequisites.
+
+## 2026-09-16 — Delegated internal project pilot and original local records
+
+After the user delegated workspace/Goal selection, select Fyralis's actual development records for
+an internal project pilot. Do not reinterpret demo-labelled legacy imports as real customer data.
+Use two explicit local source projections with attributed-report ceilings; repository execution
+reports do not become independent production proof, and a transcribed session does not establish
+external identity. Freeze original bytes and source-time provenance. Incremental historical exposure
+is distinct from live chronological capture. Use a fresh isolated database, automatically discovered
+project ownership, and an explicitly provisioned local operator account with exact owner grants.
+Preserve the approved Goal wording and bound the campaign to eight calls/600,000 input tokens.
+This choice requires no generic importer, schema extension, scheduler or customer-account mutation.
+
+The pilot exposed untyped built-in human Goal originals during Search. Preserve their exact immutable
+v1 payloads and replay hashes. Their two versioned built-in source instance IDs intrinsically identify
+the native event projection; resolve those explicitly through one shared Evidence type resolver
+used by Retrieval and State admission. Catalog semantics remain attributed reports: declarations
+establish desired outcomes, clarification is a source claim and never revised intent. Unknown
+untyped sources continue to fail. This is permanent support for an existing native format, not a
+temporary fallback to arbitrary document semantics, migration or bypass of State review.

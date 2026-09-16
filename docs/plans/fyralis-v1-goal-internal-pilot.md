@@ -41,3 +41,17 @@ regression proof before another provider call. Preserve accepted identity prefix
 review, strict staging gates and immutable failure receipts. No schema or external API change; no
 alternative runtime or compatibility path. Any continuation must deduct run01's two calls and
 268,238 reported input tokens from the original eight-call/600,000-token campaign.
+
+## Observed run03 native source projection boundary
+
+The authenticated Goal API's own immutable v1 declaration Evidence lacks an explicit native signal
+attribute. Native follow-up Search exposes it and strict State review cannot build a complete typed
+packet. Clarification originals share the same omission. Repair their truthful source projection
+without rewriting immutable payloads or breaking exact historical command replay. Prefer explicit
+recognition of these two existing built-in versioned source identities, shared by retrieval and
+admission, with attributed-report catalog semantics. Unknown untyped sources must still reject.
+No schema/migration, new authority, permissions change or compatibility timer is required; v1 source
+format remains a permanent readable format. Global native-type consumers and producer/replay seams
+need focused checks. Preserve the failed follow-up. Campaign spent six calls/710,024 input tokens;
+the final in-flight call exceeded the between-call token ceiling. No further live calls are allowed
+within this campaign. The local API may remain active with its one-byte provider transport fence.

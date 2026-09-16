@@ -1,9 +1,12 @@
 # Implementation journey
 
-Current position (2026-09-16, application integration): Goal backend integrated into local main;
-authenticated loopback host and restricted worker policy implemented and tested. Real-company
-activation is blocked on workspace/source/Goal input; no company data or provider call was used.
-See [integration report](../reports/goal-application-integration-20260916.md).
+Current position (2026-09-16, internal Goal pilot): local main includes the backend and authenticated
+host. On actual Fyralis project records, initial source ingestion, explicit API Goal creation, actual
+Search and the reviewed first gap worked. Follow-up stopped at an untyped built-in human Evidence
+boundary; automatic reassessment/final replay are not proven. The local API is running with provider
+transport fenced off, and the old gap is withheld after coverage changes. Six calls/710,024 input
+tokens exhausted this campaign; no further live calls. See the
+[internal pilot report](../reports/goal-internal-pilot-20260916.md).
 
 Prior position (2026-09-16, Goal-gap backend qualification): the isolated candidate now includes
 scoped released gap assessments, supporting inquiries, independent refresh and factual replies.
@@ -16548,3 +16551,24 @@ checks prove wiring and rejection boundaries. Live-company discovery found the c
 empty and legacy sources unverified; user workspace/Goal selection is pending. No synthetic fixture
 was relabeled a real pilot. Report records focused checks, the idle SIGTERM accounting repair,
 preserved/added/modified lifecycle, and activation prerequisites. No existing data/schema changed.
+
+## 2026-09-16 — Delegated internal Goal pilot
+
+Selected actual Fyralis development records after the user delegated selection. Added truthful local
+source projections and a bounded reproducible harness; preserved original databases and receipts.
+Run01 exposed stale private State-review reuse after terminal identity rejection. The small repair
+passed68 focused tests and preserves fresh comparison plus accepted identity. Run02 then completed
+ingestion but the harness used a wrong SQL column; corrected it and resumed the saved batch with
+zero model calls, preserving cumulative accounting. Run03 proved API creation/read/queue, actual
+held-source Search, a reviewed gap and three inquiries, then exposed missing native source metadata
+on the API's own original declaration. No follow-up refresh or final replay success is claimed.
+Measured campaign cost and in-flight overshoot are retained in the report. Activated only a scoped
+loopback API with a one-byte provider fence; no worker daemon or customer deployment.
+
+Closeout: the native human-source projection repair passed17 focused checks covering real API
+Evidence retrieval, native packet construction, attributed ceilings and immutable replay. Both raw
+type consumers share one resolver; the duplicate Retrieval helper is removed. Producer payloads,
+existing data and old command hashes remain untouched. Architecture, contracts, Ruff, mypy and
+installed-package checks pass. Final source bytes have no new live qualification because the
+campaign allowance is exhausted. Current/journey/decision/lesson/plan/report/runbook changed;
+todo.md needs no change because no new deferral or cleanup agreement was made.

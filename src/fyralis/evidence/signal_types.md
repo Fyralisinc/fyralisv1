@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v8`
+Catalog-Version: `signal-types-v9`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -338,3 +338,21 @@ An explicitly agent-transcribed record of a real user/assistant conversation. Pr
 attribution, exact recorded wording, context and transcription limitations. It is not an independently
 captured external message or proof of an external identity. An assistant's summary of user intent is
 not a verbatim user declaration; a plan or approval does not establish execution or completion.
+
+## `human_goal_declaration.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An immutable authenticated human Goal declaration or explicit revision recorded by the built-in
+v1 Goal declaration API. It records desired outcome text and selected owner, declaring Person and
+Object IDs. Preserve this declared intent and attribution; it is not evidence that the outcome has
+occurred, a forecast, a promise of execution or authorization for autonomous action.
+
+## `human_goal_clarification.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An immutable authenticated human factual reply recorded by the built-in v1 Goal clarification API,
+tied to an assessment, question and Goal version. It records the responder's exact claim, not
+independently verified truth. Preserve its attribution and uncertainty. This factual response cannot
+declare, revise, close or reopen Goal intent; those acts require their separate authorized channel.

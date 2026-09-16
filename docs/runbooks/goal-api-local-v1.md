@@ -60,5 +60,6 @@ automatic identity/assimilation, actual Search over omitted material, a reviewed
 actual update and targeted reassessment. Record usefulness, latency, tokens and zero-call replay.
 Do not call imported/exported originals proof of a live connector capture, or use synthetic Rook
 fixtures as a substitute. Current discovery found the configured company database empty; legacy
-Alpen data has neither verified real provenance nor current-schema compatibility. Activation and
-real-company qualification remain blocked until the user identifies the intended workspace/data.
+Alpen data has neither verified real provenance nor current-schema compatibility. The user subsequently delegated selection: the internal Fyralis project pilot uses verified local
+repository originals in an isolated database. See ../reports/goal-internal-pilot-20260916.md for its
+actual outcome. This does not qualify external customer access or source-account capture.

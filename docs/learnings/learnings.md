@@ -6934,3 +6934,17 @@ returning a settled receipt so the model can correct it in the same conversation
 outer reviewed-draft wrapper for the error, add aliases, discard fields, or broaden write authority.
 Native dynamic inquiry schemas must also recognize the actual issued `ih_` handles; ordinary Object
 and Evidence handle prefixes are not interchangeable with Investigation handles.
+
+## 2026-09-16 — Terminal identity repair must restart unpublished State review
+
+A settled private State draft is not published State. If terminal identity admission rejects it,
+the exceptional repair must receive the expanded reviewed proposal, not merely the draft digest,
+and start a fresh review against current context. Otherwise the old draft can reject a valid
+corrected envelope or retain stale acknowledgements. Reset the existing session's private core so
+bound tool callbacks remain valid; never reset accepted identity prefixes or weaken comparison
+requirements. Preserve failed-run receipts and carry their cost into the same finite campaign.
+
+Native source compatibility must include application-created Evidence as well as connector inputs.
+API create/read/replay checks alone missed a declaration that could be retrieved but could not enter
+the next native State packet. Test the producer-to-Search-to-reconciliation seam, including human
+clarification and historical exact replay, before treating an external-write API as fully integrated.

@@ -11,6 +11,7 @@ from fyralis.evidence import (
     EvidenceReader,
     SignalTypeCatalogError,
     SignalTypeEpistemicCeiling,
+    resolve_native_signal_type,
     signal_type_epistemic_ceiling,
 )
 from fyralis.foundation import (
@@ -1481,7 +1482,7 @@ def _native_signal_type(item: Evidence) -> str | None:
     values = tuple(value for key, value in item.candidate.attributes if key == "native_signal_type")
     if len(values) > 1:
         raise GroundingAdmissionError("object_state_duplicate_signal_type")
-    return values[0] if values else None
+    return resolve_native_signal_type(item.candidate.source_instance_id, item.candidate.attributes)
 
 
 def _admit_state_epistemic_form(

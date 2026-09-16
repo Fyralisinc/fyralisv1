@@ -1,12 +1,17 @@
 # Current implementation context
 
-Updated 2026-09-16: declared Goals and gap backend are integrated into local main (9772500f).
-The authenticated single-operator host and exact-principal restricted worker wiring are implemented;
-company activation and the real-company pilot await a verified workspace, sources and Goal selection.
-The configured company database was read-only checked and is empty. See
-[application integration](../reports/goal-application-integration-20260916.md) and
-[operator runbook](../runbooks/goal-api-local-v1.md). Prior implementation proof below remains scoped
-to its original source bytes and isolated synthetic scenarios, not real-company operation.
+Updated 2026-09-16: Goal backend and authenticated local host are integrated into main. User-delegated
+selection produced an internal Fyralis project pilot using eight original development records.
+Automatic source ingestion, authenticated Goal creation, actual Search, a reviewed first gap and
+three supporting inquiries worked. The follow-up stopped on an API-source native-type defect;
+the native-source projection defect is repaired with 17 focused checks, while automatic reassessment
+and final replay remain live-unqualified. The campaign stopped after six calls
+and 710,024 input tokens, including an in-flight ceiling overshoot. A scoped loopback API is running
+with model transport disabled by its one-byte allowance; its cached gap is correctly withheld after
+processing coverage changed. Existing company/legacy databases remain untouched. See the
+[internal pilot report](../reports/goal-internal-pilot-20260916.md) for failures, repairs, receipts and
+[operator runbook](../runbooks/goal-api-local-v1.md) for the host boundary. No external customer,
+source-account capture, recurring worker or production readiness is established.
 
 
 Updated 2026-09-16 for the declared Goal implementation on isolated branch `codex/goal-layer`,
