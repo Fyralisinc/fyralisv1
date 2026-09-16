@@ -1,5 +1,6 @@
 from fyralis.ingestion.api import (
     AdapterRejectionReasonV1,
+    GitHubAdapterResultV1,
     JiraAdapterResultV1,
     JiraSnapshotAdapterV1,
     RejectedNormalizedEnvelopeV1,
@@ -23,6 +24,7 @@ from fyralis.ingestion.coordinator import (
     IngestionCoordinator,
     IngestionCoordinatorError,
 )
+from fyralis.ingestion.github import adapt_github_snapshot_v1
 from fyralis.ingestion.jira import (
     JIRA_DESCRIPTION_NATIVE_SIGNAL_TYPE_V1,
     SOURCE_PRIMARY_ATTRIBUTE_PREFIX_V1,
@@ -68,6 +70,7 @@ from fyralis.ingestion.trial_adapter import (
 )
 from fyralis.ingestion.types import (
     FULL_SNAPSHOT_TOTAL_ORDER_V1,
+    MESSAGE_EVIDENCE_KIND_V1,
     TICKET_EVIDENCE_KIND_V1,
     AccessAssertionV1,
     AccessScopeKindV1,
@@ -76,6 +79,7 @@ from fyralis.ingestion.types import (
     AccessTransitionPayloadV1,
     AdaptedEvidenceCommandV1,
     AuthorityAssertionV1,
+    EvidenceKindV1,
     EvidenceSnapshotEnvelopeV1,
     EvidenceSnapshotPayloadV1,
     ItemLifecycleTransitionEnvelopeV1,
@@ -89,6 +93,8 @@ from fyralis.ingestion.types import (
     ProjectLifecycleTransitionPayloadV1,
     RawLineageV1,
     SourceGroundedPrimaryObjectClaimV1,
+    TrustedGitHubAuthorityV1,
+    TrustedGitHubRepositoryAccessV1,
     TrustedJiraAuthorityV1,
     TrustedJiraProjectAccessV1,
     TrustedSourceAuthorityV1,
@@ -103,6 +109,7 @@ __all__ = [
     "APPEND_COMMAND_DOMAIN_V1",
     "FULL_SNAPSHOT_TOTAL_ORDER_V1",
     "JIRA_DESCRIPTION_NATIVE_SIGNAL_TYPE_V1",
+    "MESSAGE_EVIDENCE_KIND_V1",
     "SOURCE_PRIMARY_ATTRIBUTE_PREFIX_V1",
     "TICKET_EVIDENCE_KIND_V1",
     "AccessAssertionV1",
@@ -119,9 +126,11 @@ __all__ = [
     "EvidenceAppendCommandBasisV1",
     "EvidenceCommandFingerprintV1",
     "EvidenceCommandReplayClassificationV1",
+    "EvidenceKindV1",
     "EvidenceSnapshotEnvelopeV1",
     "EvidenceSnapshotPayloadV1",
     "EvidenceStoredPendingGroundingV1",
+    "GitHubAdapterResultV1",
     "IngestionCoordinator",
     "IngestionCoordinatorError",
     "IngestionDeliveryOutcomeV1",
@@ -155,9 +164,12 @@ __all__ = [
     "SourceContainerClaimV1",
     "SourceGroundedPrimaryObjectClaimV1",
     "TrialSourceAuthorityAssertionV1",
+    "TrustedGitHubAuthorityV1",
+    "TrustedGitHubRepositoryAccessV1",
     "TrustedJiraAuthorityV1",
     "TrustedJiraProjectAccessV1",
     "TrustedSourceAuthorityV1",
+    "adapt_github_snapshot_v1",
     "adapt_jira_snapshot_v1",
     "adapt_trial_jira_evidence_v2",
     "adapt_trial_notion_document_v1",

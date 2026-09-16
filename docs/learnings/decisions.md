@@ -8547,3 +8547,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   asynchronously purgeable. The temporary direct handoff must be retired after equivalent S3/Kafka
   parity, recovery, security and operator gates pass. No live organization, repositories, language
   grammar set, credential, externally visible webhook endpoint or model egress is selected here.
+- GH-C implementation: the shared typed primary-Object claim is a correlated union of the existing
+  Jira Project shape and exact GitHub Repository relationships. Trusted GitHub adaptation reloads
+  Repository allowlist/access and installation generation. The sealed direct-local handoff remains
+  temporary under TODO-20260916-081. This implements the accepted direction without granting new
+  live-provider, Object, model or production authority.

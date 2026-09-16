@@ -15,6 +15,11 @@ from fyralis.connectors.github.errors import (
     GitHubAcquisitionConflict,
     GitHubAcquisitionError,
 )
+from fyralis.connectors.github.normalizer import (
+    github_capture_configuration_digest_v1,
+    normalize_github_capture_v1,
+    seal_github_poll_outcomes_v1,
+)
 from fyralis.connectors.github.types import (
     GitHubAccountTypeV1,
     GitHubActorKindV1,
@@ -60,6 +65,9 @@ __all__ = [
     "GitHubWorkRecordModeV1",
     "GitHubWorkRecordV1",
     "discover_github_repositories_v1",
+    "github_capture_configuration_digest_v1",
+    "normalize_github_capture_v1",
     "poll_github_collection_v1",
+    "seal_github_poll_outcomes_v1",
     "verify_github_webhook_v1",
 ]

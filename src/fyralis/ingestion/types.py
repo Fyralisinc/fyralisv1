@@ -32,6 +32,7 @@ RevisionCapabilityV1 = Literal[
 ]
 JiraNativeSignalTypeV1 = Literal["issue_tracker.issue.fields.description"]
 TICKET_EVIDENCE_KIND_V1: Final = EvidenceKind.TICKET
+MESSAGE_EVIDENCE_KIND_V1: Final = EvidenceKind.MESSAGE
 FULL_SNAPSHOT_TOTAL_ORDER_V1: Final = RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER
 
 
@@ -122,13 +123,44 @@ class AccessAssertionV1(Contract):
 
 
 class SourceGroundedPrimaryObjectClaimV1(Contract):
-    """Source-native Project relationship, distinct from a literal text mention."""
+    """Source-native primary relationship, distinct from a literal text mention."""
 
     claim_kind: Literal["source_grounded_primary_object"]
-    relationship: Literal["issue_belongs_to_project"]
-    object_kind: Literal["project"]
-    reference_namespace: Literal["jira.project.id"]
+    relationship: Literal[
+        "issue_belongs_to_project",
+        "repository_is_primary_subject",
+        "issue_belongs_to_repository",
+        "comment_belongs_to_repository",
+        "pr_targets_repository",
+        "review_belongs_to_repository",
+        "review_comment_belongs_to_repository",
+    ]
+    object_kind: Literal["project", "repository"]
+    reference_namespace: Literal["jira.project.id", "github.repository.id"]
     reference_value: NonBlank
+
+    @model_validator(mode="after")
+    def source_contract_is_correlated(self) -> "SourceGroundedPrimaryObjectClaimV1":
+        if self.reference_namespace == "jira.project.id":
+            if self.object_kind != "project" or self.relationship != "issue_belongs_to_project":
+                raise ValueError("Jira primary Object claim fields do not match")
+            return self
+        if self.object_kind != "repository" or self.relationship not in {
+            "repository_is_primary_subject",
+            "issue_belongs_to_repository",
+            "comment_belongs_to_repository",
+            "pr_targets_repository",
+            "review_belongs_to_repository",
+            "review_comment_belongs_to_repository",
+        }:
+            raise ValueError("GitHub primary Object claim fields do not match")
+        if (
+            not self.reference_value.isascii()
+            or not self.reference_value.isdecimal()
+            or self.reference_value.startswith("0")
+        ):
+            raise ValueError("GitHub Repository reference must be a positive ASCII decimal")
+        return self
 
 
 class TrustedSourceAuthorityV1(Contract):
@@ -204,6 +236,49 @@ class TrustedJiraAuthorityV1(Contract):
                 raise ValueError("accepted Jira project access must be allowlisted")
             if item.access.tenant_id != self.installation.tenant_id:
                 raise ValueError("trusted Jira project access must match the installation tenant")
+        return self
+
+
+class TrustedGitHubRepositoryAccessV1(Contract):
+    repository_id: PositiveInteger
+    access: AccessLabel
+
+
+class TrustedGitHubAuthorityV1(Contract):
+    """Reloaded GitHub installation scope and accepted Repository access."""
+
+    installation: TrustedSourceAuthorityV1
+    allowed_repository_ids: Annotated[tuple[PositiveInteger, ...], Field(min_length=1)]
+    accepted_repository_access: tuple[TrustedGitHubRepositoryAccessV1, ...]
+
+    @field_validator("allowed_repository_ids", mode="before")
+    @classmethod
+    def repositories_are_unique_and_sorted(cls, value: object) -> object:
+        if isinstance(value, (list, tuple)) and all(type(item) is int for item in value):
+            if len(value) != len(set(value)):
+                raise ValueError("trusted GitHub Repository IDs must be unique")
+            return tuple(sorted(value))
+        return value
+
+    @field_validator("accepted_repository_access")
+    @classmethod
+    def accepted_repositories_are_unique_and_sorted(
+        cls, values: tuple[TrustedGitHubRepositoryAccessV1, ...]
+    ) -> tuple[TrustedGitHubRepositoryAccessV1, ...]:
+        repository_ids = [value.repository_id for value in values]
+        if len(repository_ids) != len(set(repository_ids)):
+            raise ValueError("accepted GitHub Repository access must be unique")
+        return tuple(sorted(values, key=lambda value: value.repository_id))
+
+    @model_validator(mode="after")
+    def accepted_access_is_bound_to_installation(self) -> "TrustedGitHubAuthorityV1":
+        if self.installation.source_type != "github":
+            raise ValueError("trusted GitHub authority requires GitHub source type")
+        for item in self.accepted_repository_access:
+            if item.repository_id not in self.allowed_repository_ids:
+                raise ValueError("accepted GitHub Repository access must be allowlisted")
+            if item.access.tenant_id != self.installation.tenant_id:
+                raise ValueError("trusted GitHub Repository access must match installation tenant")
         return self
 
 

@@ -1116,3 +1116,26 @@ resolver, live GitHub request, durable checkpoint/custody store, normalizer, nor
 Evidence adapter/write, Object behavior, graph build, parser/indexer, database migration, worker,
 Kafka/S3 path, Think behavior, dependency or deployment enablement. Durable capture/replay and
 semantic normalization remain GH-C; live GitHub Cloud compatibility remains GH-I.
+
+## 23. GH-C implementation record
+
+GH-C is locally complete on 2026-09-16. The existing typed primary-Object claim now represents
+either its preserved Jira Project shape or a correlated GitHub Repository relationship; invalid
+cross-source combinations remain rejected. Trusted GitHub adaptation reloads installation
+generation, Repository allowlist and accepted access rather than trusting envelope assertions.
+
+Already-acquired provider-free pages are sealed with the existing content-addressed trial custody
+and deterministically replayed into issue, pull-request, conversation-comment, submitted-review and
+inline-review records. Rendering normalizes Unicode/timezones, sorts labels and excludes counters,
+presentation URLs and response order. Exact GitHub user IDs remain source-scoped actor locators.
+Same-content overlap deduplicates; same source revision with different semantics fails closed.
+
+Every record uses the existing `NormalizedEnvelopeV1`, Evidence canonicalization and trusted append
+command derivation. Tests prove replay stability, wire/Evidence separation, volatile-raw-field
+immunity, reserved namespace protection, same-revision conflicts, generation fencing and Jira
+compatibility.
+
+GH-C adds no provider request, token minting, canonical Evidence write, database, migration,
+Repository Object, actor merge, route/readiness behavior, graph build, parser/indexer, Kafka/S3,
+worker, deployment setting, Think behavior or model call. TODO-20260916-081 still requires the
+direct-local runtime handoff to be retired after GH-K transport parity.

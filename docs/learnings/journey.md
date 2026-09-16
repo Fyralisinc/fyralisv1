@@ -10,12 +10,14 @@ dated journey entries are append-only and preserve what happened, including mist
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
   access by the merge itself.
-- GitHub now has an accepted two-lane architecture and GH-A is locally complete.
+- GitHub now has an accepted two-lane architecture and GH-A through GH-C are locally complete.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
   immutable fixtures and scoped dependency guards. It adds no GitHub request, dependency,
-  migration, Evidence write, graph runtime, model change or production transport.
+  migration, canonical Evidence write, graph runtime, model change or production transport. GH-B
+  adds disabled provider-free acquisition/webhook verification; GH-C adds sealed local replay,
+  deterministic normalization and trusted pure Evidence adaptation.
 - The engineering-lead ingestion architecture guide now describes the complete proposed
   source-to-raw-custody-to-Evidence-to-grounding/authorization-to-Think-to-State/answer flow. It
   distinguishes current executable behavior, proposed production boundaries, and external gates;
@@ -14849,3 +14851,31 @@ Lifecycle accounting:
   normalization/adapter parity, Repository/actor grounding, graph extraction/storage/retrieval,
   live provider qualification, S3/Kafka, production operations and Think remain in their named
   later boundaries. No compatibility path or feature flag was introduced by GH-B.
+
+## 2026-09-16 — Completed GitHub GH-C normalization and sealed replay boundary
+
+Tests were written first and failed because GitHub had no normalizer, trusted adapter or sealed
+handoff. GH-C now seals already-acquired raw pages in content-addressed local custody, replays them
+into deterministic work records, serializes the existing `NormalizedEnvelopeV1`, and verifies it
+through trusted Repository allowlist/access authority into unchanged Evidence canonicalization and
+command derivation.
+
+Lifecycle accounting:
+
+- Added: sealed replay, deterministic GitHub normalizer, trusted adapter, Repository access
+  authority, immutable sanitized fixtures and parity/conflict tests.
+- Modified: the source-grounded primary claim now admits correlated GitHub Repository relationships
+  while preserving Jira Project behavior; public snapshots and exports record that extension.
+- Superseded, retired or deleted: nothing. The direct-local handoff remains temporary under
+  TODO-20260916-081 and is retired only after GH-K S3/Kafka parity.
+- Preserved: Jira behavior, Evidence digest semantics, trusted command derivation, sole Evidence
+  writer, Object/readiness/Think paths, migrations, dependencies and deployment defaults.
+- Deferred: canonical import, Repository/actor grounding, access fencing and provider-free Think
+  are GH-D; graph, live-provider, production transport and model work remain later gates.
+
+Final self-review found that widening the shared claim contract could have let a valid GitHub
+Repository claim reach the Jira adapter unless that adapter reasserted its source-specific claim
+shape. Regression tests now keep Jira and GitHub claims fail-closed, and the GitHub adapter also
+correlates each relationship with its Evidence kind and source-item identity prefix. The same
+review also closed a sealed-retry hole: a retry now verifies every supplied page/resource against
+durable custody rather than returning success before comparing the retry input.
