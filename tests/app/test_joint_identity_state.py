@@ -298,14 +298,37 @@ class RepairingJointProvider(JointProvider):
 
 
 @pytest.mark.parametrize("prefix", [False, True])
+@pytest.mark.parametrize("staged_terminal", [False, True])
 def test_terminal_identity_repair_receives_error_and_preserves_prefix(
-    connection_factory, tenant, prefix
+    connection_factory, tenant, prefix, staged_terminal
 ):
     texts = ["Start Project Lantern, our continuing recovery engine project."]
     if prefix:
         texts.append("Project Lantern's delivery milestone is August 7.")
     app, ids, viewer = staged(connection_factory, tenant, tuple(texts))
-    model = RepairingJointProvider("second_rejected" if prefix else "unchecked")
+
+    class StagedRepairProvider(RepairingJointProvider):
+        def _run_structured_stage(self, *, schema, **kwargs):
+            if self.calls:
+                repair = json.loads(kwargs["prompt"].split("TERMINAL IDENTITY REPAIR\n", 1)[1])
+                assert repair["rejected_submission"] == self.rejected_submission
+                assert {"response", "identity_batch", "source_reviews"} == set(
+                    repair["rejected_submission"]
+                )
+                if staged_terminal:
+                    with pytest.raises(ValueError, match="no State draft"):
+                        self.scripted_review_tools["amend"]({"digest": self.old_digest})
+            raw = super()._run_structured_stage(schema=schema, **kwargs)
+            if self.calls == 1:
+                self.rejected_submission = json.loads(raw)["result"]
+                if staged_terminal:
+                    packet = self.scripted_review_tools["stage"](self.rejected_submission)
+                    assert packet["settled"]
+                    self.old_digest = packet["draft_digest"]
+                    return json.dumps({"result": {"reviewed_draft": self.old_digest}}).encode()
+            return raw
+
+    model = StagedRepairProvider("second_rejected" if prefix else "unchecked")
     runner = SharedIdentityBatchRunner(
         app, SharedIdentitySessions(connection_factory), model, CONFIG
     )

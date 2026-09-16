@@ -30,3 +30,14 @@ or external customer claim. Preserve failures and narrow proof distinctions. Goa
 selected proposal approved in this conversation; the transcript is agent-captured, not source-account
 authentication. The internal pilot can prove API and evidence-flow usefulness; customer data access,
 external capture, production scale and ongoing operation remain separate qualification boundaries.
+
+## Observed run01 repair boundary
+
+The first run stopped before Goal creation: after a staged State draft's terminal identity proposal
+was rejected for incomplete novelty lookup, the exceptional repair retained the old private draft
+and supplied only its digest as the rejected submission. A corrected direct envelope then failed
+against that stale draft. Investigate and repair only this terminal-repair boundary, with focused
+regression proof before another provider call. Preserve accepted identity prefixes, current-context
+review, strict staging gates and immutable failure receipts. No schema or external API change; no
+alternative runtime or compatibility path. Any continuation must deduct run01's two calls and
+268,238 reported input tokens from the original eight-call/600,000-token campaign.

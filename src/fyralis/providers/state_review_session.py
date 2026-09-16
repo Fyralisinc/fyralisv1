@@ -99,6 +99,11 @@ class StateReviewSession:
         self._response_fields: frozenset[str] | None = None
         self.tools = {"stage": self.stage, "amend": self.amend}
 
+    def restart_after_terminal_identity_rejection(self) -> None:
+        """Host-only new attempt; discard unpublished draft and all review acknowledgements."""
+        self._core = StateChangeReview()
+        self._response_fields = None
+
     def stage(self, payload: dict[str, Any]) -> dict[str, Any]:
         request = self._request()
         reviewed = self._to_reviewed(payload, request)

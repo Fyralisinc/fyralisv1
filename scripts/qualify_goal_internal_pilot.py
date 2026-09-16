@@ -11,6 +11,7 @@ import subprocess
 import time
 import traceback
 import uuid
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -23,7 +24,7 @@ from fyralis.foundation import AccessLabel, ObjectId, PrincipalContext
 from fyralis.objects import ObjectKind, RegisterObjectRequest
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.codex_transport import _run_process
-from fyralis.providers.conversation_usage import ConversationBudget
+from fyralis.providers.conversation_usage import ConversationBudget, ConversationUsage
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
@@ -32,6 +33,49 @@ from fyralis.semantic_loop import (
 )
 from fyralis.workflows import SharedIdentitySessions
 from scripts.migrate import apply_migrations
+
+
+def campaign_budget(prior_usage=None):
+    """Continue one finite campaign without resetting measured counters or call ordinals."""
+    budget = ConversationBudget(calls=8, input_bytes=8_000_000, input_tokens=600_000)
+    provenance = None
+    if prior_usage is not None:
+        raw = prior_usage.read_bytes()
+        saved = json.loads(raw)
+        defaults = asdict(ConversationUsage())
+        if not isinstance(saved, dict) or set(saved) != set(defaults):
+            raise ValueError("Prior usage must contain the exact measured counter fields")
+        for name, default in defaults.items():
+            value = saved[name]
+            if value is None and default is None:
+                continue
+            if type(value) is not int or value < 0:
+                raise ValueError(
+                    "Prior usage counters must be nonnegative integers or nullable tokens"
+                )
+        measured_bytes = sum(
+            saved[name] for name in ("prompt_bytes", "response_schema_bytes", "mcp_response_bytes")
+        )
+        if (
+            saved["physical_calls"] > 8
+            or measured_bytes > 8_000_000
+            or (saved["input_tokens"] is not None and saved["input_tokens"] > 600_000)
+        ):
+            raise ValueError("Prior usage already exceeds the fixed campaign allowance")
+        if saved["reported_turns"] > saved["physical_calls"]:
+            raise ValueError("Prior reported turns exceed physical calls")
+        for part, total in (
+            ("cached_input_tokens", "input_tokens"),
+            ("reasoning_output_tokens", "output_tokens"),
+        ):
+            if saved[part] is not None and saved[total] is not None and saved[part] > saved[total]:
+                raise ValueError("Prior token breakdown exceeds its measured total")
+        budget.usage = ConversationUsage(**saved)
+        provenance = {
+            "path": str(prior_usage.resolve()),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        }
+    return budget, {"prior_usage": provenance, "starting_usage": budget.snapshot()}
 
 
 def wait_for_first_gap_review(receipts, assessment_id):
@@ -180,12 +224,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", required=True, type=Path)
     parser.add_argument("--receipts", type=Path)
+    parser.add_argument(
+        "--prior-usage", type=Path, help="Preserved campaign usage to carry forward"
+    )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--live", action="store_true")
     mode.add_argument("--preflight-only", action="store_true")
     args = parser.parse_args()
     corpus = load_corpus(args.corpus)
     if args.preflight_only:
+        if args.prior_usage is not None:
+            parser.error("--prior-usage applies only to --live campaign continuation")
         validation_viewer = PrincipalContext(
             tenant_id="internal-pilot-preflight", principal_id="preflight", policy_version=1
         )
@@ -209,18 +258,20 @@ def main():
         return 0
     if args.receipts is None:
         parser.error("--live requires a new --receipts directory")
+    budget, accounting = campaign_budget(args.prior_usage)
     args.receipts.mkdir(parents=True, exist_ok=False)
     root = Path(__file__).resolve().parents[1]
 
     def save(name, value):
         (args.receipts / name).write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
 
+    save("campaign-accounting.json", accounting)
+    save("usage.json", budget.snapshot())
     save("corpus.json", corpus)
     for record in corpus["records"]:
         source_copy = args.receipts / "original-records" / (record["id"] + ".txt")
         source_copy.parent.mkdir(exist_ok=True)
         source_copy.write_bytes(Path(record["source_path"]).read_bytes())
-    budget = ConversationBudget(calls=8, input_bytes=8_000_000, input_tokens=600_000)
 
     def event(value):
         budget.observe(value)
@@ -309,6 +360,7 @@ def main():
             "database_preserved": True,
             "physical_call_limit": 8,
             "input_token_limit": 600000,
+            **accounting,
             "main_head": subprocess.check_output(
                 ["git", "rev-parse", "main"], cwd=root, text=True
             ).strip(),

@@ -644,9 +644,10 @@ as new.
                         "invalid batch terminal envelope", diagnostic_response_bytes=raw
                     )
                 try:
-                    payload = review_session.finalize(payload)
+                    reviewed_submission = review_session.finalize(payload)
                     payload = question_review.normalize(
-                        payload, reconciliation_request(current_turn(), identity_pending=True)
+                        reviewed_submission,
+                        reconciliation_request(current_turn(), identity_pending=True),
                     )
                 except (ValueError, TypeError, KeyError) as error:
                     raise CodexCliProtocolError(
@@ -695,12 +696,18 @@ as new.
                     )
                 # The terminal CLI process has ended. One exceptional additional invocation
                 # gets the rejected proposal and trusted context; accepted identity is immutable.
+                # Existing MCP callbacks stay bound to this session, but no unpublished State
+                # draft or acknowledgement may constrain or approve the new repair attempt.
+                review_session.restart_after_terminal_identity_rejection()
                 prompt = (
                     initial_prompt
                     + "\nTERMINAL IDENTITY REPAIR\n"
                     + json.dumps(
                         {
                             "instruction": "The previous submission was not published. "
+                            "Its State review draft and acknowledgements were discarded. "
+                            "Submit corrected source reviews under the current State review "
+                            "rules; stage and settle again when comparison is required. "
                             "If error is existing_state_not_reviewed, identity is accepted, but "
                             "existing State or Goal context arrived only after your answer. "
                             "Read current_context "
@@ -717,7 +724,7 @@ as new.
                             "error. If unresolved, explicitly retain grounded uncertainty "
                             "or abstain. No further terminal repair is available.",
                             "rejection": {k: v for k, v in result.items() if k != "context_delta"},
-                            "rejected_submission": json.loads(raw),
+                            "rejected_submission": reviewed_submission,
                             "current_context": _belief_reconciliation_payload(
                                 reconciliation_request(current_turn(), identity_pending=not ready)
                             ),

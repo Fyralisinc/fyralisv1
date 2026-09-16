@@ -337,3 +337,31 @@ def test_direct_terminal_eligibility_check_does_not_stage_identity_repair_payloa
     corrected = copy.deepcopy(payload)
     corrected["source_reviews"][0]["candidates"][0]["current_answer"] += " Corrected."
     assert session.finalize({"result": corrected}) == corrected
+
+
+def test_terminal_identity_restart_discards_acknowledgements_but_requires_fresh_review():
+    from fyralis.providers.state_review_session import StateReviewSession
+
+    request, payload = case("LNS-22 is in progress.", "LNS-22 is Done.", existing=True)
+    session = StateReviewSession(lambda: request)
+    packet = session.stage(payload)
+    settled = session.amend(
+        {
+            "digest": packet["draft_digest"],
+            "acknowledgements": [
+                {"review_id": item["review_id"], "reason": "Explicit correction."}
+                for item in packet["review_items"]
+            ],
+        }
+    )
+    assert settled["settled"]
+    bound_stage = session.tools["stage"]
+    session.restart_after_terminal_identity_rejection()
+    with pytest.raises(ValueError, match="no State draft"):
+        session.finalize({"result": {"reviewed_draft": settled["draft_digest"]}})
+    with pytest.raises(ValueError, match="unsettled"):
+        session.finalize({"result": payload})
+    packet = bound_stage(payload)
+    assert packet["review_items"] and not packet["settled"]
+    with pytest.raises(ValueError, match="unsettled"):
+        session.finalize({"result": {"reviewed_draft": packet["draft_digest"]}})
