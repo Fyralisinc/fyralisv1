@@ -28,5 +28,14 @@
   },
   "live_provider_calls": 0,
   "remote_push": false,
-  "retained_database_changes": false
+  "retained_database_changes": false,
+  "runtime_commit": "77ab197fd34204f3a00b16318eb6028a8a885381",
+  "main_fast_forwarded": true,
+  "donor_tracked_patches_unchanged": {
+    "fyralis-main-optional-keep": true,
+    "fyralisv1": true,
+    "fyralis-identity-conservative": true,
+    "fyralis-rook-demo-stage": true
+  },
+  "working_checkout": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main"
 }

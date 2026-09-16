@@ -90,7 +90,8 @@ Two existing long-line lint failures in old tests remain. Cleanup is recorded in
 - Focused Learning/native MCP/provider diagnostics: 47 passed. Continuation tests after replacing
   obsolete test-only version literals: four passed.
 - Strict mypy: 206 source files pass in the new environment. Public contract snapshot, JavaScript
-  syntax, operator `--help`, changed-source lint and Git whitespace checks pass.
+  syntax, operator `--help`, changed-source lint and source/document whitespace checks pass. Raw test
+  receipts retain their original whitespace.
 - Broader diagnostic sweep intentionally interrupted after 1719 passes and 124 failures; this is
   not a full-suite pass. 85 failures are missing historical artifact files. Others include old
   semantic/transport fixtures, prompt-size expectations and existing architecture violations.
@@ -123,3 +124,6 @@ in todo; plan, operator guide and this report. Historical reports remain histori
 Publication scope: committed to local main only. No GitHub push, hosting, production activation,
 new live-model qualification or database upgrade was performed. Use the new `fyralis-main`
 checkout for follow-up work; existing donor worktrees still preserve their prior branches/dirty work.
+
+Consolidated runtime commit: `77ab197fd34204f3a00b16318eb6028a8a885381`. Local main was fast-forwarded to this commit in the
+new checkout. All four preserved donor tracked patches still match their pre-integration backups.
