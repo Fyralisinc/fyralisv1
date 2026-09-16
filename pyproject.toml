@@ -13,6 +13,7 @@ dependencies = [
   "packaging==26.3",
   "pydantic>=2.11,<3",
   "psycopg[binary]>=3.2,<4",
+  "pyjwt[crypto]==2.13.0",
   "pyyaml==6.0.3",
   "uvicorn>=0.35,<1",
   "tree-sitter==0.25.2",

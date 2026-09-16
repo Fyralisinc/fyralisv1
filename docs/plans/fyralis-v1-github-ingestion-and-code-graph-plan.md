@@ -980,7 +980,8 @@ No boundary begins until this plan's required decisions are explicitly approved.
 | GH-F-live | artifact distribution, large-repository operations and production activation | approved delivery mechanism, resource/rebuild/access proof and explicit rollout authority |
 | GH-G | disabled SCIP definition/reference import for one selected language/toolchain | pinned isolated indexer, clean-lint artifact, coverage and exact-navigation proof; representative-repository qualification remains separate |
 | GH-H | manifest/workflow dependencies and approved cross-repository mapping | no guessed repo/System edges; multi-repo retrieval proof |
-| GH-I | live GitHub Cloud qualification against an explicitly consenting sandbox | permissions/rate/revision/lifecycle/counts; still not production |
+| GH-I-local | provider-free GitHub App authentication and exact Cloud-origin client qualification | signed-JWT/token-scope/generation/retry tests against injected transport; disabled and no provider contact |
+| GH-I-live | live GitHub Cloud qualification against an explicitly consenting sandbox | permissions/rate/revision/lifecycle/counts; still not production |
 | GH-J | code-context model contract, only if separately approved | cited-access-safe value proof and no unsupported State writes |
 | GH-K | S3/Kafka custody and production hardening under the governing ingestion plan | parity, recovery, security, operations, shadow/canary gates |
 
@@ -1422,4 +1423,30 @@ GH-H remains disabled unless a caller selects the dependency policy and supplies
 mapping set. It adds no GitHub request, catalog mutation API, application composition, background
 worker, model input, Evidence/Object/State/Think change, S3/Kafka path, deployed setting or
 production activation. Additional manifest ecosystems and an operational catalog owner remain
-TODO-20260916-084. Live GitHub qualification remains GH-I.
+TODO-20260916-084. Live GitHub qualification remains GH-I-live.
+
+## 32. GH-I-local GitHub App authentication boundary
+
+GH-I-local is locally complete on 2026-09-16. It splits the external gate without weakening it:
+the application can now sign the GitHub App JWT and exchange it for a one-hour installation token,
+but the tests inject every HTTP response and make no provider request. The implementation follows
+GitHub's documented RS256, 60-second clock-skew and sub-ten-minute JWT requirements. `PyJWT[crypto]`
+is an exact direct dependency because production connector code imports it; the already-resolved
+PyJWT and cryptography artifacts remain hash-locked.
+
+The exchange sends the exact sorted Repository-ID allowlist, capped at GitHub's documented 500-ID
+request limit, and an exact read-only permission subset derived from installation authority. It
+accepts a token only when the response reports `selected` Repository scope, the identical
+Repository set, the identical permission set, a bounded expiration and unchanged installation
+authority before and after the request. Malformed/duplicate JSON, redirects, overbroad or narrowed
+scope, generation drift, authentication ambiguity, oversized responses and exhausted retries fail
+closed without including a private key, JWT, installation token or provider body in diagnostics.
+
+The existing acquisition client now also admits a distinct Cloud configuration whose origin is
+fixed to the authority's literal `https://api.github.com`; the pre-existing provider-free
+configuration remains loopback-only. Injected-transport tests prove that the returned credential
+drives the unchanged discovery path. No CLI, secret value, target organization, Repository,
+provider call, webhook exposure, live data, deployed setting, Evidence/model behavior or
+production activation is added. The required human inputs and the still-open gate are recorded in
+`docs/runbooks/github-app-live-qualification-v1.md`. GH-I-live remains blocked on an explicitly
+consenting target and externally held App credentials.

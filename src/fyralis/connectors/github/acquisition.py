@@ -3,7 +3,7 @@ import ipaddress
 import json
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from types import MappingProxyType
@@ -84,15 +84,40 @@ class GitHubProviderFreeAcquisitionConfigV1:
             ) from error
         if not address.is_loopback:
             raise ValueError("provider-free GitHub base URL must use a literal loopback IP")
-        if not 1 <= self.page_size <= 100:
-            raise ValueError("GitHub page size must be between 1 and 100")
-        if not 1 <= self.max_pages <= 10_000:
-            raise ValueError("GitHub page bound is invalid")
-        if not 1 <= self.max_resources <= 1_000_000:
-            raise ValueError("GitHub resource bound is invalid")
-        if not 1 <= self.max_requests <= 1_000_000:
-            raise ValueError("GitHub request bound is invalid")
+        _validate_acquisition_bounds(self)
         object.__setattr__(self, "base_url", self.base_url.rstrip("/"))
+
+
+@dataclass(frozen=True)
+class GitHubCloudAcquisitionConfigV1:
+    authority: GitHubInstallationAuthorityV1
+    http_limits: SourceHttpLimitsV1
+    page_size: int = 100
+    max_pages: int = 100
+    max_resources: int = 10_000
+    max_requests: int = 1_000
+    base_url: str = field(default="https://api.github.com", init=False)
+
+    def __post_init__(self) -> None:
+        if self.authority.github_cloud_api_base_url != self.base_url:
+            raise ValueError("GitHub Cloud acquisition origin differs from authority")
+        _validate_acquisition_bounds(self)
+
+
+type _GitHubAcquisitionConfigurationV1 = (
+    GitHubProviderFreeAcquisitionConfigV1 | GitHubCloudAcquisitionConfigV1
+)
+
+
+def _validate_acquisition_bounds(configuration: _GitHubAcquisitionConfigurationV1) -> None:
+    if not 1 <= configuration.page_size <= 100:
+        raise ValueError("GitHub page size must be between 1 and 100")
+    if not 1 <= configuration.max_pages <= 10_000:
+        raise ValueError("GitHub page bound is invalid")
+    if not 1 <= configuration.max_resources <= 1_000_000:
+        raise ValueError("GitHub resource bound is invalid")
+    if not 1 <= configuration.max_requests <= 1_000_000:
+        raise ValueError("GitHub request bound is invalid")
 
 
 @dataclass(frozen=True)
@@ -183,7 +208,7 @@ def _text(value: object, label: str) -> str:
 class _GitHubReadOnlyClientV1:
     def __init__(
         self,
-        configuration: GitHubProviderFreeAcquisitionConfigV1,
+        configuration: _GitHubAcquisitionConfigurationV1,
         credential: GitHubRuntimeCredentialV1,
         *,
         sleep: Callable[[float], None],
@@ -263,13 +288,13 @@ class _GitHubReadOnlyClientV1:
         raise AssertionError("unreachable")
 
 
-def _assert_enabled(configuration: GitHubProviderFreeAcquisitionConfigV1) -> None:
+def _assert_enabled(configuration: _GitHubAcquisitionConfigurationV1) -> None:
     if not configuration.authority.enabled:
         raise GitHubAcquisitionError("GitHub connector is disabled")
 
 
 def discover_github_repositories_v1(
-    configuration: GitHubProviderFreeAcquisitionConfigV1,
+    configuration: _GitHubAcquisitionConfigurationV1,
     credential: GitHubRuntimeCredentialV1,
     *,
     sleep: Callable[[float], None] = time.sleep,
@@ -385,7 +410,7 @@ def _collection_request(
 
 
 def poll_github_collection_v1(
-    configuration: GitHubProviderFreeAcquisitionConfigV1,
+    configuration: _GitHubAcquisitionConfigurationV1,
     credential: GitHubRuntimeCredentialV1,
     *,
     repository_id: int,

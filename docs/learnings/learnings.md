@@ -5632,3 +5632,14 @@ Future guardrail: parse manifests with their real safe structural format and rej
 malformed inputs. Preserve exact external locators as declared facts, then require a separate
 trusted, version-bound approval before creating organizational or cross-repository edges. Recheck
 access on both ends when traversing the result.
+
+## LRN-20260916-GITHUB-01 — Verify the granted token scope, not only the requested scope
+
+A narrowly formed installation-token request is an intention, not proof of what credential came
+back. Accepting the token field alone would allow a provider/configuration discrepancy to cross the
+trusted acquisition boundary with broader repositories or permissions than the reviewed authority.
+
+Future guardrail: bind every short-lived provider credential to the current installation
+generation, send the exact reviewed scope, parse the response strictly, and compare the returned
+resource and permission scope before exposing the credential to a client. Recheck authority after
+the exchange and keep secrets and provider bodies out of every failure.

@@ -8700,3 +8700,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: `tests/code_index/test_manifests.py`, the immutable
   `tests/code_index/fixtures/manifest_dependencies_v1/` corpus, and multi-Repository PostgreSQL
   tests in `tests/code_index/test_postgres_runtime.py`.
+
+## DEC-20260916-284 — Split GitHub live qualification at the credential/provider boundary
+
+- Status: accepted for GH-I-local only; GH-I-live and production use remain unapproved.
+- Authority: on 2026-09-16 the user, acting as project/change owner, directed work to continue
+  after GH-H under the standing rule to complete a safe provider-free subphase before requesting
+  external facts.
+- Decision: qualify GitHub App JWT signing, installation-token exchange and the fixed GitHub Cloud
+  acquisition origin entirely through injected transport before selecting a live target. Request
+  only the exact Repository-ID allowlist and read-only capabilities already present in trusted
+  installation authority. Accept a token only when GitHub reports the identical selected
+  Repository and permission scope and the authority remains unchanged across exchange.
+- Reason: merely asking for a narrow token does not prove that the returned credential has that
+  scope. Response verification and installation-generation fencing keep the credential boundary
+  fail-closed while allowing deterministic authentication behavior to be tested without a company,
+  private key or provider call.
+- Consequences: `PyJWT[crypto]==2.13.0` becomes a direct hash-locked runtime dependency; the
+  existing loopback-only acquisition configuration remains unchanged and a separate exact-origin
+  Cloud configuration is added. No secret value, live target, live request, runtime activation,
+  Evidence/model change or production claim is authorized. GH-I-live still requires explicit
+  target consent and externally resolved App credentials.

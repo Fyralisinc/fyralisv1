@@ -19,7 +19,10 @@ dated journey entries are append-only and preserve what happened, including mist
   explicitly deferred because the pinned indexer's output failed independent lint and exceeded
   1 GiB peak RSS. GH-H adds strict declared-dependency extraction and digest-bound approved
   Repository mappings for Python, npm and GitHub Actions manifests, with access checks on both
-  repositories and no inferred ownership.
+  repositories and no inferred ownership. GH-I-local now adds provider-free GitHub App JWT
+  signing, exact selected-Repository/read-only installation-token verification and a fixed GitHub
+  Cloud client configuration using only injected transport. GH-I-live remains blocked on a
+  consenting target and external credentials; no provider request or runtime activation occurred.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15179,3 +15182,34 @@ Lifecycle accounting:
   State, Think, Slack/Notion/Jira, transport and deployment composition paths.
 - Deferred: additional manifest ecosystems and a durable governed mapping catalog under
   TODO-20260916-084; live GitHub and every production/model gate remain separate.
+
+## 2026-09-16 — Completed GitHub GH-I-local App authentication boundary
+
+The owner directed work to continue after GH-H under the standing external-gate split. Tests were
+written first and failed because no GitHub App key/token contract or Cloud acquisition
+configuration existed. GH-I-local now signs a bounded RS256 App JWT from a caller-resolved secret,
+requests a short-lived token for the exact selected Repository IDs and read-only capability set,
+and exposes the credential only after the provider response repeats the identical scope and the
+installation authority remains unchanged.
+
+The existing loopback-only client remains provider-free. A separate Cloud configuration fixes its
+origin to `https://api.github.com`; an injected opener proves the returned credential can drive
+the unchanged discovery path without opening a network connection. Negative tests cover disabled
+authority, generation changes, malformed keys/JSON, response scope widening/narrowing, expiration
+bounds, bounded retry and secret-safe diagnostics. Current GitHub documentation was checked for
+JWT timing/algorithm, one-hour token life and the 500-Repository request limit before freezing the
+mock contract.
+
+Lifecycle accounting:
+
+- Added: one App-authentication module, one exact Cloud acquisition configuration, focused
+  provider-free tests and a live-qualification input runbook.
+- Modified: GitHub public exports, exact dependency metadata/lock and the GitHub plan/records.
+- Superseded: the absence of a production-shaped App-token minting core. The synthetic direct-token
+  tests and loopback-only configuration remain valid; no compatibility shim or second acquisition
+  implementation was added.
+- Retired or deleted: nothing.
+- Preserved: all Evidence, Object, code-index, State, Think, Slack/Notion/Jira, migration,
+  deployment and production-transport behavior; the connector remains disabled by default.
+- Deferred: selecting a consenting target, external secret resolution/composition, every real
+  provider request and live lifecycle observation remain GH-I-live under TODO-20260916-085.

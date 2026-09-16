@@ -1,5 +1,6 @@
 from fyralis.connectors.github.acquisition import (
     GitHubAcquisitionCheckpointV1,
+    GitHubCloudAcquisitionConfigV1,
     GitHubCollectionV1,
     GitHubDiscoveredRepositoryV1,
     GitHubDiscoveryResultV1,
@@ -9,6 +10,12 @@ from fyralis.connectors.github.acquisition import (
     GitHubRuntimeCredentialV1,
     discover_github_repositories_v1,
     poll_github_collection_v1,
+)
+from fyralis.connectors.github.auth import (
+    GitHubAppPrivateKeyV1,
+    GitHubAppTokenExchangeConfigV1,
+    GitHubInstallationTokenV1,
+    mint_github_installation_token_v1,
 )
 from fyralis.connectors.github.errors import (
     GitHubAccessOrExistenceUnknown,
@@ -47,11 +54,15 @@ __all__ = [
     "GitHubAcquisitionError",
     "GitHubActorKindV1",
     "GitHubActorReferenceV1",
+    "GitHubAppPrivateKeyV1",
+    "GitHubAppTokenExchangeConfigV1",
     "GitHubCapabilityV1",
+    "GitHubCloudAcquisitionConfigV1",
     "GitHubCollectionV1",
     "GitHubDiscoveredRepositoryV1",
     "GitHubDiscoveryResultV1",
     "GitHubInstallationAuthorityV1",
+    "GitHubInstallationTokenV1",
     "GitHubPollOutcomeV1",
     "GitHubPrimaryRepositoryClaimV1",
     "GitHubProviderFreeAcquisitionConfigV1",
@@ -66,6 +77,7 @@ __all__ = [
     "GitHubWorkRecordV1",
     "discover_github_repositories_v1",
     "github_capture_configuration_digest_v1",
+    "mint_github_installation_token_v1",
     "normalize_github_capture_v1",
     "poll_github_collection_v1",
     "seal_github_poll_outcomes_v1",
