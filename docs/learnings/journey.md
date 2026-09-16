@@ -15370,3 +15370,38 @@ byte-for-byte. External directories were mode 0700 and their only files were mod
 no raw tree remained. PostgreSQL tests were skipped in this boundary because the disposable
 pgvector instance had been removed after GH-J1's 20/20 pass. The broader repository suite and
 formatter retain the explicitly recorded unrelated non-green baseline; no claim upgrades them.
+
+## 2026-09-16 — Completed GH-J3A Rust/Go semantic-indexer evaluation core
+
+The owner directed the Rust/Go graph work to continue after GH-J2. Tests were written first and
+failed because no semantic-question contract or evaluator existed. GH-J3A now freezes sanitized
+cross-file definition, call-site navigation and implementation questions and scores exact SCIP
+symbol/source answers without importing an edge. Admission requires every question plus clean
+independent lint.
+
+Pinned rust-analyzer produced clean exact Rust definition/call navigation but no trait
+implementation relationship. scip-go produced the expected Go implementation relationships, but
+both old and current SCIP linters rejected that artifact; disabling implementations made lint
+clean and retained definition/call navigation, while correctly failing the implementation
+question. No matrix passed the complete Level-2 gate.
+
+Lifecycle accounting:
+
+- Added: one evaluation-only module, immutable Rust/Go semantic fixtures and questions, focused
+  tests, the candidate assessment and exact external tool evidence.
+- Modified: the GitHub plan and learning/decision/TODO records only.
+- Superseded: the untested assumption that a general SCIP-capable indexer would necessarily provide
+  lint-clean implementation relationships for both languages.
+- Retired or deleted: nothing; no graph producer or runtime path was created.
+- Preserved: all Level-1 graphs, Python SCIP import, embeddings, GitHub acquisition, Evidence,
+  Object, State, Think, Slack/Notion/Jira, database and deployment behavior.
+- Deferred: representative exact-Alpen partial-navigation evaluation and every relationship import,
+  implementation/call/impact claim and runtime activation remain TODO-20260916-087.
+
+Validation passed all provider-free code-index tests (with the expected PostgreSQL skips), repository
+Ruff lint, strict mypy across 207 source files, architecture, public-contract, release-input and diff
+checks, plus changed-file formatting. The repository-wide pytest run remains explicitly non-green:
+the pre-existing evaluation/script failures are dominated by ignored `artifacts/evaluation/...`
+bundles absent from this checkout; no code-index test failed. Repository-wide formatting also
+remains non-green on the same 81 pre-existing files (682 files formatted). Neither baseline is
+relabeled as passing.

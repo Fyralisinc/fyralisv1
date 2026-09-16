@@ -8796,3 +8796,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   not qualify private repositories, GitHub rate behavior, durable production graph builds, code
   model retrieval or cross-file semantics. The Go fork proves parser/toolchain corpus compatibility,
   not that the code is an authoritative first-party Alpen decision record.
+
+## DEC-20260916-289 — Gate semantic indexers on frozen questions and independent lint
+
+- Status: accepted and implemented for the GH-J3A evaluation boundary only; no Rust/Go SCIP graph
+  import or runtime activation is approved.
+- Authority: on 2026-09-16 the project/change owner directed the Rust/Go graph work to continue
+  after the exact public Level-1 qualification.
+- Decision: freeze representative semantic questions before evaluating an indexer. Score exact
+  definition symbol and source-location answers for cross-file references, call-site navigation and
+  implementation relationships. A matrix is admissible only when every required question passes
+  and an independently pinned SCIP CLI reports a clean artifact. Keep evaluation separate from
+  graph import and do not infer call or impact completeness from reference occurrences.
+- Reason: rust-analyzer and scip-go both produced useful exact navigation, while differing on
+  implementation output and lint validity. Edge or occurrence totals would hide those material
+  capability gaps.
+- Consequences: neither evaluated matrix is admitted as a complete Level-2 source. A later boundary
+  may qualify lint-clean definition/reference and call-site navigation as an explicitly partial
+  capability on representative exact commits, but implementation, dynamic call and impact claims
+  remain closed until independently proved.

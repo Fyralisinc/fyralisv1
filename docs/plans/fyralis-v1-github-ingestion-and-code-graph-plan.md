@@ -1551,3 +1551,26 @@ The result passes Level 1 only. The Go Repository is an Alpen public fork and pr
 compatibility, not first-party organizational truth. The graph has no cross-file semantic edge and
 cannot answer exact calls, references, implementations or impact. The detailed assessment and next
 Level-2 gate are in `docs/reports/github-alpen-level1-graph-quality-20260916.md`.
+
+## 37. GH-J3A frozen Rust/Go semantic-indexer evaluation gate
+
+GH-J3A is locally complete on 2026-09-16 as an evaluation-only boundary. It adds an immutable
+sanitized Rust/Go corpus and freezes exact definition, call-site-navigation and implementation
+questions before choosing any production graph importer. The content-free evaluator resolves each
+question by exact SCIP symbol identity and expected source location, fails missing or ambiguous
+answers, and makes graph admissibility depend on both complete question success and an independent
+clean SCIP lint result. It emits no graph edge.
+
+rust-analyzer `0.3.3049-standalone` produced a lint-clean Rust artifact that answered exact
+cross-file trait reference and method-call navigation, but emitted no trait implementation
+relationship. `scip-go==0.2.7` answered all three Go questions with implementation indexing
+enabled, but both SCIP CLI `v0.5.1` and current pinned `v0.10.0` rejected its relationship targets.
+With `--skip-implementations`, Go lint passed and exact interface reference/call navigation passed,
+but the implementation question necessarily failed. Neither matrix is therefore admitted as a
+complete Level-2 graph source.
+
+The detailed evidence is in
+`docs/reports/github-rust-go-scip-candidate-evaluation-20260916.md`. A later GH-J3B may evaluate the
+lint-clean partial navigation modes against frozen questions on exact public Alpen commits. It must
+not label reference navigation as a precise runtime call graph, import candidate relationships,
+activate retrieval/models/Think, or weaken the implementation and impact gates.

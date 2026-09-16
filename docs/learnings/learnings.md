@@ -5679,3 +5679,10 @@ Future guardrail: report selected-file coverage separately from all-file coverag
 authorities and relationships, and state answerable question classes explicitly. Require a frozen
 definition/reference/caller/implementation/impact evaluation before calling a build-aware candidate
 Level 2. Never infer organizational ownership from a public fork.
+
+## 2026-09-16 — Semantic-index validity and useful navigation are separate gates
+
+A semantic index can correctly answer selected definition/call-site questions while still failing
+format lint, and a lint-clean index can omit an important relationship class entirely. Measure both
+with frozen questions. Do not repair, discard or silently trust invalid relationships merely to
+raise coverage, and do not label a reference at call syntax as a complete runtime call graph.
