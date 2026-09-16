@@ -19,12 +19,11 @@ from urllib.parse import quote, unquote_to_bytes, urlparse
 from fyralis.code_index.go_definition_navigation import (
     GOPLS_DEFINITION_TOOL_BINARY_SHA256_V1,
     GoDefinitionQueryV1,
+    GoDefinitionSnapshotIdentityV1,
     LanguageServerDefinitionLocationV1,
+    go_definition_session_cache_key_v1,
 )
 
-GOPLS_DEFINITION_WORKSPACE_TREE_SHA256_V1 = (
-    "921a39141f72b5ec27027ea2b6e60e8f8cd0b7256535cf8c63aa061d6a8a43d8"
-)
 GOPLS_GO_TOOLCHAIN_VERSION_V1 = "go1.23.8"
 GOPLS_GO_BINARY_SHA256_V1 = "0cdc4480040b5ef62eb17ba283ab92eca991794a937620604a2b5772201c2b59"
 GOPLS_GO_TOOLCHAIN_TREE_SHA256_V1 = (
@@ -231,6 +230,7 @@ class SandboxedGoplsSessionV1:
         workspace_path: Path,
         tool_path: Path,
         toolchain_root: Path,
+        snapshot: GoDefinitionSnapshotIdentityV1,
         process: subprocess.Popen[bytes],
     ) -> None:
         self.cache_key_sha256 = cache_key_sha256
@@ -238,6 +238,7 @@ class SandboxedGoplsSessionV1:
         self._workspace_path = workspace_path
         self._tool_path = tool_path
         self._toolchain_root = toolchain_root
+        self._snapshot = snapshot
         self._process = process
         self._next_request_id = 1
         self._pending: dict[int, queue.Queue[dict[str, Any] | _ProcessFailure]] = {}
@@ -257,6 +258,7 @@ class SandboxedGoplsSessionV1:
         cls,
         *,
         cache_key_sha256: str,
+        snapshot: GoDefinitionSnapshotIdentityV1,
         workspace_path: Path,
         tool_path: Path,
         toolchain_root: Path,
@@ -264,6 +266,13 @@ class SandboxedGoplsSessionV1:
         ready_timeout_ms: int = 30_000,
     ) -> Self:
         _require_sha256(cache_key_sha256, context="language-server cache key")
+        if type(snapshot) is not GoDefinitionSnapshotIdentityV1:
+            raise TypeError("gopls session requires exact snapshot identity")
+        snapshot = GoDefinitionSnapshotIdentityV1.model_validate(
+            snapshot.model_dump(mode="python"), strict=True
+        )
+        if cache_key_sha256 != go_definition_session_cache_key_v1(snapshot):
+            raise ValueError("language-server cache key does not match snapshot identity")
         if type(ready_timeout_ms) is not int or ready_timeout_ms < 1 or ready_timeout_ms > 30_000:
             raise ValueError("language-server readiness timeout must be within 1..30000 ms")
         workspace_path = _canonical_input_path(workspace_path, context="workspace")
@@ -274,8 +283,8 @@ class SandboxedGoplsSessionV1:
         _verify_tool(tool_path)
         _verify_toolchain(toolchain_root)
         source_digest = workspace_tree_sha256_v1(workspace_path)
-        if source_digest != GOPLS_DEFINITION_WORKSPACE_TREE_SHA256_V1:
-            raise ValueError("workspace digest does not match qualified exact commit")
+        if source_digest != snapshot.workspace_tree_sha256:
+            raise ValueError("workspace digest does not match admitted snapshot")
 
         session_root = Path(tempfile.mkdtemp(prefix="gopls-v1-", dir=state_parent))
         session_root.chmod(0o700)
@@ -304,6 +313,7 @@ class SandboxedGoplsSessionV1:
                 workspace_path=snapshot_path,
                 tool_path=tool_path,
                 toolchain_root=toolchain_root,
+                snapshot=snapshot,
                 process=process,
             )
             try:
@@ -368,13 +378,12 @@ class SandboxedGoplsSessionV1:
     def restart_after_timeout(self, *, expected_cache_key_sha256: str) -> None:
         if expected_cache_key_sha256 != self.cache_key_sha256:
             raise ValueError("restart cache identity does not match session")
+        if self.cache_key_sha256 != go_definition_session_cache_key_v1(self._snapshot):
+            raise ValueError("restart cache identity does not match snapshot")
         if self._closed:
             raise RuntimeError("language-server session is closed")
         self._stop_process(graceful=False)
-        if (
-            workspace_tree_sha256_v1(self._workspace_path)
-            != GOPLS_DEFINITION_WORKSPACE_TREE_SHA256_V1
-        ):
+        if workspace_tree_sha256_v1(self._workspace_path) != self._snapshot.workspace_tree_sha256:
             raise ValueError("workspace digest changed before language-server restart")
         _verify_tool(self._tool_path)
         _verify_toolchain(self._toolchain_root)

@@ -47,7 +47,12 @@ dated journey entries are append-only and preserve what happened, including mist
   exact public gnark matrix. Its verified private workspace snapshot, pinned gopls/toolchain,
   networkless capability-free Bubblewrap process, bounded UTF-16 JSON-RPC, RSS enforcement, restart
   and complete cleanup pass synthetic tests and a 5/5 exact public replay. It still has no deployed
-  caller and persists no semantic edge.
+  caller and persists no semantic edge. GH-J6-local now replaces the active hardcoded gnark
+  admission with a strict injected per-Repository snapshot identity and separately revocable
+  admission. Snapshot/cache identity binds generation, Repository/name/commit, workspace policy and
+  tree, custody receipt, analyzer policy and UTF-16 semantics; both admission and current source
+  authority are rechecked around work. The pinned Go matrix passes provider-free tests and the same
+  exact public 5/5 replay, but no admission writer, persistence or deployed caller exists.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15621,3 +15626,49 @@ architecture, public-contract, release-input and diff checks, plus changed-file 
 previously recorded broad pytest and repository-format baselines remain explicitly non-green for
 unrelated missing ignored evaluation artifacts and 81 pre-existing unformatted files; this boundary
 does not relabel them.
+
+## 2026-09-16 — Completed GH-J6-local per-Repository Go snapshot admission
+
+Tests were written first and failed at collection because no snapshot/admission API existed. The
+new strict immutable snapshot binds the complete code-index generation, Repository ID and canonical
+owner/name, commit, workspace-tree policy and digest, custody receipt, generic pinned analyzer
+policy and UTF-16 semantics. Its domain-separated ID and session cache change with every variable
+trust input. A separate active admission allows revocation without mutating content identity.
+
+The Go service no longer contains an active one-Repository/commit check. It now requires injected
+snapshot admission as well as existing tenant/source/install-generation authority, and rechecks
+both after admission waits, after restart and before disclosure. The process adapter rejects a
+workspace or otherwise-valid cache belonging to another snapshot before launch, copies and
+re-verifies the admitted workspace, and binds restart to that same snapshot. The old gnark policy
+fixture remains historical GH-J5 evidence; obsolete hardcoded Repository/workspace constants were
+removed.
+
+The generalized path was replayed locally without network access against the already-qualified
+public `alpenlabs/gnark` workspace at commit
+`56ce84b08e0e53c3e6324fc51bf5220c7c1f224e`. Snapshot
+`gds_v1_73897e168d233de7811b9811e72187d8fb7d98f68a13e30f4f7ed5fa9ea0cbc9`
+answered all 5/5 frozen questions at the expected files/lines, restarted successfully and left zero
+state entries after close.
+
+Lifecycle accounting:
+
+- Added: strict snapshot/admission contracts, canonical snapshot identity/cache derivation, two
+  immutable generic policy fixtures, focused admission tests and the GH-J6 report.
+- Modified: the disabled service/process adapter, their tests and the GitHub plan plus decision,
+  TODO, learning and journey records.
+- Superseded: the active hardcoded single-gnark workspace admission and its service cache shape;
+  neither had a deployed caller or stored runtime state.
+- Retired or deleted: obsolete unactivated hardcoded gnark Repository/workspace constants. No
+  schema, migration, runtime or historical evidence was deleted; the exact gnark policy fixture
+  remains preserved for GH-J5 verification.
+- Preserved: pinned gopls/toolchain/sandbox behavior, point-only authority, existing GitHub graph/
+  acquisition/embedding behavior, all Evidence/Object/State/Think paths and deployment settings.
+- Deferred: governed admission persistence/writer, immutable production artifact mounts, cgroup
+  CPU/memory/PID controls, telemetry, bounded multi-workspace operations, private/deployed use,
+  Rust and every durable semantic relationship/model/Think path remain TODO-20260916-087.
+
+Validation passed the focused snapshot/navigation/process tests, complete provider-free code-index
+suite with expected environment-dependent skips, a 5/5 exact public networkless replay, Ruff,
+strict mypy, architecture, public-contract, release-input, diff and changed-file formatting checks.
+The previously recorded broad pytest and repository-format baselines remain explicitly non-green;
+this boundary does not relabel them.

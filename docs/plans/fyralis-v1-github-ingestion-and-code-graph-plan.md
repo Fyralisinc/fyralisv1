@@ -1696,3 +1696,36 @@ This is local exact-matrix proof only. There is no deployed caller, GitHub acces
 graph import, model retrieval or Think use. Production still requires an immutable artifact mount or
 equivalent TOCTOU-safe custody, hard cgroup CPU/memory/PID enforcement, lifecycle telemetry and a
 per-Repository admission contract rather than the current single exact public tree.
+
+## 43. GH-J6 local per-Repository snapshot admission
+
+GH-J6-local is complete on 2026-09-16 as a disabled, provider-free contract and adapter boundary.
+The Go service is no longer hardcoded to one Repository or commit. Instead, a trusted caller must
+inject a strict `GoDefinitionSnapshotAdmissionV1` whose immutable snapshot identity binds the full
+code-index generation, numeric Repository ID, canonical owner/name, exact commit, workspace-tree
+policy and digest, custody-receipt digest, analyzer policy and UTF-16 coordinate semantics. The
+domain-separated snapshot ID and session cache key change when any content or authority-generation
+input changes.
+
+Snapshot content identity and live permission are deliberately separate. `active` admission can be
+revoked without rewriting the content identity, while the existing `CodeIndexAuthorityV1` still
+controls tenant, source instance, installation generation and Repository allowlisting. The service
+re-reads both boundaries before work, after concurrency admission, after restart and before
+disclosure; revocation, replacement, Repository/commit mismatch and cache mismatch fail closed.
+The process adapter accepts only the exact admitted snapshot, verifies its workspace digest before
+copying, re-verifies the private copy and binds restart to the same snapshot/cache identity.
+
+The analyzer remains limited to the existing pinned Go matrix: `gopls v0.16.2`, Go 1.23.8,
+Bubblewrap isolation, two in-flight requests, the existing complete Python/Rust/Go Level-1
+generation profile and point-only `language_server_exact_definition` authority. The old
+gnark-specific process-policy fixture remains historical GH-J5 evidence; obsolete hardcoded
+Repository/workspace constants are removed, and the active generic analyzer and workspace-tree
+policies are new immutable fixtures. A networkless replay against the same exact public gnark
+snapshot again answered 5/5 frozen questions and left no session files.
+
+This boundary adds no admission persistence or writer, artifact acquisition, GitHub request,
+database/schema/migration, deployed composition, durable semantic edge, model retrieval or Think
+use. A later production boundary must establish a governed writer from verified custody, immutable
+artifact delivery, hard cgroup CPU/memory/PID controls, telemetry and bounded multi-workspace
+lifecycle before private or deployed use. A snapshot contract supplied by ordinary application
+input is not trusted admission.

@@ -1,0 +1,1 @@
+{"version":"v1","domain":"fyralis-workspace-tree-v1","paths":"sorted-utf8-repository-relative","entries":["path_length_u32be","path_utf8","byte_size_u64be","content_sha256"],"links":"reject","special_files":"reject","limits":{"max_files":2000,"max_file_bytes":8388608,"max_total_bytes":33554432}}

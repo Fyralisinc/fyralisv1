@@ -8915,3 +8915,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   usable only for the pinned public tree and still has no deployed caller. Production requires
   TOCTOU-safe immutable artifact custody, hard cgroup CPU/memory/PID controls, telemetry and a
   governed per-Repository admission contract.
+
+## DEC-20260916-295 — Separate immutable analyzer snapshots from revocable source authority
+
+- Status: accepted and implemented for the disabled GH-J6-local contract/adapter boundary only;
+  no admission persistence, private Repository use, deployed runtime or production activation is
+  approved.
+- Authority: on 2026-09-16 the project/change owner directed continued implementation after GH-J5;
+  that direction authorizes the next local boundary, not provider access, models or Think.
+- Decision: replace the active single-gnark service restriction with a strict injected snapshot
+  admission. Bind each immutable snapshot to the complete code-index generation, Repository ID and
+  canonical name, commit, workspace-tree algorithm and digest, custody receipt, pinned analyzer
+  policy and UTF-16 semantics. Derive session identity from the complete snapshot. Keep admission
+  revocability separate from content identity and keep tenant/source/install-generation permission
+  in `CodeIndexAuthorityV1`; re-read both around every wait, restart and disclosure.
+- Reason: content-addressed cache correctness and present permission answer different questions. A
+  Repository snapshot should retain one stable identity, while access can be revoked or narrowed
+  immediately without changing history. Combining them would either make content identity mutable
+  or permit stale authority to survive in a cache key.
+- Consequences: the same pinned Go analyzer can serve distinct explicitly admitted Repository
+  snapshots without hardcoded repository constants, and snapshot replacement/revocation fails
+  closed. The injected contract is not self-authenticating. Production still needs a governed
+  admission writer backed by verified custody, immutable artifact mounts, hard resource controls,
+  telemetry and bounded multi-workspace operations. Point answers remain ephemeral and cannot be
+  promoted to graph edges, model context or Think input.

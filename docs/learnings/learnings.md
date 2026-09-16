@@ -5755,3 +5755,15 @@ Future guardrail: separate source acquisition from analyzer custody. Production 
 immutable content-addressed artifact or equivalent TOCTOU-safe snapshot, then delete all analyzer
 caches with the session. Digest checks around a mutable external toolchain remain local evidence,
 not a substitute for immutable production artifact delivery.
+
+## LRN-20260916-CODE-INDEX-14 — Content identity and permission lifecycle must remain separate
+
+A workspace digest and cache key prove which bytes an analyzer session is using; they do not prove
+that the current tenant/source installation may still disclose answers from those bytes. Conversely,
+revoking access should not mutate the historical identity of an already-captured snapshot.
+
+Future guardrail: bind analyzer caches to an immutable custody-backed snapshot identity, but gate
+every use with a separately revocable admission and current source authority. Re-read both after
+capacity waits, process restarts and immediately before disclosure. Treat an injected admission as
+trusted only when a governed writer has verified the custody chain; a digest-bearing client payload
+is not authorization.

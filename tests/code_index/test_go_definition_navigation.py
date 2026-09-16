@@ -4,10 +4,14 @@ from collections.abc import Callable
 import pytest
 
 from fyralis.code_index.go_definition_navigation import (
+    GO_DEFINITION_ANALYZER_POLICY_SHA256_V1,
+    GO_DEFINITION_WORKSPACE_TREE_POLICY_SHA256_V1,
     GOPLS_DEFINITION_GRAMMAR_PROFILE_V1,
     GoDefinitionLocationV1,
     GoDefinitionNavigationServiceV1,
     GoDefinitionQueryV1,
+    GoDefinitionSnapshotAdmissionV1,
+    GoDefinitionSnapshotIdentityV1,
     LanguageServerDefinitionLocationV1,
 )
 from fyralis.code_index.manifests import DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1
@@ -65,6 +69,20 @@ def _query(identity: CodeIndexGenerationIdentityV1) -> GoDefinitionQueryV1:
     )
 
 
+def _snapshot(identity: CodeIndexGenerationIdentityV1) -> GoDefinitionSnapshotIdentityV1:
+    return GoDefinitionSnapshotIdentityV1(
+        generation_id=derive_code_index_generation_id_v1(identity),
+        provider_repository_id=identity.provider_repository_id,
+        repository_full_name="alpenlabs/gnark",
+        repository_commit_sha=identity.repository_commit_sha,
+        workspace_tree_policy_sha256=GO_DEFINITION_WORKSPACE_TREE_POLICY_SHA256_V1,
+        workspace_tree_sha256="9" * 64,
+        custody_receipt_sha256="8" * 64,
+        analyzer_policy_sha256=GO_DEFINITION_ANALYZER_POLICY_SHA256_V1,
+        position_encoding="utf16_code_unit",
+    )
+
+
 class _Session:
     def __init__(
         self,
@@ -91,10 +109,14 @@ class _Session:
 def _service(
     session: _Session,
     authority_reader: Callable[[], CodeIndexAuthorityV1],
+    identity: CodeIndexGenerationIdentityV1 | None = None,
 ) -> GoDefinitionNavigationServiceV1:
+    identity = identity or _identity()
+    admission = GoDefinitionSnapshotAdmissionV1(active=True, snapshot=_snapshot(identity))
     return GoDefinitionNavigationServiceV1(
         session=session,
         authority_reader=authority_reader,
+        admission_reader=lambda: admission,
     )
 
 
@@ -258,7 +280,8 @@ def test_generation_outside_exact_qualified_profile_is_rejected() -> None:
 
 def test_session_cache_identity_is_tenant_source_and_generation_bound() -> None:
     identity = _identity()
-    baseline = GoDefinitionNavigationServiceV1.expected_cache_key(identity)
+    baseline_service = _service(_Session("", lambda: ()), _authority, identity)
+    baseline = baseline_service.expected_cache_key(identity)
 
     for change in (
         {"tenant_id": "tenant-b"},
@@ -266,7 +289,8 @@ def test_session_cache_identity_is_tenant_source_and_generation_bound() -> None:
         {"installation_generation": 4},
     ):
         changed = identity.model_copy(update=change)
-        assert GoDefinitionNavigationServiceV1.expected_cache_key(changed) != baseline
+        changed_service = _service(_Session("", lambda: ()), _authority, changed)
+        assert changed_service.expected_cache_key(changed) != baseline
 
 
 def test_service_never_exceeds_two_in_flight_queries() -> None:
