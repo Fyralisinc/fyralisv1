@@ -40,7 +40,10 @@ dated journey entries are append-only and preserve what happened, including mist
   questions, but neither passed independent SCIP lint. GH-J3C now shows deterministic language-
   server point navigation at 5/5 for Go and 4/5 for Rust, but its transcripts explicitly authorize
   no import. GH-J3D now passes the frozen persistent-Go resource/restart/concurrency gate and
-  qualifies only a future exact-definition service candidate. No Rust/Go semantic edge is imported.
+  qualifies only an exact-definition service candidate. GH-J4 adds its disabled provider-free core:
+  strict generation/session identity, repeated access checks, two-request admission, one supervised
+  timeout retry and ephemeral point-only authority. It has no process adapter or deployed caller and
+  imports no Rust/Go semantic edge.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15537,3 +15540,37 @@ across 209 source files, architecture, public-contract, release-input and diff c
 changed-file formatting. The immediately preceding repository-wide suite remains explicitly
 non-green on missing ignored evaluation artifacts, and repository-wide formatting remains
 non-green on 81 pre-existing files; neither baseline is relabeled as passing.
+
+## 2026-09-16 — Completed GH-J4 disabled Go definition-navigation core
+
+Tests were written first and initially failed because the service module did not exist. The new
+uncomposed core accepts only the exact public gnark/gopls matrix qualified by GH-J3D and returns an
+ephemeral Repository-relative point under distinct `language_server_exact_definition` authority.
+It cannot return source text or persist any semantic edge.
+
+The first passing implementation review exposed two authority gaps: it accepted a grammar profile
+that merely contained Go, and it did not recheck access after waiting for request capacity. The
+corrected boundary requires the complete qualified Python/Rust/Go profile, binds the session cache
+to tenant/source/installation generation plus exact analyzer/Repository/commit/policy, and checks
+cache and source authority after admission waits, after a single supervised timeout restart and
+before disclosure. Revocation, installation-generation change, ambiguous answers and changed
+restart identity fail closed. Two simultaneous calls are admitted; a third waits.
+
+Lifecycle accounting:
+
+- Added: one disabled service module, fourteen provider-free tests and the GH-J4 report.
+- Modified: the GitHub plan and decision/TODO/learning/journey records.
+- Superseded: fresh-process point lookup as the proposed local service shape; no active runtime or
+  persisted contract is superseded.
+- Retired or deleted: nothing.
+- Preserved: GitHub acquisition, Level-1/Python-SCIP/embedding behavior, all schemas, connectors,
+  Evidence/Object/State/Think behavior and historical evidence.
+- Deferred: the OS-sandboxed gopls process/workspace adapter, private and deployed use, cleanup and
+  operational qualification, durable semantic edges, Rust, references, implementations, precise
+  calls, dynamic dispatch, impact, model retrieval and Think remain TODO-20260916-087.
+
+Validation passed the fourteen focused service tests, the provider-free code-index suite with
+expected PostgreSQL skips, repository Ruff lint, strict mypy, architecture, public-contract,
+release-input and diff checks, plus changed-file formatting. The previously recorded broad pytest
+and repository-format baselines remain explicitly non-green for unrelated missing ignored
+evaluation artifacts and 81 pre-existing unformatted files; this boundary does not relabel them.

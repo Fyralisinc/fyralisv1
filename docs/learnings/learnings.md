@@ -5722,3 +5722,14 @@ Future guardrail: bind persistent analyzer caches to tool, policy, Repository an
 cold and restarted sessions separately; cap concurrent workspaces and in-flight requests; and
 retain a readiness timeout plus safe restart. Query correctness does not authorize a graph edge or
 remove the need to recheck source access before returning a location.
+
+## LRN-20260916-CODE-INDEX-11 — Stateful analyzers require authority checks around every wait
+
+A request can pass its first access check and then wait for capacity, restart a failed analyzer or
+run while installation authority changes. Checking only at request entry would allow work or a
+result after revocation, while a Repository/commit-only cache key could reuse analyzer state across
+tenant or installation generations.
+
+Future guardrail: bind analyzer sessions to the complete generation identity and recheck authority
+after admission waits, after restart and immediately before disclosure. Keep a partial point result
+ephemeral unless a separately qualified importer proves the corresponding relationship class.

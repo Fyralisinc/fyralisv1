@@ -8871,3 +8871,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   It must remain generation-bound and resource-bounded. Rust, broader relationship classes,
   persistence, model retrieval, private data, deployment and production use remain separately
   gated.
+
+## DEC-20260916-293 — Keep Go point navigation ephemeral and generation-bound
+
+- Status: accepted and implemented for the disabled GH-J4 local service core only; no analyzer
+  adapter, graph import, application composition or production activation is approved.
+- Authority: on 2026-09-16 the project/change owner directed continued implementation after the
+  persistent Go session qualification and reiterated that exact graph work should be assessed
+  before broader activation.
+- Decision: represent a successful Go definition lookup as an ephemeral exact point location with
+  distinct `language_server_exact_definition` authority. Bind the session cache to the complete
+  tenant/source/installation-generation code-index identity as well as the exact analyzer,
+  Repository, commit and policy. Recheck current allowlisted authority before provider-free session
+  work, after admission waits or restart, and before returning. Never persist the answer as a
+  definition, reference, call, implementation or impact edge.
+- Reason: the qualified language server proved exact definition navigation, not complete graph
+  coverage. A separate point result preserves that useful capability without laundering partial
+  answers into the durable Level-2 graph or sharing state across authority generations.
+- Consequences: the current core can be tested without launching a tool and is unreachable from
+  deployed behavior. A later boundary must supply and qualify a sandboxed process/workspace adapter.
+  Private Repository access, broad Go support, Rust, persistence, retrieval/model use and Think
+  remain independently gated.

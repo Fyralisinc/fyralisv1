@@ -1640,3 +1640,27 @@ implement a disabled access-checked service with a distinct partial authority an
 persistent-session lifecycle. References, implementations, precise calls, dynamic dispatch,
 impact, private/production execution, models and Think remain closed. Evidence is in
 `docs/reports/github-gnark-persistent-gopls-qualification-20260916.md`.
+
+## 41. GH-J4 disabled Go exact-definition service core
+
+GH-J4 is locally complete on 2026-09-16 as a provider-free, uncomposed service core. It introduces
+strict one-based-line/zero-based-UTF-8-column query and location contracts plus the distinct
+`language_server_exact_definition` result authority. The result contains only an exact generation,
+Repository/commit and point location; it cannot contain source text and does not create or persist
+a graph edge.
+
+The service accepts only the exact public `alpenlabs/gnark` commit and `gopls v0.16.2` matrix proven
+by GH-J3D. Its session identity binds the analyzer key to the full code-index generation, including
+tenant, source instance and installation generation. It verifies the Repository allowlist and
+installation authority before admission, again after waiting for one of two request slots, after a
+timeout restart, and immediately before returning a result. One timeout permits one supervised
+restart and one retry; changed cache identity, revoked/narrowed access, ambiguous output and
+unqualified generations fail closed.
+
+No language-server process adapter, binary, workspace manager, database, schema, migration,
+application composition, configuration flag or background role is added. Therefore the core is
+unreachable from deployed behavior. GH-J4 proves only deterministic service semantics around an
+injected fake session. A later operational boundary must implement an OS-sandboxed exact-session
+adapter and repeat process, cleanup, access-change and resource tests before any private or deployed
+use. Go references, implementations, calls and impact remain unavailable; Rust remains outside this
+service; models and Think remain closed.
