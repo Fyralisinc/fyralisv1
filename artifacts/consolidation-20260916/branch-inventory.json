@@ -1,0 +1,462 @@
+[
+  {
+    "ref": "archive/2026-09-05/codex/archive-scientific-learning-v4",
+    "commit": "51a5a2cce588d9cf8acebc1e9c04852aaa807e2a",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign",
+    "commit": "d4b3af46827d916acba1d7255ae9c04e1b0e4d60",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-evaluation-final",
+    "commit": "9c2fb5202d03b4e931cd60d51bc9802274db927e",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-qa-stop",
+    "commit": "bdb76f8dd358137e4f35394a9489e879fed0f175",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-read-replay",
+    "commit": "7e3390be4b5e67244c2e71e17f4f4956dd01ede7",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-retained",
+    "commit": "86459a6507402a8718ca8573370942e3994dcf3e",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-script-tests",
+    "commit": "c9d6a9038449e355aa8150f6c93dc1bc2035daa0",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-source-projection",
+    "commit": "5da1e187ddc353c00bf06573e1ee88940129a4d8",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-t00",
+    "commit": "445ad6effd0e6e9914f014320faa736c4449e645",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-t01",
+    "commit": "e6f95c88fee18f605312bb72169ed5d9cea7949c",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-t04",
+    "commit": "01f933712214cb6ddb4e7d6d11d069598da1d0b5",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-t07",
+    "commit": "b1ab1920957e356111122942082170510f07eca9",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-t12",
+    "commit": "314d9bb8b2842ecba4f74de91a1353e2fa10eb60",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-redesign-t15-imports",
+    "commit": "f1b44fa59d4756edea16c56229f1501720423172",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/assimilation-thousand-discovery",
+    "commit": "6e8daefe8a39247ab9a83d51b786d6f978bbb4b8",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/automatic-learning-v5-pilot",
+    "commit": "e4e4b85ecd8ccca2c0147db2f0460018eaeba507",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/automatic-scientific-learning-live-proof",
+    "commit": "0933bdcf03fe358043c7eab3fce150ac14de33ca",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/automatic-scientific-learning-live-run",
+    "commit": "6a544a29cb25a8cf6a8633f6965d39a5df7fe968",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/automatic-scientific-learning-pilot",
+    "commit": "a9b2a83357f6469b113e144c15084204331fb1a5",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/automatic-scientific-learning-proof",
+    "commit": "706956a169932acc7b5cd0b35ae1fd392c3c1f7d",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/direct-state-lifecycle-neutral-recovery",
+    "commit": "4b1d1f7390708ad6158248a80924f21be90ccd3d",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/document-retrieval-budget-fix",
+    "commit": "bc6ef9c06a35fe3f1d73c5d7182567db86acbe24",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/full-system-e100-v2-live",
+    "commit": "3e130a359a7a83aea97c7d2f63cd5573a109ad65",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/fyralis-v1-consolidated",
+    "commit": "4bb6e6767bba2495c438db6e8d0cc2c1b719bf7c",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/large-document-support",
+    "commit": "9e00b7b35c44344ab58a012135e403c2bd7989ef",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/pre-two-stage-build",
+    "commit": "39b52502bdb837fdd27f83da3421e0e8a70366f9",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/recorded-run-demo",
+    "commit": "56d239b2afa0ef17f9f5c66b8dd6b7814e020008",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/recorded-run-demo-uncommitted-preserved-20260905",
+    "commit": "f00d690aa203f28b4e9ed429f68e2949f2722681",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/scientific-learning-v11-review",
+    "commit": "8b1b0728b8b686b9f696c9fcd1c7b83968935513",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/semantic-currentness-v5",
+    "commit": "9333ab9c93dc324a05fbacea56af9dc00e3b6891",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/semantic-reconciliation-v6",
+    "commit": "090a57e1f647408b73f90ce55fc3c7274cb3efe1",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/state-first-object-memory",
+    "commit": "07a466e0cc9b7d554bb710a1e1ee0effef448a60",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/state-history-discovery",
+    "commit": "1eab7ce4843e681905a3f8fb8c5e7b8d2a8339b7",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/state-history-h4-live",
+    "commit": "ffc68556f9b90c4513824c27624cd432badbae30",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/state-history-integration",
+    "commit": "1eab7ce4843e681905a3f8fb8c5e7b8d2a8339b7",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/state-history-live-canary",
+    "commit": "98e6726eae5ad08c1f482f6d5a230e1ed63974c0",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/state-investigation-reconciliation",
+    "commit": "1e6d68002360df46db752b21159aee2f355984a4",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/state-investigation-reconciliation-live",
+    "commit": "423b74396609887d41ecd47706ee7c855122efaf",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/state-learning-18k-repair",
+    "commit": "5a7db5dea76fd679fc2490b876d9cb5091f69f16",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/state-semantic-compiler-v1",
+    "commit": "1558eaf7587dc0ba7910dce504de5883817201cc",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/whole-codebase-resilience-audit",
+    "commit": "aa2c97188856a7e9f82c14063f058716b7a3ae1e",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/world-model-e100-repair",
+    "commit": "1a4dfe7e71dea39a49c780b7349a217c6cfde400",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/world-model-e100-v6",
+    "commit": "de0784685faf15233f20214e7027b616bf084f2c",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/codex/world-model-live-e2e",
+    "commit": "f340b29e8ed66dde6197a81ac82f9e0d2964420d",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/master",
+    "commit": "cabaf8e7673928573d332434e88f3de757cd8854",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-05/origin-main",
+    "commit": "85b2c13b10c6a8e4a63c489f0f679232e8d24c80",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-08/codex/assimilation-persisted-scope",
+    "commit": "e2d3a5c49f034fe940fe0a0277b305526d18a652",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-08/codex/assimilation-source-coverage",
+    "commit": "667aa7567528bc1ff19547444b68690d2b5c42f2",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-08/codex/assimilation-world-model-prompt",
+    "commit": "298a2c36bc77d532579f6efb528678c4050ceab7",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-08/codex/changing-company-story",
+    "commit": "e8cce5cf6dadbd810b459138342cbe66ae1983a2",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-08/codex/knowledge-preservation",
+    "commit": "cb0179223e1efef2a688f54d4fb43de34de5a0bd",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-08/codex/semantic-meaning-repair",
+    "commit": "7b74bedab4f6e632959462d81dd18ec464235a46",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-08/codex/temporal-keep-recovery",
+    "commit": "06594018638f2a0fd398153dbb4366524cc1464c",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-08/codex/temporal-shape-recovery",
+    "commit": "ef1d064a8ca1ca3617c620d82ab100b344609de8",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "archive/2026-09-08/codex/temporal-trajectories",
+    "commit": "d837c8ad53379ff6692f2d0b64ca32db1346d67b",
+    "selection": "historical_archive_preserved"
+  },
+  {
+    "ref": "codex/background-learning-five-batches",
+    "commit": "1eaf0d1b075f488444b66f47bf69f6eb3f189747",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/backup-demo-before-optional-keep-20260909",
+    "commit": "0732754c8a7def3961e9242d4413b251eb2b53fc",
+    "selection": "backup_preserved"
+  },
+  {
+    "ref": "codex/backup-main-before-identity-20260911",
+    "commit": "d4bd82824be9539ef3e5718a845eb6c85cb479f1",
+    "selection": "backup_preserved"
+  },
+  {
+    "ref": "codex/backup-main-before-optional-keep-20260909",
+    "commit": "4eded8255397e51eeb45d9a50bb3e15d84c701cf",
+    "selection": "backup_preserved"
+  },
+  {
+    "ref": "codex/backup-main-before-perspective-merge-20260916t004958z",
+    "commit": "77c95458b2c0d0028fa91f5559b85542446c11ce",
+    "selection": "backup_preserved"
+  },
+  {
+    "ref": "codex/backup-main-before-semantic-20260915",
+    "commit": "a20340c4d6bced681b869a20950f3a5fc494cd6f",
+    "selection": "backup_preserved"
+  },
+  {
+    "ref": "codex/compact-shared-identity",
+    "commit": "2e99c87879ff1c8d843472fdb8977ff30b524777",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/consolidate-current-20260916",
+    "commit": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+    "selection": "integration_in_progress"
+  },
+  {
+    "ref": "codex/coverage-paired-stories",
+    "commit": "a9c2a323525766011fef00a23e3864ca4dc96208",
+    "selection": "older_experiment_or_donor_preserved_not_promoted"
+  },
+  {
+    "ref": "codex/evidence-first-learning",
+    "commit": "d4bd82824be9539ef3e5718a845eb6c85cb479f1",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/fix-codex-prompt-cache",
+    "commit": "570c09e5f61e165b3f45621c4d1fff0cd57a9712",
+    "selection": "older_experiment_or_donor_preserved_not_promoted"
+  },
+  {
+    "ref": "codex/identity-conservative-live",
+    "commit": "31b984bb566c48baffe29bee74fa5985474d6086",
+    "selection": "older_experiment_or_donor_preserved_not_promoted"
+  },
+  {
+    "ref": "codex/identity-current-main",
+    "commit": "a20340c4d6bced681b869a20950f3a5fc494cd6f",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/identity-demo-wip-20260908",
+    "commit": "31b984bb566c48baffe29bee74fa5985474d6086",
+    "selection": "older_experiment_or_donor_preserved_not_promoted"
+  },
+  {
+    "ref": "codex/learning-session-material-reuse",
+    "commit": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+    "selection": "latest_uncommitted_learning_and_demo_copied"
+  },
+  {
+    "ref": "codex/learning-snapshot-alignment",
+    "commit": "c41bacea5257da122906dda870afd5146b4b6537",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/learning-token-efficiency",
+    "commit": "2e99c87879ff1c8d843472fdb8977ff30b524777",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/mcp-search-current-main",
+    "commit": "9133cd02fc324bfc7ba612548e3b3362e602eb2a",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/merge-optional-keep-20260909",
+    "commit": "96ffd9574e940dc2fc1741b03e49589adb296991",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/narrow-review-pilot",
+    "commit": "c72440964df55ce90b74c87285e35ff4f8d07e2d",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/real-source-integration",
+    "commit": "543efa174997f82346f7b880bf76eeece7ed0d40",
+    "selection": "source_slice_and_diagnostic_fix_integrated; cloud_operations_retained_as_history"
+  },
+  {
+    "ref": "codex/repair-prevention",
+    "commit": "2e99c87879ff1c8d843472fdb8977ff30b524777",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/rook-demo-known-identities",
+    "commit": "dc6226aaa27922c9ac344cc3f06c605de6f71804",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/rook-guided-demo",
+    "commit": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+    "selection": "latest_uncommitted_learning_and_demo_copied"
+  },
+  {
+    "ref": "codex/rook-targeted-recovery-20260915",
+    "commit": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/semantic-consistency-repair",
+    "commit": "77c95458b2c0d0028fa91f5559b85542446c11ce",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/test-mcp-native-search",
+    "commit": "32cb34e774f49ec1e47a4206650cae464f58868f",
+    "selection": "older_experiment_or_donor_preserved_not_promoted"
+  },
+  {
+    "ref": "codex/unified-identity-assimilation",
+    "commit": "2e99c87879ff1c8d843472fdb8977ff30b524777",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "codex/unified-learning-conversation",
+    "commit": "2e99c87879ff1c8d843472fdb8977ff30b524777",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "main",
+    "commit": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "origin/archive/2026-09-05/origin-main",
+    "commit": "85b2c13b10c6a8e4a63c489f0f679232e8d24c80",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "origin/codex/evidence-first-learning",
+    "commit": "d4bd82824be9539ef3e5718a845eb6c85cb479f1",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "origin/feature/codex-cli-mcp-native-search",
+    "commit": "32cb34e774f49ec1e47a4206650cae464f58868f",
+    "selection": "older_experiment_or_donor_preserved_not_promoted"
+  },
+  {
+    "ref": "origin/feature/zero-seed-entity-resolution",
+    "commit": "74d2d40db00f629326640aaadce367b2cf0038fa",
+    "selection": "older_experiment_or_donor_preserved_not_promoted"
+  },
+  {
+    "ref": "origin/integration/slack-notion-mcp-search",
+    "commit": "432c2cd5658ee36cef09aab0b8d502d9a1692a9a",
+    "selection": "source_slice_via_94ef83b7_and_latest_Jira_budget_control"
+  },
+  {
+    "ref": "origin/main",
+    "commit": "a20340c4d6bced681b869a20950f3a5fc494cd6f",
+    "selection": "already_in_main"
+  },
+  {
+    "ref": "origin/trial/slack-notion-company-handoff",
+    "commit": "aabf7926f78793e685b31c1c1980b68ba3bda164",
+    "selection": "older_experiment_or_donor_preserved_not_promoted"
+  }
+]

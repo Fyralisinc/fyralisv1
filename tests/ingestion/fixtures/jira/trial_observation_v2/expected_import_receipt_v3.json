@@ -1,0 +1,22 @@
+{
+  "actor_binding_count": 3,
+  "assimilation_batch_size": 10,
+  "binding_count": 7,
+  "comment_observation_count": 1,
+  "container_binding_count": 2,
+  "corpus_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "deferred_content_count": 3,
+  "entity_binding_count": 0,
+  "evidence_count": 2,
+  "issue_binding_count": 2,
+  "issue_observation_count": 1,
+  "object_count": 5,
+  "observation_count": 2,
+  "pending_routes": 2,
+  "planned_batches": 1,
+  "restricted_comment_count": 1,
+  "schema_version": "trial-canonical-import-v3",
+  "source_instance_id": "jira:synthetic",
+  "source_type": "jira",
+  "tenant_id": "tenant-synthetic"
+}

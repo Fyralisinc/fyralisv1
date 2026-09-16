@@ -1,0 +1,32 @@
+{
+  "allowed_channel_ids": [
+    "C_APPROVED"
+  ],
+  "base_url": "https://slack.com",
+  "connector_installation_id": "slack-installation-approved",
+  "credential_reference": {
+    "variable_name": "FYRALIS_COMPANY_SLACK_USER_TOKEN"
+  },
+  "enabled": false,
+  "expected_workspace_id": "T_APPROVED",
+  "http_limits": {
+    "max_attempts": 3,
+    "max_response_bytes": 8388608,
+    "max_retry_after_seconds": 60,
+    "request_timeout_seconds": 30
+  },
+  "installation_generation": 1,
+  "limits": {
+    "acquisition_workers": 4,
+    "max_export_file_bytes": 67108864,
+    "max_inventory_pages": 10000,
+    "max_message_characters": 100000,
+    "max_messages": 10000000,
+    "max_pages_per_resource": 100000,
+    "max_requests": 10000000,
+    "page_size": 100
+  },
+  "oldest_timestamp": "1704067200.000000",
+  "source_instance_id": "slack:approved-workspace",
+  "tenant_id": "tenant-approved"
+}

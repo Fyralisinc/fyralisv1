@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v6`
+Catalog-Version: `signal-types-v7`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -292,3 +292,30 @@ The authored text of a synthetic Jira creation, change or comment event. Only ex
 Epistemic-Ceiling: `attributed_report`
 
 The complete selected authored page body of a synthetic Notion revision. Preserve document scope and effective dates; proposals and reported arrangements do not by themselves establish execution.
+
+
+## `slack.conversations.message.text`
+
+The text of one Slack message returned by conversations history/replies or an authorized export,
+with its captured conversation and source actor context. It establishes what that message reports.
+Proposals and described assignments are not automatically enacted decisions; retain the speaker,
+uncertainty and scope. Capture time does not establish when its reported events happened.
+
+## `notion.page.blocks`
+
+Rendered blocks and title of one captured Notion page revision, with source editor context where
+available. The document may state a policy, plan or decision; preserve the qualifications and
+attribution actually present. A current page snapshot is not a reconstruction of past page contents.
+
+## `jira.issue.snapshot`
+
+One Jira issue snapshot containing its summary, authored description, status/category, optional
+priority, reporter and assignee. Structured fields describe this issue at the captured revision;
+they are not a global Project status or proof of execution. Description claims retain their
+attribution and uncertainty. Reporter/assignee metadata is not authorship proof for every statement.
+
+## `jira.comment.body`
+
+The rendered body of one Jira issue comment with its issue/Project context and source author when
+provided. Preserve the comment's claim strength and scope. A missing author remains unknown;
+never substitute the importing account or infer authority from visibility alone.

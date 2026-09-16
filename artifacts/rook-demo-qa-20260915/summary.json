@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "case": "evolution",
+      "completed": true,
+      "searches": 0,
+      "replay_call_free": true,
+      "seconds": 30.441782291047275,
+      "physical_calls": 1,
+      "retrieval": {
+        "bootstrap": 4,
+        "search": 0
+      }
+    },
+    {
+      "case": "people",
+      "completed": true,
+      "searches": 0,
+      "replay_call_free": true,
+      "seconds": 54.041588917025365,
+      "physical_calls": 1,
+      "retrieval": {
+        "bootstrap": 4,
+        "search": 0
+      }
+    },
+    {
+      "case": "dependencies",
+      "completed": true,
+      "searches": 0,
+      "replay_call_free": true,
+      "seconds": 41.87718616600614,
+      "physical_calls": 1,
+      "retrieval": {
+        "bootstrap": 4,
+        "search": 0
+      }
+    },
+    {
+      "case": "perspectives",
+      "completed": true,
+      "searches": 1,
+      "replay_call_free": true,
+      "seconds": 72.60161041701213,
+      "physical_calls": 2,
+      "retrieval": {
+        "bootstrap": 4,
+        "search": 1
+      }
+    },
+    {
+      "case": "unknowns",
+      "completed": true,
+      "searches": 0,
+      "replay_call_free": true,
+      "seconds": 27.308304250007495,
+      "physical_calls": 1,
+      "retrieval": {
+        "bootstrap": 4,
+        "search": 0
+      }
+    },
+    {
+      "case": "search_recovery",
+      "completed": true,
+      "searches": 2,
+      "replay_call_free": true,
+      "seconds": 48.90946916700341,
+      "physical_calls": 3,
+      "retrieval": {
+        "bootstrap": 4,
+        "search": 2
+      }
+    }
+  ],
+  "physical_calls": 9,
+  "wall_seconds": 154.6647955829976,
+  "source_all_tables_unchanged": true,
+  "clone_changed_tables": [
+    "semantic_runs.attempts",
+    "semantic_runs.runs",
+    "semantic_runs.searches"
+  ],
+  "runtime_matches_main": true
+}

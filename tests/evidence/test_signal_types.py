@@ -21,11 +21,16 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         for item in native_source_profiles()
     }
 
-    assert catalog.version == "signal-types-v6"
+    assert catalog.version == "signal-types-v7"
     assert len(catalog.digest) == 64
     assert len(profile_keys) == 48
     assert {item.signal_type for item in catalog.definitions} == profile_keys | {
         f"rook_fixture.{source}.content" for source in ("slack", "standup", "jira", "notion")
+    } | {
+        "slack.conversations.message.text",
+        "notion.page.blocks",
+        "jira.issue.snapshot",
+        "jira.comment.body",
     }
     ceilings = {item.signal_type: item.epistemic_ceiling for item in catalog.definitions}
     assert (

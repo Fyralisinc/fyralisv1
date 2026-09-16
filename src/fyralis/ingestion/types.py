@@ -1,0 +1,400 @@
+import unicodedata
+from enum import StrEnum
+from typing import Annotated, Final, Literal
+
+from pydantic import (
+    AwareDatetime,
+    ConfigDict,
+    Field,
+    RootModel,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
+
+from fyralis.evidence import EvidenceCandidate, EvidenceKind, RevisionCapability
+from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
+
+NonBlank = Annotated[str, Field(min_length=1, pattern=r"\S")]
+Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+PositiveInteger = Annotated[int, Field(ge=1)]
+NonNegativeInteger = Annotated[int, Field(ge=0)]
+EvidenceKindV1 = Literal[
+    EvidenceKind.MESSAGE,
+    EvidenceKind.DOCUMENT,
+    EvidenceKind.TICKET,
+    EvidenceKind.EVENT,
+]
+RevisionCapabilityV1 = Literal[
+    RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+    RevisionCapability.PATCH_PREDECESSOR_CHAIN,
+    RevisionCapability.IMMUTABLE_EVENT,
+]
+JiraNativeSignalTypeV1 = Literal["issue_tracker.issue.fields.description", "jira.issue.snapshot"]
+TICKET_EVIDENCE_KIND_V1: Final = EvidenceKind.TICKET
+FULL_SNAPSHOT_TOTAL_ORDER_V1: Final = RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER
+
+
+class NormalizedRecordKindV1(StrEnum):
+    EVIDENCE_SNAPSHOT = "evidence_snapshot"
+    ACCESS_TRANSITION = "access_transition"
+    ITEM_LIFECYCLE_TRANSITION = "item_lifecycle_transition"
+    PROJECT_LIFECYCLE_TRANSITION = "project_lifecycle_transition"
+
+
+class AuthorityAssertionV1(Contract):
+    """Producer assertions retained for audit; never trusted consumer authority."""
+
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    source_type: NonBlank
+
+    @field_validator("tenant_id", "source_instance_id")
+    @classmethod
+    def asserted_identity_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("asserted identity cannot be blank")
+        return value
+
+
+class RawLineageV1(Contract):
+    raw_object_key: NonBlank
+    raw_content_digest_algorithm: Literal["sha256"]
+    raw_content_digest: Sha256Hex
+    raw_topic: NonBlank
+    partition: NonNegativeInteger
+    offset: NonNegativeInteger
+    ingress_kind: NonBlank
+    delivery_id: NonBlank | None
+
+
+class ProducerVersionsV1(Contract):
+    connector_version: NonBlank
+    parser_version: NonBlank
+    normalizer_version: NonBlank
+
+
+class AccessStateV1(StrEnum):
+    TENANT_VISIBLE = "tenant_visible"
+    RESTRICTED = "restricted"
+    PRIVATE = "private"
+    REVOKED = "revoked"
+    UNKNOWN = "unknown"
+
+
+class AccessAssertionV1(Contract):
+    """Concrete producer arrival-access assertion, pending trusted verification."""
+
+    tenant_id: TenantId
+    required_compartments: frozenset[NonBlank]
+
+    @field_validator("tenant_id")
+    @classmethod
+    def asserted_tenant_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("asserted tenant cannot be blank")
+        return value
+
+    @field_validator("required_compartments", mode="before")
+    @classmethod
+    def reject_normalized_compartment_collisions(
+        cls, value: object, info: ValidationInfo
+    ) -> object:
+        if isinstance(value, (list, tuple, set, frozenset)) and all(
+            isinstance(item, str) for item in value
+        ):
+            normalized = [unicodedata.normalize("NFC", item) for item in value]
+            if len(normalized) != len(set(normalized)):
+                raise ValueError("compartments collide after NFC normalization")
+            if info.mode == "json" and isinstance(value, list):
+                return frozenset(normalized)
+        return value
+
+    @field_validator("required_compartments")
+    @classmethod
+    def normalize_compartments(cls, compartments: frozenset[str]) -> frozenset[str]:
+        normalized = [unicodedata.normalize("NFC", item) for item in compartments]
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("compartments collide after NFC normalization")
+        return frozenset(normalized)
+
+
+class SourceGroundedPrimaryObjectClaimV1(Contract):
+    """Source-native Project relationship, distinct from a literal text mention."""
+
+    claim_kind: Literal["source_grounded_primary_object"]
+    relationship: Literal["issue_belongs_to_project"]
+    object_kind: Literal["project"]
+    reference_namespace: Literal["jira.project.id"]
+    reference_value: NonBlank
+
+
+class TrustedSourceAuthorityV1(Contract):
+    """Installation identity reloaded by a trusted caller, never built from an envelope."""
+
+    active: bool
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    source_type: NonBlank
+
+    @field_validator("tenant_id", "source_instance_id")
+    @classmethod
+    def trusted_identity_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("trusted identity cannot be blank")
+        return value
+
+
+class TrustedJiraProjectAccessV1(Contract):
+    project_id: NonBlank
+    access: AccessLabel
+
+    @field_validator("project_id")
+    @classmethod
+    def normalize_project_id(cls, value: str) -> str:
+        return unicodedata.normalize("NFC", value)
+
+
+class TrustedJiraAuthorityV1(Contract):
+    """Reloaded Jira installation scope and accepted project access for pure adaptation."""
+
+    installation: TrustedSourceAuthorityV1
+    allowed_project_ids: Annotated[frozenset[NonBlank], Field(min_length=1)]
+    accepted_project_access: tuple[TrustedJiraProjectAccessV1, ...]
+    native_signal_type: JiraNativeSignalTypeV1 | None
+
+    @field_validator("allowed_project_ids", mode="before")
+    @classmethod
+    def reject_normalized_project_id_collisions(cls, value: object, info: ValidationInfo) -> object:
+        if isinstance(value, (list, tuple, set, frozenset)) and all(
+            isinstance(item, str) for item in value
+        ):
+            normalized = [unicodedata.normalize("NFC", item) for item in value]
+            if len(normalized) != len(set(normalized)):
+                raise ValueError("project IDs collide after NFC normalization")
+            if info.mode == "json" and isinstance(value, list):
+                return frozenset(normalized)
+        return value
+
+    @field_validator("allowed_project_ids")
+    @classmethod
+    def normalize_project_ids(cls, values: frozenset[str]) -> frozenset[str]:
+        return frozenset(unicodedata.normalize("NFC", value) for value in values)
+
+    @field_validator("accepted_project_access")
+    @classmethod
+    def accepted_projects_are_unique_and_sorted(
+        cls, values: tuple[TrustedJiraProjectAccessV1, ...]
+    ) -> tuple[TrustedJiraProjectAccessV1, ...]:
+        project_ids = [value.project_id for value in values]
+        if len(project_ids) != len(set(project_ids)):
+            raise ValueError("accepted Jira project access must be unique")
+        return tuple(sorted(values, key=lambda value: value.project_id))
+
+    @model_validator(mode="after")
+    def accepted_access_is_bound_to_the_installation(self) -> "TrustedJiraAuthorityV1":
+        if self.installation.source_type != "jira":
+            raise ValueError("trusted Jira authority requires Jira source type")
+        for item in self.accepted_project_access:
+            if item.project_id not in self.allowed_project_ids:
+                raise ValueError("accepted Jira project access must be allowlisted")
+            if item.access.tenant_id != self.installation.tenant_id:
+                raise ValueError("trusted Jira project access must match the installation tenant")
+        return self
+
+
+class EvidenceSnapshotPayloadV1(Contract):
+    operation: Literal["upsert_snapshot"]
+    source_item_key: NonBlank
+    revision_key: NonBlank
+    predecessor_revision_key: NonBlank | None
+    revision_order: NonNegativeInteger | None
+    revision_capability: RevisionCapabilityV1
+    kind: EvidenceKindV1
+    content: NonBlank
+    source_created_at: AwareDatetime | None
+    source_updated_at: AwareDatetime | None
+    author_locator: str | None
+    source_locator: NonBlank
+    access_assertion: AccessAssertionV1
+    attributes: tuple[tuple[str, str], ...]
+    primary_object_claim: SourceGroundedPrimaryObjectClaimV1
+
+    @field_validator("attributes")
+    @classmethod
+    def normalize_and_sort_map_like_attributes(
+        cls, attributes: tuple[tuple[str, str], ...]
+    ) -> tuple[tuple[str, str], ...]:
+        normalized = tuple(
+            (unicodedata.normalize("NFC", key), unicodedata.normalize("NFC", value))
+            for key, value in attributes
+        )
+        keys = [key for key, _ in normalized]
+        if len(keys) != len(set(keys)):
+            raise ValueError("normalized attribute keys must be unique")
+        return tuple(sorted(normalized, key=lambda item: item[0]))
+
+    @model_validator(mode="after")
+    def content_is_not_blank(self) -> "EvidenceSnapshotPayloadV1":
+        if not self.content.strip():
+            raise ValueError("normalized Evidence content cannot be blank")
+        return self
+
+
+class AccessScopeKindV1(StrEnum):
+    INSTALLATION = "installation"
+    PROJECT = "project"
+    ITEM = "item"
+
+
+class AccessTransitionPayloadV1(Contract):
+    scope_kind: AccessScopeKindV1
+    scope_reference_namespace: NonBlank
+    scope_reference_value: NonBlank
+    authority_version: PositiveInteger
+    access_state: AccessStateV1
+    access_digest: Sha256Hex
+
+
+class ItemLifecycleTransitionKindV1(StrEnum):
+    DELETED = "deleted"
+    RETRACTED = "retracted"
+    MOVED = "moved"
+
+
+class ItemLifecycleTransitionPayloadV1(Contract):
+    source_item_key: NonBlank
+    transition_kind: ItemLifecycleTransitionKindV1
+    authority_version: PositiveInteger
+    destination_primary_object_claim: SourceGroundedPrimaryObjectClaimV1 | None
+
+    @model_validator(mode="after")
+    def destination_matches_transition(self) -> "ItemLifecycleTransitionPayloadV1":
+        has_destination = self.destination_primary_object_claim is not None
+        moved = self.transition_kind == ItemLifecycleTransitionKindV1.MOVED
+        if moved and not has_destination:
+            raise ValueError("a moved item requires a destination primary Object claim")
+        if not moved and has_destination:
+            raise ValueError("only a moved item may carry a destination primary Object claim")
+        return self
+
+
+class ProjectLifecycleTransitionKindV1(StrEnum):
+    REMOVED = "removed"
+    RESTORED = "restored"
+
+
+class ProjectLifecycleTransitionPayloadV1(Contract):
+    project_reference_namespace: NonBlank
+    project_reference_value: NonBlank
+    transition_kind: ProjectLifecycleTransitionKindV1
+    authority_version: PositiveInteger
+
+
+class AdaptedEvidenceCommandV1(Contract):
+    """Pure verified handoff; the Evidence ledger still recomputes the candidate digest."""
+
+    candidate: EvidenceCandidate
+    candidate_digest: Sha256Hex
+    primary_object_claim: SourceGroundedPrimaryObjectClaimV1
+    command_id: Annotated[str, Field(pattern=r"^evappend_v1_[a-f0-9]{64}$")]
+    command_basis_digest: Sha256Hex
+
+
+NormalizedPayloadV1 = (
+    EvidenceSnapshotPayloadV1
+    | AccessTransitionPayloadV1
+    | ItemLifecycleTransitionPayloadV1
+    | ProjectLifecycleTransitionPayloadV1
+)
+
+
+class _NormalizedEnvelopeHeaderV1(Contract):
+    schema_version: Literal[1]
+    authority_assertion: AuthorityAssertionV1
+    raw_lineage: RawLineageV1
+    producer_versions: ProducerVersionsV1
+    command_domain: NonBlank
+    command_id_assertion: NonBlank
+    normalized_at: AwareDatetime
+
+
+class EvidenceSnapshotEnvelopeV1(_NormalizedEnvelopeHeaderV1):
+    record_kind: Literal[NormalizedRecordKindV1.EVIDENCE_SNAPSHOT]
+    payload: EvidenceSnapshotPayloadV1
+
+    @model_validator(mode="after")
+    def asserted_access_tenant_matches_header(self) -> "EvidenceSnapshotEnvelopeV1":
+        if self.payload.access_assertion.tenant_id != self.authority_assertion.tenant_id:
+            raise ValueError("snapshot access and authority assertions must name one tenant")
+        return self
+
+
+class AccessTransitionEnvelopeV1(_NormalizedEnvelopeHeaderV1):
+    record_kind: Literal[NormalizedRecordKindV1.ACCESS_TRANSITION]
+    payload: AccessTransitionPayloadV1
+
+
+class ItemLifecycleTransitionEnvelopeV1(_NormalizedEnvelopeHeaderV1):
+    record_kind: Literal[NormalizedRecordKindV1.ITEM_LIFECYCLE_TRANSITION]
+    payload: ItemLifecycleTransitionPayloadV1
+
+
+class ProjectLifecycleTransitionEnvelopeV1(_NormalizedEnvelopeHeaderV1):
+    record_kind: Literal[NormalizedRecordKindV1.PROJECT_LIFECYCLE_TRANSITION]
+    payload: ProjectLifecycleTransitionPayloadV1
+
+
+NormalizedEnvelopeVariantV1 = Annotated[
+    EvidenceSnapshotEnvelopeV1
+    | AccessTransitionEnvelopeV1
+    | ItemLifecycleTransitionEnvelopeV1
+    | ProjectLifecycleTransitionEnvelopeV1,
+    Field(discriminator="record_kind"),
+]
+
+
+class NormalizedEnvelopeV1(RootModel[NormalizedEnvelopeVariantV1]):
+    """Strict v1 envelope; narrow ``root`` to a public variant for correlated typing."""
+
+    model_config = ConfigDict(frozen=True, strict=True)
+
+    @property
+    def schema_version(self) -> Literal[1]:
+        return self.root.schema_version
+
+    @property
+    def record_kind(self) -> NormalizedRecordKindV1:
+        return self.root.record_kind
+
+    @property
+    def authority_assertion(self) -> AuthorityAssertionV1:
+        return self.root.authority_assertion
+
+    @property
+    def raw_lineage(self) -> RawLineageV1:
+        return self.root.raw_lineage
+
+    @property
+    def producer_versions(self) -> ProducerVersionsV1:
+        return self.root.producer_versions
+
+    @property
+    def command_domain(self) -> str:
+        return self.root.command_domain
+
+    @property
+    def command_id_assertion(self) -> str:
+        return self.root.command_id_assertion
+
+    @property
+    def normalized_at(self) -> AwareDatetime:
+        return self.root.normalized_at
+
+    @property
+    def payload(self) -> NormalizedPayloadV1:
+        return self.root.payload

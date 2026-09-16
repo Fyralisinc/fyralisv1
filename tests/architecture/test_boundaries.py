@@ -19,3 +19,85 @@ def test_positive_and_negative_architecture_fixtures() -> None:
         "evidence cannot import later/unapproved component memory",
         "cross-component import must use public package fyralis.memory",
     }
+
+
+def test_ingestion_dependency_and_public_import_rules() -> None:
+    allowed = FIXTURE_SOURCE / "ingestion" / "allowed.py"
+    forbidden = FIXTURE_SOURCE / "ingestion" / "forbidden.py"
+    assert check_file(allowed, FIXTURE_SOURCE) == []
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "ingestion cannot import later/unapproved component connectors",
+        "cross-component import must use public package fyralis.evidence",
+    }
+
+
+def test_jira_connector_must_use_ingestion_instead_of_evidence() -> None:
+    allowed = FIXTURE_SOURCE / "connectors" / "jira" / "allowed.py"
+    forbidden = FIXTURE_SOURCE / "connectors" / "jira" / "forbidden.py"
+    assert check_file(allowed, FIXTURE_SOURCE) == []
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "connectors/jira cannot import forbidden component fyralis.evidence"
+    }
+
+
+def test_trial_provider_connectors_cannot_import_canonical_or_runtime_layers() -> None:
+    expected = {
+        "connectors cannot import later/unapproved component app",
+        "connectors cannot import later/unapproved component objects",
+        "connectors cannot import later/unapproved component workflows",
+        "connectors/{provider} cannot import forbidden component fyralis.app",
+        "connectors/{provider} cannot import forbidden component fyralis.evidence",
+        "connectors/{provider} cannot import forbidden component fyralis.objects",
+        "connectors/{provider} cannot import forbidden component fyralis.workflows",
+    }
+    for provider in ("slack", "notion"):
+        forbidden = FIXTURE_SOURCE / "connectors" / provider / "forbidden.py"
+        messages = {item.message for item in check_file(forbidden, FIXTURE_SOURCE)}
+        assert messages == {message.format(provider=provider) for message in expected}
+
+
+def test_runtime_donor_import_prefixes_are_rejected_exactly() -> None:
+    forbidden = FIXTURE_SOURCE / "ingestion" / "forbidden_donor.py"
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "runtime import prefix fyraliscore is forbidden",
+        "runtime import prefix lib.observability is forbidden",
+        "runtime import prefix lib.shared is forbidden",
+        "runtime import prefix services is forbidden",
+    }
+
+
+def test_runtime_donor_import_is_rejected_in_root_module() -> None:
+    forbidden = FIXTURE_SOURCE / "forbidden_root.py"
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "runtime import prefix fyraliscore is forbidden"
+    }
+
+
+def test_relative_component_imports_are_resolved_before_enforcement() -> None:
+    ingestion = FIXTURE_SOURCE / "ingestion" / "forbidden_relative.py"
+    jira = FIXTURE_SOURCE / "connectors" / "jira" / "forbidden_relative.py"
+    assert {item.message for item in check_file(ingestion, FIXTURE_SOURCE)} == {
+        "ingestion cannot import later/unapproved component connectors"
+    }
+    assert {item.message for item in check_file(jira, FIXTURE_SOURCE)} == {
+        "connectors/jira cannot import forbidden component fyralis.evidence"
+    }
+
+
+def test_split_from_imports_are_reconstructed_before_enforcement() -> None:
+    ingestion = FIXTURE_SOURCE / "ingestion" / "forbidden_split.py"
+    jira = FIXTURE_SOURCE / "connectors" / "jira" / "forbidden_split.py"
+    assert {item.message for item in check_file(ingestion, FIXTURE_SOURCE)} == {
+        "runtime import prefix lib.shared is forbidden"
+    }
+    assert {item.message for item in check_file(jira, FIXTURE_SOURCE)} == {
+        "connectors/jira cannot import forbidden component fyralis.evidence"
+    }
+
+
+def test_constant_dynamic_donor_imports_are_rejected() -> None:
+    forbidden = FIXTURE_SOURCE / "ingestion" / "forbidden_dynamic.py"
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "runtime import prefix fyraliscore is forbidden",
+        "runtime import prefix services is forbidden",
+    }

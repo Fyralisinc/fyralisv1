@@ -129,6 +129,10 @@ class OutboxStatus(StrEnum):
     PUBLISHED = "published"
 
 
+class RouteReadinessPolicy(StrEnum):
+    SOURCE_INGESTION_V1 = "source_ingestion_v1"
+
+
 class EvidenceRouteEvent(Contract):
     event_id: NonEmpty
     tenant_id: TenantId
@@ -141,6 +145,7 @@ class EvidenceRouteEvent(Contract):
     created_at: datetime
     lease_until: datetime | None = None
     claimed_by: str | None = None
+    route_readiness_policy: RouteReadinessPolicy | None = None
 
     @model_validator(mode="after")
     def validate_route_and_lease(self) -> "EvidenceRouteEvent":

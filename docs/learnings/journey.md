@@ -1,6 +1,70 @@
 # Implementation journey
 
-Current position (2026-09-15, merged local main): the user-authorized perspective/review repair
+Current position (2026-09-16, consolidated working main): the selected core from 5d47259c now
+includes current source ingestion, the Rook workspace, Learning material reuse and diagnostic
+repair in /Users/rachinkalakheti/Documents/ChatGPT/fyralis-main. Integration 61 and Learning/provider
+47 checks pass; 1,524 core checks have passing evidence across the sweep and continuation repair.
+One historical-fixture checksum test lacks its archived run bundle. Types pass for 206 source files;
+contracts pass. The interrupted broad historical sweep and ten pre-existing architecture findings
+are documented cleanup debt, not claimed green. All prior worktrees, refs, receipts and databases
+are preserved; 35 numbered active-tree duplicates are archived. No live calls, database changes,
+remote push or production readiness claim. Report: docs/reports/consolidation-20260916.md.
+
+Prior position (2026-09-16, Learning material reuse): native preparation and Search now share
+one conversation-local index catalog, sending changed rows plus complete per-question eligibility.
+61 tests, types, lint and contracts pass.23 saved context packets reconstruct exactly; serialized
+tool-result text decreases35.14% including membership overhead. No paid calls; actual token/cost
+savings remain unmeasured. No semantic policy, DB, UI, migration or dependency changes. Branch
+codex/learning-session-material-reuse; uncommitted, not merged. Report:
+docs/reports/learning-session-material-reuse-20260916.md.
+
+Prior position (2026-09-16, extensive Learning qualification):63 provider-free checks and eight
+live conversations completed on isolated clones, all with call-free/write-free replay. Six autonomous
+passes formed five employee findings, one Luis finding failed the71-source/64-source capacity gate,
+and31 work opportunities remain pending. Directed control formed two findings; sparse control
+opened an Investigation after Search, with no manufactured learned pattern. Source/demo85tables
+unchanged.4,083,581input(3,597,568cached)/34,999output tokens;16.2min case execution.
+No core/UI change or demo enrichment. Search-dependent learned publication and complete employee
+coverage remain unqualified. Report: docs/reports/learning-extensive-20260916.md.
+
+Prior position (2026-09-16, focused workspace): removed the forced story sequence. Overview
+shows three project choices and one expanded actual State answer, with two further questions
+collapsed. Navigation, search and dates restored; history and connections directly accessible.
+Presentation only; syntax and HTTP checks passed, no paid calls or browser testing.
+
+Prior position (2026-09-16, guided pacing): the default Rook page now presents one Harbor
+question at a time in four chapters. Full recorded answers and sources expand on demand; workspace
+navigation and date controls appear only in exploration. State answers also collapse under their
+questions. Data and backend behavior are unchanged. JS syntax and HTTP asset checks pass;
+no paid calls or browser-interaction claim.
+
+Prior position Current position (2026-09-15, Rook company workspace): replaced the small tour as primary UI
+with actual company exploration, people/projects, independently changing State questions, grounded
+connections, source library, revision history, dated snapshots, findings and live questions.
+51 public entities,106 current entries,235 accessible sources and five synthesized findings.
+14 checks pass; one live endpoint answer completed in27.05s with three grounded citations,
+52263input/1008output tokens, no repair or follow-up Search. Original83tables unchanged.
+Local preview at http://127.0.0.1:8791; browser interaction and hosted deployment unqualified.
+No core runtime/prompt/schema changes. Report: docs/reports/rook-product-demo-20260915.md.
+
+Prior guided-demo position (2026-09-15, preserved record): local Inside Rook tour is implemented on
+codex/rook-guided-demo and running at http://127.0.0.1:8791. Four guided answers, two optional
+limited cases,41exact public sources, and explicitly submitted live questions on a separate clone.
+Six provider-free checks pass; HTTP preview works, original83tables unchanged, zero new model
+calls. Recorded answers remain labeled and underlying retrieval limitations remain unchanged.
+No paid endpoint/browser-interaction qualification or publication. Report:
+docs/reports/rook-guided-demo-20260915.md.
+
+Prior QA position (2026-09-15, preserved qualification record): six questions on a migrated clone of the
+completed238-record database ran on exact main5d47259c. Four answers are strong, research
+perspective coverage is partial, and exact July15 quotation retrieval fails honestly. All six
+complete/replay; actual Search supplies six newly cited sources for the research answer. Nine
+calls,154.7seconds concurrent execution,511263input/8452output tokens; zero repairs/timeouts.
+Original83tables unchanged; no assimilation/identity/Learning rerun or runtime change. Existing
+migrations039/040 applied only to clone; embeddings stay disabled. Review regrouping remains
+deferred. Report: artifacts/rook-demo-qa-20260915/report.md.
+
+Merged local-main position (2026-09-15, preserved integration record): the user-authorized perspective/review repair
 was fast-forwarded from77c95458 to runtime commit2b314eac. Main exactly matches the qualified
 runtime, with14 post-merge checks and public contracts passing. Captured-proposal persistence
 preserves history and31+2sources and has call-free, write-free replay. Autonomous semantic
@@ -16168,3 +16232,85 @@ committed with compact summaries, and full bundles remain local/archived. No rem
 Known incorrect no-change judgments remain a semantic limitation; deferred regrouping is unchanged.
 No new architecture or cleanup policy; decisions/todo retain their existing scopes. See the merge
 report and artifacts/perspective-review-merge-20260915/merge-result.json.
+
+## 2026-09-15 — Bounded user-facing Rook QA after local merge
+
+Executed six frozen questions using actual QUESTION/Retrieval/Search on a fresh original-Rook238
+clone. Existing migrations039/040 brought the retained schema forward without changing old State
+or Evidence. Preflight strict-type/schema failures made zero provider calls and remain preserved.
+Five ordinary questions and one small-bootstrap recovery control completed with call-free answer
+replay; source fingerprints remain unchanged. Four strong answers cover Harbor evolution,
+responsibilities, dependencies and deletion uncertainty. Research retains numerical/cause limits
+and uses newly searched Evidence, but misses four relevant disagreement messages. Exact S028
+quotation fails because neither Search returns it, despite its presence within the public cutoff.
+Search omission receipts narrow the failure to retrieval delivery, not an established precise
+ranking cause. No further paid calls or retrieval repair. Added evaluation and guided demo story;
+updated reusable lessons, with no new architecture decision/TODO change. Scope, caveats and usage:
+artifacts/rook-demo-qa-20260915/report.md.
+
+## 2026-09-15 — Package the qualified Harbor story as a local guided demo
+
+Added demo/rook with a public-source recording projection, four-stop guided interface, source
+inspection and explicit live QuestionAnsweringService requests against a new clone. The archived
+older demo remains untouched. Six provider-free reader/controller/HTTP/projection checks pass;
+local HTTP preview succeeds and original database fingerprints remain unchanged. Zero model calls
+were made during packaging. Preserve partial research coverage and failed exact-quotation lookup
+in optional cases, with recorded/live labels. Current code, prompts, contracts, schema, migrations
+and dependencies unchanged. Updated presentation decision; no new TODO or reusable engineering
+lesson. Local server retained for user preview. No merge/push/publication. See guided demo report.
+
+## 2026-09-15 — Replace the small tour with a company workspace
+
+Current position (2026-09-15, Rook company workspace): replaced the small tour as primary UI
+with actual company exploration, people/projects, independently changing State questions, grounded
+connections, source library, revision history, dated snapshots, findings and live questions.
+51 public entities,106 current entries,235 accessible sources and five synthesized findings.
+14 checks pass; one live endpoint answer completed in27.05s with three grounded citations,
+52263input/1008output tokens, no repair or follow-up Search. Original83tables unchanged.
+Local preview at http://127.0.0.1:8791; browser interaction and hosted deployment unqualified.
+No core runtime/prompt/schema changes. Report: docs/reports/rook-product-demo-20260915.md.
+
+## 2026-09-16 — Reduce demo cognitive load
+
+Replaced dashboard-first overview with a four-chapter journey and optional exploration. Preserved
+all existing sources, histories, live questions and data. Modified presentation only; no backend,
+schema, migration or dependency changes. Full recorded answers remain labeled and expandable.
+No new deferral or core engineering lesson; existing TODO and learnings records preserved.
+
+## 2026-09-16 — Balance substance and pacing
+
+User rejected the staged narrative. Replaced it with a bounded actual-State overview and removed
+chapter renderer/styles. Preserved backend, optional tour and disclosure controls. No new TODO
+or reusable core engineering lesson; those records unchanged.
+
+## 2026-09-16 — Extensive isolated Learning evaluation
+
+Current position (2026-09-16, extensive Learning qualification):63 provider-free checks and eight
+live conversations completed on isolated clones, all with call-free/write-free replay. Six autonomous
+passes formed five employee findings, one Luis finding failed the71-source/64-source capacity gate,
+and31 work opportunities remain pending. Directed control formed two findings; sparse control
+opened an Investigation after Search, with no manufactured learned pattern. Source/demo85tables
+unchanged.4,083,581input(3,597,568cached)/34,999output tokens;16.2min case execution.
+No core/UI change or demo enrichment. Search-dependent learned publication and complete employee
+coverage remain unqualified. Report: docs/reports/learning-extensive-20260916.md.
+
+## 2026-09-16 — Share material across Learning questions
+
+Current position (2026-09-16, Learning material reuse): native preparation and Search now share
+one conversation-local index catalog, sending changed rows plus complete per-question eligibility.
+61 tests, types, lint and contracts pass.23 saved context packets reconstruct exactly; serialized
+tool-result text decreases35.14% including membership overhead. No paid calls; actual token/cost
+savings remain unmeasured. No semantic policy, DB, UI, migration or dependency changes. Branch
+codex/learning-session-material-reuse; uncommitted, not merged. Report:
+docs/reports/learning-session-material-reuse-20260916.md.
+
+
+## 2026-09-16 — Consolidate the selected working system on local main
+
+Integrated the selected source slice and latest Jira budget control with the current semantic core,
+plus the Rook company workspace, Learning delivery reuse and provider diagnostic fix. Preserved
+both route guards, both historical migration paths and all prior SQL bytes. Installed an independent
+locked environment, verified integration/provider/core behavior and retained raw failures rather
+than silently downgrading checks. Current-system guide and branch-selection manifest identify one
+working checkout. Broad historical fixture/architecture cleanup is explicitly the next phase.
+See docs/reports/consolidation-20260916.md and artifacts/consolidation-20260916/summary.json.

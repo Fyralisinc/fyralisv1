@@ -13,6 +13,7 @@ from fyralis.answering import (
     ReleasedAnswerSegment,
     ReleasedCitation,
 )
+from fyralis.app.source_trial import CompanySourceImportReceiptV1
 from fyralis.connectors import (
     DocumentCheckpoint,
     DocumentEntitlementUpdate,
@@ -58,6 +59,7 @@ from fyralis.evidence import (
     SourceHead,
 )
 from fyralis.foundation import AccessLabel, PrincipalContext, RunHandle
+from fyralis.ingestion import NormalizedEnvelopeV1
 from fyralis.memory import (
     MemoryCommit,
     MemoryEditBatch,
@@ -148,6 +150,8 @@ from fyralis.workflows import (
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "architecture" / "public_api_snapshot.json"
 EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
+    CompanySourceImportReceiptV1,
+    NormalizedEnvelopeV1,
     QuestionRequest,
     ReleasedCitation,
     ReleasedAnswerSegment,
@@ -279,6 +283,7 @@ PUBLIC_PACKAGES = (
     "evaluation",
     "evidence",
     "foundation",
+    "ingestion",
     "memory",
     "objects",
     "retrieval",
@@ -315,6 +320,9 @@ def surface(model: type[BaseModel]) -> dict[str, Any]:
         "properties": schema.get("properties", {}),
         "required": schema.get("required", []),
     }
+    for keyword in ("oneOf", "anyOf", "discriminator"):
+        if keyword in schema:
+            result[keyword] = schema[keyword]
     if "$defs" in schema:
         result["$defs"] = schema["$defs"]
     return result

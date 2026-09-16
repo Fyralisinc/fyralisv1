@@ -44,6 +44,7 @@ class MaterialContext(BaseModel):
     maintenance_source_entry_version_ids: tuple[str, ...] = ()
     prior_assessed_clauses: tuple[dict[str, Any], ...] = ()
     index_update: Literal["replace", "merge"] = "replace"
+    eligible_entry_version_ids: tuple[str, ...] = ()
 
 
 class MaterialRead(BaseModel):
@@ -137,3 +138,26 @@ def read_material(request: LearningHypothesisRequest, ids: tuple[str, ...]) -> M
             return result.model_copy(update={"remaining_entry_version_ids": ids[position:]})
         result = candidate
     return result
+
+
+class LearningMaterialDelivery:
+    """Reuse index text within one conversation, without sharing question authority."""
+
+    def __init__(self) -> None:
+        self._index: dict[str, MaterialIndexEntry] = {}
+
+    def context(self, request: LearningHypothesisRequest) -> MaterialContext:
+        current = material_context(request)
+        changed = tuple(
+            entry for entry in current.index if self._index.get(entry.entry_version_id) != entry
+        )
+        self._index.update((entry.entry_version_id, entry) for entry in changed)
+        return current.model_copy(
+            update={
+                "index": changed,
+                "index_update": "merge",
+                "eligible_entry_version_ids": tuple(
+                    entry.entry_version_id for entry in current.index
+                ),
+            }
+        )

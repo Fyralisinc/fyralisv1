@@ -571,6 +571,33 @@ class AssimilationWorker:
                 self._batches.release_tenant(tenant_id, claim_owner)
         return tuple(results)
 
+    def run_frozen_batch(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        worker_id: str,
+        event_ids: tuple[str, ...],
+    ) -> AssimilationBatchWorkResult:
+        """Claim exactly a preflighted batch before any provider call or State write."""
+        if principal.tenant_id != tenant_id or not worker_id.strip():
+            raise ValueError("frozen batch requires a matching Principal and worker")
+        if self._batches is None or not 1 <= len(event_ids) <= self._batch_policy.target_size:
+            raise ValueError("frozen batch exceeds the configured batch size")
+        owner = f"{worker_id}:{uuid.uuid4().hex}"
+        lease_until = self._clock.now() + self._lease_duration
+        if not self._batches.claim_tenant(tenant_id, owner, lease_until):
+            raise AssimilationEventConflict("tenant batch is leased by another worker")
+        try:
+            recovery = self._batches.recovery_event_ids(tenant_id)
+            if recovery and recovery != event_ids:
+                raise AssimilationEventConflict("another frozen batch requires recovery first")
+            events = self._outbox.claim_outbox_events(tenant_id, event_ids, owner, lease_until)
+            if not events:
+                raise AssimilationEventConflict("frozen batch is unavailable or leased")
+            return self._process_batch(events, principal, owner)
+        finally:
+            self._batches.release_tenant(tenant_id, owner)
+
     def _process_batch(
         self,
         events: tuple[EvidenceRouteEvent, ...],

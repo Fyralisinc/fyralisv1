@@ -95,7 +95,7 @@ class QuestionAnsweringService:
                 "semantic workflow coverage changed during final answer release"
             )
         _revalidate_citations(request, outcome, self._evidence_reader)
-        return _release(request, context, outcome, self._document_catalog)
+        return _release(request, context, outcome, self._document_catalog, self._evidence_reader)
 
     def _coverage(self, request: QuestionRequest) -> ReconciliationCoverageInput:
         inputs = self._coverage_reader.coverage(request.tenant_id, request.principal)
@@ -134,10 +134,17 @@ def _release(
     context: ContextBundle,
     outcome: SemanticRunOutcome,
     document_catalog: DocumentCatalog | None,
+    evidence_reader: EvidenceReader,
 ) -> GroundedAnswer:
     if outcome.disposition != SemanticDisposition.ANSWERED or outcome.answer is None:
         raise QuestionNotAnswered(f"question run ended as {outcome.disposition.value}")
     canonical = {item.handle: item.evidence_id for item in outcome.answer_citations}
+    source_locators = {}
+    for evidence_id in set(canonical.values()):
+        record = evidence_reader.get(request.tenant_id, evidence_id, request.principal)
+        if record is None:
+            raise QuestionCitationError("answer citation became inaccessible during release")
+        source_locators[evidence_id] = record.candidate.source_locator
     context_evidence = {item.handle: item for item in context.visible_evidence}
     segments: list[ReleasedAnswerSegment] = []
     for segment in outcome.answer.segments:
@@ -147,6 +154,7 @@ def _release(
                     handle,
                     canonical[handle],
                     context_evidence.get(handle),
+                    source_locators[canonical[handle]],
                     (
                         None
                         if document_catalog is None
@@ -202,6 +210,7 @@ def _released_citation(
     handle: RunHandle,
     evidence_id: EvidenceId,
     evidence: ContextEvidence | None,
+    source_locator: str,
     metadata: DocumentCitationMetadata | None,
 ) -> ReleasedCitation:
     if metadata is not None:
@@ -218,7 +227,9 @@ def _released_citation(
             source_locator=metadata.source_locator,
         )
     if evidence is None:
-        return ReleasedCitation(handle=handle, evidence_id=evidence_id)
+        return ReleasedCitation(
+            handle=handle, evidence_id=evidence_id, source_locator=source_locator
+        )
     return ReleasedCitation(
         handle=handle,
         evidence_id=evidence_id,
@@ -229,7 +240,7 @@ def _released_citation(
         section_ordinal=evidence.section_ordinal,
         section_kind=evidence.section_kind,
         heading_path=evidence.heading_path,
-        source_locator=evidence.source_locator if evidence.document_key is not None else None,
+        source_locator=source_locator,
     )
 
 

@@ -79,7 +79,10 @@ def test_selection_returns_one_preparation_and_repeats_only_acknowledge():
         assert tools["select_learning_questions"]({"result": {"seeds": []}}) == {
             "seed_ids": ["seed", "later"],
         }
-        assert tools["prepare_learning_question"]({"seed_id": "seed"}) == context
+        again = tools["prepare_learning_question"]({"seed_id": "seed"})
+        assert again["index"] == []
+        assert again["eligible_entry_version_ids"] == context["eligible_entry_version_ids"]
+        assert again["question"] == context["question"]
         prepare.assert_called_once_with("seed")
         select.assert_called_once()
 
@@ -179,5 +182,53 @@ def test_invalid_host_selection_does_not_prepare_and_retains_existing_budget():
             tools["select_learning_questions"]({"result": {"seeds": []}})
         prepare.assert_not_called()
         assert select.call_count == 3
+
+    _drive(invoke, select, prepare)
+
+
+def test_cross_question_reuse_preserves_scoped_reads_and_search_expansion():
+    first = _question()
+    history = first.initial.trajectories[0]
+    current = first.initial.model_copy(
+        update={
+            "seed_id": "later",
+            "trajectories": (history.model_copy(update={"entries": history.entries[:1]}),),
+            "active_synthesized_entries": (),
+            "target_entry_version_id": None,
+        }
+    )
+    later = SimpleNamespace(initial=current, current=lambda: current, submit=Mock(), reject=Mock())
+
+    def search(_questions):
+        nonlocal current
+        current = current.model_copy(update={"trajectories": (history,)})
+        return current
+
+    later.search = search
+    select = Mock(return_value=("seed", "later"))
+    prepare = Mock(side_effect=lambda seed: first if seed == "seed" else later)
+
+    def invoke(tools):
+        full = tools["select_learning_questions"]({"result": {"seeds": []}})["prepared_question"]
+        restricted = tools["prepare_learning_question"]({"seed_id": "later"})
+        assert not restricted["index"]
+        assert len(restricted["eligible_entry_version_ids"]) == 1
+        excluded = next(
+            e["entry_version_id"]
+            for e in full["index"]
+            if e["kind"] == "observed"
+            and e["entry_version_id"] not in restricted["eligible_entry_version_ids"]
+        )
+        with pytest.raises(ValueError, match="issued"):
+            tools["read_learning_material"]({"seed_id": "later", "entry_version_ids": [excluded]})
+        expanded = tools["search_state_history"](
+            {"seed_id": "later", "questions": ["Find the history"]}
+        )
+        assert excluded in expanded["eligible_entry_version_ids"]
+        assert not expanded["index"]  # Present in the catalog, newly eligible here.
+        read = tools["read_learning_material"](
+            {"seed_id": "later", "entry_version_ids": [excluded]}
+        )
+        assert read["entries"][0]["statement"] == history.entries[1].statement
 
     _drive(invoke, select, prepare)

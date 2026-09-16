@@ -979,6 +979,7 @@ def _insert_section_evidence(
         attributes=(
             ("content_digest", section.content_digest),
             ("document_key", occurrence.document_key),
+            *((key, value) for key, value in occurrence.attributes if key == "native_signal_type"),
             ("normalizer_policy_id", revision.normalizer_policy_id),
             ("section_key", section.section_key),
         ),

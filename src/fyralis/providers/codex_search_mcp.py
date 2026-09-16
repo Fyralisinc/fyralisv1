@@ -429,9 +429,7 @@ class CodexSearchMcpServer:
                 with self._execution_lock:
                     # Keep submitted decisions in the opt-in diagnostic receipt, not the
                     # model-visible response or content-free lifecycle event stream.
-                    arguments = (
-                        copy.deepcopy(value) if self._tool_result_sink is not None else None
-                    )
+                    arguments = copy.deepcopy(value) if self._tool_result_sink is not None else None
                     try:
                         result = state_review_tools[operation](value)
                     except (ValueError, TypeError, KeyError) as error:
@@ -700,7 +698,12 @@ class CodexSearchMcpServer:
 
             @self._mcp.tool(name="prepare_learning_question", structured_output=True)
             def prepare_learning_question(seed_id: str) -> MaterialContext:
-                """Prepare a later question or recover material; selection prepares the first."""
+                """Prepare a question: merge changed index rows into the conversation catalog.
+
+                eligible_entry_version_ids replaces this question's complete eligible set.
+                Unchanged rows already delivered for other questions are not repeated.
+                Selection prepares the first question.
+                """
                 # Callbacks emit JSON-shaped material, including strict nested contracts.
                 return MaterialContext.model_validate_json(
                     json.dumps(material_call("prepare_learning_question", {"seed_id": seed_id}))
@@ -727,7 +730,7 @@ class CodexSearchMcpServer:
                     Field(min_length=1, max_length=3),
                 ],
             ) -> MaterialContext:
-                """Search once; merge returned index entries and replace other context fields."""
+                """Search once; merge changed rows and replace this question's eligible set."""
                 return MaterialContext.model_validate_json(
                     json.dumps(
                         material_call(

@@ -1,0 +1,11 @@
+/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main/src/fyralis/app/shared_identity.py:16: cross-component import must use public package fyralis.objects
+/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main/src/fyralis/providers/identity_batch.py:77: providers cannot import later/unapproved component retrieval
+/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main/src/fyralis/providers/codex_cli.py:1171: cross-component import must use public package fyralis.semantic_loop
+/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main/src/fyralis/providers/codex_cli.py:1175: cross-component import must use public package fyralis.semantic_loop
+/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main/src/fyralis/providers/codex_cli.py:1550: cross-component import must use public package fyralis.semantic_loop
+/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main/src/fyralis/providers/codex_cli.py:1305: cross-component import must use public package fyralis.semantic_loop
+/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main/src/fyralis/providers/question_review.py:17: cross-component import must use public package fyralis.semantic_loop
+/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main/src/fyralis/providers/learning_wire.py:9: cross-component import must use public package fyralis.semantic_loop
+/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main/src/fyralis/providers/learning_material.py:8: cross-component import must use public package fyralis.semantic_loop
+/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main/src/fyralis/semantic_loop/admission.py:37: cross-component import must use public package fyralis.objects
+architecture: FAILED (10 violation(s))

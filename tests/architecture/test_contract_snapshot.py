@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from scripts.check_contract_snapshot import (
     PUBLIC_MODELS,
+    PUBLIC_PACKAGES,
     SNAPSHOT,
     current_snapshot,
     exported_contract_models,
@@ -15,6 +16,7 @@ def test_public_contract_snapshot_matches() -> None:
 
 
 def test_every_exported_pydantic_contract_is_snapshotted() -> None:
+    assert "ingestion" in PUBLIC_PACKAGES
     snapshotted = {f"{model.__module__}.{model.__name__}" for model in PUBLIC_MODELS}
     exported = {
         f"{model.__module__}.{model.__name__}"

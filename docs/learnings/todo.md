@@ -1468,3 +1468,15 @@ qualify a controlled comparison with historical and differing-perspective contro
 Preserve the existing bounded per-source review, perspective policy, diagnostic receipts and early
 Object-handle validation. The observed semantic no-change weakness remains open, not fixed or
 reclassified as successful. Current evidence: artifacts/anchor-review-diagnosis-20260915/report.md.
+
+
+## 2026-09-16 — Consolidation before production-readiness cleanup
+
+Explicit user sequencing: consolidate the latest working system first, then clean up and harden.
+Owner: follow-up codebase cleanup. Preserve old branches/worktrees and failed receipts until the
+consolidated main qualification report is reviewed. Retire legacy artifact-dependent evaluation
+paths or make their fixtures portable; address the ten existing architecture boundary findings
+and existing formatting debt separately. No production/deployment claim is implied by integration.
+The migration runner retains the known source-branch component order alongside main; remove that
+compatibility only after every supported source database has upgraded and historical upgrade
+fixtures no longer require it. Never rewrite old migration SQL to remove compatibility.

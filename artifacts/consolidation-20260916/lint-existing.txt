@@ -1,0 +1,23 @@
+E501 Line too long (113 > 100)
+   --> tests/evaluation/test_semantic_compiler_live_qualification.py:280:101
+    |
+278 |     assert all(score_case(item, _ideal_response(item))["passed"] for item in fixtures.values())
+279 |     assert all(
+280 |         "CONSTRUCT THE RESULTING UNDERSTANDING" in CodexCliProvider(CodexCliConfig()).render_prompt(item.request)
+    |                                                                                                     ^^^^^^^^^^^^^
+281 |         for item in fixtures.values()
+282 |     )
+    |
+
+E501 Line too long (104 > 100)
+    --> tests/providers/test_belief_reconciliation.py:1157:101
+     |
+1155 |         "beliefs": [row], "remove": []}], "open_investigations": [],
+1156 |         "investigation_decisions": [], "no_change_evidence_handles": []}
+1157 |     parsed = _parse_belief_reconciliation_response(request, json.dumps({"response": response}).encode())
+     |                                                                                                     ^^^^
+1158 |     assert parsed.objects[0].beliefs[0].statement == request.objects[0].beliefs[0].statement
+1159 |     assert parsed.objects[0].beliefs[0].admission_path is None
+     |
+
+Found 2 errors.

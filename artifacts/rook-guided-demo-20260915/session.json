@@ -1,0 +1,8 @@
+{
+  "database": "fyralis_rook_demo_session_db877fed14",
+  "source": "fyralis_demo_qa_2a11570ed7",
+  "receipts": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main-optional-keep/artifacts/rook-guided-demo-20260915/questions-596eccbb",
+  "port": 8791,
+  "physical_call_limit": 20,
+  "startup_model_calls": 0
+}

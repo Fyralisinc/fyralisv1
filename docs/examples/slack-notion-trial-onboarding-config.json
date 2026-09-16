@@ -1,0 +1,23 @@
+{
+  "installation_generation": 1,
+  "notion_version": "2022-06-28",
+  "oauth": {
+    "notion_api_origin": "https://api.notion.com",
+    "notion_authorize_origin": "https://api.notion.com",
+    "notion_client_id": "replace-with-customer-owned-notion-client-id",
+    "notion_client_secret_reference": {
+      "variable_name": "FYRALIS_NOTION_CLIENT_SECRET"
+    },
+    "public_base_url": "https://replace-with-approved-tunnel.example",
+    "slack_api_origin": "https://slack.com",
+    "slack_authorize_origin": "https://slack.com",
+    "slack_client_id": "replace-with-customer-owned-slack-client-id",
+    "slack_client_secret_reference": {
+      "variable_name": "FYRALIS_SLACK_CLIENT_SECRET"
+    },
+    "state_ttl_seconds": 600
+  },
+  "output_directory": "/tmp/fyralis-company-trial/configuration",
+  "slack_oldest_timestamp": "1.000000",
+  "tenant_id": "replace-with-isolated-company-trial-tenant"
+}

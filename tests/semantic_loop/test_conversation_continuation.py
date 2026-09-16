@@ -5,6 +5,8 @@ import pytest
 from fyralis.app import compose_runtime
 from fyralis.providers import ScriptedProvider
 from fyralis.semantic_loop import (
+    STATE_ONLY_PROMPT_VERSION,
+    STATE_ONLY_PROTOCOL_VERSION,
     RunCapability,
     SemanticDisposition,
     SemanticModelProtocolError,
@@ -28,8 +30,8 @@ def continuation(connection_factory, tenant):
             "capabilities": frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
             "config": _run_request(tenant, viewer, context).config.model_copy(
                 update={
-                    "prompt_version": "semantic-object-state-only-v75-material-uncertainty",
-                    "protocol_version": "capability-calls-v55",
+                    "prompt_version": STATE_ONLY_PROMPT_VERSION,
+                    "protocol_version": STATE_ONLY_PROTOCOL_VERSION,
                 }
             ),
         }

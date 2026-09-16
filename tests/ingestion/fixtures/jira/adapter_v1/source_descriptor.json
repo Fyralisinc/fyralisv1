@@ -1,0 +1,1 @@
+{"authority_notes":"authoritative only for the normalized Jira issue-description projection","descriptor_version":1,"freshness_notes":"sanitized contract fixture; no provider-freshness claim","revision_capability":"full_snapshot_total_order","semantic_role":"attributed Jira issue description","source_instance_id":"jira:acme","source_type":"jira","tenant_id":"tenant-acme"}

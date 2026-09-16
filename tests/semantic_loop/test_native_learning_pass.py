@@ -187,6 +187,28 @@ def test_actual_mcp_whole_pass_uses_one_session(pass_runtime, connection_factory
                 assert not inquiry_lookup.is_error, inquiry_lookup
                 assert inquiry_lookup.structured_content["reference_authority"] == "reuse_only"
 
+                catalog = {}
+
+                def verify_delivery(delivered, expected_context):
+                    from fyralis.providers.learning_material import material_context
+
+                    expected = handles.issue(
+                        material_context(expected_context).model_dump(mode="json")
+                    )
+                    expected_index = {e["entry_version_id"]: e for e in expected.pop("index")}
+                    expected.pop("index_update")
+                    expected.pop("eligible_entry_version_ids")
+                    assert delivered["index_update"] == "merge"
+                    assert delivered["eligible_entry_version_ids"] == list(expected_index)
+                    assert delivered["index"] == [
+                        e for key, e in expected_index.items() if catalog.get(key) != e
+                    ]
+                    catalog.update((e["entry_version_id"], e) for e in delivered["index"])
+                    assert {
+                        key: catalog[key] for key in delivered["eligible_entry_version_ids"]
+                    } == expected_index
+                    assert {key: delivered[key] for key in expected} == expected
+
                 assert len(seed_ids) == 2
                 for index, seed_id in enumerate(seed_ids):
                     if index == 0:
@@ -201,12 +223,8 @@ def test_actual_mcp_whole_pass_uses_one_session(pass_runtime, connection_factory
                             "Learning result is in structuredContent."
                         )
                         prepared_context = prepared.structured_content
-                    from fyralis.providers.learning_material import material_context
-
                     _, initial_context = loop._load_learning_conversation(request, seed_id)
-                    assert prepared_context == handles.issue(
-                        material_context(initial_context).model_dump(mode="json")
-                    )
+                    verify_delivery(prepared_context, initial_context)
                     if reject_second is False:
                         entry = initial_context.trajectories[0].entries[0]
                         exact = await session.call_tool(
@@ -264,17 +282,7 @@ def test_actual_mcp_whole_pass_uses_one_session(pass_runtime, connection_factory
                     )
                     assert not found.is_error, found
                     _, context = loop._load_learning_conversation(request, seed_id)
-                    assert found.structured_content == handles.issue(
-                        material_context(context, initial_context).model_dump(mode="json")
-                    )
-                    before_index = {e["entry_version_id"]: e for e in prepared_context["index"]}
-                    updates = {e["entry_version_id"]: e for e in found.structured_content["index"]}
-                    assert before_index | updates == {
-                        handles.issue({"entry_version_id": e.entry_version_id})[
-                            "entry_version_id"
-                        ]: handles.issue(e.model_dump(mode="json"))
-                        for e in material_context(context).index
-                    }
+                    verify_delivery(found.structured_content, context)
                     if index:
                         assert context.active_synthesized_entries
                     model.write = index == 0

@@ -1,5 +1,14 @@
 # Fyralis v1
 
+## Current working checkout
+
+The selected system is consolidated on local `main` in
+`/Users/rachinkalakheti/Documents/ChatGPT/fyralis-main` (September 16, 2026).
+Start with [the current-system guide](docs/runbooks/current-system.md) for setup, entrypoints,
+validation and known limits. Historical branches and worktrees are retained as evidence;
+production-readiness cleanup is a separate next step.
+
+
 This repository implements Fyralis as a modular monolith. Phases 0–7 provide executable contracts,
 immutable Evidence, exact Object identity, a PostgreSQL Semantic Memory core with trusted
 cited-language admission, deterministic authorized Retrieval and a journaled scripted Semantic
@@ -18,6 +27,11 @@ foundation -> evidence -> objects -> memory -> retrieval -> semantic_loop -> wor
 `evaluation` depends only on public contracts and test doubles.
 
 ## Commands
+
+For real Slack, Jira and Notion snapshots, follow the
+[local company-source runbook](docs/runbooks/company-sources-local-v1.md). It covers scoped capture,
+combined import, bounded Assimilation, independent Learning and source-cited questions.
+Live-account qualification and continuous synchronization remain separate gates.
 
 ```bash
 make setup         # create the uv environment

@@ -9086,3 +9086,58 @@ existing exact identity/citation authority. Review regrouping remains deferred; 
 does not qualify consistent autonomous stale-answer repair. No new paid run or remote push is part
 of this integration. Full prior receipts remain local and archived; commit compact proof records
 and their content manifest alongside the tested code.
+
+## 2026-09-15 — Ground the guided demo in qualified recorded answers
+
+The user accepted bounded QA and authorized moving forward with the guided demo. Present exact
+saved answers and source excerpts as a labeled recorded tour; separate explicitly submitted live
+questions using the current answering service on an isolated clone. Preserve incomplete/failed
+cases as such. Browsing, reload and citation inspection make no provider calls. This is a local
+presentation layer, not another ingestion/learning runtime or hosted product deployment. Live
+questions remain public-scope, bounded and read-only with respect to company memory.
+
+## 2026-09-15 — Make persisted company understanding the primary demo
+
+The user requested a serious demo rather than the recorded-answer tour. Use the actual public
+company memory for navigation, State, history, sources and findings. Retain the labeled tour only
+as an optional introduction. Grounded references show connections without inferring ownership or
+causation. Historical views follow recorded knowledge cutoffs; latest live QA is visibly separate.
+Use the existing answering runtime on the session clone; introduce no second semantic runtime.
+
+## 2026-09-16 — Reveal depth progressively
+
+The user rejected simultaneous presentation of company data as overwhelming. Default to a single
+Harbor question and a next step, with full answers and evidence behind disclosure. Preserve the
+workspace as optional exploration; don't make visitors learn its navigation before the story.
+
+## 2026-09-16 — Focus without a forced sequence
+
+Default to a small project selection with immediately visible actual understanding. Keep navigation
+available and deeper answers collapsed. This supersedes the staged chapter entrance.
+
+## 2026-09-16 — Reuse native Learning indexes within a conversation
+
+The extensive campaign measured418,992 characters of identical index repetitions within sessions.
+This new evidence justifies revisiting the earlier decision not to add cross-question index reuse.
+Maintain one ephemeral catalog and send complete eligible references per question plus changed
+index rows. Reuse is delivery compression only; runtime question membership and citation authority
+remain unchanged. No persisted cache, configurable alternate path or shared semantic-policy change.
+
+
+## 2026-09-16 — Consolidate current core, source ingestion, demo and Learning delivery
+
+Select main 5d47259c as the semantic baseline, port the qualified source slice from 94ef83b7,
+include the later Jira bootstrap-budget control from 432c2cd5, and carry the latest uncommitted
+Rook workspace and Learning material reuse. Preserve existing identity route holds and require
+both identity readiness and source readiness before ordinary routing. Reuse the current workflow,
+Search, State and Learning implementation rather than importing older donor semantic code.
+
+Combine source and Rook signal definitions under signal-types-v7. Keep all 141 historical SQL
+references from both branch manifests byte-identical; the merged manifest has 80 unique migrations.
+The migration runner accepts the two known historical component orders and rejects unrelated
+holes, unknown migrations or changed checksums. Current semantic prompt/protocol defaults and
+identity/State policy remain those of selected main; native Learning delivery is the intended
+wrapper change. The source test explicitly budgets 100,000 prompt characters without weakening
+the default guard. Archive numbered runtime/test/SQL copies outside active discovery roots.
+No old branches, receipts, databases or credentials are deleted; cleanup and production hardening
+remain a distinct next phase. No new live qualification or remote publication is implied.

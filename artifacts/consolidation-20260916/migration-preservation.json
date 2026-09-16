@@ -1,0 +1,707 @@
+[
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/evidence/001_schema.sql",
+    "sha256": "88cfc22a881f03819d9fb3a240fd015b77a9513d077df935d6398cbe81aad424"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/evidence/002_ledger.sql",
+    "sha256": "6d90d8efc31bb7a2630bfdeae45c7c9179f7a605fccbec9931eecac364089cfb"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/evidence/003_search_indexes.sql",
+    "sha256": "4449477dcc23ad9238f11de684ee1b4ca2300c5fab9b3ab7da6d5eb726cdda76"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/evidence/004_document_revisions.sql",
+    "sha256": "72525403fedf979e62ccb3b286c2a4656f05c10208746693af8f55f73ed854f9"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/evidence/005_document_entitlements.sql",
+    "sha256": "542e5903c25bcf96aa90822c8181c9aadb689b611d34e3df4c24547189f620f5"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/evidence/006_document_indexes.sql",
+    "sha256": "37e1a4f3d4d97171cf1ee168cea38eda197167f16d9b6d7e4e1e88a6fd9c9307"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/evidence/007_document_integrity.sql",
+    "sha256": "b0c07baa46740ec5ea864303f9fdc2c950995cd72479ee93867c9788db601c8d"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/evidence/008_identity_route_hold.sql",
+    "sha256": "dba0c5900867dd6388d5a5742f4bb396a80162f3d7e251407be554cea0724ce4"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/001_schema.sql",
+    "sha256": "19da10a9d1d6b49fce5af3f9dc0ca7b618eec081f83aa103804ce0e1d8c0621a"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/002_identity.sql",
+    "sha256": "d74ef36f683285f3580858bfe7e781841df9bbf729d7b0358d7d058506e5e027"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/003_retrieval_cutoffs.sql",
+    "sha256": "59bbf9cf8c4f22c75f0fa815576ad788b960e8b425af904c3c806aa665da589e"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/004_merges.sql",
+    "sha256": "5a40afa10879ab9e6e3bfb49a26292837b95cdf7c6ed025a1daf3cb46c02caad"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/005_historical_cutoff_integrity.sql",
+    "sha256": "111e734dc20f0dc161b7edd7004fbabf935955058b69950e1af33a9a64765798"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/006_evidence_object_postings.sql",
+    "sha256": "542356eb66df47705c0e435840944b265dee16886a9a651797a2be785db9e8e6"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/007_identity_discovery.sql",
+    "sha256": "abb6b2c4b82fa1bec67287a765d040524c9a834dda61e1c51d481d9b3c445e84"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/008_identity_alias_support.sql",
+    "sha256": "daffd616421f0b0640bd6bebeaa2884bd6db63b8fd4d421c9cd7a73551f73dca"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/009_identity_reference_support.sql",
+    "sha256": "28e83f237ad332b51238d68644b12cf4f891d5d32b1d625f67a117f6bd74f2eb"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/010_identity_invalidation_receipts.sql",
+    "sha256": "84100b4a0c2daa7a7d64af6d58d51199b55c4264ff2dbd332c562c58b4520da4"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/011_identity_correction_support.sql",
+    "sha256": "3a5a577761d332d101c917e22d8820718f129f8b0354a84e3336c939c3443bfd"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/012_attributed_bindings.sql",
+    "sha256": "785a48a7e6564973c35f31e0b4237662568537019951a3f83e23db7e44d1d5d2"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/objects/013_identity_label_search.sql",
+    "sha256": "ca8a4e6263834df7e62421dc7cf3a1c7173754ae5d5f62257aa90527b608de12"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/connector_runtime/001_document_sync.sql",
+    "sha256": "39b4b2958baeba53b14c0ce9063cd083341497359679dfcd459d199d7997d140"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/memory/001_schema.sql",
+    "sha256": "55df6b7859d33ed01a77adbf7c3ca97f4db30d90ce1618caa75274f3cffbc30e"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/memory/002_ledger.sql",
+    "sha256": "78fa9324a7f37cb6c61578f30fdcf43793f11879d531c42fac5df197541d1176"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/memory/003_retrieval_cutoffs.sql",
+    "sha256": "dc433a9f5fda0a80414cde4aa955e7fe4ec8572aad5bb17cefebe10fcce28dd3"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/memory/004_search_indexes.sql",
+    "sha256": "96bb1b79a1eaf3c573c2970667e57337bdcc274146a9cf99068b147e43686bdd"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/memory/005_historical_cutoff_integrity.sql",
+    "sha256": "6b9179edb80bfd6de6598fdfd42159ac3e46c88b10938eb5997e6defe998780e"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/retrieval/001_embeddings.sql",
+    "sha256": "1cc917c5d0a25258567c25c57cc3d7b6c4eb8b47d743dcd9e7a903d4ac4a1126"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/retrieval/002_evidence_embeddings.sql",
+    "sha256": "3975399833e9a51490370ea1d70aebbdb205baa73e51111fa53be69a7529253e"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/retrieval/003_state_discovery.sql",
+    "sha256": "47f792ca60c063dce25ca65469ff349b6ac50f48eed0960790a234b863e2a3bc"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/001_schema.sql",
+    "sha256": "ad73d976e3207c45016a9608371a9c9e94f28ed7ca2a4bbda6a936582d6f99a0"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/002_journal.sql",
+    "sha256": "f4246c403a21c962e40c488d526a634734df94dae4aee1bfc7f419dc9033ab99"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/003_run_leases.sql",
+    "sha256": "9af27ce8f68c11399a60f0d42c8b33e54c9d90ed44d3a7074a4ee7ccc3fb0a97"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/004_investigations.sql",
+    "sha256": "4037620beb4526af13e8c8ea3838d67e727c48eebf786c42ed141e088c5f4a08"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/005_investigation_selectivity.sql",
+    "sha256": "2b1c59460c714536832314ee5163bbc8e2e27b1dca8ce053951d8d0e35acba90"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/006_object_local_state.sql",
+    "sha256": "f14727de3b15c3b707a2baa7af4ce3af70208affa7d47e76da639ee6d65151f5"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/007_investigation_settlement.sql",
+    "sha256": "c65ba604549c0991a342adc16e19e67190353d98af71de96a5c5ac133ed49b4d"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/008_object_state_formation_context.sql",
+    "sha256": "821c2ca67597349c74171ab9fc9400ada095c35b90c8c6de7ddb89b789f5bb03"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/009_object_state_entries.sql",
+    "sha256": "0682b4348d408ff162aabe25f83ff979cf30f980ce3407756b5ee3fa33de7eff"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/010_synthesized_state_lineage.sql",
+    "sha256": "5d9528feb0f86193c7fdad5cc4e291412ad06928b9bf065f7460f4408c1c25cc"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/011_learning_invocations.sql",
+    "sha256": "9d39b981558833f03dff9aaedc995aa711329962fc82fe5833e17288217f65b5"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/012_learning_checkpoint.sql",
+    "sha256": "cdbf4232ae3a3345457edf4af2bb7f8970fec74ee10926ff73aa1797af0612d7"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/013_object_state_dimensions.sql",
+    "sha256": "50efcd168bfbf74ee9b5c1d0c147946697f21d9f5c3a8f36e0fbd3ac59ebc9cf"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/014_state_semantic_compiler.sql",
+    "sha256": "7e05a65b9ee7abae41bb2d1c5398200fb494988079a45257f0992f758a933704"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/015_object_state_entry_capacity.sql",
+    "sha256": "15cf44558888399d3ff55e05f602b7e773dd84f1c323e15384eb5a047c584e48"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/016_scientific_learning.sql",
+    "sha256": "9ed4eefa6f6547aa211d0fe9b6c8815e7f33343683053a6385b4807299ed3962"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/017_scientific_learning_v4.sql",
+    "sha256": "e1e4eabc9f85d6bcac7b5ee0f9c6dc375484f6433443f21c8c4767858beb3c77"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/018_scientific_learning_v5.sql",
+    "sha256": "a0c8f0b4303eabe7da9adf64ba74052f956d41bf3b21c37c47af1c4e075c0924"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/019_scientific_learning_v6.sql",
+    "sha256": "cd0c101ea9fb3e28f3f09cdfe69f262b4687d2643c8a703fb1be4cc8f1ef2380"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/020_scientific_learning_v7.sql",
+    "sha256": "45ee97820cca4ef9b2287fdf607b3b1fefbcf07b36fe7cb58d0a8bdc657f6146"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/021_scientific_learning_v8.sql",
+    "sha256": "0ef46803b8a39465da70dbed3237175d19ab8a6d19c13355620d2a171c391279"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/022_scientific_learning_v9.sql",
+    "sha256": "ced33a55de604c2a5a8b965f8b8f3ecfbc67fcdec8956d6242ce093ffe7de1a4"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/023_scientific_learning_v10.sql",
+    "sha256": "3bd38d05b386e562309c378561b1843a4871d9d8869a310c2504e717c9a18c6a"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/024_scientific_learning_v11.sql",
+    "sha256": "e1d58e143135cabdbc2b110ff6c5bcb3c4b989fd9ffc007e0b20e180b4e36981"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/025_investigation_question_capacity.sql",
+    "sha256": "94a79595bef92a2cad5f4d9bf7a290129d4545125c8c12d162569a1a4e918d06"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/026_scientific_learning_v12.sql",
+    "sha256": "1cfb2b675f191e412179fa62e0ff0ff7bb03eeb6be5f22ad65742ce69e9b8a9c"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/027_scientific_learning_v13.sql",
+    "sha256": "52769d9e2e6c281abcfeca30d3709ef97c55b5650221aae27895b3d951bbc36d"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/028_scientific_learning_v14.sql",
+    "sha256": "82ef71dec87080d4cb7625604e063e455303d78920814209af32330076604f90"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/029_investigation_state_access.sql",
+    "sha256": "48e7704bc8764ee095471127af043293b9f4aec1b4a6a5dbae0f909385b4c34a"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/030_scientific_learning_v15.sql",
+    "sha256": "29ff2237040ef2329b3d225959ad08350d07e682f6aedc45eb521f910ae06b82"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/031_learning_meaning_assessment.sql",
+    "sha256": "82b9d1a05b594cde9f0611ac7b9a99cd2e2f41177b4a6e2d72a64159db5fb8b0"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/032_learning_reference_repair.sql",
+    "sha256": "205be2eb74552ee962b20f7e74b4279c8fe6706c78c8aa31ca420e035224995c"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/033_state_evidence_capacity.sql",
+    "sha256": "e75a21c54c49074ff88247cddbe9d18347087174807cbed71567f1e803f9790f"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/034_learning_inquiry_basis_repair.sql",
+    "sha256": "c8e2b6b29a6ff14d5e3a7073a51080e1f0d8ef7642e65e623e190b3f4f0d8b01"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/034_background_learning.sql",
+    "sha256": "b1fcc43a2a396fa2bbcb10acc237739204fc20cf18d879fc22171525c4062009"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/035_background_learning_fallback.sql",
+    "sha256": "9a6ea052fd57f0b992ca57a465d275dc8267288633c19e11169ff235c1583665"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/036_inline_search_replay.sql",
+    "sha256": "1f1c445f58cbab15798cfba11e8d1605abcf9bde245fc93c132f26c6ca09b86c"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/037_learning_conversations.sql",
+    "sha256": "0680de263c1002aceb4e3e314c450c2ef8df0813ffb4a04da95554037413c5d3"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/038_learning_passes.sql",
+    "sha256": "f846dcb8c3568922f6ed4bcfd8cd6586dfe0ce481788e70b44d75e13dd444d36"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/039_investigation_novelty.sql",
+    "sha256": "320f232dd7bcbce632f3b8d4f19403d3f42acd8d60a2a8c9dae4ceb8410ff6ee"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/semantic_runs/040_learning_pending_work.sql",
+    "sha256": "c71ca4f3669cb4707fd2274ef5e64739917acde0a0c699af21d607b74fa71cc5"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/workflow_assimilation/001_jobs.sql",
+    "sha256": "4ac9474db608cd05d5698ad541a98f80f28d8e2fdd0d8b8ff55d8b3293fa3870"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/workflow_assimilation/002_batches.sql",
+    "sha256": "4c8ca784d83e8842ed5cfd1405dc23c496815330d8e7ff16319e221b98d9c3c4"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/workflow_assimilation/003_reconciliation_fence_indexes.sql",
+    "sha256": "a515abc40cc78ce1a3a8dbf5f5c0894ded505eab80fce32a768530160fd54118"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/workflow_assimilation/004_shared_identity.sql",
+    "sha256": "0ba0c5825233b37340a9260f670d097d782aab30179bbc557fa262b02894e581"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/workflow_assimilation/005_identity_recovery.sql",
+    "sha256": "8dd1f23e48d0b76162a3fa1a15ca046a64f194a07ebae5a83c2f6a549fa5d939"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/workflow_reconciliation/001_schema.sql",
+    "sha256": "8a81de39a53413923366e7fb0acfae663eb11d5f0cb2343da9dfa63c45da53c0"
+  },
+  {
+    "baseline": "5d47259c",
+    "path": "migrations/workflow_reconciliation/002_admissions.sql",
+    "sha256": "9b443b1b7d891d5246025d3951d74810b5450df5c46fca8fc5062b83828900be"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/evidence/001_schema.sql",
+    "sha256": "88cfc22a881f03819d9fb3a240fd015b77a9513d077df935d6398cbe81aad424"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/evidence/002_ledger.sql",
+    "sha256": "6d90d8efc31bb7a2630bfdeae45c7c9179f7a605fccbec9931eecac364089cfb"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/evidence/003_search_indexes.sql",
+    "sha256": "4449477dcc23ad9238f11de684ee1b4ca2300c5fab9b3ab7da6d5eb726cdda76"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/evidence/004_document_revisions.sql",
+    "sha256": "72525403fedf979e62ccb3b286c2a4656f05c10208746693af8f55f73ed854f9"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/evidence/005_document_entitlements.sql",
+    "sha256": "542e5903c25bcf96aa90822c8181c9aadb689b611d34e3df4c24547189f620f5"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/evidence/006_document_indexes.sql",
+    "sha256": "37e1a4f3d4d97171cf1ee168cea38eda197167f16d9b6d7e4e1e88a6fd9c9307"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/evidence/007_document_integrity.sql",
+    "sha256": "b0c07baa46740ec5ea864303f9fdc2c950995cd72479ee93867c9788db601c8d"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/evidence/008_ingestion_route_readiness.sql",
+    "sha256": "ca69dde156dd40be3d98423968ac7a72ad07356aeed1f42d5465feef46510852"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/objects/001_schema.sql",
+    "sha256": "19da10a9d1d6b49fce5af3f9dc0ca7b618eec081f83aa103804ce0e1d8c0621a"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/objects/002_identity.sql",
+    "sha256": "d74ef36f683285f3580858bfe7e781841df9bbf729d7b0358d7d058506e5e027"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/objects/003_retrieval_cutoffs.sql",
+    "sha256": "59bbf9cf8c4f22c75f0fa815576ad788b960e8b425af904c3c806aa665da589e"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/objects/004_merges.sql",
+    "sha256": "5a40afa10879ab9e6e3bfb49a26292837b95cdf7c6ed025a1daf3cb46c02caad"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/objects/005_historical_cutoff_integrity.sql",
+    "sha256": "111e734dc20f0dc161b7edd7004fbabf935955058b69950e1af33a9a64765798"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/objects/006_evidence_object_postings.sql",
+    "sha256": "542356eb66df47705c0e435840944b265dee16886a9a651797a2be785db9e8e6"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/ingestion/001_custody_readiness.sql",
+    "sha256": "9082461e94342912264067a6398f43be7418ea438dbe053496c7cc23aa833495"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/connector_runtime/001_document_sync.sql",
+    "sha256": "39b4b2958baeba53b14c0ce9063cd083341497359679dfcd459d199d7997d140"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/memory/001_schema.sql",
+    "sha256": "55df6b7859d33ed01a77adbf7c3ca97f4db30d90ce1618caa75274f3cffbc30e"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/memory/002_ledger.sql",
+    "sha256": "78fa9324a7f37cb6c61578f30fdcf43793f11879d531c42fac5df197541d1176"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/memory/003_retrieval_cutoffs.sql",
+    "sha256": "dc433a9f5fda0a80414cde4aa955e7fe4ec8572aad5bb17cefebe10fcce28dd3"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/memory/004_search_indexes.sql",
+    "sha256": "96bb1b79a1eaf3c573c2970667e57337bdcc274146a9cf99068b147e43686bdd"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/memory/005_historical_cutoff_integrity.sql",
+    "sha256": "6b9179edb80bfd6de6598fdfd42159ac3e46c88b10938eb5997e6defe998780e"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/retrieval/001_embeddings.sql",
+    "sha256": "1cc917c5d0a25258567c25c57cc3d7b6c4eb8b47d743dcd9e7a903d4ac4a1126"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/retrieval/002_evidence_embeddings.sql",
+    "sha256": "3975399833e9a51490370ea1d70aebbdb205baa73e51111fa53be69a7529253e"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/retrieval/003_state_discovery.sql",
+    "sha256": "47f792ca60c063dce25ca65469ff349b6ac50f48eed0960790a234b863e2a3bc"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/001_schema.sql",
+    "sha256": "ad73d976e3207c45016a9608371a9c9e94f28ed7ca2a4bbda6a936582d6f99a0"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/002_journal.sql",
+    "sha256": "f4246c403a21c962e40c488d526a634734df94dae4aee1bfc7f419dc9033ab99"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/003_run_leases.sql",
+    "sha256": "9af27ce8f68c11399a60f0d42c8b33e54c9d90ed44d3a7074a4ee7ccc3fb0a97"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/004_investigations.sql",
+    "sha256": "4037620beb4526af13e8c8ea3838d67e727c48eebf786c42ed141e088c5f4a08"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/005_investigation_selectivity.sql",
+    "sha256": "2b1c59460c714536832314ee5163bbc8e2e27b1dca8ce053951d8d0e35acba90"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/006_object_local_state.sql",
+    "sha256": "f14727de3b15c3b707a2baa7af4ce3af70208affa7d47e76da639ee6d65151f5"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/007_investigation_settlement.sql",
+    "sha256": "c65ba604549c0991a342adc16e19e67190353d98af71de96a5c5ac133ed49b4d"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/008_object_state_formation_context.sql",
+    "sha256": "821c2ca67597349c74171ab9fc9400ada095c35b90c8c6de7ddb89b789f5bb03"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/009_object_state_entries.sql",
+    "sha256": "0682b4348d408ff162aabe25f83ff979cf30f980ce3407756b5ee3fa33de7eff"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/010_synthesized_state_lineage.sql",
+    "sha256": "5d9528feb0f86193c7fdad5cc4e291412ad06928b9bf065f7460f4408c1c25cc"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/011_learning_invocations.sql",
+    "sha256": "9d39b981558833f03dff9aaedc995aa711329962fc82fe5833e17288217f65b5"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/012_learning_checkpoint.sql",
+    "sha256": "cdbf4232ae3a3345457edf4af2bb7f8970fec74ee10926ff73aa1797af0612d7"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/013_object_state_dimensions.sql",
+    "sha256": "50efcd168bfbf74ee9b5c1d0c147946697f21d9f5c3a8f36e0fbd3ac59ebc9cf"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/014_state_semantic_compiler.sql",
+    "sha256": "7e05a65b9ee7abae41bb2d1c5398200fb494988079a45257f0992f758a933704"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/015_object_state_entry_capacity.sql",
+    "sha256": "15cf44558888399d3ff55e05f602b7e773dd84f1c323e15384eb5a047c584e48"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/016_scientific_learning.sql",
+    "sha256": "9ed4eefa6f6547aa211d0fe9b6c8815e7f33343683053a6385b4807299ed3962"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/017_scientific_learning_v4.sql",
+    "sha256": "e1e4eabc9f85d6bcac7b5ee0f9c6dc375484f6433443f21c8c4767858beb3c77"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/018_scientific_learning_v5.sql",
+    "sha256": "a0c8f0b4303eabe7da9adf64ba74052f956d41bf3b21c37c47af1c4e075c0924"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/019_scientific_learning_v6.sql",
+    "sha256": "cd0c101ea9fb3e28f3f09cdfe69f262b4687d2643c8a703fb1be4cc8f1ef2380"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/020_scientific_learning_v7.sql",
+    "sha256": "45ee97820cca4ef9b2287fdf607b3b1fefbcf07b36fe7cb58d0a8bdc657f6146"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/021_scientific_learning_v8.sql",
+    "sha256": "0ef46803b8a39465da70dbed3237175d19ab8a6d19c13355620d2a171c391279"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/022_scientific_learning_v9.sql",
+    "sha256": "ced33a55de604c2a5a8b965f8b8f3ecfbc67fcdec8956d6242ce093ffe7de1a4"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/023_scientific_learning_v10.sql",
+    "sha256": "3bd38d05b386e562309c378561b1843a4871d9d8869a310c2504e717c9a18c6a"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/024_scientific_learning_v11.sql",
+    "sha256": "e1d58e143135cabdbc2b110ff6c5bcb3c4b989fd9ffc007e0b20e180b4e36981"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/025_investigation_question_capacity.sql",
+    "sha256": "94a79595bef92a2cad5f4d9bf7a290129d4545125c8c12d162569a1a4e918d06"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/026_scientific_learning_v12.sql",
+    "sha256": "1cfb2b675f191e412179fa62e0ff0ff7bb03eeb6be5f22ad65742ce69e9b8a9c"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/027_scientific_learning_v13.sql",
+    "sha256": "52769d9e2e6c281abcfeca30d3709ef97c55b5650221aae27895b3d951bbc36d"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/028_scientific_learning_v14.sql",
+    "sha256": "82ef71dec87080d4cb7625604e063e455303d78920814209af32330076604f90"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/029_investigation_state_access.sql",
+    "sha256": "48e7704bc8764ee095471127af043293b9f4aec1b4a6a5dbae0f909385b4c34a"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/030_scientific_learning_v15.sql",
+    "sha256": "29ff2237040ef2329b3d225959ad08350d07e682f6aedc45eb521f910ae06b82"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/031_learning_meaning_assessment.sql",
+    "sha256": "82b9d1a05b594cde9f0611ac7b9a99cd2e2f41177b4a6e2d72a64159db5fb8b0"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/032_learning_reference_repair.sql",
+    "sha256": "205be2eb74552ee962b20f7e74b4279c8fe6706c78c8aa31ca420e035224995c"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/033_state_evidence_capacity.sql",
+    "sha256": "e75a21c54c49074ff88247cddbe9d18347087174807cbed71567f1e803f9790f"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/semantic_runs/034_background_learning.sql",
+    "sha256": "b1fcc43a2a396fa2bbcb10acc237739204fc20cf18d879fc22171525c4062009"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/workflow_assimilation/001_jobs.sql",
+    "sha256": "4ac9474db608cd05d5698ad541a98f80f28d8e2fdd0d8b8ff55d8b3293fa3870"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/workflow_assimilation/002_batches.sql",
+    "sha256": "4c8ca784d83e8842ed5cfd1405dc23c496815330d8e7ff16319e221b98d9c3c4"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/workflow_assimilation/003_reconciliation_fence_indexes.sql",
+    "sha256": "a515abc40cc78ce1a3a8dbf5f5c0894ded505eab80fce32a768530160fd54118"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/workflow_reconciliation/001_schema.sql",
+    "sha256": "8a81de39a53413923366e7fb0acfae663eb11d5f0cb2343da9dfa63c45da53c0"
+  },
+  {
+    "baseline": "94ef83b7",
+    "path": "migrations/workflow_reconciliation/002_admissions.sql",
+    "sha256": "9b443b1b7d891d5246025d3951d74810b5450df5c46fca8fc5062b83828900be"
+  }
+]

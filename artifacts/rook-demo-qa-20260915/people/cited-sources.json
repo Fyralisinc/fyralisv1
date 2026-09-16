@@ -1,0 +1,518 @@
+[
+  {
+    "content": "# July allocation\nAnchor \u2014 Priya driving; Evan reviewing storage changes. Quarry \u2014 Evan driving.\nLoom \u2014 Farah research decision, Ben experiments, Luis engine integration; Sara/Nikhil evaluation.\nLens \u2014 Sara, with Mei on capture manifests. Harbor \u2014 Alex Chen engineering, Noah product.\nRelay \u2014 Alex Morgan SDK, Bea examples, Grace customer check. Cedar \u2014 Ilya; Farah protects two\nuninterrupted research days each week. Cedar is not on the Harbor release checklist.\n\nHana owns fault-injection acceptance, not the feature implementations. Tomas/Leo own operational\nreadiness tasks. Zoe reviews isolation. Oscar and Sofia own the console work. Help on another team's\nticket does not automatically change the delivery owner; put staffing changes in writing.\nAlex Chen plans leave August 10\u201321. We will name coverage closer to the date.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.notion.content"
+      ],
+      [
+        "surface",
+        "Engineering / July allocation"
+      ]
+    ],
+    "evidence_id": "ev_e628dd9b8a1cdff433d8f5998cf31de5",
+    "recorded_at": "2026-07-02T18:55:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "document",
+    "author_locator": "U03",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/notion/july-allocation",
+    "source_item_key": "july-allocation",
+    "evidence_sequence": 12,
+    "source_created_at": "2026-07-02T18:55:00+05:45",
+    "source_updated_at": "2026-07-02T18:55:00+05:45",
+    "source_instance_id": "rook:notion",
+    "access_compartments": [],
+    "stable_payload_digest": "e172df7b2812c4523bd1e7758d98371406dba01ff180b4b03a6e1d2b8b377e15",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "The cancellation callback can arrive after the epoch changes. I don't yet know if that explains\nthe tail or just the restart weirdness. Luis, can we walk through the ack lifetime after standup?",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.slack.content"
+      ],
+      [
+        "surface",
+        "#proj-anchor"
+      ]
+    ],
+    "evidence_id": "ev_b33419eb74631221c0c64210822c4ade",
+    "recorded_at": "2026-07-14T16:53:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U05",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/slack/S025",
+    "source_item_key": "S025",
+    "evidence_sequence": 57,
+    "source_created_at": "2026-07-14T16:53:00+05:45",
+    "source_updated_at": "2026-07-14T16:53:00+05:45",
+    "source_instance_id": "rook:slack",
+    "access_compartments": [],
+    "stable_payload_digest": "a6cf8480f0c42c7acd7754cf36c53893294108e7650ff1eb8992564969caffc9",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "[09:31] Priya: Pairing could use more than a spare hour. Cancellation and recovery touch the same boundary.\n[09:32] Mina: I'll propose a bounded allocation change, with an explicit receiving owner for Anchor.\n[09:33] Evan: I can consider it if QRY-32 gets a real implementer. Still want to review the storage part.\n[09:34] Mei: One task is possible; the whole cold-tier roadmap isn't.\n[09:35] Farah: I keep Loom's research decision. This shouldn't turn into a silent reporting-line change.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.standup.content"
+      ],
+      [
+        "surface",
+        "Engineering coordination / excerpt"
+      ]
+    ],
+    "evidence_id": "ev_78cd63b672c7c2ac584deeec5e0739b8",
+    "recorded_at": "2026-07-15T15:30:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U03",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/standup/T011",
+    "source_item_key": "T011",
+    "evidence_sequence": 61,
+    "source_created_at": "2026-07-15T15:15:00+05:45",
+    "source_updated_at": "2026-07-15T15:30:00+05:45",
+    "source_instance_id": "rook:standup",
+    "access_compartments": [],
+    "stable_payload_digest": "a7c452ca5c1d55452f723bdf797e4d499fc2d8abf46db079466e7675bec6e99c",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "Proposed for tomorrow: Priya pairs with Luis on cancellation/epochs through Aug 7. Evan takes Anchor\ndelivery, including coordinating Hana/Tomas. Farah keeps Loom research direction. Evan, please confirm.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.slack.content"
+      ],
+      [
+        "surface",
+        "#eng"
+      ]
+    ],
+    "evidence_id": "ev_2510b02fe12cb28c5b7add6fcae24e82",
+    "recorded_at": "2026-07-15T17:45:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U03",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/slack/S027",
+    "source_item_key": "S027",
+    "evidence_sequence": 62,
+    "source_created_at": "2026-07-15T17:45:00+05:45",
+    "source_updated_at": "2026-07-15T17:45:00+05:45",
+    "source_instance_id": "rook:slack",
+    "access_compartments": [],
+    "stable_payload_digest": "0c5df084f8da6d6b62c2e392315f9f3cee928396bc7a0c4e675aafaf8cdb4744",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "Confirmed from July 16. I can own Anchor delivery. Need Mei to take the QRY-32 idle-buffer task so\nQuarry doesn't stall entirely; I'll still review its storage change.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.slack.content"
+      ],
+      [
+        "surface",
+        "#eng"
+      ],
+      [
+        "parent_item_id",
+        "S027"
+      ]
+    ],
+    "evidence_id": "ev_776fda22b45fdcc04680750ec11c6879",
+    "recorded_at": "2026-07-15T18:09:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U06",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/slack/S028",
+    "source_item_key": "S028",
+    "evidence_sequence": 63,
+    "source_created_at": "2026-07-15T18:09:00+05:45",
+    "source_updated_at": "2026-07-15T18:09:00+05:45",
+    "source_instance_id": "rook:slack",
+    "access_compartments": [],
+    "stable_payload_digest": "79c1b392cd1474d15cf18b1c5a42499b542553950a136436359e5220b7318726",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "Assignee: Priya Nair \u2192 Evan Brooks. Status: In Progress.\nMina's staffing change effective today. Evan owns Anchor delivery/acceptance coordination. Priya\nremains technical reviewer while pairing with Luis on cancellation. This issue is not Loom leadership.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.jira.content"
+      ],
+      [
+        "surface",
+        "ANC-41 / restart acceptance recipe"
+      ],
+      [
+        "action",
+        "issue_updated"
+      ],
+      [
+        "source_container",
+        "ANC-41 / restart acceptance recipe"
+      ]
+    ],
+    "evidence_id": "ev_393354689951fc9061190073b6f1d074",
+    "recorded_at": "2026-07-16T14:45:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "ticket",
+    "author_locator": "U06",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/jira/J012",
+    "source_item_key": "J012",
+    "evidence_sequence": 68,
+    "source_created_at": "2026-07-16T14:45:00+05:45",
+    "source_updated_at": "2026-07-16T14:45:00+05:45",
+    "source_instance_id": "rook:jira",
+    "access_compartments": [],
+    "stable_payload_digest": "ee34016213b91f64f20cef9721e98722c837f28b87a6216a9158bdd70dd05f2a",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "[09:31] Evan: Taking Anchor delivery today as agreed. Priya and Luis diagnose; I coordinate acceptance.\n[09:32] Mei: QRY-32 mine to implement. Evan reviews. I'll prepare Nikhil's input before asking for a run.\n[09:33] Grace: Tidal pinned SDK check passed. Published release still to come.\n[09:34] Noah: Talking to Morgan about the hot-key scope. Exclusion must be disclosed, not chart surgery.\n[09:35] Tomas: Let me know the actual rollback role before putting my name in a launch checkbox.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.standup.content"
+      ],
+      [
+        "surface",
+        "Engineering coordination / excerpt"
+      ]
+    ],
+    "evidence_id": "ev_56dbd9c120bbc194f42ac224b6a3648a",
+    "recorded_at": "2026-07-16T15:30:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U03",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/standup/T012",
+    "source_item_key": "T012",
+    "evidence_sequence": 69,
+    "source_created_at": "2026-07-16T15:15:00+05:45",
+    "source_updated_at": "2026-07-16T15:30:00+05:45",
+    "source_instance_id": "rook:standup",
+    "access_compartments": [],
+    "stable_payload_digest": "57ec61885990abc73f9ca42e5d3f6ab2c37e136f29a28ca15985a810082b8927",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "For routing reviews: Priya is on Loom now, right? Need someone to look at a checkpoint trace.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.slack.content"
+      ],
+      [
+        "surface",
+        "#eng"
+      ]
+    ],
+    "evidence_id": "ev_27e0660e9706758018afa21fed401e8f",
+    "recorded_at": "2026-07-20T20:05:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U17",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/slack/S037",
+    "source_item_key": "S037",
+    "evidence_sequence": 83,
+    "source_created_at": "2026-07-20T20:05:00+05:45",
+    "source_updated_at": "2026-07-20T20:05:00+05:45",
+    "source_instance_id": "rook:slack",
+    "access_compartments": [],
+    "stable_payload_digest": "62f9e07e5be7db62bcbe40a1f11d345bacfc057d489a704f388cbfe9b421be39",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "# Epoch fence review \u2014 working notes, July 20\nThe reader obtains epoch e, advances its source cursor, and schedules a publish callback. Cancellation\ncan release the reader while a callback still holds the old publisher. The coordinator then starts\nepoch e+1. A callback from e must not become visible after that boundary.\n\nOption A: drain all callbacks before declaring cancellation complete. Luis likes the straightforward\nlifetime story, but we do not have a bound on a callback stalled behind an object-store write.\nOption B: compare the callback's epoch with the coordinator's active epoch at the publish boundary.\nThis needs the comparison and publish eligibility to share the same serialized decision; an earlier\ncheck followed by an unguarded enqueue is not sufficient. Jonah prefers this smaller boundary.\nOption C: periodic cleanup of stale callbacks. Rejected for this fix: it still leaves an interval in\nwhich an old callback can publish, and adds another timing assumption to the proof we need.\n\nNext: Luis owns callback-lifetime reproduction, Priya authors the fence, Hana checks interruption on\nboth sides of the publish boundary, Evan coordinates delivery. We also need a liveness check: never\npublishing anything would satisfy a naive duplicate check while making the engine useless.\nThis is a single-region coordinator argument. We have not defined how epoch authority works if two\nregions can each accept a writer. Keep that out of the acceptance claim for this patch.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.notion.content"
+      ],
+      [
+        "surface",
+        "Anchor / epoch fence design review"
+      ]
+    ],
+    "evidence_id": "ev_00cf8fa14ba01be92a90cb28ccfa3edf",
+    "recorded_at": "2026-07-20T21:45:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "document",
+    "author_locator": "U05",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/notion/epoch-fence-design",
+    "source_item_key": "epoch-fence-design",
+    "evidence_sequence": 86,
+    "source_created_at": "2026-07-20T21:45:00+05:45",
+    "source_updated_at": "2026-07-20T21:45:00+05:45",
+    "source_instance_id": "rook:notion",
+    "access_compartments": [],
+    "stable_payload_digest": "67176dccdd7f01ec56f284b639475cc21fb7cb43edffcaa2b0a8d9ed120bcf51",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "Temporary diagnosis loan, through Aug 7. Evan owns Anchor delivery; Farah owns Loom research.\nPriya can review your trace, but please don't update the org chart from a pairing arrangement.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.slack.content"
+      ],
+      [
+        "surface",
+        "#eng"
+      ],
+      [
+        "parent_item_id",
+        "S037"
+      ]
+    ],
+    "evidence_id": "ev_423e995d796a383699184571a69feaae",
+    "recorded_at": "2026-07-21T14:50:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U03",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/slack/S038",
+    "source_item_key": "S038",
+    "evidence_sequence": 88,
+    "source_created_at": "2026-07-21T14:50:00+05:45",
+    "source_updated_at": "2026-07-21T14:50:00+05:45",
+    "source_instance_id": "rook:slack",
+    "access_compartments": [],
+    "stable_payload_digest": "2c60a15e2eaec2014db7ae28c9ee3e4e315a208d19ce0f8813ff724dc0654a0f",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "# Allocation update \u2014 changes already effective July 16\nEvan is Anchor delivery owner. Priya is temporarily investigating the Loom/Anchor cancellation\nboundary through August 7; she is an expert reviewer on Anchor, not its current delivery owner.\nFarah still owns Loom research direction. Mei accepted Quarry's QRY-32 task; Evan retains Quarry\ndesign/review responsibility. The old July 2 page remained stale while we worked in the thread.\nOther allocations unchanged. Alex Chen's planned leave remains August 10\u201321; coverage is not yet\nassigned on this page. Please link the explicit handoff thread instead of guessing from commits.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.notion.content"
+      ],
+      [
+        "surface",
+        "Engineering / July allocation"
+      ],
+      [
+        "predecessor_record_id",
+        "N003"
+      ]
+    ],
+    "evidence_id": "ev_b3fcc838b30b2e4b867fee8f24962c05",
+    "recorded_at": "2026-07-28T16:45:00+05:45",
+    "revision_key": "2",
+    "evidence_kind": "document",
+    "author_locator": "U03",
+    "revision_order": 2,
+    "source_locator": "https://rook.example/notion/july-allocation",
+    "source_item_key": "july-allocation",
+    "evidence_sequence": 118,
+    "source_created_at": "2026-07-02T18:55:00+05:45",
+    "source_updated_at": "2026-07-28T16:45:00+05:45",
+    "source_instance_id": "rook:notion",
+    "access_compartments": [],
+    "stable_payload_digest": "4bcddafc7193eba6922ad8c2b16f640b65142502371240d19d9cfcbcf5d18789",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "[09:31] Grace: Written scope accepted yesterday. Customer enablement window at eleven today.\n[09:32] Alex Chen: Feed setup ready. No operational dashboard routing, even after the mirror is on.\n[09:33] Tomas: Rollback watch today. I'll record actual outcome, not just availability.\n[09:34] Priya: Wrapping temporary diagnosis. Anchor delivery stays with Evan.\n[09:35] Mina: Alex Chen off from Monday; Luis has explicitly accepted coverage.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.standup.content"
+      ],
+      [
+        "surface",
+        "Engineering coordination / excerpt"
+      ]
+    ],
+    "evidence_id": "ev_0184fb85df42a98e9e409bdbbb36c98f",
+    "recorded_at": "2026-08-07T15:30:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U03",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/standup/T028",
+    "source_item_key": "T028",
+    "evidence_sequence": 155,
+    "source_created_at": "2026-08-07T15:15:00+05:45",
+    "source_updated_at": "2026-08-07T15:30:00+05:45",
+    "source_instance_id": "rook:standup",
+    "access_compartments": [],
+    "stable_payload_digest": "064d39db47f58c6455a69dbc8b7c856b13ecac47133a106f18930be960493b1d",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "Wrapping the time-bounded cancellation diagnosis loan. Evan keeps Anchor delivery. I'll be on systems\ndesign/review next week; ping for context, but don't silently reassign his release tasks to me.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.slack.content"
+      ],
+      [
+        "surface",
+        "#eng"
+      ]
+    ],
+    "evidence_id": "ev_ede7a848225c4a52a2ed0212832f1587",
+    "recorded_at": "2026-08-07T19:55:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U05",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/slack/S067",
+    "source_item_key": "S067",
+    "evidence_sequence": 158,
+    "source_created_at": "2026-08-07T19:55:00+05:45",
+    "source_updated_at": "2026-08-07T19:55:00+05:45",
+    "source_instance_id": "rook:slack",
+    "access_compartments": [],
+    "stable_payload_digest": "5569e3722095ca6ff2ce052c4edf2604b469aa67a632edff6268eb341b599717",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "# Harbor coverage, August 10\u201321\nAlex Chen is on planned leave. Luis accepts acting Harbor engineering ownership during leave and\nthrough the August 25 acceptance review if needed. Noah remains product owner. Mina arbitrates\nstaffing, not day-to-day implementation. Alex Morgan continues Relay SDK work; these are two people.\nEvan continues Anchor delivery ownership. Priya's time-bounded diagnosis loan ended August 7; she\nreturns to systems design/review and is not automatically resuming Anchor delivery.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.notion.content"
+      ],
+      [
+        "surface",
+        "Harbor / August coverage"
+      ]
+    ],
+    "evidence_id": "ev_bbf230a585cd0e42a7aa67714bb8d225",
+    "recorded_at": "2026-08-10T14:15:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "document",
+    "author_locator": "U03",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/notion/august-coverage",
+    "source_item_key": "august-coverage",
+    "evidence_sequence": 159,
+    "source_created_at": "2026-08-10T14:15:00+05:45",
+    "source_updated_at": "2026-08-10T14:15:00+05:45",
+    "source_instance_id": "rook:notion",
+    "access_compartments": [],
+    "stable_payload_digest": "96ca3dbf77d60ba5cab9fa3ea4b117a0c7eb4d7745182efef0e8b4757f43258d",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "[09:31] Luis: Acting Harbor owner now. Reading the customer's gap/tooltip questions with Grace.\n[09:32] Alex Morgan: I'm here; different Alex. Tidal says pagination works in 0.8.3.\n[09:33] Oscar: \"Caught up\" sounds broader than \"processed available input\". Copy fix proposal today.\n[09:34] Mei: Right, the capture gap didn't get repaired by the badge.\n[09:35] Priya: Systems review this week. Evan still owns Anchor delivery questions.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.standup.content"
+      ],
+      [
+        "surface",
+        "Engineering coordination / excerpt"
+      ]
+    ],
+    "evidence_id": "ev_4b03af70a2a0d96191ad4c36908c735e",
+    "recorded_at": "2026-08-10T15:30:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U03",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/standup/T029",
+    "source_item_key": "T029",
+    "evidence_sequence": 161,
+    "source_created_at": "2026-08-10T15:15:00+05:45",
+    "source_updated_at": "2026-08-10T15:30:00+05:45",
+    "source_instance_id": "rook:standup",
+    "access_compartments": [],
+    "stable_payload_digest": "07e369db897633874035b4e80cf9f4333f7ceba26bc8b9229e03c0bd361d39fe",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "[09:31] Alex Chen: Back. Reading handback, not taking ownership by osmosis. Luis owns through review.\n[09:32] Luis: Thanks. I'll stay runtime contributor after handback.\n[09:33] Priya: Reviewing Evan's epoch note. Doesn't change his Anchor delivery ownership.\n[09:34] Grace: Customer review tomorrow. Outcome acceptance still pending.\n[09:35] Noah: Use the exact limitation list. No broader cohort or GA date slipped into the deck.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.standup.content"
+      ],
+      [
+        "surface",
+        "Engineering coordination / excerpt"
+      ]
+    ],
+    "evidence_id": "ev_243fe2e0f57619691b27342cb8cf9ab2",
+    "recorded_at": "2026-08-24T15:30:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U03",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/standup/T039",
+    "source_item_key": "T039",
+    "evidence_sequence": 208,
+    "source_created_at": "2026-08-24T15:15:00+05:45",
+    "source_updated_at": "2026-08-24T15:30:00+05:45",
+    "source_instance_id": "rook:standup",
+    "access_compartments": [],
+    "stable_payload_digest": "63dd8921df4b65446436c757e8e635070eaeb4d0d2fa304147bf753a0b028d61",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  }
+]

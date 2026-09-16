@@ -16,6 +16,7 @@ from fyralis.evidence.types import (
     Evidence,
     EvidenceCandidate,
     EvidenceRouteEvent,
+    RouteReadinessPolicy,
     SemanticRoute,
     SourceDescriptor,
     SourceHead,
@@ -34,7 +35,13 @@ class EvidenceReader(Protocol):
 
 
 class EvidenceWriter(Protocol):
-    def append(self, candidate: EvidenceCandidate, command_id: str) -> AppendResult: ...
+    def append(
+        self,
+        candidate: EvidenceCandidate,
+        command_id: str,
+        *,
+        route_readiness_policy: RouteReadinessPolicy | None = None,
+    ) -> AppendResult: ...
 
     def append_for_identity(
         self, candidate: EvidenceCandidate, command_id: str

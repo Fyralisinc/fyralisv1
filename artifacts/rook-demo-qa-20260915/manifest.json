@@ -1,0 +1,21 @@
+{
+  "source": "fyralis_rook238_d6f74275d6",
+  "database": "fyralis_demo_qa_2a11570ed7",
+  "main": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+  "clock": "2026-09-16 01:10:42.539784+00:00",
+  "questions": {
+    "evolution": "How did Harbor's intended July demo evolve into the August pilot outcome? Explain the important changes in scope, readiness, and customer acceptance, including remaining limitations. Cite sources.",
+    "people": "How did Priya Nair's responsibilities on Anchor and her collaboration with Luis change during July and August? Distinguish delivery ownership, technical review, pairing, and acceptance coordination, with the recorded time bounds. Cite sources.",
+    "dependencies": "How did Anchor, Lens, and Loom affect Harbor's readiness? Explain which dependencies were completed, excluded, or still limited, and what the accepted performance scope actually covered. Cite sources.",
+    "perspectives": "What did people disagree about in interpreting Loom's Experiment 12 and the JF-9 results? Separate measured results, explicit corrections, and still-unproven explanations; retain who held each view. Cite sources.",
+    "unknowns": "By the end of August, what remained unresolved about Juniper's data deletion and backup purge, who was following up, and how did this affect pilot acceptance? Distinguish an actual commitment from a technical property or an open question. Cite sources.",
+    "search_recovery": "What exact wording did Evan Brooks use in his July 15 confirmation about his Quarry review commitment and the QRY-32 staffing request? Quote the relevant sentences and explain whether staffing was approved. Cite the original source."
+  },
+  "max_physical_calls": 20,
+  "parallel_cases": 2,
+  "search_recovery_initial_characters": 256,
+  "no_gold_injection": true,
+  "prompt_policy": "Current local-main default QUESTION policy; no assimilation or Learning invoked",
+  "embeddings": "disabled as in inherited checkpoint",
+  "harness_sha256": "6166bf851f35a0f284acea46c108fba313e6b4c0b8d1e0f8356745653f419024"
+}

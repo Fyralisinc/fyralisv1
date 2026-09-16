@@ -6785,3 +6785,52 @@ When source-driven review becomes part of no-change finalization, update scripte
 well as changed-answer tests. Exercise real MCP acknowledgments and retain the assertion that
 confirming evidence creates no extra State revision. Provider tests alone do not prove all app
 scripted consumers follow the current review contract.
+
+## 2026-09-15 — Separate useful synthesis from historical source recovery
+
+A current-code QA test over an old retained database must first apply current existing migrations
+to an isolated clone; code/prompt hashes alone do not establish runtime compatibility. Preserve the
+source database and preflight failures. Applying an additive nullable column changes raw-row JSON
+fingerprints without changing any previous field value, so distinguish schema effects from mutation.
+
+A mechanically completed answer can correctly decline the main requested fact. In Rook QA, two
+Searches missed public S028 and returned a later allocation note; classify exact-source recovery as
+failed even though its qualified partial answer and replay succeed. A separate research question
+used six newly retrieved cited sources but omitted four real disagreement messages also absent
+from its packets. Diagnose selection/delivery separately from a model's failure to preserve a read
+fact. Search truncation notices alone do not identify the exact ranking/filter responsible.
+
+A small bootstrap character budget bounds initial raw Evidence, not the complete model input. The
+256-character Rook control still received33Object State packets and96entries. Report total tokens
+and per-turn context when making efficiency claims. Report: artifacts/rook-demo-qa-20260915/report.md.
+
+## 2026-09-16 — Few State references can exceed accumulated Evidence capacity
+
+In the extensive Rook Learning evaluation, a supported Luis comparison cited seven State versions
+whose inherited support union contained71 sources. The64-source publication guard rejected it
+after selection and synthesis succeeded. Count full provenance closure when qualifying long-lived
+State; neither short prose nor a small State-reference list proves the write is within capacity.
+A completed/replayable pass can contain admission_rejected and must not be scored as successful
+semantic publication. Preserve lineage while repairing the demonstrated representation boundary.
+Evidence: artifacts/learning-extensive-20260916/autonomous-2/basis-capacity.json and attempt.json.
+
+## 2026-09-16 — Separate delivery reuse from question authority
+
+Cross-question material can be deduplicated without widening evidence access: keep a session-local
+catalog but issue the full eligible set for each question. Search may add eligibility for a row
+already delivered elsewhere, so an empty delta must not mean an empty question. The replay of23
+recorded packets reconstructed exact views while reducing tool-response characters35.14%; this
+is a transport measurement, not proof of equivalent model behavior or billed-token savings.
+
+
+## 2026-09-16 — Consolidation must preserve both migration and routing histories
+
+Two valid branch histories need not be prefixes of one merged component order. Preserve original
+SQL/checksums and explicitly recognize the known alternate order; don't renumber applied files or
+accept arbitrary missing migrations. Test upgrades from each actual prior manifest, plus rejection
+of an unrelated gap. Similarly, identity readiness and source grounding readiness must be combined
+with AND for both ordinary and exact route claims. Neither guard can release the other.
+
+A clean checkout also exposes hidden test dependencies: saved untracked evaluation receipts and
+numbered duplicate source/SQL files can make a previous workspace look more portable than it is.
+Separate current integration regressions from preserved legacy qualification/cleanup debt.

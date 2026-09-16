@@ -116,3 +116,30 @@ def test_index_delta_preserves_membership_and_all_previously_issued_versions():
     assert delta.truncated_history_ids == ("second",)
     assert material_entries(expanded)["entry-0"].history_ids == ("history", "second")
     assert not material_context(expanded, expanded).index
+
+
+def test_session_catalog_preserves_changed_metadata_and_resets_between_conversations():
+    from fyralis.providers.learning_material import LearningMaterialDelivery
+
+    request = request_with_entries()
+    delivery = LearningMaterialDelivery()
+    first = delivery.context(request)
+    assert len(first.index) == 7
+    assert len(first.eligible_entry_version_ids) == 7
+    assert not delivery.context(request).index
+    history = request.trajectories[0]
+    changed = request.model_copy(
+        update={
+            "seed_id": "second",
+            "trajectories": (history, history.model_copy(update={"trajectory_id": "additional"})),
+        }
+    )
+    delta = delivery.context(changed)
+    assert len(delta.index) == 6
+    assert all("additional" in e.history_ids for e in delta.index)
+    catalog = {e.entry_version_id: e for e in first.index}
+    catalog.update((e.entry_version_id, e) for e in delta.index)
+    assert [catalog[key] for key in delta.eligible_entry_version_ids] == list(
+        material_context(changed).index
+    )
+    assert len(LearningMaterialDelivery().context(request).index) == 7

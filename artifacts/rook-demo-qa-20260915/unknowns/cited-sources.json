@@ -1,0 +1,208 @@
+[
+  {
+    "content": "Issue HBR-65 \u2014 Answer Juniper backup purge timing\nAssignee: Zoe Hart. Status: To Do. Raised originally July 2; customer repeated August 13.\nQuarantine and replay-worker 24h cache TTL are known. Full retained-copy/backup purge timing is not.\nNo 24h or 72h end-to-end promise. Grace owns communicating the answer once verified.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.jira.content"
+      ],
+      [
+        "surface",
+        "HBR-65 / backup deletion answer"
+      ],
+      [
+        "action",
+        "issue_created"
+      ],
+      [
+        "source_container",
+        "HBR-65 / backup deletion answer"
+      ]
+    ],
+    "evidence_id": "ev_8bf64c58e5d201a406780f905fa88efb",
+    "recorded_at": "2026-08-13T18:45:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "ticket",
+    "author_locator": "U23",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/jira/J031",
+    "source_item_key": "J031",
+    "evidence_sequence": 176,
+    "source_created_at": "2026-08-13T18:45:00+05:45",
+    "source_updated_at": "2026-08-13T18:45:00+05:45",
+    "source_instance_id": "rook:jira",
+    "access_compartments": [],
+    "stable_payload_digest": "06d747fbd4792546bb46732688c5fd5762d7a43ecfb8a06afc94e9b2f68736c4",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "# Juniper data questions \u2014 still open\nMorgan asked July 2 and again August 13 what happens when a replay capture is deleted. Mei can\nquarantine the capture so future replay jobs do not read it. The replay-worker cache expires after\n24 hours. Neither fact establishes when all backups are purged. Zoe is checking the storage policy.\nWe have not promised full deletion in 24 hours or 72 hours. Please do not convert the cache lifetime\ninto a contract clause. Customer acceptance can proceed for the agreed shadow scope with this\nquestion visibly open, provided Morgan acknowledges that boundary.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.notion.content"
+      ],
+      [
+        "surface",
+        "Harbor / customer data questions"
+      ]
+    ],
+    "evidence_id": "ev_dde81e46062635308989bb431640e278",
+    "recorded_at": "2026-08-14T21:45:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "document",
+    "author_locator": "U23",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/notion/data-questions",
+    "source_item_key": "data-questions",
+    "evidence_sequence": 182,
+    "source_created_at": "2026-08-14T21:45:00+05:45",
+    "source_updated_at": "2026-08-14T21:45:00+05:45",
+    "source_instance_id": "rook:notion",
+    "access_compartments": [],
+    "stable_payload_digest": "0dcd803d09a0ddb21df128b46f895b4247ffff8cee21328dd6db8e537da3b3ca",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "# Juniper review \u2014 selected notes\nAttending: Morgan Bell and Rhea from Juniper operations; Grace, Noah, Luis and Alex Chen from Rook.\nMorgan: the PAUSED wording is clearer; their team previously read \"caught up\" as a statement about\ncomplete source data. Rhea wants the JF-9 exception visible in the weekly recap, not buried in a link.\nNoah agreed. We demonstrated mirrored input and isolated result output. No operational dashboard\nbackend changed during this meeting.\n\nRhea: \"I'm happy with the experiment, but I want the exact limitation list in the email before we\ncall it accepted.\" Morgan will confirm after that acknowledgment. Grace to send the list today.\nBackup purge timing is still a question for Zoe; cache expiry is not the answer they asked for.\nAlex Chen is receiving the handback. Luis remains acting engineering owner for this review and\nwill propose an explicit handback tomorrow. Sales/purchase next steps were not decided here.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.notion.content"
+      ],
+      [
+        "surface",
+        "Customers / Juniper review notes"
+      ]
+    ],
+    "evidence_id": "ev_225f1f2456879e1654aa41eedd8bfa46",
+    "recorded_at": "2026-08-25T19:45:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "document",
+    "author_locator": "U23",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/notion/juniper-review-0825",
+    "source_item_key": "juniper-review-0825",
+    "evidence_sequence": 216,
+    "source_created_at": "2026-08-25T19:45:00+05:45",
+    "source_updated_at": "2026-08-25T19:45:00+05:45",
+    "source_instance_id": "rook:notion",
+    "access_compartments": [],
+    "stable_payload_digest": "67336a9a117c84bebbff856bd11cf1b83aa3281d748a54affcd6112fde765286",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "Confirmed, taking Harbor engineering ownership back today. Luis stays on runtime integration.\nNoah/Grace roles unchanged. I'll own getting the deletion question to an actual answer.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.slack.content"
+      ],
+      [
+        "surface",
+        "#proj-harbor"
+      ],
+      [
+        "parent_item_id",
+        "S092"
+      ]
+    ],
+    "evidence_id": "ev_1ab3fab9069ce3ccf32ca329733f9cf3",
+    "recorded_at": "2026-08-26T14:55:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "message",
+    "author_locator": "U08",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/slack/S093",
+    "source_item_key": "S093",
+    "evidence_sequence": 218,
+    "source_created_at": "2026-08-26T14:55:00+05:45",
+    "source_updated_at": "2026-08-26T14:55:00+05:45",
+    "source_instance_id": "rook:slack",
+    "access_compartments": [],
+    "stable_payload_digest": "008f1b6251e6f4a6c0f888952bdf3ead96ab1587ebf9f3806843d8f3b8f70aca",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "Status: In Progress \u2192 Done. Assignee remains Alex Chen.\nJuniper accepted agreed shadow-pilot scope August 28. JF-9 exception and open deletion question\nacknowledged. HBR-65 remains open. This does not record a purchase or broader launch authorization.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.jira.content"
+      ],
+      [
+        "surface",
+        "HBR-58 / pilot follow-up coordination"
+      ],
+      [
+        "action",
+        "issue_updated"
+      ],
+      [
+        "source_container",
+        "HBR-58 / pilot follow-up coordination"
+      ]
+    ],
+    "evidence_id": "ev_c4048136e386250ddcefeddc1834ed5f",
+    "recorded_at": "2026-08-28T17:45:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "ticket",
+    "author_locator": "U23",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/jira/J039",
+    "source_item_key": "J039",
+    "evidence_sequence": 229,
+    "source_created_at": "2026-08-28T17:45:00+05:45",
+    "source_updated_at": "2026-08-28T17:45:00+05:45",
+    "source_instance_id": "rook:jira",
+    "access_compartments": [],
+    "stable_payload_digest": "e877c2c3b83e30bbc7919cfe2cb97d2624e92ececefb6cdac1ecfbcb08073773",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  },
+  {
+    "content": "# Juniper pilot outcome, August 28\nMorgan Bell accepted the agreed shadow-pilot scope in today's review. The mirrored single-region\nfeed remains enabled; no operational dashboard routes to Rook. Fixed scheduling remains selected.\nJF-9 hot-key query remains excluded from the latency acceptance set and visible in the limitations.\nJuniper has not signed a purchase agreement in this record. GA and multi-region work have no approved\nlaunch date. Full backup-deletion timing remains unanswered; Morgan acknowledged the open item.\nFollow-up: estimate the next bounded query cohort and resolve the deletion policy question.",
+    "tenant_id": "rook-shared48",
+    "attributes": [
+      [
+        "native_signal_type",
+        "rook_fixture.notion.content"
+      ],
+      [
+        "surface",
+        "Harbor / pilot outcome"
+      ]
+    ],
+    "evidence_id": "ev_dbc432b7de49395eaa59374df2ccf530",
+    "recorded_at": "2026-08-28T21:15:00+05:45",
+    "revision_key": "1",
+    "evidence_kind": "document",
+    "author_locator": "U23",
+    "revision_order": 1,
+    "source_locator": "https://rook.example/notion/pilot-outcome",
+    "source_item_key": "pilot-outcome",
+    "evidence_sequence": 232,
+    "source_created_at": "2026-08-28T21:15:00+05:45",
+    "source_updated_at": "2026-08-28T21:15:00+05:45",
+    "source_instance_id": "rook:notion",
+    "access_compartments": [],
+    "stable_payload_digest": "d300f93d1f53e9e71c005b653454fac66e5c03ed2bf4173dc23203232b8f4c74",
+    "predecessor_revision_key": null,
+    "source_descriptor_version": 1,
+    "historical_no_semantic_route": false
+  }
+]

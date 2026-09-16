@@ -1,0 +1,1489 @@
+{
+  "company": "Rook Systems",
+  "records": 238,
+  "period": "July–August 2026",
+  "synthetic": true,
+  "recorded_at": "2026-09-16 01:10:42.539784+00:00",
+  "runtime": "5d47259c58c1db58d86b4b2603a5a6f2fbfabbf7",
+  "cases": [
+    {
+      "id": "evolution",
+      "label": "The changing plan",
+      "title": "What did Harbor actually achieve?",
+      "quality": "Strong",
+      "question": "How did Harbor's intended July demo evolve into the August pilot outcome? Explain the important changes in scope, readiness, and customer acceptance, including remaining limitations. Cite sources.",
+      "segments": [
+        {
+          "text": "Harbor began as a July 24 customer-facing target, conditional on acceptance: a one-region shadow of selected SQL queries using mirrored Juniper telemetry and isolated Rook output, with Juniper’s operational dashboards staying on their existing backend. Initial readiness targets included p99 below 250 ms, freshness below 2 seconds, and no duplicate rows in an agreed restart sequence, but the restart sequence, rollback ownership, retention/deletion wording, and permitted debugging traces were still incomplete.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_bfd0db9e779fc380369bbc87"
+              },
+              "evidence_id": "ev_10ad663947a7f677c18034adbbe78c79",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_7bad41a3af42c39c48933cdf"
+              },
+              "evidence_id": "ev_b54596f7415d247a2dac248d22bf7aca",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "By July 22, the intended July launch had become only an internal canned-replay demo with no customer feed enabled; the conditional customer target moved to August 7. Scope narrowed to fixed scheduling, explicitly excluding Loom. Readiness now depended on recovery acceptance and a rollback drill, while the hot-key query JF-9 was proposed as a disclosed exception rather than silently omitted from reporting.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_1c2465cf4c3403afc0a9775c"
+              },
+              "evidence_id": "ev_2fc67de8d4f599fb72bae29c1e2b7f6f",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_6896c39555a897523305bce7"
+              },
+              "evidence_id": "ev_00b63e02f430716f27fa243aad777155",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "By August 6, the bounded pilot scope had customer agreement: single-region, read-only shadow operation with mirrored input and fixed scheduling. The non-JF-9 queries retained the sub-250-ms p99 and sub-2-second freshness criteria; 30 prescribed restart runs observed zero duplicate rows, and the rollback drill passed. JF-9—representing the 92% hot-key workload—remained visible but outside the latency acceptance set, and the restart result did not prove universal exactly-once behavior.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_94071ad959a84edbf4f9207a"
+              },
+              "evidence_id": "ev_924ba38402cc2e0d4ac0388ba7404bf5",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "The August outcome was bounded customer acceptance, not a broad launch: on August 28 Morgan Bell accepted the agreed shadow-pilot scope, with the mirrored single-region feed still enabled and no operational-dashboard routing to Rook. Fixed scheduling and the JF-9 exception remained; there was no purchase agreement, GA or multi-region launch date, and full backup-deletion timing was still unanswered. Morgan acknowledged that open deletion boundary, but the known 24-hour replay-worker cache lifetime did not establish when all retained copies or backups would be purged.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_51e0c6a7eb1f018b0a785d67"
+              },
+              "evidence_id": "ev_dbc432b7de49395eaa59374df2ccf530",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_d9f3a94ed606f81fb465aaf8"
+              },
+              "evidence_id": "ev_dde81e46062635308989bb431640e278",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        }
+      ],
+      "coverage": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+      "searches": 0
+    },
+    {
+      "id": "dependencies",
+      "label": "The engineering gates",
+      "title": "What had to work together?",
+      "quality": "Strong; activation citation could be clearer",
+      "question": "How did Anchor, Lens, and Loom affect Harbor's readiness? Explain which dependencies were completed, excluded, or still limited, and what the accepted performance scope actually covered. Cite sources.",
+      "segments": [
+        {
+          "text": "Anchor was a completed recovery dependency, but only within a bounded gate. Its prescribed restart matrix passed 30 of 30 runs with zero observed duplicate rows; that completed Anchor’s delivery gate once the report was posted. Harbor rollback was a separate dependency and was subsequently drilled successfully, so Anchor acceptance alone was never treated as sufficient readiness.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_fcbd8aea806a28d473b1383a"
+              },
+              "evidence_id": "ev_27170800045ea192384b489859f992a2",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_d7f8cef143e2839a0a342c51"
+              },
+              "evidence_id": "ev_54a443b84b2a49d6fff859c999381cc7",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "Lens made the performance result reproducible and bounded: it pinned capture jf-20260731-b, retained the corrected capture-gap note, disclosed the JF-9 hot-key query, and did not rebalance that hot key. On that pinned capture, the first fixed-scheduling acceptance run passed for the agreed non-JF-9 query set, with p99 of 228 ms and freshness of 1.4 seconds. JF-9 remained visible but was excluded from the sub-250-ms acceptance set, so this was not a performance result for JF-9 or for Lens itself.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f52da373b6a6cc69de7a3f18"
+              },
+              "evidence_id": "ev_00b63e02f430716f27fa243aad777155",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_b1fa7cd84eada019e1b38981"
+              },
+              "evidence_id": "ev_0a694c3c03934fa3c6ada2f27c5ec9e2",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_15be9bbde85b797658efdc03"
+              },
+              "evidence_id": "ev_524b7ee1c29ac4a79f66e4409867975a",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_8471e96a62daae2c9cc06437"
+              },
+              "evidence_id": "ev_924ba38402cc2e0d4ac0388ba7404bf5",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_c1c63aacebb76951e1a363db"
+              },
+              "evidence_id": "ev_d0b10c5b713316ba82f5d77ef51b101b",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_af78417769bb0a08f65724e4"
+              },
+              "evidence_id": "ev_5f97924de977cdb55c6c108d3dffa458",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "Loom did not contribute an accepted pilot capability. Harbor selected fixed scheduling, explicitly excluded Loom from the pilot, and continued to describe Loom as research after the pilot scope was accepted. Optional Loom behavior and acceptance of Harbor’s latency scope were separate decisions.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_27fcc89a2f3d89da9cc66698"
+              },
+              "evidence_id": "ev_5e3a058992f41b0eb762271b79a830da",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f52da373b6a6cc69de7a3f18"
+              },
+              "evidence_id": "ev_00b63e02f430716f27fa243aad777155",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_d02d86f11a383eadc112134e"
+              },
+              "evidence_id": "ev_eff5ca6c15d16d8b11d39b46aa3e8ed7",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "The accepted scope therefore covered a limited shadow pilot: selected Juniper telemetry and queries in one region, mirrored into isolated Rook output while operational dashboards kept their existing backend. It covered fixed scheduling and the pinned non-JF-9 performance set—not JF-9’s latency, Loom, production dashboard routing, multi-region operation, GA, purchase, or deletion guarantees. The written scope was accepted and the mirror enabled, but backup deletion remained open.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_333e2a60a320ed66702758b7"
+              },
+              "evidence_id": "ev_10ad663947a7f677c18034adbbe78c79",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f52da373b6a6cc69de7a3f18"
+              },
+              "evidence_id": "ev_00b63e02f430716f27fa243aad777155",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_8bc06931279fc9719a0694e7"
+              },
+              "evidence_id": "ev_0184fb85df42a98e9e409bdbbb36c98f",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_d02d86f11a383eadc112134e"
+              },
+              "evidence_id": "ev_eff5ca6c15d16d8b11d39b46aa3e8ed7",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        }
+      ],
+      "coverage": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+      "searches": 0
+    },
+    {
+      "id": "people",
+      "label": "People over time",
+      "title": "Who owned the work, and when?",
+      "quality": "Strong",
+      "question": "How did Priya Nair's responsibilities on Anchor and her collaboration with Luis change during July and August? Distinguish delivery ownership, technical review, pairing, and acceptance coordination, with the recorded time bounds. Cite sources.",
+      "segments": [
+        {
+          "text": "At the start of July, Priya Nair was reported as driving Anchor. Effective July 16, delivery ownership moved to Evan Brooks. Priya became Anchor’s expert technical reviewer and took a temporary Loom–Anchor cancellation-boundary diagnosis assignment through August 7; when that loan ended, she returned to systems design/review and did not automatically resume Anchor delivery or Evan’s release responsibilities.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_0fccb610bb12de6b8c4b90fb"
+              },
+              "evidence_id": "ev_0184fb85df42a98e9e409bdbbb36c98f",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_347d3d7f0eefe4c5ca397e12"
+              },
+              "evidence_id": "ev_2510b02fe12cb28c5b7add6fcae24e82",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_a80f33841986ee441592381b"
+              },
+              "evidence_id": "ev_27e0660e9706758018afa21fed401e8f",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_7b95b8596f4ec40ca3905f67"
+              },
+              "evidence_id": "ev_393354689951fc9061190073b6f1d074",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5ef8dc03c7a3c558bea6fa27"
+              },
+              "evidence_id": "ev_423e995d796a383699184571a69feaae",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_6075fc1c81f0b93eedc80cc8"
+              },
+              "evidence_id": "ev_4b03af70a2a0d96191ad4c36908c735e",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_e9bd9b12d399198aa919dd57"
+              },
+              "evidence_id": "ev_56dbd9c120bbc194f42ac224b6a3648a",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_40cd4553e918bbf4f1efc8de"
+              },
+              "evidence_id": "ev_776fda22b45fdcc04680750ec11c6879",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_7fdd5670c8492a859a7c7845"
+              },
+              "evidence_id": "ev_78cd63b672c7c2ac584deeec5e0739b8",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_1dd9c3402765d5749e867447"
+              },
+              "evidence_id": "ev_b33419eb74631221c0c64210822c4ade",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_10f88c0be7c0bc6527364cb8"
+              },
+              "evidence_id": "ev_b3fcc838b30b2e4b867fee8f24962c05",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_dfdb3d4ecd0e18cf235bc7cd"
+              },
+              "evidence_id": "ev_bbf230a585cd0e42a7aa67714bb8d225",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f03f1976760ce688903a1a9a"
+              },
+              "evidence_id": "ev_e628dd9b8a1cdff433d8f5998cf31de5",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_6e0ce16e35f91aff284058f3"
+              },
+              "evidence_id": "ev_ede7a848225c4a52a2ed0212832f1587",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "The July 16 handoff separated the roles explicitly: Evan owned Anchor delivery and acceptance coordination; Priya remained technical reviewer and paired with Luis Ortega on cancellation. By July 20, that collaboration was divided into concrete technical work: Luis owned callback-lifetime reproduction, Priya authored the epoch fence, and Evan coordinated delivery. Hana Park—not Priya—was assigned the interruption checks around the publish boundary.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_7b95b8596f4ec40ca3905f67"
+              },
+              "evidence_id": "ev_393354689951fc9061190073b6f1d074",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_5436ab210a4267b0512c59d4"
+              },
+              "evidence_id": "ev_00cf8fa14ba01be92a90cb28ccfa3edf",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "In August, the Priya–Luis diagnosis/pairing did not become continuing delivery ownership: its recorded bound was through August 7. On August 24 Priya was still reviewing Evan’s epoch note, while explicitly saying that this did not change Evan’s Anchor delivery ownership.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_10f88c0be7c0bc6527364cb8"
+              },
+              "evidence_id": "ev_b3fcc838b30b2e4b867fee8f24962c05",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_cd942aa15525d6bde4d0e92a"
+              },
+              "evidence_id": "ev_243fe2e0f57619691b27342cb8cf9ab2",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        }
+      ],
+      "coverage": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+      "searches": 0
+    },
+    {
+      "id": "unknowns",
+      "label": "The open question",
+      "title": "What did acceptance leave unresolved?",
+      "quality": "Strong",
+      "question": "By the end of August, what remained unresolved about Juniper's data deletion and backup purge, who was following up, and how did this affect pilot acceptance? Distinguish an actual commitment from a technical property or an open question. Cite sources.",
+      "segments": [
+        {
+          "text": "By the end of August, the unresolved issue was the end-to-end deletion lifecycle for replay data: quarantining a capture prevents future replay selection, and the replay-worker cache expires after 24 hours, but neither property establishes when retained copies and backups are purged. No 24-hour or 72-hour end-to-end deletion promise had been made.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_705e81ae23c5494cfe00eccd"
+              },
+              "evidence_id": "ev_8bf64c58e5d201a406780f905fa88efb",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_89afb1f79214110f34435f1e"
+              },
+              "evidence_id": "ev_dde81e46062635308989bb431640e278",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "The actual follow-up commitments were separate from those technical properties: Zoe Hart was assigned to verify the governing storage policy, Grace Liu was to communicate the answer once verified, and Alex Chen owned getting the deletion question to an actual answer.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f2682ecbe298f0b50603a9b9"
+              },
+              "evidence_id": "ev_1ab3fab9069ce3ccf32ca329733f9cf3",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_481cc4a9175500d548e9651b"
+              },
+              "evidence_id": "ev_225f1f2456879e1654aa41eedd8bfa46",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_705e81ae23c5494cfe00eccd"
+              },
+              "evidence_id": "ev_8bf64c58e5d201a406780f905fa88efb",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_89afb1f79214110f34435f1e"
+              },
+              "evidence_id": "ev_dde81e46062635308989bb431640e278",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "The open question did not prevent acceptance of the bounded shadow-pilot scope. Juniper accepted that scope on August 28 after the deletion question was explicitly acknowledged as still open. That acceptance did not resolve the purge question or establish a deletion guarantee, purchase, broader launch authorization, GA, or multi-region approval.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_776072d0ec972860e1dc721d"
+              },
+              "evidence_id": "ev_c4048136e386250ddcefeddc1834ed5f",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_9f669e8a88960be9ee48dbc8"
+              },
+              "evidence_id": "ev_dbc432b7de49395eaa59374df2ccf530",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        }
+      ],
+      "coverage": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates.",
+      "searches": 0
+    },
+    {
+      "id": "perspectives",
+      "label": "Research perspectives",
+      "title": "What changed our understanding?",
+      "quality": "Partial: some disagreements were missed",
+      "question": "What did people disagree about in interpreting Loom's Experiment 12 and the JF-9 results? Separate measured results, explicit corrections, and still-unproven explanations; retain who held each view. Cite sources.",
+      "segments": [
+        {
+          "text": "Measured results — Experiment 12: Ben Okafor initially described the adaptive compute-stage run as looking faster, while Sara Kim withheld judgment until the two timers’ start points were inspected. The original 41% figure was later identified as a compute-stage measurement, not an end-to-end speedup. After correction, the balanced replay showed a 7% median improvement with ±6 percentage-point variation across five seeds; that variation was descriptive, not a confidence interval, and there was no p99 conclusion.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_c1cb77da599b9b5c35f90747"
+              },
+              "evidence_id": "ev_97410b813aad7d837526790d3a1bf07f",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_0a8b4bdd8ba19bc83ab6b334"
+              },
+              "evidence_id": "ev_38affaccbe860cd98ecb31b3fcc647dc",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "Explicit correction — Experiment 12: Sara identified two verified harness differences: decode was excluded from one timing path, and warm-up handling was unequal. Timer and warm-up alignment was then committed. Sara’s earlier cache-based explanation was explicitly left unconfirmed, and closing the harness fix did not settle Loom’s broader research questions or qualify the customer workload.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_0a8b4bdd8ba19bc83ab6b334"
+              },
+              "evidence_id": "ev_38affaccbe860cd98ecb31b3fcc647dc",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_a2eb315e3e12488bdf999e26"
+              },
+              "evidence_id": "ev_c39c2ab5e9b52df743306e019169c665",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "Measured results — JF-9: On the Juniper capture with 92% of traffic on one facility key, Nikhil Rao’s LOM-28 record reported fixed-scheduling p99 of 310 ms and adaptive p99 of 740 ms; both exceeded the original 250-ms planning target. This was a distinct skew replay, not another seed of Experiment 12. Later reporting said hysteresis reduced switching on balanced replay, but JF-9 remained worse than fixed scheduling.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_9204b1e45bdf5b5a6f3775f0"
+              },
+              "evidence_id": "ev_5e3a058992f41b0eb762271b79a830da",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_ee0cbea395391b43898a2a54"
+              },
+              "evidence_id": "ev_33610d9e585537178bd58b016ed1bdcb",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_596dd924b97a257acdb7440d"
+              },
+              "evidence_id": "ev_58bbbb67edf81add24fd1673b5769201",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        },
+        {
+          "text": "Still-unproven explanations — JF-9: Ben suspected switching cost, but explicitly called for measurement rather than treating that as the cause. Nikhil’s issue required switching cost to be isolated from epoch/cancellation behavior before any causal claim. Luis’s discovery that a callback owner survived cancellation supported an epoch fence for a reproduced duplicate-row case, but Priya Nair’s issue record explicitly said that fix did not explain why every Loom tail run was slow. Thus switching cost, epoch changes, and cancellation behavior remained competing, unproved explanations for the JF-9 tail; the verified callback defect resolved a different reproduced failure, not the performance dispute.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_9204b1e45bdf5b5a6f3775f0"
+              },
+              "evidence_id": "ev_5e3a058992f41b0eb762271b79a830da",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_ee0cbea395391b43898a2a54"
+              },
+              "evidence_id": "ev_33610d9e585537178bd58b016ed1bdcb",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_7e4d331141bcab41025db8bb"
+              },
+              "evidence_id": "ev_7d8a207aeb15b3f839336925665d2d70",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        }
+      ],
+      "coverage": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; bounded Object posting window omitted older candidates; selected_evidence_omitted_by_character_budget. Search results were truncated by the configured Retrieval budget.",
+      "searches": 1
+    },
+    {
+      "id": "search_recovery",
+      "label": "A retrieval limit",
+      "title": "Can we recover the original words?",
+      "quality": "Requested quotation was not found",
+      "question": "What exact wording did Evan Brooks use in his July 15 confirmation about his Quarry review commitment and the QRY-32 staffing request? Quote the relevant sentences and explain whether staffing was approved. Cite the original source.",
+      "segments": [
+        {
+          "text": "The closest retrieved source is the July 28 allocation update: “Mei accepted Quarry's QRY-32 task; Evan retains Quarry design/review responsibility.” This supports the later assignment split, but it does not supply Evan’s July 15 wording or establish whether the staffing request was approved at that time.",
+          "factual": true,
+          "citations": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_42f0029e324940fa3ce8dc3c"
+              },
+              "evidence_id": "ev_b3fcc838b30b2e4b867fee8f24962c05",
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": [],
+              "source_locator": null
+            }
+          ]
+        }
+      ],
+      "coverage": "No known unsettled semantic processing was present in the released context. The answer is limited to visible sources through Evidence watermark 238 and semantic watermark 0. Coverage limitations: deterministic result budget omitted lower-ranked candidates; bounded Object posting window omitted older candidates; selected_evidence_omitted_by_character_budget. Search results were truncated by the configured Retrieval budget.",
+      "searches": 2
+    }
+  ],
+  "sources": {
+    "ev_10ad663947a7f677c18034adbbe78c79": {
+      "evidence_id": "ev_10ad663947a7f677c18034adbbe78c79",
+      "content": "# Harbor: Juniper shadow pilot, working agreement\nTarget: July 24, conditional on acceptance. Customer contact: Morgan Bell at Juniper Fleet.\nAlex Chen owns engineering delivery. Noah owns scope and acceptance wording. Grace coordinates the\ncustomer feed. Jonah sponsors the architecture. This is mirrored telemetry into isolated Rook output;\nJuniper's operational dashboards keep their existing backend. One region, selected SQL queries.\n\nInitial targets: p99 below 250 ms on the agreed captured workload, result freshness below 2 s, and\nzero duplicate result rows observed in the agreed restart sequence. We still owe Hana the sequence.\nAnchor provides replay/checkpoint recovery. Lens provides a reproducible capture and run manifest.\nLoom is an option if its tail behavior is acceptable, not a contractual feature. The console needs\nan honest freshness badge and a visible warning when the feed is paused. No multi-region or GA claim.\nTomas is proposed for rollback; ask him to accept before calling the runbook complete.\nOpen: data retention/deletion wording and which customer traces we may keep for debugging.",
+      "source_item_key": "harbor-agreement",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/notion/harbor-agreement",
+      "source_created_at": "2026-07-01T14:05:00+05:45",
+      "source_updated_at": "2026-07-01T14:05:00+05:45",
+      "author_locator": "U21"
+    },
+    "ev_b54596f7415d247a2dac248d22bf7aca": {
+      "evidence_id": "ev_b54596f7415d247a2dac248d22bf7aca",
+      "content": "Issue HBR-12 — Connect Juniper mirror feed to isolated output\nAssignee: Alex Chen. Status: To Do. Parent: Harbor pilot.\nAcceptance: selected queries visible in console; feed pause visible; no operational dashboard route.\nBlocked by Anchor restart acceptance and the customer replay manifest. July 24 is the planning target,\nnot a release authorization. Noah owns scope questions; Grace owns the customer-side enablement time.",
+      "source_item_key": "J001",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/jira/J001",
+      "source_created_at": "2026-07-01T16:45:00+05:45",
+      "source_updated_at": "2026-07-01T16:45:00+05:45",
+      "author_locator": "U08"
+    },
+    "ev_2fc67de8d4f599fb72bae29c1e2b7f6f": {
+      "evidence_id": "ev_2fc67de8d4f599fb72bae29c1e2b7f6f",
+      "content": "Target date: July 24 → August 7. Status: In Progress. Assignee remains Alex Chen.\nScope revision: fixed scheduling only; no Loom enablement. July 24 internal canned-replay demo.\nCustomer target remains conditional on ANC-46 and rollback drill. JF-9 exclusion needs customer agreement.",
+      "source_item_key": "J016",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/jira/J016",
+      "source_created_at": "2026-07-22T17:45:00+05:45",
+      "source_updated_at": "2026-07-22T17:45:00+05:45",
+      "author_locator": "U21"
+    },
+    "ev_00b63e02f430716f27fa243aad777155": {
+      "evidence_id": "ev_00b63e02f430716f27fa243aad777155",
+      "content": "# Harbor: revised Juniper shadow pilot agreement, July 22\nNew target August 7, conditional on recovery acceptance and a rollback drill. July 24 is an internal\ndemo with a canned replay. No customer feed will be enabled that day. Alex Chen still owns Harbor\nengineering; Noah owns product scope; Grace coordinates customer enablement.\n\nFixed scheduling only. Loom remains research work and is excluded from this pilot. Anchor's epoch\npatch must pass Hana's restart checks; a merged change is not that acceptance. Lens must pin the\ncustomer capture and disclosed hot-key exclusion. Proposed acceptance adjustment goes to Morgan Bell:\nthe hot-key query may sit outside the 250-ms set, never silently disappear from the report.\nTomas has accepted rollback execution; Grace has the customer-side feed switch. Zoe's admin disable\ncontrol is a separate last-resort action. Multi-region, GA and deletion guarantees remain out of scope.",
+      "source_item_key": "harbor-agreement",
+      "revision_key": "2",
+      "source_locator": "https://rook.example/notion/harbor-agreement",
+      "source_created_at": "2026-07-01T14:05:00+05:45",
+      "source_updated_at": "2026-07-22T20:45:00+05:45",
+      "author_locator": "U21"
+    },
+    "ev_924ba38402cc2e0d4ac0388ba7404bf5": {
+      "evidence_id": "ev_924ba38402cc2e0d4ac0388ba7404bf5",
+      "content": "# Harbor: acceptance set agreed August 6\nGrace records Morgan Bell's agreement to the August 7 single-region, read-only shadow pilot.\nFixed scheduling. Mirrored input only. Query JF-9 (the 92% hot-key workload) is disclosed and excluded\nfrom the sub-250-ms acceptance set; it remains a research/performance issue. Other agreed queries:\np99 under 250 ms and freshness under 2 s on capture jf-20260731-b, under the documented run conditions.\nHana reports zero duplicate rows in 30 prescribed restart runs. This does not prove universal\nexactly-once behavior. Tomas's rollback drill passed with Grace's feed pause and Oscar's badge check.\nNo production dashboard routing, multi-region support, GA, or complete backup-deletion commitment.\nAlex Chen owns engineering. Noah owns this scope. Grace authorizes customer-side enablement timing.",
+      "source_item_key": "harbor-agreement",
+      "revision_key": "3",
+      "source_locator": "https://rook.example/notion/harbor-agreement",
+      "source_created_at": "2026-07-01T14:05:00+05:45",
+      "source_updated_at": "2026-08-06T19:45:00+05:45",
+      "author_locator": "U21"
+    },
+    "ev_dde81e46062635308989bb431640e278": {
+      "evidence_id": "ev_dde81e46062635308989bb431640e278",
+      "content": "# Juniper data questions — still open\nMorgan asked July 2 and again August 13 what happens when a replay capture is deleted. Mei can\nquarantine the capture so future replay jobs do not read it. The replay-worker cache expires after\n24 hours. Neither fact establishes when all backups are purged. Zoe is checking the storage policy.\nWe have not promised full deletion in 24 hours or 72 hours. Please do not convert the cache lifetime\ninto a contract clause. Customer acceptance can proceed for the agreed shadow scope with this\nquestion visibly open, provided Morgan acknowledges that boundary.",
+      "source_item_key": "data-questions",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/notion/data-questions",
+      "source_created_at": "2026-08-14T21:45:00+05:45",
+      "source_updated_at": "2026-08-14T21:45:00+05:45",
+      "author_locator": "U23"
+    },
+    "ev_dbc432b7de49395eaa59374df2ccf530": {
+      "evidence_id": "ev_dbc432b7de49395eaa59374df2ccf530",
+      "content": "# Juniper pilot outcome, August 28\nMorgan Bell accepted the agreed shadow-pilot scope in today's review. The mirrored single-region\nfeed remains enabled; no operational dashboard routes to Rook. Fixed scheduling remains selected.\nJF-9 hot-key query remains excluded from the latency acceptance set and visible in the limitations.\nJuniper has not signed a purchase agreement in this record. GA and multi-region work have no approved\nlaunch date. Full backup-deletion timing remains unanswered; Morgan acknowledged the open item.\nFollow-up: estimate the next bounded query cohort and resolve the deletion policy question.",
+      "source_item_key": "pilot-outcome",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/notion/pilot-outcome",
+      "source_created_at": "2026-08-28T21:15:00+05:45",
+      "source_updated_at": "2026-08-28T21:15:00+05:45",
+      "author_locator": "U23"
+    },
+    "ev_5e3a058992f41b0eb762271b79a830da": {
+      "evidence_id": "ev_5e3a058992f41b0eb762271b79a830da",
+      "content": "[09:31] Mei: Juniper hot-key capture is ready. Ninety-two percent on one facility. Customer says realistic.\n[09:32] Nikhil: Running fixed and adaptive against exactly that distribution today.\n[09:33] Ben: Could switching dominate? Let's measure; I won't normalize the keys first.\n[09:34] Alex Chen: Harbor can use fixed. But if both miss the tail target, Noah needs that separately.\n[09:35] Noah: Yes. Optional Loom and accepted latency scope are two different decisions.",
+      "source_item_key": "T009",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T009",
+      "source_created_at": "2026-07-13T15:15:00+05:45",
+      "source_updated_at": "2026-07-13T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_d0b10c5b713316ba82f5d77ef51b101b": {
+      "evidence_id": "ev_d0b10c5b713316ba82f5d77ef51b101b",
+      "content": "[09:31] Sara: Accepted-query run needs the final manifest, including the gap and exclusion list.\n[09:32] Mei: jf-20260731-b tomorrow. Not rebalancing the hot key.\n[09:33] Grace: Morgan is considering the disclosed exclusion. I haven't got acceptance wording back.\n[09:34] Sofia: The comparison screenshot still shows the excluded query. That's intentional.\n[09:35] Camille: Located monitor, closing the equipment loop. Please leave the borrowed cable there.",
+      "source_item_key": "T022",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T022",
+      "source_created_at": "2026-07-30T15:15:00+05:45",
+      "source_updated_at": "2026-07-30T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_524b7ee1c29ac4a79f66e4409867975a": {
+      "evidence_id": "ev_524b7ee1c29ac4a79f66e4409867975a",
+      "content": "[09:31] Mei: Final capture manifest later this morning. Same actual workload boundary.\n[09:32] Sara: I'll receive it before Nikhil runs accepted-query performance.\n[09:33] Hana: Full restart report Monday. Nothing alarming in the runs so far, not final yet.\n[09:34] Tomas: Drill Wednesday if the report passes. Need Grace and Oscar present.\n[09:35] Noah: Written customer scope goes Monday. No \"green\" update until all these gates are real.",
+      "source_item_key": "T023",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T023",
+      "source_created_at": "2026-07-31T15:15:00+05:45",
+      "source_updated_at": "2026-07-31T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_0a694c3c03934fa3c6ada2f27c5ec9e2": {
+      "evidence_id": "ev_0a694c3c03934fa3c6ada2f27c5ec9e2",
+      "content": "jf-20260731-b is pinned. Same disclosed hot-key query, corrected capture gap note, no rebalancing.\nSara received the manifest before the performance run this time.",
+      "source_item_key": "S056",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/slack/S056",
+      "source_created_at": "2026-07-31T16:51:00+05:45",
+      "source_updated_at": "2026-07-31T16:51:00+05:45",
+      "author_locator": "U14"
+    },
+    "ev_27170800045ea192384b489859f992a2": {
+      "evidence_id": "ev_27170800045ea192384b489859f992a2",
+      "content": "[09:31] Hana: Thirty prescribed runs, zero observed duplicate rows. Report goes up after this.\n[09:32] Jonah: Say exactly that. It doesn't prove every failure mode or a second region.\n[09:33] Nikhil: Accepted-query performance today on the pinned manifest; JF-9 stays disclosed outside it.\n[09:34] Grace: Sending the written scope to Morgan. Enablement still requires their response.\n[09:35] Evan: Anchor delivery gate done once report is posted. Harbor rollback remains separate.",
+      "source_item_key": "T024",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T024",
+      "source_created_at": "2026-08-03T15:15:00+05:45",
+      "source_updated_at": "2026-08-03T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_5f97924de977cdb55c6c108d3dffa458": {
+      "evidence_id": "ev_5f97924de977cdb55c6c108d3dffa458",
+      "content": "Status: Review → Done. Assignee: Nikhil Rao. Receiver: Sara Kim, accepted before run.\njf-20260731-b; fixed scheduling; agreed non-JF-9 queries p99 228 ms, freshness 1.4 s. Full manifest\nsupplied on handoff, first requested acceptance run passes. Customer must separately accept exclusion.",
+      "source_item_key": "J025",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/jira/J025",
+      "source_created_at": "2026-08-04T18:45:00+05:45",
+      "source_updated_at": "2026-08-04T18:45:00+05:45",
+      "author_locator": "U13"
+    },
+    "ev_54a443b84b2a49d6fff859c999381cc7": {
+      "evidence_id": "ev_54a443b84b2a49d6fff859c999381cc7",
+      "content": "[09:31] Tomas: Yesterday's drill passed; Grace's switch and Oscar's badge check included.\n[09:32] Grace: Morgan response expected today. Don't enable before I record the agreement.\n[09:33] Luis: Accepted acting Harbor ownership for Alex C's leave and through the review if needed.\n[09:34] Noah: Product ownership unchanged. Putting final scope into the agreement page after Grace hears.\n[09:35] Sofia: Pilot UI is honest about the excluded query now. That's better than hiding the row.",
+      "source_item_key": "T027",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T027",
+      "source_created_at": "2026-08-06T15:15:00+05:45",
+      "source_updated_at": "2026-08-06T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_0184fb85df42a98e9e409bdbbb36c98f": {
+      "evidence_id": "ev_0184fb85df42a98e9e409bdbbb36c98f",
+      "content": "[09:31] Grace: Written scope accepted yesterday. Customer enablement window at eleven today.\n[09:32] Alex Chen: Feed setup ready. No operational dashboard routing, even after the mirror is on.\n[09:33] Tomas: Rollback watch today. I'll record actual outcome, not just availability.\n[09:34] Priya: Wrapping temporary diagnosis. Anchor delivery stays with Evan.\n[09:35] Mina: Alex Chen off from Monday; Luis has explicitly accepted coverage.",
+      "source_item_key": "T028",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T028",
+      "source_created_at": "2026-08-07T15:15:00+05:45",
+      "source_updated_at": "2026-08-07T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_eff5ca6c15d16d8b11d39b46aa3e8ed7": {
+      "evidence_id": "ev_eff5ca6c15d16d8b11d39b46aa3e8ed7",
+      "content": "[09:31] Grace: Juniper accepted the agreed shadow scope Friday. No operational dashboard switch.\n[09:32] Noah: September page contains proposals. Multi-region and backup deletion remain open.\n[09:33] Mei: QRY-32 shipped, QRY-38 awaiting bounded quota budget. I'm not all of Quarry.\n[09:34] Ben: Loom still research; fixed still pilot. Next measurement should change what we know, not the slide.\n[09:35] Ilya: Cedar submitted, no review result yet.\n[09:36] Alex Chen: Harbor engineering mine again; Luis runtime, Evan Anchor. Let's keep those explicit.",
+      "source_item_key": "T044",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T044",
+      "source_created_at": "2026-08-31T15:15:00+05:45",
+      "source_updated_at": "2026-08-31T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_e628dd9b8a1cdff433d8f5998cf31de5": {
+      "evidence_id": "ev_e628dd9b8a1cdff433d8f5998cf31de5",
+      "content": "# July allocation\nAnchor — Priya driving; Evan reviewing storage changes. Quarry — Evan driving.\nLoom — Farah research decision, Ben experiments, Luis engine integration; Sara/Nikhil evaluation.\nLens — Sara, with Mei on capture manifests. Harbor — Alex Chen engineering, Noah product.\nRelay — Alex Morgan SDK, Bea examples, Grace customer check. Cedar — Ilya; Farah protects two\nuninterrupted research days each week. Cedar is not on the Harbor release checklist.\n\nHana owns fault-injection acceptance, not the feature implementations. Tomas/Leo own operational\nreadiness tasks. Zoe reviews isolation. Oscar and Sofia own the console work. Help on another team's\nticket does not automatically change the delivery owner; put staffing changes in writing.\nAlex Chen plans leave August 10–21. We will name coverage closer to the date.",
+      "source_item_key": "july-allocation",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/notion/july-allocation",
+      "source_created_at": "2026-07-02T18:55:00+05:45",
+      "source_updated_at": "2026-07-02T18:55:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_b33419eb74631221c0c64210822c4ade": {
+      "evidence_id": "ev_b33419eb74631221c0c64210822c4ade",
+      "content": "The cancellation callback can arrive after the epoch changes. I don't yet know if that explains\nthe tail or just the restart weirdness. Luis, can we walk through the ack lifetime after standup?",
+      "source_item_key": "S025",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/slack/S025",
+      "source_created_at": "2026-07-14T16:53:00+05:45",
+      "source_updated_at": "2026-07-14T16:53:00+05:45",
+      "author_locator": "U05"
+    },
+    "ev_78cd63b672c7c2ac584deeec5e0739b8": {
+      "evidence_id": "ev_78cd63b672c7c2ac584deeec5e0739b8",
+      "content": "[09:31] Priya: Pairing could use more than a spare hour. Cancellation and recovery touch the same boundary.\n[09:32] Mina: I'll propose a bounded allocation change, with an explicit receiving owner for Anchor.\n[09:33] Evan: I can consider it if QRY-32 gets a real implementer. Still want to review the storage part.\n[09:34] Mei: One task is possible; the whole cold-tier roadmap isn't.\n[09:35] Farah: I keep Loom's research decision. This shouldn't turn into a silent reporting-line change.",
+      "source_item_key": "T011",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T011",
+      "source_created_at": "2026-07-15T15:15:00+05:45",
+      "source_updated_at": "2026-07-15T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_2510b02fe12cb28c5b7add6fcae24e82": {
+      "evidence_id": "ev_2510b02fe12cb28c5b7add6fcae24e82",
+      "content": "Proposed for tomorrow: Priya pairs with Luis on cancellation/epochs through Aug 7. Evan takes Anchor\ndelivery, including coordinating Hana/Tomas. Farah keeps Loom research direction. Evan, please confirm.",
+      "source_item_key": "S027",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/slack/S027",
+      "source_created_at": "2026-07-15T17:45:00+05:45",
+      "source_updated_at": "2026-07-15T17:45:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_776fda22b45fdcc04680750ec11c6879": {
+      "evidence_id": "ev_776fda22b45fdcc04680750ec11c6879",
+      "content": "Confirmed from July 16. I can own Anchor delivery. Need Mei to take the QRY-32 idle-buffer task so\nQuarry doesn't stall entirely; I'll still review its storage change.",
+      "source_item_key": "S028",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/slack/S028",
+      "source_created_at": "2026-07-15T18:09:00+05:45",
+      "source_updated_at": "2026-07-15T18:09:00+05:45",
+      "author_locator": "U06"
+    },
+    "ev_393354689951fc9061190073b6f1d074": {
+      "evidence_id": "ev_393354689951fc9061190073b6f1d074",
+      "content": "Assignee: Priya Nair → Evan Brooks. Status: In Progress.\nMina's staffing change effective today. Evan owns Anchor delivery/acceptance coordination. Priya\nremains technical reviewer while pairing with Luis on cancellation. This issue is not Loom leadership.",
+      "source_item_key": "J012",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/jira/J012",
+      "source_created_at": "2026-07-16T14:45:00+05:45",
+      "source_updated_at": "2026-07-16T14:45:00+05:45",
+      "author_locator": "U06"
+    },
+    "ev_56dbd9c120bbc194f42ac224b6a3648a": {
+      "evidence_id": "ev_56dbd9c120bbc194f42ac224b6a3648a",
+      "content": "[09:31] Evan: Taking Anchor delivery today as agreed. Priya and Luis diagnose; I coordinate acceptance.\n[09:32] Mei: QRY-32 mine to implement. Evan reviews. I'll prepare Nikhil's input before asking for a run.\n[09:33] Grace: Tidal pinned SDK check passed. Published release still to come.\n[09:34] Noah: Talking to Morgan about the hot-key scope. Exclusion must be disclosed, not chart surgery.\n[09:35] Tomas: Let me know the actual rollback role before putting my name in a launch checkbox.",
+      "source_item_key": "T012",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T012",
+      "source_created_at": "2026-07-16T15:15:00+05:45",
+      "source_updated_at": "2026-07-16T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_27e0660e9706758018afa21fed401e8f": {
+      "evidence_id": "ev_27e0660e9706758018afa21fed401e8f",
+      "content": "For routing reviews: Priya is on Loom now, right? Need someone to look at a checkpoint trace.",
+      "source_item_key": "S037",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/slack/S037",
+      "source_created_at": "2026-07-20T20:05:00+05:45",
+      "source_updated_at": "2026-07-20T20:05:00+05:45",
+      "author_locator": "U17"
+    },
+    "ev_00cf8fa14ba01be92a90cb28ccfa3edf": {
+      "evidence_id": "ev_00cf8fa14ba01be92a90cb28ccfa3edf",
+      "content": "# Epoch fence review — working notes, July 20\nThe reader obtains epoch e, advances its source cursor, and schedules a publish callback. Cancellation\ncan release the reader while a callback still holds the old publisher. The coordinator then starts\nepoch e+1. A callback from e must not become visible after that boundary.\n\nOption A: drain all callbacks before declaring cancellation complete. Luis likes the straightforward\nlifetime story, but we do not have a bound on a callback stalled behind an object-store write.\nOption B: compare the callback's epoch with the coordinator's active epoch at the publish boundary.\nThis needs the comparison and publish eligibility to share the same serialized decision; an earlier\ncheck followed by an unguarded enqueue is not sufficient. Jonah prefers this smaller boundary.\nOption C: periodic cleanup of stale callbacks. Rejected for this fix: it still leaves an interval in\nwhich an old callback can publish, and adds another timing assumption to the proof we need.\n\nNext: Luis owns callback-lifetime reproduction, Priya authors the fence, Hana checks interruption on\nboth sides of the publish boundary, Evan coordinates delivery. We also need a liveness check: never\npublishing anything would satisfy a naive duplicate check while making the engine useless.\nThis is a single-region coordinator argument. We have not defined how epoch authority works if two\nregions can each accept a writer. Keep that out of the acceptance claim for this patch.",
+      "source_item_key": "epoch-fence-design",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/notion/epoch-fence-design",
+      "source_created_at": "2026-07-20T21:45:00+05:45",
+      "source_updated_at": "2026-07-20T21:45:00+05:45",
+      "author_locator": "U05"
+    },
+    "ev_423e995d796a383699184571a69feaae": {
+      "evidence_id": "ev_423e995d796a383699184571a69feaae",
+      "content": "Temporary diagnosis loan, through Aug 7. Evan owns Anchor delivery; Farah owns Loom research.\nPriya can review your trace, but please don't update the org chart from a pairing arrangement.",
+      "source_item_key": "S038",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/slack/S038",
+      "source_created_at": "2026-07-21T14:50:00+05:45",
+      "source_updated_at": "2026-07-21T14:50:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_b3fcc838b30b2e4b867fee8f24962c05": {
+      "evidence_id": "ev_b3fcc838b30b2e4b867fee8f24962c05",
+      "content": "# Allocation update — changes already effective July 16\nEvan is Anchor delivery owner. Priya is temporarily investigating the Loom/Anchor cancellation\nboundary through August 7; she is an expert reviewer on Anchor, not its current delivery owner.\nFarah still owns Loom research direction. Mei accepted Quarry's QRY-32 task; Evan retains Quarry\ndesign/review responsibility. The old July 2 page remained stale while we worked in the thread.\nOther allocations unchanged. Alex Chen's planned leave remains August 10–21; coverage is not yet\nassigned on this page. Please link the explicit handoff thread instead of guessing from commits.",
+      "source_item_key": "july-allocation",
+      "revision_key": "2",
+      "source_locator": "https://rook.example/notion/july-allocation",
+      "source_created_at": "2026-07-02T18:55:00+05:45",
+      "source_updated_at": "2026-07-28T16:45:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_ede7a848225c4a52a2ed0212832f1587": {
+      "evidence_id": "ev_ede7a848225c4a52a2ed0212832f1587",
+      "content": "Wrapping the time-bounded cancellation diagnosis loan. Evan keeps Anchor delivery. I'll be on systems\ndesign/review next week; ping for context, but don't silently reassign his release tasks to me.",
+      "source_item_key": "S067",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/slack/S067",
+      "source_created_at": "2026-08-07T19:55:00+05:45",
+      "source_updated_at": "2026-08-07T19:55:00+05:45",
+      "author_locator": "U05"
+    },
+    "ev_bbf230a585cd0e42a7aa67714bb8d225": {
+      "evidence_id": "ev_bbf230a585cd0e42a7aa67714bb8d225",
+      "content": "# Harbor coverage, August 10–21\nAlex Chen is on planned leave. Luis accepts acting Harbor engineering ownership during leave and\nthrough the August 25 acceptance review if needed. Noah remains product owner. Mina arbitrates\nstaffing, not day-to-day implementation. Alex Morgan continues Relay SDK work; these are two people.\nEvan continues Anchor delivery ownership. Priya's time-bounded diagnosis loan ended August 7; she\nreturns to systems design/review and is not automatically resuming Anchor delivery.",
+      "source_item_key": "august-coverage",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/notion/august-coverage",
+      "source_created_at": "2026-08-10T14:15:00+05:45",
+      "source_updated_at": "2026-08-10T14:15:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_4b03af70a2a0d96191ad4c36908c735e": {
+      "evidence_id": "ev_4b03af70a2a0d96191ad4c36908c735e",
+      "content": "[09:31] Luis: Acting Harbor owner now. Reading the customer's gap/tooltip questions with Grace.\n[09:32] Alex Morgan: I'm here; different Alex. Tidal says pagination works in 0.8.3.\n[09:33] Oscar: \"Caught up\" sounds broader than \"processed available input\". Copy fix proposal today.\n[09:34] Mei: Right, the capture gap didn't get repaired by the badge.\n[09:35] Priya: Systems review this week. Evan still owns Anchor delivery questions.",
+      "source_item_key": "T029",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T029",
+      "source_created_at": "2026-08-10T15:15:00+05:45",
+      "source_updated_at": "2026-08-10T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_243fe2e0f57619691b27342cb8cf9ab2": {
+      "evidence_id": "ev_243fe2e0f57619691b27342cb8cf9ab2",
+      "content": "[09:31] Alex Chen: Back. Reading handback, not taking ownership by osmosis. Luis owns through review.\n[09:32] Luis: Thanks. I'll stay runtime contributor after handback.\n[09:33] Priya: Reviewing Evan's epoch note. Doesn't change his Anchor delivery ownership.\n[09:34] Grace: Customer review tomorrow. Outcome acceptance still pending.\n[09:35] Noah: Use the exact limitation list. No broader cohort or GA date slipped into the deck.",
+      "source_item_key": "T039",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T039",
+      "source_created_at": "2026-08-24T15:15:00+05:45",
+      "source_updated_at": "2026-08-24T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_8bf64c58e5d201a406780f905fa88efb": {
+      "evidence_id": "ev_8bf64c58e5d201a406780f905fa88efb",
+      "content": "Issue HBR-65 — Answer Juniper backup purge timing\nAssignee: Zoe Hart. Status: To Do. Raised originally July 2; customer repeated August 13.\nQuarantine and replay-worker 24h cache TTL are known. Full retained-copy/backup purge timing is not.\nNo 24h or 72h end-to-end promise. Grace owns communicating the answer once verified.",
+      "source_item_key": "J031",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/jira/J031",
+      "source_created_at": "2026-08-13T18:45:00+05:45",
+      "source_updated_at": "2026-08-13T18:45:00+05:45",
+      "author_locator": "U23"
+    },
+    "ev_225f1f2456879e1654aa41eedd8bfa46": {
+      "evidence_id": "ev_225f1f2456879e1654aa41eedd8bfa46",
+      "content": "# Juniper review — selected notes\nAttending: Morgan Bell and Rhea from Juniper operations; Grace, Noah, Luis and Alex Chen from Rook.\nMorgan: the PAUSED wording is clearer; their team previously read \"caught up\" as a statement about\ncomplete source data. Rhea wants the JF-9 exception visible in the weekly recap, not buried in a link.\nNoah agreed. We demonstrated mirrored input and isolated result output. No operational dashboard\nbackend changed during this meeting.\n\nRhea: \"I'm happy with the experiment, but I want the exact limitation list in the email before we\ncall it accepted.\" Morgan will confirm after that acknowledgment. Grace to send the list today.\nBackup purge timing is still a question for Zoe; cache expiry is not the answer they asked for.\nAlex Chen is receiving the handback. Luis remains acting engineering owner for this review and\nwill propose an explicit handback tomorrow. Sales/purchase next steps were not decided here.",
+      "source_item_key": "juniper-review-0825",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/notion/juniper-review-0825",
+      "source_created_at": "2026-08-25T19:45:00+05:45",
+      "source_updated_at": "2026-08-25T19:45:00+05:45",
+      "author_locator": "U23"
+    },
+    "ev_1ab3fab9069ce3ccf32ca329733f9cf3": {
+      "evidence_id": "ev_1ab3fab9069ce3ccf32ca329733f9cf3",
+      "content": "Confirmed, taking Harbor engineering ownership back today. Luis stays on runtime integration.\nNoah/Grace roles unchanged. I'll own getting the deletion question to an actual answer.",
+      "source_item_key": "S093",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/slack/S093",
+      "source_created_at": "2026-08-26T14:55:00+05:45",
+      "source_updated_at": "2026-08-26T14:55:00+05:45",
+      "author_locator": "U08"
+    },
+    "ev_c4048136e386250ddcefeddc1834ed5f": {
+      "evidence_id": "ev_c4048136e386250ddcefeddc1834ed5f",
+      "content": "Status: In Progress → Done. Assignee remains Alex Chen.\nJuniper accepted agreed shadow-pilot scope August 28. JF-9 exception and open deletion question\nacknowledged. HBR-65 remains open. This does not record a purchase or broader launch authorization.",
+      "source_item_key": "J039",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/jira/J039",
+      "source_created_at": "2026-08-28T17:45:00+05:45",
+      "source_updated_at": "2026-08-28T17:45:00+05:45",
+      "author_locator": "U23"
+    },
+    "ev_97410b813aad7d837526790d3a1bf07f": {
+      "evidence_id": "ev_97410b813aad7d837526790d3a1bf07f",
+      "content": "[09:31] Ben: Adaptive compute-stage run looks faster. I'll post the notebook with the scope attached.\n[09:32] Luis: Fixed baseline stays runnable. I haven't connected the adaptive flag to Harbor.\n[09:33] Sara: I want to inspect where the two timers start before we discuss percentages.\n[09:34] Hana: ANC-41 still has no reset point. That's the thing blocking my acceptance run.\n[09:35] Priya: Mine to fill in. I'll stop referring to Tuesday's shell history as documentation.",
+      "source_item_key": "T004",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/standup/T004",
+      "source_created_at": "2026-07-06T15:15:00+05:45",
+      "source_updated_at": "2026-07-06T15:30:00+05:45",
+      "author_locator": "U03"
+    },
+    "ev_38affaccbe860cd98ecb31b3fcc647dc": {
+      "evidence_id": "ev_38affaccbe860cd98ecb31b3fcc647dc",
+      "content": "# Experiment 12: corrected measurement, July 10\nThe earlier 41% result described a compute-stage measurement, not an end-to-end speedup. Sara found\ndecode excluded and unequal warm-up handling in the harness. Her early cache explanation remains\nunconfirmed; the two implementation differences above are verified in the harness review.\nOn the corrected balanced replay, median improvement is 7%, with ±6 percentage-point variation\nacross five seeds. This is descriptive run variation, not a confidence interval. No p99 conclusion.\nDo not reuse 41% in pilot material. Keep experimenting. Next: customer skew, switches during epoch\nchanges, and a fixed-scheduling baseline from the same capture manifest.",
+      "source_item_key": "loom-exp-12",
+      "revision_key": "2",
+      "source_locator": "https://rook.example/notion/loom-exp-12",
+      "source_created_at": "2026-07-06T19:45:00+05:45",
+      "source_updated_at": "2026-07-10T19:45:00+05:45",
+      "author_locator": "U11"
+    },
+    "ev_c39c2ab5e9b52df743306e019169c665": {
+      "evidence_id": "ev_c39c2ab5e9b52df743306e019169c665",
+      "content": "Status: In Progress → Done. Assignee remains Sara Kim.\nTimer and warm-up alignment committed. Corrected result: 7% median improvement, ±6 percentage-point\nvariation across five seeds on balanced replay. No p99 claim. See revised experiment note. Closing\nthis harness fix does not close Loom's research questions or qualify the customer workload.",
+      "source_item_key": "J008",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/jira/J008",
+      "source_created_at": "2026-07-10T20:45:00+05:45",
+      "source_updated_at": "2026-07-10T20:45:00+05:45",
+      "author_locator": "U12"
+    },
+    "ev_33610d9e585537178bd58b016ed1bdcb": {
+      "evidence_id": "ev_33610d9e585537178bd58b016ed1bdcb",
+      "content": "Issue LOM-28 — Explain JF-9 tail with 92% single-key traffic\nAssignee: Nikhil Rao. Status: In Progress. Research owner: Farah Qureshi.\nFixed p99 310 ms; adaptive p99 740 ms on this capture. Both exceed original 250-ms planning target.\nBen suspects switching cost. Need isolate from epoch/cancellation behavior before claiming cause.",
+      "source_item_key": "J009",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/jira/J009",
+      "source_created_at": "2026-07-13T16:45:00+05:45",
+      "source_updated_at": "2026-07-13T16:45:00+05:45",
+      "author_locator": "U13"
+    },
+    "ev_7d8a207aeb15b3f839336925665d2d70": {
+      "evidence_id": "ev_7d8a207aeb15b3f839336925665d2d70",
+      "content": "Luis found the callback owner survived cancellation. Fence against the active epoch before publish.\nThis addresses the reproduced duplicate case. It does not establish why every Loom tail run is slow.\nEvan coordinates acceptance after merge; Hana owns the test results.",
+      "source_item_key": "J015",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/jira/J015",
+      "source_created_at": "2026-07-21T18:45:00+05:45",
+      "source_updated_at": "2026-07-21T18:45:00+05:45",
+      "author_locator": "U05"
+    },
+    "ev_58bbbb67edf81add24fd1673b5769201": {
+      "evidence_id": "ev_58bbbb67edf81add24fd1673b5769201",
+      "content": "Hysteresis reduced switches on balanced replay. JF-9 still uglier than fixed. No request to enable\nLoom for Juniper. Ilya's synopsis result is a separate experiment, despite both plots saying skew.",
+      "source_item_key": "S073",
+      "revision_key": "1",
+      "source_locator": "https://rook.example/slack/S073",
+      "source_created_at": "2026-08-12T21:15:00+05:45",
+      "source_updated_at": "2026-08-12T21:15:00+05:45",
+      "author_locator": "U11"
+    }
+  },
+  "calls": 9,
+  "qa_manifest_sha256": "a5f013408e7fad4bd8242dbe8ec276d88b3b439b0941feb6c2b1714a92759d9f"
+}
