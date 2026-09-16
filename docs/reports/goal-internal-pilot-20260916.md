@@ -83,7 +83,10 @@ with unchanged GoalVersion and Evidence. Listener model calls remain zero. Durin
 became unavailable because processing coverage changed; exact principal/access checks still passed.
 This correctly withholds the old assessment as a current answer. The listener does not repair the
 failed processing or claim a current refreshed gap. Activation receipts and PID are in
-`artifacts/goal-internal-pilot-20260916-01/listener01-activation/`.
+`artifacts/goal-internal-pilot-20260916-01/listener01-activation/`. The listener was then restarted
+on repaired runtime commit `c6f75d80` (PID22951), preserving the token and all old receipts. The
+same actual HTTP401/200/exact-replay200 checks passed with zero calls and unchanged original
+GoalVersion/Evidence. Final activation proof is in `listener02-activation/`; gap remains unavailable.
 
 ## Lifecycle and proof boundaries
 
