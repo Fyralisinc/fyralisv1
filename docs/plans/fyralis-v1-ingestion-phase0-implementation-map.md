@@ -629,7 +629,7 @@ GroundingReadinessWorkV1:
   candidate_digest
   route_event_id
   typed_primary_object_claim
-  captured_project_reference
+  captured_primary_reference       # generalized from Project by forward migration in GitHub GH-D
   arrival_access_assertion
   source_grounding_policy_version
   installation_generation

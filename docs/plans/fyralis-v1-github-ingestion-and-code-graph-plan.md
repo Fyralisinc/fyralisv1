@@ -1139,3 +1139,35 @@ GH-C adds no provider request, token minting, canonical Evidence write, database
 Repository Object, actor merge, route/readiness behavior, graph build, parser/indexer, Kafka/S3,
 worker, deployment setting, Think behavior or model call. TODO-20260916-081 still requires the
 direct-local runtime handoff to be retired after GH-K transport parity.
+
+## 24. GH-D implementation record
+
+GH-D is locally complete on 2026-09-16. The temporary direct-local application composition now
+hands GitHub normalized envelopes to the existing PostgreSQL ingestion coordinator and sole
+Evidence writer. Every routed append is durably recorded as
+`EVIDENCE_STORED_PENDING_GROUNDING` behind the existing `source_ingestion_v1` route-readiness
+policy; it is not claimable merely because Evidence storage succeeded.
+
+One forward Object migration adds the accepted first-class `repository` kind, and one forward
+ingestion migration generalizes the historical Project-named captured-reference column without
+rewriting historical migration evidence. Exact `github.repository.id` and `github.user.id` source
+references create one Repository Object and source-scoped Person Objects. Bindings use only exact
+provider IDs rendered in Evidence; names and logins never merge actors.
+
+The local grounder compares the captured Repository claim and arrival access with freshly supplied
+trusted installation generation, allowlist and accepted Repository access. It promotes a route to
+`READY_FOR_THINK` only after exact Repository grounding. Access narrowing, inactivity or generation
+change clears readiness and parks the work before Think. The versioned GitHub preflight binds the
+same current access digest and required compartments, and the provider-free controller rechecks
+that authority immediately before claiming the frozen batch.
+
+Disposable PostgreSQL proof imports the five-record sanitized corpus, creates four exact Objects
+and ten bindings, demonstrates replay, access and generation parking, freezes one existing
+fixed-count Think batch, and completes it through the existing assimilation runtime with zero
+external model calls and zero State effects. Jira import/preflight, migration replay, wheel
+packaging and release-contract regressions remain green.
+
+This local access fence is deliberately not a production authorization overlay or durable
+provider-authority store. It cannot authorize a live worker, user-specific visibility, a deployed
+role or model egress. Live GitHub, graph extraction, Kafka/S3, production access lifecycle and
+production Think activation remain in GH-I, GH-E–H, GH-K and the governing production gates.

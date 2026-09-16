@@ -52,6 +52,8 @@ from fyralis.connectors.notion import (
 from fyralis.connectors.runtime import (
     JiraTrialObservationSpoolManifestV2,
     JiraTrialObservationSpoolV2,
+    NormalizationOutputKindV1,
+    NormalizationOutputV1,
     TrialObservationSpool,
     TrialObservationSpoolManifestV1,
 )
@@ -90,6 +92,8 @@ __all__ = [
     "JiraNormalizationSummaryV2",
     "JiraTrialObservationSpoolManifestV2",
     "JiraTrialObservationSpoolV2",
+    "NormalizationOutputKindV1",
+    "NormalizationOutputV1",
     "NotionDiscoveryClientV1",
     "NotionDiscoveryConfigV1",
     "NotionDiscoveryResultV1",

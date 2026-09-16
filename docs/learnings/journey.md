@@ -10,14 +10,15 @@ dated journey entries are append-only and preserve what happened, including mist
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
   access by the merge itself.
-- GitHub now has an accepted two-lane architecture and GH-A through GH-C are locally complete.
+- GitHub now has an accepted two-lane architecture and GH-A through GH-D are locally complete.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
   immutable fixtures and scoped dependency guards. It adds no GitHub request, dependency,
   migration, canonical Evidence write, graph runtime, model change or production transport. GH-B
   adds disabled provider-free acquisition/webhook verification; GH-C adds sealed local replay,
-  deterministic normalization and trusted pure Evidence adaptation.
+  deterministic normalization and trusted pure Evidence adaptation; GH-D adds guarded PostgreSQL
+  import, exact Repository/actor grounding, current-access fencing and provider-free Think proof.
 - The engineering-lead ingestion architecture guide now describes the complete proposed
   source-to-raw-custody-to-Evidence-to-grounding/authorization-to-Think-to-State/answer flow. It
   distinguishes current executable behavior, proposed production boundaries, and external gates;
@@ -14879,3 +14880,39 @@ shape. Regression tests now keep Jira and GitHub claims fail-closed, and the Git
 correlates each relationship with its Evidence kind and source-item identity prefix. The same
 review also closed a sealed-retry hole: a retry now verifies every supplied page/resource against
 durable custody rather than returning success before comparing the retry input.
+
+## 2026-09-16 — Completed GitHub GH-D guarded local Evidence-to-Think boundary
+
+Tests were written first and initially failed because GitHub had no canonical importer, Repository
+Object kind, readiness promoter, current-access-bound preflight or provider-free Think composition.
+GH-D now sends deterministic GitHub envelopes through the existing ingestion coordinator, stores
+canonical Evidence behind `source_ingestion_v1`, grounds exact Repository and actor provider IDs,
+and promotes only currently authorized routes. One provider-free five-Evidence batch completed
+through the existing assimilation runtime with zero external model calls and zero State effects.
+
+The first PostgreSQL run was skipped because no local server was listening; a disposable local
+pgvector/PostgreSQL 16 container then supplied real execution evidence. The combined and broader
+gates exposed stale migration counts and the current migration-attempt fixture digest after the
+intentional two-migration increase; those consumers were corrected while the historical fixture
+was preserved. The complete focused database/release gate then passed. Final review
+also changed source-wide Object counting to exact-corpus binding counting and made installation-
+generation changes park ready routes rather than leaving readiness set after an exception. It also
+bound the pre-Think authority digest to the relevant Repository allowlist and revalidates every
+supplied authority object instead of trusting an in-memory model that could bypass validation.
+
+Lifecycle accounting:
+
+- Added: one Repository-kind migration, one captured-primary-reference migration, a local GitHub
+  importer/grounder, versioned content-free import/preflight receipts, access/generation parking,
+  immutable authority digests and PostgreSQL/provider-free proofs.
+- Modified: the existing coordinator admits GitHub through its unchanged custody/readiness
+  semantics; the existing trial planner/controller accepts only the new GitHub receipt versions
+  while preserving historical Slack/Notion/Jira versions; release migration locks and public
+  snapshots reflect the intentional contracts.
+- Superseded: the Project-specific custody column name only. Historical migration bytes remain
+  untouched and the new forward migration owns the rename.
+- Retired or deleted: nothing. TODO-20260916-081 still owns deletion of the direct-local handoff.
+- Preserved: Evidence canonicalization, command derivation, Jira/Slack/Notion behavior, fixed-count
+  downstream Think batching, production defaults and every live/model/transport gate.
+- Deferred: a durable provider authority/access overlay, user-specific authorization, live GitHub,
+  production runtime/transport and all graph/index work remain in later named boundaries.

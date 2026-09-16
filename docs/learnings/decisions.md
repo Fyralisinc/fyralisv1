@@ -8552,3 +8552,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Repository allowlist/access and installation generation. The sealed direct-local handoff remains
   temporary under TODO-20260916-081. This implements the accepted direction without granting new
   live-provider, Object, model or production authority.
+- GH-D implementation: add the accepted `ObjectKind.REPOSITORY` through a forward migration and
+  generalize the custody work's captured primary-reference column through a second forward
+  migration. The local GitHub grounder may promote guarded routes only from exact Repository/actor
+  source references and freshly supplied installation/access authority. The provider-free Think
+  preflight and controller bind and recheck that authority; this is a local proof, not a durable
+  production access overlay, live-provider approval, model-egress approval or Think activation.

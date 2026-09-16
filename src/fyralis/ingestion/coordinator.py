@@ -22,6 +22,7 @@ from fyralis.evidence import (
 )
 from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
 from fyralis.ingestion.commands import derive_evidence_append_command_v1
+from fyralis.ingestion.github import adapt_github_snapshot_v1
 from fyralis.ingestion.jira import adapt_jira_snapshot_v1
 from fyralis.ingestion.outcomes import (
     EvidenceStoredPendingGroundingV1,
@@ -32,11 +33,13 @@ from fyralis.ingestion.outcomes import (
 )
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
+    TrustedGitHubAuthorityV1,
     TrustedJiraAuthorityV1,
 )
 from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_wire_digest
 
 ConnectionFactory = Callable[[], Connection[Any]]
+TrustedCoordinatorAuthorityV1 = TrustedJiraAuthorityV1 | TrustedGitHubAuthorityV1
 
 
 class CoordinatorFaultInjector(Protocol):
@@ -82,6 +85,35 @@ class IngestionCoordinator:
         authority: TrustedJiraAuthorityV1,
         active_descriptor: SourceDescriptor,
     ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type="jira",
+        )
+
+    def coordinate_github_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedGitHubAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type="github",
+        )
+
+    def _coordinate_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedCoordinatorAuthorityV1,
+        active_descriptor: SourceDescriptor,
+        source_type: Literal["jira", "github"],
+    ) -> IngestionDeliveryOutcomeV1:
         try:
             envelope = deserialize_normalized_envelope(delivery.envelope_bytes)
         except ValueError:
@@ -99,10 +131,18 @@ class IngestionCoordinator:
                 raw_lineage=raw_lineage,
                 producer_versions=producer_versions,
             )
-        adapted = adapt_jira_snapshot_v1(
-            envelope,
-            authority=authority,
-            active_descriptor=active_descriptor,
+        adapted = (
+            adapt_jira_snapshot_v1(
+                envelope,
+                authority=cast(TrustedJiraAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+            if source_type == "jira"
+            else adapt_github_snapshot_v1(
+                envelope,
+                authority=cast(TrustedGitHubAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
         )
         if isinstance(adapted, RejectedNormalizedEnvelopeV1):
             return self._quarantine(
@@ -178,7 +218,7 @@ class IngestionCoordinator:
         envelope_version: int,
         raw_lineage: dict[str, object],
         producer_versions: dict[str, object],
-        authority: TrustedJiraAuthorityV1,
+        authority: TrustedCoordinatorAuthorityV1,
         adapted: AdaptedEvidenceCommandV1,
         command_basis: dict[str, object],
         result: AppendResult,
@@ -240,7 +280,7 @@ class IngestionCoordinator:
                     "candidate_digest": adapted.candidate_digest,
                     "route_event_id": route_id,
                     "primary_object_claim": adapted.primary_object_claim.model_dump(mode="json"),
-                    "captured_project_reference": adapted.primary_object_claim.reference_value,
+                    "captured_primary_reference": adapted.primary_object_claim.reference_value,
                     "arrival_access_assertion": {
                         "tenant_id": str(adapted.candidate.access.tenant_id),
                         "required_compartments": sorted(
@@ -327,7 +367,7 @@ class IngestionCoordinator:
         self,
         delivery: NormalizedDeliveryV1,
         *,
-        authority: TrustedJiraAuthorityV1,
+        authority: TrustedCoordinatorAuthorityV1,
         reason: str,
         envelope_version: int | None = None,
         raw_lineage: dict[str, object] | None = None,

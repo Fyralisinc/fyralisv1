@@ -4422,6 +4422,46 @@
       "truncations"
     ]
   },
+  "fyralis.connectors.runtime.types.NormalizationOutputV1": {
+    "$defs": {
+      "NormalizationOutputKindV1": {
+        "enum": [
+          "normalized_envelope",
+          "control",
+          "dlq"
+        ],
+        "title": "NormalizationOutputKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "$ref": "#/$defs/NormalizationOutputKindV1"
+      },
+      "message_key": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Message Key",
+        "type": "string"
+      },
+      "payload": {
+        "format": "binary",
+        "title": "Payload",
+        "type": "string"
+      },
+      "stream_name": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+        "title": "Stream Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "stream_name",
+      "kind",
+      "message_key",
+      "payload"
+    ]
+  },
   "fyralis.connectors.slack.types.SlackDiscoveryConfigV1": {
     "$defs": {
       "SourceHttpLimitsV1": {
@@ -23119,6 +23159,7 @@
           "project",
           "system",
           "document",
+          "repository",
           "other"
         ],
         "title": "ObjectKind",
@@ -23236,6 +23277,7 @@
           "project",
           "system",
           "document",
+          "repository",
           "other"
         ],
         "title": "ObjectKind",
@@ -23429,6 +23471,7 @@
           "project",
           "system",
           "document",
+          "repository",
           "other"
         ],
         "title": "ObjectKind",
@@ -23674,6 +23717,7 @@
           "project",
           "system",
           "document",
+          "repository",
           "other"
         ],
         "title": "ObjectKind",
@@ -30089,6 +30133,7 @@
           "project",
           "system",
           "document",
+          "repository",
           "other"
         ],
         "title": "ObjectKind",
@@ -30606,6 +30651,7 @@
           "project",
           "system",
           "document",
+          "repository",
           "other"
         ],
         "title": "ObjectKind",

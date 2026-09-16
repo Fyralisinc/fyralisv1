@@ -21,13 +21,15 @@
         "objects/003_retrieval_cutoffs.sql",
         "objects/004_merges.sql",
         "objects/005_historical_cutoff_integrity.sql",
-        "objects/006_evidence_object_postings.sql"
+        "objects/006_evidence_object_postings.sql",
+        "objects/007_repository_kind.sql"
       ]
     },
     {
       "name": "ingestion",
       "migrations": [
-        "ingestion/001_custody_readiness.sql"
+        "ingestion/001_custody_readiness.sql",
+        "ingestion/002_primary_object_reference.sql"
       ]
     },
     {

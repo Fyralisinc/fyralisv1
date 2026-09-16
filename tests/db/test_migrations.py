@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 54
+        assert count is not None and count[0] == 56
         search_replay_columns = connection.execute(
             """
             SELECT column_name, is_nullable
@@ -373,6 +373,56 @@ def test_object_posting_migration_rebuilds_populated_binding_history(
             """
         ).fetchall()
     assert rebuilt == expected
+
+
+def test_repository_kind_migration_preserves_populated_objects(
+    postgres_database_url: str,
+) -> None:
+    with psycopg.connect(postgres_database_url) as connection:
+        connection.execute("ALTER TABLE objects.objects DROP CONSTRAINT objects_object_kind_check")
+        connection.execute(
+            """
+            ALTER TABLE objects.objects ADD CONSTRAINT objects_object_kind_check CHECK (
+                object_kind IN (
+                    'person', 'organization', 'project', 'system', 'document', 'other'
+                )
+            )
+            """
+        )
+        connection.execute(
+            "INSERT INTO objects.registry_versions (tenant_id, last_object_version) "
+            "VALUES ('migration-tenant', 1)"
+        )
+        connection.execute(
+            """
+            INSERT INTO objects.objects (
+                tenant_id, object_id, object_kind, canonical_name, normalized_name,
+                object_version, created_at, created_registry_version
+            ) VALUES (
+                'migration-tenant', 'project-before', 'project', 'Project before',
+                'project before', 1, '2026-09-16T00:00:00Z', 1
+            )
+            """
+        )
+
+        connection.execute((MIGRATIONS / "objects/007_repository_kind.sql").read_text())
+        connection.execute(
+            """
+            INSERT INTO objects.objects (
+                tenant_id, object_id, object_kind, canonical_name, normalized_name,
+                object_version, created_at, created_registry_version
+            ) VALUES (
+                'migration-tenant', 'repository-after', 'repository', 'Repository after',
+                'repository after', 2, '2026-09-16T00:00:01Z', 2
+            )
+            """
+        )
+        kinds = connection.execute(
+            "SELECT object_kind FROM objects.objects "
+            "WHERE tenant_id = 'migration-tenant' ORDER BY object_id"
+        ).fetchall()
+
+    assert kinds == [("project",), ("repository",)]
 
 
 def test_document_integrity_migration_backfills_valid_populated_state(
