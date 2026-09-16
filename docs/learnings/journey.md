@@ -13,7 +13,11 @@ dated journey entries are append-only and preserve what happened, including mist
 - GitHub now has an accepted two-lane architecture, GH-A through GH-E are locally complete, and
   GH-F0 has completed the provider-free embedding-value preflight, GH-F1 exact-pinned one learned
   ONNX candidate, GH-F2 passed its frozen 32-case Python benchmark, and GH-F3 added the disabled
-  local persistence/query core without production activation.
+  local persistence/query core without production activation. GH-G now adds a disabled strict
+  Python SCIP clean-index importer, generation-scoped exact references and access-checked exact
+  navigation. Its immutable fixture passes, but representative-repository SCIP qualification is
+  explicitly deferred because the pinned indexer's output failed independent lint and exceeded
+  1 GiB peak RSS.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15097,3 +15101,41 @@ Lifecycle accounting:
 - Deferred: artifact distribution/deployment, production resource and access qualification,
   large-monorepo/multi-language quality, live GitHub, activation and all code-to-model semantics
   remain TODO-20260916-082 or later GitHub boundaries.
+
+## 2026-09-16 — Completed GitHub GH-G disabled clean-index SCIP core
+
+The owner directed work to continue after GH-F3. Tests were written first and failed because no
+SCIP contract, importer or persistence path existed. The implemented boundary pins
+`scip-python==0.6.6` and SCIP CLI `v0.5.1` by artifact hashes without adding them to application
+dependencies. A strict importer validates producer identity, duplicate/unknown fields, exact
+document coverage and UTF-16 source spans; maps definitions to existing Tree-sitter symbols; and
+preserves every global reference as an exact resolved target or an explicit unresolved locator.
+
+A forward retrieval migration stores references in the rebuildable exact-generation graph. Builds
+bind the index digest and coverage into their graph digest and receipt, promote graph/references
+atomically, and expose access-checked definition and incoming-reference navigation. The frozen
+four-document fixture proves 14 definitions, four mapped definitions and 19 global references
+(eight resolved and eleven unresolved), including deterministic reorder, non-BMP Unicode,
+identity mismatch, access loss, transaction interruption and retry.
+
+Representative qualification did not pass. Two isolated runs over the current 203-document source
+tree completed in 46--55 seconds at roughly 1.06--1.22 GiB peak RSS, but independent CLI lint
+reported duplicate local symbols and missing relationship targets even though the CLI returned
+zero. The artifact was rejected and not retained. The importer now requires an explicit clean-lint
+assertion, and TODO-20260916-083 owns tool/configuration replacement plus resource qualification.
+
+Lifecycle accounting:
+
+- Added: one strict external-artifact importer, one exact-reference contract, one forward retrieval
+  migration, access-checked definition/reference queries, immutable fixture and focused tests.
+- Modified: code-index identity/build receipt and graph digest handling, migration/release locks,
+  public API snapshot, deployment count assertions and GitHub implementation records.
+- Superseded: GH-E's rejection of SCIP-enabled generations. No existing generation or runtime path
+  is retired; SCIP-disabled structural and GH-F3 embedding generations remain supported.
+- Retired or deleted: nothing. No compatibility flag or alternate writer was introduced.
+- Preserved: application/default dependencies, all GitHub provider/handoff, Evidence, Object,
+  State, Think, Slack/Notion/Jira, model and deployment paths; no invalid representative artifact
+  is stored.
+- Deferred: representative lint-clean indexing, environment discovery, operational resource and
+  deployment qualification under TODO-20260916-083; GH-H and all live/production gates remain
+  separate.

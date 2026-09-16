@@ -5609,3 +5609,15 @@ size.
 
 Evidence: `test_semantic_search_checks_access_before_embedding_query` and
 `test_embedding_build_bounds_model_batch_size` in `tests/code_index/test_postgres_runtime.py`.
+
+## LRN-20260916-CODE-INDEX-04 — A successful indexer process is not a valid graph artifact
+
+The pinned SCIP CLI returned exit status zero while printing megabytes of duplicate-symbol and
+missing-relationship lint errors for a representative `scip-python` artifact. Reading occurrences
+alone was mechanically possible, but accepting them would make a partially inconsistent external
+index authoritative merely because the importer could ignore its invalid portions.
+
+Future guardrail: validate the complete external artifact independently before importing an
+allowed subset, capture lint output as a build result rather than trusting process status, and
+require an explicit clean assertion at the import boundary. Keep sanitized protocol/mechanics
+proof separate from representative toolchain and resource qualification.

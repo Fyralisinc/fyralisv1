@@ -13,6 +13,10 @@ from fyralis.code_index.embedding import (
     canonical_code_embedding_input_bytes_v1,
     derive_code_embedding_input_digest_v1,
 )
+from fyralis.code_index.scip import (
+    SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1,
+    ScipPythonImportV1,
+)
 from fyralis.code_index.selection import (
     CODE_FILE_SELECTION_POLICY_DIGEST_V1,
     inventory_repository_v1,
@@ -35,6 +39,7 @@ from fyralis.code_index.types import (
     CodeIndexGenerationIdentityV1,
     CodeNodeKindV1,
     CodeNodeReferenceV1,
+    CodeReferenceV1,
     CodeSearchHitV1,
     CodeSymbolV1,
     derive_code_index_generation_id_v1,
@@ -153,6 +158,83 @@ def _validated_embedding_vectors(
     return vectors
 
 
+def _validated_scip_import(
+    value: ScipPythonImportV1,
+    *,
+    generation_id: str,
+    paths: set[str],
+    symbols: tuple[CodeSymbolV1, ...],
+) -> ScipPythonImportV1:
+    if type(value) is not ScipPythonImportV1:
+        raise TypeError("SCIP import requires exact ScipPythonImportV1")
+    symbol_ids = {symbol.symbol_id for symbol in symbols}
+    references = tuple(
+        CodeReferenceV1.model_validate(item.model_dump(mode="python"), strict=True)
+        for item in value.references
+    )
+    edges = tuple(
+        CodeEdgeV1.model_validate(item.model_dump(mode="python"), strict=True)
+        for item in value.edges
+    )
+    coverage_counts = (
+        value.document_count,
+        value.definition_count,
+        value.mapped_definition_count,
+        value.reference_count,
+        value.resolved_reference_count,
+        value.unresolved_reference_count,
+    )
+    if (
+        len(value.index_digest) != 64
+        or any(character not in "0123456789abcdef" for character in value.index_digest)
+        or any(type(count) is not int or count < 0 for count in coverage_counts)
+        or value.document_count != len(paths)
+        or value.mapped_definition_count > value.definition_count
+        or value.mapped_definition_count > len(symbols)
+        or any(item.generation_id != generation_id or item.path not in paths for item in references)
+        or any(item.generation_id != generation_id for item in edges)
+        or value.reference_count != len(references)
+        or value.resolved_reference_count != sum(item.target is not None for item in references)
+        or value.unresolved_reference_count
+        != sum(item.unresolved_target_locator is not None for item in references)
+        or len(edges) != len(references)
+        or value.lint_clean is not True
+    ):
+        raise ValueError("SCIP import generation or coverage does not match the build")
+
+    def known_node(node: CodeNodeReferenceV1) -> bool:
+        return (node.node_kind is CodeNodeKindV1.FILE and node.node_key in paths) or (
+            node.node_kind is CodeNodeKindV1.SYMBOL and node.node_key in symbol_ids
+        )
+
+    if any(
+        not known_node(item.source) or (item.target is not None and not known_node(item.target))
+        for item in references
+    ):
+        raise ValueError("SCIP import references unknown generation nodes")
+    reference_links = sorted(
+        (
+            item.source.model_dump_json(),
+            "" if item.target is None else item.target.model_dump_json(),
+            item.unresolved_target_locator or "",
+        )
+        for item in references
+    )
+    edge_links = sorted(
+        (
+            item.source.model_dump_json(),
+            "" if item.target is None else item.target.model_dump_json(),
+            item.unresolved_target_locator or "",
+        )
+        for item in edges
+        if item.relationship is CodeEdgeRelationshipV1.REFERENCES
+        and item.authority is CodeEdgeAuthorityV1.SCIP_EXACT
+    )
+    if edge_links != reference_links:
+        raise ValueError("SCIP reference and graph edge do not agree")
+    return value
+
+
 class CodeIndexServiceV1:
     def __init__(self, connect: ConnectionFactory, *, clock: Clock | None = None) -> None:
         self._connect = connect
@@ -166,6 +248,7 @@ class CodeIndexServiceV1:
         identity: CodeIndexGenerationIdentityV1,
         authority: CodeIndexAuthorityV1,
         embedding_model: CodeEmbeddingModelV1 | None = None,
+        scip_import: ScipPythonImportV1 | None = None,
         fault: FaultInjector | None = None,
     ) -> CodeIndexBuildReceiptV1:
         identity = _validated_identity(identity)
@@ -176,10 +259,18 @@ class CodeIndexServiceV1:
             or identity.tree_sitter_grammar_bundle_digest != PYTHON_GRAMMAR_BUNDLE_DIGEST_V1
             or identity.tree_sitter_grammars != (PYTHON_GRAMMAR_ID_V1,)
             or identity.chunking_policy_digest != PYTHON_CHUNKING_POLICY_DIGEST_V1
-            or identity.scip_indexer_matrix_digest is not None
             or identity.dependency_resolver_policy_digest != DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1
         ):
-            raise ValueError("GH-E supports only the pinned Python structural capability")
+            raise ValueError("code indexing supports only the pinned Python structural capability")
+        scip_enabled = identity.scip_indexer_matrix_digest is not None
+        if scip_enabled:
+            if (
+                identity.scip_indexer_matrix_digest != SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1
+                or scip_import is None
+            ):
+                raise ValueError("SCIP import requires the pinned Python indexer matrix")
+        elif scip_import is not None:
+            raise ValueError("SCIP-disabled generation cannot accept a SCIP import")
         embedding_enabled = identity.embedding_model_digest is not None
         if embedding_enabled:
             if (
@@ -225,12 +316,11 @@ class CodeIndexServiceV1:
                 analysis = rebind_python_analysis_v1(existing, generation_id)
                 reused += 1
             analyses[entry.file.path] = analysis
-        graph_value = {
+        graph_value: dict[str, object] = {
             "identity": identity.model_dump(mode="json"),
             "files": [item.file.model_dump(mode="json") for item in inventory],
             "analyses": {path: _analysis_json(analyses[path]) for path in sorted(analyses)},
         }
-        graph_digest = _canonical_digest(graph_value)
         errors = tuple(
             sorted(
                 {
@@ -244,7 +334,26 @@ class CodeIndexServiceV1:
         failed = len(analyses) - parsed
         chunks = tuple(item for path in sorted(analyses) for item in analyses[path].chunks)
         symbols = tuple(item for path in sorted(analyses) for item in analyses[path].symbols)
-        edges = tuple(item for path in sorted(analyses) for item in analyses[path].edges)
+        structural_edges = tuple(item for path in sorted(analyses) for item in analyses[path].edges)
+        if scip_import is not None:
+            scip_import = _validated_scip_import(
+                scip_import,
+                generation_id=generation_id,
+                paths=set(analyses),
+                symbols=symbols,
+            )
+        scip_edges = () if scip_import is None else scip_import.edges
+        edges = (*structural_edges, *scip_edges)
+        graph_value["scip"] = (
+            None
+            if scip_import is None
+            else {
+                "index_digest": scip_import.index_digest,
+                "references": [item.model_dump(mode="json") for item in scip_import.references],
+                "edges": [item.model_dump(mode="json") for item in scip_import.edges],
+            }
+        )
+        graph_digest = _canonical_digest(graph_value)
         embedding_inputs = (
             {
                 derive_code_embedding_input_digest_v1(
@@ -304,6 +413,22 @@ class CodeIndexServiceV1:
             symbol_count=len(symbols),
             edge_count=len(edges),
             tree_sitter_complete=failed == 0,
+            scip_enabled=scip_enabled,
+            scip_complete=scip_enabled,
+            scip_lint_clean=scip_import is not None and scip_import.lint_clean,
+            scip_index_digest=None if scip_import is None else scip_import.index_digest,
+            scip_document_count=0 if scip_import is None else scip_import.document_count,
+            scip_definition_count=0 if scip_import is None else scip_import.definition_count,
+            scip_mapped_definitions=(
+                0 if scip_import is None else scip_import.mapped_definition_count
+            ),
+            scip_reference_count=0 if scip_import is None else scip_import.reference_count,
+            scip_resolved_references=(
+                0 if scip_import is None else scip_import.resolved_reference_count
+            ),
+            scip_unresolved_references=(
+                0 if scip_import is None else scip_import.unresolved_reference_count
+            ),
             embedding_enabled=embedding_enabled,
             embedding_complete=embedding_enabled and len(all_embeddings) == len(embedding_inputs),
             embedded_chunks=(len(chunks) - reused_embedding_chunks) if embedding_enabled else 0,
@@ -365,6 +490,8 @@ class CodeIndexServiceV1:
             self._insert_files(connection, str(identity.tenant_id), inventory)
             self._insert_analyses(connection, str(identity.tenant_id), cache_writes, now)
             self._insert_graph(connection, str(identity.tenant_id), chunks, symbols, edges)
+            if scip_import is not None:
+                self._insert_references(connection, str(identity.tenant_id), scip_import.references)
             if embedding_enabled:
                 assert identity.embedding_model_digest is not None
                 self._insert_embeddings(
@@ -608,6 +735,50 @@ class CodeIndexServiceV1:
                 )
                 for chunk in chunks
                 for input_digest in (derive_code_embedding_input_digest_v1(chunk),)
+            ],
+        )
+
+    @staticmethod
+    def _insert_references(
+        connection: Connection[Any],
+        tenant_id: str,
+        references: tuple[CodeReferenceV1, ...],
+    ) -> None:
+        connection.cursor().executemany(
+            """
+            INSERT INTO retrieval.code_references (
+                tenant_id, generation_id, reference_id, path,
+                start_line, start_character, end_line, end_character,
+                position_encoding, symbol_locator, source_kind, source_key,
+                target_kind, target_key, unresolved_target_locator,
+                authority, producer, producer_version
+            ) VALUES (
+                %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                %s, %s, %s, %s, %s, %s, %s, %s, %s
+            )
+            """,
+            [
+                (
+                    tenant_id,
+                    item.generation_id,
+                    item.reference_id,
+                    item.path,
+                    item.start_line,
+                    item.start_character,
+                    item.end_line,
+                    item.end_character,
+                    item.position_encoding,
+                    item.symbol_locator,
+                    item.source.node_kind.value,
+                    item.source.node_key,
+                    None if item.target is None else item.target.node_kind.value,
+                    None if item.target is None else item.target.node_key,
+                    item.unresolved_target_locator,
+                    item.authority.value,
+                    item.producer,
+                    item.producer_version,
+                )
+                for item in references
             ],
         )
 
@@ -945,4 +1116,142 @@ class CodeIndexServiceV1:
                 producer_version=str(row[10]),
             )
             for row in rows
+        )
+
+    def references_to(
+        self,
+        target: CodeNodeReferenceV1,
+        *,
+        authority: CodeIndexAuthorityV1,
+        limit: int,
+    ) -> tuple[CodeReferenceV1, ...]:
+        if type(target) is not CodeNodeReferenceV1:
+            raise TypeError("code reference lookup requires exact CodeNodeReferenceV1")
+        target = CodeNodeReferenceV1.model_validate(target.model_dump(mode="python"), strict=True)
+        if not 1 <= limit <= 100:
+            raise ValueError("code reference lookup limit must be bounded")
+        authority = _validated_authority(authority)
+        if not authority.active:
+            return ()
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT reference.reference_id, reference.generation_id, reference.path,
+                       reference.start_line, reference.start_character,
+                       reference.end_line, reference.end_character,
+                       reference.position_encoding, reference.symbol_locator,
+                       reference.source_kind, reference.source_key,
+                       reference.producer, reference.producer_version
+                FROM retrieval.code_repository_heads AS head
+                JOIN retrieval.code_index_generations AS generation
+                  ON generation.tenant_id = head.tenant_id
+                 AND generation.generation_id = head.current_generation_id
+                JOIN retrieval.code_references AS reference
+                  ON reference.tenant_id = generation.tenant_id
+                 AND reference.generation_id = generation.generation_id
+                WHERE head.tenant_id = %s AND head.source_instance_id = %s
+                  AND head.visible
+                  AND head.connector_installation_id = %s
+                  AND head.installation_generation = %s
+                  AND head.provider_repository_id = ANY(%s::bigint[])
+                  AND generation.status = 'current'
+                  AND generation.identity ->> 'scip_indexer_matrix_digest' = %s
+                  AND reference.target_kind = %s AND reference.target_key = %s
+                ORDER BY reference.path, reference.start_line,
+                         reference.start_character, reference.reference_id
+                LIMIT %s
+                """,
+                (
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    list(authority.allowed_repository_ids),
+                    SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1,
+                    target.node_kind.value,
+                    target.node_key,
+                    limit,
+                ),
+            ).fetchall()
+        return tuple(
+            CodeReferenceV1(
+                reference_id=str(row[0]),
+                generation_id=str(row[1]),
+                path=str(row[2]),
+                start_line=int(row[3]),
+                start_character=int(row[4]),
+                end_line=int(row[5]),
+                end_character=int(row[6]),
+                position_encoding="utf16_code_unit",
+                symbol_locator=str(row[8]),
+                source=CodeNodeReferenceV1(
+                    node_kind=CodeNodeKindV1(str(row[9])), node_key=str(row[10])
+                ),
+                target=target,
+                unresolved_target_locator=None,
+                authority=CodeEdgeAuthorityV1.SCIP_EXACT,
+                producer=str(row[11]),
+                producer_version=str(row[12]),
+            )
+            for row in rows
+        )
+
+    def resolve_symbol(
+        self,
+        node: CodeNodeReferenceV1,
+        *,
+        authority: CodeIndexAuthorityV1,
+    ) -> CodeSearchHitV1 | None:
+        if type(node) is not CodeNodeReferenceV1:
+            raise TypeError("symbol resolution requires exact CodeNodeReferenceV1")
+        node = CodeNodeReferenceV1.model_validate(node.model_dump(mode="python"), strict=True)
+        if node.node_kind is not CodeNodeKindV1.SYMBOL:
+            raise ValueError("symbol resolution requires a symbol node")
+        authority = _validated_authority(authority)
+        if not authority.active:
+            return None
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT generation.generation_id, generation.provider_repository_id,
+                       generation.repository_commit_sha, symbol.path,
+                       symbol.start_line, symbol.end_line, symbol.qualified_name,
+                       symbol.symbol_id
+                FROM retrieval.code_repository_heads AS head
+                JOIN retrieval.code_index_generations AS generation
+                  ON generation.tenant_id = head.tenant_id
+                 AND generation.generation_id = head.current_generation_id
+                JOIN retrieval.code_symbols AS symbol
+                  ON symbol.tenant_id = generation.tenant_id
+                 AND symbol.generation_id = generation.generation_id
+                WHERE head.tenant_id = %s AND head.source_instance_id = %s
+                  AND head.visible
+                  AND head.connector_installation_id = %s
+                  AND head.installation_generation = %s
+                  AND head.provider_repository_id = ANY(%s::bigint[])
+                  AND generation.status = 'current'
+                  AND symbol.symbol_id = %s
+                """,
+                (
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    list(authority.allowed_repository_ids),
+                    node.node_key,
+                ),
+            ).fetchone()
+        if row is None:
+            return None
+        return CodeSearchHitV1(
+            hit_kind="symbol",
+            node_key=str(row[7]),
+            generation_id=str(row[0]),
+            provider_repository_id=int(row[1]),
+            repository_commit_sha=str(row[2]),
+            path=str(row[3]),
+            start_line=int(row[4]),
+            end_line=int(row[5]),
+            qualified_name=str(row[6]),
+            text=None,
         )

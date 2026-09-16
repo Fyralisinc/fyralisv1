@@ -1,3 +1,5 @@
+import hashlib
+import shutil
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -15,12 +17,16 @@ from fyralis.code_index import (
     PYTHON_CHUNKING_POLICY_DIGEST_V1,
     PYTHON_GRAMMAR_BUNDLE_DIGEST_V1,
     PYTHON_GRAMMAR_ID_V1,
+    SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1,
     CodeIndexAuthorityV1,
     CodeIndexGenerationIdentityV1,
     CodeIndexIntegrityError,
     CodeIndexServiceV1,
     CodeNodeKindV1,
     CodeNodeReferenceV1,
+    PythonStructuralAnalyzerV1,
+    derive_code_index_generation_id_v1,
+    import_scip_python_json_v1,
 )
 from fyralis.foundation import FrozenClock
 
@@ -43,7 +49,13 @@ def _authority(
     )
 
 
-def _identity(commit: str = "a" * 40, *, generation: int = 3, embedding: bool = False):
+def _identity(
+    commit: str = "a" * 40,
+    *,
+    generation: int = 3,
+    embedding: bool = False,
+    scip: bool = False,
+):
     return CodeIndexGenerationIdentityV1(
         tenant_id="tenant-synthetic",
         source_instance_id="github:synthetic",
@@ -55,7 +67,7 @@ def _identity(commit: str = "a" * 40, *, generation: int = 3, embedding: bool = 
         tree_sitter_grammar_bundle_digest=PYTHON_GRAMMAR_BUNDLE_DIGEST_V1,
         tree_sitter_grammars=(PYTHON_GRAMMAR_ID_V1,),
         chunking_policy_digest=PYTHON_CHUNKING_POLICY_DIGEST_V1,
-        scip_indexer_matrix_digest=None,
+        scip_indexer_matrix_digest=SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1 if scip else None,
         dependency_resolver_policy_digest=DEPENDENCY_RESOLVER_DISABLED_DIGEST_V1,
         embedding_model_digest=JINA_CODE_MODEL_DIGEST_V1 if embedding else None,
         embedding_dimensions=JINA_CODE_MODEL_DIMENSIONS_V1 if embedding else None,
@@ -103,6 +115,33 @@ def _repository(root: Path, *, changed: bool = False) -> None:
         (root / "src" / "obsolete.py").write_text(
             "def obsolete_marker():\n    return True\n", encoding="utf-8"
         )
+
+
+def _scip_fixture_import(identity: CodeIndexGenerationIdentityV1, root: Path):
+    fixture = Path(__file__).parent / "fixtures" / "scip_python_v1"
+    shutil.copytree(fixture / "src", root / "src")
+    shutil.copytree(fixture / "tests", root / "tests")
+    shutil.copyfile(fixture / "pyproject.toml", root / "pyproject.toml")
+    generation_id = derive_code_index_generation_id_v1(identity)
+    sources = {
+        path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
+        for directory in (root / "src", root / "tests")
+        for path in directory.rglob("*.py")
+    }
+    analyzer = PythonStructuralAnalyzerV1()
+    symbols = tuple(
+        symbol
+        for path, source in sorted(sources.items())
+        for symbol in analyzer.analyze(generation_id, path, source.encode()).symbols
+    )
+    return root, import_scip_python_json_v1(
+        (fixture / "index.json").read_bytes(),
+        index_digest=hashlib.sha256((fixture / "index.scip").read_bytes()).hexdigest(),
+        lint_clean=True,
+        generation_id=generation_id,
+        sources=sources,
+        symbols=symbols,
+    )
 
 
 def test_build_promote_search_rebuild_and_incremental_blob_reuse(
@@ -539,3 +578,142 @@ def test_embedding_build_bounds_model_batch_size(
     assert receipt.embedding_complete is True
     assert len(model.inputs) > 1
     assert max(len(batch) for batch in model.inputs) <= 8
+
+
+def test_scip_build_persists_exact_references_and_rechecks_access(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    identity = _identity(scip=True)
+    root, scip_import = _scip_fixture_import(identity, tmp_path / "repository")
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+
+    receipt = service.build(
+        root,
+        identity=identity,
+        authority=_authority(),
+        scip_import=scip_import,
+    )
+
+    assert receipt.scip_enabled is True
+    assert receipt.scip_complete is True
+    assert receipt.scip_lint_clean is True
+    assert receipt.scip_index_digest == scip_import.index_digest
+    assert receipt.scip_definition_count == 14
+    assert receipt.scip_mapped_definitions == 4
+    assert receipt.scip_reference_count == scip_import.reference_count
+    assert receipt.scip_resolved_references == scip_import.resolved_reference_count
+    assert receipt.scip_unresolved_references == scip_import.unresolved_reference_count
+    target = next(
+        reference.target
+        for reference in scip_import.references
+        if reference.target is not None
+        and reference.symbol_locator.endswith("CheckpointStore#load().")
+    )
+    references = service.references_to(target, authority=_authority(), limit=20)
+    assert {reference.path for reference in references} == {"src/atlas/worker.py"}
+    definition = service.resolve_symbol(target, authority=_authority())
+    assert definition is not None
+    assert definition.path == "src/atlas/checkpoint.py"
+    assert definition.start_line == 2
+    assert service.references_to(target, authority=_authority(repositories=(999,)), limit=20) == ()
+    assert service.resolve_symbol(target, authority=_authority(repositories=(999,))) is None
+    assert service.references_to(target, authority=_authority(generation=4), limit=20) == ()
+
+    service.reconcile_access(_authority(active=False))
+    assert service.references_to(target, authority=_authority(), limit=20) == ()
+
+
+def test_scip_identity_and_import_must_match_before_database_work(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root, scip_import = _scip_fixture_import(_identity(scip=True), tmp_path / "scip-repository")
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+
+    with pytest.raises(ValueError, match="SCIP import requires"):
+        service.build(root, identity=_identity(scip=True), authority=_authority())
+    with pytest.raises(ValueError, match="SCIP-disabled"):
+        service.build(
+            root,
+            identity=_identity(),
+            authority=_authority(),
+            scip_import=scip_import,
+        )
+    wrong = scip_import.__class__(
+        **{
+            **scip_import.__dict__,
+            "references": tuple(
+                reference.model_copy(update={"generation_id": "gix_v1_" + "9" * 64})
+                for reference in scip_import.references
+            ),
+        }
+    )
+    with pytest.raises(ValueError, match="generation"):
+        service.build(
+            root,
+            identity=_identity(scip=True),
+            authority=_authority(),
+            scip_import=wrong,
+        )
+    wrong_coverage = scip_import.__class__(
+        **{
+            **scip_import.__dict__,
+            "document_count": scip_import.document_count + 1,
+        }
+    )
+    with pytest.raises(ValueError, match="coverage"):
+        service.build(
+            root,
+            identity=_identity(scip=True),
+            authority=_authority(),
+            scip_import=wrong_coverage,
+        )
+
+    _repository(tmp_path / "structural")
+    assert (
+        service.build(
+            tmp_path / "structural", identity=_identity(), authority=_authority()
+        ).scip_enabled
+        is False
+    )
+
+
+def test_scip_references_roll_back_with_interrupted_generation(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    identity = _identity(scip=True)
+    root, scip_import = _scip_fixture_import(identity, tmp_path / "repository")
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+
+    with pytest.raises(RuntimeError, match="SCIP interruption"):
+        service.build(
+            root,
+            identity=identity,
+            authority=_authority(),
+            scip_import=scip_import,
+            fault=lambda point: (
+                (_ for _ in ()).throw(RuntimeError("SCIP interruption"))
+                if point == "after_stage"
+                else None
+            ),
+        )
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute("SELECT count(*) FROM retrieval.code_references").fetchone() == (
+            0,
+        )
+
+    assert (
+        service.build(
+            root,
+            identity=identity,
+            authority=_authority(),
+            scip_import=scip_import,
+        ).scip_complete
+        is True
+    )

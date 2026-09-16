@@ -978,7 +978,7 @@ No boundary begins until this plan's required decisions are explicitly approved.
 | GH-F2 | sanitized representative learned-model benchmark only | 32-case frozen Recall@3 gate beats both references by approved margin with no control regression; no persistence/runtime authorization |
 | GH-F3 | disabled local learned-vector persistence and semantic query core | exact model/generation binding, reuse, access-first/final fencing, bounded batches and crash/retry proof; no application activation |
 | GH-F-live | artifact distribution, large-repository operations and production activation | approved delivery mechanism, resource/rebuild/access proof and explicit rollout authority |
-| GH-G | SCIP definition/reference import for one selected language/toolchain | isolated indexer, coverage and exact-navigation qualification |
+| GH-G | disabled SCIP definition/reference import for one selected language/toolchain | pinned isolated indexer, clean-lint artifact, coverage and exact-navigation proof; representative-repository qualification remains separate |
 | GH-H | manifest/workflow dependencies and approved cross-repository mapping | no guessed repo/System edges; multi-repo retrieval proof |
 | GH-I | live GitHub Cloud qualification against an explicitly consenting sandbox | permissions/rate/revision/lifecycle/counts; still not production |
 | GH-J | code-context model contract, only if separately approved | cited-access-safe value proof and no unsupported State writes |
@@ -1343,3 +1343,44 @@ Evidence, grounding, Think or State. It does not install or distribute the model
 use company data, alter general Evidence/State embeddings, or qualify production resources. A
 later boundary must separately decide artifact publication/injection, deployment ownership,
 large-monorepo resource behavior, multi-language quality and production activation.
+
+## 30. GH-G disabled Python SCIP import and exact navigation
+
+GH-G's clean-index core is locally complete on 2026-09-16. The selected matrix is
+`scip-python==0.6.6` (npm tarball SHA-256
+`be8e0a1ec180423c60e9f2c2672c208f49a35ab690ac0f8f1259e4223dbd6e42`) plus the
+Sourcegraph SCIP CLI `v0.5.1` Linux-amd64 binary (SHA-256
+`234383e78a6582af5f05323924ee9946862cb4efc5da640d06b03389411e55b4`). These are isolated
+build tools, not application dependencies. Their domain-separated matrix digest is
+`c9f1c9b57162069902771ec76b5f0c4d534346401dee549115dfd5a5b505a87b` and is part of code-index
+generation identity whenever SCIP is enabled.
+
+The strict importer accepts the pinned producer only, rejects duplicate and unknown JSON fields,
+requires exact selected-document coverage, validates every source span in the indexer's observed
+UTF-16 code-unit coordinates, and maps definitions to the existing exact Tree-sitter symbols.
+Every non-local global reference becomes an immutable exact-span reference. A reference either
+targets one mapped current-generation node or preserves its SCIP locator as unresolved; the
+importer never guesses. Resolved references additionally create `SCIP_EXACT` `REFERENCES` edges.
+The graph digest and build receipt bind the SCIP artifact digest and definition/reference coverage.
+
+One forward migration stores these references as rebuildable derived data. Graph and references
+stage and promote in the existing generation transaction; interruption exposes no partial current
+generation and retry is deterministic. Definition lookup and incoming-reference lookup require
+the exact tenant, source instance, installation generation and Repository authority at query time.
+The frozen four-document fixture proves 14 definitions, four mapped structural definitions and 19
+global references (eight resolved, eleven explicitly unresolved), including a non-BMP Unicode
+offset canary, deterministic reorder, access loss, identity mismatch and crash/retry.
+
+Import also requires an explicit clean result from the pinned SCIP CLI lint step. This is a real
+gate, not a diagnostic: the CLI can report semantic errors while returning exit status zero.
+The pinned indexer was measured against the repository's current 203-document `src` tree, but its
+artifact is not qualified: the two observed runs used about 1.06--1.22 GiB peak RSS and 46--55
+seconds, and lint reported duplicate local-symbol identities and missing relationship targets.
+That artifact was not retained or persisted. TODO-20260916-083 requires a valid representative
+configuration or replacement indexer and repeatable resource qualification before this capability
+may be wired into any application or GitHub runtime.
+
+GH-G adds no Node package to the application, indexer execution path, CLI/background worker,
+GitHub request, company data, model input, Evidence/Object/State/Think change, production
+transport, deployment setting or activation. SCIP-disabled structural and embedding generations
+remain compatible. GH-H and every live/production boundary remain separate.

@@ -15,6 +15,7 @@ GenerationId = Annotated[str, Field(pattern=r"^gix_v1_[a-f0-9]{64}$")]
 ChunkId = Annotated[str, Field(pattern=r"^chunk_v1_[a-f0-9]{64}$")]
 SymbolId = Annotated[str, Field(pattern=r"^symbol_v1_[a-f0-9]{64}$")]
 EdgeId = Annotated[str, Field(pattern=r"^edge_v1_[a-f0-9]{64}$")]
+ReferenceId = Annotated[str, Field(pattern=r"^reference_v1_[a-f0-9]{64}$")]
 NonNegativeInteger = Annotated[int, Field(ge=0)]
 PositiveInteger = Annotated[int, Field(ge=1)]
 
@@ -256,6 +257,37 @@ class CodeEdgeV1(Contract):
         return self
 
 
+class CodeReferenceV1(Contract):
+    reference_id: ReferenceId
+    generation_id: GenerationId
+    path: NonBlank
+    start_line: PositiveInteger
+    start_character: NonNegativeInteger
+    end_line: PositiveInteger
+    end_character: NonNegativeInteger
+    position_encoding: Literal["utf16_code_unit"]
+    symbol_locator: NonBlank
+    source: CodeNodeReferenceV1
+    target: CodeNodeReferenceV1 | None
+    unresolved_target_locator: NonBlank | None
+    authority: Literal[CodeEdgeAuthorityV1.SCIP_EXACT]
+    producer: NonBlank
+    producer_version: NonBlank
+
+    @field_validator("path")
+    @classmethod
+    def path_is_repository_relative(cls, value: str) -> str:
+        return _validate_repository_relative_path(value)
+
+    @model_validator(mode="after")
+    def target_and_range_are_coherent(self) -> "CodeReferenceV1":
+        if (self.target is None) == (self.unresolved_target_locator is None):
+            raise ValueError("code reference requires exactly one target")
+        if (self.end_line, self.end_character) < (self.start_line, self.start_character):
+            raise ValueError("code reference range is not ordered")
+        return self
+
+
 class CodeGraphCoverageV1(Contract):
     generation_id: GenerationId
     total_files: NonNegativeInteger
@@ -333,6 +365,16 @@ class CodeIndexBuildReceiptV1(Contract):
     symbol_count: NonNegativeInteger
     edge_count: NonNegativeInteger
     tree_sitter_complete: bool
+    scip_enabled: bool = False
+    scip_complete: bool = False
+    scip_lint_clean: bool = False
+    scip_index_digest: Sha256Hex | None = None
+    scip_document_count: NonNegativeInteger = 0
+    scip_definition_count: NonNegativeInteger = 0
+    scip_mapped_definitions: NonNegativeInteger = 0
+    scip_reference_count: NonNegativeInteger = 0
+    scip_resolved_references: NonNegativeInteger = 0
+    scip_unresolved_references: NonNegativeInteger = 0
     embedding_enabled: bool = False
     embedding_complete: bool = False
     embedded_chunks: NonNegativeInteger = 0
@@ -349,6 +391,29 @@ class CodeIndexBuildReceiptV1(Contract):
             raise ValueError("code-index receipt analysis counts do not cover selection")
         if self.tree_sitter_complete != (self.failed_files == 0):
             raise ValueError("code-index receipt completeness does not match failures")
+        if self.scip_complete and not self.scip_enabled:
+            raise ValueError("SCIP cannot be complete when it is disabled")
+        if not self.scip_enabled and (
+            self.scip_index_digest is not None
+            or self.scip_lint_clean
+            or self.scip_document_count != 0
+            or self.scip_definition_count != 0
+            or self.scip_mapped_definitions != 0
+            or self.scip_reference_count != 0
+            or self.scip_resolved_references != 0
+            or self.scip_unresolved_references != 0
+        ):
+            raise ValueError("disabled SCIP cannot report imported coverage")
+        if self.scip_enabled and self.scip_index_digest is None:
+            raise ValueError("enabled SCIP requires an index digest")
+        if self.scip_complete and not self.scip_lint_clean:
+            raise ValueError("complete SCIP requires a clean lint result")
+        if self.scip_mapped_definitions > self.scip_definition_count:
+            raise ValueError("SCIP mapped definitions cannot exceed observed definitions")
+        if self.scip_resolved_references + self.scip_unresolved_references != (
+            self.scip_reference_count
+        ):
+            raise ValueError("SCIP reference counts must cover every imported reference")
         if self.embedding_complete and not self.embedding_enabled:
             raise ValueError("embedding cannot be complete when it is disabled")
         if not self.embedding_enabled and (

@@ -1610,6 +1610,70 @@
         "title": "Schema Version",
         "type": "string"
       },
+      "scip_complete": {
+        "default": false,
+        "title": "Scip Complete",
+        "type": "boolean"
+      },
+      "scip_definition_count": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Scip Definition Count",
+        "type": "integer"
+      },
+      "scip_document_count": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Scip Document Count",
+        "type": "integer"
+      },
+      "scip_enabled": {
+        "default": false,
+        "title": "Scip Enabled",
+        "type": "boolean"
+      },
+      "scip_index_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Scip Index Digest"
+      },
+      "scip_lint_clean": {
+        "default": false,
+        "title": "Scip Lint Clean",
+        "type": "boolean"
+      },
+      "scip_mapped_definitions": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Scip Mapped Definitions",
+        "type": "integer"
+      },
+      "scip_reference_count": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Scip Reference Count",
+        "type": "integer"
+      },
+      "scip_resolved_references": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Scip Resolved References",
+        "type": "integer"
+      },
+      "scip_unresolved_references": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Scip Unresolved References",
+        "type": "integer"
+      },
       "selected_files": {
         "minimum": 0,
         "title": "Selected Files",
@@ -1967,6 +2031,152 @@
     "required": [
       "node_kind",
       "node_key"
+    ]
+  },
+  "fyralis.code_index.types.CodeReferenceV1": {
+    "$defs": {
+      "CodeNodeKindV1": {
+        "enum": [
+          "repository",
+          "file",
+          "chunk",
+          "symbol",
+          "external_package",
+          "workflow"
+        ],
+        "title": "CodeNodeKindV1",
+        "type": "string"
+      },
+      "CodeNodeReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "node_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Node Key",
+            "type": "string"
+          },
+          "node_kind": {
+            "$ref": "#/$defs/CodeNodeKindV1"
+          }
+        },
+        "required": [
+          "node_kind",
+          "node_key"
+        ],
+        "title": "CodeNodeReferenceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority": {
+        "const": "scip_exact",
+        "title": "Authority",
+        "type": "string"
+      },
+      "end_character": {
+        "minimum": 0,
+        "title": "End Character",
+        "type": "integer"
+      },
+      "end_line": {
+        "minimum": 1,
+        "title": "End Line",
+        "type": "integer"
+      },
+      "generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Generation Id",
+        "type": "string"
+      },
+      "path": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Path",
+        "type": "string"
+      },
+      "position_encoding": {
+        "const": "utf16_code_unit",
+        "title": "Position Encoding",
+        "type": "string"
+      },
+      "producer": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Producer",
+        "type": "string"
+      },
+      "producer_version": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Producer Version",
+        "type": "string"
+      },
+      "reference_id": {
+        "pattern": "^reference_v1_[a-f0-9]{64}$",
+        "title": "Reference Id",
+        "type": "string"
+      },
+      "source": {
+        "$ref": "#/$defs/CodeNodeReferenceV1"
+      },
+      "start_character": {
+        "minimum": 0,
+        "title": "Start Character",
+        "type": "integer"
+      },
+      "start_line": {
+        "minimum": 1,
+        "title": "Start Line",
+        "type": "integer"
+      },
+      "symbol_locator": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Symbol Locator",
+        "type": "string"
+      },
+      "target": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CodeNodeReferenceV1"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "unresolved_target_locator": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Unresolved Target Locator"
+      }
+    },
+    "required": [
+      "reference_id",
+      "generation_id",
+      "path",
+      "start_line",
+      "start_character",
+      "end_line",
+      "end_character",
+      "position_encoding",
+      "symbol_locator",
+      "source",
+      "target",
+      "unresolved_target_locator",
+      "authority",
+      "producer",
+      "producer_version"
     ]
   },
   "fyralis.code_index.types.CodeSearchHitV1": {

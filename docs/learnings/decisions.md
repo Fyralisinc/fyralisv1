@@ -8650,3 +8650,29 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Evidence: `tests/code_index/test_embedding_contracts.py`,
   `tests/code_index/test_postgres_runtime.py` and migration
   `migrations/retrieval/004_code_embeddings.sql`.
+
+## DEC-20260916-282 — Import only lint-clean SCIP Python artifacts into the derived graph
+
+- Status: accepted for the GH-G local clean-index core only; representative-repository use,
+  application composition, deployment and production activation remain unapproved.
+- Authority: on 2026-09-16 the user, acting as project/change owner, directed implementation to
+  continue after the GH-F3 boundary.
+- Decision: select `scip-python==0.6.6` plus Sourcegraph SCIP CLI `v0.5.1` for the first exact
+  language/toolchain matrix. Keep both external to application dependencies and bind their exact
+  artifact hashes into one generation-identity digest. Accept only strict occurrence data from an
+  independently lint-clean artifact. Map exact definitions to existing Tree-sitter nodes; persist
+  exact global references as resolved current-generation targets or explicit unresolved SCIP
+  locators, never guesses. Keep references rebuildable and atomically generation-scoped, with
+  tenant/source/installation/Repository access checks on definition and reference navigation.
+- Reason: Tree-sitter owns stable local structure while SCIP adds language-aware cross-file
+  navigation. Treating external relationships or a process exit code as authority would admit
+  malformed graph facts; the selected CLI can emit lint errors with status zero. An explicit clean
+  lint assertion makes validation a custody precondition.
+- Consequences: the immutable sanitized fixture and PostgreSQL path qualify the strict importer,
+  persistence, exact navigation and recovery mechanics. The pinned indexer's representative
+  repository output failed lint and used more than 1 GiB peak RSS, so it is not accepted for
+  runtime or production. SCIP remains disabled and caller-supplied; structural-only and embedding
+  generations are unchanged. TODO-20260916-083 owns representative validity and resource proof.
+- Evidence: `tests/code_index/fixtures/scip_python_v1/`,
+  `tests/code_index/test_scip_import.py`, `tests/code_index/test_postgres_runtime.py` and migration
+  `migrations/retrieval/005_code_references.sql`.
