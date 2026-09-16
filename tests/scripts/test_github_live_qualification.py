@@ -127,17 +127,25 @@ def test_live_runner_seals_raw_and_normalized_artifacts_without_model_or_databas
         lambda *args, **kwargs: next(rates),
     )
 
-    def poll(*args, collection, **kwargs):
-        if collection is GitHubCollectionV1.WORK_ITEMS:
-            return outcome(page("work_items.json", collection, generation=1))
-        if collection is GitHubCollectionV1.ISSUE_COMMENTS:
-            return outcome(page("issue_comments.json", collection, generation=1))
-        if collection is GitHubCollectionV1.REVIEW_COMMENTS:
-            return outcome(page("review_comments.json", collection, generation=1))
-        assert kwargs["parent_number"] == 94
-        return outcome(page("pull_reviews.json", collection, parent_number=94, generation=1))
+    def initial_history(*args, **kwargs):
+        assert kwargs["repository_id"] == 501
+        return (
+            outcome(page("work_items.json", GitHubCollectionV1.WORK_ITEMS, generation=1)),
+            outcome(page("issue_comments.json", GitHubCollectionV1.ISSUE_COMMENTS, generation=1)),
+            outcome(page("review_comments.json", GitHubCollectionV1.REVIEW_COMMENTS, generation=1)),
+            outcome(
+                page(
+                    "pull_reviews.json",
+                    GitHubCollectionV1.PULL_REVIEWS,
+                    parent_number=94,
+                    generation=1,
+                )
+            ),
+        )
 
-    monkeypatch.setattr(run_github_live_qualification, "poll_github_collection_v1", poll)
+    monkeypatch.setattr(
+        run_github_live_qualification, "poll_github_initial_history_v1", initial_history
+    )
 
     assert run_github_live_qualification.main(arguments(key, output)) == 0
     receipt = json.loads((output / "qualification-receipt.json").read_bytes())
@@ -163,6 +171,9 @@ def test_live_runner_seals_raw_and_normalized_artifacts_without_model_or_databas
         "pull_request_review_comment": 1,
     }
     assert receipt["rate_limit"]["consumed"] == 10
+    assert receipt["history"]["qualification"] == (
+        "all open work plus approved closed window and complete selected threads"
+    )
     assert len(tuple((output / "normalized").glob("*.json"))) == 5
     assert (output / "capture" / "manifest.json").is_file()
     assert "credential_logged=false" in capsys.readouterr().out

@@ -8738,3 +8738,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   completeness and basic capture/normalization compatibility. Its tiny work-item corpus cannot
   prove pagination, stale-open coverage, revisions, deletion, permission revocation/narrowing or
   generation rollover. Those remain TODO-20260916-085, and this decision is not production approval.
+
+## DEC-20260916-286 — Build initial history from selected work, then fetch its complete threads
+
+- Status: accepted and implemented provider-free; corrected live execution remains unapproved.
+- Authority: on 2026-09-16 the project/change owner directed work to continue after the first live
+  receipt exposed the accepted history-policy gap. This authorizes the safe local/provider-free
+  correction under the standing external-gate split, not another provider request.
+- Decision: query all open issues/PRs without a cutoff and closed/merged work with the approved
+  updated-time cutoff. Freeze that selected work-number set, fail closed above its fan-out bound,
+  and fetch complete issue-comment threads plus inline comments/submitted reviews for selected PRs.
+  Give open/closed work and each parent thread distinct custody identities. Use a trusted `as_of`
+  for deterministic cutoff enforcement, reject returned state/cutoff or custody-parent mismatches,
+  enforce one request budget across the complete fan-out, and preserve the lower-level global
+  polling primitive.
+- Reason: global work/comment `since` endpoints include recent activity but cannot prove that an old
+  still-open item's full conversation was captured. Fetching complete threads only after bounded
+  work selection satisfies the accepted policy without reading all historical closed conversations.
+- Consequences: future runner receipts can truthfully describe exact initial-history semantics.
+  The first live receipt remains unchanged and the corrected path is only provider-free qualified;
+  live pagination, mutation, revocation and generation behavior remain TODO-20260916-085.

@@ -1475,3 +1475,29 @@ the current single `since` query: stale open items remain an explicit gap. The c
 exercise multiple pages, revisions, deletion ambiguity, permission narrowing/revocation or
 installation-generation rollover. Consequently GH-I-live and production remain open under
 TODO-20260916-085; the result is not a route, deployment, model or Think authorization.
+
+## 34. Provider-free exact initial-history correction
+
+The first bounded live receipt demonstrated a policy mismatch: a global one-year `since` query is
+bounded, but it does not guarantee an old still-open issue/PR or its older conversation. The local
+acquisition path now implements the accepted initial default exactly enough for a later live gate:
+
+1. page all open issues and PRs without a time cutoff;
+2. page closed/merged work from the approved updated-time window;
+3. freeze the union by provider work number and immutable database ID;
+4. reject the run before thread acquisition when the configured parent bound is exceeded;
+5. fetch each selected work item's complete issue-comment thread; and
+6. fetch complete inline review-comment and submitted-review threads for selected PRs.
+
+Open/closed work streams and every parent thread receive distinct custody resource identities, while
+normalization retains the existing resource IDs, revisions and Evidence semantics. A caller-supplied
+trusted aware `as_of` binds the cutoff for deterministic tests and receipts. Conflicting reuse of a
+work number, returned state/cutoff mismatch or thread URL/custody-parent mismatch fails closed.
+One shared request budget covers both work queries and every selected thread so fan-out cannot reset
+the limit per parent. Pagination, response and per-stream resource bounds remain unchanged.
+
+Provider-free mock tests prove exact paths, state/cutoff parameters, no cutoff on selected threads,
+stable parent ordering, invalid-time rejection and normalization compatibility. The live runner now
+uses this path for future fresh outputs, but no provider request was made in this boundary and the
+first live receipt was not rewritten. Therefore the corrected behavior still requires explicit
+fresh live-read authority, and the lifecycle/production gates in TODO-20260916-085 remain open.

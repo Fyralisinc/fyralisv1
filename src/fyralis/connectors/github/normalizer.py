@@ -301,7 +301,11 @@ def _work_record(
     resource_id = _positive(item.get("id"), "resource ID")
     actor = _actor(item.get("user"))
     attributes: tuple[tuple[str, str], ...]
-    if collection is GitHubCollectionV1.WORK_ITEMS:
+    if collection in {
+        GitHubCollectionV1.WORK_ITEMS,
+        GitHubCollectionV1.OPEN_WORK_ITEMS,
+        GitHubCollectionV1.CLOSED_WORK_ITEMS,
+    }:
         number = _positive(item.get("number"), "work item number")
         title = _text(item.get("title"), "work item title")
         state = _text(item.get("state"), "work item state").casefold()
@@ -332,6 +336,8 @@ def _work_record(
         locator = f"github:repository:{repository}:{'pull' if pull else 'issue'}:{number}"
     elif collection is GitHubCollectionV1.ISSUE_COMMENTS:
         number = _locator_number(item.get("issue_url"), "issue URL")
+        if parent is not None and parent != number:
+            raise ValueError("GitHub issue comment does not match its custody parent")
         body = _text(item.get("body"), "issue comment body")
         created = _timestamp(item.get("created_at"), "issue comment created time")
         updated = _timestamp(item.get("updated_at"), "issue comment updated time")
@@ -342,6 +348,8 @@ def _work_record(
         locator = f"github:repository:{repository}:issue-comment:{resource_id}"
     elif collection is GitHubCollectionV1.REVIEW_COMMENTS:
         number = _locator_number(item.get("pull_request_url"), "pull request URL")
+        if parent is not None and parent != number:
+            raise ValueError("GitHub review comment does not match its custody parent")
         body = _text(item.get("body"), "review comment body")
         created = _timestamp(item.get("created_at"), "review comment created time")
         updated = _timestamp(item.get("updated_at"), "review comment updated time")

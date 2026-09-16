@@ -5643,3 +5643,13 @@ Future guardrail: bind every short-lived provider credential to the current inst
 generation, send the exact reviewed scope, parse the response strictly, and compare the returned
 resource and permission scope before exposing the credential to a client. Recheck authority after
 the exchange and keep secrets and provider bodies out of every failure.
+
+## LRN-20260916-GITHUB-02 — Select bounded work before fetching complete conversations
+
+A global provider `since` query can capture recent activity while silently omitting an old but still
+open work item or the older context needed to understand it. Conversely, fetching every historical
+comment first defeats the approved closed-history bound.
+
+Future guardrail: query the complete open set and bounded closed set first, freeze and bound that
+selection, then fetch complete child conversations only for selected parents. Give each query scope
+and parent a distinct custody identity, and bind the cutoff to a trusted recorded reference time.

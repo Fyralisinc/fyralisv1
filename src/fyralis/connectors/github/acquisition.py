@@ -44,6 +44,8 @@ class _NoRedirects(HTTPRedirectHandler):
 
 class GitHubCollectionV1(StrEnum):
     WORK_ITEMS = "work_items"
+    OPEN_WORK_ITEMS = "open_work_items"
+    CLOSED_WORK_ITEMS = "closed_work_items"
     ISSUE_COMMENTS = "issue_comments"
     REVIEW_COMMENTS = "review_comments"
     PULL_REVIEWS = "pull_reviews"
@@ -191,6 +193,17 @@ class GitHubRateLimitSnapshotV1:
     reset_at: datetime
 
 
+@dataclass
+class _GitHubRequestBudgetV1:
+    limit: int
+    used: int = 0
+
+    def consume(self) -> None:
+        if self.used >= self.limit:
+            raise GitHubAcquisitionError("GitHub request bound exceeded")
+        self.used += 1
+
+
 def _closed_json(raw: bytes) -> object:
     def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
         result: dict[str, object] = {}
@@ -242,6 +255,17 @@ def _text(value: object, label: str) -> str:
     return value
 
 
+def _timestamp(value: object, label: str) -> datetime:
+    text = _text(value, label)
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise GitHubAcquisitionError(f"GitHub returned malformed {label}") from error
+    if parsed.tzinfo is None:
+        raise GitHubAcquisitionError(f"GitHub returned malformed {label}")
+    return parsed.astimezone(UTC)
+
+
 class _GitHubReadOnlyClientV1:
     def __init__(
         self,
@@ -250,12 +274,13 @@ class _GitHubReadOnlyClientV1:
         *,
         sleep: Callable[[float], None],
         opener: OpenerDirector | Any | None,
+        request_budget: _GitHubRequestBudgetV1 | None = None,
     ) -> None:
         self.configuration = configuration
         self._credential = credential
         self._sleep = sleep
         self._opener = opener or build_opener(ProxyHandler({}), _NoRedirects())
-        self._request_count = 0
+        self._request_budget = request_budget or _GitHubRequestBudgetV1(configuration.max_requests)
 
     def get(self, path: str, query: Mapping[str, str | int]) -> tuple[bytes, object]:
         if not path.startswith("/") or "?" in path or "#" in path:
@@ -276,9 +301,7 @@ class _GitHubReadOnlyClientV1:
         )
         limits = self.configuration.http_limits
         for attempt in range(1, limits.max_attempts + 1):
-            if self._request_count >= self.configuration.max_requests:
-                raise GitHubAcquisitionError("GitHub request bound exceeded")
-            self._request_count += 1
+            self._request_budget.consume()
             try:
                 with self._opener.open(request, timeout=limits.request_timeout_seconds) as response:
                     raw = response.read(limits.max_response_bytes + 1)
@@ -540,6 +563,12 @@ _CAPABILITIES_BY_COLLECTION: dict[GitHubCollectionV1, frozenset[GitHubCapability
     GitHubCollectionV1.WORK_ITEMS: frozenset(
         {GitHubCapabilityV1.ISSUES, GitHubCapabilityV1.PULL_REQUESTS}
     ),
+    GitHubCollectionV1.OPEN_WORK_ITEMS: frozenset(
+        {GitHubCapabilityV1.ISSUES, GitHubCapabilityV1.PULL_REQUESTS}
+    ),
+    GitHubCollectionV1.CLOSED_WORK_ITEMS: frozenset(
+        {GitHubCapabilityV1.ISSUES, GitHubCapabilityV1.PULL_REQUESTS}
+    ),
     GitHubCollectionV1.ISSUE_COMMENTS: frozenset({GitHubCapabilityV1.ISSUES}),
     GitHubCollectionV1.REVIEW_COMMENTS: frozenset({GitHubCapabilityV1.PULL_REQUESTS}),
     GitHubCollectionV1.PULL_REVIEWS: frozenset({GitHubCapabilityV1.PULL_REQUESTS}),
@@ -562,9 +591,25 @@ def _collection_request(
         query: dict[str, str | int] = {"page": page_number, "per_page": page_size}
         return path, query
     if parent_number is not None:
-        raise ValueError("parent number is valid only for pull-review acquisition")
+        if parent_number < 1:
+            raise ValueError("GitHub thread parent number must be positive")
+        if updated_since is not None:
+            raise ValueError("parent-scoped GitHub threads must not use a time cutoff")
+        if collection is GitHubCollectionV1.ISSUE_COMMENTS:
+            return f"/repositories/{repository_id}/issues/{parent_number}/comments", {
+                "page": page_number,
+                "per_page": page_size,
+            }
+        if collection is GitHubCollectionV1.REVIEW_COMMENTS:
+            return f"/repositories/{repository_id}/pulls/{parent_number}/comments", {
+                "page": page_number,
+                "per_page": page_size,
+            }
+        raise ValueError("parent number is invalid for this GitHub collection")
     suffix = {
         GitHubCollectionV1.WORK_ITEMS: "issues",
+        GitHubCollectionV1.OPEN_WORK_ITEMS: "issues",
+        GitHubCollectionV1.CLOSED_WORK_ITEMS: "issues",
         GitHubCollectionV1.ISSUE_COMMENTS: "issues/comments",
         GitHubCollectionV1.REVIEW_COMMENTS: "pulls/comments",
     }[collection]
@@ -576,6 +621,14 @@ def _collection_request(
     }
     if collection is GitHubCollectionV1.WORK_ITEMS:
         query["state"] = "all"
+    elif collection is GitHubCollectionV1.OPEN_WORK_ITEMS:
+        if updated_since is not None:
+            raise ValueError("open GitHub work history must not use a time cutoff")
+        query["state"] = "open"
+    elif collection is GitHubCollectionV1.CLOSED_WORK_ITEMS:
+        if updated_since is None:
+            raise ValueError("closed GitHub work history requires a time cutoff")
+        query["state"] = "closed"
     if updated_since is not None:
         query["since"] = updated_since.astimezone(UTC).isoformat().replace("+00:00", "Z")
     return f"/repositories/{repository_id}/{suffix}", query
@@ -590,9 +643,11 @@ def poll_github_collection_v1(
     current_authority: Callable[[], GitHubInstallationAuthorityV1],
     parent_number: int | None = None,
     updated_since: datetime | None = None,
+    history_as_of: datetime | None = None,
     start_page: int = 1,
     sleep: Callable[[float], None] = time.sleep,
     opener: OpenerDirector | Any | None = None,
+    _request_budget: _GitHubRequestBudgetV1 | None = None,
 ) -> GitHubPollOutcomeV1:
     _assert_enabled(configuration)
     authority = configuration.authority
@@ -605,10 +660,21 @@ def poll_github_collection_v1(
     if updated_since is not None:
         if updated_since.tzinfo is None:
             raise ValueError("GitHub backfill time must be timezone-aware")
-        oldest = datetime.now(UTC) - timedelta(days=authority.approved_closed_history_days)
+        if history_as_of is not None and history_as_of.tzinfo is None:
+            raise ValueError("GitHub history reference time must be timezone-aware")
+        reference_time = (
+            datetime.now(UTC) if history_as_of is None else history_as_of.astimezone(UTC)
+        )
+        oldest = reference_time - timedelta(days=authority.approved_closed_history_days)
         if updated_since.astimezone(UTC) < oldest:
             raise GitHubAcquisitionError("GitHub backfill exceeds the approved history window")
-    client = _GitHubReadOnlyClientV1(configuration, credential, sleep=sleep, opener=opener)
+    client = _GitHubReadOnlyClientV1(
+        configuration,
+        credential,
+        sleep=sleep,
+        opener=opener,
+        request_budget=_request_budget,
+    )
     pages: list[GitHubRawPageV1] = []
     seen: dict[int, bytes] = {}
     page_number = start_page
@@ -671,3 +737,88 @@ def poll_github_collection_v1(
                 resource_count=len(seen),
             )
     raise GitHubAcquisitionError("GitHub page bound exceeded")
+
+
+def poll_github_initial_history_v1(
+    configuration: _GitHubAcquisitionConfigurationV1,
+    credential: GitHubRuntimeCredentialV1,
+    *,
+    repository_id: int,
+    current_authority: Callable[[], GitHubInstallationAuthorityV1],
+    as_of: datetime,
+    max_thread_parents: int = 2_000,
+    sleep: Callable[[float], None] = time.sleep,
+    opener: OpenerDirector | Any | None = None,
+) -> tuple[GitHubPollOutcomeV1, ...]:
+    """Capture all open work and the approved closed window with complete selected threads."""
+    if as_of.tzinfo is None:
+        raise ValueError("GitHub history reference time must be timezone-aware")
+    if not 1 <= max_thread_parents <= 10_000:
+        raise ValueError("GitHub thread parent bound is invalid")
+    authority = configuration.authority
+    cutoff = as_of.astimezone(UTC) - timedelta(days=authority.approved_closed_history_days)
+    request_budget = _GitHubRequestBudgetV1(configuration.max_requests)
+
+    def poll(
+        collection: GitHubCollectionV1,
+        *,
+        parent_number: int | None = None,
+        updated_since: datetime | None = None,
+    ) -> GitHubPollOutcomeV1:
+        return poll_github_collection_v1(
+            configuration,
+            credential,
+            repository_id=repository_id,
+            collection=collection,
+            current_authority=current_authority,
+            parent_number=parent_number,
+            updated_since=updated_since,
+            history_as_of=as_of,
+            sleep=sleep,
+            opener=opener,
+            _request_budget=request_budget,
+        )
+
+    open_work = poll(GitHubCollectionV1.OPEN_WORK_ITEMS)
+    closed_work = poll(GitHubCollectionV1.CLOSED_WORK_ITEMS, updated_since=cutoff)
+    selected: dict[int, tuple[int, bool]] = {}
+    for outcome, expected_state in ((open_work, "open"), (closed_work, "closed")):
+        for page in outcome.pages:
+            for item in page.items:
+                if _text(item.get("state"), "work item state").casefold() != expected_state:
+                    raise GitHubAcquisitionConflict(
+                        "GitHub work history returned an unexpected state"
+                    )
+                if (
+                    expected_state == "closed"
+                    and _timestamp(item.get("updated_at"), "work item updated time") < cutoff
+                ):
+                    raise GitHubAcquisitionConflict(
+                        "GitHub closed work history predates the approved cutoff"
+                    )
+                number = _positive_integer(item.get("number"), "work item number")
+                identity = (
+                    _positive_integer(item.get("id"), "work item ID"),
+                    type(item.get("pull_request")) is dict,
+                )
+                previous = selected.get(number)
+                if previous is not None and previous != identity:
+                    raise GitHubAcquisitionConflict(
+                        "GitHub repeated a work number with different identity"
+                    )
+                selected[number] = identity
+    if len(selected) > max_thread_parents:
+        raise GitHubAcquisitionError("GitHub thread parent bound exceeded")
+
+    outcomes: list[GitHubPollOutcomeV1] = [open_work, closed_work]
+    for number in sorted(selected):
+        outcomes.append(poll(GitHubCollectionV1.ISSUE_COMMENTS, parent_number=number))
+    for number, (_, is_pull) in sorted(selected.items()):
+        if not is_pull:
+            continue
+        for collection in (
+            GitHubCollectionV1.REVIEW_COMMENTS,
+            GitHubCollectionV1.PULL_REVIEWS,
+        ):
+            outcomes.append(poll(collection, parent_number=number))
+    return tuple(outcomes)

@@ -4,7 +4,7 @@ import json
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -28,6 +28,7 @@ from fyralis.connectors.github import (
     inspect_github_default_branch_v1,
     inspect_github_rate_limit_v1,
     poll_github_collection_v1,
+    poll_github_initial_history_v1,
     verify_github_webhook_v1,
 )
 from fyralis.connectors.github.types import (
@@ -405,6 +406,121 @@ def test_global_comment_endpoints_are_fixed(
             current_authority=lambda: configuration.authority,
         )
     assert urlsplit(server.requests[0]["path"]).path == expected_path
+
+
+def test_initial_history_fetches_all_open_recent_closed_and_complete_selected_threads() -> None:
+    items = json.loads((FIXTURES.parent / "normalization_v1" / "work_items.json").read_bytes())
+    assert isinstance(items, list)
+    pull = {**items[0], "state": "open", "updated_at": "2025-01-01T00:00:00Z"}
+    issue = {**items[1], "updated_at": "2025-01-02T00:00:00Z"}
+    closed = {
+        **items[1],
+        "id": 81002,
+        "number": 82,
+        "state": "closed",
+        "updated_at": "2026-09-01T00:00:00Z",
+    }
+    issue_comment = (FIXTURES.parent / "normalization_v1" / "issue_comments.json").read_bytes()
+    review_comment = (FIXTURES.parent / "normalization_v1" / "review_comments.json").read_bytes()
+    review = (FIXTURES.parent / "normalization_v1" / "pull_reviews.json").read_bytes()
+    responses = [
+        (200, {}, json.dumps([issue, pull]).encode()),
+        (200, {}, json.dumps([closed]).encode()),
+        (200, {}, issue_comment),
+        (200, {}, b"[]"),
+        (200, {}, b"[]"),
+        (200, {}, review_comment),
+        (200, {}, review),
+    ]
+    with mock_github(responses) as (base_url, server):
+        configuration = config(base_url, page_size=100, max_requests=20)
+        outcomes = poll_github_initial_history_v1(
+            configuration,
+            credential(),
+            repository_id=501,
+            current_authority=lambda: configuration.authority,
+            as_of=NOW,
+        )
+
+    assert [(item.checkpoint.collection, item.checkpoint.parent_number) for item in outcomes] == [
+        (GitHubCollectionV1.OPEN_WORK_ITEMS, None),
+        (GitHubCollectionV1.CLOSED_WORK_ITEMS, None),
+        (GitHubCollectionV1.ISSUE_COMMENTS, 81),
+        (GitHubCollectionV1.ISSUE_COMMENTS, 82),
+        (GitHubCollectionV1.ISSUE_COMMENTS, 94),
+        (GitHubCollectionV1.REVIEW_COMMENTS, 94),
+        (GitHubCollectionV1.PULL_REVIEWS, 94),
+    ]
+    paths = [urlsplit(item["path"]) for item in server.requests]
+    assert [item.path for item in paths] == [
+        "/repositories/501/issues",
+        "/repositories/501/issues",
+        "/repositories/501/issues/81/comments",
+        "/repositories/501/issues/82/comments",
+        "/repositories/501/issues/94/comments",
+        "/repositories/501/pulls/94/comments",
+        "/repositories/501/pulls/94/reviews",
+    ]
+    assert parse_qs(paths[0].query)["state"] == ["open"]
+    assert "since" not in parse_qs(paths[0].query)
+    assert parse_qs(paths[1].query)["state"] == ["closed"]
+    assert parse_qs(paths[1].query)["since"] == [
+        (NOW - timedelta(days=365)).isoformat().replace("+00:00", "Z")
+    ]
+    assert all("since" not in parse_qs(item.query) for item in paths[2:])
+
+
+def test_initial_history_rejects_invalid_as_of_before_http() -> None:
+    with mock_github([]) as (base_url, server):
+        configuration = config(base_url)
+        with pytest.raises(ValueError, match="timezone-aware"):
+            poll_github_initial_history_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                current_authority=lambda: configuration.authority,
+                as_of=datetime(2026, 9, 16),
+            )
+    assert server.requests == []
+
+
+def test_initial_history_rejects_provider_state_mismatch() -> None:
+    items = json.loads((FIXTURES.parent / "normalization_v1" / "work_items.json").read_bytes())
+    assert isinstance(items, list)
+    with mock_github([(200, {}, json.dumps([items[0]]).encode()), (200, {}, b"[]")]) as (
+        base_url,
+        server,
+    ):
+        configuration = config(base_url, page_size=100)
+        with pytest.raises(GitHubAcquisitionConflict, match="unexpected state"):
+            poll_github_initial_history_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                current_authority=lambda: configuration.authority,
+                as_of=NOW,
+            )
+    assert len(server.requests) == 2
+
+
+def test_initial_history_enforces_one_request_budget_across_thread_fanout() -> None:
+    items = json.loads((FIXTURES.parent / "normalization_v1" / "work_items.json").read_bytes())
+    assert isinstance(items, list)
+    issue = {**items[1], "updated_at": "2025-01-02T00:00:00Z"}
+    with mock_github([(200, {}, json.dumps([issue]).encode()), (200, {}, b"[]")]) as (
+        base_url,
+        server,
+    ):
+        configuration = config(base_url, page_size=100, max_requests=2)
+        with pytest.raises(GitHubAcquisitionError, match="request bound"):
+            poll_github_initial_history_v1(
+                configuration,
+                credential(),
+                repository_id=501,
+                current_authority=lambda: configuration.authority,
+                as_of=NOW,
+            )
+    assert len(server.requests) == 2
 
 
 def test_disabled_unallowlisted_and_stale_generation_fail_before_next_http() -> None:

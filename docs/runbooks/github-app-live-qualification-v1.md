@@ -57,3 +57,7 @@ authority IDs on the command line, plus an absolute path to a mode-0600 PEM and 
 output directory outside the checkout. It writes protected raw/normalized artifacts and a
 content-free `qualification-receipt.json`; it does not store the PEM or minted token. A successful
 small run does not close the pagination, stale-open, revision, deletion, access or generation gates.
+
+Future fresh runs use the corrected history policy: all open issues/PRs, closed work in the approved
+window, and complete comments/reviews for that bounded selected-work set. This path is currently
+provider-free qualified only; do not represent the earlier live receipt as proof of it.

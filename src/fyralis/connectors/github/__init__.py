@@ -14,6 +14,7 @@ from fyralis.connectors.github.acquisition import (
     inspect_github_default_branch_v1,
     inspect_github_rate_limit_v1,
     poll_github_collection_v1,
+    poll_github_initial_history_v1,
 )
 from fyralis.connectors.github.auth import (
     GitHubAppPrivateKeyV1,
@@ -88,6 +89,7 @@ __all__ = [
     "mint_github_installation_token_v1",
     "normalize_github_capture_v1",
     "poll_github_collection_v1",
+    "poll_github_initial_history_v1",
     "seal_github_poll_outcomes_v1",
     "verify_github_webhook_v1",
 ]

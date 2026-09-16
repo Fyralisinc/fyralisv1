@@ -195,6 +195,39 @@ def test_sealed_capture_normalizes_initial_work_corpus_deterministically(tmp_pat
     assert replay == outputs
 
 
+@pytest.mark.parametrize(
+    "collection",
+    (GitHubCollectionV1.OPEN_WORK_ITEMS, GitHubCollectionV1.CLOSED_WORK_ITEMS),
+)
+def test_exact_history_work_collections_share_work_item_semantics(
+    tmp_path: Path, collection: GitHubCollectionV1
+) -> None:
+    outputs = normalized(
+        tmp_path / collection.value,
+        (outcome(page("work_items.json", collection)),),
+    )
+    assert {
+        deserialize_normalized_envelope(item.payload).root.payload.source_item_key
+        for item in outputs
+    } == {"issue/81001", "pull-request/94001"}
+
+
+def test_parent_scoped_comment_must_match_custody_parent(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="custody parent"):
+        normalized(
+            tmp_path,
+            (
+                outcome(
+                    page(
+                        "issue_comments.json",
+                        GitHubCollectionV1.ISSUE_COMMENTS,
+                        parent_number=82,
+                    )
+                ),
+            ),
+        )
+
+
 def test_adapter_produces_stable_evidence_and_keeps_wire_bytes_separate(tmp_path: Path) -> None:
     outputs = normalized(
         tmp_path, (outcome(page("work_items.json", GitHubCollectionV1.WORK_ITEMS)),)

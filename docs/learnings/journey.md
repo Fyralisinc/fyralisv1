@@ -26,7 +26,10 @@ dated journey entries are append-only and preserve what happened, including mist
   one-year work-item acquisition, sealed local custody and deterministic normalization against the
   explicitly authorized private `Fyralisinc/fyralisv1` Repository. It made no GitHub write,
   database write, model call or runtime activation. Exact stale-open history, pagination under
-  load, revision/deletion/access lifecycle and production operation remain unqualified.
+  load, revision/deletion/access lifecycle and production operation remain unqualified. A
+  subsequent provider-free correction now implements the accepted exact initial-history policy:
+  all open work, only the approved updated closed window, and complete comment/review threads for
+  that selected work. It has not been rerun live and does not retroactively change the first receipt.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15250,3 +15253,35 @@ Lifecycle accounting:
   State/Think paths, code-index runtime, webhooks, deployment and production transports.
 - Deferred: the remaining GH-I-live lifecycle/history/scale observations and every production gate
   remain TODO-20260916-085.
+
+## 2026-09-16 — Completed provider-free exact initial-history correction
+
+After the first live receipt exposed that one global `since` query could omit old open work and its
+conversation, the owner directed work to continue. Tests were written first and failed because no
+exact history orchestrator or state/thread-specific collection identity existed. The connector now
+queries every open issue/PR without a time cutoff, closed/merged work inside the approved updated
+window, then complete issue comments, inline review comments and submitted reviews only for the
+selected work numbers. Open and closed work have distinct custody resource identities; per-parent
+threads retain their parent in custody identity and normalization verifies provider URLs against it.
+A trusted `as_of` makes the cutoff deterministic, returned state/cutoff mismatches fail closed, and
+a bounded selected-parent count plus one shared request budget stops fan-out across all thread reads.
+
+The live qualification runner now uses this exact local path and labels future receipts accordingly.
+No live request was made, and the preserved first receipt remains evidence of the earlier approximate
+one-year query rather than being rewritten. Mock transport proves paths, cutoffs, parent ordering,
+normalization compatibility and invalid-time rejection. Production pagination, lifecycle mutations
+and a live replay of the corrected policy remain TODO-20260916-085.
+
+Lifecycle accounting:
+
+- Added: exact open/closed collection identities, one bounded initial-history orchestrator and
+  provider-free path/cutoff/thread tests.
+- Modified: the existing acquisition request builder, work normalizer, public export and live runner.
+- Superseded: the runner's global work/comment `since` approximation for future runs. Historical raw
+  capture, normalized artifacts and the first live receipt are preserved unchanged.
+- Retired or deleted: the runner-local PR-number extraction and global initial-history orchestration;
+  generic global collection polling remains available as a lower-level tested primitive.
+- Preserved: credentials, authority/token behavior, Evidence/database/Object/State/Think, code graph,
+  webhooks, production transport and deployed configuration.
+- Deferred: a newly authorized live run of the corrected path plus pagination, revision, deletion,
+  access and installation-generation lifecycle evidence remain TODO-20260916-085.

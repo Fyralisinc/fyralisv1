@@ -21,10 +21,8 @@ from fyralis.connectors.github import (
     GitHubAppTokenExchangeConfigV1,
     GitHubCapabilityV1,
     GitHubCloudAcquisitionConfigV1,
-    GitHubCollectionV1,
     GitHubDefaultBranchSnapshotV1,
     GitHubInstallationAuthorityV1,
-    GitHubPollOutcomeV1,
     GitHubRateLimitSnapshotV1,
     GitHubSecretReferenceV1,
     discover_github_repositories_v1,
@@ -32,7 +30,7 @@ from fyralis.connectors.github import (
     inspect_github_rate_limit_v1,
     mint_github_installation_token_v1,
     normalize_github_capture_v1,
-    poll_github_collection_v1,
+    poll_github_initial_history_v1,
     seal_github_poll_outcomes_v1,
 )
 from fyralis.connectors.http import SourceHttpLimitsV1
@@ -82,7 +80,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-pages", type=int, default=500)
     parser.add_argument("--max-resources", type=int, default=100_000)
     parser.add_argument("--max-requests", type=int, default=5_000)
-    parser.add_argument("--max-pull-review-parents", type=int, default=2_000)
+    parser.add_argument("--max-thread-parents", type=int, default=2_000)
     parser.add_argument("--acknowledge-live-read", action="store_true")
     return parser
 
@@ -185,16 +183,6 @@ def _atomic_write(path: Path, content: bytes) -> None:
             os.unlink(temporary)
 
 
-def _pull_numbers(outcome: GitHubPollOutcomeV1) -> tuple[int, ...]:
-    numbers: set[int] = set()
-    for page in outcome.pages:
-        for item in page.items:
-            number = item.get("number")
-            if type(item.get("pull_request")) is dict and type(number) is int and number > 0:
-                numbers.add(number)
-    return tuple(sorted(numbers))
-
-
 def _snapshot(value: GitHubDefaultBranchSnapshotV1) -> dict[str, object]:
     return {
         "repository_id": value.repository_id,
@@ -224,8 +212,8 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         raise ValueError("live GitHub read was not acknowledged")
     if not 1 <= args.history_days <= 3_650:
         raise ValueError("GitHub history days must be between 1 and 3650")
-    if not 1 <= args.max_pull_review_parents <= 10_000:
-        raise ValueError("GitHub pull-review parent bound is invalid")
+    if not 1 <= args.max_thread_parents <= 10_000:
+        raise ValueError("GitHub thread parent bound is invalid")
     private_key = _private_key(args.private_key_path)
     output_root = _external(args.output_root, "GitHub qualification output")
     output_root.mkdir(parents=True, exist_ok=True)
@@ -268,45 +256,18 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         current_authority=current_authority,
     )
     now = SystemClock().now().astimezone(UTC)
-    updated_since = now - timedelta(days=args.history_days - 1, hours=23, minutes=59)
-    outcomes: list[GitHubPollOutcomeV1] = []
-    work_items = poll_github_collection_v1(
+    updated_since = now - timedelta(days=args.history_days)
+    outcomes = poll_github_initial_history_v1(
         configuration,
         credential,
         repository_id=args.repository_id,
-        collection=GitHubCollectionV1.WORK_ITEMS,
         current_authority=current_authority,
-        updated_since=updated_since,
+        as_of=now,
+        max_thread_parents=args.max_thread_parents,
     )
-    outcomes.append(work_items)
-    for collection in (GitHubCollectionV1.ISSUE_COMMENTS, GitHubCollectionV1.REVIEW_COMMENTS):
-        outcomes.append(
-            poll_github_collection_v1(
-                configuration,
-                credential,
-                repository_id=args.repository_id,
-                collection=collection,
-                current_authority=current_authority,
-                updated_since=updated_since,
-            )
-        )
-    pull_numbers = _pull_numbers(work_items)
-    if len(pull_numbers) > args.max_pull_review_parents:
-        raise GitHubAcquisitionError("GitHub pull-review parent bound exceeded")
-    for number in pull_numbers:
-        outcomes.append(
-            poll_github_collection_v1(
-                configuration,
-                credential,
-                repository_id=args.repository_id,
-                collection=GitHubCollectionV1.PULL_REVIEWS,
-                parent_number=number,
-                current_authority=current_authority,
-            )
-        )
 
     custody = TrialFileCustody(output_root / "capture")
-    manifest = seal_github_poll_outcomes_v1(custody, authority=authority, outcomes=tuple(outcomes))
+    manifest = seal_github_poll_outcomes_v1(custody, authority=authority, outcomes=outcomes)
     normalized = normalize_github_capture_v1(
         custody,
         authority=_trusted(authority),
@@ -367,7 +328,9 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         "history": {
             "approved_days": args.history_days,
             "updated_since": updated_since.isoformat().replace("+00:00", "Z"),
-            "qualification": "updated-window; stale open items require a later exact-history gate",
+            "qualification": (
+                "all open work plus approved closed window and complete selected threads"
+            ),
         },
         "capture": {
             "capture_digest": manifest.capture_digest,
