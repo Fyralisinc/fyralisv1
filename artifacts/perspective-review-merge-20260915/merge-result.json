@@ -1,0 +1,15 @@
+{
+  "runtime_commit": "2b314eacb323ff6a91fa76d9a6e45abba4f7827f",
+  "previous_main": "77c95458b2c0d0028fa91f5559b85542446c11ce",
+  "merge_kind": "fast-forward",
+  "main_tree_matches_candidate": true,
+  "qualified_source_bytes_match": true,
+  "unrelated_untracked_paths_sizes_mtimes_unchanged": 796,
+  "backup_directory": "/Users/rachinkalakheti/Documents/ChatGPT/fyralis-merge-recovery-20260916T004958Z",
+  "backup_branch": "codex/backup-main-before-perspective-merge-20260916t004958z",
+  "new_provider_calls": 0,
+  "pushed": false,
+  "raw_receipt_whitespace_preserved": true,
+  "main_smoke_tests_passed": 14,
+  "main_contracts_passed": true
+}

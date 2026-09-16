@@ -1,12 +1,11 @@
 # Implementation journey
 
-Current position (2026-09-15, Anchor persistence closeout): the captured correction now passes
-normal native-MCP/runtime admission and PostgreSQL persistence on a fresh clone, with zero paid
-calls. Exactly one entry revision, all prior history and31+2supporting sources preserved; replay
-changes no database tables. The source-review app fixture is aligned and affected checks pass.
-No mechanical integration blocker found; autonomous semantic no-change reliability remains open,
-and review regrouping remains deferred. No commit/merge/push. See
-artifacts/anchor-persistence-closeout-20260915/report.md.
+Current position (2026-09-15, merged local main): the user-authorized perspective/review repair
+was fast-forwarded from77c95458 to runtime commit2b314eac. Main exactly matches the qualified
+runtime, with14 post-merge checks and public contracts passing. Captured-proposal persistence
+preserves history and31+2sources and has call-free, write-free replay. Autonomous semantic
+no-change reliability remains open; review regrouping stays deferred. No remote push or new
+provider calls. Merge report: docs/reports/perspective-state-review-merge-20260915.md.
 
 Anchor linked-State follow-up (2026-09-15): current stored grounded Object links now survive
 State context and native reconciliation delivery, restricted to issued authorized handles. One
@@ -16153,3 +16152,19 @@ test driver and all4 affected cases pass. Exact runtime matches the prior390-pro
 lint,9-file mypy and contracts pass. No runtime edits this turn, no new policy or regrouping, and
 no commit/merge/push. Branch has no identified mechanical integration blocker; semantic omissions
 remain documented. Report: artifacts/anchor-persistence-closeout-20260915/report.md.
+
+
+## 2026-09-15 — Merge perspective-preserving State review into local main
+
+User authorized merge after mechanical qualification. Committed scoped source, tests, public
+contract snapshot, documentation and compact immutable proof records at2b314eac, then fast-forwarded
+local main from77c95458. Verified full tree equality and committed source hashes against the captured
+persistence gate.14 focused tests and public contracts passed from the actual main checkout.
+
+Retained backup branch codex/backup-main-before-perspective-merge-20260916t004958z and reviewed-work
+archive under fyralis-merge-recovery-20260916T004958Z. Main's796 unrelated untracked paths/sizes/mtimes
+are unchanged; no branch, database or raw receipt removed. Full raw receipt content digests are
+committed with compact summaries, and full bundles remain local/archived. No remote push or paid run.
+Known incorrect no-change judgments remain a semantic limitation; deferred regrouping is unchanged.
+No new architecture or cleanup policy; decisions/todo retain their existing scopes. See the merge
+report and artifacts/perspective-review-merge-20260915/merge-result.json.
