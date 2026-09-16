@@ -39,7 +39,8 @@ dated journey entries are append-only and preserve what happened, including mist
   whole-repository rust-analyzer/scip-go artifacts: each answered 4/5 exact public Alpen navigation
   questions, but neither passed independent SCIP lint. GH-J3C now shows deterministic language-
   server point navigation at 5/5 for Go and 4/5 for Rust, but its transcripts explicitly authorize
-  no import. No Rust/Go semantic edge is imported.
+  no import. GH-J3D now passes the frozen persistent-Go resource/restart/concurrency gate and
+  qualifies only a future exact-definition service candidate. No Rust/Go semantic edge is imported.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15495,3 +15496,44 @@ across 208 source files, architecture, public-contract, release-input and diff c
 changed-file formatting. The immediately preceding GH-J3B repository-wide run remains explicitly
 non-green on missing ignored evaluation artifacts, and repository-wide formatting remains
 non-green on 81 pre-existing files; this isolated boundary does not relabel either baseline.
+
+## 2026-09-16 — Completed GH-J3D persistent gopls qualification
+
+Tests were written first and failed because no persistent-session receipt contract existed. The
+new evaluator strictly binds exact tool binary, Repository/commit, policy, transcript and session
+cache identity; freezes positive resource/concurrency limits; rejects malformed or ambiguous
+receipts; and always denies graph-import authority. Unit gates prove commit, tool and policy changes
+produce different cache keys.
+
+Two no-network, read-only-source `gopls v0.16.2` sessions passed the pre-frozen gate. Run 1 reached
+readiness in 4,876 ms, peaked at 1,705,696 KiB process-tree RSS and had 1-ms maximum warm query/batch
+latency. Run 2 reached readiness in 900 ms, peaked at 359,960 KiB and had 12-ms maximum latency.
+Both sequential and two-in-flight concurrent rounds produced the exact GH-J3C transcript; restart
+was byte-identical.
+
+The first protocol attempt timed out without a receipt because buffered stdout hid already-read LSP
+bytes from `select`; unbuffered pipes corrected the evaluation client without changing the frozen
+matrix. A shell invocation using a Repository-relative virtual-environment path from the public
+checkout failed before execution. Both failures remain recorded and are not provider evidence.
+Reproducible module/build/HOME caches were deleted after measurement; content-free transcripts,
+summaries, receipt and empty server logs remain protected externally.
+
+Lifecycle accounting:
+
+- Added: a strict session/cache qualification module, immutable synthetic receipt and exact public
+  policy fixtures, focused tests, protected measurements and a quality report.
+- Modified: the GitHub plan and decision/TODO/learning records only.
+- Superseded: fresh-process Go point queries are no longer the preferred next operational shape;
+  no current runtime path is superseded.
+- Retired or deleted: reproducible external module, build and language-server HOME caches.
+- Preserved: all existing Level-1/SCIP/embedding/acquisition/Evidence/Object/State/Think behavior,
+  schemas, connectors and deployment configuration.
+- Deferred: GH-J4's disabled Go exact-definition service, every Rust semantic capability and all
+  reference/implementation/call/impact/model/private/production activation remain TODO-20260916-087.
+
+Validation passed all ten session-gate tests, the combined 16 session/point tests, the complete
+provider-free code-index suite with expected PostgreSQL skips, repository Ruff lint, strict mypy
+across 209 source files, architecture, public-contract, release-input and diff checks, plus
+changed-file formatting. The immediately preceding repository-wide suite remains explicitly
+non-green on missing ignored evaluation artifacts, and repository-wide formatting remains
+non-green on 81 pre-existing files; neither baseline is relabeled as passing.

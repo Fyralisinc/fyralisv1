@@ -5710,3 +5710,15 @@ Future guardrail: give point-query answers a distinct partial authority and bind
 tool/Repository/commit/method/position identity. Require healthy workspace readiness, persistent
 session resource measurements, restart determinism and access rechecks. Never relabel definition
 navigation as complete references, precise calls or impact.
+
+## LRN-20260916-CODE-INDEX-10 — Persistent semantic sessions need cold and warm budgets
+
+The same exact Go workspace peaked near 1.7 GiB with an empty language-server cache and about 360
+MiB after restart, while warm definition queries completed in milliseconds. Measuring only steady
+state would hide the deployment's highest observed admission cost; launching a fresh process per
+query would hide the latency benefit of session reuse.
+
+Future guardrail: bind persistent analyzer caches to tool, policy, Repository and commit; measure
+cold and restarted sessions separately; cap concurrent workspaces and in-flight requests; and
+retain a readiness timeout plus safe restart. Query correctness does not authorize a graph edge or
+remove the need to recheck source access before returning a location.

@@ -1620,3 +1620,23 @@ proposed, a persistent-session gate must prove cold/warm behavior, bounded concu
 exact-commit cache invalidation and isolation. Rust requires a separately frozen alternate-target
 or multi-hop rule. The detailed evidence is in
 `docs/reports/github-alpen-language-server-point-quality-20260916.md`.
+
+## 40. GH-J3D persistent Go language-server session gate
+
+GH-J3D is locally complete on 2026-09-16 as a disabled evaluation-only boundary. Its immutable
+policy freezes two runs, five questions, 30-second readiness, two-second warm-query, 2-GiB
+process-tree RSS and exactly two-in-flight request limits before execution. A strict content-free
+receipt scorer binds the tool binary, exact Repository/commit, policy, transcript and cache
+identity; it always denies graph import.
+
+Two isolated `gopls v0.16.2` sessions passed. The empty-server-cache run reached readiness in 4.876
+seconds, peaked at 1,705,696 KiB RSS and answered subsequent queries in at most 1 ms. The restarted
+cached run reached readiness in 900 ms, peaked at 359,960 KiB and answered in at most 12 ms.
+Sequential and two-request concurrent answers in both runs matched the exact GH-J3C five-question
+transcript byte-for-byte. Cache keys change with commit, tool or policy identity.
+
+This qualifies a Go exact-definition navigation candidate, not a graph source. A later GH-J4 may
+implement a disabled access-checked service with a distinct partial authority and bounded
+persistent-session lifecycle. References, implementations, precise calls, dynamic dispatch,
+impact, private/production execution, models and Think remain closed. Evidence is in
+`docs/reports/github-gnark-persistent-gopls-qualification-20260916.md`.

@@ -8853,3 +8853,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   evaluated next with isolation and resource gates. Rust alternate targets, references,
   implementations, calls, dynamic dispatch, impact, persistence, model use and activation remain
   separately gated.
+
+## DEC-20260916-292 — Qualify persistent gopls only as Go exact-definition navigation
+
+- Status: accepted for the GH-J3D local evaluation result only; graph import, deployed runtime and
+  production activation remain unapproved.
+- Authority: on 2026-09-16 the project/change owner directed the provider-free GitHub graph work to
+  continue after GH-J3C identified the persistent Go session as the next gate.
+- Decision: accept the measured persistent `gopls v0.16.2` matrix as a candidate for Go
+  exact-definition navigation under its exact tool/Repository/commit/policy cache identity. Give
+  any later service a distinct partial authority. Do not convert point answers into stored complete
+  reference, call, implementation or impact edges.
+- Reason: two isolated sessions passed frozen readiness, warm latency, memory, bounded concurrency
+  and deterministic transcript gates. Cold RSS still approached 1.7 GiB, so operational lifecycle
+  and admission controls are load-bearing rather than optional optimization.
+- Consequences: GH-J4 may implement a disabled, access-checked, supervised Go definition service.
+  It must remain generation-bound and resource-bounded. Rust, broader relationship classes,
+  persistence, model retrieval, private data, deployment and production use remain separately
+  gated.
