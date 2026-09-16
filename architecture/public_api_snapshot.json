@@ -1140,6 +1140,723 @@
       "evidence_id"
     ]
   },
+  "fyralis.code_index.types.CodeChunkV1": {
+    "additionalProperties": false,
+    "properties": {
+      "chunk_id": {
+        "pattern": "^chunk_v1_[a-f0-9]{64}$",
+        "title": "Chunk Id",
+        "type": "string"
+      },
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "end_line": {
+        "minimum": 1,
+        "title": "End Line",
+        "type": "integer"
+      },
+      "generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Generation Id",
+        "type": "string"
+      },
+      "path": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Path",
+        "type": "string"
+      },
+      "start_line": {
+        "minimum": 1,
+        "title": "Start Line",
+        "type": "integer"
+      },
+      "structural_path": {
+        "items": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "title": "Structural Path",
+        "type": "array"
+      },
+      "text": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "path",
+      "start_line",
+      "end_line",
+      "chunk_id",
+      "generation_id",
+      "structural_path",
+      "content_digest",
+      "text"
+    ]
+  },
+  "fyralis.code_index.types.CodeEdgeV1": {
+    "$defs": {
+      "CodeEdgeAuthorityV1": {
+        "enum": [
+          "structural_exact",
+          "scip_exact",
+          "manifest_declared",
+          "catalog_approved",
+          "syntactic_candidate",
+          "semantic_candidate"
+        ],
+        "title": "CodeEdgeAuthorityV1",
+        "type": "string"
+      },
+      "CodeEdgeRelationshipV1": {
+        "enum": [
+          "contains",
+          "declares",
+          "references",
+          "implements",
+          "declares_dependency",
+          "parent",
+          "child",
+          "previous",
+          "next",
+          "possible_call",
+          "semantically_related"
+        ],
+        "title": "CodeEdgeRelationshipV1",
+        "type": "string"
+      },
+      "CodeNodeKindV1": {
+        "enum": [
+          "repository",
+          "file",
+          "chunk",
+          "symbol",
+          "external_package",
+          "workflow"
+        ],
+        "title": "CodeNodeKindV1",
+        "type": "string"
+      },
+      "CodeNodeReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "node_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Node Key",
+            "type": "string"
+          },
+          "node_kind": {
+            "$ref": "#/$defs/CodeNodeKindV1"
+          }
+        },
+        "required": [
+          "node_kind",
+          "node_key"
+        ],
+        "title": "CodeNodeReferenceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority": {
+        "$ref": "#/$defs/CodeEdgeAuthorityV1"
+      },
+      "edge_id": {
+        "pattern": "^edge_v1_[a-f0-9]{64}$",
+        "title": "Edge Id",
+        "type": "string"
+      },
+      "generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Generation Id",
+        "type": "string"
+      },
+      "producer": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Producer",
+        "type": "string"
+      },
+      "producer_version": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Producer Version",
+        "type": "string"
+      },
+      "relationship": {
+        "$ref": "#/$defs/CodeEdgeRelationshipV1"
+      },
+      "source": {
+        "$ref": "#/$defs/CodeNodeReferenceV1"
+      },
+      "target": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CodeNodeReferenceV1"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "unresolved_target_locator": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Unresolved Target Locator"
+      }
+    },
+    "required": [
+      "edge_id",
+      "generation_id",
+      "source",
+      "relationship",
+      "target",
+      "unresolved_target_locator",
+      "authority",
+      "producer",
+      "producer_version"
+    ]
+  },
+  "fyralis.code_index.types.CodeFileV1": {
+    "additionalProperties": false,
+    "properties": {
+      "blob_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Blob Digest",
+        "type": "string"
+      },
+      "byte_size": {
+        "minimum": 0,
+        "title": "Byte Size",
+        "type": "integer"
+      },
+      "excluded": {
+        "title": "Excluded",
+        "type": "boolean"
+      },
+      "exclusion_reason": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Exclusion Reason"
+      },
+      "generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Generation Id",
+        "type": "string"
+      },
+      "language": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Language"
+      },
+      "path": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Path",
+        "type": "string"
+      }
+    },
+    "required": [
+      "generation_id",
+      "path",
+      "blob_digest",
+      "language",
+      "byte_size",
+      "excluded",
+      "exclusion_reason"
+    ]
+  },
+  "fyralis.code_index.types.CodeGraphCoverageV1": {
+    "additionalProperties": false,
+    "properties": {
+      "embedding_complete": {
+        "title": "Embedding Complete",
+        "type": "boolean"
+      },
+      "embedding_enabled": {
+        "title": "Embedding Enabled",
+        "type": "boolean"
+      },
+      "error_digests": {
+        "items": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "title": "Error Digests",
+        "type": "array"
+      },
+      "excluded_files": {
+        "minimum": 0,
+        "title": "Excluded Files",
+        "type": "integer"
+      },
+      "failed_files": {
+        "minimum": 0,
+        "title": "Failed Files",
+        "type": "integer"
+      },
+      "generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Generation Id",
+        "type": "string"
+      },
+      "parsed_files": {
+        "minimum": 0,
+        "title": "Parsed Files",
+        "type": "integer"
+      },
+      "scip_complete": {
+        "title": "Scip Complete",
+        "type": "boolean"
+      },
+      "scip_enabled": {
+        "title": "Scip Enabled",
+        "type": "boolean"
+      },
+      "selected_files": {
+        "minimum": 0,
+        "title": "Selected Files",
+        "type": "integer"
+      },
+      "total_files": {
+        "minimum": 0,
+        "title": "Total Files",
+        "type": "integer"
+      },
+      "tree_sitter_complete": {
+        "title": "Tree Sitter Complete",
+        "type": "boolean"
+      },
+      "unresolved_references": {
+        "minimum": 0,
+        "title": "Unresolved References",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "generation_id",
+      "total_files",
+      "selected_files",
+      "parsed_files",
+      "excluded_files",
+      "failed_files",
+      "unresolved_references",
+      "tree_sitter_complete",
+      "scip_enabled",
+      "scip_complete",
+      "embedding_enabled",
+      "embedding_complete",
+      "error_digests"
+    ]
+  },
+  "fyralis.code_index.types.CodeIndexGenerationIdentityV1": {
+    "additionalProperties": false,
+    "properties": {
+      "branch_role": {
+        "const": "default",
+        "title": "Branch Role",
+        "type": "string"
+      },
+      "chunking_policy_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Chunking Policy Digest",
+        "type": "string"
+      },
+      "dependency_resolver_policy_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Dependency Resolver Policy Digest",
+        "type": "string"
+      },
+      "embedding_dimensions": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Embedding Dimensions"
+      },
+      "embedding_model_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Embedding Model Digest"
+      },
+      "file_selection_policy_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "File Selection Policy Digest",
+        "type": "string"
+      },
+      "graph_schema_version": {
+        "const": 1,
+        "title": "Graph Schema Version",
+        "type": "integer"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "provider_repository_id": {
+        "minimum": 1,
+        "title": "Provider Repository Id",
+        "type": "integer"
+      },
+      "repository_commit_sha": {
+        "pattern": "^[a-f0-9]{40}$",
+        "title": "Repository Commit Sha",
+        "type": "string"
+      },
+      "scip_indexer_matrix_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Scip Indexer Matrix Digest"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "tree_sitter_grammar_bundle_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Tree Sitter Grammar Bundle Digest",
+        "type": "string"
+      },
+      "tree_sitter_grammars": {
+        "items": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Tree Sitter Grammars",
+        "type": "array"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "installation_generation",
+      "provider_repository_id",
+      "repository_commit_sha",
+      "branch_role",
+      "file_selection_policy_digest",
+      "tree_sitter_grammar_bundle_digest",
+      "tree_sitter_grammars",
+      "chunking_policy_digest",
+      "scip_indexer_matrix_digest",
+      "dependency_resolver_policy_digest",
+      "embedding_model_digest",
+      "embedding_dimensions",
+      "graph_schema_version"
+    ]
+  },
+  "fyralis.code_index.types.CodeIndexGenerationV1": {
+    "$defs": {
+      "CodeIndexGenerationIdentityV1": {
+        "additionalProperties": false,
+        "properties": {
+          "branch_role": {
+            "const": "default",
+            "title": "Branch Role",
+            "type": "string"
+          },
+          "chunking_policy_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Chunking Policy Digest",
+            "type": "string"
+          },
+          "dependency_resolver_policy_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Dependency Resolver Policy Digest",
+            "type": "string"
+          },
+          "embedding_dimensions": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Embedding Dimensions"
+          },
+          "embedding_model_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Embedding Model Digest"
+          },
+          "file_selection_policy_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "File Selection Policy Digest",
+            "type": "string"
+          },
+          "graph_schema_version": {
+            "const": 1,
+            "title": "Graph Schema Version",
+            "type": "integer"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "provider_repository_id": {
+            "minimum": 1,
+            "title": "Provider Repository Id",
+            "type": "integer"
+          },
+          "repository_commit_sha": {
+            "pattern": "^[a-f0-9]{40}$",
+            "title": "Repository Commit Sha",
+            "type": "string"
+          },
+          "scip_indexer_matrix_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scip Indexer Matrix Digest"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "tree_sitter_grammar_bundle_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Tree Sitter Grammar Bundle Digest",
+            "type": "string"
+          },
+          "tree_sitter_grammars": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Tree Sitter Grammars",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "installation_generation",
+          "provider_repository_id",
+          "repository_commit_sha",
+          "branch_role",
+          "file_selection_policy_digest",
+          "tree_sitter_grammar_bundle_digest",
+          "tree_sitter_grammars",
+          "chunking_policy_digest",
+          "scip_indexer_matrix_digest",
+          "dependency_resolver_policy_digest",
+          "embedding_model_digest",
+          "embedding_dimensions",
+          "graph_schema_version"
+        ],
+        "title": "CodeIndexGenerationIdentityV1",
+        "type": "object"
+      },
+      "CodeIndexGenerationStatusV1": {
+        "enum": [
+          "building",
+          "ready",
+          "current",
+          "failed",
+          "retired"
+        ],
+        "title": "CodeIndexGenerationStatusV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Generation Id",
+        "type": "string"
+      },
+      "identity": {
+        "$ref": "#/$defs/CodeIndexGenerationIdentityV1"
+      },
+      "schema_version": {
+        "const": 1,
+        "default": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "status": {
+        "$ref": "#/$defs/CodeIndexGenerationStatusV1"
+      }
+    },
+    "required": [
+      "generation_id",
+      "identity",
+      "status"
+    ]
+  },
+  "fyralis.code_index.types.CodeNodeReferenceV1": {
+    "$defs": {
+      "CodeNodeKindV1": {
+        "enum": [
+          "repository",
+          "file",
+          "chunk",
+          "symbol",
+          "external_package",
+          "workflow"
+        ],
+        "title": "CodeNodeKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "node_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Node Key",
+        "type": "string"
+      },
+      "node_kind": {
+        "$ref": "#/$defs/CodeNodeKindV1"
+      }
+    },
+    "required": [
+      "node_kind",
+      "node_key"
+    ]
+  },
+  "fyralis.code_index.types.CodeSymbolV1": {
+    "additionalProperties": false,
+    "properties": {
+      "end_line": {
+        "minimum": 1,
+        "title": "End Line",
+        "type": "integer"
+      },
+      "generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Generation Id",
+        "type": "string"
+      },
+      "language": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Language",
+        "type": "string"
+      },
+      "path": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Path",
+        "type": "string"
+      },
+      "qualified_name": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Qualified Name",
+        "type": "string"
+      },
+      "start_line": {
+        "minimum": 1,
+        "title": "Start Line",
+        "type": "integer"
+      },
+      "symbol_id": {
+        "pattern": "^symbol_v1_[a-f0-9]{64}$",
+        "title": "Symbol Id",
+        "type": "string"
+      },
+      "symbol_kind": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Symbol Kind",
+        "type": "string"
+      }
+    },
+    "required": [
+      "path",
+      "start_line",
+      "end_line",
+      "symbol_id",
+      "generation_id",
+      "language",
+      "qualified_name",
+      "symbol_kind"
+    ]
+  },
   "fyralis.connectors.document_runtime.DocumentCheckpoint": {
     "additionalProperties": false,
     "properties": {
@@ -1813,6 +2530,529 @@
       }
     },
     "required": []
+  },
+  "fyralis.connectors.github.types.GitHubActorReferenceV1": {
+    "$defs": {
+      "GitHubActorKindV1": {
+        "enum": [
+          "user",
+          "bot",
+          "mannequin",
+          "organization",
+          "unknown"
+        ],
+        "title": "GitHubActorKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "actor_kind": {
+        "$ref": "#/$defs/GitHubActorKindV1"
+      },
+      "reference_namespace": {
+        "const": "github.user.id",
+        "default": "github.user.id",
+        "title": "Reference Namespace",
+        "type": "string"
+      },
+      "reference_value": {
+        "minimum": 1,
+        "title": "Reference Value",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "actor_kind",
+      "reference_value"
+    ]
+  },
+  "fyralis.connectors.github.types.GitHubInstallationAuthorityV1": {
+    "$defs": {
+      "GitHubAccountTypeV1": {
+        "enum": [
+          "organization",
+          "user"
+        ],
+        "title": "GitHubAccountTypeV1",
+        "type": "string"
+      },
+      "GitHubCapabilityV1": {
+        "enum": [
+          "metadata",
+          "issues",
+          "pull_requests",
+          "contents",
+          "actions",
+          "checks",
+          "statuses",
+          "deployments",
+          "members"
+        ],
+        "title": "GitHubCapabilityV1",
+        "type": "string"
+      },
+      "GitHubSecretReferenceV1": {
+        "additionalProperties": false,
+        "description": "Opaque external-secret locator. It never contains resolved secret bytes.",
+        "properties": {
+          "secret_id": {
+            "pattern": "^[a-z][a-z0-9+.-]*://[^\\s]{1,240}$",
+            "title": "Secret Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret_id"
+        ],
+        "title": "GitHubSecretReferenceV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "adapter_policy_version": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Adapter Policy Version",
+        "type": "string"
+      },
+      "allowed_repository_ids": {
+        "items": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "maxItems": 10000,
+        "minItems": 1,
+        "title": "Allowed Repository Ids",
+        "type": "array"
+      },
+      "approved_closed_history_days": {
+        "maximum": 3650,
+        "minimum": 0,
+        "title": "Approved Closed History Days",
+        "type": "integer"
+      },
+      "connector_installation_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_private_key_reference": {
+        "$ref": "#/$defs/GitHubSecretReferenceV1"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "enabled_capabilities": {
+        "items": {
+          "$ref": "#/$defs/GitHubCapabilityV1"
+        },
+        "minItems": 1,
+        "title": "Enabled Capabilities",
+        "type": "array"
+      },
+      "github_api_version": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "title": "Github Api Version",
+        "type": "string"
+      },
+      "github_app_id": {
+        "minimum": 1,
+        "title": "Github App Id",
+        "type": "integer"
+      },
+      "github_cloud_api_base_url": {
+        "const": "https://api.github.com",
+        "default": "https://api.github.com",
+        "title": "Github Cloud Api Base Url",
+        "type": "string"
+      },
+      "graph_policy_version": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Graph Policy Version",
+        "type": "string"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "normalizer_policy_version": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Normalizer Policy Version",
+        "type": "string"
+      },
+      "provider_account_id": {
+        "minimum": 1,
+        "title": "Provider Account Id",
+        "type": "integer"
+      },
+      "provider_account_type": {
+        "$ref": "#/$defs/GitHubAccountTypeV1"
+      },
+      "provider_installation_id": {
+        "minimum": 1,
+        "title": "Provider Installation Id",
+        "type": "integer"
+      },
+      "schema_version": {
+        "const": 1,
+        "default": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "source_type": {
+        "const": "github",
+        "default": "github",
+        "title": "Source Type",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "webhook_secret_reference": {
+        "$ref": "#/$defs/GitHubSecretReferenceV1"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "github_app_id",
+      "provider_installation_id",
+      "provider_account_id",
+      "provider_account_type",
+      "allowed_repository_ids",
+      "approved_closed_history_days",
+      "enabled_capabilities",
+      "credential_private_key_reference",
+      "webhook_secret_reference",
+      "github_api_version",
+      "normalizer_policy_version",
+      "adapter_policy_version",
+      "graph_policy_version"
+    ]
+  },
+  "fyralis.connectors.github.types.GitHubPrimaryRepositoryClaimV1": {
+    "$defs": {
+      "GitHubRepositoryRelationshipV1": {
+        "enum": [
+          "repository_is_primary_subject",
+          "issue_belongs_to_repository",
+          "comment_belongs_to_repository",
+          "pr_targets_repository",
+          "review_belongs_to_repository",
+          "review_comment_belongs_to_repository",
+          "timeline_event_belongs_to_repository",
+          "commit_belongs_to_repository",
+          "run_executes_for_repository",
+          "deployment_targets_repository",
+          "release_belongs_to_repository"
+        ],
+        "title": "GitHubRepositoryRelationshipV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "claim_kind": {
+        "const": "source_grounded_primary_object",
+        "default": "source_grounded_primary_object",
+        "title": "Claim Kind",
+        "type": "string"
+      },
+      "object_kind": {
+        "const": "repository",
+        "default": "repository",
+        "title": "Object Kind",
+        "type": "string"
+      },
+      "reference_namespace": {
+        "const": "github.repository.id",
+        "default": "github.repository.id",
+        "title": "Reference Namespace",
+        "type": "string"
+      },
+      "reference_value": {
+        "minimum": 1,
+        "title": "Reference Value",
+        "type": "integer"
+      },
+      "relationship": {
+        "$ref": "#/$defs/GitHubRepositoryRelationshipV1"
+      }
+    },
+    "required": [
+      "relationship",
+      "reference_value"
+    ]
+  },
+  "fyralis.connectors.github.types.GitHubSecretReferenceV1": {
+    "additionalProperties": false,
+    "properties": {
+      "secret_id": {
+        "pattern": "^[a-z][a-z0-9+.-]*://[^\\s]{1,240}$",
+        "title": "Secret Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "secret_id"
+    ]
+  },
+  "fyralis.connectors.github.types.GitHubWorkRecordV1": {
+    "$defs": {
+      "GitHubActorKindV1": {
+        "enum": [
+          "user",
+          "bot",
+          "mannequin",
+          "organization",
+          "unknown"
+        ],
+        "title": "GitHubActorKindV1",
+        "type": "string"
+      },
+      "GitHubActorReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_kind": {
+            "$ref": "#/$defs/GitHubActorKindV1"
+          },
+          "reference_namespace": {
+            "const": "github.user.id",
+            "default": "github.user.id",
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "minimum": 1,
+            "title": "Reference Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "actor_kind",
+          "reference_value"
+        ],
+        "title": "GitHubActorReferenceV1",
+        "type": "object"
+      },
+      "GitHubPrimaryRepositoryClaimV1": {
+        "additionalProperties": false,
+        "properties": {
+          "claim_kind": {
+            "const": "source_grounded_primary_object",
+            "default": "source_grounded_primary_object",
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "object_kind": {
+            "const": "repository",
+            "default": "repository",
+            "title": "Object Kind",
+            "type": "string"
+          },
+          "reference_namespace": {
+            "const": "github.repository.id",
+            "default": "github.repository.id",
+            "title": "Reference Namespace",
+            "type": "string"
+          },
+          "reference_value": {
+            "minimum": 1,
+            "title": "Reference Value",
+            "type": "integer"
+          },
+          "relationship": {
+            "$ref": "#/$defs/GitHubRepositoryRelationshipV1"
+          }
+        },
+        "required": [
+          "relationship",
+          "reference_value"
+        ],
+        "title": "GitHubPrimaryRepositoryClaimV1",
+        "type": "object"
+      },
+      "GitHubRepositoryRelationshipV1": {
+        "enum": [
+          "repository_is_primary_subject",
+          "issue_belongs_to_repository",
+          "comment_belongs_to_repository",
+          "pr_targets_repository",
+          "review_belongs_to_repository",
+          "review_comment_belongs_to_repository",
+          "timeline_event_belongs_to_repository",
+          "commit_belongs_to_repository",
+          "run_executes_for_repository",
+          "deployment_targets_repository",
+          "release_belongs_to_repository"
+        ],
+        "title": "GitHubRepositoryRelationshipV1",
+        "type": "string"
+      },
+      "GitHubResourceKindV1": {
+        "enum": [
+          "repository",
+          "issue",
+          "issue_comment",
+          "pull_request",
+          "pull_request_review",
+          "pull_request_review_comment",
+          "timeline_event",
+          "commit",
+          "workflow_run",
+          "check_run",
+          "deployment",
+          "deployment_status",
+          "release"
+        ],
+        "title": "GitHubResourceKindV1",
+        "type": "string"
+      },
+      "GitHubWorkRecordModeV1": {
+        "enum": [
+          "mutable_snapshot",
+          "immutable_event"
+        ],
+        "title": "GitHubWorkRecordModeV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "actor": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GitHubActorReferenceV1"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "primary_repository_claim": {
+        "$ref": "#/$defs/GitHubPrimaryRepositoryClaimV1"
+      },
+      "provider_resource_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Provider Resource Id",
+        "type": "string"
+      },
+      "record_mode": {
+        "$ref": "#/$defs/GitHubWorkRecordModeV1"
+      },
+      "repository_id": {
+        "minimum": 1,
+        "title": "Repository Id",
+        "type": "integer"
+      },
+      "resource_kind": {
+        "$ref": "#/$defs/GitHubResourceKindV1"
+      },
+      "revision_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Revision Key",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": 1,
+        "default": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "semantic_content": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Semantic Content",
+        "type": "string"
+      },
+      "source_attributes": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "type": "array"
+        },
+        "title": "Source Attributes",
+        "type": "array"
+      },
+      "source_created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Source Created At"
+      },
+      "source_item_key": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Item Key",
+        "type": "string"
+      },
+      "source_locator": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Source Locator",
+        "type": "string"
+      },
+      "source_updated_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Source Updated At"
+      }
+    },
+    "required": [
+      "resource_kind",
+      "record_mode",
+      "provider_resource_id",
+      "source_item_key",
+      "repository_id",
+      "revision_key",
+      "semantic_content",
+      "source_created_at",
+      "source_updated_at",
+      "source_locator",
+      "actor",
+      "primary_repository_claim",
+      "source_attributes"
+    ]
   },
   "fyralis.connectors.http.EnvironmentSecretReferenceV1": {
     "additionalProperties": false,

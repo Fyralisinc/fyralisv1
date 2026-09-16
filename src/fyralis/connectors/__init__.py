@@ -15,6 +15,13 @@ from fyralis.connectors.documents import (
     normalize_document,
 )
 from fyralis.connectors.fake import SyntheticConnector
+from fyralis.connectors.github import (
+    GitHubActorReferenceV1,
+    GitHubInstallationAuthorityV1,
+    GitHubPrimaryRepositoryClaimV1,
+    GitHubSecretReferenceV1,
+    GitHubWorkRecordV1,
+)
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
     SourceHttpLimitsV1,
@@ -66,6 +73,11 @@ __all__ = [
     "DocumentPollPage",
     "DocumentSyncResult",
     "EnvironmentSecretReferenceV1",
+    "GitHubActorReferenceV1",
+    "GitHubInstallationAuthorityV1",
+    "GitHubPrimaryRepositoryClaimV1",
+    "GitHubSecretReferenceV1",
+    "GitHubWorkRecordV1",
     "JiraAcquisitionError",
     "JiraCloudCaptureClientV1",
     "JiraCloudCaptureLimitsV1",

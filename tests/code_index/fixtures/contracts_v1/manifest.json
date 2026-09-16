@@ -1,0 +1,8 @@
+{
+  "fixture_set": "sanitized-code-index-contracts-v1",
+  "files": {
+    "edge.json": "0773065c004a9963a99394c197342eb21f4bbd02584914e75e46390af3d53fc7",
+    "generation.json": "1c91bf7af58c6ab4328b1fe10ee9dd31de9dc3fb603a0e8ae75148c53aa1487a"
+  },
+  "source": "synthetic contract metadata only; contains no repository source code or credentials"
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "resource_kind": "pull_request",
+  "record_mode": "mutable_snapshot",
+  "provider_resource_id": "94001",
+  "source_item_key": "pull-request/94001",
+  "repository_id": 501,
+  "revision_key": "2026-09-16T04:20:00Z",
+  "semantic_content": "Pull request #94: Bound retry behavior\nRepository: synthetic/payment-api\nState: merged",
+  "source_created_at": "2026-09-15T10:00:00Z",
+  "source_updated_at": "2026-09-16T04:20:00Z",
+  "source_locator": "github://repository/501/pull/94",
+  "actor": {
+    "actor_kind": "user",
+    "reference_namespace": "github.user.id",
+    "reference_value": 78241
+  },
+  "primary_repository_claim": {
+    "claim_kind": "source_grounded_primary_object",
+    "relationship": "pr_targets_repository",
+    "object_kind": "repository",
+    "reference_namespace": "github.repository.id",
+    "reference_value": 501
+  },
+  "source_attributes": [
+    ["head_ref", "retry-policy"],
+    ["base_ref", "main"]
+  ]
+}

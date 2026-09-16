@@ -1066,3 +1066,22 @@ Evidence, run Think, or begin GH-B automatically.
 
 This sequencing prevents provider code, graph tooling, or code embeddings from silently deciding
 the canonical Evidence, Object, access, or model architecture.
+
+## 21. GH-A implementation record
+
+GH-A is locally complete on 2026-09-16. It adds:
+
+- strict disabled GitHub Cloud installation authority and external-secret-reference contracts;
+- deterministic GitHub work-resource identities, revision modes, actor references and typed primary
+  Repository claims;
+- reserved `source_primary_*` protection for source-provided attributes;
+- source-neutral generation, file, chunk, symbol, node, edge and coverage contracts;
+- domain-separated generation IDs derived from exact canonical authority/commit/policy bytes;
+- immutable sanitized contract fixtures and public-schema snapshots; and
+- scoped architecture rules that isolate GitHub and code-index code from canonical/runtime layers
+  and retain the global donor-import prohibition.
+
+It adds no HTTP client, webhook receiver, acquisition loop, normalizer, ingestion adapter,
+repository Object kind, migration, persistence, parser, embedding, SCIP indexer, runtime wiring,
+Evidence write, Object mutation, Think behavior, dependency or deployment setting. GH-B remains a
+separate provider-free boundary and does not inherit a live-provider or production claim from GH-A.

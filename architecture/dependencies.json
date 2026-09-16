@@ -14,6 +14,7 @@
     "ingestion": ["foundation", "evidence"],
     "connectors": ["foundation", "evidence", "ingestion"],
     "providers": ["foundation", "semantic_loop"],
+    "code_index": ["foundation"],
     "evaluation": [
       "foundation",
       "evidence",
@@ -36,6 +37,23 @@
   ],
   "scoped_forbidden_imports": {
     "connectors/jira": ["fyralis.evidence"],
+    "connectors/github": [
+      "fyralis.evidence",
+      "fyralis.objects",
+      "fyralis.workflows",
+      "fyralis.app",
+      "fyralis.code_index"
+    ],
+    "code_index": [
+      "fyralis.connectors",
+      "fyralis.evidence",
+      "fyralis.ingestion",
+      "fyralis.objects",
+      "fyralis.retrieval",
+      "fyralis.semantic_loop",
+      "fyralis.workflows",
+      "fyralis.app"
+    ],
     "connectors/slack": [
       "fyralis.evidence",
       "fyralis.objects",

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "generation_id": "gix_v1_e9023a4e1217f739db3a47286e229ea5670ad7d8282d5d672ad8930391968278",
+  "identity": {
+    "tenant_id": "tenant-synthetic",
+    "source_instance_id": "github:synthetic",
+    "installation_generation": 3,
+    "provider_repository_id": 501,
+    "repository_commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "branch_role": "default",
+    "file_selection_policy_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "tree_sitter_grammar_bundle_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "tree_sitter_grammars": ["python@synthetic-v1"],
+    "chunking_policy_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "scip_indexer_matrix_digest": null,
+    "dependency_resolver_policy_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+    "embedding_model_digest": null,
+    "embedding_dimensions": null,
+    "graph_schema_version": 1
+  },
+  "status": "building"
+}

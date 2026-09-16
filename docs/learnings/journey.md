@@ -10,11 +10,12 @@ dated journey entries are append-only and preserve what happened, including mist
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
   access by the merge itself.
-- GitHub now has an accepted two-lane architecture and GH-A is the next authorized local boundary.
+- GitHub now has an accepted two-lane architecture and GH-A is locally complete.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
-  commit code remains a separately versioned, rebuildable retrieval graph. GH-A is contracts and
-  sanitized fixtures only; no GitHub request, dependency, migration, Evidence write, graph runtime,
-  model change or production transport is authorized by that acceptance.
+  commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
+  authority/work-record and code-graph contracts, deterministic generation identity, sanitized
+  immutable fixtures and scoped dependency guards. It adds no GitHub request, dependency,
+  migration, Evidence write, graph runtime, model change or production transport.
 - The engineering-lead ingestion architecture guide now describes the complete proposed
   source-to-raw-custody-to-Evidence-to-grounding/authorization-to-Think-to-State/answer flow. It
   distinguishes current executable behavior, proposed production boundaries, and external gates;
@@ -14792,3 +14793,34 @@ Lifecycle accounting:
 - Deferred: live mutation/revision testing, the remaining 1,130 provider-free batches, any model
   egress, paid drain, customer site, production throughput optimization, OAuth, access overlays,
   Kafka/S3, deployment and recovery qualification.
+
+## 2026-09-16 — Completed GitHub GH-A contracts and architecture boundary
+
+Tests were written first and initially failed because neither `fyralis.connectors.github` nor
+`fyralis.code_index` existed. GH-A now defines a disabled GitHub Cloud installation-authority
+contract with external secret references, exact installation generation, capability set and sorted
+repository-ID allowlist. A strict semantic work-record contract binds every supported resource to a
+stable source item key, revision mode, exact actor reference and typed primary Repository claim;
+source attributes cannot forge the reserved `source_primary_*` namespace.
+
+The source-neutral code-index contracts bind one generation to exact tenant/source/installation,
+repository commit and every semantic policy digest. Its ID is domain-separated and derived from
+canonical identity bytes. Repository-relative file/span contracts, generic typed graph endpoints,
+exact-versus-candidate edge authority, and explicit partial-coverage receipts describe the graph
+without adding a parser, database, retrieval engine or model route. Immutable fixtures contain
+only synthetic metadata.
+
+Lifecycle accounting:
+
+- Added: GitHub authority/work-record contracts, code-index graph contracts, deterministic
+  generation-ID derivation, sanitized fixture manifests, focused tests and architecture-negative
+  fixtures.
+- Modified: the connectors public export, public-contract snapshot/checker and dependency rules.
+- Superseded, retired or deleted: nothing; GH-A introduces no compatibility or temporary runtime
+  path.
+- Preserved: every current connector/runtime, `NormalizedEnvelopeV1`, Evidence digest and sole
+  writer, Object kinds, migrations, access/readiness behavior, Think batching, model contracts,
+  dependencies and deployment settings.
+- Deferred: GitHub acquisition/webhooks/backfill remain GH-B; normalization/Evidence adaptation,
+  direct custody, grounding, code extraction, storage, embeddings, SCIP, live provider access,
+  S3/Kafka and production qualification remain their explicit later boundaries.

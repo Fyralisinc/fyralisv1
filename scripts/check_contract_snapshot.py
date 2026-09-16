@@ -13,11 +13,26 @@ from fyralis.answering import (
     ReleasedAnswerSegment,
     ReleasedCitation,
 )
+from fyralis.code_index import (
+    CodeChunkV1,
+    CodeEdgeV1,
+    CodeFileV1,
+    CodeGraphCoverageV1,
+    CodeIndexGenerationIdentityV1,
+    CodeIndexGenerationV1,
+    CodeNodeReferenceV1,
+    CodeSymbolV1,
+)
 from fyralis.connectors import (
     DocumentCheckpoint,
     DocumentEntitlementUpdate,
     DocumentPollPage,
     DocumentSyncResult,
+    GitHubActorReferenceV1,
+    GitHubInstallationAuthorityV1,
+    GitHubPrimaryRepositoryClaimV1,
+    GitHubSecretReferenceV1,
+    GitHubWorkRecordV1,
     SyntheticRawEvent,
 )
 from fyralis.evaluation import (
@@ -198,6 +213,19 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     SourceDescriptor,
     SourceHead,
     SyntheticRawEvent,
+    GitHubActorReferenceV1,
+    GitHubInstallationAuthorityV1,
+    GitHubPrimaryRepositoryClaimV1,
+    GitHubSecretReferenceV1,
+    GitHubWorkRecordV1,
+    CodeIndexGenerationIdentityV1,
+    CodeIndexGenerationV1,
+    CodeNodeReferenceV1,
+    CodeFileV1,
+    CodeChunkV1,
+    CodeSymbolV1,
+    CodeEdgeV1,
+    CodeGraphCoverageV1,
     DocumentBlock,
     DocumentEntitlement,
     DocumentOccurrence,
@@ -311,6 +339,7 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
 
 PUBLIC_PACKAGES = (
     "answering",
+    "code_index",
     "connectors",
     "evaluation",
     "evidence",

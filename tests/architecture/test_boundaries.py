@@ -40,6 +40,47 @@ def test_jira_connector_must_use_ingestion_instead_of_evidence() -> None:
     }
 
 
+def test_github_connector_can_only_reach_foundation_and_public_ingestion_contracts() -> None:
+    allowed = FIXTURE_SOURCE / "connectors" / "github" / "allowed.py"
+    forbidden = FIXTURE_SOURCE / "connectors" / "github" / "forbidden.py"
+    assert check_file(allowed, FIXTURE_SOURCE) == []
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "connectors cannot import later/unapproved component app",
+        "connectors cannot import later/unapproved component code_index",
+        "connectors cannot import later/unapproved component objects",
+        "connectors cannot import later/unapproved component workflows",
+        "connectors/github cannot import forbidden component fyralis.app",
+        "connectors/github cannot import forbidden component fyralis.code_index",
+        "connectors/github cannot import forbidden component fyralis.evidence",
+        "connectors/github cannot import forbidden component fyralis.objects",
+        "connectors/github cannot import forbidden component fyralis.workflows",
+    }
+
+
+def test_code_index_contracts_are_isolated_from_runtime_and_canonical_layers() -> None:
+    allowed = FIXTURE_SOURCE / "code_index" / "allowed.py"
+    forbidden = FIXTURE_SOURCE / "code_index" / "forbidden.py"
+    assert check_file(allowed, FIXTURE_SOURCE) == []
+    assert {item.message for item in check_file(forbidden, FIXTURE_SOURCE)} == {
+        "code_index cannot import later/unapproved component app",
+        "code_index cannot import later/unapproved component connectors",
+        "code_index cannot import later/unapproved component evidence",
+        "code_index cannot import later/unapproved component ingestion",
+        "code_index cannot import later/unapproved component objects",
+        "code_index cannot import later/unapproved component retrieval",
+        "code_index cannot import later/unapproved component semantic_loop",
+        "code_index cannot import later/unapproved component workflows",
+        "code_index cannot import forbidden component fyralis.app",
+        "code_index cannot import forbidden component fyralis.connectors",
+        "code_index cannot import forbidden component fyralis.evidence",
+        "code_index cannot import forbidden component fyralis.ingestion",
+        "code_index cannot import forbidden component fyralis.objects",
+        "code_index cannot import forbidden component fyralis.retrieval",
+        "code_index cannot import forbidden component fyralis.semantic_loop",
+        "code_index cannot import forbidden component fyralis.workflows",
+    }
+
+
 def test_trial_provider_connectors_cannot_import_canonical_or_runtime_layers() -> None:
     expected = {
         "connectors cannot import later/unapproved component app",
