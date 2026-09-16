@@ -29,6 +29,7 @@ from fyralis.foundation import (
 )
 from fyralis.objects import IdentityService, ObjectRegistry
 from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis_evaluation.native_sources import parse_employee_directory
 from scripts.migrate import apply_migrations
 
 _IDENTITY_TIMEOUT_SECONDS = 240.0
@@ -263,7 +264,9 @@ def main():
                 principal,
                 "rook:" + row["record_id"],
                 context_ids=context,
-                directory=directory,
+                directory_entries=parse_employee_directory(candidate.content)
+                if directory
+                else None,
                 identity_command_id=identity_command,
             )
             before = model.calls
@@ -273,7 +276,9 @@ def main():
                     principal,
                     "rook:" + row["record_id"],
                     context_ids=context,
-                    directory=directory,
+                    directory_entries=parse_employee_directory(candidate.content)
+                    if directory
+                    else None,
                     identity_command_id=identity_command,
                 )
                 == result

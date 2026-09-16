@@ -1,4 +1,3 @@
-import json
 import unicodedata
 from collections import Counter
 from datetime import UTC, datetime
@@ -19,6 +18,7 @@ from fyralis.ingestion import (
     TrialSourceAuthorityAssertionV1,
 )
 
+from .captured_json import captured_json
 from .errors import JiraAcquisitionError
 from .trial_capture import jira_trial_configuration_digest_v1
 from .types import (
@@ -32,24 +32,6 @@ NORMALIZER_VERSION = "trial-jira-normalizer-v2"
 
 class _UnsupportedAdf(Exception):
     pass
-
-
-def _json(raw: bytes, label: str) -> dict[str, object]:
-    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
-        result: dict[str, object] = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError("duplicate field")
-            result[key] = value
-        return result
-
-    try:
-        value = json.loads(raw, object_pairs_hook=reject_duplicates)
-    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
-        raise JiraAcquisitionError(f"captured Jira {label} is malformed") from error
-    if type(value) is not dict:
-        raise JiraAcquisitionError(f"captured Jira {label} is malformed")
-    return value
 
 
 def _object(value: object, label: str) -> dict[str, object]:
@@ -249,7 +231,7 @@ def normalize_jira_trial_capture_v2(
         if resource_id not in sealed_resources:
             raise JiraAcquisitionError("Jira Project is outside the sealed capture")
         for receipt, raw in custody.iter_resource_pages("jira", resource_id):
-            page = _json(raw, "issue page")
+            page = captured_json(raw, "issue page")
             for item in _list(page.get("issues"), "issues"):
                 issue = _object(item, "issue")
                 issue_id, _, captured_project_id, _, _, _ = _issue_context(issue)
@@ -355,7 +337,7 @@ def normalize_jira_trial_capture_v2(
             continue
         issue_key, project_id, project_name, summary = issue_contexts[issue_id]
         for receipt, raw in custody.iter_resource_pages("jira", resource_id):
-            page = _json(raw, "comment page")
+            page = captured_json(raw, "comment page")
             for item in _list(page.get("comments"), "comments"):
                 comment = _object(item, "comment")
                 if comment.get("visibility") is not None:

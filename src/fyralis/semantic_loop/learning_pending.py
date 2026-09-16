@@ -51,7 +51,7 @@ def pending_rows(cursor: Any, scope: tuple[str, str, str]) -> list[dict[str, Any
         cursor.execute(
             """SELECT * FROM semantic_runs.learning_pending_work
            WHERE tenant_id=%s AND learning_scope=%s AND access_scope_digest=%s
-             AND claimed_by_run IS NULL ORDER BY first_sequence,work_key FOR UPDATE""",
+             AND claimed_by_run IS NULL ORDER BY first_sequence,work_key""",
             scope,
         ).fetchall()
     )
@@ -61,12 +61,23 @@ def claim_work(
     cursor: Any,
     scope: tuple[str, str, str],
     run_id: str,
-    rows: list[dict[str, Any]],
     visible: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    eligible = [
-        row for row in rows if any(item in visible for item in row["source_entry_version_ids"])
-    ]
+    # Four candidates per kind suffice for the existing four-slot fair policy.
+    # Read candidates without locking the backlog; UPDATE locks only selected rows.
+    eligible = list(
+        cursor.execute(
+            """SELECT pending.* FROM (VALUES ('maintenance'), ('subject')) AS kind(work_kind)
+           CROSS JOIN LATERAL (
+               SELECT * FROM semantic_runs.learning_pending_work
+               WHERE tenant_id=%s AND learning_scope=%s AND access_scope_digest=%s
+                 AND claimed_by_run IS NULL AND work_kind=kind.work_kind
+                 AND source_entry_version_ids && %s::text[]
+               ORDER BY first_sequence,work_key LIMIT 4
+           ) AS pending""",
+            (*scope, list(visible)),
+        ).fetchall()
+    )
     selected = select_learning_work(
         tuple(
             LearningWork(
@@ -91,7 +102,8 @@ def claim_work(
                  AND work_key=%s AND claimed_by_run IS NULL""",
             (run_id, source_ids, *scope, item.key),
         )
-        claims.append({**row, "claimed_source_ids": source_ids})
+        if cursor.rowcount == 1:
+            claims.append({**row, "claimed_source_ids": source_ids})
     return claims
 
 

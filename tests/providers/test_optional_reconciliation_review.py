@@ -23,13 +23,13 @@ from fyralis.semantic_loop.belief_reconciliation import (
 )
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
 from fyralis.semantic_loop.types import ObjectLocalStateContext, ObjectLocalStateEntryContext
-from tests.providers.test_belief_reconciliation import (
+from tests.support.providers_belief_reconciliation import (
     BELIEF,
     EVIDENCE,
     _request,
     _unaffected_object,
 )
-from tests.providers.test_native_belief_search import native_turn
+from tests.support.providers_native_belief_search import native_turn
 
 
 def final(objects, evidence):

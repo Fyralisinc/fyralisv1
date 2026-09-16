@@ -2,7 +2,6 @@ import hashlib
 import json
 from datetime import UTC, datetime
 
-from fyralis.app.companyyear import CorpusExecutionConfig
 from fyralis.foundation import HandleKind, RunHandle, RunId, TenantId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.retrieval import (
@@ -26,6 +25,7 @@ from fyralis.semantic_loop import (
     SemanticTurnRequest,
 )
 from fyralis.semantic_loop.prompts import trusted_instructions
+from fyralis_evaluation.companyyear import CorpusExecutionConfig
 
 
 def test_companyyear_sized_provider_projection_is_closed_deterministic_and_bounded() -> None:

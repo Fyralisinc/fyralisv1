@@ -1,27 +1,10 @@
 """Source checks nominate comparison, never decide whose perspective is correct."""
 
-import copy
-
 import pytest
 
-from fyralis.providers.state_change_review import StateChangeReview
+from fyralis.semantic_loop import StateChangeReview
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
-from tests.providers.test_state_change_review import case
-
-
-def packet(before="LNS-22 is in progress.", source="LNS-22 is Done."):
-    request, proposed = case(before, source, existing=True)
-    evidence = request.evidence[0].model_copy(
-        update={
-            "content": source,
-            "references": (),
-            "bound_object_handles": (request.objects[-1].object,),
-        }
-    )
-    request = request.model_copy(update={"evidence": (evidence, *request.evidence[1:])})
-    empty = copy.deepcopy(proposed)
-    empty["source_reviews"][0].update(candidates=[], no_additional_changes_reason="No change.")
-    return request, empty, proposed
+from tests.support.providers_source_state_review import packet
 
 
 def acknowledge(review, staged, reason):

@@ -18,9 +18,8 @@ import psycopg
 from psycopg import Connection
 from psycopg.rows import dict_row
 
-from fyralis.evaluation import EvaluationOnlyModelAdapter
 from fyralis.foundation import RunHandle
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import BudgetedModelAdapter, CodexCliConfig, CodexCliProvider
 from fyralis.providers.codex_cli import _strict_output_schema
 from fyralis.semantic_loop import (
     ObjectLocalStateContext,
@@ -578,7 +577,7 @@ def _response_summary(
 
 def _run_live_variants(
     variants: dict[str, SemanticTurnRequest],
-    adapter: EvaluationOnlyModelAdapter,
+    adapter: BudgetedModelAdapter,
 ) -> dict[str, object]:
     order = (
         "a_original_batch1",
@@ -786,7 +785,7 @@ def main() -> int:
     if args.authorize_live:
         if not reconstruction_passed:
             raise RuntimeError("live ablations require an exact provider-free reconstruction")
-        adapter = EvaluationOnlyModelAdapter(
+        adapter = BudgetedModelAdapter(
             CodexCliProvider(
                 CodexCliConfig(
                     model=args.model,

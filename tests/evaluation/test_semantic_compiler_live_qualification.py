@@ -56,8 +56,7 @@ def test_all_frozen_cases_build_and_contract_perfect_responses_pass() -> None:
     assert PHYSICAL_CALL_CAP == CASE_COUNT * REPETITIONS == 48
     assert all(score_case(fixture, _ideal_response(fixture))["passed"] for fixture in fixtures)
     assert all(
-        _round_trip_ideal_response(fixture)[0] == _ideal_response(fixture)
-        for fixture in fixtures
+        _round_trip_ideal_response(fixture)[0] == _ideal_response(fixture) for fixture in fixtures
     )
     assert all(fixture.request.remaining_search_rounds == 0 for fixture in fixtures)
     assert all(
@@ -121,7 +120,6 @@ def test_scorer_rejects_wrong_owner_and_wrong_add_dimension() -> None:
                 object=harbor,
                 add=(
                     StateEntryAdd(
-
                         lifecycle=ObjectLocalStateLifecycle.EPISODIC,
                         dimension="release status",
                         statement="Harbor is ready for release.",
@@ -149,7 +147,6 @@ def test_scorer_accepts_bounded_semantic_alias_but_rejects_generic_fusion() -> N
                 object=harbor,
                 add=(
                     StateEntryAdd(
-
                         dimension="launch prerequisite",
                         statement="Harbor launch requires available Quill capacity.",
                         basis_evidence_handles=(fixture.trigger_handle,),
@@ -164,7 +161,6 @@ def test_scorer_accepts_bounded_semantic_alias_but_rejects_generic_fusion() -> N
                 object=harbor,
                 add=(
                     StateEntryAdd(
-
                         dimension="execution status",
                         statement="Harbor cannot launch until Quill capacity is available.",
                         basis_evidence_handles=(fixture.trigger_handle,),
@@ -220,7 +216,6 @@ def test_scorer_accepts_only_declared_material_optional_actions() -> None:
         object=harbor,
         add=(
             StateEntryAdd(
-
                 dimension="current release status",
                 statement="Harbor is released successfully.",
                 basis_evidence_handles=(fixture.trigger_handle,),
@@ -234,7 +229,6 @@ def test_scorer_accepts_only_declared_material_optional_actions() -> None:
                 update={
                     "add": (
                         StateEntryAdd(
-
                             dimension="marketing plan",
                             statement="Harbor needs a marketing plan.",
                             basis_evidence_handles=(fixture.trigger_handle,),
@@ -277,7 +271,8 @@ def test_fixed_point_extension_covers_closure_and_independent_currentness() -> N
     assert set(fixtures) == FIXED_POINT_CASE_IDS
     assert all(score_case(item, _ideal_response(item))["passed"] for item in fixtures.values())
     assert all(
-        "CONSTRUCT THE RESULTING UNDERSTANDING" in CodexCliProvider(CodexCliConfig()).render_prompt(item.request)
+        "CONSTRUCT THE RESULTING UNDERSTANDING"
+        in CodexCliProvider(CodexCliConfig()).render_prompt(item.request)
         for item in fixtures.values()
     )
 
@@ -389,7 +384,6 @@ def test_canonical_locus_deduplicates_one_relation_but_keeps_two_predicates() ->
         object=arbor,
         add=(
             StateEntryAdd(
-
                 dimension="promised migration window",
                 statement="Arbor has been promised a Friday migration window by Customer Success.",
                 basis_evidence_handles=(one_relation.trigger_handle,),
@@ -525,7 +519,6 @@ def test_no_change_cases_reject_abstention_or_state_updates() -> None:
                 object=cedar,
                 add=(
                     StateEntryAdd(
-
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         dimension="execution status",
                         statement="Cedar was queued last month.",

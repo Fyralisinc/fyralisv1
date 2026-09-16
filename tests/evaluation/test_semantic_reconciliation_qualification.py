@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fyralis.evaluation.semantic_reconciliation import (
+from fyralis_evaluation.semantic_reconciliation import (
     SemanticReconciliationBenchmark,
     build_semantic_reconciliation_fixture,
     score_compilation,

@@ -143,6 +143,15 @@ __all__ = [
     "ResolutionKind",
     "SourceReferenceInput",
     "anchor_identity_output",
+    "is_grammatical_reference",
     "normalize_alias",
+    "source_spans",
     "validate_identity_output",
 ]
+
+from fyralis.objects.discovery import (
+    source_spans,
+)
+from fyralis.objects.resolution import (
+    is_grammatical_reference,
+)

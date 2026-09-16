@@ -1,18 +1,18 @@
 from pathlib import Path
 
-from fyralis.evaluation.semantic_reconciliation import (
-    SemanticReconciliationBenchmark,
-    build_semantic_reconciliation_fixture,
-    ideal_semantic_output,
-    score_compilation,
-    score_semantic_output,
-)
 from fyralis.semantic_loop import (
     BeliefReconciliationOutput,
     NoChangeCall,
     ReconciledBelief,
     ReconciledObject,
     compile_reconciliation,
+)
+from fyralis_evaluation.semantic_reconciliation import (
+    SemanticReconciliationBenchmark,
+    build_semantic_reconciliation_fixture,
+    ideal_semantic_output,
+    score_compilation,
+    score_semantic_output,
 )
 
 ROOT = Path(__file__).resolve().parents[2] / "benchmarks" / "semantic_reconciliation_v1"
@@ -261,9 +261,7 @@ def test_v5_orders_currentness_before_admission_and_freezes_paired_controls() ->
 
 
 def test_v5_scorer_accepts_nonredundant_identity_synonyms_and_phrase_order() -> None:
-    cases = {
-        item.case_id: item for item in SemanticReconciliationBenchmark.load(V5_ROOT).cases
-    }
+    cases = {item.case_id: item for item in SemanticReconciliationBenchmark.load(V5_ROOT).cases}
 
     commitment_fixture = build_semantic_reconciliation_fixture(cases["SR02_TWO_OWNERS"])
     commitment_ideal = ideal_semantic_output(commitment_fixture)
@@ -288,9 +286,7 @@ def test_v5_scorer_accepts_nonredundant_identity_synonyms_and_phrase_order() -> 
     review = review_ideal.objects[1]
     removal = review.remove[0].model_copy(
         update={
-            "reason": (
-                "Arbor completed the review required by PX-4, so that dependency ended."
-            )
+            "reason": ("Arbor completed the review required by PX-4, so that dependency ended.")
         }
     )
     review_output = review_ideal.model_copy(
@@ -302,20 +298,12 @@ def test_v5_scorer_accepts_nonredundant_identity_synonyms_and_phrase_order() -> 
         }
     )
 
-    status_fixture = build_semantic_reconciliation_fixture(
-        cases["SR01_MULTI_DIMENSION_ONE_OWNER"]
-    )
+    status_fixture = build_semantic_reconciliation_fixture(cases["SR01_MULTI_DIMENSION_ONE_OWNER"])
     status_ideal = ideal_semantic_output(status_fixture)
     status = status_ideal.objects[0]
-    execution = status.beliefs[0].model_copy(
-        update={"statement": "Cedar deployment is blocked."}
-    )
+    execution = status.beliefs[0].model_copy(update={"statement": "Cedar deployment is blocked."})
     status_output = status_ideal.model_copy(
-        update={
-            "objects": (
-                status.model_copy(update={"beliefs": (execution, status.beliefs[1])}),
-            )
-        }
+        update={"objects": (status.model_copy(update={"beliefs": (execution, status.beliefs[1])}),)}
     )
 
     dependency_fixture = build_semantic_reconciliation_fixture(cases["SR05_DEPENDENCY_OWNER"])
@@ -328,9 +316,7 @@ def test_v5_scorer_accepts_nonredundant_identity_synonyms_and_phrase_order() -> 
         }
     )
     dependency_output = dependency_ideal.model_copy(
-        update={
-            "objects": (dependency.model_copy(update={"beliefs": (constrained,)}),)
-        }
+        update={"objects": (dependency.model_copy(update={"beliefs": (constrained,)}),)}
     )
 
     close_fixture = build_semantic_reconciliation_fixture(cases["SR10_EPISODIC_CLOSE"])

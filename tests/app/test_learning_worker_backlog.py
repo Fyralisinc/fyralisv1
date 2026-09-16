@@ -10,10 +10,10 @@ from fyralis.foundation import FrozenClock
 from fyralis.objects import ObjectRegistry
 from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop.scientific_learning import LearningDiscoveryOutput
-from tests.app.test_background_learning import _batches
-from tests.app.test_native_learning_worker_pilot import NativePilotWorker
-from tests.semantic_loop.test_native_learning_pass import PassModel
-from tests.semantic_loop.test_scientific_learning import _runtime
+from tests.support.app_background_learning import _batches
+from tests.support.app_native_learning_worker_pilot import NativePilotWorker
+from tests.support.semantic_loop_native_learning_pass import PassModel
+from tests.support.semantic_loop_scientific_learning import _runtime
 
 
 class EmptyModel(PassModel):
@@ -156,7 +156,7 @@ def test_new_correction_during_drain_waits_for_next_frozen_job(
     instant,
 ):
     from fyralis.foundation import ObjectId
-    from tests.semantic_loop.test_learning_runtime import _append_connected_observed_states
+    from tests.support.observed_states import _append_connected_observed_states
 
     loop, request, _model = stage
     worker = worker_class(native)(connection_factory, loop, PostgresRetrieval(connection_factory))

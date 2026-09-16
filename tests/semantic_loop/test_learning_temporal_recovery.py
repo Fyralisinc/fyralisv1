@@ -13,8 +13,8 @@ from fyralis.semantic_loop.scientific_learning import (
     validate_learning_assessment_references,
     validate_learning_basis,
 )
-from tests.semantic_loop.test_learning_reference_repair import restart
-from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
+from tests.support.semantic_loop_learning_reference_repair import restart
+from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 FIXTURES = Path(__file__).parent / "fixtures/temporal_learning_recovery"
 

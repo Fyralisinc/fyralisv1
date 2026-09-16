@@ -16,9 +16,7 @@ NonEmpty = Annotated[str, Field(min_length=1)]
 _CATALOG_RESOURCE = "signal_types.md"
 _VERSION = re.compile(r"^Catalog-Version: `([a-z0-9][a-z0-9._-]*)`$")
 _HEADING = re.compile(r"^## `([a-z0-9][a-z0-9._-]*)`$")
-_EPISTEMIC_CEILING = re.compile(
-    r"^Epistemic-Ceiling: `(attributed_report|governing_fact)`$"
-)
+_EPISTEMIC_CEILING = re.compile(r"^Epistemic-Ceiling: `(attributed_report|governing_fact)`$")
 _KEY = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
 
@@ -33,13 +31,10 @@ class SignalTypeEpistemicCeiling(StrEnum):
     GOVERNING_FACT = "governing_fact"
 
 
-
 class SignalTypeDefinition(Contract):
     signal_type: NonEmpty
     description: Annotated[str, Field(min_length=1, max_length=1_000)]
-    epistemic_ceiling: SignalTypeEpistemicCeiling = (
-        SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
-    )
+    epistemic_ceiling: SignalTypeEpistemicCeiling = SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
 
     @model_validator(mode="after")
     def valid_key(self) -> SignalTypeDefinition:
@@ -98,7 +93,6 @@ def signal_type_epistemic_ceiling(signal_type: str) -> SignalTypeEpistemicCeilin
         raise SignalTypeCatalogError(f"unknown signal type {signal_type!r}") from None
 
 
-
 def signal_type_definitions(signal_types: Iterable[str]) -> tuple[SignalTypeDefinition, ...]:
     keys = tuple(sorted(set(signal_types)))
     by_key = {item.signal_type: item for item in signal_type_catalog().definitions}
@@ -120,7 +114,6 @@ def _parse_catalog(raw: bytes) -> SignalTypeCatalog:
     active_ceiling = SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
     active_ceiling_declared = False
 
-
     def finish_definition() -> None:
         nonlocal active_key, active_lines, active_ceiling, active_ceiling_declared
 
@@ -134,14 +127,12 @@ def _parse_catalog(raw: bytes) -> SignalTypeCatalog:
                 signal_type=active_key,
                 description=description,
                 epistemic_ceiling=active_ceiling,
-
             )
         )
         active_key = None
         active_lines = []
         active_ceiling = SignalTypeEpistemicCeiling.ATTRIBUTED_REPORT
         active_ceiling_declared = False
-
 
     for line in text.splitlines():
         if match := _VERSION.fullmatch(line):

@@ -18,7 +18,7 @@ from fyralis.app.trial_onboarding_oauth import (
 )
 from fyralis.connectors import EnvironmentSecretReferenceV1
 from fyralis.foundation import TenantId
-from tests.connectors.test_source_http import mock_source
+from tests.support.connectors_source_http import mock_source
 
 VAULT_PASSPHRASE = SecretStr("synthetic-vault-passphrase-for-tests")
 

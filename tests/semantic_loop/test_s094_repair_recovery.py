@@ -14,8 +14,8 @@ from fyralis.semantic_loop import (
     TrustedAdmission,
     UpdateObjectStateCall,
 )
-from tests.semantic_loop.test_runtime_loop import _seed_assimilation
-from tests.semantic_loop.test_runtime_repair_projection import _request
+from tests.support.semantic_loop_runtime_loop import _seed_assimilation
+from tests.support.semantic_loop_runtime_repair_projection import _request
 
 
 @pytest.mark.parametrize("restart", [False, True])

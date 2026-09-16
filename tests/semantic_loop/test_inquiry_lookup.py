@@ -110,7 +110,7 @@ def test_lookup_uses_state_and_search_issued_catalog_not_only_bootstrap():
     from types import SimpleNamespace
 
     from fyralis.semantic_loop.runtime import SemanticLoop
-    from tests.providers.test_native_belief_search import native_turn
+    from tests.support.providers_native_belief_search import native_turn
 
     base = native_turn()
     context = base.context

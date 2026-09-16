@@ -18,17 +18,10 @@ import psycopg
 from psycopg import sql
 
 from fyralis.answering import QuestionNotAnswered, QuestionRequest
-from fyralis.app.companyyear import (
-    CompanyYearCorpusExecutor,
-    CorpusExecutionConfig,
-    _provider_free_state_response,
-)
-from fyralis.app.companyyear_bundle import dump_postgres_database, export_tenant_state
-from fyralis.evaluation.learning_meaning_fixture import fixture_output
-from fyralis.evaluation.long_horizon import LongHorizonMaterializedCorpus
 from fyralis.foundation import PrincipalContext, PrincipalId, RunId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.providers.codex_cli import _prompt, _run_process
+from fyralis.providers.codex_cli import _prompt
+from fyralis.providers.codex_transport import _run_process
 from fyralis.semantic_loop import (
     AnswerCall,
     AnswerSegment,
@@ -49,6 +42,14 @@ from fyralis.semantic_loop import (
 from fyralis.semantic_loop import (
     LearningHypothesisOutput as LearningHypothesisOutput,
 )
+from fyralis_evaluation.companyyear import (
+    CompanyYearCorpusExecutor,
+    CorpusExecutionConfig,
+    _provider_free_state_response,
+)
+from fyralis_evaluation.companyyear_bundle import dump_postgres_database, export_tenant_state
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
+from fyralis_evaluation.long_horizon import LongHorizonMaterializedCorpus
 from scripts.background_learning_checkpoints import execute_checkpoint
 from scripts.changing_story_prefix import SavedPrefixProvider
 from scripts.evaluate_changing_company_story import evaluate

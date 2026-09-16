@@ -17,8 +17,12 @@ from typing import Any
 
 import psycopg
 
-from fyralis.app.companyyear import CompanyYearCorpusExecutor, CorpusExecutionConfig
-from fyralis.app.companyyear_bundle import (
+from fyralis.foundation import TenantId
+from fyralis.providers import BudgetedModelAdapter, CodexCliConfig, CodexCliProvider
+from fyralis.semantic_loop import RunCapability, SemanticTurnRequest
+from fyralis_evaluation import CorpusPartition, LongHorizonMaterializedCorpus, LongHorizonSignal
+from fyralis_evaluation.companyyear import CompanyYearCorpusExecutor, CorpusExecutionConfig
+from fyralis_evaluation.companyyear_bundle import (
     append_model_call_record,
     dump_postgres_database,
     export_tenant_state,
@@ -28,15 +32,6 @@ from fyralis.app.companyyear_bundle import (
     write_atomic_json,
     write_immutable_json,
 )
-from fyralis.evaluation import (
-    CorpusPartition,
-    EvaluationOnlyModelAdapter,
-    LongHorizonMaterializedCorpus,
-    LongHorizonSignal,
-)
-from fyralis.foundation import TenantId
-from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.semantic_loop import RunCapability, SemanticTurnRequest
 from scripts import run_full_system_e2e_100 as full
 from scripts.migrate import apply_migrations
 from scripts.run_state_only_normal_live_canary import _ResponseRecorder
@@ -186,7 +181,7 @@ def main() -> int:
                 run_dir / "provider-progress.jsonl", event
             ),
         )
-        adapter = EvaluationOnlyModelAdapter(
+        adapter = BudgetedModelAdapter(
             _RecordedProvider(provider, run_dir / "model-responses.jsonl"),
             physical_call_limit=CALL_CAP,
             rendered_prompt_character_limit=RENDERED_PROMPT_LIMIT,
@@ -213,13 +208,9 @@ def main() -> int:
                 normal_write_capabilities=frozenset(
                     {RunCapability.SEARCH, RunCapability.OBJECT_STATE}
                 ),
-                learning_model=None,
                 scientific_learning_model=None,
             )
-            if (
-                executor.application.learning_loop is not None
-                or executor.application.scientific_learning_loop is not None
-            ):
+            if executor.application.scientific_learning_loop is not None:
                 raise RuntimeError("Learning must be absent from this composition")
             state = executor.execute_runtime(
                 input_root,

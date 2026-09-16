@@ -3,8 +3,8 @@ from pydantic import SecretStr
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import TrialFileCustody, TrialObservationSpool
 from fyralis.connectors.slack import SlackClientV1, normalize_slack_capture_v1
-from tests.connectors.test_slack_trial_acquisition import config, fixture
-from tests.connectors.test_source_http import mock_source
+from tests.support.connectors_slack_trial_acquisition import config, fixture
+from tests.support.connectors_source_http import mock_source
 
 
 def test_slack_capture_normalizes_messages_and_deduplicates_thread_parent(tmp_path) -> None:

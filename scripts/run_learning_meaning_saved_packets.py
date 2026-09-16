@@ -33,8 +33,10 @@ def main():
                 "source": str(args.source.resolve()),
                 "source_sha256": hashlib.sha256(args.source.read_bytes()).hexdigest(),
                 "ordinals": [r["ordinal"] for r in selected],
-                "scope": ("production Learning renderer, schema and reference validation; "
-                          "no Search execution or database writes"),
+                "scope": (
+                    "production Learning renderer, schema and reference validation; "
+                    "no Search execution or database writes"
+                ),
             },
             indent=2,
         )

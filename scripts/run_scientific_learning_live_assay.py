@@ -13,14 +13,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, cast
 
-from fyralis.evaluation.learning_meaning_fixture import assessed_history_roles, fixture_output
-from fyralis.evaluation.scientific_learning import (
-    ScientificLearningCase,
-    ScientificLearningObservation,
-    classify_scientific_learning_result,
-    load_scientific_learning_cases,
-    score_scientific_learning,
-)
 from fyralis.foundation import ObjectId, RunId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
@@ -39,6 +31,14 @@ from fyralis.semantic_loop.learning import (
     ActiveSynthesizedEntry,
     LearningStateEntryVersion,
     LearningTrajectory,
+)
+from fyralis_evaluation.learning_meaning_fixture import assessed_history_roles, fixture_output
+from fyralis_evaluation.scientific_learning import (
+    ScientificLearningCase,
+    ScientificLearningObservation,
+    classify_scientific_learning_result,
+    load_scientific_learning_cases,
+    score_scientific_learning,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -828,7 +828,7 @@ def _score_terminal(
 def _runtime_manifest() -> dict[str, object]:
     names = (
         "scripts/run_scientific_learning_live_assay.py",
-        "src/fyralis/evaluation/scientific_learning.py",
+        "fyralis_evaluation/scientific_learning.py",
         "src/fyralis/providers/codex_cli.py",
         "src/fyralis/semantic_loop/scientific_learning.py",
         "benchmarks/scientific_learning_v4/README.md",

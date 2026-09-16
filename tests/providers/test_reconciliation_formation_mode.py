@@ -6,7 +6,7 @@ from fyralis.providers.codex_cli import _belief_reconciliation_payload, _compact
 from fyralis.providers.identity_wire import ReconciliationDelta
 from fyralis.semantic_loop.belief_reconciliation import _belief_context
 from fyralis.semantic_loop.types import ObjectLocalStateEntryContext
-from tests.providers.test_belief_reconciliation import BELIEF, _request
+from tests.support.providers_belief_reconciliation import BELIEF, _request
 
 
 @pytest.mark.parametrize("mode", ["observed", "synthesized"])

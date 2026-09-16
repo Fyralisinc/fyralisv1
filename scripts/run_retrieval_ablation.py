@@ -7,14 +7,14 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
-from fyralis.evaluation.retrieval_ablation import (
+from fyralis.foundation import AccessLabel, PrincipalContext, PrincipalId, TenantId
+from fyralis_evaluation.retrieval_ablation import (
     RetrievalAblationCase,
     RetrievalAblationItem,
     RetrievalAblationLane,
     RetrievalAblationVariant,
     evaluate_retrieval_ablation,
 )
-from fyralis.foundation import AccessLabel, PrincipalContext, PrincipalId, TenantId
 
 
 def _fixture(tenant_id: TenantId) -> RetrievalAblationCase:

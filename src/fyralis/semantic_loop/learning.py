@@ -1,11 +1,4 @@
-"""Trusted selection, admission, journaling and writing for periodic Learning.
-
-The online semantic loop maintains current Object State. This explicitly invoked loop checkpoints
-new observed State-entry versions, assembles one bounded directly connected cohort, obtains at most
-one model decision, admits its structural references and reuses the Object State writer for an
-accepted synthesized transition. Scheduling and automatic analogous-Object discovery remain
-outside this module.
-"""
+"""Trusted Scientific Learning admission and durable synthesized State writing."""
 
 from __future__ import annotations
 
@@ -13,7 +6,7 @@ import hashlib
 import json
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated, Any, Literal, Protocol, cast
+from typing import Annotated, Any, Literal, cast
 
 from psycopg import Connection
 from psycopg.rows import dict_row
@@ -38,7 +31,6 @@ from fyralis.foundation import (
 from fyralis.semantic_loop.errors import SemanticJournalError, SemanticRunConflict
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
-    MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateConflict,
     ObjectLocalStateEffect,
@@ -47,13 +39,13 @@ from fyralis.semantic_loop.object_states import (
     ObjectLocalStateReceipt,
     ObjectLocalStateRecord,
     ObjectLocalStateStore,
-    _access_scope_digest,
     _current_evidence_visible,
     _entry_support_closure,
     make_object_local_state_entry_effect,
     make_object_local_state_entry_mutation,
     object_local_state_entry_id,
     object_local_state_entry_version_id,
+    state_evidence_capacity,
 )
 
 from .learning_assessment import LearningMeaningAssessment, assess_learning_meaning
@@ -477,10 +469,6 @@ class LearningModelOutput(Contract):
         return self
 
 
-class LearningModel(Protocol):
-    def learn(self, request: LearningModelRequest) -> LearningModelOutput: ...
-
-
 class LearningRunRequest(Contract):
     """Explicit incremental Learning execution; scheduling remains caller-owned."""
 
@@ -497,34 +485,6 @@ class LearningRunRequest(Contract):
             raise ValueError("Learning run Principal and tenant must match")
         if self.min_meaningful_transitions > self.max_meaningful_transitions:
             raise ValueError("Learning transition threshold exceeds its batch limit")
-        return self
-
-
-class LearningRunOutcome(Contract):
-    """Terminal result of one explicit incremental Learning execution."""
-
-    tenant_id: TenantId
-    learning_run_id: RunId
-    disposition: Literal["no_work", "no_candidate", "rejected", "written"]
-    from_learning_sequence: Annotated[int, Field(ge=0)]
-    through_learning_sequence: Annotated[int, Field(ge=0)]
-    trigger_entry_version_ids: tuple[NonEmpty, ...] = ()
-    provider_calls: Annotated[int, Field(ge=0, le=1)]
-    selection_reason: NonEmpty
-    admission_receipt: ShadowLearningReceipt | None = None
-    state_write: LearningStateWriteOutcome | None = None
-    completed_at: datetime
-    replayed: bool = False
-
-    @model_validator(mode="after")
-    def coherent_outcome(self) -> LearningRunOutcome:
-        if self.through_learning_sequence < self.from_learning_sequence:
-            raise ValueError("Learning outcome checkpoint moved backwards")
-        if self.disposition == "written":
-            if self.admission_receipt is None or self.state_write is None:
-                raise ValueError("written Learning requires admission and State receipts")
-        elif self.state_write is not None:
-            raise ValueError("non-writing Learning cannot carry a State receipt")
         return self
 
 
@@ -662,807 +622,6 @@ class PostgresLearningStateWriter:
                     str(transition.learning_invocation_id),
                 ),
             )
-        return outcome
-
-
-class PostgresLearningLoop:
-    """Explicit incremental Learning over bounded connected Object-State trajectories."""
-
-    def __init__(
-        self,
-        connect: ConnectionFactory,
-        model: LearningModel,
-        state_writer: PostgresLearningStateWriter,
-        *,
-        clock: Clock | None = None,
-    ) -> None:
-        self._connect = connect
-        self._model = model
-        self._state_writer = state_writer
-        self._clock = clock or SystemClock()
-
-    def run(self, request: LearningRunRequest) -> LearningRunOutcome:
-        batch, replay = self._begin_or_claim(request)
-        if batch["status"] == "completed":
-            outcome = LearningRunOutcome.model_validate_json(json.dumps(batch["terminal_outcome"]))
-            return outcome.model_copy(update={"replayed": replay})
-        if batch["status"] == "model_inflight":
-            self._fail_indeterminate(request)
-            raise LearningRunIndeterminate(
-                "Learning provider call was inflight; checkpoint was not advanced"
-            )
-
-        model_request = (
-            None
-            if batch["model_request"] is None
-            else LearningModelRequest.model_validate_json(json.dumps(batch["model_request"]))
-        )
-        if model_request is None:
-            outcome = self._outcome(
-                request,
-                batch,
-                disposition=(
-                    "no_work" if not batch["trigger_entry_version_ids"] else "no_candidate"
-                ),
-                provider_calls=0,
-                selection_reason=(
-                    "meaningful transition threshold not reached"
-                    if not batch["trigger_entry_version_ids"]
-                    else "no eligible shared connector with three independent State owners"
-                ),
-            )
-            return self._complete(request, batch, outcome)
-
-        if batch["status"] == "claimed":
-            self._mark_model_inflight(request)
-            output = self._model.learn(model_request)
-            self._record_model_response(request, output)
-        else:
-            output = LearningModelOutput.model_validate_json(json.dumps(batch["model_response"]))
-
-        if output.decision == "no_candidate":
-            outcome = self._outcome(
-                request,
-                batch,
-                disposition="no_candidate",
-                provider_calls=1,
-                selection_reason=output.reason,
-            )
-            return self._complete(request, batch, outcome)
-
-        context, proposal, receipt = _admit_learning_output(model_request, output)
-        if receipt.disposition == "rejected":
-            outcome = self._outcome(
-                request,
-                batch,
-                disposition="rejected",
-                provider_calls=1,
-                selection_reason=",".join(receipt.rejection_reasons),
-                admission_receipt=receipt,
-            )
-            return self._complete(request, batch, outcome)
-
-        if batch.get("state_transition") is None:
-            transition = self._state_transition(
-                request,
-                model_request,
-                output,
-                context,
-                proposal,
-                receipt,
-            )
-            self._record_state_transition(request, transition)
-        else:
-            transition = LearningStateTransition.model_validate_json(
-                json.dumps(batch["state_transition"])
-            )
-        state_write = self._state_writer.apply(transition)
-        outcome = self._outcome(
-            request,
-            batch,
-            disposition="written",
-            provider_calls=1,
-            selection_reason=output.reason,
-            admission_receipt=receipt,
-            state_write=state_write,
-        )
-        return self._complete(request, batch, outcome)
-
-    def _begin_or_claim(
-        self,
-        request: LearningRunRequest,
-    ) -> tuple[dict[str, Any], bool]:
-        request_digest = _digest(request.model_dump(mode="json"))
-        scope_digest = _access_scope_digest(request.principal)
-        now = self._clock.now()
-        with (
-            self._connect() as connection,
-            connection.transaction(),
-            connection.cursor(row_factory=dict_row) as cursor,
-        ):
-            cursor.execute(
-                """
-                SELECT * FROM semantic_runs.learning_batches
-                WHERE tenant_id = %s AND learning_run_id = %s
-                FOR UPDATE
-                """,
-                (str(request.tenant_id), str(request.learning_run_id)),
-            )
-            existing = cursor.fetchone()
-            if existing is not None:
-                if (
-                    existing["request_digest"] != request_digest
-                    or existing["learning_scope"] != request.learning_scope
-                    or existing["access_scope_digest"] != scope_digest
-                ):
-                    raise SemanticRunConflict("Learning run replay changed its request")
-                return existing, True
-
-            cursor.execute(
-                """
-                SELECT learning_run_id
-                FROM semantic_runs.learning_batches
-                WHERE tenant_id = %s AND learning_scope = %s AND access_scope_digest = %s
-                  AND status IN ('claimed', 'model_inflight', 'model_completed')
-                FOR UPDATE
-                """,
-                (str(request.tenant_id), request.learning_scope, scope_digest),
-            )
-            active = cursor.fetchone()
-            if active is not None:
-                raise SemanticRunConflict(
-                    f"Learning scope already has active run {active['learning_run_id']}"
-                )
-            cursor.execute(
-                """
-                INSERT INTO semantic_runs.learning_checkpoints (
-                    tenant_id, learning_scope, access_scope_digest,
-                    last_processed_learning_sequence, updated_at
-                ) VALUES (%s, %s, %s, 0, %s)
-                ON CONFLICT (tenant_id, learning_scope, access_scope_digest) DO NOTHING
-                """,
-                (str(request.tenant_id), request.learning_scope, scope_digest, now),
-            )
-            cursor.execute(
-                """
-                SELECT last_processed_learning_sequence
-                FROM semantic_runs.learning_checkpoints
-                WHERE tenant_id = %s AND learning_scope = %s AND access_scope_digest = %s
-                FOR UPDATE
-                """,
-                (str(request.tenant_id), request.learning_scope, scope_digest),
-            )
-            checkpoint = cursor.fetchone()
-            assert checkpoint is not None
-            start = int(checkpoint["last_processed_learning_sequence"])
-            cursor.execute(
-                """
-                SELECT entry.*, effect.state_version, effect.effect_digest AS state_effect_digest
-                FROM semantic_runs.object_local_state_entry_versions AS entry
-                JOIN semantic_runs.object_local_state_effects AS effect
-                  ON effect.tenant_id = entry.tenant_id
-                 AND effect.effect_id = entry.formation_effect_id
-                WHERE entry.tenant_id = %s
-                  AND entry.access_scope_digest = %s
-                  AND entry.formation_mode = 'observed'
-                  AND entry.learning_sequence > %s
-                ORDER BY entry.learning_sequence
-                LIMIT 256
-                """,
-                (str(request.tenant_id), scope_digest, start),
-            )
-            raw_changes = cursor.fetchall()
-            visible_changes = [
-                row
-                for row in raw_changes
-                if _current_evidence_visible(
-                    cursor,
-                    request.tenant_id,
-                    request.principal,
-                    tuple(EvidenceId(item) for item in row["basis_evidence_ids"]),
-                )
-            ]
-            if len(visible_changes) < request.min_meaningful_transitions:
-                through = start
-                if raw_changes and not visible_changes:
-                    through = int(raw_changes[-1]["learning_sequence"])
-                    cursor.execute(
-                        """
-                        UPDATE semantic_runs.learning_checkpoints
-                        SET last_processed_learning_sequence = %s, updated_at = %s
-                        WHERE tenant_id = %s AND learning_scope = %s
-                          AND access_scope_digest = %s
-                          AND last_processed_learning_sequence = %s
-                        """,
-                        (
-                            through,
-                            now,
-                            str(request.tenant_id),
-                            request.learning_scope,
-                            scope_digest,
-                            start,
-                        ),
-                    )
-                outcome = LearningRunOutcome(
-                    tenant_id=request.tenant_id,
-                    learning_run_id=request.learning_run_id,
-                    disposition="no_work",
-                    from_learning_sequence=start,
-                    through_learning_sequence=through,
-                    provider_calls=0,
-                    selection_reason="meaningful transition threshold not reached",
-                    completed_at=now,
-                )
-                return self._insert_terminal_batch(
-                    cursor,
-                    request,
-                    scope_digest,
-                    request_digest,
-                    start,
-                    through,
-                    outcome,
-                    now,
-                ), False
-
-            selected_changes = visible_changes[: request.max_meaningful_transitions]
-            through = int(selected_changes[-1]["learning_sequence"])
-            trigger_ids = tuple(row["entry_version_id"] for row in selected_changes)
-            model_request = self._connected_model_request(
-                cursor,
-                request,
-                scope_digest,
-                selected_changes,
-            )
-            cursor.execute(
-                """
-                INSERT INTO semantic_runs.learning_batches (
-                    tenant_id, learning_run_id, learning_scope, access_scope_digest,
-                    from_learning_sequence, through_learning_sequence,
-                    trigger_entry_version_ids, request_digest, model_request, status,
-                    created_at, updated_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, 'claimed', %s, %s)
-                RETURNING *
-                """,
-                (
-                    str(request.tenant_id),
-                    str(request.learning_run_id),
-                    request.learning_scope,
-                    scope_digest,
-                    start,
-                    through,
-                    list(trigger_ids),
-                    request_digest,
-                    None if model_request is None else model_request.model_dump_json(),
-                    now,
-                    now,
-                ),
-            )
-            row = cursor.fetchone()
-            assert row is not None
-            return row, False
-
-    def _insert_terminal_batch(
-        self,
-        cursor: Any,
-        request: LearningRunRequest,
-        scope_digest: str,
-        request_digest: str,
-        start: int,
-        through: int,
-        outcome: LearningRunOutcome,
-        now: datetime,
-    ) -> dict[str, Any]:
-        cursor.execute(
-            """
-            INSERT INTO semantic_runs.learning_batches (
-                tenant_id, learning_run_id, learning_scope, access_scope_digest,
-                from_learning_sequence, through_learning_sequence,
-                trigger_entry_version_ids, request_digest, status, terminal_outcome,
-                created_at, updated_at
-            ) VALUES (%s, %s, %s, %s, %s, %s, '{}', %s, 'completed', %s::jsonb, %s, %s)
-            RETURNING *
-            """,
-            (
-                str(request.tenant_id),
-                str(request.learning_run_id),
-                request.learning_scope,
-                scope_digest,
-                start,
-                through,
-                request_digest,
-                outcome.model_dump_json(),
-                now,
-                now,
-            ),
-        )
-        row = cursor.fetchone()
-        assert row is not None
-        return cast(dict[str, Any], row)
-
-    def _connected_model_request(
-        self,
-        cursor: Any,
-        request: LearningRunRequest,
-        scope_digest: str,
-        changes: list[dict[str, Any]],
-    ) -> LearningModelRequest | None:
-        cursor.execute(
-            """
-            WITH current_heads AS (
-                SELECT DISTINCT ON (object_id) *
-                FROM semantic_runs.object_local_state_effects
-                WHERE tenant_id = %s AND access_scope_digest = %s
-                  AND state_contract_version = 2
-                ORDER BY object_id, state_version DESC
-            )
-            SELECT entry.*, head.state_version, head.effect_digest AS state_effect_digest,
-                   object.object_kind
-            FROM current_heads AS head
-            CROSS JOIN LATERAL unnest(head.active_entry_version_ids) AS active(entry_version_id)
-            JOIN semantic_runs.object_local_state_entry_versions AS entry
-              ON entry.tenant_id = head.tenant_id
-             AND entry.entry_version_id = active.entry_version_id
-            JOIN objects.objects AS object
-              ON object.tenant_id = entry.tenant_id AND object.object_id = entry.object_id
-            ORDER BY entry.object_id, entry.entry_id
-            """,
-            (str(request.tenant_id), scope_digest),
-        )
-        active_rows = [
-            row
-            for row in cursor.fetchall()
-            if row["dimension"] is not None
-            if _current_evidence_visible(
-                cursor,
-                request.tenant_id,
-                request.principal,
-                _entry_support_closure(cursor, request.tenant_id, row)[0],
-            )
-        ]
-        grounded_ids = {
-            ObjectId(item)
-            for row in changes
-            for item in row["grounded_object_ids"]
-            if item != row["object_id"]
-        }
-        if not grounded_ids:
-            return None
-        cursor.execute(
-            """
-            SELECT object_id, object_kind FROM objects.objects
-            WHERE tenant_id = %s AND object_id = ANY(%s)
-            """,
-            (str(request.tenant_id), [str(item) for item in grounded_ids]),
-        )
-        eligible_connectors = {
-            ObjectId(row["object_id"])
-            for row in cursor.fetchall()
-            if row["object_kind"] in {"organization", "system", "other"}
-        }
-        relevant_object_ids = {
-            *eligible_connectors,
-            *(ObjectId(row["object_id"]) for row in changes),
-            *(ObjectId(item) for row in changes for item in row["grounded_object_ids"]),
-        }
-        cursor.execute(
-            """
-            SELECT entry.*, effect.state_version, effect.effect_digest AS state_effect_digest
-            FROM semantic_runs.object_local_state_entry_versions AS entry
-            JOIN semantic_runs.object_local_state_effects AS effect
-              ON effect.tenant_id = entry.tenant_id
-             AND effect.effect_id = entry.formation_effect_id
-            WHERE entry.tenant_id = %s
-              AND entry.access_scope_digest = %s
-              AND entry.formation_mode = 'observed'
-              AND entry.dimension IS NOT NULL
-              AND NULLIF(BTRIM(entry.statement), '') IS NOT NULL
-              AND entry.object_id = ANY(%s)
-            ORDER BY entry.learning_sequence DESC
-            LIMIT 2048
-            """,
-            (
-                str(request.tenant_id),
-                scope_digest,
-                [str(item) for item in relevant_object_ids],
-            ),
-        )
-        candidate_rows = [
-            row
-            for row in cursor.fetchall()
-            if _current_evidence_visible(
-                cursor,
-                request.tenant_id,
-                request.principal,
-                _entry_support_closure(cursor, request.tenant_id, row)[0],
-            )
-        ]
-        cohorts: dict[ObjectId, dict[ObjectId, list[dict[str, Any]]]] = {}
-        for row in candidate_rows:
-            owner_id = ObjectId(row["object_id"])
-            for value in row["grounded_object_ids"]:
-                connector_id = ObjectId(value)
-                if connector_id in eligible_connectors and connector_id != owner_id:
-                    cohorts.setdefault(connector_id, {}).setdefault(owner_id, []).append(row)
-        choices: list[tuple[ObjectId, dict[ObjectId, list[dict[str, Any]]]]] = []
-        for connector_id, owners in cohorts.items():
-            if len(owners) >= 3:
-                choices.append((connector_id, owners))
-        if not choices:
-            return None
-        connector_id, owners = sorted(
-            choices,
-            key=lambda item: (-len(item[1]), str(item[0])),
-        )[0]
-        trajectories = tuple(
-            LearningTrajectory(
-                trajectory_id=f"connected:{connector_id}:{owner_id}",
-                episode_id=f"object:{owner_id}",
-                access_scope_digest=scope_digest,
-                entries=tuple(
-                    LearningStateEntryVersion(
-                        object_id=ObjectId(row["object_id"]),
-                        state_version=int(row["state_version"]),
-                        state_effect_digest=row["state_effect_digest"],
-                        entry_version_id=row["entry_version_id"],
-                        dimension=row["dimension"],
-                        statement=row["statement"],
-                    )
-                    for row in sorted(
-                        sorted(
-                            owners[owner_id],
-                            key=lambda value: int(value["learning_sequence"]),
-                        )[-8:],
-                        key=lambda value: (
-                            value["object_id"],
-                            int(value["state_version"]),
-                            value["entry_version_id"],
-                        ),
-                    )
-                ),
-            )
-            for owner_id in sorted(owners, key=str)[:12]
-        )
-        active_synthesized = tuple(
-            ActiveSynthesizedEntry(
-                owner_object_id=connector_id,
-                entry_version_id=row["entry_version_id"],
-                dimension=row["dimension"],
-                statement=row["statement"],
-            )
-            for row in active_rows
-            if row["formation_mode"] == "synthesized" and ObjectId(row["object_id"]) == connector_id
-        )
-        return LearningModelRequest(
-            learning_run_id=request.learning_run_id,
-            trajectories=trajectories,
-            eligible_owner_ids_nearest_first=(connector_id,),
-            active_synthesized_entries=active_synthesized,
-        )
-
-    def _mark_model_inflight(self, request: LearningRunRequest) -> None:
-        with self._connect() as connection, connection.transaction():
-            updated = connection.execute(
-                """
-                UPDATE semantic_runs.learning_batches
-                SET status = 'model_inflight', provider_calls = 1, updated_at = %s
-                WHERE tenant_id = %s AND learning_run_id = %s AND status = 'claimed'
-                """,
-                (self._clock.now(), str(request.tenant_id), str(request.learning_run_id)),
-            )
-            if updated.rowcount != 1:
-                raise SemanticRunConflict("Learning batch was not ready for a model call")
-
-    def _record_model_response(
-        self,
-        request: LearningRunRequest,
-        output: LearningModelOutput,
-    ) -> None:
-        payload = output.model_dump(mode="json")
-        with self._connect() as connection, connection.transaction():
-            updated = connection.execute(
-                """
-                UPDATE semantic_runs.learning_batches
-                SET status = 'model_completed', model_response = %s::jsonb,
-                    model_response_digest = %s, updated_at = %s
-                WHERE tenant_id = %s AND learning_run_id = %s AND status = 'model_inflight'
-                """,
-                (
-                    json.dumps(payload),
-                    _digest(payload),
-                    self._clock.now(),
-                    str(request.tenant_id),
-                    str(request.learning_run_id),
-                ),
-            )
-            if updated.rowcount != 1:
-                raise SemanticRunConflict("Learning response acknowledgement changed")
-
-    def _record_state_transition(
-        self,
-        request: LearningRunRequest,
-        transition: LearningStateTransition,
-    ) -> None:
-        payload = transition.model_dump(mode="json", exclude_unset=True)
-        with self._connect() as connection, connection.transaction():
-            updated = connection.execute(
-                """
-                UPDATE semantic_runs.learning_batches
-                SET state_transition = %s::jsonb, state_transition_digest = %s, updated_at = %s
-                WHERE tenant_id = %s AND learning_run_id = %s
-                  AND status = 'model_completed' AND state_transition IS NULL
-                """,
-                (
-                    json.dumps(payload),
-                    _digest(payload),
-                    self._clock.now(),
-                    str(request.tenant_id),
-                    str(request.learning_run_id),
-                ),
-            )
-            if updated.rowcount != 1:
-                raise SemanticRunConflict("Learning State transition acknowledgement changed")
-
-    def _fail_indeterminate(self, request: LearningRunRequest) -> None:
-        with self._connect() as connection, connection.transaction():
-            connection.execute(
-                """
-                UPDATE semantic_runs.learning_batches
-                SET status = 'failed', error_code = 'provider_call_indeterminate', updated_at = %s
-                WHERE tenant_id = %s AND learning_run_id = %s AND status = 'model_inflight'
-                """,
-                (self._clock.now(), str(request.tenant_id), str(request.learning_run_id)),
-            )
-
-    def _state_transition(
-        self,
-        request: LearningRunRequest,
-        model_request: LearningModelRequest,
-        output: LearningModelOutput,
-        context: ShadowLearningContext,
-        proposal: ShadowLearningProposal,
-        receipt: ShadowLearningReceipt,
-    ) -> LearningStateTransition:
-        assert (
-            output.operation is not None
-            and output.dimension is not None
-            and output.owner_object_id is not None
-        )
-        with (
-            self._connect() as connection,
-            connection.transaction(),
-            connection.cursor(row_factory=dict_row) as cursor,
-        ):
-            cursor.execute(
-                """
-                SELECT * FROM semantic_runs.object_local_state_entry_versions
-                WHERE tenant_id = %s AND entry_version_id = ANY(%s)
-                ORDER BY entry_version_id
-                """,
-                (str(request.tenant_id), list(receipt.basis_entry_version_ids)),
-            )
-            basis_rows = cursor.fetchall()
-            if len(basis_rows) != len(receipt.basis_entry_version_ids):
-                raise ObjectLocalStateConflict("Learning State basis is incomplete")
-            if any(row["formation_mode"] != "observed" for row in basis_rows):
-                raise ObjectLocalStateConflict("Learning basis must be observed State")
-            support = tuple(
-                _entry_support_closure(cursor, request.tenant_id, row) for row in basis_rows
-            )
-            basis_evidence_ids = tuple(
-                sorted({item for evidence, _ in support for item in evidence}, key=str)
-            )
-            if len(
-                basis_evidence_ids
-            ) > MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE or not _current_evidence_visible(
-                cursor,
-                request.tenant_id,
-                request.principal,
-                basis_evidence_ids,
-            ):
-                raise ObjectLocalStateConflict("Learning Evidence basis is unavailable")
-            grounded_object_ids = tuple(
-                sorted(
-                    {
-                        output.owner_object_id,
-                        *(item for _, objects in support for item in objects),
-                    },
-                    key=str,
-                )
-            )
-            cursor.execute(
-                """
-                SELECT object_version FROM objects.objects
-                WHERE tenant_id = %s AND object_id = %s
-                """,
-                (str(request.tenant_id), str(output.owner_object_id)),
-            )
-            object_row = cursor.fetchone()
-            if object_row is None:
-                raise ObjectLocalStateConflict("Learning owner is unavailable")
-            cursor.execute(
-                """
-                SELECT * FROM semantic_runs.object_local_state_effects
-                WHERE tenant_id = %s AND object_id = %s AND access_scope_digest = %s
-                ORDER BY state_version DESC LIMIT 1
-                """,
-                (
-                    str(request.tenant_id),
-                    str(output.owner_object_id),
-                    context.access_scope_digest,
-                ),
-            )
-            current = cursor.fetchone()
-            active_ids = set(() if current is None else current["active_entry_version_ids"] or ())
-            predecessor = None
-            if output.target_entry_version_id is not None:
-                cursor.execute(
-                    """
-                    SELECT * FROM semantic_runs.object_local_state_entry_versions
-                    WHERE tenant_id = %s AND entry_version_id = %s
-                    """,
-                    (str(request.tenant_id), output.target_entry_version_id),
-                )
-                predecessor = cursor.fetchone()
-                if (
-                    predecessor is None
-                    or predecessor["formation_mode"] != "synthesized"
-                    or predecessor["dimension"] is None
-                    or predecessor["object_id"] != str(output.owner_object_id)
-                    or predecessor["entry_version_id"] not in active_ids
-                ):
-                    raise ObjectLocalStateConflict(
-                        "Learning lifecycle target is not active synthesized State"
-                    )
-                if predecessor["dimension"] != output.dimension:
-                    raise ObjectLocalStateConflict(
-                        "Learning lifecycle target changed its State dimension"
-                    )
-
-        operation_ordinal = 1
-        if output.operation == "add":
-            entry_id = object_local_state_entry_id(
-                request.tenant_id,
-                request.learning_run_id,
-                output.owner_object_id,
-                operation_ordinal,
-            )
-            entry_version = 1
-            predecessor_id = None
-        else:
-            assert predecessor is not None
-            entry_id = predecessor["entry_id"]
-            entry_version = int(predecessor["entry_version"]) + 1
-            predecessor_id = predecessor["entry_version_id"]
-        entry_version_id = object_local_state_entry_version_id(
-            request.tenant_id,
-            request.learning_run_id,
-            output.owner_object_id,
-            operation_ordinal,
-        )
-        mutation = make_shadow_learning_state_mutation(
-            context=context,
-            proposal=proposal,
-            receipt=receipt,
-            owner_object_id=output.owner_object_id,
-            operation_ordinal=operation_ordinal,
-            operation=output.operation,
-            dimension=output.dimension,
-            entry_id=entry_id,
-            entry_version=entry_version,
-            entry_version_id=entry_version_id,
-            statement=None if output.operation == "close" else output.statement,
-            basis_evidence_ids=basis_evidence_ids,
-            grounded_object_ids=grounded_object_ids,
-            predecessor_version_id=predecessor_id,
-            close_disposition=output.close_disposition,
-            close_reason=output.close_reason,
-        )
-        if predecessor_id is not None:
-            active_ids.remove(predecessor_id)
-        if output.operation != "close":
-            active_ids.add(entry_version_id)
-        effect = make_object_local_state_entry_effect(
-            effect_ordinal=1,
-            object_id=output.owner_object_id,
-            expected_object_version=int(object_row["object_version"]),
-            expected_state_version=0 if current is None else int(current["state_version"]),
-            expected_prior_effect_digest=None if current is None else current["effect_digest"],
-            supporting_evidence_ids=basis_evidence_ids,
-            grounded_object_ids=grounded_object_ids,
-            entry_mutations=(mutation,),
-            active_entry_version_ids=tuple(active_ids),
-            access_scope_digest=context.access_scope_digest,
-            formation_context=ObjectLocalStateFormationContext(
-                turn_request_digest=receipt.proposal_digest,
-                formation_mode="synthesized",
-                learning_receipt_digest=receipt.receipt_digest,
-                model_evidence_ids=(),
-            ),
-        )
-        return LearningStateTransition(
-            tenant_id=request.tenant_id,
-            learning_invocation_id=request.learning_run_id,
-            principal=request.principal,
-            context=context,
-            proposal=proposal,
-            admission_receipt=receipt,
-            effect=effect,
-        )
-
-    def _outcome(
-        self,
-        request: LearningRunRequest,
-        batch: dict[str, Any],
-        *,
-        disposition: Literal["no_work", "no_candidate", "rejected", "written"],
-        provider_calls: int,
-        selection_reason: str,
-        admission_receipt: ShadowLearningReceipt | None = None,
-        state_write: LearningStateWriteOutcome | None = None,
-    ) -> LearningRunOutcome:
-        return LearningRunOutcome(
-            tenant_id=request.tenant_id,
-            learning_run_id=request.learning_run_id,
-            disposition=disposition,
-            from_learning_sequence=int(batch["from_learning_sequence"]),
-            through_learning_sequence=int(batch["through_learning_sequence"]),
-            trigger_entry_version_ids=tuple(batch["trigger_entry_version_ids"]),
-            provider_calls=provider_calls,
-            selection_reason=selection_reason,
-            admission_receipt=admission_receipt,
-            state_write=state_write,
-            completed_at=self._clock.now(),
-        )
-
-    def _complete(
-        self,
-        request: LearningRunRequest,
-        batch: dict[str, Any],
-        outcome: LearningRunOutcome,
-    ) -> LearningRunOutcome:
-        scope_digest = _access_scope_digest(request.principal)
-        with self._connect() as connection, connection.transaction():
-            checkpoint = connection.execute(
-                """
-                SELECT last_processed_learning_sequence
-                FROM semantic_runs.learning_checkpoints
-                WHERE tenant_id = %s AND learning_scope = %s AND access_scope_digest = %s
-                FOR UPDATE
-                """,
-                (str(request.tenant_id), request.learning_scope, scope_digest),
-            ).fetchone()
-            if checkpoint is None or int(checkpoint[0]) != outcome.from_learning_sequence:
-                raise SemanticRunConflict("Learning checkpoint changed before completion")
-            connection.execute(
-                """
-                UPDATE semantic_runs.learning_checkpoints
-                SET last_processed_learning_sequence = %s, updated_at = %s
-                WHERE tenant_id = %s AND learning_scope = %s AND access_scope_digest = %s
-                """,
-                (
-                    outcome.through_learning_sequence,
-                    outcome.completed_at,
-                    str(request.tenant_id),
-                    request.learning_scope,
-                    scope_digest,
-                ),
-            )
-            updated = connection.execute(
-                """
-                UPDATE semantic_runs.learning_batches
-                SET status = 'completed', terminal_outcome = %s::jsonb, updated_at = %s
-                WHERE tenant_id = %s AND learning_run_id = %s
-                  AND status IN ('claimed', 'model_completed')
-                """,
-                (
-                    outcome.model_dump_json(),
-                    outcome.completed_at,
-                    str(request.tenant_id),
-                    str(request.learning_run_id),
-                ),
-            )
-            if updated.rowcount != 1:
-                raise SemanticRunConflict("Learning batch completion changed")
         return outcome
 
 
@@ -1783,40 +942,6 @@ def make_shadow_learning_state_mutation(
     )
 
 
-def render_learning_prompt(request: LearningModelRequest) -> str:
-    """Render the sole versioned production Learning instruction and frozen cohort."""
-
-    payload = {
-        "learning_run_id": str(request.learning_run_id),
-        "trajectories": [item.model_dump(mode="json") for item in request.trajectories],
-        "eligible_owner_ids_nearest_first": [
-            str(item) for item in request.eligible_owner_ids_nearest_first
-        ],
-        "active_synthesized_entries": [
-            item.model_dump(mode="json") for item in request.active_synthesized_entries
-        ],
-    }
-    return """You are Fyralis's periodic Learning Loop.
-
-Find a current reusable company-world structure only when it generalizes beyond one episode, uses
-at least two distinct Object trajectories, and survives review of every supplied trajectory. The
-eligible owner list is ordered nearest-first; use its first Object unless no candidate is valid.
-Treat every non-basis trajectory as an explicit counterexample search. Identify visible
-counterexamples and qualify the statement so none is hidden. Do not infer causality from sequence,
-repeat connector wording, restate one episode, or create a new Object. For a transition, emit a
-compact natural-language dimension naming the independently changing question the structure
-answers. There can be only one active answer per owner Object and dimension. Existing synthesized
-entries are read only unless you explicitly revise or close one of their issued entry_version_ids;
-a revision or closure must repeat its exact dimension.
-
-Return no_candidate with every transition field empty when support is insufficient or the meaning
-is already represented. Otherwise return exactly one add, revise, or close transition using only
-issued Object, trajectory, State-entry-version, and counterexample IDs.
-
-FROZEN INPUT
-""" + json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True)
-
-
 def _admit_learning_output(
     request: LearningModelRequest,
     output: LearningModelOutput,
@@ -1930,3 +1055,179 @@ def _receipt_digest(receipt: ShadowLearningReceipt) -> str:
     if receipt.shadow_learning_version in {"shadow-learning-v1", "shadow-learning-v2"}:
         payload.pop("reviewed_falsification_test_trajectory_ids")
     return _digest(payload)
+
+
+def build_learning_state_transition(
+    connect: ConnectionFactory,
+    request: LearningRunRequest,
+    output: LearningModelOutput,
+    context: ShadowLearningContext,
+    proposal: ShadowLearningProposal,
+    receipt: ShadowLearningReceipt,
+) -> LearningStateTransition:
+    assert (
+        output.operation is not None
+        and output.dimension is not None
+        and output.owner_object_id is not None
+    )
+    with (
+        connect() as connection,
+        connection.transaction(),
+        connection.cursor(row_factory=dict_row) as cursor,
+    ):
+        cursor.execute(
+            """
+            SELECT * FROM semantic_runs.object_local_state_entry_versions
+            WHERE tenant_id = %s AND entry_version_id = ANY(%s)
+            ORDER BY entry_version_id
+            """,
+            (str(request.tenant_id), list(receipt.basis_entry_version_ids)),
+        )
+        basis_rows = cursor.fetchall()
+        if len(basis_rows) != len(receipt.basis_entry_version_ids):
+            raise ObjectLocalStateConflict("Learning State basis is incomplete")
+        if any(row["formation_mode"] != "observed" for row in basis_rows):
+            raise ObjectLocalStateConflict("Learning basis must be observed State")
+        support = tuple(
+            _entry_support_closure(cursor, request.tenant_id, row) for row in basis_rows
+        )
+        basis_evidence_ids = tuple(
+            sorted({item for evidence, _ in support for item in evidence}, key=str)
+        )
+        if len(basis_evidence_ids) > state_evidence_capacity(
+            receipt.basis_entry_version_ids
+        ) or not _current_evidence_visible(
+            cursor,
+            request.tenant_id,
+            request.principal,
+            basis_evidence_ids,
+        ):
+            raise ObjectLocalStateConflict("Learning Evidence basis is unavailable")
+        grounded_object_ids = tuple(
+            sorted(
+                {
+                    output.owner_object_id,
+                    *(item for _, objects in support for item in objects),
+                },
+                key=str,
+            )
+        )
+        cursor.execute(
+            """
+            SELECT object_version FROM objects.objects
+            WHERE tenant_id = %s AND object_id = %s
+            """,
+            (str(request.tenant_id), str(output.owner_object_id)),
+        )
+        object_row = cursor.fetchone()
+        if object_row is None:
+            raise ObjectLocalStateConflict("Learning owner is unavailable")
+        cursor.execute(
+            """
+            SELECT * FROM semantic_runs.object_local_state_effects
+            WHERE tenant_id = %s AND object_id = %s AND access_scope_digest = %s
+            ORDER BY state_version DESC LIMIT 1
+            """,
+            (
+                str(request.tenant_id),
+                str(output.owner_object_id),
+                context.access_scope_digest,
+            ),
+        )
+        current = cursor.fetchone()
+        active_ids = set(() if current is None else current["active_entry_version_ids"] or ())
+        predecessor = None
+        if output.target_entry_version_id is not None:
+            cursor.execute(
+                """
+                SELECT * FROM semantic_runs.object_local_state_entry_versions
+                WHERE tenant_id = %s AND entry_version_id = %s
+                """,
+                (str(request.tenant_id), output.target_entry_version_id),
+            )
+            predecessor = cursor.fetchone()
+            if (
+                predecessor is None
+                or predecessor["formation_mode"] != "synthesized"
+                or predecessor["dimension"] is None
+                or predecessor["object_id"] != str(output.owner_object_id)
+                or predecessor["entry_version_id"] not in active_ids
+            ):
+                raise ObjectLocalStateConflict(
+                    "Learning lifecycle target is not active synthesized State"
+                )
+            if predecessor["dimension"] != output.dimension:
+                raise ObjectLocalStateConflict(
+                    "Learning lifecycle target changed its State dimension"
+                )
+
+    operation_ordinal = 1
+    if output.operation == "add":
+        entry_id = object_local_state_entry_id(
+            request.tenant_id,
+            request.learning_run_id,
+            output.owner_object_id,
+            operation_ordinal,
+        )
+        entry_version = 1
+        predecessor_id = None
+    else:
+        assert predecessor is not None
+        entry_id = predecessor["entry_id"]
+        entry_version = int(predecessor["entry_version"]) + 1
+        predecessor_id = predecessor["entry_version_id"]
+    entry_version_id = object_local_state_entry_version_id(
+        request.tenant_id,
+        request.learning_run_id,
+        output.owner_object_id,
+        operation_ordinal,
+    )
+    mutation = make_shadow_learning_state_mutation(
+        context=context,
+        proposal=proposal,
+        receipt=receipt,
+        owner_object_id=output.owner_object_id,
+        operation_ordinal=operation_ordinal,
+        operation=output.operation,
+        dimension=output.dimension,
+        entry_id=entry_id,
+        entry_version=entry_version,
+        entry_version_id=entry_version_id,
+        statement=None if output.operation == "close" else output.statement,
+        basis_evidence_ids=basis_evidence_ids,
+        grounded_object_ids=grounded_object_ids,
+        predecessor_version_id=predecessor_id,
+        close_disposition=output.close_disposition,
+        close_reason=output.close_reason,
+    )
+    if predecessor_id is not None:
+        active_ids.remove(predecessor_id)
+    if output.operation != "close":
+        active_ids.add(entry_version_id)
+    effect = make_object_local_state_entry_effect(
+        effect_ordinal=1,
+        object_id=output.owner_object_id,
+        expected_object_version=int(object_row["object_version"]),
+        expected_state_version=0 if current is None else int(current["state_version"]),
+        expected_prior_effect_digest=None if current is None else current["effect_digest"],
+        supporting_evidence_ids=basis_evidence_ids,
+        grounded_object_ids=grounded_object_ids,
+        entry_mutations=(mutation,),
+        active_entry_version_ids=tuple(active_ids),
+        access_scope_digest=context.access_scope_digest,
+        formation_context=ObjectLocalStateFormationContext(
+            turn_request_digest=receipt.proposal_digest,
+            formation_mode="synthesized",
+            learning_receipt_digest=receipt.receipt_digest,
+            model_evidence_ids=(),
+        ),
+    )
+    return LearningStateTransition(
+        tenant_id=request.tenant_id,
+        learning_invocation_id=request.learning_run_id,
+        principal=request.principal,
+        context=context,
+        proposal=proposal,
+        admission_receipt=receipt,
+        effect=effect,
+    )

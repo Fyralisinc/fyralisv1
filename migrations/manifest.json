@@ -105,7 +105,9 @@
         "semantic_runs/037_learning_conversations.sql",
         "semantic_runs/038_learning_passes.sql",
         "semantic_runs/039_investigation_novelty.sql",
-        "semantic_runs/040_learning_pending_work.sql"
+        "semantic_runs/040_learning_pending_work.sql",
+        "semantic_runs/041_synthesized_evidence_capacity.sql",
+        "semantic_runs/042_learning_recovery_history.sql"
       ]
     },
     {

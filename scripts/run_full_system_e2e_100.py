@@ -34,34 +34,9 @@ import psycopg
 from psycopg import Connection, sql
 from pydantic import JsonValue
 
-from fyralis.app.companyyear import (
-    CompanyYearCorpusExecutor,
-    CorpusExecutionConfig,
-    ProviderFreeCorpusModel,
-)
-from fyralis.app.companyyear_bundle import (
-    append_model_call_record,
-    dump_postgres_database,
-    export_tenant_state,
-    iter_execution_events,
-    json_digest,
-    model_call_summary,
-    tenant_table_counts,
-    write_atomic_json,
-    write_immutable_json,
-)
-from fyralis.evaluation import (
-    CorpusPartition,
-    EvaluationOnlyModelAdapter,
-    LongHorizonCorpusManifest,
-    LongHorizonMaterializedCompany,
-    LongHorizonMaterializedCorpus,
-    LongHorizonSignal,
-    NativeSourceRecord,
-    validate_materialized_corpus,
-)
 from fyralis.foundation import Contract, PrincipalContext, PrincipalId, RunHandle, RunId
 from fyralis.providers import (
+    BudgetedModelAdapter,
     CodexCliConfig,
     CodexCliProtocolError,
     CodexCliProvider,
@@ -96,6 +71,31 @@ from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisBatchResult,
     render_learning_hypothesis_batch_prompt,
 )
+from fyralis_evaluation import (
+    CorpusPartition,
+    LongHorizonCorpusManifest,
+    LongHorizonMaterializedCompany,
+    LongHorizonMaterializedCorpus,
+    LongHorizonSignal,
+    NativeSourceRecord,
+    validate_materialized_corpus,
+)
+from fyralis_evaluation.companyyear import (
+    CompanyYearCorpusExecutor,
+    CorpusExecutionConfig,
+    ProviderFreeCorpusModel,
+)
+from fyralis_evaluation.companyyear_bundle import (
+    append_model_call_record,
+    dump_postgres_database,
+    export_tenant_state,
+    iter_execution_events,
+    json_digest,
+    model_call_summary,
+    tenant_table_counts,
+    write_atomic_json,
+    write_immutable_json,
+)
 from scripts.background_learning_checkpoints import execute_checkpoint
 from scripts.migrate import apply_migrations
 
@@ -105,7 +105,7 @@ ARTIFACT_ROOT = ROOT / "artifacts" / "evaluation" / KIND
 RUN_ROOT = ARTIFACT_ROOT / "runs"
 PREFLIGHT = ARTIFACT_ROOT / "provider-free-preflight-v2.json"
 CORPUS_ROOT = ROOT / "artifacts" / "evaluation" / "phase9-long-horizon-v3"
-CORPUS_MANIFEST = ROOT / "src" / "fyralis" / "evaluation" / "phase9_long_horizon_manifest_v3.json"
+CORPUS_MANIFEST = ROOT / "fyralis_evaluation" / "phase9_long_horizon_manifest_v3.json"
 SIGNAL_COUNT = 100
 BATCH_SIZE = 20
 RESTART_AFTER = 40
@@ -131,8 +131,8 @@ _RUNTIME_PATHS = (
     "migrations/retrieval/003_state_discovery.sql",
     "src/fyralis/semantic_loop/state_discovery.py",
     "src/fyralis/providers/openai_embeddings.py",
-    "src/fyralis/app/companyyear.py",
-    "src/fyralis/app/companyyear_bundle.py",
+    "fyralis_evaluation/companyyear.py",
+    "fyralis_evaluation/companyyear_bundle.py",
     "src/fyralis/app/compose.py",
     "src/fyralis/evidence/signal_types.py",
     "src/fyralis/evidence/signal_types.md",
@@ -527,7 +527,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
     source_digest = _file_digest(args.corpus / "runtime/open-native-records.jsonl.gz")
     stage = "load_corpus"
     state: Any | None = None
-    semantic_adapter: EvaluationOnlyModelAdapter | None = None
+    semantic_adapter: BudgetedModelAdapter | None = None
     learning_model: _ProviderFreeScientificLearningModel | _LiveScientificLearningModel | None = (
         None
     )
@@ -609,7 +609,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                     run_dir / "provider-progress.jsonl", event
                 ),
             )
-            semantic_adapter = EvaluationOnlyModelAdapter(
+            semantic_adapter = BudgetedModelAdapter(
                 provider,
                 physical_call_limit=SEMANTIC_CALL_LIMIT,
                 record_sink=lambda record: append_model_call_record(semantic_call_log_path, record),

@@ -275,8 +275,7 @@ Suggested helper:
 ```python
 def compact_provider_payload(
     request: SemanticTurnRequest,
-) -> dict[str, object]:
-    ...
+) -> dict[str, object]: ...
 ```
 
 The journal still stores and digests the full request. The model receives a smaller semantic projection.

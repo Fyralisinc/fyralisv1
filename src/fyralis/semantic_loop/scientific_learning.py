@@ -12,9 +12,8 @@ import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from dataclasses import field as dataclass_field
 from datetime import datetime
-from typing import Annotated, Any, Literal, Protocol, cast
+from typing import Annotated, Any, Literal, Protocol, cast, runtime_checkable
 
 from psycopg import Connection
 from psycopg.rows import dict_row
@@ -31,6 +30,7 @@ from fyralis.foundation import (
     TenantId,
 )
 from fyralis.retrieval import RetrievalSnapshot
+from fyralis.semantic_loop.api import InvestigationLookupModel
 from fyralis.semantic_loop.errors import SemanticJournalError, SemanticRunConflict
 from fyralis.semantic_loop.investigations import (
     InvestigationDecisionEffect,
@@ -48,14 +48,13 @@ from fyralis.semantic_loop.learning import (
     LearningStateTransition,
     LearningStateWriteOutcome,
     LearningTrajectory,
-    PostgresLearningLoop,
     PostgresLearningStateWriter,
     ShadowLearningReceipt,
     _admit_learning_output,
+    build_learning_state_transition,
 )
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
-    MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateConflict,
     ObjectLocalStateStore,
@@ -63,6 +62,7 @@ from fyralis.semantic_loop.object_states import (
     _current_evidence_visible,
     _entry_support_closure,
     _question_state_tsquery,
+    state_evidence_capacity,
 )
 from fyralis.semantic_loop.types import InvestigationDisposition
 
@@ -715,6 +715,37 @@ class ScientificLearningModel(Protocol):
     ) -> LearningHypothesisOutput: ...
 
 
+@runtime_checkable
+class LearningPassModel(Protocol):
+    def run_learning_pass_with_tools(
+        self,
+        request: LearningDiscoveryRequest,
+        select_questions: Callable[[LearningDiscoveryOutput], tuple[str, ...]],
+        prepare_question: Callable[[str], NativeLearningQuestion],
+    ) -> None: ...
+
+
+@runtime_checkable
+class LearningConversationModel(Protocol):
+    def test_learning_hypothesis_with_tools(
+        self,
+        request: LearningHypothesisRequest,
+        search_history: Callable[[tuple[str, ...]], dict[str, object]],
+        submit_result: Callable[[LearningHypothesisOutput], dict[str, object]],
+        current_context: Callable[[], LearningHypothesisRequest],
+        *,
+        reject_result: Callable[[object, str], dict[str, object]] | None = None,
+        lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    ) -> LearningHypothesisOutput: ...
+
+
+@runtime_checkable
+class LearningBatchModel(Protocol):
+    def test_learning_hypotheses(
+        self, request: LearningHypothesisBatchRequest
+    ) -> LearningHypothesisBatchOutput: ...
+
+
 class ScientificLearningFrontierRequest(Contract):
     observed_through_sequence: Annotated[int, Field(ge=0)] | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -787,17 +818,6 @@ class ScientificLearningSeedOutcome(Contract):
     reason: NonEmpty
     completed_at: datetime
     replayed: bool = False
-
-
-@dataclass
-class _ScientificLearningSeedBatchState:
-    result_index: int
-    request: ScientificLearningSeedRequest
-    seed_id: str
-    seed: LearningSeedProposal
-    context: LearningHypothesisRequest
-    existing_attempts: dict[int, dict[str, Any]]
-    search_rounds: list[LearningSearchRound] = dataclass_field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -1032,8 +1052,7 @@ class PostgresScientificLearningLoop:
             return self._finish_native_pass(frontier_request, seed_request, replayed=True)
         if batch["status"] != "claimed":
             raise SemanticRunConflict("Native Learning cannot adopt a standalone frontier")
-        run = getattr(self._model, "run_learning_pass_with_tools", None)
-        if not callable(run):
+        if not isinstance(self._model, LearningPassModel):
             raise TypeError("Learning model does not support a whole-pass conversation")
         discovery = LearningDiscoveryRequest.model_validate_json(json.dumps(batch["model_request"]))
         self._mark_frontier_inflight(
@@ -1068,7 +1087,7 @@ class PostgresScientificLearningLoop:
 
         error: Exception | None = None
         try:
-            run(discovery, select, prepare)
+            self._model.run_learning_pass_with_tools(discovery, select, prepare)
         except Exception as caught:
             error = caught
         try:
@@ -1310,11 +1329,10 @@ class PostgresScientificLearningLoop:
         prepared = self._prepare_native_question(request)
         if not isinstance(prepared, NativeLearningQuestion):
             return prepared
-        conversation = getattr(self._model, "test_learning_hypothesis_with_tools", None)
-        if not callable(conversation):
+        if not isinstance(self._model, LearningConversationModel):
             raise TypeError("Learning model does not support a continuous conversation")
         try:
-            conversation(
+            self._model.test_learning_hypothesis_with_tools(
                 prepared.initial,
                 prepared.search,
                 prepared.submit,
@@ -1322,7 +1340,8 @@ class PostgresScientificLearningLoop:
                 reject_result=prepared.reject,
                 **(
                     {"lookup_investigations": prepared.lookup_investigations}
-                    if getattr(self._model, "supports_investigation_lookup", False)
+                    if isinstance(self._model, InvestigationLookupModel)
+                    and self._model.supports_investigation_lookup
                     else {}
                 ),
             )
@@ -1596,16 +1615,7 @@ class PostgresScientificLearningLoop:
             )
             existing = cursor.fetchone()
             if existing is not None:
-                if existing["contract_version"] != SCIENTIFIC_LEARNING_VERSION and not (
-                    existing["contract_version"]
-                    in {
-                        "scientific-learning-v15",
-                        "scientific-learning-v16",
-                        "scientific-learning-v17",
-                        "scientific-learning-v18",
-                    }
-                    and existing["status"] == "completed"
-                ):
+                if existing["contract_version"] != SCIENTIFIC_LEARNING_VERSION:
                     raise SemanticRunConflict(
                         "Learning run belongs to a different contract version"
                     )
@@ -1911,7 +1921,6 @@ class PostgresScientificLearningLoop:
                 cursor,
                 scope,
                 str(request.learning_run_id),
-                pending_rows(cursor, scope),
                 material_by_id,
             )
             selected_ids = {item for claim in claims for item in claim["claimed_source_ids"]}
@@ -2347,6 +2356,59 @@ class PostgresScientificLearningLoop:
         if changed != 1:
             raise SemanticRunConflict("Learning checkpoint changed")
 
+    def recovery_blockers(
+        self,
+        principal: PrincipalContext,
+        learning_scope: str,
+        run_ids: tuple[RunId, ...],
+    ) -> tuple[str, ...]:
+        """Inspect existing standalone journals; never reset an ambiguous provider boundary."""
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT learning_run_id,status,contract_version "
+                "FROM semantic_runs.learning_batches "
+                "WHERE tenant_id=%s AND learning_scope=%s AND access_scope_digest=%s "
+                "AND learning_run_id=ANY(%s)",
+                (
+                    str(principal.tenant_id),
+                    learning_scope,
+                    _access_scope_digest(principal),
+                    list(map(str, run_ids)),
+                ),
+            )
+            batches = cursor.fetchall()
+            if len(batches) != len(run_ids) or any(b["status"] != "completed" for b in batches):
+                return ("discovery must have a completed receipt before resumption",)
+            if any(b["contract_version"] != SCIENTIFIC_LEARNING_VERSION for b in batches):
+                return ("job belongs to a retired Learning contract",)
+            if cursor.execute(
+                "SELECT 1 FROM semantic_runs.learning_passes WHERE tenant_id=%s "
+                "AND learning_run_id=ANY(%s)",
+                (str(principal.tenant_id), list(map(str, run_ids))),
+            ).fetchone():
+                return ("native Learning passes require their own recovery path",)
+            cursor.execute(
+                "SELECT * FROM semantic_runs.learning_seeds WHERE tenant_id=%s "
+                "AND learning_run_id=ANY(%s) ORDER BY learning_run_id,seed_ordinal",
+                (str(principal.tenant_id), list(map(str, run_ids))),
+            )
+            blockers = []
+            for seed in cursor.fetchall():
+                inflight = cursor.execute(
+                    "SELECT 1 FROM semantic_runs.attempts WHERE tenant_id=%s "
+                    "AND semantic_run_id=%s AND status='inflight'",
+                    (str(principal.tenant_id), seed["seed_id"]),
+                ).fetchone()
+                if inflight or seed["status"] == "testing":
+                    blockers.append(
+                        f"{seed['seed_id']}: unfinished provider or publication boundary"
+                    )
+                elif seed["status"] == "failed" and not _settled_seed_retry(
+                    cursor, principal.tenant_id, seed
+                ):
+                    blockers.append(f"{seed['seed_id']}: no settled retry allowance remains")
+            return tuple(blockers)
+
     def _claim_seed(
         self, request: ScientificLearningSeedRequest
     ) -> tuple[dict[str, Any] | None, bool]:
@@ -2375,18 +2437,13 @@ class PostgresScientificLearningLoop:
                  AND batch.learning_run_id=seed.learning_run_id
                 WHERE seed.tenant_id=%s AND seed.learning_scope=%s
                   AND seed.access_scope_digest=%s
-                  AND (batch.contract_version=%s OR
-                       (%s AND seed.status='completed'
-                           AND batch.contract_version IN (
-                               'scientific-learning-v15','scientific-learning-v16',
-                               'scientific-learning-v17','scientific-learning-v18'))) {where}
+                  AND batch.contract_version=%s {where}
                   AND seed.status IN {statuses}
                 ORDER BY seed.created_at, seed.seed_ordinal LIMIT 1 FOR UPDATE OF seed
                 """,
                 (
                     *params[:3],
                     SCIENTIFIC_LEARNING_VERSION,
-                    request.seed_id is not None,
                     *params[3:],
                 ),
             )
@@ -2394,24 +2451,7 @@ class PostgresScientificLearningLoop:
             if seed is None:
                 return None, False
             if seed["status"] == "failed":
-                retryable = cursor.execute(
-                    "SELECT 1 FROM semantic_runs.attempts WHERE tenant_id=%s "
-                    "AND semantic_run_id=%s AND status='failed' "
-                    "AND error_code IN ('provider_call_failed:CodexCliTimeout', "
-                    "'provider_call_failed:CodexCliProtocolError') "
-                    "AND response_json IS NULL AND repair_journal IS NULL "
-                    "AND attempt_number IN (1,2) "
-                    "AND NOT EXISTS (SELECT 1 FROM semantic_runs.attempts retry "
-                    "WHERE retry.tenant_id=%s AND retry.semantic_run_id=%s "
-                    "AND retry.attempt_number>2)",
-                    (
-                        str(request.tenant_id),
-                        seed["seed_id"],
-                        str(request.tenant_id),
-                        seed["seed_id"],
-                    ),
-                ).fetchone()
-                if seed["error_code"] not in _SETTLED_LEARNING_RETRY_ERRORS or not retryable:
+                if not _settled_seed_retry(cursor, request.tenant_id, seed):
                     raise SemanticRunConflict(
                         f"Learning seed previously failed: {seed['error_code']}"
                     )
@@ -2917,8 +2957,7 @@ class PostgresScientificLearningLoop:
     def _call_hypothesis_model_batch(
         self, attempts: tuple[_LearningHypothesisAttempt, ...]
     ) -> dict[str, LearningHypothesisOutput]:
-        batch_call = getattr(self._model, "test_learning_hypotheses", None)
-        if not callable(batch_call):
+        if not isinstance(self._model, LearningBatchModel):
             return {
                 attempt.seed_id: self._call_hypothesis_model(
                     attempt.request,
@@ -2934,7 +2973,7 @@ class PostgresScientificLearningLoop:
         )
         self._mark_batched_hypothesis_attempts_inflight(attempts)
         try:
-            output = LearningHypothesisBatchOutput.model_validate(batch_call(batch_request))
+            output = self._model.test_learning_hypotheses(batch_request)
             validate_learning_hypothesis_batch_output(batch_request, output)
         except Exception as error:
             self._fail_hypothesis_attempts(attempts, f"provider_call_failed:{type(error).__name__}")
@@ -3885,17 +3924,14 @@ class PostgresScientificLearningLoop:
                 reason=",".join(admission.rejection_reasons),
                 completed_at=self._clock.now(),
             )
-        builder = PostgresLearningLoop(
-            self._connect, cast(Any, self._model), self._state_writer, clock=self._clock
-        )
-        transition = builder._state_transition(
+        transition = build_learning_state_transition(
+            self._connect,
             LearningRunRequest(
                 tenant_id=request.tenant_id,
                 learning_run_id=RunId(f"{seed_id}:write"),
                 learning_scope=request.learning_scope,
                 principal=request.principal,
             ),
-            legacy_request,
             legacy_output,
             context,
             proposal,
@@ -4072,7 +4108,7 @@ class PostgresScientificLearningLoop:
                 for row in rows
                 for evidence_id in _entry_support_closure(cursor, request.tenant_id, row)[0]
             }
-            if len(evidence_ids) > MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE:
+            if len(evidence_ids) > state_evidence_capacity(entry_version_ids):
                 return "learning_basis_evidence_capacity_exceeded"
         return None
 
@@ -4555,3 +4591,24 @@ def _seed_context_digest(request: ScientificLearningSeedRequest) -> str:
             "fallback_owner_object_id": request.fallback_owner_object_id,
         }
     )
+
+
+def _settled_seed_retry(cursor: Any, tenant_id: TenantId, seed: dict[str, Any]) -> bool:
+    retryable = cursor.execute(
+        "SELECT 1 FROM semantic_runs.attempts WHERE tenant_id=%s "
+        "AND semantic_run_id=%s AND status='failed' "
+        "AND error_code IN ('provider_call_failed:CodexCliTimeout', "
+        "'provider_call_failed:CodexCliProtocolError') "
+        "AND response_json IS NULL AND repair_journal IS NULL "
+        "AND attempt_number IN (1,2) "
+        "AND NOT EXISTS (SELECT 1 FROM semantic_runs.attempts retry "
+        "WHERE retry.tenant_id=%s AND retry.semantic_run_id=%s "
+        "AND retry.attempt_number>2)",
+        (
+            str(tenant_id),
+            seed["seed_id"],
+            str(tenant_id),
+            seed["seed_id"],
+        ),
+    ).fetchone()
+    return seed["error_code"] in _SETTLED_LEARNING_RETRY_ERRORS and retryable is not None

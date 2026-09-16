@@ -13,9 +13,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
-from fyralis.evaluation import EvaluationOnlyModelAdapter
 from fyralis.foundation import ObjectId
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import BudgetedModelAdapter, CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
     RunCapability,
     SemanticPhase,
@@ -68,7 +67,8 @@ _RUNTIME_FILES = (
     "scripts/run_state_history_discovery_assay.py",
     "scripts/run_state_history_oracle_projection.py",
     "scripts/run_state_history_synthesis_routing_assay.py",
-    "src/fyralis/evaluation/model_adapter.py",
+    "src/fyralis/providers/model_budget.py",
+    "src/fyralis/foundation/usage.py",
     "src/fyralis/providers/codex_cli.py",
     "src/fyralis/semantic_loop/object_states.py",
     "src/fyralis/semantic_loop/prompts.py",
@@ -570,7 +570,7 @@ def _run_live(args: argparse.Namespace) -> int:
             timeout_seconds=args.timeout_seconds,
         )
     )
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         provider,
         physical_call_limit=PHYSICAL_CALL_LIMIT,
         rendered_prompt_character_limit=RENDERED_PROMPT_LIMIT,

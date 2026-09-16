@@ -1,13 +1,10 @@
 import json
 import threading
-from pathlib import Path
 
 import pytest
 from pydantic import SecretStr, ValidationError
 
 from fyralis.connectors.http import (
-    EnvironmentSecretReferenceV1,
-    SourceHttpLimitsV1,
     SourceJsonResponseV1,
     SourceRuntimeCredentialV1,
 )
@@ -15,35 +12,10 @@ from fyralis.connectors.runtime import TrialFileCustody
 from fyralis.connectors.slack import (
     SlackAcquisitionError,
     SlackClientV1,
-    SlackInstallationConfigV1,
     SlackTrialLimitsV1,
 )
-from tests.connectors.test_source_http import mock_source
-
-FIXTURES = Path(__file__).parent / "fixtures" / "slack" / "trial_v1"
-
-
-def config(base_url: str, **changes: object) -> SlackInstallationConfigV1:
-    values: dict[str, object] = {
-        "tenant_id": "tenant-synthetic",
-        "source_instance_id": "slack:synthetic",
-        "connector_installation_id": "slack-installation-synthetic",
-        "installation_generation": 3,
-        "enabled": True,
-        "base_url": base_url,
-        "expected_workspace_id": "T-SYNTHETIC",
-        "credential_reference": EnvironmentSecretReferenceV1(variable_name="FYRALIS_SLACK_TOKEN"),
-        "allowed_channel_ids": frozenset({"C-ALLOWED"}),
-        "oldest_timestamp": "1704067200.000000",
-        "http_limits": SourceHttpLimitsV1(),
-        "limits": SlackTrialLimitsV1(),
-    }
-    values.update(changes)
-    return SlackInstallationConfigV1.model_validate(values, strict=True)
-
-
-def fixture(name: str) -> bytes:
-    return (FIXTURES / name).read_bytes()
+from tests.support.connectors_slack_trial_acquisition import config, fixture
+from tests.support.connectors_source_http import mock_source
 
 
 def test_slack_capture_is_allowlisted_paginated_and_includes_thread_replies(tmp_path) -> None:

@@ -10,8 +10,8 @@ from fyralis.semantic_loop.object_states import (
 )
 from fyralis.semantic_loop.scientific_learning import _bounded_case_entries
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
-from tests.semantic_loop.test_coherent_company_loop import _entry
-from tests.semantic_loop.test_object_states import _start_run
+from tests.support.semantic_loop_coherent_company_loop import _entry
+from tests.support.semantic_loop_object_states import _start_run
 
 
 def test_question_relevance_keeps_stable_policy_and_pinned_history_within_budget():

@@ -12,6 +12,7 @@ from mcp.client.streamable_http import streamable_http_client
 from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
 from fyralis.semantic_loop import OBJECT_STATE_MEANING_GUIDANCE
 from tests.providers.shared_identity_fixture import SharedFixture
+from tests.support.providers_shared_identity_core import final
 
 
 def proposal(f):
@@ -29,43 +30,6 @@ def proposal(f):
                 "author_fallback": False,
             }
         ]
-    }
-
-
-def final(owner="h_created_1"):
-    return {
-        "response": {
-            "kind": "finalize",
-            "objects": [
-                {
-                    "object": owner,
-                    "beliefs": [
-                        {
-                            "belief": None,
-                            "decision": "current",
-                            "stable_question": "What is the checkpoint milestone?",
-                            "current_answer": (
-                                "Project Lantern's cancellation-safe checkpoint "
-                                "milestone is August 7."
-                            ),
-                            "inherit_prior_support": False,
-                            "admission_path": "direct_durable",
-                            "consequence": "Defines the project's delivery milestone.",
-                            "basis_evidence_handles": ["h_trigger"],
-                        }
-                    ],
-                    "remove": [],
-                }
-            ],
-            "open_investigations": [],
-            "investigation_decisions": [],
-            "investigation_assessment": {
-                "disposition": "none",
-                "reason": "The project and milestone are explicit.",
-                "covered_investigation": None,
-            },
-            "no_change_evidence_handles": [],
-        }
     }
 
 

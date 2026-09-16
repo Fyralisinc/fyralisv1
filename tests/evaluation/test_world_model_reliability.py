@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from fyralis.evaluation.world_model_benchmark import GoldOperation, WorldModelBenchmark
-from fyralis.evaluation.world_model_reliability import (
+from fyralis_evaluation.world_model_benchmark import GoldOperation, WorldModelBenchmark
+from fyralis_evaluation.world_model_reliability import (
     CompiledReliabilityCase,
     ReliabilityCaseDefinition,
     ReliabilityCaseKind,
@@ -12,7 +12,7 @@ from fyralis.evaluation.world_model_reliability import (
     WorldModelReliabilitySuite,
     evaluate_reliability_case,
 )
-from fyralis.evaluation.world_model_runtime import (
+from fyralis_evaluation.world_model_runtime import (
     LearningRuntimeStatus,
     RuntimeBatchObservation,
     RuntimeEvidenceReceipt,

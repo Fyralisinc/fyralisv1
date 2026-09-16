@@ -1,4 +1,4 @@
-from fyralis.evaluation.belief_churn import (
+from fyralis_evaluation.belief_churn import (
     BeliefVersionObservation,
     analyze_belief_churn,
 )

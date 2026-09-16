@@ -4,16 +4,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from fyralis.app.companyyear import (
+from fyralis.evidence import EvidenceLedger
+from fyralis.foundation import TenantId
+from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest
+from fyralis_evaluation.companyyear import (
     CompanyYearCorpusExecutor,
     CorpusExecutionConfig,
     CorpusExecutionState,
     MutableCorpusClock,
 )
-from fyralis.evaluation.corpus import CorpusPartition
-from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import TenantId
-from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest
+from fyralis_evaluation.corpus import CorpusPartition
 from scripts.prepare_rook_demo import STAGE, source_rows
 from scripts.run_rook_demo import Embeddings, drive, operations, read
 

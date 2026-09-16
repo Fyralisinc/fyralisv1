@@ -20,7 +20,7 @@ from fyralis.semantic_loop.belief_reconciliation import (
     compile_reconciliation,
     reconciliation_request,
 )
-from tests.providers.test_native_belief_search import native_turn
+from tests.support.providers_native_belief_search import native_turn
 
 
 class SharedFixture:

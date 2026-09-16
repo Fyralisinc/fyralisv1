@@ -11,13 +11,13 @@ import psycopg
 from psycopg import sql
 
 from fyralis.answering import QuestionRequest
-from fyralis.app.companyyear import (
+from fyralis.foundation import PrincipalContext, PrincipalId, RunId, TenantId
+from fyralis.providers import CodexCliConfig, CodexCliProvider, OpenAIEmbeddingTransport
+from fyralis_evaluation.companyyear import (
     CompanyYearCorpusExecutor,
     CorpusExecutionConfig,
     MutableCorpusClock,
 )
-from fyralis.foundation import PrincipalContext, PrincipalId, RunId, TenantId
-from fyralis.providers import CodexCliConfig, CodexCliProvider, OpenAIEmbeddingTransport
 from scripts.run_changing_company_story import RecordingTransport
 from scripts.run_rook_demo import Embeddings, write
 

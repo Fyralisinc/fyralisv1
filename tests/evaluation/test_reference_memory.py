@@ -2,7 +2,6 @@ from datetime import datetime
 
 import pytest
 
-from fyralis.evaluation import ReferenceAdmission, ReferenceEvidence, ReferenceMemory
 from fyralis.foundation import (
     AccessLabel,
     ContractConflict,
@@ -12,6 +11,7 @@ from fyralis.foundation import (
     TenantId,
 )
 from fyralis.memory import MemoryEditBatch, Remember, Replace, Retire, Support
+from fyralis_evaluation import ReferenceAdmission, ReferenceEvidence, ReferenceMemory
 
 
 def _admission(tenant: TenantId, access: AccessLabel) -> ReferenceAdmission:

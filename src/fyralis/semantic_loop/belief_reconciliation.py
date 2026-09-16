@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated, Literal, Protocol, cast
+from typing import Annotated, Any, Literal, Protocol, cast, runtime_checkable
 
 from pydantic import Field, model_validator
 
@@ -15,11 +15,18 @@ from fyralis.evidence import (
 )
 from fyralis.foundation import Contract, HandleKind, RunHandle
 from fyralis.retrieval import ContextEvidence, ContextReference
-from fyralis.semantic_loop.api import InlineSearchExecutor
+from fyralis.semantic_loop.api import (
+    InlineSearchCapableModel,
+    InlineSearchExecutor,
+    InvestigationLookupModel,
+    PayloadRenderer,
+    PromptRenderer,
+)
 from fyralis.semantic_loop.errors import SemanticModelPreflightError
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
+    MAX_SYNTHESIZED_STATE_EVIDENCE,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateEntryHandle,
     ObjectLocalStateLifecycle,
@@ -133,11 +140,9 @@ class ReconciliationBeliefContext(Contract):
     effective_at: datetime | None = None
     basis_quality_flags: tuple[NonEmpty, ...] = ()
     basis_evidence_handles: Annotated[
-        tuple[RunHandle, ...], Field(max_length=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE)
+        tuple[RunHandle, ...], Field(max_length=MAX_SYNTHESIZED_STATE_EVIDENCE)
     ] = ()
-    support_evidence_count: Annotated[
-        int, Field(ge=1, le=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE)
-    ] = 1
+    support_evidence_count: Annotated[int, Field(ge=1, le=MAX_SYNTHESIZED_STATE_EVIDENCE)] = 1
 
     grounded_object_handles: tuple[RunHandle, ...] = Field(
         default=(), exclude_if=lambda value: not value
@@ -145,6 +150,12 @@ class ReconciliationBeliefContext(Contract):
 
     @model_validator(mode="after")
     def quality_flags(self) -> ReconciliationBeliefContext:
+        if (
+            self.formation_mode == "observed"
+            and max(self.support_evidence_count, len(self.basis_evidence_handles))
+            > MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE
+        ):
+            raise ValueError("observed State support exceeds its Evidence capacity")
         if any(handle.kind != HandleKind.OBJECT for handle in self.grounded_object_handles):
             raise ValueError("State grounded links require Object handles")
         if len(self.grounded_object_handles) != len(set(self.grounded_object_handles)):
@@ -481,6 +492,31 @@ class BeliefReconciliationModel(Protocol):
     ) -> BeliefReconciliationOutput: ...
 
 
+@runtime_checkable
+class InlineReconciliationModel(Protocol):
+    def supports_inline_search(self, request: SemanticTurnRequest) -> bool: ...
+
+    def reconcile_beliefs_with_search(
+        self,
+        request: SemanticTurnRequest,
+        execute_search: InlineSearchExecutor,
+        current_turn: Callable[[], SemanticTurnRequest],
+        lookup_investigations: Callable[[dict[str, object]], dict[str, object]] | None = None,
+    ) -> BeliefReconciliationOutput: ...
+
+
+@runtime_checkable
+class ReconciliationPromptRenderer(Protocol):
+    def render_belief_reconciliation_prompt(self, request: BeliefReconciliationRequest) -> str: ...
+
+
+@runtime_checkable
+class ReconciliationPayloadRenderer(Protocol):
+    def render_belief_reconciliation_payload(
+        self, request: BeliefReconciliationRequest
+    ) -> dict[str, object]: ...
+
+
 class SemanticTurnModel(Protocol):
     def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse: ...
 
@@ -510,20 +546,20 @@ class ReconciliationSemanticModel:
         )
 
     def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
-        delegate = self._reconciler if _is_reconciliation_turn(request) else self._fallback
-        supports = getattr(delegate, "supports_inline_search", None)
-        method = (
-            "reconcile_beliefs_with_search"
-            if _is_reconciliation_turn(request)
-            else "deliberate_with_search"
-        )
-        return bool(
-            callable(supports) and supports(request) and callable(getattr(delegate, method, None))
-        )
+        if _is_reconciliation_turn(request):
+            return isinstance(
+                self._reconciler, InlineReconciliationModel
+            ) and self._reconciler.supports_inline_search(request)
+        return isinstance(
+            self._fallback, InlineSearchCapableModel
+        ) and self._fallback.supports_inline_search(request)
 
     @property
     def supports_investigation_lookup(self) -> bool:
-        return bool(getattr(self._reconciler, "supports_investigation_lookup", False))
+        return (
+            isinstance(self._reconciler, InvestigationLookupModel)
+            and self._reconciler.supports_investigation_lookup
+        )
 
     def deliberate_with_search(
         self,
@@ -535,11 +571,10 @@ class ReconciliationSemanticModel:
         if not self.supports_inline_search(request):
             raise SemanticModelPreflightError("inline_search_provider_unsupported")
         if not _is_reconciliation_turn(request):
-            method = getattr(self._fallback, "deliberate_with_search", None)
-            assert callable(method)
-            return cast(SemanticTurnResponse, method(request, execute_search, current_turn))
-        method = getattr(self._reconciler, "reconcile_beliefs_with_search", None)
-        assert callable(method)
+            assert isinstance(self._fallback, InlineSearchCapableModel)
+            return self._fallback.deliberate_with_search(request, execute_search, current_turn)
+        assert isinstance(self._reconciler, InlineReconciliationModel)
+        method = self._reconciler.reconcile_beliefs_with_search
         output = (
             method(
                 request, execute_search, current_turn, lookup_investigations=lookup_investigations
@@ -550,34 +585,24 @@ class ReconciliationSemanticModel:
         return compile_reconciliation(reconciliation_request(current_turn()), output)
 
     def render_prompt(self, request: SemanticTurnRequest) -> str:
-        """Expose the exact selected prompt to existing evaluation call accounting."""
-
         if _is_reconciliation_turn(request):
             projected = reconciliation_request(request)
-            return _render_prompt(
-                self._reconciler,
-                "render_belief_reconciliation_prompt",
-                projected,
-                projected.model_dump_json(),
-            )
-        return _render_prompt(
-            self._fallback,
-            "render_prompt",
-            request,
-            request.model_dump_json(),
-        )
+            if isinstance(self._reconciler, ReconciliationPromptRenderer):
+                return self._reconciler.render_belief_reconciliation_prompt(projected)
+            return projected.model_dump_json()
+        if isinstance(self._fallback, PromptRenderer):
+            return self._fallback.render_prompt(request)
+        return request.model_dump_json()
 
     def render_payload(self, request: SemanticTurnRequest) -> dict[str, object]:
-        """Expose the exact selected compact payload when the delegate supports it."""
-
         if _is_reconciliation_turn(request):
             projected = reconciliation_request(request)
-            return _render_payload(
-                self._reconciler,
-                "render_belief_reconciliation_payload",
-                projected,
-            )
-        return _render_payload(self._fallback, "render_payload", request)
+            if isinstance(self._reconciler, ReconciliationPayloadRenderer):
+                return self._reconciler.render_belief_reconciliation_payload(projected)
+            return projected.model_dump(mode="json")
+        if isinstance(self._fallback, PayloadRenderer):
+            return self._fallback.render_payload(request)
+        return request.model_dump(mode="json")
 
 
 def reconciliation_request(
@@ -1086,33 +1111,6 @@ def _normalized_statement(value: str) -> str:
     return " ".join(value.casefold().split())
 
 
-def _render_prompt(
-    delegate: object,
-    name: str,
-    request: BeliefReconciliationRequest | SemanticTurnRequest,
-    fallback: str,
-) -> str:
-    renderer = getattr(delegate, name, None)
-    if not callable(renderer):
-        return fallback
-    rendered = renderer(request)
-    if not isinstance(rendered, str):
-        raise TypeError(f"{name} must return str")
-    return rendered
-
-
-def _render_payload(
-    delegate: object,
-    name: str,
-    request: BeliefReconciliationRequest | SemanticTurnRequest,
-) -> dict[str, object]:
-    renderer = getattr(delegate, name, None)
-    payload = request.model_dump(mode="json") if not callable(renderer) else renderer(request)
-    if not isinstance(payload, dict):
-        raise TypeError(f"{name} must return dict")
-    return payload
-
-
 def _is_reconciliation_turn(turn: SemanticTurnRequest) -> bool:
     return (
         turn.mode in {RunMode.ASSIMILATE, RunMode.RECONCILE}
@@ -1123,3 +1121,38 @@ def _is_reconciliation_turn(turn: SemanticTurnRequest) -> bool:
         and RunCapability.MEMORY_EDIT not in turn.capabilities
         # Required lineage reviews are carried and enforced by the native contract/compiler.
     )
+
+
+def resolve_initial_state(
+    payload: dict[str, Any], result: dict[str, Any], turn: SemanticTurnRequest
+) -> bytes:
+    """Bind accepted creations in State owners and Investigation focus; parse normally afterward."""
+    import json
+
+    from fyralis.foundation import HandleKind
+    from fyralis.retrieval import make_run_handle
+
+    current = reconciliation_request(turn)
+    objects = {item.object.token: item for item in current.objects}
+    mappings = {
+        f"{source}/{local}": make_run_handle(
+            turn.context.tenant_id, turn.context.snapshot, HandleKind.OBJECT, identifier
+        ).token
+        for source, local_ids in result["local_to_object_ids"].items()
+        for local, identifier in local_ids.items()
+    }
+    for row in payload["response"]["objects"]:
+        if row["object"] in objects:
+            # Issued owners retain ordinary existing-State reconciliation and validation.
+            continue
+        token = mappings.get(row["object"])
+        if token is None or token not in objects or objects[token].beliefs:
+            raise ValueError("joint State requires an accepted new Object with empty State")
+        if row["remove"] or any(belief["belief"] is not None for belief in row["beliefs"]):
+            raise ValueError("joint submission can only establish initial State")
+        row["object"] = token
+    for opening in payload["response"]["open_investigations"]:
+        opening["focus_objects"] = [mappings.get(ref, ref) for ref in opening["focus_objects"]]
+    # The ordinary parser checks every resulting focus against the issued Object catalog;
+    # unresolved local names and invented handles remain invalid, and citations are never mapped.
+    return json.dumps(payload).encode()

@@ -19,9 +19,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from fyralis.evaluation import EvaluationCallRecord, EvaluationOnlyModelAdapter
 from fyralis.foundation import HandleKind, RunHandle, RunId, TenantId
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    ModelCallRecord,
+)
 from fyralis.retrieval import (
     BootstrapMode,
     BudgetReport,
@@ -608,7 +612,7 @@ def _object_kind(name: str) -> str:
     return "project"
 
 
-def _record_json(record: EvaluationCallRecord) -> dict[str, object]:
+def _record_json(record: ModelCallRecord) -> dict[str, object]:
     return {
         "ordinal": record.ordinal,
         "semantic_phase": record.semantic_phase,
@@ -809,7 +813,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--authorize-live is required for the capped 12-call assay")
     root = Path(__file__).resolve().parents[1]
     pairs = _paired_requests()
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         CodexCliProvider(
             CodexCliConfig(
                 model=args.model,

@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from fyralis.semantic_loop.scientific_learning import (
+from fyralis.semantic_loop import (
     LearningHypothesisRequest,
     LearningInvestigationContext,
     LearningOwnerCandidate,

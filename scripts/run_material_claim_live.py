@@ -12,20 +12,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from fyralis.app.companyyear_bundle import (
-    append_model_call_record,
-    dump_postgres_database,
-    export_tenant_state,
-    file_digest,
-    json_digest,
-    model_call_summary,
-    write_immutable_json,
-)
-from fyralis.evaluation import EvaluationOnlyModelAdapter
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId, TenantId
 from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import BudgetedModelAdapter, CodexCliConfig, CodexCliProvider
 from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop import (
     PostgresObjectLocalStateStore,
@@ -40,6 +30,15 @@ from fyralis.semantic_loop import (
     UpdateObjectStateCall,
 )
 from fyralis.semantic_loop.prompts import STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION
+from fyralis_evaluation.companyyear_bundle import (
+    append_model_call_record,
+    dump_postgres_database,
+    export_tenant_state,
+    file_digest,
+    json_digest,
+    model_call_summary,
+    write_immutable_json,
+)
 from scripts import run_state_only_normal_live_canary as base
 
 KIND = "material-claim-fidelity-v2"
@@ -55,7 +54,7 @@ def _save(path: Path, value: Any) -> None:
 
 def _execute_arm(
     database_url: str,
-    adapter: EvaluationOnlyModelAdapter,
+    adapter: BudgetedModelAdapter,
     fixture: dict[str, Any],
     arm: str,
     run_dir: Path,
@@ -259,7 +258,7 @@ def main() -> int:
     )
     # Review criteria are preserved as a separate artifact, never passed to _execute_arm.
     _save(run_dir / "review-spec.json", json.loads(REVIEW_SPEC.read_text()))
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         base._ResponseRecorder(
             CodexCliProvider(
                 CodexCliConfig(

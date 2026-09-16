@@ -76,3 +76,10 @@ See `docs/reports/rook-product-demo-20260915.md` for actual execution and qualif
 
 The overview shows three projects and one expanded actual State answer. Additional questions
 expand on demand. Full project details, history, connections and live questions remain accessible.
+
+
+Company reads are provided by `fyralis.app.company_view.CompanyView`; this directory owns Rook
+scope/date/channel presentation and HTTP/UI behavior. Reads recheck access instead of reusing
+cached results. The frontend uses native ES modules with a small `data.js` HTTP helper.
+Run `make frontend-check` for pinned formatting and JavaScript syntax checks; format with
+`npx --yes prettier@3.6.2 --write demo/rook/web`. No frontend build framework is required.

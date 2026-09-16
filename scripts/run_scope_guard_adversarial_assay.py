@@ -12,8 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
-from fyralis.evaluation import EvaluationOnlyModelAdapter
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import BudgetedModelAdapter, CodexCliConfig, CodexCliProvider
 from fyralis.providers.codex_cli import _strict_output_schema
 from fyralis.semantic_loop import SemanticTurnRequest
 from fyralis.semantic_loop.payload import digest, turn_request_digest
@@ -53,7 +52,8 @@ _RUNTIME_FILES = (
     "scripts/run_conditional_scope_diagnostic.py",
     "scripts/run_capability_shaped_prompt_assay.py",
     "scripts/run_delta_first_persistence_diagnostic.py",
-    "src/fyralis/evaluation/model_adapter.py",
+    "src/fyralis/providers/model_budget.py",
+    "src/fyralis/foundation/usage.py",
     "src/fyralis/providers/codex_cli.py",
     "src/fyralis/semantic_loop/prompts.py",
     "src/fyralis/semantic_loop/types.py",
@@ -219,7 +219,7 @@ def _runtime_manifest() -> dict[str, object]:
 def _outcome(
     name: str,
     request: SemanticTurnRequest,
-    adapter: EvaluationOnlyModelAdapter,
+    adapter: BudgetedModelAdapter,
 ) -> dict[str, object]:
     try:
         response = adapter.deliberate(request)
@@ -267,7 +267,7 @@ def _run_live(args: argparse.Namespace) -> int:
     prompt_log = args.output.with_suffix(".prompts.jsonl")
     model_call_log = args.output.with_suffix(".model-calls.jsonl")
     _write_jsonl(prompt_log, prompts)
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         CodexCliProvider(
             CodexCliConfig(
                 model=args.model,

@@ -1,14 +1,153 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Inside Rook: explore Fyralis's source-grounded understanding of an engineering company."><title>Rook Systems — Fyralis</title><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
-<body>
-<aside class="sidebar"><a class="brand" href="#overview">fyralis<span>●</span></a><div class="company-switch"><span class="company-logo">R</span><div><strong>Rook Systems</strong><small>Company workspace</small></div><span class="switch-mark">⌄</span></div><p class="nav-label">UNDERSTAND</p><nav id="navigation" aria-label="Workspace"></nav><div class="sidebar-bottom"><span class="sync-dot"></span><span>Two months of company memory</span><p>Simulated 25-person software company<br>July–August 2026</p><button id="tour-button" class="tour-button">Walk through the story <span>↗</span></button></div></aside>
-<div class="shell"><header class="topbar"><div id="breadcrumb">Workspace <span>/</span> Overview</div><button id="command" class="search-trigger"><span>⌕</span> Find a project, person or source <kbd>⌘ K</kbd></button><button id="ask-top" class="ask-top">✧ Ask Fyralis</button><span class="avatar">RK</span></header>
-<div class="timebar"><span class="time-icon">◷</span><label for="day">Company memory</label><select id="day"><option value="latest">Latest understanding</option><option value="2026-07-01">July 1 · the beginning</option><option value="2026-07-15">July 15</option><option value="2026-07-24">July 24 · internal demo</option><option value="2026-08-03">August 3</option><option value="2026-08-07">August 7 · pilot window</option><option value="2026-08-25">August 25 · customer review</option><option value="2026-08-28">August 28</option><option value="2026-08-31">August 31</option></select><label class="custom-date-label" for="custom-day">Choose a date</label><input id="custom-day" type="date" min="2026-07-01" max="2026-08-31" aria-label="Choose a historical date"><span id="time-note">Source-backed, with history preserved</span></div>
-<main id="main" tabindex="-1"><div class="loading"><span class="loading-dot"></span>Opening company memory…</div></main><footer><span>Rook Systems · Synthetic company data</span><span>Understanding is qualified by its sources.</span></footer></div>
-<dialog id="source-dialog" class="drawer"><div class="drawer-head"><p class="eyebrow">ORIGINAL SOURCE</p><button class="close" aria-label="Close source">×</button></div><span id="source-channel" class="source-chip"></span><h2 id="source-title"></h2><p id="source-meta" class="muted"></p><pre id="source-content"></pre><p id="source-locator" class="source-locator"></p></dialog>
-<dialog id="search-dialog" class="search-modal"><div class="drawer-head"><h2>Find in Rook</h2><button class="close" aria-label="Close search">×</button></div><label for="search-input" class="sr-only">Search company memory</label><input id="search-input" type="search" placeholder="People, projects, source messages…" autocomplete="off"><div id="search-results"></div><p class="micro">Find in the selected snapshot. Ask Fyralis for an interpreted answer.</p></dialog>
-<dialog id="ask-dialog" class="ask-drawer"><div class="drawer-head"><div><p class="eyebrow">ASK FYRALIS</p><h2>A question for the company.</h2></div><button class="close" aria-label="Close question panel">×</button></div><p class="muted">Answers use the latest company memory and original sources, even when you are browsing an earlier date.</p><div id="ask-results"><div class="ask-empty"><span>✧</span><h3>Follow a connection. Test an assumption.</h3><p>Ask who owns a decision, why a plan changed, or what remains uncertain.</p></div></div><form id="ask-form"><label for="ask-input" class="sr-only">Your question</label><textarea id="ask-input" rows="3" maxlength="2000" placeholder="Why could Harbor proceed while deletion was still unresolved?"></textarea><div class="ask-controls"><span id="live-note">Live questions use the model.</span><button type="submit" id="ask-submit" class="primary">Ask Fyralis ↗</button></div></form><p id="ask-status" role="status"></p></dialog>
-<dialog id="story-dialog" class="story-modal"><div class="drawer-head"><p class="eyebrow">THE HARBOR STORY · RECORDED END-OF-PERIOD ANSWERS</p><button class="close" aria-label="Close guided story">×</button></div><nav id="story-tabs" aria-label="Story chapters"></nav><h2 id="story-title"></h2><p id="story-question" class="muted"></p><div id="story-answer"></div><button id="story-open" class="primary">Explore Harbor in the workspace →</button></dialog>
-<div id="toast" role="status" hidden></div>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Inside Rook: explore Fyralis's source-grounded understanding of an engineering company."
+    />
+    <title>Rook Systems — Fyralis</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#overview">fyralis<span>●</span></a>
+      <div class="company-switch">
+        <span class="company-logo">R</span>
+        <div><strong>Rook Systems</strong><small>Company workspace</small></div>
+        <span class="switch-mark">⌄</span>
+      </div>
+      <p class="nav-label">UNDERSTAND</p>
+      <nav id="navigation" aria-label="Workspace"></nav>
+      <div class="sidebar-bottom">
+        <span class="sync-dot"></span><span>Two months of company memory</span>
+        <p>Simulated 25-person software company<br />July–August 2026</p>
+        <button id="tour-button" class="tour-button">
+          Walk through the story <span>↗</span>
+        </button>
+      </div>
+    </aside>
+    <div class="shell">
+      <header class="topbar">
+        <div id="breadcrumb">Workspace <span>/</span> Overview</div>
+        <button id="command" class="search-trigger">
+          <span>⌕</span> Find a project, person or source <kbd>⌘ K</kbd></button
+        ><button id="ask-top" class="ask-top">✧ Ask Fyralis</button
+        ><span class="avatar">RK</span>
+      </header>
+      <div class="timebar">
+        <span class="time-icon">◷</span><label for="day">Company memory</label
+        ><select id="day">
+          <option value="latest">Latest understanding</option>
+          <option value="2026-07-01">July 1 · the beginning</option>
+          <option value="2026-07-15">July 15</option>
+          <option value="2026-07-24">July 24 · internal demo</option>
+          <option value="2026-08-03">August 3</option>
+          <option value="2026-08-07">August 7 · pilot window</option>
+          <option value="2026-08-25">August 25 · customer review</option>
+          <option value="2026-08-28">August 28</option>
+          <option value="2026-08-31">August 31</option></select
+        ><label class="custom-date-label" for="custom-day">Choose a date</label
+        ><input
+          id="custom-day"
+          type="date"
+          min="2026-07-01"
+          max="2026-08-31"
+          aria-label="Choose a historical date"
+        /><span id="time-note">Source-backed, with history preserved</span>
+      </div>
+      <main id="main" tabindex="-1">
+        <div class="loading">
+          <span class="loading-dot"></span>Opening company memory…
+        </div>
+      </main>
+      <footer>
+        <span>Rook Systems · Synthetic company data</span
+        ><span>Understanding is qualified by its sources.</span>
+      </footer>
+    </div>
+    <dialog id="source-dialog" class="drawer">
+      <div class="drawer-head">
+        <p class="eyebrow">ORIGINAL SOURCE</p>
+        <button class="close" aria-label="Close source">×</button>
+      </div>
+      <span id="source-channel" class="source-chip"></span>
+      <h2 id="source-title"></h2>
+      <p id="source-meta" class="muted"></p>
+      <pre id="source-content"></pre>
+      <p id="source-locator" class="source-locator"></p>
+    </dialog>
+    <dialog id="search-dialog" class="search-modal">
+      <div class="drawer-head">
+        <h2>Find in Rook</h2>
+        <button class="close" aria-label="Close search">×</button>
+      </div>
+      <label for="search-input" class="sr-only">Search company memory</label
+      ><input
+        id="search-input"
+        type="search"
+        placeholder="People, projects, source messages…"
+        autocomplete="off"
+      />
+      <div id="search-results"></div>
+      <p class="micro">
+        Find in the selected snapshot. Ask Fyralis for an interpreted answer.
+      </p>
+    </dialog>
+    <dialog id="ask-dialog" class="ask-drawer">
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow">ASK FYRALIS</p>
+          <h2>A question for the company.</h2>
+        </div>
+        <button class="close" aria-label="Close question panel">×</button>
+      </div>
+      <p class="muted">
+        Answers use the latest company memory and original sources, even when
+        you are browsing an earlier date.
+      </p>
+      <div id="ask-results">
+        <div class="ask-empty">
+          <span>✧</span>
+          <h3>Follow a connection. Test an assumption.</h3>
+          <p>
+            Ask who owns a decision, why a plan changed, or what remains
+            uncertain.
+          </p>
+        </div>
+      </div>
+      <form id="ask-form">
+        <label for="ask-input" class="sr-only">Your question</label
+        ><textarea
+          id="ask-input"
+          rows="3"
+          maxlength="2000"
+          placeholder="Why could Harbor proceed while deletion was still unresolved?"
+        ></textarea>
+        <div class="ask-controls">
+          <span id="live-note">Live questions use the model.</span
+          ><button type="submit" id="ask-submit" class="primary">
+            Ask Fyralis ↗
+          </button>
+        </div>
+      </form>
+      <p id="ask-status" role="status"></p>
+    </dialog>
+    <dialog id="story-dialog" class="story-modal">
+      <div class="drawer-head">
+        <p class="eyebrow">THE HARBOR STORY · RECORDED END-OF-PERIOD ANSWERS</p>
+        <button class="close" aria-label="Close guided story">×</button>
+      </div>
+      <nav id="story-tabs" aria-label="Story chapters"></nav>
+      <h2 id="story-title"></h2>
+      <p id="story-question" class="muted"></p>
+      <div id="story-answer"></div>
+      <button id="story-open" class="primary">
+        Explore Harbor in the workspace →
+      </button>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

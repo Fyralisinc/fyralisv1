@@ -1,51 +1,23 @@
 import hashlib
 import json
 import threading
-from pathlib import Path
 
 import pytest
 from pydantic import SecretStr, ValidationError
 
 from fyralis.connectors.http import (
-    EnvironmentSecretReferenceV1,
-    SourceHttpLimitsV1,
     SourceJsonResponseV1,
     SourceRuntimeCredentialV1,
 )
 from fyralis.connectors.notion import (
     NotionAcquisitionError,
     NotionClientV1,
-    NotionInstallationConfigV1,
     NotionTrialLimitsV1,
     notion_configuration_digest_v1,
 )
 from fyralis.connectors.runtime import TrialFileCustody
-from tests.connectors.test_source_http import mock_source
-
-FIXTURES = Path(__file__).parent / "fixtures" / "notion" / "trial_v1"
-
-
-def config(base_url: str, **changes: object) -> NotionInstallationConfigV1:
-    values: dict[str, object] = {
-        "tenant_id": "tenant-synthetic",
-        "source_instance_id": "notion:synthetic",
-        "connector_installation_id": "notion-installation-synthetic",
-        "installation_generation": 2,
-        "enabled": True,
-        "base_url": base_url,
-        "expected_workspace_identity": "notion-workspace-synthetic",
-        "credential_reference": EnvironmentSecretReferenceV1(variable_name="FYRALIS_NOTION_TOKEN"),
-        "allowed_page_ids": frozenset({"page-root"}),
-        "notion_version": "2022-06-28",
-        "http_limits": SourceHttpLimitsV1(),
-        "limits": NotionTrialLimitsV1(),
-    }
-    values.update(changes)
-    return NotionInstallationConfigV1.model_validate(values, strict=True)
-
-
-def fixture(name: str) -> bytes:
-    return (FIXTURES / name).read_bytes()
+from tests.support.connectors_notion_trial_acquisition import config, fixture
+from tests.support.connectors_source_http import mock_source
 
 
 def test_notion_capture_reads_only_allowed_pages_and_recursive_paginated_blocks(tmp_path) -> None:

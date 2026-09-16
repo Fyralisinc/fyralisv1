@@ -17,7 +17,7 @@ from fyralis.semantic_loop import (
     RunMode,
     SemanticToolName,
 )
-from tests.providers.test_codex_cli import _output_path, _request
+from tests.support.providers_codex_cli import _output_path, _request
 
 
 @pytest.mark.parametrize("formation", ["observed", "synthesized"])

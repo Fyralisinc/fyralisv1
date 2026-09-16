@@ -1,6 +1,5 @@
 """Source-only identity ingestion. Does not invoke assimilation or a semantic worker."""
 
-import re
 from dataclasses import dataclass
 
 from fyralis.evidence import EvidenceCandidate, EvidenceLedger
@@ -10,11 +9,6 @@ from fyralis.objects import (
     IdentityResult,
     IdentityService,
     IdentityValidationError,
-    Mention,
-)
-
-_DIRECTORY_ROW = re.compile(
-    r"^- (?P<id>U\d+) \| (?P<handle>@[\w]+) \| (?P<name>[^|\n]+?) \| [^\n]+$", re.MULTILINE
 )
 
 
@@ -44,7 +38,7 @@ class SourceIdentityIngestor:
         command_id: str,
         *,
         context_ids: tuple[EvidenceId, ...] = (),
-        directory: bool = False,
+        directory_entries: tuple[DirectoryIdentity, ...] | None = None,
         identity_command_id: str | None = None,
     ) -> IdentityIngestionResult:
         if candidate.tenant_id != principal.tenant_id:
@@ -65,9 +59,13 @@ class SourceIdentityIngestor:
         decision_command = (
             identity_command_id if identity_command_id is not None else command_id + ":identity"
         )
-        if directory:
-            result = self._directory(
-                candidate, principal, appended.evidence.evidence_id, command_id
+        if directory_entries is not None:
+            result = self.identities.register_directory(
+                candidate.tenant_id,
+                principal,
+                appended.evidence.evidence_id,
+                command_id,
+                directory_entries,
             )
         if self.directory_source is not None:
             self.identities.bind_native_author(
@@ -77,7 +75,7 @@ class SourceIdentityIngestor:
                 self.directory_source,
                 command_id,
             )
-        if not directory:
+        if directory_entries is None:
             result = self.identities.resolve(
                 candidate.tenant_id,
                 principal,
@@ -87,7 +85,7 @@ class SourceIdentityIngestor:
             )
         late = (
             ()
-            if directory
+            if directory_entries is not None
             else self.identities.reconsideration_targets(
                 candidate.tenant_id, principal, decision_command
             )
@@ -116,30 +114,3 @@ class SourceIdentityIngestor:
             reconsidered.append((source.evidence_id, updated))
         self.evidence.release_identity_route(candidate.tenant_id, command_id + ":evidence")
         return IdentityIngestionResult(appended.evidence.evidence_id, result, tuple(reconsidered))
-
-    def _directory(
-        self,
-        candidate: EvidenceCandidate,
-        principal: PrincipalContext,
-        evidence_id: EvidenceId,
-        command: str,
-    ) -> IdentityResult:
-        """Explicit adapter for the source's documented pipe-delimited employee directory format."""
-        rows = list(_DIRECTORY_ROW.finditer(candidate.content))
-        if not rows:
-            raise IdentityValidationError("directory has no valid rows")
-        ids = [r["id"] for r in rows]
-        if len(ids) != len(set(ids)):
-            raise IdentityValidationError("directory repeats a native identity")
-        entries = tuple(
-            DirectoryIdentity(
-                native_id=row["id"],
-                handle=row["handle"],
-                name=row["name"],
-                mention=Mention(text=row["name"], start=row.start("name"), end=row.end("name")),
-            )
-            for row in rows
-        )
-        return self.identities.register_directory(
-            candidate.tenant_id, principal, evidence_id, command, entries
-        )

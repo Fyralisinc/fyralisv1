@@ -20,7 +20,6 @@ from fyralis.connectors import (
     TrialObservationSpoolManifestV1,
     normalize_document,
 )
-from fyralis.evaluation import EvaluationOnlyModelAdapter
 from fyralis.evidence import Evidence, EvidenceLedger
 from fyralis.foundation import (
     AccessLabel,
@@ -54,7 +53,7 @@ from fyralis.objects import (
     ResolutionKind,
     SourceReferenceInput,
 )
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import BudgetedModelAdapter, CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
@@ -1525,7 +1524,7 @@ class TrialScriptedThinkControllerV1:
         pending_batches = _pending_think_batches(self._connect, plan)
         selected = pending_batches[:batch_limit]
         physical_limit = len(selected) * plan.maximum_physical_calls_per_batch
-        model = EvaluationOnlyModelAdapter(
+        model = BudgetedModelAdapter(
             _ProviderFreeNoChangeModel(),
             physical_call_limit=physical_limit,
             rendered_prompt_character_limit=plan.controls.rendered_prompt_character_limit,
@@ -1671,7 +1670,7 @@ class TrialLiveThinkControllerV1:
         if acknowledged_physical_call_ceiling != plan.physical_call_ceiling:
             raise TrialSourceImportError("live Think physical-call ceiling was not acknowledged")
         physical_call_ceiling = len(selected) * plan.maximum_physical_calls_per_batch
-        model = EvaluationOnlyModelAdapter(
+        model = BudgetedModelAdapter(
             self._model,
             physical_call_limit=physical_call_ceiling,
             rendered_prompt_character_limit=plan.controls.rendered_prompt_character_limit,

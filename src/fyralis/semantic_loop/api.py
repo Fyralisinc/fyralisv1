@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Annotated, Protocol
+from typing import Annotated, Protocol, runtime_checkable
 
 from pydantic import Field, model_validator
 
@@ -51,6 +51,7 @@ class InlineSearchResult(Contract):
 InlineSearchExecutor = Callable[[InlineSearchQuestions], InlineSearchResult]
 
 
+@runtime_checkable
 class InlineSearchCapableModel(Protocol):
     def supports_inline_search(self, request: SemanticTurnRequest) -> bool: ...
 
@@ -60,3 +61,41 @@ class InlineSearchCapableModel(Protocol):
         execute_search: InlineSearchExecutor,
         current_turn: Callable[[], SemanticTurnRequest],
     ) -> SemanticTurnResponse: ...
+
+
+@runtime_checkable
+class InvestigationLookupModel(Protocol):
+    @property
+    def supports_investigation_lookup(self) -> bool: ...
+
+
+@runtime_checkable
+class InvestigationSearchModel(InlineSearchCapableModel, InvestigationLookupModel, Protocol):
+    def deliberate_with_search(
+        self,
+        request: SemanticTurnRequest,
+        execute_search: InlineSearchExecutor,
+        current_turn: Callable[[], SemanticTurnRequest],
+        lookup_investigations: Callable[[dict[str, object]], dict[str, object]] | None = None,
+    ) -> SemanticTurnResponse: ...
+
+
+@runtime_checkable
+class PreflightModel(Protocol):
+    def preflight(self, request: SemanticTurnRequest) -> object: ...
+
+
+@runtime_checkable
+class PromptRenderer(Protocol):
+    def render_prompt(self, request: SemanticTurnRequest) -> str: ...
+
+
+@runtime_checkable
+class PayloadRenderer(Protocol):
+    def render_payload(self, request: SemanticTurnRequest) -> dict[str, object]: ...
+
+
+@runtime_checkable
+class DeadlineModel(Protocol):
+    @property
+    def call_timeout_seconds(self) -> float: ...

@@ -22,9 +22,9 @@ from fyralis.objects import (
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.retrieval.postgres import _load_state
 from tests.evidence.conftest import candidate
-from tests.objects.test_identity_core import context
-from tests.objects.test_identity_sequences import output, setup_source
-from tests.objects.test_postgres_registry import _principal, _register
+from tests.support.objects_identity_core import context
+from tests.support.objects_identity_sequences import output, setup_source
+from tests.support.objects_postgres_registry import _principal, _register
 
 
 @pytest.mark.parametrize(

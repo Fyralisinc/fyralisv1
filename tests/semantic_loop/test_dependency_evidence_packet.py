@@ -15,7 +15,7 @@ from fyralis.semantic_loop.runtime import (
 )
 from fyralis.semantic_loop.types import SemanticPhase, SemanticToolName
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
-from tests.semantic_loop.test_runtime_state_entry_routing import _target
+from tests.support.semantic_loop_runtime_state_entry_routing import _target
 
 
 @pytest.mark.parametrize("scope", ["direct", "affected_existing", "visible_support_only"])

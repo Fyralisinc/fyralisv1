@@ -12,8 +12,8 @@ from fyralis.connectors.slack import (
     normalize_slack_capture_v1,
     slack_configuration_digest_v1,
 )
-from tests.connectors.test_slack_trial_acquisition import config
-from tests.connectors.test_source_http import mock_source
+from tests.support.connectors_slack_trial_acquisition import config
+from tests.support.connectors_source_http import mock_source
 
 
 def _response(value: object) -> tuple[int, dict[str, str], bytes]:

@@ -10,9 +10,13 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from fyralis.evaluation import EvaluationCallRecord, EvaluationOnlyModelAdapter
 from fyralis.foundation import HandleKind, RunHandle, RunId, TenantId
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    ModelCallRecord,
+)
 from fyralis.retrieval import (
     BootstrapMode,
     BudgetReport,
@@ -292,7 +296,7 @@ def _write_immutable(path: Path, receipt: dict[str, object]) -> None:
             raise RuntimeError(f"refusing to overwrite a differing receipt: {path}") from None
 
 
-def _call_record(record: EvaluationCallRecord) -> dict[str, object]:
+def _call_record(record: ModelCallRecord) -> dict[str, object]:
     return {
         "ordinal": record.ordinal,
         "semantic_phase": record.semantic_phase,
@@ -328,7 +332,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--authorize-live is required for this capped three-call assay")
 
     requests = _requests()
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         CodexCliProvider(
             CodexCliConfig(
                 model=args.model,

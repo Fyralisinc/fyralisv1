@@ -17,14 +17,25 @@ from psycopg import sql
 from pydantic import JsonValue
 
 from fyralis.app import compose_runtime
-from fyralis.app.companyyear import MutableCorpusClock, ProviderFreeCorpusModel
-from fyralis.evaluation.model_adapter import EvaluationCallRecord, EvaluationOnlyModelAdapter
-from fyralis.evaluation.world_model_benchmark import (
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    ModelCallRecord,
+)
+from fyralis.semantic_loop import (
+    STATE_ONLY_PROMPT_VERSION,
+    STATE_ONLY_PROTOCOL_VERSION,
+    SemanticExecutionConfig,
+    SemanticModel,
+)
+from fyralis_evaluation.companyyear import MutableCorpusClock, ProviderFreeCorpusModel
+from fyralis_evaluation.world_model_benchmark import (
     BenchmarkSubmission,
     WorldModelBenchmark,
     score_submission,
 )
-from fyralis.evaluation.world_model_runtime import (
+from fyralis_evaluation.world_model_runtime import (
     CodexWorldModelProjector,
     CodexWorldModelProjectorConfig,
     FyralisWorldModelRunner,
@@ -36,13 +47,6 @@ from fyralis.evaluation.world_model_runtime import (
     diagnose_submission,
     project_and_score,
     validate_projection_fidelity,
-)
-from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.semantic_loop import (
-    STATE_ONLY_PROMPT_VERSION,
-    STATE_ONLY_PROTOCOL_VERSION,
-    SemanticExecutionConfig,
-    SemanticModel,
 )
 from scripts.migrate import apply_migrations
 
@@ -78,10 +82,10 @@ def main() -> None:
 
     execution_id = args.execution_id or f"wm-{uuid.uuid4().hex[:16]}"
     delegate, provider_id, model_version = _system_model(args)
-    call_adapter: EvaluationOnlyModelAdapter | None = None
+    call_adapter: BudgetedModelAdapter | None = None
     model: SemanticModel = delegate
     if args.provider == "codex-cli":
-        call_adapter = EvaluationOnlyModelAdapter(
+        call_adapter = BudgetedModelAdapter(
             delegate,
             physical_call_limit=args.physical_call_limit,
             rendered_prompt_character_limit=args.rendered_prompt_character_limit,
@@ -246,7 +250,7 @@ def _semantic_config(provider_id: str, model_version: str) -> SemanticExecutionC
     )
 
 
-def _jsonable_call_record(record: EvaluationCallRecord) -> dict[str, JsonValue]:
+def _jsonable_call_record(record: ModelCallRecord) -> dict[str, JsonValue]:
     payload = json.loads(
         json.dumps(
             asdict(record),

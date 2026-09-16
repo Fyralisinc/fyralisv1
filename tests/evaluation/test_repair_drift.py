@@ -3,20 +3,20 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.evaluation import (
-    observations_from_persisted_attempts,
-    observe_repair_drift,
-    summarize_repair_drift,
-)
 from fyralis.foundation import HandleKind, RunHandle
 from fyralis.semantic_loop import (
     NoChangeCall,
     RememberCall,
-    SemanticFinalization,
     SemanticTurnResponse,
     StateEntryAdd,
     UpdateObjectStateCall,
 )
+from fyralis_evaluation import (
+    observations_from_persisted_attempts,
+    observe_repair_drift,
+    summarize_repair_drift,
+)
+from fyralis_evaluation.repair_drift import persisted_response
 
 FIXTURE = (
     Path(__file__).parents[1]
@@ -40,7 +40,7 @@ def test_legacy_summary_receipts_are_reported_as_incompatible_not_upgraded() -> 
 
 def _observed_response() -> SemanticTurnResponse:
     payload = json.loads(FIXTURE.read_text())
-    return SemanticTurnResponse.model_validate_json(json.dumps(payload["response_json"]))
+    return persisted_response(payload["response_json"])
 
 
 def _repair(action_count: int, *, preserve_multi: bool = False) -> SemanticTurnResponse:
@@ -65,7 +65,7 @@ def _repair(action_count: int, *, preserve_multi: bool = False) -> SemanticTurnR
             citations = list(tokens[8:10])
         markers = " ".join(f"⟦{token}⟧" for token in citations)
         actions.append(RememberCall(statement=f"Repaired statement {ordinal + 1}. {markers}"))
-    return SemanticTurnResponse(finalization=SemanticFinalization(actions=tuple(actions)))
+    return SemanticTurnResponse(calls=(*tuple(actions),))
 
 
 def test_observed_companyyear_repair_drift_is_measured_without_meanings() -> None:
@@ -134,7 +134,6 @@ def test_persisted_local_repair_is_scored_after_frozen_sibling_recombination() -
                 object=atlas,
                 add=(
                     StateEntryAdd(
-
                         dimension="approval status",
                         statement="It remains approved. ⟦evidence-one⟧",
                         basis_evidence_handles=(evidence,),
@@ -149,7 +148,6 @@ def test_persisted_local_repair_is_scored_after_frozen_sibling_recombination() -
                 object=atlas,
                 add=(
                     StateEntryAdd(
-
                         dimension="approval status",
                         statement="Atlas remains approved. ⟦evidence-one⟧",
                         basis_evidence_handles=(evidence,),

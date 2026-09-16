@@ -4,7 +4,7 @@ import pytest
 
 from fyralis.providers.learning_handles import LearningHandles, learning_acknowledgement
 from fyralis.providers.learning_material import MaterialContext, material_context, read_material
-from tests.providers.test_learning_material import request_with_entries
+from tests.support.providers_learning_material import request_with_entries
 
 
 def test_handles_are_typed_stable_and_source_text_is_not_translated():

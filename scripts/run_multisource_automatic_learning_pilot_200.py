@@ -10,9 +10,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-from fyralis.app.companyyear_bundle import json_digest, write_immutable_json
-from fyralis.evaluation import NativeSourceRecord
 from fyralis.semantic_loop import LearningDiscoveryOutput
+from fyralis_evaluation import NativeSourceRecord
+from fyralis_evaluation.companyyear_bundle import json_digest, write_immutable_json
 from scripts import run_chronological_automatic_learning_live_canary as chronological
 from scripts import run_full_system_e2e_100 as full
 

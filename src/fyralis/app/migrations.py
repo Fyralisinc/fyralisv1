@@ -250,21 +250,7 @@ def apply_migrations(
             applied_component = {
                 identity for identity in applied_checksums if identity[0] == component.name
             }
-            # The source branch shipped these components before the independent identity
-            # hold and inquiry repair existed. Accept that known history as well as the
-            # current order; unknown migrations, changed checksums and other gaps still fail.
-            branch_gap = {
-                "evidence": "evidence/008_identity_route_hold.sql",
-                "semantic_runs": "semantic_runs/034_learning_inquiry_basis_repair.sql",
-            }.get(component.name)
-            source_order = [item for item in expected_component if item[1] != branch_gap]
-            is_current_prefix = applied_component == set(
-                expected_component[: len(applied_component)]
-            )
-            is_source_prefix = branch_gap is not None and applied_component == set(
-                source_order[: len(applied_component)]
-            )
-            if not is_current_prefix and not is_source_prefix:
+            if applied_component != set(expected_component[: len(applied_component)]):
                 raise RuntimeError(
                     f"database applied migrations are not an artifact-order prefix: "
                     f"{component.name}"

@@ -1,20 +1,13 @@
 import hashlib
 import json
-import os
 import re
-import signal
 import subprocess
 import tempfile
-import time
-from collections import deque
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager, suppress
-from dataclasses import dataclass
-from datetime import UTC, datetime
+from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
 from pydantic import ValidationError
 
@@ -31,11 +24,23 @@ from fyralis.objects import (
     validate_identity_output,
 )
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+from fyralis.providers.codex_transport import (
+    CodexCliConfig,
+    CodexCliExecutionError,
+    CodexCliProtocolError,
+    CodexCliTimeout,
+    CodexCliUnavailable,
+    ProcessRunner,
+    ToolProcessRunner,
+    _command,
+    _failure_category,
+    _output_diagnostics,
+    _run_process,
+)
 from fyralis.providers.identity_batch import (
     IdentityBatchDecisions,
     IdentityBatchLookup,
     joint_identity_schema,
-    resolve_initial_state,
 )
 from fyralis.providers.identity_wire import (
     COMPACT_IDENTITY_GUIDANCE,
@@ -77,8 +82,6 @@ from fyralis.semantic_loop import (
     LearningHypothesisBatchRequest,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
-    LearningModelOutput,
-    LearningModelRequest,
     NoChangeCall,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateEntryHandle,
@@ -114,96 +117,11 @@ from fyralis.semantic_loop import (
     render_learning_discovery_prompt,
     render_learning_hypothesis_batch_prompt,
     render_learning_hypothesis_prompt,
-    render_learning_prompt,
+    resolve_initial_state,
     validate_learning_hypothesis_batch_output,
 )
 
-_REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 _MAX_RESPONSE_BYTES = 1_000_000
-_DIAGNOSTIC_HEARTBEAT_SECONDS = 15
-
-
-class CodexCliProviderError(RuntimeError):
-    """Base failure for the evaluation-only Codex CLI transport."""
-
-    failure_category = "provider_unclassified"
-
-    def __init__(self, message: str, *, failure_category: str | None = None) -> None:
-        super().__init__(message)
-        if failure_category is not None:
-            self.failure_category = failure_category
-
-
-class CodexCliUnavailable(CodexCliProviderError):
-    """The configured Codex CLI executable could not be started."""
-
-    failure_category = "transport_unavailable"
-
-
-class CodexCliTimeout(CodexCliProviderError):
-    """The Codex CLI did not finish within the configured deadline."""
-
-    failure_category = "transport_timeout"
-
-    def __init__(
-        self,
-        message: str,
-        *,
-        failure_category: str | None = None,
-        diagnostics: dict[str, object] | None = None,
-    ) -> None:
-        super().__init__(message, failure_category=failure_category)
-        self.diagnostics = diagnostics or {}
-
-
-class CodexCliExecutionError(CodexCliProviderError):
-    """The Codex CLI exited without a usable final response."""
-
-    failure_category = "execution_unclassified"
-
-
-class CodexCliProtocolError(CodexCliProviderError):
-    """The Codex CLI final response violated the Semantic Model contract."""
-
-    failure_category = "protocol_unclassified"
-
-    def __init__(
-        self,
-        message: str,
-        *,
-        failure_category: str | None = None,
-        diagnostic_response_bytes: bytes | None = None,
-    ) -> None:
-        super().__init__(message, failure_category=failure_category)
-        self.diagnostic_response_bytes = diagnostic_response_bytes
-
-
-@dataclass(frozen=True)
-class CodexCliConfig:
-    """Frozen settings for one explicitly selected Codex CLI model lane."""
-
-    model: str = "gpt-5.6-sol"
-    reasoning_effort: str = "medium"
-    timeout_seconds: float = 120.0
-    executable: str = "codex"
-
-    def __post_init__(self) -> None:
-        if not self.model.strip():
-            raise ValueError("Codex CLI model must be nonempty")
-        if self.reasoning_effort not in _REASONING_EFFORTS:
-            raise ValueError(
-                f"Codex CLI reasoning_effort must be one of {', '.join(sorted(_REASONING_EFFORTS))}"
-            )
-        if self.timeout_seconds <= 0:
-            raise ValueError("Codex CLI timeout_seconds must be positive")
-        if not self.executable.strip():
-            raise ValueError("Codex CLI executable must be nonempty")
-
-
-ProcessRunner = Callable[[tuple[str, ...], str, Path, float], subprocess.CompletedProcess[str]]
-ToolProcessRunner = Callable[
-    [tuple[str, ...], str, Path, float, dict[str, str]], subprocess.CompletedProcess[str]
-]
 
 
 class CodexCliProvider:
@@ -241,6 +159,10 @@ class CodexCliProvider:
         self._mcp_event_sink = mcp_event_sink
         self._mcp_tool_result_sink = mcp_tool_result_sink
         self._mcp_event_context = dict(mcp_event_context or {})
+
+    @property
+    def call_timeout_seconds(self) -> float:
+        return self.config.timeout_seconds
 
     @property
     def model_version(self) -> str:
@@ -616,7 +538,7 @@ means retain prior context, never replace it with an empty view. Never treat an 
 as new.
 """
         )
-        from fyralis.providers import question_review
+        from fyralis.semantic_loop import question_review
 
         output_start = prompt.index("\nOUTPUT SHAPE\n")
         output_end = prompt.index("\nBELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n", output_start)
@@ -1021,66 +943,6 @@ as new.
                 )
             return response_bytes
 
-    def learn(self, request: LearningModelRequest) -> LearningModelOutput:
-        """Run one explicit Learning decision through the same stateless transport."""
-
-        prompt = render_learning_prompt(request)
-        with tempfile.TemporaryDirectory(prefix="fyralis-learning-codex-cli-") as directory:
-            workspace = Path(directory)
-            schema_path = workspace / "learning-response.schema.json"
-            response_path = workspace / "learning-response.json"
-            schema_path.write_text(json.dumps(_learning_output_schema()), encoding="utf-8")
-            command = _command(self.config, workspace, schema_path, response_path)
-            try:
-                completed = self._runner(
-                    command,
-                    prompt,
-                    workspace,
-                    self.config.timeout_seconds,
-                )
-            except FileNotFoundError as error:
-                raise CodexCliUnavailable(
-                    f"Codex CLI executable {self.config.executable!r} was not found"
-                ) from error
-            except subprocess.TimeoutExpired as error:
-                raise CodexCliTimeout(
-                    f"Codex CLI exceeded the {self.config.timeout_seconds:g}s deadline",
-                    diagnostics=_output_diagnostics(error.output, error.stderr),
-                ) from None
-            except OSError as error:
-                raise CodexCliExecutionError(
-                    "Codex CLI process could not be started",
-                    failure_category="transport_start_failed",
-                ) from error
-
-            if completed.returncode != 0:
-                category = _failure_category(completed.stderr)
-                raise CodexCliExecutionError(
-                    f"Codex CLI exited with status {completed.returncode}; "
-                    f"failure_category={category}; provider output was not admitted",
-                    failure_category=f"execution_{category}",
-                )
-            try:
-                response_bytes = response_path.read_bytes()
-            except OSError as error:
-                raise CodexCliProtocolError(
-                    "Codex CLI completed without a readable Learning response",
-                    failure_category="protocol_missing_learning_response",
-                ) from error
-            if len(response_bytes) > _MAX_RESPONSE_BYTES:
-                raise CodexCliProtocolError(
-                    "Codex CLI Learning response exceeded the size limit",
-                    failure_category="protocol_learning_response_too_large",
-                )
-            try:
-                return LearningModelOutput.model_validate_json(response_bytes)
-            except ValidationError as error:
-                issues = ",".join(_learning_validation_issues(error))
-                raise CodexCliProtocolError(
-                    f"Codex CLI Learning response violated the contract: {issues}",
-                    failure_category="protocol_learning_response_invalid",
-                ) from None
-
     def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
         """Discover a bounded set of falsifiable seeds from one fixed frontier."""
 
@@ -1168,11 +1030,9 @@ as new.
         Callable[[object], dict[str, object]],
         Callable[[], LearningHypothesisOutput | None],
     ]:
-        from fyralis.semantic_loop.learning_inquiry_repair import (
+        from fyralis.semantic_loop import (
             INQUIRY_BASIS_REPAIR_GUIDANCE,
             prepare_inquiry_basis_repair,
-        )
-        from fyralis.semantic_loop.learning_reference_repair import (
             prepare_reference_repair,
             unsupported_quote_feedback,
         )
@@ -1302,7 +1162,7 @@ as new.
                 return rejection
             # An exception may leave publication indeterminate. Never invoke the callback again.
             terminal_rejection = True
-            from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
+            from fyralis.semantic_loop import ObjectLocalStateConflict
 
             try:
                 receipt = submit_result(output)
@@ -1547,7 +1407,7 @@ as new.
                 learning_acknowledgement(callbacks[seed_id][1](handles.decode(envelope)), seed_id)
             )
 
-        from fyralis.semantic_loop.scientific_learning import (
+        from fyralis.semantic_loop import (
             learning_discovery_instructions,
             learning_hypothesis_instructions,
         )
@@ -1717,56 +1577,6 @@ as new.
         """Return the compact semantic projection embedded in the provider prompt."""
 
         return _provider_payload(request)
-
-
-def _command(
-    config: CodexCliConfig,
-    workspace: Path,
-    schema_path: Path,
-    response_path: Path,
-) -> tuple[str, ...]:
-    return (
-        config.executable,
-        "exec",
-        "--ephemeral",
-        "--json",
-        "--ignore-user-config",
-        "--ignore-rules",
-        "--skip-git-repo-check",
-        "--sandbox",
-        "read-only",
-        "--color",
-        "never",
-        "--enable",
-        "code_mode",
-        "--enable",
-        "code_mode_only",
-        "--disable",
-        "shell_tool",
-        "--disable",
-        "unified_exec",
-        "--disable",
-        "apps",
-        "--disable",
-        "multi_agent",
-        "--config",
-        'approval_policy="never"',
-        "--config",
-        'web_search="disabled"',
-        "--config",
-        'shell_environment_policy.inherit="none"',
-        "--model",
-        config.model,
-        "--config",
-        f'model_reasoning_effort="{config.reasoning_effort}"',
-        "--cd",
-        str(workspace),
-        "--output-schema",
-        str(schema_path),
-        "--output-last-message",
-        str(response_path),
-        "-",
-    )
 
 
 _REFERENCE_GUIDANCE = (
@@ -3001,326 +2811,6 @@ def _semantic_text(
     return "\n".join(text)
 
 
-def _run_process(
-    command: tuple[str, ...],
-    prompt: str,
-    workspace: Path,
-    timeout_seconds: float,
-    *,
-    child_environment: dict[str, str] | None = None,
-    diagnostic_sink: Callable[[dict[str, object]], None] | None = None,
-) -> subprocess.CompletedProcess[str]:
-    # CLI events are observations, not backend request receipts. Retain only bounded,
-    # credential-redacted error text, never agent messages, reasoning or tool output.
-    # Persisted metadata is bounded; communicate still buffers the raw streams in memory.
-    started = time.monotonic()
-    call_id = str(uuid4())
-    stage = (
-        Path(command[command.index("--output-schema") + 1]).name
-        if "--output-schema" in command
-        else "unspecified"
-    )
-    tail: deque[dict[str, object]] = deque(maxlen=32)
-    event_count = 0
-    offset = 0
-    last_heartbeat = started
-
-    def emit(kind: str, **fields: object) -> None:
-        if diagnostic_sink is not None:
-            diagnostic_sink(
-                {
-                    "call_id": call_id,
-                    "stage": stage,
-                    "observed_at": datetime.now(UTC).isoformat(),
-                    "elapsed_seconds": round(time.monotonic() - started, 3),
-                    "event": kind,
-                    **fields,
-                }
-            )
-
-    def observe(output: str | bytes | None) -> None:
-        nonlocal offset, event_count
-        raw = _output_bytes(output)
-        end = raw.rfind(b"\n") + 1
-        for line in raw[offset:end].splitlines():
-            event = _safe_progress_event(line)
-            if event is None:
-                continue
-            event_count += 1
-            tail.append({"elapsed_seconds": round(time.monotonic() - started, 3), **event})
-            if event_count <= 128:
-                emit("cli_progress", **event)
-        offset = end
-
-    process = subprocess.Popen(
-        command,
-        stdin=subprocess.PIPE,
-        cwd=workspace,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        start_new_session=True,
-        env=None if child_environment is None else {**os.environ, **child_environment},
-    )
-    try:
-        emit("process_started", timeout_seconds=timeout_seconds, pid=process.pid)
-        first = True
-        while True:
-            remaining = timeout_seconds - (time.monotonic() - started)
-            try:
-                stdout, stderr = process.communicate(
-                    input=prompt if first else None, timeout=max(0, min(1.0, remaining))
-                )
-                observe(stdout)
-                emit(
-                    "process_completed",
-                    returncode=process.returncode,
-                    cli_event_count=event_count,
-                    cli_event_tail=list(tail),
-                    **_output_diagnostics(stdout, stderr),
-                )
-                break
-            except subprocess.TimeoutExpired as error:
-                first = False
-                observe(error.output)
-                now = time.monotonic()
-                if now - started >= timeout_seconds:
-                    stdout, stderr = _terminate_process_group(process)
-                    observe(stdout)
-                    diagnostics = {
-                        "call_id": call_id,
-                        "stage": stage,
-                        "timeout_seconds": timeout_seconds,
-                        "elapsed_seconds": round(time.monotonic() - started, 3),
-                        "returncode": process.returncode,
-                        "cli_event_count": event_count,
-                        "cli_event_tail": list(tail),
-                        **_output_diagnostics(stdout, stderr),
-                    }
-                    emit("process_timeout", diagnostics=diagnostics)
-                    raise CodexCliTimeout(
-                        f"Codex CLI exceeded the {timeout_seconds:g}s deadline",
-                        diagnostics=diagnostics,
-                    ) from None
-                if now - last_heartbeat >= _DIAGNOSTIC_HEARTBEAT_SECONDS:
-                    emit(
-                        "process_waiting",
-                        process_returncode=process.poll(),
-                        cli_event_count=event_count,
-                        **_output_diagnostics(error.output, error.stderr),
-                    )
-                    last_heartbeat = now
-    except BaseException:
-        # Sink failures and cancellation must not leave a billable process running either.
-        if process.poll() is None:
-            _terminate_process_group(process)
-        raise
-    return subprocess.CompletedProcess(command, process.returncode, stdout=None, stderr=stderr)
-
-
-def _terminate_process_group(process: subprocess.Popen[str]) -> tuple[str, str]:
-    """Terminate the wrapper and every provider child before reporting a timeout."""
-
-    with suppress(ProcessLookupError):
-        os.killpg(process.pid, signal.SIGTERM)
-    try:
-        return process.communicate(timeout=1)
-    except subprocess.TimeoutExpired:
-        pass
-    with suppress(ProcessLookupError):
-        os.killpg(process.pid, signal.SIGKILL)
-    return process.communicate()
-
-
-def _output_bytes(output: str | bytes | None) -> bytes:
-    return output.encode("utf-8") if isinstance(output, str) else output or b""
-
-
-def _redacted_diagnostic_text(value: str) -> str:
-    """Keep a small error excerpt, removing common credential and URL secret forms."""
-
-    value = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", value)
-    value = re.sub(r"(?i)\b(?:bearer|basic)\s+\S+", "[redacted authorization]", value)
-    value = re.sub(
-        r"""(?i)(["']?(?:[\w-]*(?:token|password|secret|api[_-]?key)|authorization|cookie)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)""",
-        r"\1[redacted]",
-        value,
-    )
-    value = re.sub(
-        r"\b(?:sk-[\w-]+|eyJ[\w-]+\.[\w-]+\.[\w-]+|secret-[\w-]+)\b", "[redacted]", value
-    )
-    value = re.sub(r"(https?://)[^\s/@]+:[^\s/@]+@", r"\1[redacted]@", value)
-    value = re.sub(r"(https?://[^\s?]+)\?[^\s]+", r"\1?[redacted]", value)
-    return value[-2_000:]
-
-
-def _output_diagnostics(
-    stdout: str | bytes | None, stderr: str | bytes | None
-) -> dict[str, object]:
-    raw = _output_bytes(stderr)
-    normalized = raw.decode("utf-8", errors="replace").lower()
-    return {
-        "stdout_bytes": len(_output_bytes(stdout)),
-        "stderr_bytes": len(raw),
-        "stderr_excerpt": _redacted_diagnostic_text(raw.decode("utf-8", errors="replace")),
-        "stderr_category": _failure_category(normalized),
-        "stderr_markers": [
-            marker
-            for marker in (
-                "reconnecting",
-                "retrying",
-                "stream disconnected",
-                "timeout",
-                "401",
-                "429",
-                "rate limit",
-                "invalid_json_schema",
-                "connection",
-                "network",
-            )
-            if _diagnostic_marker_present(normalized, marker)
-        ],
-        "raw_output_omitted": True,
-    }
-
-
-def _safe_progress_event(line: bytes) -> dict[str, object] | None:
-    try:
-        value = json.loads(line)
-    except (ValueError, UnicodeDecodeError):
-        return None
-    if not isinstance(value, dict):
-        return None
-    kind = value.get("type")
-    if kind not in (
-        "thread.started",
-        "turn.started",
-        "turn.completed",
-        "turn.failed",
-        "item.started",
-        "item.updated",
-        "item.completed",
-        "error",
-    ):
-        return None
-    result: dict[str, object] = {"cli_event": kind}
-    for key in ("thread_id", "request_id", "response_id"):
-        identifier = value.get(key)
-        if isinstance(identifier, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", identifier):
-            result[key] = identifier
-    item = value.get("item")
-    if isinstance(item, dict):
-        if item.get("type") in (
-            "agent_message",
-            "reasoning",
-            "command_execution",
-            "file_change",
-            "mcp_tool_call",
-            "web_search",
-            "todo_list",
-            "error",
-        ):
-            result["item_type"] = item["type"]
-        if item.get("status") in ("in_progress", "completed", "failed"):
-            result["item_status"] = item["status"]
-    if isinstance(item, dict) and item.get("type") == "mcp_tool_call":
-        for key in ("server", "tool"):
-            tool_identity = item.get(key)
-            if isinstance(tool_identity, str) and re.fullmatch(
-                r"[a-zA-Z0-9_.:/-]{1,160}", tool_identity
-            ):
-                result["mcp_" + key] = tool_identity
-        tool_result = item.get("result")
-        structured = (
-            tool_result.get("structured_content", tool_result.get("structuredContent"))
-            if isinstance(tool_result, dict)
-            else None
-        )
-        if isinstance(structured, dict) and structured.get("status") == "rejected":
-            result["submission_status"] = "rejected"
-            for key in ("unfinished_source", "pending_sources", "accepted"):
-                if key in structured:
-                    result[key] = structured[key]
-            if isinstance(structured.get("error"), str):
-                result["error_message"] = _redacted_diagnostic_text(structured["error"])
-        if isinstance(item.get("id"), str):
-            result["tool_call_id"] = item["id"]
-        error = item.get("error")
-        message = error.get("message") if isinstance(error, dict) else error
-        if not isinstance(message, str) and item.get("status") == "failed":
-            tool_result = item.get("result")
-            content = tool_result.get("content") if isinstance(tool_result, dict) else None
-            if isinstance(content, list):
-                messages = [
-                    block.get("text")
-                    for block in content
-                    if isinstance(block, dict)
-                    and block.get("type") == "text"
-                    and isinstance(block.get("text"), str)
-                ]
-                if messages:
-                    message = "\n".join(text for text in messages if isinstance(text, str))
-        if isinstance(message, str):
-            result["error_message"] = _redacted_diagnostic_text(message)
-    if kind in ("error", "turn.failed") or (isinstance(item, dict) and item.get("type") == "error"):
-        result["error_markers"] = _output_diagnostics(None, line)["stderr_markers"]
-        error = item if isinstance(item, dict) and item.get("type") == "error" else value
-        nested = error.get("error")
-        if isinstance(nested, dict):
-            error = nested
-        message = error.get("message", error.get("text"))
-        if isinstance(message, str):
-            result["error_message"] = _redacted_diagnostic_text(message)
-    usage = value.get("usage")
-    if kind == "turn.completed" and isinstance(usage, dict):
-        result["usage"] = {
-            key: usage[key]
-            for key in (
-                "input_tokens",
-                "cached_input_tokens",
-                "output_tokens",
-                "reasoning_output_tokens",
-            )
-            if type(usage.get(key)) is int and usage[key] >= 0
-        }
-    return result
-
-
-def _diagnostic_marker_present(text: str, marker: str) -> bool:
-    if marker in ("401", "429"):
-        return re.search(r"(?<![\w./-])" + marker + r"(?![\w/-]|\.\d)", text) is not None
-    return marker in text
-
-
-def _failure_category(stderr: str | None) -> str:
-    normalized = (stderr or "").lower()
-    # Prefer the explicit provider diagnostic; incidental timestamp digits are not HTTP codes.
-    if "invalid_json_schema" in normalized or "response schema" in normalized:
-        return "response_schema"
-    if _diagnostic_marker_present(normalized, "401") or any(
-        marker in normalized for marker in ("authentication", "not logged in")
-    ):
-        return "authentication"
-    if any(
-        marker in normalized
-        for marker in (
-            "model_not_found",
-            "model is unavailable",
-            "requested model is unavailable",
-            "unsupported model",
-            "does not have access to model",
-        )
-    ):
-        return "model_unavailable"
-    if _diagnostic_marker_present(normalized, "429") or "rate limit" in normalized:
-        return "rate_limit"
-    if any(marker in normalized for marker in ("connection", "network", "request failed")):
-        return "network"
-    if any(marker in normalized for marker in ("config", "feature", "invalid value")):
-        return "configuration"
-    return "unclassified"
-
-
 def _strict_output_schema(request: SemanticTurnRequest) -> dict[str, object]:
     """Return the smallest strict transport schema legal for this exact turn."""
 
@@ -3634,67 +3124,6 @@ def _belief_reconciliation_output_schema(
         )
     variants.append(finalization)
     return _object_schema({"response": {"anyOf": variants}})
-
-
-def _learning_output_schema() -> dict[str, object]:
-    """Strict schema with every field explicit, including null/empty transition fields."""
-
-    nullable_string: dict[str, object] = {
-        "anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
-    }
-    nullable_state_statement: dict[str, object] = {
-        "anyOf": [
-            {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": MAX_OBJECT_STATE_ENTRY_CHARACTERS - len("Qualified synthesis: "),
-            },
-            {"type": "null"},
-        ]
-    }
-    short_strings: dict[str, object] = {
-        "type": "array",
-        "items": {"type": "string", "minLength": 1},
-        "maxItems": 64,
-    }
-    properties: dict[str, object] = {
-        "decision": {"type": "string", "enum": ["no_candidate", "transition"]},
-        "operation": {
-            "anyOf": [
-                {"type": "string", "enum": ["add", "revise", "close"]},
-                {"type": "null"},
-            ]
-        },
-        "dimension": {
-            "anyOf": [
-                {"type": "string", "minLength": 1, "maxLength": 200},
-                {"type": "null"},
-            ]
-        },
-        "statement": nullable_state_statement,
-        "owner_object_id": nullable_string,
-        "target_entry_version_id": nullable_string,
-        "basis_trajectory_ids": {**short_strings, "maxItems": 12},
-        "basis_entry_version_ids": short_strings,
-        "counterexample_trajectory_ids": {**short_strings, "maxItems": 12},
-        "close_disposition": {
-            "anyOf": [
-                {
-                    "type": "string",
-                    "enum": ["resolved", "retracted", "no_longer_current"],
-                },
-                {"type": "null"},
-            ]
-        },
-        "close_reason": nullable_string,
-        "reason": {"type": "string", "minLength": 1, "maxLength": 1_000},
-    }
-    return {
-        "type": "object",
-        "additionalProperties": False,
-        "properties": properties,
-        "required": list(properties),
-    }
 
 
 def _learning_discovery_schema(request: LearningDiscoveryRequest) -> dict[str, object]:

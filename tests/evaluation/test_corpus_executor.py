@@ -1,4 +1,3 @@
-import gzip
 import hashlib
 import json
 from collections.abc import Callable
@@ -10,7 +9,25 @@ import pytest
 from psycopg import Connection
 
 import fyralis.objects.postgres as object_postgres
-from fyralis.app.companyyear import (
+from fyralis.evidence import EvidenceKind, RevisionCapability
+from fyralis.foundation import Contract, RunId, TenantId
+from fyralis.objects import BindEvidenceRequest
+from fyralis.providers import BudgetedModelAdapter, ScriptedProvider
+from fyralis.retrieval import RetrievalError
+from fyralis.semantic_loop import (
+    STATE_ONLY_PROMPT_VERSION,
+    STATE_ONLY_PROTOCOL_VERSION,
+    NoChangeCall,
+    RememberCall,
+    RunCapability,
+    ScientificLearningFrontierOutcome,
+    ScientificLearningFrontierRequest,
+    ScientificLearningSeedOutcome,
+    ScientificLearningSeedRequest,
+    SemanticTurnResponse,
+)
+from fyralis_evaluation import CanaryQualityThresholds, assess_canary_quality
+from fyralis_evaluation.companyyear import (
     CompanyYearBootstrapPreflightError,
     CompanyYearCorpusExecutor,
     CorpusExecutionConfig,
@@ -27,71 +44,41 @@ from fyralis.app.companyyear import (
     runtime_checkpoint_schedule,
     score_corpus_execution,
 )
-from fyralis.app.companyyear_bundle import (
+from fyralis_evaluation.companyyear_bundle import (
     CorpusExecutionJournal,
-    authoritative_database_semantics,
     canary_batch_observations,
-    canonical_table_counts,
     diagnostic_report,
-    dump_postgres_database,
-    export_tenant_state,
     iter_execution_events,
     load_model_call_records,
     tenant_table_counts,
 )
-from fyralis.evaluation import (
-    CanaryQualityThresholds,
-    EvaluationOnlyModelAdapter,
-    assess_canary_quality,
-)
-from fyralis.evaluation.corpus import CorpusPartition, SemanticSlot
-from fyralis.evaluation.long_horizon import (
-    LongHorizonCheckpoint,
+from fyralis_evaluation.corpus import CorpusPartition
+from fyralis_evaluation.long_horizon import (
     LongHorizonEntity,
     LongHorizonFact,
     LongHorizonMaterializedCompany,
     LongHorizonMaterializedCorpus,
-    LongHorizonOracleEvent,
     LongHorizonQuestion,
     LongHorizonSignal,
-    LongHorizonSignalRole,
     LongHorizonSource,
     OracleOperation,
 )
-from fyralis.evaluation.native_sources import NativeSourceRecord, emit_native_record
-from fyralis.evaluation.scenarios import ExpectedEffect
-from fyralis.evidence import EvidenceKind, RevisionCapability
-from fyralis.foundation import Contract, RunId, SourceInstanceId, TenantId
-from fyralis.objects import BindEvidenceRequest
-from fyralis.providers import ScriptedProvider
-from fyralis.retrieval import RetrievalError
-from fyralis.semantic_loop import (
-    STATE_ONLY_PROMPT_VERSION,
-    STATE_ONLY_PROTOCOL_VERSION,
-    NoChange,
-    RememberCall,
-    RunCapability,
-    ScientificLearningFrontierOutcome,
-    ScientificLearningFrontierRequest,
-    ScientificLearningSeedOutcome,
-    ScientificLearningSeedRequest,
-    SemanticFinalization,
-    SemanticTurnResponse,
+from fyralis_evaluation.native_sources import NativeSourceRecord, emit_native_record
+from tests.support.evaluation_corpus_executor import (
+    CORPUS_DIR,
+    ROOT,
+    _corpus,
+    _tiny_checkpoint,
+    _tiny_oracle,
+    _tiny_signal,
+    _write_models,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
-CORPUS_DIR = ROOT / "artifacts" / "evaluation" / "phase9-long-horizon-v3"
 FAILED_CORPUS_DIR = ROOT / "artifacts" / "evaluation" / "phase9-long-horizon-v2"
 FAILED_LIVE_18K_DIR = (
     ROOT / "artifacts" / "evaluation" / "companyyear-executions" / "open-demo-live-18k-v1"
 )
 DEMO_CORPUS_DIR = ROOT / "artifacts" / "evaluation" / "company-demo-reliability-v1" / "corpus"
-
-
-def _corpus() -> LongHorizonMaterializedCorpus:
-    return LongHorizonMaterializedCorpus.model_validate_json(
-        (CORPUS_DIR / "manifest.json").read_text(encoding="utf-8")
-    )
 
 
 def test_runtime_checkpoint_schedule_physically_strips_hidden_oracle() -> None:
@@ -217,20 +204,17 @@ def test_companyyear_defaults_to_current_state_only_normal_writes(
     assert executor.application.assimilation._config.protocol_version == STATE_ONLY_PROTOCOL_VERSION
 
 
-def test_companyyear_forwards_both_optional_learning_models(
+def test_companyyear_forwards_scientific_learning_model(
     connection_factory: Callable[[], Connection[Any]],
 ) -> None:
     provider = ScriptedProvider(())
 
     executor = CompanyYearCorpusExecutor.compose(
         connection_factory,
-        learning_model=provider,
         scientific_learning_model=provider,
     )
 
-    assert executor.application.learning_loop is not None
     assert executor.application.scientific_learning_loop is not None
-    assert provider.learning_requests == []
     assert provider.learning_discovery_requests == []
     assert provider.learning_hypothesis_requests == []
 
@@ -356,11 +340,7 @@ def test_companyyear_diagnostics_report_frontier_lifecycle_and_compression(
         signal_id="routine-1",
         details={"normalized": {"role": "routine", "content_characters": 42}},
     )
-    response = SemanticTurnResponse(
-        finalization=SemanticFinalization(
-            actions=(RememberCall(statement="Durable pattern. ⟦e1⟧ ⟦e2⟧"),)
-        )
-    )
+    response = SemanticTurnResponse(calls=(RememberCall(statement="Durable pattern. ⟦e1⟧ ⟦e2⟧"),))
     journal.append(
         "runtime_trace",
         "completed",
@@ -1069,120 +1049,6 @@ def test_signal_replay_recovers_partial_binding_commit_without_duplicates(
     assert sum(bool(binding["receipt_replayed"]) for binding in first_bindings) == 1
 
 
-def test_quality_gate_stops_after_a_durable_batch_and_preserves_queryable_state(
-    connection_factory: Callable[[], Connection[Any]],
-    postgres_database_url: str,
-    tmp_path: Path,
-) -> None:
-    corpus = _corpus()
-    company = next(
-        item for item in corpus.companies if item.company.partition == CorpusPartition.OPEN
-    )
-    state_path = tmp_path / "quality-stop-state.json"
-    journal_path = tmp_path / "quality-stop-events.jsonl"
-    config = CorpusExecutionConfig(
-        assimilation_batch_size=20,
-        search_before_finalization=False,
-        canary_quality=CanaryQualityThresholds(
-            window_batches=2,
-            consecutive_failed_windows=1,
-            routine_retention_warning_ppm=0,
-            routine_retention_hard_ppm=0,
-            compression_warning_milli=1_000_000,
-            compression_hard_milli=1_000_000,
-            single_evidence_warning_ppm=0,
-            actions_per_batch_hard=1,
-        ),
-    )
-
-    class RoutineExpansionModel:
-        def deliberate(self, request: Any) -> SemanticTurnResponse:
-            project = next(
-                item for item in request.context.resolved_objects if item.kind == "project"
-            )
-            return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    actions=tuple(
-                        RememberCall(
-                            statement=(
-                                f"{project.canonical_name} has routine observation {ordinal}. "
-                                f"⟦{handle.token}⟧"
-                            )
-                        )
-                        for ordinal, handle in enumerate(
-                            request.context.trigger.evidence_handles,
-                            start=1,
-                        )
-                    )
-                )
-            )
-
-    executor = CompanyYearCorpusExecutor.compose(
-        connection_factory,
-        config=config,
-        model=RoutineExpansionModel(),
-        normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.MEMORY_EDIT}),
-    )
-    execution = {
-        "runtime_digest": "9" * 64,
-        "database_identity": hashlib.sha256(postgres_database_url.encode()).hexdigest(),
-        "state_path": state_path,
-        "execution_id": "quality-stop-proof",
-        "journal_path": journal_path,
-        "max_records": 100,
-    }
-
-    stopped = executor.execute_runtime(CORPUS_DIR, corpus, company, (), **execution)
-    replay = executor.execute_runtime(CORPUS_DIR, corpus, company, (), **execution)
-    receipt = corpus_execution_receipt(stopped, config, ())
-    portable = export_tenant_state(
-        connection_factory,
-        stopped.tenant_id,
-        tmp_path / "quality-stop-state.jsonl.gz",
-    )
-    batches = canary_batch_observations(journal_path)
-    events = tuple(iter_execution_events(journal_path))
-
-    assert stopped.quality_stop is not None
-    assert stopped.quality_stop.reason == "consecutive_quality_windows"
-    assert stopped.completed_at is None
-    assert stopped.next_ordinal == 41
-    assert replay == stopped
-    assert not receipt.completed
-    assert receipt.quality_stop == stopped.quality_stop
-    assert len(batches) == 2
-    assert portable.table_rows["memory.propositions"] > 0
-    assert sum(item.event_type == "quality_gate_stop" for item in events) == 1
-
-    advisory_config = config.model_copy(
-        update={
-            "continue_after_semantic_failure": True,
-            "enforce_quality_stops": False,
-        }
-    )
-    advisory_executor = CompanyYearCorpusExecutor.compose(
-        connection_factory,
-        config=advisory_config,
-        model=RoutineExpansionModel(),
-    )
-    advisory_state = advisory_executor.execute_runtime(
-        CORPUS_DIR,
-        corpus,
-        company,
-        (),
-        runtime_digest="a" * 64,
-        database_identity=hashlib.sha256(postgres_database_url.encode()).hexdigest(),
-        state_path=tmp_path / "quality-advisory-state.json",
-        execution_id="quality-advisory-proof",
-        journal_path=tmp_path / "quality-advisory-events.jsonl",
-        max_records=100,
-    )
-
-    assert advisory_state.quality_stop is None
-    assert advisory_state.completed_at is None
-    assert advisory_state.next_ordinal == 101
-
-
 def test_prompt_limit_stops_without_a_physical_model_call(
     connection_factory: Callable[[], Connection[Any]],
     postgres_database_url: str,
@@ -1207,12 +1073,10 @@ def test_prompt_limit_stops_without_a_physical_model_call(
         def deliberate(self, request: Any) -> SemanticTurnResponse:
             del request
             self.calls += 1
-            return SemanticTurnResponse(
-                finalization=SemanticFinalization(no_change=NoChange(reason="unused"))
-            )
+            return SemanticTurnResponse(calls=(NoChangeCall(reason="unused"),))
 
     provider = OversizedProvider()
-    model = EvaluationOnlyModelAdapter(
+    model = BudgetedModelAdapter(
         provider,
         physical_call_limit=1,
         rendered_prompt_character_limit=100,
@@ -1283,127 +1147,6 @@ def test_prompt_limit_stops_without_a_physical_model_call(
     )
 
 
-def test_native_revision_questions_and_post_runtime_oracle_scoring(
-    connection_factory: Callable[[], Connection[Any]],
-    postgres_database_url: str,
-    tmp_path: Path,
-) -> None:
-    corpus, company = _tiny_revision_corpus(tmp_path)
-    state_path = tmp_path / "revision-state.json"
-    journal_path = tmp_path / "events.jsonl"
-    config = CorpusExecutionConfig(assimilation_batch_size=1)
-    executor = CompanyYearCorpusExecutor.compose(
-        connection_factory,
-        config=config,
-        normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.MEMORY_EDIT}),
-    )
-
-    schedule = runtime_checkpoint_schedule(tmp_path, company)
-    execution = {
-        "runtime_digest": "b" * 64,
-        "database_identity": hashlib.sha256(postgres_database_url.encode()).hexdigest(),
-        "state_path": state_path,
-        "execution_id": "revision-proof",
-        "journal_path": journal_path,
-        "max_records": 1,
-    }
-    first = executor.execute_runtime(
-        tmp_path,
-        corpus,
-        company,
-        schedule,
-        **execution,
-    )
-    state = executor.execute_runtime(
-        tmp_path,
-        corpus,
-        company,
-        schedule,
-        **execution,
-    )
-    scores = score_corpus_execution(executor, tmp_path, company, state)
-    before_question = canonical_table_counts(connection_factory, state.tenant_id)
-    answer = executor.ask_saved_question(
-        state,
-        "What is the current launch date for Project Atlas?",
-    )
-    answer_replay = executor.ask_saved_question(
-        state,
-        "What is the current launch date for Project Atlas?",
-        snapshot=answer.snapshot,
-    )
-    after_question = canonical_table_counts(connection_factory, state.tenant_id)
-    portable = export_tenant_state(
-        connection_factory,
-        state.tenant_id,
-        tmp_path / "tenant-state.jsonl.gz",
-    )
-    database_snapshot = dump_postgres_database(
-        postgres_database_url,
-        tmp_path / "database.dump",
-    )
-    events = tuple(iter_execution_events(journal_path))
-    report = diagnostic_report(journal_path, table_rows=portable.table_rows)
-    database_semantics = authoritative_database_semantics(connection_factory, state.tenant_id)
-
-    assert first.completed_at is None
-    assert first.next_ordinal == 2
-    assert state.completed_at is not None
-    assert state.counters.assimilation_routes == 1
-    assert state.counters.reconciliation_routes == 1
-    assert state.counters.assimilation_workflows == 1
-    assert state.counters.reconciliation_scopes == 1
-    assert state.counters.questions == 2
-    assert state.counters.question_errors == 0
-    assert state.counters.searches == 4
-    assert len(state.checkpoints) == 2
-    assert all(item.questions[0].citation_count == 1 for item in state.checkpoints)
-    assert [item.passed for item in scores] == [True, True]
-    assert all(item.current_facts_matched == 1 for item in scores)
-    assert all(item.stale_oracle_meanings_present == 0 for item in scores)
-    assert "August 16" in answer.rendered_text
-    assert answer_replay.replayed is True
-    assert answer_replay.rendered_text == answer.rendered_text
-    assert answer.searches == 1
-    assert answer.segments[0].citations
-    assert before_question == after_question
-    assert portable.row_count > 0
-    assert portable.table_rows["evidence.items"] == 2
-    assert portable.table_rows["memory.propositions"] == 2
-    assert portable.table_rows["objects.object_source_refs"] == 1
-    assert portable.table_rows["semantic_runs.searches"] == 5
-    assert database_snapshot.bytes > 0
-    assert len(database_snapshot.sha256) == 64
-    assert [item.ordinal for item in events if item.event_type == "signal_processed"] == [1, 2]
-    processed = [item.details for item in events if item.event_type == "signal_processed"]
-    assert [item["author_identity"]["disposition"] for item in processed] == [
-        "source_reference_added",
-        "source_reference_added",
-    ]
-    author_bindings = [
-        next(binding for binding in item["bindings"] if binding["entity_id"] == "person-author")
-        for item in processed
-    ]
-    assert all(item["resolution_basis"] == "source_reference" for item in author_bindings)
-    assert all(item["resolution_kind"] == "resolved" for item in author_bindings)
-    assert all(len(item["object_ids"]) == 1 for item in author_bindings)
-    traces = [item.details for item in events if item.event_type == "runtime_trace"]
-    assert len(traces) == 2
-    assert all(item["semantic_attempts"] for item in traces)
-    assert all(item["semantic_searches"] for item in traces)
-    assert all(item["object_state_quality"]["state_effect_count"] == 0 for item in traces)
-    assert [item["memory_actions"][0]["edit_kind"] for item in traces] == [
-        "remember",
-        "replace",
-    ]
-    assert report["event_type_counts"]["checkpoint_observed"] == 2
-    assert report["source_counts"] == {"wiki": 2}
-    assert report["semantic_routes"] == {"assimilate": 1, "reconcile": 1}
-    assert database_semantics["memory_action_counts"] == {"remember": 1, "replace": 1}
-    assert database_semantics["support_action_count"] == 0
-    assert database_semantics["proposition_evidence_role_counts"] == {"basis": 2}
-
-
 def test_companyyear_discovers_bindings_without_signal_entity_targets(
     connection_factory: Callable[[], Connection[Any]],
     postgres_database_url: str,
@@ -1444,44 +1187,6 @@ def test_companyyear_discovers_bindings_without_signal_entity_targets(
     assert observed["person-author"] == "resolved"
     assert observed["project-001"] == "resolved"
     assert "person-other" not in observed
-
-
-def test_provider_free_evidence_only_scale_lane_does_not_copy_records_to_memory(
-    connection_factory: Callable[[], Connection[Any]],
-    postgres_database_url: str,
-    tmp_path: Path,
-) -> None:
-    corpus, company = _tiny_revision_corpus(tmp_path)
-    state_path = tmp_path / "evidence-only-state.json"
-    config = CorpusExecutionConfig(
-        assimilation_batch_size=1,
-        model_version="provider-free-evidence-only-v1",
-    )
-    executor = CompanyYearCorpusExecutor.compose(
-        connection_factory,
-        config=config,
-        model=ProviderFreeCorpusModel(memory_writes=False),
-        normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.MEMORY_EDIT}),
-    )
-
-    state = executor.execute_runtime(
-        tmp_path,
-        corpus,
-        company,
-        runtime_checkpoint_schedule(tmp_path, company),
-        runtime_digest="e" * 64,
-        database_identity=hashlib.sha256(postgres_database_url.encode()).hexdigest(),
-        state_path=state_path,
-        execution_id="evidence-only-scale-proof",
-    )
-    counts = tenant_table_counts(connection_factory, state.tenant_id)
-
-    assert state.completed_at is not None
-    assert state.counters.semantic_calls == 6
-    assert state.counters.searches == 2
-    assert counts["evidence.items"] == 2
-    assert counts["memory.propositions"] == 0
-    assert counts["semantic_runs.object_local_state_effects"] == 0
 
 
 def test_runtime_resumes_retryable_bootstrap_without_treating_it_as_terminal(
@@ -1681,102 +1386,3 @@ def _tiny_revision_corpus(
         }
     )
     return corpus, company
-
-
-def _tiny_signal(
-    ordinal: int,
-    signal_id: str,
-    revision: str,
-    instant: datetime,
-    content: str,
-    *,
-    predecessor: str | None = None,
-    supersedes: str | None = None,
-    entity_ids: tuple[str, ...] | None = None,
-) -> LongHorizonSignal:
-    return LongHorizonSignal(
-        partition=CorpusPartition.OPEN,
-        company_id="tiny-open",
-        ordinal=ordinal,
-        signal_id=signal_id,
-        occurred_at=instant,
-        arrived_at=instant,
-        source_key="wiki",
-        source_instance_id=SourceInstanceId("tiny-open-wiki"),
-        source_item_key="atlas-launch",
-        source_locator=f"https://confluence.example/atlas/{revision}",
-        revision_key=revision,
-        predecessor_revision_key=predecessor,
-        evidence_kind=EvidenceKind.DOCUMENT,
-        author_id="person-author",
-        role=(
-            LongHorizonSignalRole.REVISION
-            if predecessor is not None
-            else LongHorizonSignalRole.STORY_PRIMARY
-        ),
-        content=content,
-        entity_ids=("person-author", "project-001") if entity_ids is None else entity_ids,
-        narrative_arc_id="atlas-launch",
-        supersedes_signal_id=supersedes,
-    )
-
-
-def _tiny_oracle(
-    signal: LongHorizonSignal,
-    fact: LongHorizonFact,
-    operation: OracleOperation,
-    *,
-    predecessor: str | None = None,
-) -> LongHorizonOracleEvent:
-    return LongHorizonOracleEvent(
-        signal_id=signal.signal_id,
-        signal_ordinal=signal.ordinal,
-        narrative_arc_id="atlas-launch",
-        expected_effects=frozenset(
-            {
-                ExpectedEffect.REMEMBER
-                if operation == OracleOperation.REMEMBER
-                else ExpectedEffect.REPLACE
-            }
-        ),
-        operation=operation,
-        fact=fact,
-        predecessor_meaning=predecessor,
-        slots=(SemanticSlot(label="launch date", required_fragments=(fact.meaning,)),),
-    )
-
-
-def _tiny_checkpoint(
-    checkpoint_id: str,
-    signal: LongHorizonSignal,
-    fact: LongHorizonFact,
-    required: str,
-    forbidden: tuple[str, ...],
-) -> LongHorizonCheckpoint:
-    question = LongHorizonQuestion(
-        question_id=f"question-{signal.revision_key}",
-        after_ordinal=signal.ordinal,
-        as_of=signal.arrived_at,
-        question="What is the current launch date for project-001?",
-        required_fact_keys=(fact.fact_key,),
-        required_fragments=(required,),
-        forbidden_fragments=forbidden,
-    )
-    return LongHorizonCheckpoint(
-        checkpoint_id=checkpoint_id,
-        after_ordinal=signal.ordinal,
-        as_of=signal.arrived_at,
-        current_facts=(fact,),
-        current_fact_digest="d" * 64,
-        public_fact_count=1,
-        compartment_fact_counts={},
-        questions=(question,),
-    )
-
-
-def _write_models(path: Path, records: tuple[Contract, ...]) -> str:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(path, "wt", encoding="utf-8") as stream:
-        for record in records:
-            stream.write(record.model_dump_json() + "\n")
-    return str(path.relative_to(path.parents[1]))

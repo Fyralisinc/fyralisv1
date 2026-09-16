@@ -7,8 +7,8 @@ from fyralis.connectors.notion import (
     normalize_notion_capture_v1,
 )
 from fyralis.connectors.runtime import TrialFileCustody, TrialObservationSpool
-from tests.connectors.test_notion_trial_acquisition import config, fixture
-from tests.connectors.test_source_http import mock_source
+from tests.support.connectors_notion_trial_acquisition import config, fixture
+from tests.support.connectors_source_http import mock_source
 
 
 def test_notion_capture_normalizes_recursive_blocks_into_one_document_observation(tmp_path) -> None:

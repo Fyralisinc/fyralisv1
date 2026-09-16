@@ -8,8 +8,8 @@ from fyralis.objects import (
     ObjectKind,
     RegisterObjectRequest,
 )
-from tests.objects.test_identity_service import NewProject
-from tests.objects.test_postgres_registry import _commit_evidence, _principal
+from tests.support.objects_identity_service import NewProject
+from tests.support.objects_postgres_registry import _commit_evidence, _principal
 
 
 def test_compact_creation_requires_scoped_lookup_and_replays_without_model(

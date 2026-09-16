@@ -10,31 +10,8 @@ from fyralis.objects import (
     ObjectKind,
     ObjectRegistry,
 )
-from tests.objects.test_postgres_registry import _commit_evidence, _principal
-
-
-class NewProject:
-    model_version = "test-new-v1"
-    calls = 0
-
-    def identify(self, context):
-        self.calls += 1
-        name = "Lantern"
-        text = context.trigger.text
-        start = text.index(name)
-        return IdentityOutput(
-            proposals=(
-                IdentityProposal(
-                    mention=Mention(text=name, start=start, end=start + len(name)),
-                    action="create",
-                    local_id="new:1",
-                    name=name,
-                    kind=ObjectKind.PROJECT,
-                    support=(IdentitySupport(evidence_id=context.trigger.evidence_id, quote=text),),
-                    reason="explicit new project",
-                ),
-            )
-        )
+from tests.support.objects_identity_service import NewProject
+from tests.support.objects_postgres_registry import _commit_evidence, _principal
 
 
 def test_atomic_creation_binding_replay_and_private_visibility(

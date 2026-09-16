@@ -21,26 +21,6 @@ from fyralis.connectors import (
     DocumentSyncResult,
     SyntheticRawEvent,
 )
-from fyralis.evaluation import (
-    BiographySignal,
-    BlindedAdjudication,
-    CaseEvaluation,
-    CompanyBiography,
-    EvaluationObservation,
-    FairnessBudget,
-    LiveQualificationLimits,
-    QualificationConfiguration,
-    QualificationCorpus,
-    QualificationCorpusManifest,
-    QualificationReceipt,
-    QualificationThresholds,
-    SemanticEffectScore,
-    SemanticMatcherCalibration,
-    SemanticSlot,
-    SlotScore,
-    UsageAccounting,
-)
-from fyralis.evaluation.baselines import BaselineAnswer, BaselineCase, BaselineItem
 from fyralis.evidence import (
     AppendResult,
     DocumentBlock,
@@ -58,7 +38,13 @@ from fyralis.evidence import (
     SourceDescriptor,
     SourceHead,
 )
-from fyralis.foundation import AccessLabel, PrincipalContext, RunHandle
+from fyralis.foundation import (
+    AccessLabel,
+    FairnessBudget,
+    PrincipalContext,
+    RunHandle,
+    UsageAccounting,
+)
 from fyralis.ingestion import NormalizedEnvelopeV1
 from fyralis.memory import (
     MemoryCommit,
@@ -127,7 +113,6 @@ from fyralis.semantic_loop import (
     SameAsCall,
     SearchCall,
     SemanticExecutionConfig,
-    SemanticFinalization,
     SemanticRunOutcome,
     SemanticRunRequest,
     SemanticTurnRequest,
@@ -238,7 +223,6 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     NoChange,
     Abstain,
     AnswerOutcome,
-    SemanticFinalization,
     SemanticTurnRequest,
     SemanticTurnResponse,
     SemanticExecutionConfig,
@@ -255,32 +239,13 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     AssimilationTelemetry,
     BatchClaim,
     ReconciliationScope,
-    BaselineItem,
-    BaselineCase,
-    BaselineAnswer,
-    SemanticSlot,
-    BiographySignal,
-    CompanyBiography,
-    QualificationCorpusManifest,
-    QualificationCorpus,
     FairnessBudget,
-    LiveQualificationLimits,
-    QualificationConfiguration,
-    SemanticMatcherCalibration,
     UsageAccounting,
-    EvaluationObservation,
-    SlotScore,
-    SemanticEffectScore,
-    BlindedAdjudication,
-    CaseEvaluation,
-    QualificationThresholds,
-    QualificationReceipt,
 )
 
 PUBLIC_PACKAGES = (
     "answering",
     "connectors",
-    "evaluation",
     "evidence",
     "foundation",
     "ingestion",

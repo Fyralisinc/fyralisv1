@@ -2,8 +2,7 @@
 
 import pytest
 
-from fyralis.evaluation.learning_meaning_fixture import fixture_output
-from fyralis.foundation import FrozenClock, ObjectId, RunId
+from fyralis.foundation import FrozenClock, RunId
 from fyralis.objects import ObjectKind
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, RetrievalBudget
 from fyralis.semantic_loop import (
@@ -19,8 +18,6 @@ from fyralis.semantic_loop import (
     SemanticTurnResponse,
 )
 from fyralis.semantic_loop.learning import (
-    LearningStateEntryVersion,
-    LearningTrajectory,
     PostgresLearningStateWriter,
 )
 from fyralis.semantic_loop.runtime import (
@@ -39,30 +36,10 @@ from fyralis.semantic_loop.scientific_learning import (
     ScientificLearningSeedRequest,
     validate_learning_basis,
 )
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
 from tests.retrieval.conftest import register_object
-from tests.semantic_loop.test_question_comparison_coverage import QUESTION, _seed_cases
-
-
-def _cases():
-    return tuple(
-        LearningTrajectory(
-            trajectory_id=f"case-{i}",
-            episode_id=f"object:{i}",
-            access_scope_digest="0" * 64,
-            entries=tuple(
-                LearningStateEntryVersion(
-                    object_id=ObjectId(f"object-{i}"),
-                    state_version=1,
-                    state_effect_digest="1" * 64,
-                    entry_version_id=f"{i}-{dimension}",
-                    dimension=dimension,
-                    statement=f"{dimension} fact.",
-                )
-                for dimension in ("duration", "ownership", "unrelated-deployment")
-            ),
-        )
-        for i in range(3)
-    )
+from tests.support.semantic_loop_claim_support_repair import _cases
+from tests.support.semantic_loop_question_comparison_coverage import QUESTION, _seed_cases
 
 
 def _proposal(basis):
@@ -166,7 +143,8 @@ def test_six_case_learning_and_citation_repair_preserve_comparison(
             )
             assert len(request.trajectories) == 6
             assert len(self.selected) == 12 and len(self.inspected) == 30
-            return fixture_output(request,
+            return fixture_output(
+                request,
                 decision="learned_belief",
                 reason="Compare the six measured January cases.",
                 grounding_trajectory_ids=tuple(c.trajectory_id for c in request.trajectories),

@@ -3,16 +3,14 @@ import os
 import subprocess
 import sys
 import time
-from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
-from fyralis.evaluation import EvaluationOnlyModelAdapter
-from fyralis.evaluation.learning_meaning_fixture import fixture_output
-from fyralis.foundation import HandleKind, ObjectId, RunHandle, RunId, TenantId
+from fyralis.foundation import HandleKind, ObjectId, RunHandle, RunId
 from fyralis.providers import (
+    BudgetedModelAdapter,
     CodexCliConfig,
     CodexCliExecutionError,
     CodexCliProtocolError,
@@ -20,21 +18,17 @@ from fyralis.providers import (
     CodexCliTimeout,
     CodexCliUnavailable,
 )
-from fyralis.providers.codex_cli import _parse_transport_call, _run_process
+from fyralis.providers.codex_cli import _parse_transport_call
+from fyralis.providers.codex_transport import _run_process
 from fyralis.retrieval import (
     BootstrapMode,
-    BudgetReport,
-    ContextBundle,
-    ContextEvidence,
     ContextObject,
-    ContextSource,
     ContextTrigger,
-    CoverageLimitations,
-    ReconciliationCoverage,
-    RetrievalSnapshot,
 )
 from fyralis.semantic_loop import (
+    AbstainCall,
     ActivatedInvestigation,
+    AnswerCall,
     HistoricalObjectStateContext,
     InvestigateCall,
     InvestigationActivationRoute,
@@ -44,12 +38,9 @@ from fyralis.semantic_loop import (
     LearningFrontierEntry,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
-    LearningModelOutput,
-    LearningModelRequest,
     LearningOwnerCandidate,
     LearningProposal,
     NoChangeCall,
-    ObjectDossier,
     ObjectLocalStateContext,
     ObjectLocalStateEntryContext,
     ObjectLocalStateEntryHandle,
@@ -68,103 +59,8 @@ from fyralis.semantic_loop.learning import (
     LearningTrajectory,
 )
 from fyralis.semantic_loop.payload import turn_request_digest
-
-
-def _request() -> SemanticTurnRequest:
-    evidence = RunHandle(kind=HandleKind.EVIDENCE, token="e1")
-    object_handle = RunHandle(kind=HandleKind.OBJECT, token="object-1")
-    source = RunHandle(kind=HandleKind.SOURCE_INSTANCE, token="source-1")
-    snapshot = RetrievalSnapshot(
-        scope_id=RunId("provider-test"),
-        frozen_at=datetime(2026, 8, 10, tzinfo=UTC),
-        evidence_cutoff_sequence=1,
-        semantic_cutoff_version=0,
-        object_cutoff_version=0,
-        binding_cutoff_sequence=0,
-        access_policy_version=1,
-        access_scope_digest="0" * 64,
-    )
-    return SemanticTurnRequest(
-        mode=RunMode.ASSIMILATE,
-        phase=SemanticPhase.INVESTIGATION,
-        capabilities=frozenset({RunCapability.SEARCH, RunCapability.MEMORY_EDIT}),
-        allowed_tools=(
-            SemanticToolName.SEARCH_MEMORY,
-            SemanticToolName.REMEMBER,
-            SemanticToolName.OPEN_INVESTIGATION,
-            SemanticToolName.NO_CHANGE,
-            SemanticToolName.ABSTAIN,
-        ),
-        instructions="Maintain grounded company understanding.",
-        context=ContextBundle(
-            tenant_id=TenantId("tenant-a"),
-            mode=BootstrapMode.ASSIMILATION,
-            snapshot=snapshot,
-            trigger=ContextTrigger(
-                mode=BootstrapMode.ASSIMILATION,
-                evidence_handle=evidence,
-            ),
-            resolved_objects=(
-                ContextObject(
-                    handle=object_handle,
-                    kind="project",
-                    canonical_name="Atlas",
-                ),
-            ),
-            source_context=(
-                ContextSource(
-                    handle=source,
-                    source_type="synthetic",
-                    semantic_role="provider contract fixture",
-                    authority_notes="authoritative fixture",
-                    freshness_notes="frozen fixture",
-                    descriptor_version=1,
-                ),
-            ),
-            current_propositions=(),
-            historical_predecessors=(),
-            directly_affected_propositions=(),
-            counterevidence_candidates=(),
-            visible_evidence=(
-                ContextEvidence(
-                    handle=evidence,
-                    content="Atlas is approved.",
-                    source_handle=source,
-                    source_locator="synthetic://provider/e1",
-                    recorded_at=snapshot.frozen_at,
-                    bound_object_handles=(object_handle,),
-                ),
-            ),
-            unsettled_reconciliation_coverage=ReconciliationCoverage(
-                note="No reconciliation is pending."
-            ),
-            retrieval_coverage=CoverageLimitations(
-                searched_sources=(),
-                evidence_cutoff_sequence=1,
-                semantic_cutoff_version=0,
-                object_cutoff_version=0,
-                binding_cutoff_sequence=0,
-                access_policy_version=1,
-                access_scope_digest="0" * 64,
-            ),
-            budget_report=BudgetReport(
-                max_results=20,
-                max_characters=20_000,
-                consumed_results=0,
-                consumed_characters=0,
-            ),
-            why_retrieved=(),
-        ),
-        model_evidence_handles=(evidence,),
-        object_dossiers=(
-            ObjectDossier(
-                object_handle=object_handle,
-                trigger_evidence_handles=(evidence,),
-                relevant_evidence_handles=(evidence,),
-            ),
-        ),
-        remaining_search_rounds=2,
-    )
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
+from tests.support.providers_codex_cli import _output_path, _request
 
 
 def test_codex_cli_provider_renders_capabilities_in_stable_wire_order() -> None:
@@ -175,10 +71,6 @@ def test_codex_cli_provider_renders_capabilities_in_stable_wire_order() -> None:
         "memory_edit",
         "search",
     ]
-
-
-def _output_path(command: tuple[str, ...]) -> Path:
-    return Path(command[command.index("--output-last-message") + 1])
 
 
 def _assert_strict_object_schemas(node: object) -> None:
@@ -268,9 +160,8 @@ def test_codex_cli_provider_uses_isolated_schema_constrained_exec() -> None:
 
     response = provider.deliberate(_request())
 
-    assert response.finalization is not None
-    assert response.finalization.no_change is not None
-    assert response.finalization.no_change.reason == "Already represented."
+    assert isinstance(response.calls[0], NoChangeCall)
+    assert response.calls[0].reason == "Already represented."
     command = observed["command"]
     assert isinstance(command, tuple)
     assert command[:2] == ("codex", "exec")
@@ -641,8 +532,8 @@ def test_codex_cli_question_cites_opaque_state_support_without_rendering_raw_evi
         "status": "read_only_current_state",
         "supporting_evidence_handles": [state_support.token],
     }
-    assert response.finalization.answer is not None
-    assert response.finalization.answer.segments[0].citation_handles == (state_support,)
+    assert isinstance(response.calls[0], AnswerCall)
+    assert response.calls[0].segments[0].citation_handles == (state_support,)
 
 
 def test_codex_cli_projects_bounded_history_as_superseded_orientation_only() -> None:
@@ -1018,7 +909,7 @@ def test_dossier_projection_renders_records_once_and_accounts_catalog_and_index(
             del turn
             return response
 
-    adapter = EvaluationOnlyModelAdapter(ProjectedScript(), physical_call_limit=1)
+    adapter = BudgetedModelAdapter(ProjectedScript(), physical_call_limit=1)
 
     assert adapter.deliberate(request) == response
     payload = projection.render_payload(request)
@@ -1133,7 +1024,7 @@ def test_codex_cli_provider_round_trips_minimal_investigation_settlement() -> No
     response = CodexCliProvider(CodexCliConfig(model="gpt-test-codex"), runner=runner).deliberate(
         request
     )
-    decision = response.finalization.investigation_decisions[0]
+    decision = response.calls[0].decision()
     assert decision.durability == InvestigationDurability.LOCAL_ONLY
     assert decision.represented_by is None
 
@@ -1316,131 +1207,7 @@ def test_codex_cli_provider_satisfies_semantic_model_shape() -> None:
     response: SemanticTurnResponse = CodexCliProvider(
         CodexCliConfig(model="gpt-test-codex"), runner=runner
     ).deliberate(_request())
-    assert response.finalization is not None
-    assert response.finalization.abstain is not None
-
-
-def test_codex_cli_provider_runs_one_strict_learning_decision() -> None:
-    owner = ObjectId("workflow")
-    trajectories = tuple(
-        LearningTrajectory(
-            trajectory_id=f"trajectory-{ordinal}",
-            episode_id=f"episode-{ordinal}",
-            access_scope_digest="0" * 64,
-            entries=(
-                LearningStateEntryVersion(
-                    object_id=ObjectId(f"project-{ordinal}"),
-                    state_version=1,
-                    state_effect_digest=str(ordinal) * 64,
-                    entry_version_id=f"entry-{ordinal}-v1",
-                    dimension="workflow approval status",
-                    statement=f"Project {ordinal} is blocked on workflow approval.",
-                ),
-            ),
-        )
-        for ordinal in range(1, 4)
-    )
-    request = LearningModelRequest(
-        learning_run_id=RunId("learning-provider-test"),
-        trajectories=trajectories,
-        eligible_owner_ids_nearest_first=(owner,),
-    )
-
-    def runner(
-        command: tuple[str, ...], prompt: str, workspace: Path, timeout: float
-    ) -> subprocess.CompletedProcess[str]:
-        del workspace, timeout
-        assert "FROZEN INPUT" in prompt
-        schema = json.loads(
-            Path(command[command.index("--output-schema") + 1]).read_text(encoding="utf-8")
-        )
-        assert schema["required"] == list(schema["properties"])
-        assert schema["properties"]["basis_trajectory_ids"]["maxItems"] == 12
-        _output_path(command).write_text(
-            json.dumps(
-                {
-                    "decision": "no_candidate",
-                    "operation": None,
-                    "dimension": None,
-                    "statement": None,
-                    "owner_object_id": None,
-                    "target_entry_version_id": None,
-                    "basis_trajectory_ids": [],
-                    "basis_entry_version_ids": [],
-                    "counterexample_trajectory_ids": [],
-                    "close_disposition": None,
-                    "close_reason": None,
-                    "reason": "No stable cross-episode structure is established.",
-                }
-            ),
-            encoding="utf-8",
-        )
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    output = CodexCliProvider(CodexCliConfig(), runner=runner).learn(request)
-
-    assert output == LearningModelOutput(
-        decision="no_candidate",
-        reason="No stable cross-episode structure is established.",
-    )
-
-
-def test_codex_cli_provider_attributes_learning_cross_field_failure_safely() -> None:
-    owner = ObjectId("workflow")
-    request = LearningModelRequest(
-        learning_run_id=RunId("learning-provider-invalid"),
-        trajectories=tuple(
-            LearningTrajectory(
-                trajectory_id=f"trajectory-{ordinal}",
-                episode_id=f"episode-{ordinal}",
-                access_scope_digest="0" * 64,
-                entries=(
-                    LearningStateEntryVersion(
-                        object_id=ObjectId(f"project-{ordinal}"),
-                        state_version=1,
-                        state_effect_digest=str(ordinal) * 64,
-                        entry_version_id=f"entry-{ordinal}-v1",
-                        dimension="current state",
-                        statement=f"Project {ordinal} State.",
-                    ),
-                ),
-            )
-            for ordinal in range(1, 4)
-        ),
-        eligible_owner_ids_nearest_first=(owner,),
-    )
-
-    def runner(
-        command: tuple[str, ...], prompt: str, workspace: Path, timeout: float
-    ) -> subprocess.CompletedProcess[str]:
-        del prompt, workspace, timeout
-        _output_path(command).write_text(
-            json.dumps(
-                {
-                    "decision": "no_candidate",
-                    "operation": None,
-                    "dimension": None,
-                    "statement": None,
-                    "owner_object_id": None,
-                    "target_entry_version_id": None,
-                    "basis_trajectory_ids": [],
-                    "basis_entry_version_ids": [],
-                    "counterexample_trajectory_ids": ["trajectory-3"],
-                    "close_disposition": None,
-                    "close_reason": None,
-                    "reason": "No candidate, but a counterexample was reviewed.",
-                }
-            ),
-            encoding="utf-8",
-        )
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    provider = CodexCliProvider(CodexCliConfig(), runner=runner)
-    with pytest.raises(CodexCliProtocolError) as caught:
-        provider.learn(request)
-
-    assert "response:no_candidate_fields_nonempty" in str(caught.value)
-    assert caught.value.failure_category == "protocol_learning_response_invalid"
+    assert isinstance(response.calls[0], AbstainCall)
 
 
 def test_codex_cli_provider_runs_scientific_learning_stages() -> None:

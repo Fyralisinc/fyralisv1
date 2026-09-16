@@ -59,9 +59,7 @@ def test_binding_delta_omits_unchanged_raw_source_and_repeated_acceptance_is_emp
     }
     delivery = ReconciliationDelta(original)
     delta = delivery.update(updated)
-    assert delta["evidence"]["upsert"] == [
-        {"handle": "E1", "bound_object_handles": ["O1"]}
-    ]
+    assert delta["evidence"]["upsert"] == [{"handle": "E1", "bound_object_handles": ["O1"]}]
     assert "Long unchanged source" not in json.dumps(delta)
     assert delivery.update(updated) == {}
     removed = delivery.update({"evidence": [], "objects": []})

@@ -9141,3 +9141,74 @@ wrapper change. The source test explicitly budgets 100,000 prompt characters wit
 the default guard. Archive numbered runtime/test/SQL copies outside active discovery roots.
 No old branches, receipts, databases or credentials are deleted; cleanup and production hardening
 remain a distinct next phase. No new live qualification or remote publication is implied.
+
+
+## 2026-09-16 — Own operational controls in the runtime and share transition construction
+
+Use one provider-owned call-budget implementation and foundation-owned usage/budget contracts.
+Evaluation imports retain aliases for saved harnesses; production source ingestion uses the runtime
+name. Move Phase0 fake composition out of the application entrypoint. Honor explicit empty
+capabilities rather than converting them to default write access.
+
+Both current Learning paths call one database-backed transition builder directly. Preserve the old
+private method signature solely for four frozen baseline consumers; it forwards to the builder and
+does not carry separate behavior. Retirement ownership/gates are recorded in the cleanup plan and
+report. Public import repairs expose existing domain contracts and move canonical identity binding
+into semantic translation; they do not loosen architecture rules or admission authority.
+
+Preserve historical SQL, prompt bytes, receipt data, current runtime selection and serialized
+schemas. Deduplicate only byte-identical numbered documents; archive distinct versions with a
+checksum mapping. Cleanup does not authorize activation of experimental runtime modes or alter
+existing semantic-quality gates.
+
+
+## 2026-09-16 — Current-system-only cleanup authorization
+
+The user explicitly removed the historical/backward-compatibility obligation. Retire the old
+incremental Learning engine, its provider call, composition option and dedicated runners. Preserve
+Scientific Learning admission and State writing used by the current system. Remove budgeting
+aliases and alternate migration-order acceptance. Old receipt bytes and SQL remain evidence, not
+requirements to keep obsolete executable paths alive. Evaluation and CompanyYear tooling belong
+outside the installed product namespace. This supersedes the compatibility retirement gates in
+the earlier cleanup entry; no original database is migrated or modified.
+
+Keep bulk non-source evidence in a checksum-verified external archive with explicit retrieval.
+Archive movement earns no code-reduction credit. Current gates require PostgreSQL and cannot go
+green by silently skipping it; retained research is an explicit separate command.
+
+
+## 2026-09-16 — Synthesized provenance follows bounded observed inputs
+
+The retained 71-source case is valid when its observed State inputs are independently valid.
+Synthesized provenance now retains the exact Evidence union of up to 64 observed State versions,
+each bounded to 64 Evidence; its capacity derives from the actual number of referenced versions.
+Observed model output/admission remains capped at 64. Migration 041 changes only the derived
+storage bound. Exact union, visibility, lineage and Learning receipt checks remain mandatory.
+
+
+## 2026-09-16 — Explicit current operational selection
+
+`run_current.py` is the maintained inspection/shared-assimilation/independent-Learning command;
+it replaces `run_background_learning.py` without a compatibility shim. RuntimeApplication exposes
+the actual resolved config, and execution persists it beside rendered requests/tool receipts.
+Standalone frontier/seed Scientific Learning remains operationally selected at five-batch cadence.
+Continuous native Learning and real-account automatic identity require distinct semantic and
+source-to-answer qualification; cleanup does not silently activate either behavior change.
+
+## 2026-09-16 — Current execution ownership and bounded optional discovery
+
+Current application composition rejects Proposition write capability. Retired Scientific Learning
+contract versions cannot execute or replay through the latest loop; original receipts remain data.
+The operational command owns explicit inspection/recovery and complete invocation usage receipts.
+Settled failed standalone Learning can resume under the worker lock, with previous results retained;
+unfinished provider/publication boundaries cannot be reset by that operation.
+
+Leases cover the configured provider call sequence plus explicit processing margins; workflow
+ownership outlives semantic ownership. There is no renewal thread. Budget wrappers propagate the
+underlying timeout. Existing owner/generation fences remain the failure boundary for longer stalls.
+Invocation allowances stop the next physical call, not an already-running inference.
+
+Optional exact vector discovery now streams authorized pages and rejects more than 4,096 visible
+historical candidates before embedding. This deliberately preserves ranking rather than truncating
+it. It is a bounded exact scan; no claim of indexed/sublinear retrieval or support for larger vector
+corpora is made. The default operational selection does not enable vector State discovery.

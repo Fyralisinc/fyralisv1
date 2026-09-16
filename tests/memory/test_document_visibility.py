@@ -8,12 +8,10 @@ from fyralis.foundation import FrozenClock, SourceInstanceId, TenantId
 from fyralis.memory import MemoryLedger
 from fyralis.objects import ObjectRegistry
 from tests.retrieval.conftest import bind_objects, register_object, remember
-from tests.retrieval.test_document_retrieval import (
-    _entitlement as document_entitlement,
-)
-from tests.retrieval.test_document_retrieval import _ledger as document_ledger
-from tests.retrieval.test_document_retrieval import _occurrence as document_occurrence
-from tests.retrieval.test_document_retrieval import _principal as document_principal
+from tests.support.retrieval_document_retrieval import _entitlement as document_entitlement
+from tests.support.retrieval_document_retrieval import _ledger as document_ledger
+from tests.support.retrieval_document_retrieval import _occurrence as document_occurrence
+from tests.support.retrieval_document_retrieval import _principal as document_principal
 
 
 def test_proposition_disappears_when_current_document_basis_is_revoked(

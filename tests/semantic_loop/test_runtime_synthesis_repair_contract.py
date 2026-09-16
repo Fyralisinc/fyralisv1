@@ -53,9 +53,7 @@ def _pending() -> _PendingRepair:
         )
         for ordinal in range(1, 14)
     )
-    full_detail = ",".join(
-        f"call_{ordinal}:{_DIAGNOSTIC}" for ordinal in _INVALID_ORDINALS
-    )
+    full_detail = ",".join(f"call_{ordinal}:{_DIAGNOSTIC}" for ordinal in _INVALID_ORDINALS)
     truncated_detail = full_detail[:160]
     return _PendingRepair(
         original_calls=original_calls,
@@ -65,10 +63,7 @@ def _pending() -> _PendingRepair:
             issues=(SemanticIssue(code=truncated_detail),),
             allowed_replacement_tools=(SemanticToolName.UPDATE_OBJECT_STATE,),
         ),
-        error_code=(
-            "semantic_repair[5,6,7,9,13]|"
-            f"{truncated_detail}"
-        ),
+        error_code=(f"semantic_repair[5,6,7,9,13]|{truncated_detail}"),
     )
 
 
@@ -86,9 +81,7 @@ def _attributed_replacements() -> tuple[UpdateObjectStateCall, ...]:
                 )
             }
         )
-        for ordinal, call in (
-            (ordinal, _revision_call(ordinal)) for ordinal in _INVALID_ORDINALS
-        )
+        for ordinal, call in ((ordinal, _revision_call(ordinal)) for ordinal in _INVALID_ORDINALS)
     )
 
 
@@ -110,10 +103,7 @@ def test_synthesis_repair_preserves_exact_signal_100_state_topology() -> None:
             replacement.revise[0].basis_evidence_handles
             == original.revise[0].basis_evidence_handles
         )
-        assert (
-            replacement.revise[0].epistemic_form
-            == StateEntryEpistemicForm.ATTRIBUTED_REPORT
-        )
+        assert replacement.revise[0].epistemic_form == StateEntryEpistemicForm.ATTRIBUTED_REPORT
 
 
 def test_synthesis_repair_rejects_exact_signal_100_extend_to_replace_drift() -> None:

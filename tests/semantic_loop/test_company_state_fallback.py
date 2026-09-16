@@ -4,11 +4,8 @@ import pytest
 
 from fyralis.foundation import FrozenClock, ObjectId, RunId
 from fyralis.objects import AddAliasRequest, BindEvidenceRequest, Mention, ObjectKind
-from fyralis.providers.codex_cli import (
-    CodexCliConfig,
-    CodexCliProvider,
-    _belief_reconciliation_payload,
-)
+from fyralis.providers.codex_cli import CodexCliProvider, _belief_reconciliation_payload
+from fyralis.providers.codex_transport import CodexCliConfig
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
     ObjectLocalStateCloseDisposition,

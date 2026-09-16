@@ -2,11 +2,11 @@
 
 import pytest
 
-from fyralis.evaluation.learning_meaning_fixture import fixture_output
-from fyralis.providers.codex_cli import CodexCliProtocolError, CodexCliTimeout
+from fyralis.providers.codex_transport import CodexCliProtocolError, CodexCliTimeout
 from fyralis.semantic_loop.errors import SemanticRunConflict
-from tests.semantic_loop.test_scientific_learning import _runtime
-from tests.semantic_loop.test_scientific_learning_seed_batch_runtime import (
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
+from tests.support.semantic_loop_scientific_learning import _runtime
+from tests.support.semantic_loop_scientific_learning_seed_batch_runtime import (
     _no_candidate,
     _SingleSeedScientificModel,
 )

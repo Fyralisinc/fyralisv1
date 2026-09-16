@@ -11,7 +11,7 @@ from fyralis.semantic_loop.belief_reconciliation import (
 )
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
 from fyralis.semantic_loop.types import NoChangeCall, SemanticPhase, SemanticTurnResponse
-from tests.providers.test_native_belief_search import native_turn
+from tests.support.providers_native_belief_search import native_turn
 
 
 @pytest.mark.parametrize("inline", [False, True])

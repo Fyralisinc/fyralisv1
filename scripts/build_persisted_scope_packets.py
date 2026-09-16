@@ -26,7 +26,7 @@ from fyralis.semantic_loop.runtime import (
 from fyralis.semantic_loop.types import SemanticPhase, SemanticToolName
 from scripts.migrate import apply_migrations
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
-from tests.semantic_loop.test_runtime_state_entry_routing import _target
+from tests.support.semantic_loop_runtime_state_entry_routing import _target
 
 ROOT = Path(__file__).resolve().parents[1] / "benchmarks/persisted_scope_v1/transfer"
 

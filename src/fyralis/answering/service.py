@@ -94,7 +94,6 @@ class QuestionAnsweringService:
             raise QuestionCoverageChanged(
                 "semantic workflow coverage changed during final answer release"
             )
-        _revalidate_citations(request, outcome, self._evidence_reader)
         return _release(request, context, outcome, self._document_catalog, self._evidence_reader)
 
     def _coverage(self, request: QuestionRequest) -> ReconciliationCoverageInput:
@@ -139,12 +138,27 @@ def _release(
     if outcome.disposition != SemanticDisposition.ANSWERED or outcome.answer is None:
         raise QuestionNotAnswered(f"question run ended as {outcome.disposition.value}")
     canonical = {item.handle: item.evidence_id for item in outcome.answer_citations}
-    source_locators = {}
-    for evidence_id in set(canonical.values()):
-        record = evidence_reader.get(request.tenant_id, evidence_id, request.principal)
-        if record is None:
-            raise QuestionCitationError("answer citation became inaccessible during release")
-        source_locators[evidence_id] = record.candidate.source_locator
+    evidence_ids = tuple(sorted(set(canonical.values()), key=str))
+    source_locators = {
+        item.evidence_id: item.candidate.source_locator
+        for item in evidence_reader.get_many(request.tenant_id, evidence_ids, request.principal)
+    }
+    if source_locators.keys() != set(evidence_ids):
+        raise QuestionCitationError(
+            "answer citation became absent or inaccessible during final release"
+        )
+    metadata = (
+        {}
+        if document_catalog is None
+        else {
+            item.evidence_id: item
+            for item in document_catalog.document_citations(
+                request.tenant_id,
+                evidence_ids,
+                catalog_version=context.snapshot.document_catalog_version,
+            )
+        }
+    )
     context_evidence = {item.handle: item for item in context.visible_evidence}
     segments: list[ReleasedAnswerSegment] = []
     for segment in outcome.answer.segments:
@@ -155,15 +169,7 @@ def _release(
                     canonical[handle],
                     context_evidence.get(handle),
                     source_locators[canonical[handle]],
-                    (
-                        None
-                        if document_catalog is None
-                        else document_catalog.document_citation(
-                            request.tenant_id,
-                            canonical[handle],
-                            catalog_version=context.snapshot.document_catalog_version,
-                        )
-                    ),
+                    metadata.get(canonical[handle]),
                 )
                 for handle in segment.citation_handles
             )
@@ -253,18 +259,6 @@ def _render_citation(citation: ReleasedCitation) -> str:
         f" [{citation.document_title}{location}; section {citation.section_ordinal}; "
         f"Evidence {citation.evidence_id}]"
     )
-
-
-def _revalidate_citations(
-    request: QuestionRequest,
-    outcome: SemanticRunOutcome,
-    evidence_reader: EvidenceReader,
-) -> None:
-    for citation in outcome.answer_citations:
-        if evidence_reader.get(request.tenant_id, citation.evidence_id, request.principal) is None:
-            raise QuestionCitationError(
-                "answer citation became absent or inaccessible during final release"
-            )
 
 
 def _trusted_coverage(

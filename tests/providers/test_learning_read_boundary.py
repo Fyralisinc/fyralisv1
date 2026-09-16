@@ -1,5 +1,5 @@
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from tests.semantic_loop.test_learning_maintenance_review import fixture
+from tests.support.semantic_loop_learning_maintenance_review import fixture
 
 
 def test_index_only_observation_requests_full_material_without_spending_repair():

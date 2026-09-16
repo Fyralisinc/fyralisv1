@@ -5,8 +5,7 @@ from typing import Any, cast
 
 from pydantic import ValidationError
 
-from fyralis.semantic_loop import LearningHypothesisOutput
-from fyralis.semantic_loop.object_states import MAX_OBJECT_STATE_ENTRY_CHARACTERS
+from fyralis.semantic_loop import MAX_OBJECT_STATE_ENTRY_CHARACTERS, LearningHypothesisOutput
 
 
 def _object_schema(properties: dict[str, object]) -> dict[str, object]:

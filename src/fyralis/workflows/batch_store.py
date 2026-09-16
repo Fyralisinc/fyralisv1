@@ -13,12 +13,11 @@ from fyralis.evidence import EvidenceRouteEvent, SemanticRoute
 from fyralis.foundation import Clock, EvidenceId, PrincipalContext, RunId, SystemClock, TenantId
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop import (
-    RunMode,
-    SemanticDisposition,
     SemanticExecutionConfig,
     SemanticRunOutcome,
 )
 from fyralis.workflows.errors import AssimilationEventConflict, AssimilationJobConflict
+from fyralis.workflows.outcomes import status_for_outcome
 from fyralis.workflows.types import (
     AssimilationAttempt,
     AssimilationBatch,
@@ -275,7 +274,7 @@ class PostgresAssimilationBatches:
     def record_outcome(
         self, tenant_id: TenantId, batch_id: str, outcome: SemanticRunOutcome
     ) -> AssimilationBatch:
-        status = _status_for_outcome(outcome)
+        status = status_for_outcome(outcome)
         return self._settle(
             tenant_id,
             batch_id,
@@ -652,23 +651,3 @@ def _require_running(batch: AssimilationBatch, semantic_run_id: RunId) -> None:
         or batch.current_attempt.semantic_run_id != semantic_run_id
     ):
         raise AssimilationJobConflict("assimilation batch attempt is not the expected running run")
-
-
-def _status_for_outcome(outcome: SemanticRunOutcome) -> AssimilationStatus:
-    if outcome.mode != RunMode.ASSIMILATE:
-        raise AssimilationJobConflict("assimilation cannot record another Semantic mode")
-    if outcome.disposition == SemanticDisposition.FAILED_RETRYABLE:
-        return AssimilationStatus.RETRYABLE
-    if outcome.disposition in {
-        SemanticDisposition.COMPLETED_WITH_WRITES,
-        SemanticDisposition.COMPLETED_WITH_INVESTIGATIONS,
-        SemanticDisposition.COMPLETED_NO_CHANGE,
-        SemanticDisposition.ABSTAINED_NO_WRITE,
-    }:
-        return AssimilationStatus.COMPLETE
-    if outcome.disposition in {
-        SemanticDisposition.UNRESOLVED_NO_WRITE,
-        SemanticDisposition.FAILED_TERMINAL,
-    }:
-        return AssimilationStatus.FAILED
-    raise AssimilationJobConflict("assimilation received an impossible Semantic disposition")

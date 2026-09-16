@@ -6,7 +6,7 @@ import pytest
 
 from fyralis.objects import IdentityMention, IdentityModelOutput, IdentityModelProposal
 from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
-from tests.objects.test_identity_core import context, proposal
+from tests.support.objects_identity_core import context, proposal
 
 
 def model_output(**updates):

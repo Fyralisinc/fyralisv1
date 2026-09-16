@@ -8,9 +8,9 @@ from fyralis.providers.codex_cli import _belief_reconciliation_payload
 from fyralis.semantic_loop import RunMode
 from fyralis.semantic_loop.belief_reconciliation import _belief_context
 from fyralis.semantic_loop.runtime import _object_local_state_contexts
-from tests.providers.test_native_belief_search import native_turn
-from tests.providers.test_question_review import fixture
-from tests.semantic_loop.test_runtime_state_entry_routing import _target
+from tests.support.providers_native_belief_search import native_turn
+from tests.support.providers_question_review import fixture
+from tests.support.semantic_loop_runtime_state_entry_routing import _target
 
 
 def test_projection_uses_existing_grounded_ids_only_for_issued_objects(instant):

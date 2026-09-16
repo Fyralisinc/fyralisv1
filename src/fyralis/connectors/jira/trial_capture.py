@@ -20,6 +20,7 @@ from fyralis.connectors.runtime import (
     TrialFileCustody,
 )
 
+from .captured_json import captured_json
 from .errors import JiraAcquisitionError
 from .types import (
     JiraCloudCaptureLimitsV1,
@@ -44,24 +45,6 @@ def jira_trial_configuration_digest_v1(
     return hashlib.sha256(
         json.dumps(basis, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
-
-
-def _json(raw: bytes, label: str) -> dict[str, object]:
-    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
-        result: dict[str, object] = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError("duplicate field")
-            result[key] = value
-        return result
-
-    try:
-        value = json.loads(raw, object_pairs_hook=reject_duplicates)
-    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
-        raise JiraAcquisitionError(f"captured Jira {label} is malformed") from error
-    if type(value) is not dict:
-        raise JiraAcquisitionError(f"captured Jira {label} is malformed")
-    return value
 
 
 def _list(value: object, label: str) -> list[object]:
@@ -146,7 +129,7 @@ class JiraCloudCaptureClientV1:
         self, custody: TrialFileCustody, resource_id: str
     ) -> Iterator[dict[str, object]]:
         for _, raw in custody.iter_resource_pages("jira", resource_id):
-            yield _json(raw, "issue page")
+            yield captured_json(raw, "issue page")
 
     def _stored_summary(self, custody: TrialFileCustody) -> JiraCloudCaptureSummaryV1:
         manifest = custody.verify_sealed()
@@ -158,12 +141,14 @@ class JiraCloudCaptureClientV1:
             if resource_id.startswith("issues:"):
                 issue_pages += len(pages)
                 for _, raw in pages:
-                    for item in _list(_json(raw, "issue page").get("issues"), "issues"):
+                    for item in _list(captured_json(raw, "issue page").get("issues"), "issues"):
                         issue_ids.add(_identifier(_object(item, "issue").get("id"), "issue ID"))
             elif resource_id.startswith("comments:"):
                 comment_pages += len(pages)
                 for _, raw in pages:
-                    for item in _list(_json(raw, "comment page").get("comments"), "comments"):
+                    for item in _list(
+                        captured_json(raw, "comment page").get("comments"), "comments"
+                    ):
                         comment_ids.add(
                             _identifier(_object(item, "comment").get("id"), "comment ID")
                         )
@@ -343,7 +328,9 @@ class JiraCloudCaptureClientV1:
             resource_id = f"comments:{issue_id}"
             resources.append(resource_id)
             for _, raw in custody.iter_resource_pages("jira", resource_id):
-                comment_count += len(_list(_json(raw, "comment page").get("comments"), "comments"))
+                comment_count += len(
+                    _list(captured_json(raw, "comment page").get("comments"), "comments")
+                )
             if comment_count > self._limits.max_comments:
                 raise JiraAcquisitionError("Jira comment bound exceeded")
         custody.seal("jira", tuple(resources))

@@ -2,6 +2,7 @@ import re
 from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from functools import partial
 from threading import Lock
 from time import monotonic
 from typing import Any, Protocol, cast
@@ -17,6 +18,7 @@ from fyralis.evidence import (
 from fyralis.foundation import EvidenceId, HandleKind, ObjectId, RunHandle
 from fyralis.memory import (
     MemoryBindingDrift,
+    MemoryCommit,
     MemoryEdit,
     MemoryEditBatch,
     MemoryObjectDrift,
@@ -60,6 +62,8 @@ from fyralis.semantic_loop.api import (
     InlineSearchExecutor,
     InlineSearchQuestions,
     InlineSearchResult,
+    InvestigationSearchModel,
+    PreflightModel,
     SemanticModel,
 )
 from fyralis.semantic_loop.errors import (
@@ -77,6 +81,7 @@ from fyralis.semantic_loop.errors import (
 from fyralis.semantic_loop.investigations import (
     InvestigationActivation,
     InvestigationDecisionEffect,
+    InvestigationOpenEffect,
     InvestigationStore,
 )
 from fyralis.semantic_loop.journal import (
@@ -95,6 +100,7 @@ from fyralis.semantic_loop.object_states import (
     ObjectLocalStateHistoricalInput,
     ObjectLocalStateHistoricalVersion,
     ObjectLocalStateHistoryWindow,
+    ObjectLocalStateReceipt,
     ObjectLocalStateReviewOperation,
     ObjectLocalStateRevisionSupportMode,
     ObjectLocalStateSnapshot,
@@ -153,6 +159,7 @@ from fyralis.semantic_loop.types import (
     HistoricalObjectStateContext,
     InvestigationDisposition,
     InvestigationDurability,
+    InvestigationEffectReceipt,
     NoChange,
     NoChangeCall,
     ObjectLocalStateContext,
@@ -234,6 +241,18 @@ class _ExecutionState:
 
 
 @dataclass(frozen=True)
+class _AdmittedFinalization:
+    bound: BoundMemoryRequest | None
+    state_effects: tuple[ObjectLocalStateEffect, ...]
+    state_supports: tuple[ObjectLocalStateSupportMutation, ...]
+    openings: tuple[InvestigationOpenEffect, ...]
+    decisions: tuple[InvestigationDecisionEffect, ...]
+    has_frontier_effects: bool
+    investigation_evidence_ids: frozenset[EvidenceId]
+    keep_only: bool
+
+
+@dataclass(frozen=True)
 class SemanticConversationTurn:
     """One journaled provider boundary, with the runtime's actual Search executor."""
 
@@ -277,7 +296,7 @@ class SemanticConversation:
 
 
 class SemanticLoop:
-    """Search, finalize one complete semantic draft, then commit through one Memory path."""
+    """Coordinate semantic conversations, trusted admission and ordered effect application."""
 
     def __init__(
         self,
@@ -521,16 +540,21 @@ class SemanticLoop:
             step = conversation.turn
             try:
                 if step.execute_search is not None:
-                    method = cast(InlineSearchCapableModel, self._model).deliberate_with_search
-                    if getattr(self._model, "supports_investigation_lookup", False):
-                        response = cast(Any, method)(
+                    assert isinstance(self._model, InlineSearchCapableModel)
+                    if (
+                        isinstance(self._model, InvestigationSearchModel)
+                        and self._model.supports_investigation_lookup
+                    ):
+                        response = self._model.deliberate_with_search(
                             step.request,
                             step.execute_search,
                             step.current_turn,
                             lookup_investigations=step.lookup_investigations,
                         )
                     else:
-                        response = method(step.request, step.execute_search, step.current_turn)
+                        response = self._model.deliberate_with_search(
+                            step.request, step.execute_search, step.current_turn
+                        )
                 else:
                     response = self._model.deliberate(step.request)
             except Exception as error:
@@ -845,10 +869,9 @@ class SemanticLoop:
         )
         while journal.semantic_calls < max_provider_calls:
             turn = self._turn_request(request, state)
-            preflight = getattr(self._model, "preflight", None)
-            if not external_provider and callable(preflight):
+            if not external_provider and isinstance(self._model, PreflightModel):
                 try:
-                    preflight(turn)
+                    self._model.preflight(turn)
                 except SemanticModelPreflightError as error:
                     outcome = self._failed(
                         request,
@@ -860,13 +883,12 @@ class SemanticLoop:
                     )
                     self._journal.mark_terminal(request, lease, outcome)
                     raise
-            supports = getattr(self._model, "supports_inline_search", None)
-            deliberate_inline = getattr(self._model, "deliberate_with_search", None)
             if (
                 not external_provider
                 and _inline_search_protocol(request)
                 and (
-                    not callable(supports) or not supports(turn) or not callable(deliberate_inline)
+                    not isinstance(self._model, InlineSearchCapableModel)
+                    or not self._model.supports_inline_search(turn)
                 )
             ):
                 outcome = self._failed(
@@ -1497,6 +1519,28 @@ class SemanticLoop:
         *,
         rejected_noncanonical_calls: tuple[RejectedNoncanonicalCall, ...] = (),
     ) -> SemanticRunOutcome:
+        plan = self._prepare_finalization(request, state, turn, calls)
+        receipts = self._apply_finalization(request, state, plan)
+        outcome = self._finalization_outcome(
+            request,
+            state,
+            turn,
+            attempt_number,
+            calls,
+            plan,
+            receipts,
+            rejected_noncanonical_calls,
+        )
+        self._journal.mark_terminal(request, lease, outcome)
+        return outcome
+
+    def _prepare_finalization(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+        turn: SemanticTurnRequest,
+        calls: tuple[SemanticCall, ...],
+    ) -> _AdmittedFinalization:
         repair_tools = _repair_tools(request, state)
         activated = state.investigation_activation.records
         activated_by_token = {item.handle.token: item for item in activated}
@@ -1505,127 +1549,8 @@ class SemanticLoop:
             for ordinal, call in enumerate(calls, start=1)
             if isinstance(call, (RememberCall, ReplaceCall, SameAsCall, RetireCall))
         )
-        indexed_object_states = tuple(
-            (ordinal, call)
-            for ordinal, call in enumerate(calls, start=1)
-            if isinstance(call, UpdateObjectStateCall)
-        )
-        object_state_ordinals: dict[RunHandle, list[int]] = {}
-        for ordinal, call in indexed_object_states:
-            object_state_ordinals.setdefault(call.object, []).append(ordinal)
-        duplicated_object_states = tuple(
-            ordinal
-            for ordinals in object_state_ordinals.values()
-            if len(ordinals) > 1
-            for ordinal in ordinals
-        )
-        if duplicated_object_states:
-            raise _repair_needed(
-                calls,
-                duplicated_object_states,
-                "object_state_target_duplicated",
-                repair_tools,
-            )
-        issued_state_entries = {
-            (context.object_handle, entry.entry)
-            for context in turn.object_local_states
-            for entry in context.entries
-        }
-        unissued_state_ordinals = tuple(
-            ordinal
-            for ordinal, call in indexed_object_states
-            if any(
-                (call.object, entry) not in issued_state_entries
-                for entry in (
-                    *(item.entry for item in call.keep),
-                    *(item.entry for item in call.revise),
-                    *(item.entry for item in call.close),
-                    *(item.entry for item in call.support),
-                )
-            )
-        )
-        if unissued_state_ordinals:
-            raise _repair_needed(
-                calls, unissued_state_ordinals, "object_state_entry_not_issued", repair_tools
-            )
-        # ABSTAIN declares the whole proposal unresolved; it cannot commit a partial update.
+        indexed_object_states = _validate_state_review(turn, calls, repair_tools)
         aborting = len(calls) == 1 and isinstance(calls[0], AbstainCall)
-        required_reviews = set() if aborting else set(turn.required_state_review_entry_handles)
-        required_review_owner: dict[ObjectLocalStateEntryHandle, RunHandle] = {
-            entry.entry: context.object_handle
-            for context in turn.object_local_states
-            for entry in context.entries
-            if entry.entry in required_reviews
-        }
-        required_review_scope = {
-            entry.entry: context.write_scope
-            for context in turn.object_local_states
-            for entry in context.entries
-            if entry.entry in required_reviews
-        }
-        state_call_by_object = {
-            call.object: (ordinal, call) for ordinal, call in indexed_object_states
-        }
-        invalid_review_ordinals: set[int] = set()
-        missing_review_call = False
-        for entry, owner in required_review_owner.items():
-            indexed_call = state_call_by_object.get(owner)
-            if indexed_call is None:
-                missing_review_call = True
-                continue
-            ordinal, call = indexed_call
-            dispositions = {
-                *("keep" for item in call.keep if item.entry == entry),
-                *("revise" for item in call.revise if item.entry == entry),
-                *("close" for item in call.close if item.entry == entry),
-                *("support" for item in call.support if item.entry == entry),
-            }
-            if len(dispositions) != 1:
-                invalid_review_ordinals.add(ordinal)
-                continue
-            if not all(
-                object_local_state_scope_allows(
-                    required_review_scope[entry],
-                    cast(ObjectLocalStateReviewOperation, disposition),
-                )
-                for disposition in dispositions
-            ):
-                invalid_review_ordinals.add(ordinal)
-        # Optional means a disposition may be omitted, not that an otherwise valid
-        # KEEP is forbidden. Only issued, detailed observed State can be reviewed.
-        keep_owner = {
-            entry.entry: context.object_handle
-            for context in turn.object_local_states
-            if context.write_scope in {"direct", "affected_existing", "referenced_close_only"}
-            for entry in context.entries
-            if entry.formation_mode == "observed" and entry.presentation == "detailed"
-        }
-        for ordinal, call in indexed_object_states:
-            handled = (
-                *(item.entry for item in call.keep),
-                *(item.entry for item in call.revise),
-                *(item.entry for item in call.close),
-                *(item.entry for item in call.support),
-            )
-            if any(
-                entry in required_review_owner and required_review_owner[entry] != call.object
-                for entry in handled
-            ) or any(keep_owner.get(item.entry) != call.object for item in call.keep):
-                invalid_review_ordinals.add(ordinal)
-        if missing_review_call:
-            raise _repair_needed(
-                calls,
-                tuple(range(1, len(calls) + 1)),
-                "object_state_review_incomplete",
-                repair_tools,
-            )
-        if invalid_review_ordinals:
-            raise _repair_needed(
-                calls,
-                tuple(invalid_review_ordinals),
-                "object_state_review_incomplete",
-                repair_tools,
-            )
         indexed_openings = tuple(
             (ordinal, call)
             for ordinal, call in enumerate(calls, start=1)
@@ -1957,23 +1882,46 @@ class SemanticLoop:
         ]
         if settlement_issues:
             raise _repair_needed_for_issues(calls, settlement_issues, repair_tools)
+        return _AdmittedFinalization(
+            bound=bound,
+            state_effects=tuple(state_effects),
+            state_supports=tuple(state_supports),
+            openings=tuple(openings),
+            decisions=tuple(decision_effects),
+            has_frontier_effects=has_frontier_effects,
+            investigation_evidence_ids=frozenset(investigation_evidence_ids),
+            keep_only=bool(indexed_object_states)
+            and all(
+                not call.add and not call.revise and not call.close and not call.support
+                for _, call in indexed_object_states
+            ),
+        )
+
+    def _apply_finalization(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+        plan: _AdmittedFinalization,
+    ) -> tuple[
+        MemoryCommit | None, InvestigationEffectReceipt | None, ObjectLocalStateReceipt | None
+    ]:
         commit = None
-        if bound is not None:
+        if plan.bound is not None:
             assert self._memory_writer is not None
             try:
-                commit = self._memory_writer.apply(bound.batch, bound.context)
+                commit = self._memory_writer.apply(plan.bound.batch, plan.bound.context)
             except MemoryBindingDrift as error:
                 raise _RetryableResponse("object_binding_changed") from error
             except MemoryObjectDrift as error:
                 raise _RetryableResponse("object_registry_changed") from error
         investigation_receipt = None
-        if has_frontier_effects:
+        if plan.has_frontier_effects:
             assert self._investigation_store is not None
             investigation_receipt = self._investigation_store.apply_effects(
                 request.tenant_id,
                 request.semantic_run_id,
-                tuple(openings),
-                tuple(decision_effects),
+                tuple(plan.openings),
+                tuple(plan.decisions),
                 max_open=request.config.max_open_investigations_per_tenant,
                 inactivity_window=request.config.investigation_inactivity_window,
                 expired_investigation_ids=(
@@ -1981,19 +1929,19 @@ class SemanticLoop:
                 ),
             )
         object_state_receipt = None
-        if state_effects or state_supports:
+        if plan.state_effects or plan.state_supports:
             assert self._object_state_store is not None
             try:
                 ordered_supports = tuple(
                     _state_support_with_ordinal(item, index)
-                    for index, item in enumerate(state_supports, start=1)
+                    for index, item in enumerate(plan.state_supports, start=1)
                 )
                 if ordered_supports:
                     object_state_receipt = self._object_state_store.apply_effects(
                         request.tenant_id,
                         request.semantic_run_id,
                         request.principal,
-                        tuple(state_effects),
+                        tuple(plan.state_effects),
                         supports=ordered_supports,
                     )
                 else:
@@ -2001,29 +1949,49 @@ class SemanticLoop:
                         request.tenant_id,
                         request.semantic_run_id,
                         request.principal,
-                        tuple(state_effects),
+                        tuple(plan.state_effects),
                     )
             except ObjectLocalStateConflict as error:
                 raise _RetryableResponse("object_state_changed") from error
+        return commit, investigation_receipt, object_state_receipt
+
+    def _finalization_outcome(
+        self,
+        request: SemanticRunRequest,
+        state: _ExecutionState,
+        turn: SemanticTurnRequest,
+        attempt_number: int,
+        calls: tuple[SemanticCall, ...],
+        plan: _AdmittedFinalization,
+        receipts: tuple[
+            MemoryCommit | None, InvestigationEffectReceipt | None, ObjectLocalStateReceipt | None
+        ],
+        rejected_noncanonical_calls: tuple[RejectedNoncanonicalCall, ...],
+    ) -> SemanticRunOutcome:
+        commit, investigation_receipt, object_state_receipt = receipts
+        repair_tools = _repair_tools(request, state)
+        outcome_for = partial(
+            SemanticRunOutcome,
+            tenant_id=request.tenant_id,
+            semantic_run_id=request.semantic_run_id,
+            mode=request.mode,
+            semantic_calls=attempt_number,
+            searches=len(state.searches),
+            repairs=state.repairs,
+            protocol_corrections=state.protocol_corrections,
+            semantic_repairs=state.semantic_repairs,
+        )
         if commit is not None or object_state_receipt is not None:
             contributed_evidence_ids = {
                 evidence_id
-                for effect in state_effects
+                for effect in plan.state_effects
                 for evidence_id in effect.supporting_evidence_ids
             }
-            contributed_evidence_ids.update(item.evidence_id for item in state_supports)
-            if bound is not None:
-                contributed_evidence_ids.update(_batch_evidence_ids(bound.batch))
-            outcome = SemanticRunOutcome(
-                tenant_id=request.tenant_id,
-                semantic_run_id=request.semantic_run_id,
-                mode=request.mode,
+            contributed_evidence_ids.update(item.evidence_id for item in plan.state_supports)
+            if plan.bound is not None:
+                contributed_evidence_ids.update(_batch_evidence_ids(plan.bound.batch))
+            outcome = outcome_for(
                 disposition=SemanticDisposition.COMPLETED_WITH_WRITES,
-                semantic_calls=attempt_number,
-                searches=len(state.searches),
-                repairs=state.repairs,
-                protocol_corrections=state.protocol_corrections,
-                semantic_repairs=state.semantic_repairs,
                 memory_commit=commit,
                 object_state_receipt=object_state_receipt,
                 investigation_receipt=investigation_receipt,
@@ -2032,59 +2000,32 @@ class SemanticLoop:
                     request,
                     state,
                     contributed_evidence_ids=frozenset(contributed_evidence_ids),
-                    investigation_evidence_ids=frozenset(investigation_evidence_ids),
+                    investigation_evidence_ids=frozenset(plan.investigation_evidence_ids),
                 ),
             )
         elif investigation_receipt is not None:
-            outcome = SemanticRunOutcome(
-                tenant_id=request.tenant_id,
-                semantic_run_id=request.semantic_run_id,
-                mode=request.mode,
+            outcome = outcome_for(
                 disposition=SemanticDisposition.COMPLETED_WITH_INVESTIGATIONS,
-                semantic_calls=attempt_number,
-                searches=len(state.searches),
-                repairs=state.repairs,
-                protocol_corrections=state.protocol_corrections,
-                semantic_repairs=state.semantic_repairs,
                 investigation_receipt=investigation_receipt,
                 rejected_noncanonical_calls=rejected_noncanonical_calls,
                 trigger_accounting=_trigger_accounting(
                     request,
                     state,
-                    investigation_evidence_ids=frozenset(investigation_evidence_ids),
+                    investigation_evidence_ids=frozenset(plan.investigation_evidence_ids),
                 ),
             )
         elif len(calls) == 1 and isinstance(calls[0], NoChangeCall):
             if request.mode == RunMode.QUESTION:
                 raise _StructuralResponse("no_change_not_allowed")
-            outcome = SemanticRunOutcome(
-                tenant_id=request.tenant_id,
-                semantic_run_id=request.semantic_run_id,
-                mode=request.mode,
+            outcome = outcome_for(
                 disposition=SemanticDisposition.COMPLETED_NO_CHANGE,
-                semantic_calls=attempt_number,
-                searches=len(state.searches),
-                repairs=state.repairs,
-                protocol_corrections=state.protocol_corrections,
-                semantic_repairs=state.semantic_repairs,
                 no_change=calls[0].outcome(),
                 rejected_noncanonical_calls=rejected_noncanonical_calls,
                 trigger_accounting=_trigger_accounting(request, state),
             )
-        elif indexed_object_states and all(
-            not call.add and not call.revise and not call.close and not call.support
-            for _, call in indexed_object_states
-        ):
-            outcome = SemanticRunOutcome(
-                tenant_id=request.tenant_id,
-                semantic_run_id=request.semantic_run_id,
-                mode=request.mode,
+        elif plan.keep_only:
+            outcome = outcome_for(
                 disposition=SemanticDisposition.COMPLETED_NO_CHANGE,
-                semantic_calls=attempt_number,
-                searches=len(state.searches),
-                repairs=state.repairs,
-                protocol_corrections=state.protocol_corrections,
-                semantic_repairs=state.semantic_repairs,
                 no_change=NoChange(
                     reason="All required active State entries were explicitly reviewed."
                 ),
@@ -2092,16 +2033,8 @@ class SemanticLoop:
                 trigger_accounting=_trigger_accounting(request, state),
             )
         elif len(calls) == 1 and isinstance(calls[0], AbstainCall):
-            outcome = SemanticRunOutcome(
-                tenant_id=request.tenant_id,
-                semantic_run_id=request.semantic_run_id,
-                mode=request.mode,
+            outcome = outcome_for(
                 disposition=SemanticDisposition.ABSTAINED_NO_WRITE,
-                semantic_calls=attempt_number,
-                searches=len(state.searches),
-                repairs=state.repairs,
-                protocol_corrections=state.protocol_corrections,
-                semantic_repairs=state.semantic_repairs,
                 abstain=calls[0].outcome(),
                 trigger_accounting=_trigger_accounting(
                     request,
@@ -2168,16 +2101,8 @@ class SemanticLoop:
                 )
             evidence_by_handle = {item.handle: item.evidence_id for item in state.exposure.evidence}
             evidence_by_handle.update(state_evidence_by_handle)
-            outcome = SemanticRunOutcome(
-                tenant_id=request.tenant_id,
-                semantic_run_id=request.semantic_run_id,
-                mode=request.mode,
+            outcome = outcome_for(
                 disposition=SemanticDisposition.ANSWERED,
-                semantic_calls=attempt_number,
-                searches=len(state.searches),
-                repairs=state.repairs,
-                protocol_corrections=state.protocol_corrections,
-                semantic_repairs=state.semantic_repairs,
                 answer=answer,
                 answer_citations=tuple(
                     AnswerCitation(handle=handle, evidence_id=evidence_by_handle[handle])
@@ -2187,7 +2112,6 @@ class SemanticLoop:
             )
         else:
             raise _StructuralResponse("unsupported_finalization")
-        self._journal.mark_terminal(request, lease, outcome)
         return outcome
 
     def _activate_investigations(
@@ -3275,7 +3199,7 @@ def _saturated_state_extensions(
     effect: ObjectLocalStateEffect,
     snapshot: ObjectLocalStateSnapshot,
 ) -> tuple[str, ...]:
-    """Find extending revisions that would exceed the durable sixteen-Evidence closure."""
+    """Find extending revisions that would exceed the durable Evidence support limit."""
 
     target = next((item for item in snapshot.targets if item.object_id == effect.object_id), None)
     if target is None or target.current is None:
@@ -4865,3 +4789,130 @@ def _inline_search_tool_result_digest(
             "result_digest": result_digest,
         }
     )
+
+
+def _validate_state_review(
+    turn: SemanticTurnRequest,
+    calls: tuple[SemanticCall, ...],
+    repair_tools: tuple[SemanticToolName, ...],
+) -> tuple[tuple[int, UpdateObjectStateCall], ...]:
+    indexed_object_states = tuple(
+        (ordinal, call)
+        for ordinal, call in enumerate(calls, start=1)
+        if isinstance(call, UpdateObjectStateCall)
+    )
+    object_state_ordinals: dict[RunHandle, list[int]] = {}
+    for ordinal, call in indexed_object_states:
+        object_state_ordinals.setdefault(call.object, []).append(ordinal)
+    duplicated_object_states = tuple(
+        ordinal
+        for ordinals in object_state_ordinals.values()
+        if len(ordinals) > 1
+        for ordinal in ordinals
+    )
+    if duplicated_object_states:
+        raise _repair_needed(
+            calls,
+            duplicated_object_states,
+            "object_state_target_duplicated",
+            repair_tools,
+        )
+    issued_state_entries = {
+        (context.object_handle, entry.entry)
+        for context in turn.object_local_states
+        for entry in context.entries
+    }
+    unissued_state_ordinals = tuple(
+        ordinal
+        for ordinal, call in indexed_object_states
+        if any(
+            (call.object, entry) not in issued_state_entries
+            for entry in (
+                *(item.entry for item in call.keep),
+                *(item.entry for item in call.revise),
+                *(item.entry for item in call.close),
+                *(item.entry for item in call.support),
+            )
+        )
+    )
+    if unissued_state_ordinals:
+        raise _repair_needed(
+            calls, unissued_state_ordinals, "object_state_entry_not_issued", repair_tools
+        )
+    # ABSTAIN declares the whole proposal unresolved; it cannot commit a partial update.
+    aborting = len(calls) == 1 and isinstance(calls[0], AbstainCall)
+    required_reviews = set() if aborting else set(turn.required_state_review_entry_handles)
+    required_review_owner: dict[ObjectLocalStateEntryHandle, RunHandle] = {
+        entry.entry: context.object_handle
+        for context in turn.object_local_states
+        for entry in context.entries
+        if entry.entry in required_reviews
+    }
+    required_review_scope = {
+        entry.entry: context.write_scope
+        for context in turn.object_local_states
+        for entry in context.entries
+        if entry.entry in required_reviews
+    }
+    state_call_by_object = {call.object: (ordinal, call) for ordinal, call in indexed_object_states}
+    invalid_review_ordinals: set[int] = set()
+    missing_review_call = False
+    for entry, owner in required_review_owner.items():
+        indexed_call = state_call_by_object.get(owner)
+        if indexed_call is None:
+            missing_review_call = True
+            continue
+        ordinal, call = indexed_call
+        dispositions = {
+            *("keep" for item in call.keep if item.entry == entry),
+            *("revise" for item in call.revise if item.entry == entry),
+            *("close" for item in call.close if item.entry == entry),
+            *("support" for item in call.support if item.entry == entry),
+        }
+        if len(dispositions) != 1:
+            invalid_review_ordinals.add(ordinal)
+            continue
+        if not all(
+            object_local_state_scope_allows(
+                required_review_scope[entry],
+                cast(ObjectLocalStateReviewOperation, disposition),
+            )
+            for disposition in dispositions
+        ):
+            invalid_review_ordinals.add(ordinal)
+    # Optional means a disposition may be omitted, not that an otherwise valid
+    # KEEP is forbidden. Only issued, detailed observed State can be reviewed.
+    keep_owner = {
+        entry.entry: context.object_handle
+        for context in turn.object_local_states
+        if context.write_scope in {"direct", "affected_existing", "referenced_close_only"}
+        for entry in context.entries
+        if entry.formation_mode == "observed" and entry.presentation == "detailed"
+    }
+    for ordinal, call in indexed_object_states:
+        handled = (
+            *(item.entry for item in call.keep),
+            *(item.entry for item in call.revise),
+            *(item.entry for item in call.close),
+            *(item.entry for item in call.support),
+        )
+        if any(
+            entry in required_review_owner and required_review_owner[entry] != call.object
+            for entry in handled
+        ) or any(keep_owner.get(item.entry) != call.object for item in call.keep):
+            invalid_review_ordinals.add(ordinal)
+    if missing_review_call:
+        raise _repair_needed(
+            calls,
+            tuple(range(1, len(calls) + 1)),
+            "object_state_review_incomplete",
+            repair_tools,
+        )
+    if invalid_review_ordinals:
+        raise _repair_needed(
+            calls,
+            tuple(invalid_review_ordinals),
+            "object_state_review_incomplete",
+            repair_tools,
+        )
+    return indexed_object_states

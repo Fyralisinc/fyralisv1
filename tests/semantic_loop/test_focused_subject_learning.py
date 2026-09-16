@@ -16,11 +16,11 @@ from fyralis.semantic_loop.scientific_learning import (
     ScientificLearningFrontierRequest,
     validate_learning_discovery,
 )
-from tests.semantic_loop.test_learning_runtime import (
+from tests.support.observed_states import (
     _append_connected_observed_states,
     _seed_connected_observed_states,
 )
-from tests.semantic_loop.test_scientific_learning import ScientificModel
+from tests.support.semantic_loop_scientific_learning import ScientificModel
 
 
 def packet():

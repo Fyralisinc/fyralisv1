@@ -9,8 +9,8 @@ from fyralis.app.trial_onboarding_oauth import TrialSecretStore
 from fyralis.connectors.notion import NotionDiscoveredPageV1, NotionDiscoveryResultV1
 from fyralis.connectors.slack import SlackDiscoveredConversationV1, SlackDiscoveryResultV1
 from scripts import run_company_trial_handoff
-from tests.connectors.test_notion_trial_acquisition import config as notion_config
-from tests.connectors.test_slack_trial_acquisition import config as slack_config
+from tests.support.connectors_notion_trial_acquisition import config as notion_config
+from tests.support.connectors_slack_trial_acquisition import config as slack_config
 
 
 def _write_disabled_configs(tmp_path: Path) -> tuple[Path, Path]:

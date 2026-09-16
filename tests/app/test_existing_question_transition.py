@@ -15,12 +15,12 @@ from fyralis.objects import ObjectKind
 from fyralis.providers import CodexCliConfig
 from fyralis.semantic_loop import reconciliation_request
 from fyralis.workflows import SharedIdentitySessions
-from tests.app.test_shared_identity_batch import CONFIG, staged
 from tests.evidence.conftest import candidate
 from tests.providers.state_review_fixture import ScriptedReviewProvider, reviewed_terminal
-from tests.providers.test_question_review import reviewed_fixture
-from tests.providers.test_shared_identity_core import final
 from tests.retrieval.conftest import bind_objects, register_object
+from tests.support.app_shared_identity_batch import CONFIG, staged
+from tests.support.providers_question_review import reviewed_fixture
+from tests.support.providers_shared_identity_core import final
 
 STATUS = "What is Sara Kim's assignment and current status on LNS-22?"
 ROLE = "What is Sara Kim's role?"

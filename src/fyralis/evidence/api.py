@@ -29,6 +29,10 @@ class EvidenceReader(Protocol):
         self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
     ) -> Evidence | None: ...
 
+    def get_many(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> tuple[Evidence, ...]: ...
+
     def through_sequence(
         self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
     ) -> tuple[Evidence, ...]: ...
@@ -91,6 +95,14 @@ class DocumentCatalog(Protocol):
         *,
         catalog_version: int,
     ) -> DocumentCitationMetadata | None: ...
+
+    def document_citations(
+        self,
+        tenant_id: TenantId,
+        evidence_ids: tuple[EvidenceId, ...],
+        *,
+        catalog_version: int,
+    ) -> tuple[DocumentCitationMetadata, ...]: ...
 
 
 class EvidenceVisibilityReader(Protocol):

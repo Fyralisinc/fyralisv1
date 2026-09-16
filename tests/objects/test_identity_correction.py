@@ -11,8 +11,8 @@ from fyralis.objects import (
     ObjectMergeConflict,
     SourceReferenceInput,
 )
-from tests.objects.test_identity_sequences import output
-from tests.objects.test_postgres_registry import _commit_evidence, _principal
+from tests.support.objects_identity_sequences import output
+from tests.support.objects_postgres_registry import _commit_evidence, _principal
 
 
 def test_correction_can_replace_a_wrong_kind_without_a_preexisting_target(

@@ -7,7 +7,7 @@ import pytest
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 from fyralis.providers import IdentityBatchDecisions
 from fyralis.workflows import SharedIdentitySessions
-from tests.app.test_shared_identity_batch import CONFIG, TwoSources, counts, decision, staged
+from tests.support.app_shared_identity_batch import CONFIG, TwoSources, counts, decision, staged
 
 
 def batch(rows=(), **kwargs):

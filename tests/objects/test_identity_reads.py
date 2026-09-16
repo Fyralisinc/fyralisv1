@@ -14,9 +14,9 @@ from fyralis.semantic_loop.object_states import (
     ObjectLocalStateConflict,
     PostgresObjectLocalStateStore,
 )
-from tests.objects.test_identity_service import NewProject
-from tests.objects.test_postgres_registry import _commit_evidence, _principal
-from tests.retrieval.test_document_retrieval import _entitlement, _ledger, _occurrence
+from tests.support.objects_identity_service import NewProject
+from tests.support.objects_postgres_registry import _commit_evidence, _principal
+from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
 
 
 def test_hidden_identity_cannot_be_read_through_state_or_grounding(
@@ -44,8 +44,14 @@ def test_hidden_identity_cannot_be_read_through_state_or_grounding(
     with pytest.raises(ObjectLocalStateConflict):
         PostgresObjectLocalStateStore(connection_factory).load(tenant, public, snapshot, (obj,))
     lexical = PostgresObjectLocalStateStore(connection_factory).search(
-        tenant, public, snapshot, "Lantern", seed_object_ids=(),
-        max_objects=4, max_entries=4, max_characters=2048,
+        tenant,
+        public,
+        snapshot,
+        "Lantern",
+        seed_object_ids=(),
+        max_objects=4,
+        max_entries=4,
+        max_characters=2048,
     )
     assert lexical.targets == ()
     handle = RunHandle(kind=HandleKind.OBJECT, token=str(obj))

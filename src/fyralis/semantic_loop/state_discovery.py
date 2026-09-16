@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import re
+from typing import Any
 
 from psycopg.rows import dict_row
 
@@ -14,6 +15,7 @@ from fyralis.semantic_loop.object_states import (
     ConnectionFactory,
     DiscoveredStateEntry,
     ObjectLocalStateConflict,
+    ObjectLocalStateEntryRecord,
     ObjectLocalStateSnapshot,
     ObjectLocalStateTarget,
     _entry_support_closure,
@@ -22,6 +24,9 @@ from fyralis.semantic_loop.object_states import (
     _state_record,
     _visible_entry_records_at_snapshot,
 )
+
+MAX_DISCOVERY_CANDIDATES = 4096
+DISCOVERY_PAGE_SIZE = 64
 
 
 def _digest(text: str) -> str:
@@ -61,7 +66,7 @@ def discover_state(
     request_digest = _digest(
         json.dumps(
             {
-                "version": "state-discovery-v2",
+                "version": "state-discovery-v3",
                 "model": transport.model_digest,
                 "principal": principal.model_dump(mode="json"),
                 "snapshot": snapshot.model_dump(mode="json"),
@@ -128,75 +133,83 @@ def discover_state(
                 ):
                     raise ObjectLocalStateConflict("cached State discovery support unavailable")
             return result
-        # No LIMIT before visibility: private or future entries cannot displace public candidates.
-        cursor.execute(
-            """
-            WITH heads AS (
-                SELECT DISTINCT ON (object_id, access_scope_digest) *
-                FROM semantic_runs.object_local_state_effects
-                WHERE tenant_id=%s AND created_at<=%s AND object_version<=%s
-                  AND state_contract_version=2
-                ORDER BY object_id, access_scope_digest, state_version DESC
+        rows: list[dict[str, Any]] = []
+        visible_by_id: dict[str, ObjectLocalStateEntryRecord] = {}
+        # Stream before hydration; authorization precedes the work bound. Never prune ranking.
+        with connection.cursor(
+            name="state_discovery_candidates", row_factory=dict_row
+        ) as candidates:
+            candidates.execute(
+                """
+                WITH heads AS (
+                    SELECT DISTINCT ON (object_id, access_scope_digest) *
+                    FROM semantic_runs.object_local_state_effects
+                    WHERE tenant_id=%s AND created_at<=%s AND object_version<=%s
+                      AND state_contract_version=2
+                    ORDER BY object_id, access_scope_digest, state_version DESC
+                )
+                SELECT heads.*, entry.entry_version_id AS candidate_id,
+                       entry.entry_version_id=ANY(heads.active_entry_version_ids) AS is_current,
+                       object.canonical_name, object.object_kind,
+                       COALESCE(aliases.aliases, ARRAY[]::text[]) AS object_aliases
+                FROM heads
+                JOIN semantic_runs.object_local_state_entry_versions AS entry
+                  ON entry.tenant_id=heads.tenant_id AND entry.object_id=heads.object_id
+                 AND entry.access_scope_digest=heads.access_scope_digest
+                JOIN semantic_runs.object_local_state_effects AS formation
+                  ON formation.tenant_id=entry.tenant_id
+                 AND formation.effect_id=entry.formation_effect_id
+                JOIN objects.objects AS object
+                  ON object.tenant_id=heads.tenant_id AND object.object_id=heads.object_id
+                LEFT JOIN LATERAL (
+                    SELECT array_agg(alias.alias ORDER BY alias.normalized_alias) AS aliases
+                    FROM objects.object_aliases AS alias
+                    WHERE alias.tenant_id=object.tenant_id AND alias.object_id=object.object_id
+                      AND alias.created_registry_version<=%s
+                      AND objects.identity_alias_visible(
+                          alias.tenant_id,alias.object_id,alias.normalized_alias,%s,%s::text[])
+                ) AS aliases ON TRUE
+                WHERE objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
+                  AND entry.statement IS NOT NULL AND entry.dimension IS NOT NULL
+                  AND formation.created_at<=%s AND formation.object_version<=%s
+                  AND NOT EXISTS (
+                      SELECT 1 FROM objects.object_merges AS merge
+                      WHERE merge.tenant_id=heads.tenant_id
+                        AND merge.source_object_id=heads.object_id
+                        AND merge.object_registry_version<=%s
+                  )
+                ORDER BY heads.object_id, entry.entry_version_id
+            """,
+                (
+                    str(tenant_id),
+                    snapshot.frozen_at,
+                    snapshot.object_cutoff_version,
+                    snapshot.object_cutoff_version,
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                    str(principal.principal_id),
+                    sorted(principal.compartments),
+                    snapshot.frozen_at,
+                    snapshot.object_cutoff_version,
+                    snapshot.object_cutoff_version,
+                ),
             )
-            SELECT heads.*, entry.entry_version_id AS candidate_id,
-                   entry.entry_version_id=ANY(heads.active_entry_version_ids) AS is_current,
-                   object.canonical_name, object.object_kind,
-                   COALESCE(aliases.aliases, ARRAY[]::text[]) AS object_aliases
-            FROM heads
-            JOIN semantic_runs.object_local_state_entry_versions AS entry
-              ON entry.tenant_id=heads.tenant_id AND entry.object_id=heads.object_id
-             AND entry.access_scope_digest=heads.access_scope_digest
-            JOIN semantic_runs.object_local_state_effects AS formation
-              ON formation.tenant_id=entry.tenant_id
-             AND formation.effect_id=entry.formation_effect_id
-            JOIN objects.objects AS object
-              ON object.tenant_id=heads.tenant_id AND object.object_id=heads.object_id
-            LEFT JOIN LATERAL (
-                SELECT array_agg(alias.alias ORDER BY alias.normalized_alias) AS aliases
-                FROM objects.object_aliases AS alias
-                WHERE alias.tenant_id=object.tenant_id AND alias.object_id=object.object_id
-                  AND alias.created_registry_version<=%s
-                  AND objects.identity_alias_visible(
-                      alias.tenant_id,alias.object_id,alias.normalized_alias,%s,%s::text[])
-            ) AS aliases ON TRUE
-            WHERE objects.identity_visible(object.tenant_id,object.object_id,%s,%s::text[])
-              AND entry.statement IS NOT NULL AND entry.dimension IS NOT NULL
-              AND formation.created_at<=%s AND formation.object_version<=%s
-              AND NOT EXISTS (
-                  SELECT 1 FROM objects.object_merges AS merge
-                  WHERE merge.tenant_id=heads.tenant_id AND merge.source_object_id=heads.object_id
-                    AND merge.object_registry_version<=%s
-              )
-            ORDER BY heads.object_id, entry.entry_version_id
-        """,
-            (
-                str(tenant_id),
-                snapshot.frozen_at,
-                snapshot.object_cutoff_version,
-                snapshot.object_cutoff_version,
-                str(principal.principal_id),
-                sorted(principal.compartments),
-                str(principal.principal_id),
-                sorted(principal.compartments),
-                snapshot.frozen_at,
-                snapshot.object_cutoff_version,
-                snapshot.object_cutoff_version,
-            ),
-        )
-        rows = cursor.fetchall()
-        visible = (
-            _visible_entry_records_at_snapshot(
-                cursor,
-                tenant_id,
-                principal,
-                snapshot,
-                tuple(row["candidate_id"] for row in rows),
-            )
-            if rows
-            else ()
-        )
-        visible_by_id = {entry.entry_version_id: entry for entry in visible}
-        rows = [row for row in rows if row["candidate_id"] in visible_by_id]
+            while page := candidates.fetchmany(DISCOVERY_PAGE_SIZE):
+                visible = _visible_entry_records_at_snapshot(
+                    cursor,
+                    tenant_id,
+                    principal,
+                    snapshot,
+                    tuple(row["candidate_id"] for row in page),
+                )
+                visible_by_id.update((entry.entry_version_id, entry) for entry in visible)
+                if len(visible_by_id) > MAX_DISCOVERY_CANDIDATES:
+                    raise ObjectLocalStateConflict(
+                        f"exact State discovery exceeds the {MAX_DISCOVERY_CANDIDATES} "
+                        "authorized-candidate work bound"
+                    )
+                rows.extend(row for row in page if row["candidate_id"] in visible_by_id)
+        visible = tuple(visible_by_id.values())
         # Names are only drawn from the support-grounded identities of authorized entries.
         ids = sorted({str(x) for entry in visible for x in entry.full_support_grounded_object_ids})
         cursor.execute(

@@ -7,13 +7,11 @@ from psycopg import Connection
 
 from fyralis.answering import QuestionAnsweringService
 from fyralis.app.learning_worker import BackgroundLearningWorker
-from fyralis.connectors import PostgresDocumentCheckpoints, SyntheticConnector
-from fyralis.evaluation import CanonicalReaderFake, ReferenceMemory
+from fyralis.connectors import PostgresDocumentCheckpoints
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock
 from fyralis.memory import MemoryLedger
 from fyralis.objects import IdentityModel, IdentityService, ObjectRegistry
-from fyralis.providers import ScriptedProvider
 from fyralis.retrieval import CandidateSearchBackend, EmbeddingTransport, PostgresRetrieval
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
@@ -21,10 +19,8 @@ from fyralis.semantic_loop import (
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
     BeliefReconciliationModel,
-    LearningModel,
-    NoChangeCall,
+    DeadlineModel,
     PostgresInvestigationStore,
-    PostgresLearningLoop,
     PostgresLearningStateWriter,
     PostgresObjectLocalStateStore,
     PostgresRunJournal,
@@ -35,7 +31,6 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     SemanticLoop,
     SemanticModel,
-    SemanticTurnResponse,
     TrustedAdmission,
 )
 from fyralis.workflows import (
@@ -56,17 +51,11 @@ ConnectionFactory = Callable[[], Connection[Any]]
 
 
 @dataclass(frozen=True)
-class Phase0Application:
-    connector: SyntheticConnector
-    provider: ScriptedProvider
-    canonical_reader: CanonicalReaderFake
-    reference_memory: ReferenceMemory
-
-
-@dataclass(frozen=True)
 class RuntimeApplication:
     """One authoritative composition of the implemented PostgreSQL runtime."""
 
+    config: SemanticExecutionConfig
+    workflow_lease_duration: timedelta
     evidence: EvidenceLedger
     objects: ObjectRegistry
     memory: MemoryLedger
@@ -75,7 +64,6 @@ class RuntimeApplication:
     investigations: PostgresInvestigationStore
     object_states: PostgresObjectLocalStateStore
     learning: PostgresLearningStateWriter
-    learning_loop: PostgresLearningLoop | None
     scientific_learning_loop: PostgresScientificLearningLoop | None
     learning_worker: BackgroundLearningWorker | None
     semantic_loop: SemanticLoop
@@ -90,23 +78,6 @@ class RuntimeApplication:
     identities: IdentityService | None = None
 
 
-def compose_phase0() -> Phase0Application:
-    """Compose contract-complete fakes only; no runtime component is implied."""
-
-    return Phase0Application(
-        connector=SyntheticConnector(pages=()),
-        provider=ScriptedProvider(
-            responses=(
-                SemanticTurnResponse(
-                    calls=(NoChangeCall(reason="Phase 0 no-op composition"),),
-                ),
-            )
-        ),
-        canonical_reader=CanonicalReaderFake(),
-        reference_memory=ReferenceMemory(),
-    )
-
-
 def compose_runtime(
     connect: ConnectionFactory,
     model: SemanticModel,
@@ -116,15 +87,14 @@ def compose_runtime(
     state_embedding_transport: EmbeddingTransport | None = None,
     identity_model: IdentityModel | None = None,
     semantic_config: SemanticExecutionConfig | None = None,
-    semantic_lease_duration: timedelta = timedelta(minutes=15),
-    workflow_lease_duration: timedelta = timedelta(minutes=5),
+    semantic_lease_duration: timedelta | None = None,
+    workflow_lease_duration: timedelta | None = None,
     workflow_max_attempts: int = 2,
     assimilation_batch_size: int = 1,
     assimilation_batch_policy: AssimilationBatchPolicy | None = None,
     normal_write_capabilities: frozenset[RunCapability] | None = None,
     assimilation_fault_injector: WorkflowFaultInjector | None = None,
     reconciliation_fault_injector: ReconciliationFaultInjector | None = None,
-    learning_model: LearningModel | None = None,
     scientific_learning_model: ScientificLearningModel | None = None,
     belief_reconciliation_model: BeliefReconciliationModel | None = None,
 ) -> RuntimeApplication:
@@ -134,19 +104,20 @@ def compose_runtime(
     contacts an external model and is the only non-test composition root for the current runtime.
     """
 
-    write_capabilities = normal_write_capabilities or frozenset(
-        {RunCapability.SEARCH, RunCapability.OBJECT_STATE}
+    write_capabilities = (
+        frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
+        if normal_write_capabilities is None
+        else normal_write_capabilities
     )
-    state_only = (
-        RunCapability.OBJECT_STATE in write_capabilities
-        and RunCapability.MEMORY_EDIT not in write_capabilities
-    )
+    if RunCapability.MEMORY_EDIT in write_capabilities:
+        raise ValueError("Proposition writes are retired; current execution writes Object State")
+    state_only = RunCapability.OBJECT_STATE in write_capabilities
     config = semantic_config or SemanticExecutionConfig()
     if state_embedding_transport is not None:
         config = config.model_copy(
             update={
                 "retrieval_version": (
-                    f"{config.retrieval_version}:state-discovery-v2:"
+                    f"{config.retrieval_version}:state-discovery-v3:"
                     f"{state_embedding_transport.model_digest}"
                 ),
             }
@@ -165,6 +136,28 @@ def compose_runtime(
                     "protocol_version": STATE_ONLY_PROTOCOL_VERSION,
                 }
             )
+    max_calls = 1 + config.max_protocol_corrections + config.max_semantic_repairs
+    if config.protocol_version != INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION:
+        max_calls += config.max_search_rounds
+    providers: tuple[object, ...] = (model, belief_reconciliation_model)
+    call_timeout = max(
+        (
+            candidate.call_timeout_seconds
+            for candidate in providers
+            if isinstance(candidate, DeadlineModel)
+        ),
+        default=0,
+    )
+    minimum_semantic = timedelta(seconds=call_timeout * max_calls + 60)
+    if semantic_lease_duration is None:
+        semantic_lease_duration = max(timedelta(minutes=15), minimum_semantic)
+    minimum_workflow = semantic_lease_duration + timedelta(minutes=1)
+    if workflow_lease_duration is None:
+        workflow_lease_duration = minimum_workflow
+    if semantic_lease_duration < minimum_semantic or workflow_lease_duration < minimum_workflow:
+        raise ValueError(
+            "leases must cover all provider calls plus semantic/workflow processing margins"
+        )
     evidence = EvidenceLedger(connect, clock=clock)
     objects = ObjectRegistry(connect, evidence, clock=clock)
     memory = MemoryLedger(connect, clock=clock)
@@ -179,11 +172,6 @@ def compose_runtime(
         connect, clock=clock, embedding_transport=state_embedding_transport
     )
     learning = PostgresLearningStateWriter(connect, object_states, clock=clock)
-    learning_loop = (
-        None
-        if learning_model is None
-        else PostgresLearningLoop(connect, learning_model, learning, clock=clock)
-    )
     scientific_learning_loop = (
         None
         if scientific_learning_model is None
@@ -274,6 +262,8 @@ def compose_runtime(
         evidence,
     )
     return RuntimeApplication(
+        config=config,
+        workflow_lease_duration=workflow_lease_duration,
         evidence=evidence,
         objects=objects,
         memory=memory,
@@ -282,7 +272,6 @@ def compose_runtime(
         investigations=investigations,
         object_states=object_states,
         learning=learning,
-        learning_loop=learning_loop,
         scientific_learning_loop=scientific_learning_loop,
         learning_worker=(
             None

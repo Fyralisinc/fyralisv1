@@ -56,6 +56,8 @@ class ObjectResolver(Protocol):
 
 
 class ObjectGrounder(Protocol):
+    def object_registry_version(self, tenant_id: TenantId) -> int: ...
+
     def ground(
         self,
         tenant_id: TenantId,

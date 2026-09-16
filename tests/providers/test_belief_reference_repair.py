@@ -110,7 +110,7 @@ def test_removal_reference_uses_same_owner_scoped_repair():
 def test_dynamic_removal_schema_accepts_real_belief_id_namespace():
     from fyralis.providers.codex_cli import _belief_reconciliation_output_schema
     from fyralis.semantic_loop import reconciliation_request
-    from tests.providers.test_native_belief_search import native_turn
+    from tests.support.providers_native_belief_search import native_turn
 
     schema = _belief_reconciliation_output_schema(
         reconciliation_request(native_turn()), dynamic_identity=True

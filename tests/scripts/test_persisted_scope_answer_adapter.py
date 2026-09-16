@@ -1,16 +1,10 @@
 import json
-from pathlib import Path
 
 import pytest
 
 from fyralis.providers.codex_cli import _strict_output_schema
-from fyralis.semantic_loop import SemanticTurnRequest
 from scripts.persisted_scope_answer_adapter import answer_schema, compile_answers
-
-
-def packet():
-    row = json.loads(Path("benchmarks/persisted_scope_v1/original-18.json").read_text())
-    return SemanticTurnRequest.model_validate_json(json.dumps(row["request"]), strict=False)
+from tests.support.scripts_persisted_scope_answer_adapter import packet
 
 
 def proposal(req):

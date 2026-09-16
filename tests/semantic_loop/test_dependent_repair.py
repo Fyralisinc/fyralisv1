@@ -94,9 +94,12 @@ def test_repair_must_resolve_proposed_change_even_after_journal_reconstruction(r
             )
         }
     )
-    assert _recombine_repair(
-        repair, (assessed,), trigger_evidence_handles=call.revise[0].basis_evidence_handles
-    )[-1] == assessed
+    assert (
+        _recombine_repair(
+            repair, (assessed,), trigger_evidence_handles=call.revise[0].basis_evidence_handles
+        )[-1]
+        == assessed
+    )
     assert _recombine_repair(repair, (call,))[-1] == call
     abort = AbstainCall(reason="Cannot yet resolve the dependency.")
     assert _recombine_repair(repair, (abort,)) == (abort,)
@@ -129,8 +132,8 @@ def test_launch_only_change_resolves_dependency_or_aborts_atomically(
         TrustedAdmission,
     )
     from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
-    from tests.semantic_loop.test_runtime_repair_projection import _request
-    from tests.semantic_loop.test_state_discovery import MeaningVectors
+    from tests.support.semantic_loop_runtime_repair_projection import _request
+    from tests.support.semantic_loop_state_discovery import MeaningVectors
 
     viewer = principal(tenant)
     owners = [

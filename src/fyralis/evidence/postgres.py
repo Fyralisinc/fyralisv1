@@ -485,33 +485,35 @@ class EvidenceLedger:
     def get(
         self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
     ) -> Evidence | None:
-        if principal.tenant_id != tenant_id:
-            return None
+        return next(iter(self.get_many(tenant_id, (evidence_id,), principal)), None)
+
+    def get_many(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> tuple[Evidence, ...]:
+        if principal.tenant_id != tenant_id or not evidence_ids:
+            return ()
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
-                "SELECT * FROM evidence.items WHERE tenant_id = %s AND evidence_id = %s",
-                (str(tenant_id), str(evidence_id)),
-            )
-            row = cursor.fetchone()
-            if row is None:
-                return None
-            evidence = _row_to_evidence(row)
-            if not can_read(evidence.candidate.access, principal):
-                return None
-            cursor.execute(
                 """
-                SELECT evidence.current_document_evidence_visible(%s, %s, %s, %s::text[])
-                    AS visible
+                SELECT * FROM evidence.items
+                WHERE tenant_id = %s AND evidence_id = ANY(%s)
+                  AND evidence.current_document_evidence_visible(
+                      tenant_id, evidence_id, %s, %s::text[]
+                  )
+                ORDER BY evidence_id
                 """,
                 (
                     str(tenant_id),
-                    str(evidence_id),
+                    list(map(str, evidence_ids)),
                     str(principal.principal_id),
                     sorted(principal.compartments),
                 ),
             )
-            visibility = cursor.fetchone()
-            return evidence if visibility is not None and visibility["visible"] else None
+            return tuple(
+                evidence
+                for row in cursor.fetchall()
+                if can_read((evidence := _row_to_evidence(row)).candidate.access, principal)
+            )
 
     def through_sequence(
         self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
@@ -685,13 +687,24 @@ class EvidenceLedger:
         *,
         catalog_version: int,
     ) -> DocumentCitationMetadata | None:
-        from fyralis.evidence.document_store import document_citation
+        return next(
+            iter(
+                self.document_citations(tenant_id, (evidence_id,), catalog_version=catalog_version)
+            ),
+            None,
+        )
 
-        return document_citation(
-            self._connect,
-            tenant_id,
-            evidence_id,
-            catalog_version=catalog_version,
+    def document_citations(
+        self,
+        tenant_id: TenantId,
+        evidence_ids: tuple[EvidenceId, ...],
+        *,
+        catalog_version: int,
+    ) -> tuple[DocumentCitationMetadata, ...]:
+        from fyralis.evidence.document_store import document_citations
+
+        return document_citations(
+            self._connect, tenant_id, evidence_ids, catalog_version=catalog_version
         )
 
     def head(

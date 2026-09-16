@@ -33,7 +33,6 @@ def _update(case: str, summary: str, *, object_token: str | None = None) -> Sema
                 ),
                 add=(
                     StateEntryAdd(
-
                         dimension="assay current state",
                         statement=summary,
                         basis_evidence_handles=(

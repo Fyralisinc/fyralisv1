@@ -1,21 +1,13 @@
 """Continuous executor under the actual worker lifecycle; no default adoption."""
 
-from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock
 from fyralis.objects import ObjectRegistry
 from fyralis.retrieval import PostgresRetrieval
-from tests.app.test_background_learning import _batches
-from tests.semantic_loop.test_native_learning_pass import PassModel
-from tests.semantic_loop.test_scientific_learning import _runtime
-
-
-class NativePilotWorker(BackgroundLearningWorker):
-    def _run_learning_pass(self, frontier_request, seed_request, result):
-        self.requests = (frontier_request, seed_request)
-        outcome = self._loop.run_pass_with_tools(frontier_request, seed_request)
-        result["learning_pass"] = outcome.model_dump(mode="json")
-        result["seed_outcomes"] = [o.model_dump(mode="json") for o in outcome.outcomes]
+from tests.support.app_background_learning import _batches
+from tests.support.app_native_learning_worker_pilot import NativePilotWorker
+from tests.support.semantic_loop_native_learning_pass import PassModel
+from tests.support.semantic_loop_scientific_learning import _runtime
 
 
 def test_native_worker_due_publication_restart_and_lost_worker_ack(

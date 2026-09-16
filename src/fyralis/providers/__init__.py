@@ -1,8 +1,8 @@
-from fyralis.providers.codex_cli import (
+from fyralis.providers.codex_cli import CodexCliProvider
+from fyralis.providers.codex_transport import (
     CodexCliConfig,
     CodexCliExecutionError,
     CodexCliProtocolError,
-    CodexCliProvider,
     CodexCliProviderError,
     CodexCliTimeout,
     CodexCliUnavailable,
@@ -13,6 +13,7 @@ from fyralis.providers.identity_wire import compact_identity_context
 from fyralis.providers.openai_embeddings import OpenAIEmbeddingError, OpenAIEmbeddingTransport
 
 __all__ = [
+    "BudgetedModelAdapter",
     "CodexCliConfig",
     "CodexCliExecutionError",
     "CodexCliProtocolError",
@@ -22,8 +23,22 @@ __all__ = [
     "CodexCliUnavailable",
     "IdentityBatchDecisions",
     "IdentityBatchLookup",
+    "ModelCallRecord",
+    "ModelPricing",
     "OpenAIEmbeddingError",
     "OpenAIEmbeddingTransport",
+    "PhysicalCallLimitExceeded",
+    "PromptComponentSizes",
+    "RenderedPromptLimitExceeded",
     "ScriptedProvider",
     "compact_identity_context",
 ]
+
+from fyralis.providers.model_budget import (
+    BudgetedModelAdapter,
+    ModelCallRecord,
+    ModelPricing,
+    PhysicalCallLimitExceeded,
+    PromptComponentSizes,
+    RenderedPromptLimitExceeded,
+)

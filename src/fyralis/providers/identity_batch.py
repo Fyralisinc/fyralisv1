@@ -6,7 +6,6 @@ from pydantic import Field
 
 from fyralis.foundation import Contract
 from fyralis.objects import IdentityModelOutput
-from fyralis.semantic_loop import SemanticTurnRequest
 
 
 class IdentitySourceDecisions(Contract):
@@ -65,39 +64,3 @@ def joint_identity_schema(schema: dict[str, Any]) -> dict[str, Any]:
     schema["properties"]["identity_batch"] = {"anyOf": [identity, {"type": "null"}]}
     schema["required"].append("identity_batch")
     return schema
-
-
-def resolve_initial_state(
-    payload: dict[str, Any], result: dict[str, Any], turn: SemanticTurnRequest
-) -> bytes:
-    """Bind accepted creations in State owners and Investigation focus; parse normally afterward."""
-    import json
-
-    from fyralis.foundation import HandleKind
-    from fyralis.retrieval import make_run_handle
-    from fyralis.semantic_loop import reconciliation_request
-
-    current = reconciliation_request(turn)
-    objects = {item.object.token: item for item in current.objects}
-    mappings = {
-        f"{source}/{local}": make_run_handle(
-            turn.context.tenant_id, turn.context.snapshot, HandleKind.OBJECT, identifier
-        ).token
-        for source, local_ids in result["local_to_object_ids"].items()
-        for local, identifier in local_ids.items()
-    }
-    for row in payload["response"]["objects"]:
-        if row["object"] in objects:
-            # Issued owners retain ordinary existing-State reconciliation and validation.
-            continue
-        token = mappings.get(row["object"])
-        if token is None or token not in objects or objects[token].beliefs:
-            raise ValueError("joint State requires an accepted new Object with empty State")
-        if row["remove"] or any(belief["belief"] is not None for belief in row["beliefs"]):
-            raise ValueError("joint submission can only establish initial State")
-        row["object"] = token
-    for opening in payload["response"]["open_investigations"]:
-        opening["focus_objects"] = [mappings.get(ref, ref) for ref in opening["focus_objects"]]
-    # The ordinary parser checks every resulting focus against the issued Object catalog;
-    # unresolved local names and invented handles remain invalid, and citations are never mapped.
-    return json.dumps(payload).encode()

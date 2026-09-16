@@ -142,10 +142,10 @@ Use the **same** tenant, principal and policy as the Think runner so the worker 
 batch receipts. Run in a separate terminal/process:
 
 ```bash
-uv run --no-sync python scripts/run_background_learning.py \
+uv run --no-sync python scripts/run_current.py learn \
   --tenant YOUR_TENANT_ID \
   --principal source-trial-live-think \
-  --authorize-live --watch
+  --authorize-live --watch --receipts ./learning-run-001
 ```
 
 Every five newly completed batches make Learning due; the worker consumes accumulated eligible

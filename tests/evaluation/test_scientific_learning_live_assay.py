@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from fyralis.evaluation.scientific_learning import file_sha256, load_scientific_learning_cases
 from fyralis.semantic_loop import LearningDiscoveryRequest, LearningHypothesisRequest
+from fyralis_evaluation.scientific_learning import file_sha256, load_scientific_learning_cases
 from scripts.run_scientific_learning_live_assay import (
     BENCHMARK,
     DEFAULT_CALL_LIMIT,

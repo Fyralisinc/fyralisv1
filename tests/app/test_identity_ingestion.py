@@ -3,15 +3,10 @@ from datetime import UTC
 from fyralis.app import SourceIdentityIngestor
 from fyralis.evidence import EvidenceLedger
 from fyralis.objects import IdentityService, ObjectRegistry
+from fyralis_evaluation.native_sources import parse_employee_directory
 from tests.evidence.conftest import candidate, source_descriptor
-from tests.objects.test_postgres_registry import _principal
-
-
-class NoModel:
-    model_version = "never-called"
-
-    def identify(self, context):
-        raise AssertionError("directory must not call model")
+from tests.support.app_identity_ingestion import NoModel
+from tests.support.objects_postgres_registry import _principal
 
 
 def test_directory_source_only_registration_and_replay(connection_factory, tenant):
@@ -32,7 +27,9 @@ def test_directory_source_only_registration_and_replay(connection_factory, tenan
         content="- U01 | @achen | Alex Chen | Engineer\n- U02 | @amorgan | Alex Morgan | Engineer",
     )
     c = c.model_copy(update={"author_locator": "U01"})
-    result = ingestor.ingest(c, _principal(tenant), "directory:1", directory=True)
+    result = ingestor.ingest(
+        c, _principal(tenant), "directory:1", directory_entries=parse_employee_directory(c.content)
+    )
 
     def snapshot():
         from psycopg import sql
@@ -64,7 +61,15 @@ def test_directory_source_only_registration_and_replay(connection_factory, tenan
             == 1
         )
     assert len(result.identities.created_object_ids) == 2
-    assert ingestor.ingest(c, _principal(tenant), "directory:1", directory=True) == result
+    assert (
+        ingestor.ingest(
+            c,
+            _principal(tenant),
+            "directory:1",
+            directory_entries=parse_employee_directory(c.content),
+        )
+        == result
+    )
     assert snapshot() == before
     assert len(registry.resolve(tenant, "@achen", _principal(tenant)).object_handles) == 1
     with connection_factory() as c:
@@ -90,7 +95,9 @@ def test_private_directory_alias_does_not_become_public(connection_factory, tena
     old = candidate(
         tenant, "directory", "people", "1", order=1, content="- U01 | @achen | Alex Chen | Engineer"
     )
-    first = ingestor.ingest(old, _principal(tenant), "dir:1", directory=True)
+    first = ingestor.ingest(
+        old, _principal(tenant), "dir:1", directory_entries=parse_employee_directory(old.content)
+    )
     new = candidate(
         tenant,
         "directory",
@@ -100,7 +107,12 @@ def test_private_directory_alias_does_not_become_public(connection_factory, tena
         content="- U01 | @secret | Alex Chen | Engineer",
         compartments=frozenset({"private"}),
     )
-    second = ingestor.ingest(new, _principal(tenant, "private"), "dir:2", directory=True)
+    second = ingestor.ingest(
+        new,
+        _principal(tenant, "private"),
+        "dir:2",
+        directory_entries=parse_employee_directory(new.content),
+    )
     assert second.identities.created_object_ids == ()
     assert not registry.resolve(tenant, "@secret", _principal(tenant)).object_handles
     assert registry.resolve(tenant, "@secret", _principal(tenant, "private")).object_handles
@@ -127,7 +139,9 @@ def test_invalid_directory_is_atomic(connection_factory, tenant):
         content="- U01 | @achen | Alex Chen | Engineer\n- U01 | @amorgan | Alex Morgan | Engineer",
     )
     with pytest.raises(IdentityValidationError):
-        ingestor.ingest(c, _principal(tenant), "invalid", directory=True)
+        ingestor.ingest(
+            c, _principal(tenant), "invalid", directory_entries=parse_employee_directory(c.content)
+        )
     with connection_factory() as c:
         assert c.execute("SELECT count(*) FROM objects.objects").fetchone()[0] == 0
 
@@ -159,7 +173,7 @@ def test_failed_identity_holds_both_route_claim_paths(connection_factory, tenant
 def test_ingestion_failure_keeps_route_held_until_success(connection_factory, tenant):
     import pytest
 
-    from tests.objects.test_identity_service import NewProject
+    from tests.support.objects_identity_service import NewProject
 
     class Recovering(NewProject):
         unavailable = True
@@ -226,7 +240,12 @@ def test_private_directory_preserves_existing_administrator_identity(connection_
         content="- U01 | @achen | Alex Chen | Engineer",
         compartments=frozenset({"private"}),
     )
-    result = ingestor.ingest(source, _principal(tenant, "private"), "private", directory=True)
+    result = ingestor.ingest(
+        source,
+        _principal(tenant, "private"),
+        "private",
+        directory_entries=parse_employee_directory(source.content),
+    )
     assert result.identities.created_object_ids == ()
     assert registry.get(tenant, obj.object_id, _principal(tenant)) is not None
     assert registry.resolve(tenant, "@achen", _principal(tenant)).object_handles
@@ -239,7 +258,7 @@ def test_rejected_response_can_use_fresh_decision_without_changing_route_owner(
     import pytest
 
     from fyralis.providers import CodexCliProtocolError
-    from tests.objects.test_identity_service import NewProject
+    from tests.support.objects_identity_service import NewProject
 
     class RejectOnce(NewProject):
         bad = True

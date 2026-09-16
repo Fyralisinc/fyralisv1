@@ -4,7 +4,7 @@ import pytest
 
 from fyralis.semantic_loop.errors import SemanticJournalError, SemanticRunConflict
 from fyralis.semantic_loop.learning import LearningRunIndeterminate
-from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
+from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
 class NativeModel(ScientificModel):

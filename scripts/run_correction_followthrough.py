@@ -13,9 +13,10 @@ from datetime import UTC, datetime
 import psycopg
 from psycopg import sql
 
-from fyralis.app.companyyear import CorpusExecutionState
+from fyralis_evaluation.companyyear import CorpusExecutionState
 from scripts import run_changing_company_story as story
 from scripts.background_learning_checkpoints import execute_checkpoint
+from scripts.postgres_tools import required_executable
 from scripts.run_story_stage_continuation import PreflightBoundary, sha, verify, write
 
 ROOT = story.ROOT / "artifacts/evaluation/correction-followthrough-v1"
@@ -50,7 +51,7 @@ def main():
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
     subprocess.run(
         [
-            "/opt/homebrew/bin/pg_restore",
+            required_executable("pg_restore"),
             "--exit-on-error",
             "--no-owner",
             "--dbname",
@@ -151,13 +152,13 @@ def main():
         before = model.calls
         replay = story.ask_question(executor, current, question, config, snapshot=answer.snapshot)
         assert replay.replayed and model.calls == before
-        from fyralis.app.companyyear import _worker_principal_from_state
         from fyralis.foundation import ObjectId, RunId
         from fyralis.retrieval import RetrievalSnapshot
         from fyralis.semantic_loop.scientific_learning import (
             ScientificLearningFrontierRequest,
             ScientificLearningSeedRequest,
         )
+        from fyralis_evaluation.companyyear import _worker_principal_from_state
 
         events = [json.loads(line) for line in (run / "events.jsonl").read_text().splitlines()]
         event = next(

@@ -19,18 +19,6 @@ from typing import Any, cast
 import psycopg
 from psycopg import Connection, sql
 
-from fyralis.app.companyyear_bundle import (
-    append_model_call_record,
-    canonical_table_counts,
-    dump_postgres_database,
-    export_tenant_state,
-    file_digest,
-    model_call_summary,
-    tenant_table_counts,
-    write_atomic_json,
-    write_immutable_json,
-)
-from fyralis.evaluation import EvaluationOnlyModelAdapter
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -56,7 +44,12 @@ from fyralis.objects import (
     ObjectRegistry,
     RegisterObjectRequest,
 )
-from fyralis.providers import CodexCliConfig, CodexCliProvider, CodexCliTimeout
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    CodexCliTimeout,
+)
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
     STATE_ONLY_PROMPT_VERSION,
@@ -80,6 +73,17 @@ from fyralis.semantic_loop import (
     StateEntryRevision,
     TrustedAdmission,
     UpdateObjectStateCall,
+)
+from fyralis_evaluation.companyyear_bundle import (
+    append_model_call_record,
+    canonical_table_counts,
+    dump_postgres_database,
+    export_tenant_state,
+    file_digest,
+    model_call_summary,
+    tenant_table_counts,
+    write_atomic_json,
+    write_immutable_json,
 )
 from scripts.migrate import apply_migrations
 from scripts.run_state_first_longitudinal_assay import _with_required_state_reviews
@@ -138,7 +142,6 @@ class _ReferenceModel:
                         object=objects["Project D9BE44"],
                         add=(
                             StateEntryAdd(
-
                                 dimension="execution status",
                                 statement="Project D9BE44 is currently in review.",
                                 basis_evidence_handles=request.context.trigger.evidence_handles,
@@ -192,7 +195,6 @@ class _ReferenceModel:
                         object=objects["CP-9 Requirement"],
                         add=(
                             StateEntryAdd(
-
                                 dimension="recovery certification dependency",
                                 statement=(
                                     "CP-9 Requirement currently requires Aster recovery "
@@ -312,7 +314,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
     response_log = run_dir / "model-responses.jsonl"
     started_at = datetime.now(UTC)
     database: str | None = None
-    adapter: EvaluationOnlyModelAdapter | None = None
+    adapter: BudgetedModelAdapter | None = None
     try:
         database, database_url = _create_database()
         config = SemanticExecutionConfig(
@@ -340,7 +342,7 @@ def main(argv: tuple[str, ...] | None = None) -> int:
                 ),
                 response_log,
             )
-            adapter = EvaluationOnlyModelAdapter(
+            adapter = BudgetedModelAdapter(
                 delegate,
                 physical_call_limit=PHYSICAL_CALL_LIMIT,
                 rendered_prompt_character_limit=RENDERED_PROMPT_LIMIT,

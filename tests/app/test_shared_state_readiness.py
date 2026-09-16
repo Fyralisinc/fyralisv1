@@ -17,11 +17,11 @@ from mcp.client.streamable_http import streamable_http_client
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.workflows import SharedIdentitySessions
-from tests.app.test_joint_identity_state import setup
-from tests.app.test_shared_identity_batch import CONFIG, decision
 from tests.evidence.conftest import candidate
-from tests.providers.test_question_review import reviewed_fixture
-from tests.providers.test_shared_identity_core import final
+from tests.support.app_joint_identity_state import setup
+from tests.support.app_shared_identity_batch import CONFIG, decision
+from tests.support.providers_question_review import reviewed_fixture
+from tests.support.providers_shared_identity_core import final
 
 
 @pytest.mark.parametrize("premature", [False, True])

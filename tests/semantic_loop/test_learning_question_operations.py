@@ -3,7 +3,7 @@ from unittest.mock import patch
 import pytest
 
 from fyralis.semantic_loop.errors import SemanticRunConflict
-from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
+from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
 def test_ordinary_learning_uses_shared_operations_and_publishes_once(

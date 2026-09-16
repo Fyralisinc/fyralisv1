@@ -12,8 +12,8 @@ from fyralis.objects import (
     IdentityService,
     IdentitySupport,
     anchor_identity_output,
+    source_spans,
 )
-from fyralis.objects.discovery import _source_spans
 
 
 class SharedIdentitySource:
@@ -122,7 +122,7 @@ class SharedIdentitySource:
                                 "end": end,
                                 "quote": self.context.trigger.text[max(0, start - 40) : end + 40],
                             }
-                            for start, end in _source_spans(
+                            for start, end in source_spans(
                                 self.context.trigger.text, a.mention.text
                             )
                         ],

@@ -21,8 +21,8 @@ from fyralis.semantic_loop.object_states import (
 )
 from fyralis.semantic_loop.runtime import _merge_state_discovery
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
-from tests.semantic_loop.test_object_states import _start_run
-from tests.semantic_loop.test_runtime_loop import _run_request
+from tests.support.semantic_loop_object_states import _start_run
+from tests.support.semantic_loop_runtime_loop import _run_request
 
 
 @pytest.mark.parametrize("cycle,missing_bridge", [(False, False), (True, False), (False, True)])

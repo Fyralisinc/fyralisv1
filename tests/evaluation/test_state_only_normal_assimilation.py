@@ -4,7 +4,6 @@ from datetime import datetime, timedelta
 import pytest
 from psycopg import Connection
 
-from fyralis.app.companyyear import ProviderFreeCorpusModel
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -17,30 +16,23 @@ from fyralis.foundation import (
     AccessLabel,
     FrozenClock,
     HandleKind,
-    PrincipalContext,
     RunHandle,
-    RunId,
     SourceInstanceId,
     TenantId,
 )
 from fyralis.objects import ObjectKind, ObjectRegistry
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
+from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop import (
-    STATE_ONLY_PROMPT_VERSION,
-    STATE_ONLY_PROTOCOL_VERSION,
     NoChangeCall,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateRevisionSupportMode,
     PostgresObjectLocalStateStore,
     PostgresRunJournal,
     RunCapability,
-    RunMode,
     SemanticDisposition,
-    SemanticExecutionConfig,
     SemanticLoop,
     SemanticModelPreflightError,
-    SemanticRunRequest,
     SemanticToolName,
     SemanticTurnRequest,
     SemanticTurnResponse,
@@ -51,7 +43,9 @@ from fyralis.semantic_loop import (
     TrustedAdmission,
     UpdateObjectStateCall,
 )
+from fyralis_evaluation.companyyear import ProviderFreeCorpusModel
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
+from tests.support.evaluation_state_only_normal_assimilation import _state_only_request
 
 
 def _with_complete_state_reviews(
@@ -62,9 +56,7 @@ def _with_complete_state_reviews(
         required = set(request.required_state_review_entry_handles)
         if not required:
             return response
-        calls = tuple(
-            call for call in response.calls if isinstance(call, UpdateObjectStateCall)
-        )
+        calls = tuple(call for call in response.calls if isinstance(call, UpdateObjectStateCall))
         by_object = {call.object: call for call in calls}
         for state in request.object_local_states:
             missing = {entry.entry for entry in state.entries if entry.entry in required}
@@ -136,7 +128,6 @@ class _StateOnlyModel:
                         object=objects["Project D9BE44"],
                         add=(
                             StateEntryAdd(
-
                                 dimension="execution status",
                                 statement="Project D9BE44 is currently in review.",
                                 basis_evidence_handles=request.context.trigger.evidence_handles,
@@ -182,7 +173,6 @@ class _StateOnlyModel:
                         object=objects["CP-9 Requirement"],
                         add=(
                             StateEntryAdd(
-
                                 dimension="recovery certification dependency",
                                 statement=(
                                     "CP-9 Requirement currently requires Aster recovery "
@@ -227,45 +217,6 @@ class _StateOnlyModel:
                 calls=(NoChangeCall(reason="The observation changes no active Object State."),)
             )
         raise AssertionError(f"unexpected State-only fixture: {trigger_text}")
-
-
-def _state_only_request(
-    retrieval: PostgresRetrieval,
-    viewer: PrincipalContext,
-    run_id: str,
-    evidence: tuple[Evidence, ...],
-) -> SemanticRunRequest:
-    context = retrieval.bootstrap(
-        viewer.tenant_id,
-        viewer,
-        BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION,
-            scope_id=RunId(run_id),
-            trigger_evidence_ids=tuple(item.evidence_id for item in evidence),
-        ),
-    )
-    context = context.model_copy(
-        update={
-            "current_propositions": (),
-            "historical_predecessors": (),
-            "directly_affected_propositions": (),
-        }
-    )
-    return SemanticRunRequest(
-        tenant_id=viewer.tenant_id,
-        semantic_run_id=RunId(run_id),
-        principal=viewer,
-        mode=RunMode.ASSIMILATE,
-        capabilities=frozenset({RunCapability.OBJECT_STATE}),
-        context=context,
-        config=SemanticExecutionConfig(
-            prompt_version=STATE_ONLY_PROMPT_VERSION,
-            protocol_version=STATE_ONLY_PROTOCOL_VERSION,
-            max_search_rounds=0,
-            max_new_investigations_per_run=0,
-            max_activated_investigations_per_run=0,
-        ),
-    )
 
 
 def _source_only_evidence(
@@ -667,7 +618,6 @@ def test_state_only_normal_assimilation_uses_no_proposition_path(
     assert source_handle.kind == HandleKind.SOURCE_INSTANCE
     try:
         StateEntryAdd(
-
             dimension="source-derived state",
             statement="Project D9BE44 has a source-derived state.",
             basis_evidence_handles=(RunHandle(kind=HandleKind.SOURCE_INSTANCE, token="source"),),

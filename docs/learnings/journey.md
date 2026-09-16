@@ -1,6 +1,24 @@
 # Implementation journey
 
-Current position (2026-09-16, consolidated working main): the selected core from 5d47259c now
+Current position (2026-09-16, full cleanup complete): all 56 original audit items are addressed
+on local main based on 632e581c. Changes remain uncommitted. The complete make check gate passes
+in an isolated checkout with no ignored artifacts or Git history: 1,890 current tests plus lint,
+types, architecture, contracts, installed-wheel and frontend checks. Total source is 7,168 lines
+smaller, including every new file, moved evaluation code and frontend formatting; Python alone
+is 9,609 lines smaller. Original SQL and retained databases/receipts are preserved. There are two
+forward repairs (82 migrations total), not changes to historical SQL.
+
+Current composition rejects legacy Proposition writes and retired Learning contract execution.
+Provider selection is typed; current commands expose configuration, usage and explicit failed-job
+recovery. Scientific Learning remains the independent five-batch standalone selection. Finalization,
+admission, Retrieval assembly, shared company reads and operational ownership are simplified.
+Optional vector discovery has a 4,096 authorized-entry exact-scan bound; it is not an indexed
+large-corpus service. Real-account automatic-identity adoption, continuous Learning activation and
+semantic-policy experiments retain their separate qualification gates. No live-model, deployment
+or production-operation claim is made. See docs/reports/core-cleanup-20260916.md and the linked
+56-item ledger for exact changes, evidence and limits.
+
+Prior position (2026-09-16, consolidated working main): the selected core from 5d47259c now
 includes current source ingestion, the Rook workspace, Learning material reuse and diagnostic
 repair in /Users/rachinkalakheti/Documents/ChatGPT/fyralis-main. Integration 61 and Learning/provider
 47 checks pass; 1,524 core checks have passing evidence across the sweep and continuation repair.
@@ -16314,3 +16332,75 @@ locked environment, verified integration/provider/core behavior and retained raw
 than silently downgrading checks. Current-system guide and branch-selection manifest identify one
 working checkout. Broad historical fixture/architecture cleanup is explicitly the next phase.
 See docs/reports/consolidation-20260916.md and artifacts/consolidation-20260916/summary.json.
+
+
+## 2026-09-16 — Core cleanup from the main-branch audit
+
+Completed the bounded runtime separation, deduplication, architecture, packaging and hygiene work
+listed in docs/reports/core-cleanup-20260916.md. Two accounting models moved ownership without
+schema changes; one unchanged Learning context type is now explicitly public. Preserved old adapter
+names and the frozen-harness transition signature as thin forwards to one implementation.
+Focused checks and static gates pass; the full historical suite and live semantic quality were not
+requalified. The checksum archive retains all removed numbered-document content. A distinct new
+untracked investigative-lenses copy was preserved untouched. Current-system documentation now
+separates available mechanisms from the entrypoints that actually select them.
+
+
+## 2026-09-16 — Cleanup continuation: provider ownership and release reads
+
+Full cleanup remains in progress against the original 56-item ledger. Separated process transport
+from Codex business orchestration and named MCP registration groups. Provider/diagnostics (74),
+MCP session checks (36), and cleanup parity (33) passed. Synthesized provenance now supports the
+71-source exact union through bounded observed State references, with forward migration 041.
+Answer release batches current Evidence authorization and snapshot citation metadata. Existing
+access-revocation checks remain fail-closed. No live provider run, deployment or original database
+migration occurred. Historical SQL and receipts remain evidence, not executable compatibility.
+
+
+### Flat response closeout within the continuing cleanup
+
+Removed SemanticFinalization, historical envelope decoding and response accessors from runtime;
+migrated maintained constructors/assertions and budgeting classification to flat calls. The frozen
+six-action receipt is decoded explicitly in evaluation tooling without changing receipt bytes.
+Full collection, mypy (166 runtime files), static gates, 86 current targeted checks and seven
+historical analysis checks pass. Measured all Python including new/moved files: 296,305 baseline,
+290,333 current, net -5,972. This is an interim measurement, not full checklist completion.
+
+
+### Operational selection and structural cleanup continuation
+
+Replaced the old Learning command with run_current.py inspect/assimilate/learn. Two command checks
+plus ten composition checks pass, including actual shared identity execution and journal replay.
+Native Learning/real-account automatic identity are explicitly separated behavior qualifications.
+Refactored finalization stages (95 existing checks), State admission policies (61 checks) and
+removed unused fallback Retrieval scoring (100 checks). Demoted 30 unused semantic root exports;
+current public contract snapshot, architecture, mypy and whitespace checks pass. No original DB,
+provider or deployment operation occurred. Remaining checklist items are still active work.
+
+
+### Company-read and frontend cleanup continuation
+
+Extracted reusable principal-scoped CompanyView from Rook presentation and removed cached read
+results. Portable scope-isolation plus six HTTP checks pass; mypy covers 167 runtime files.
+Formatted the frontend and isolated fetch in a native module. Read-only browser verification on
+an isolated server over the retained Rook clone proved project navigation, July 15 snapshot,
+original-source citation drawer and disabled live questions. Temporary browser/server closed;
+no model call or original database write. Frontend static checks now participate in make check.
+
+
+## 2026-09-16 — Original main-cleanup checklist closed
+
+Closed all 56 items after the isolated current gate passed all 1,890 tests. The first clean sweep
+found four issues: a remaining old Search constructor in a source test, the old workflow-lease
+assumption, an outdated migration count and a Git-history-dependent comparison in the current
+suite. Corrected the first three; moved the unchanged comparison assertion to explicit historical
+scope with a missing-revision diagnostic and verified it against the original history. Re-ran the
+entire current gate successfully. The runtime source/config stayed frozen during that final run.
+
+Removed dedicated legacy execution and duplicate implementations; retained transactional data
+readers, original migrations and immutable proof. The source count includes untracked new files
+and relocation destinations, excludes archived data/documents, and remains net negative by 7,168.
+Updated the current index, operating guide, source/script inventories, checklist, report and proof
+receipt. Decisions record execution/recovery/budget boundaries; reusable lessons record complete
+counts, portable gates and actual transport accounting. TODO status closes the cleanup without
+silently activating separately qualified behavioral changes. No commit, push or live operation.

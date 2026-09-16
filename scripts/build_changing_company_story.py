@@ -10,8 +10,9 @@ from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from fyralis.evaluation.corpus import CorpusPartition
-from fyralis.evaluation.long_horizon import (
+from fyralis.evidence import EvidenceKind, RevisionCapability
+from fyralis_evaluation.corpus import CorpusPartition
+from fyralis_evaluation.long_horizon import (
     LongHorizonCompanySpec,
     LongHorizonEntity,
     LongHorizonMaterializedCompany,
@@ -22,8 +23,7 @@ from fyralis.evaluation.long_horizon import (
     LongHorizonSignalRole,
     LongHorizonSource,
 )
-from fyralis.evaluation.native_sources import emit_native_record, native_source_profile
-from fyralis.evidence import EvidenceKind, RevisionCapability
+from fyralis_evaluation.native_sources import emit_native_record, native_source_profile
 
 ROOT = Path(__file__).resolve().parents[1] / "benchmarks/changing_company_story_v2"
 TOKENS = ("AAAAAA", "BBBBBB", "CCCCCC", "DDDDDD", "EEEEEE", "FFFFFF")

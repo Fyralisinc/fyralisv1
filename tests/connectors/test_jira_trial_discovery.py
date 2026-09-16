@@ -14,7 +14,7 @@ from fyralis.connectors import (
     SourceRuntimeCredentialV1,
 )
 from fyralis.connectors.jira import JiraAcquisitionError
-from tests.connectors.test_source_http import mock_source
+from tests.support.connectors_source_http import mock_source
 
 
 def test_jira_cloud_discovery_verifies_user_and_paginates_visible_projects() -> None:

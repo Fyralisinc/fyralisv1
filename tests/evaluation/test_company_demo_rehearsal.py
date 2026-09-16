@@ -1,20 +1,20 @@
 import json
 from pathlib import Path
 
-from fyralis.evaluation.company_demo import (
+from fyralis_evaluation.company_demo import (
     REHEARSAL_ARC_PREFIXES,
     REHEARSAL_SIGNAL_COUNT,
     materialize_company_demo_corpus,
     validate_company_demo_corpus,
 )
-from fyralis.evaluation.long_horizon import (
+from fyralis_evaluation.long_horizon import (
     LongHorizonCorpusManifest,
     LongHorizonSignal,
     iter_materialized,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = ROOT / "src" / "fyralis" / "evaluation" / "company_demo_rehearsal_manifest_v1.json"
+MANIFEST = ROOT / "fyralis_evaluation" / "company_demo_rehearsal_manifest_v1.json"
 CORPUS = ROOT / "artifacts" / "evaluation" / "company-demo-reliability-v1" / "corpus"
 
 

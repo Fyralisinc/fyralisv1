@@ -7,7 +7,7 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
-from fyralis.evaluation.answerability import (
+from fyralis_evaluation.answerability import (
     EARLY_ANSWERABILITY_ORDINALS,
     AnswerabilityBudget,
     AnswerabilityLane,

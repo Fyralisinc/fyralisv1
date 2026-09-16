@@ -16,7 +16,7 @@ from fyralis.semantic_loop.learning import (
     assess_shadow_learning_candidate,
     make_shadow_learning_state_mutation,
 )
-from tests.semantic_loop.test_learning_assessment import assessment, case
+from tests.support.semantic_loop_learning_assessment import assessment, case
 
 
 def admission(*, close=False):
@@ -176,8 +176,9 @@ def test_one_state_basis_survives_database_write_restart_and_access_filter(
 
     viewer = principal(tenant, "leadership")
     customer = register_object(object_registry, tenant, "Customer Rill", "meaning-customer")
-    statement = ("Customer Rill: First release waited two days. "
-                 "Second release was approved immediately.")
+    statement = (
+        "Customer Rill: First release waited two days. Second release was approved immediately."
+    )
     evidence = commit_evidence(
         evidence_ledger,
         tenant,
@@ -273,8 +274,10 @@ def test_one_state_basis_survives_database_write_restart_and_access_filter(
                     owner_object_id=customer.object_id,
                 ),
                 proposal=LearningProposal(
-                    text=("Among the two recorded releases, the second review was faster: "
-                          "zero days versus two."),
+                    text=(
+                        "Among the two recorded releases, the second review was faster: "
+                        "zero days versus two."
+                    ),
                     dimension="review outcome comparison",
                 ),
             )

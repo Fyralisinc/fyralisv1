@@ -4,7 +4,6 @@ from datetime import datetime
 import pytest
 from psycopg import Connection
 
-from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import EvidenceId, FrozenClock, ObjectId, RunId, TenantId
 from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest
@@ -26,6 +25,7 @@ from fyralis.semantic_loop.learning import (
 from fyralis.semantic_loop.object_states import (
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateFormationContext,
+    PostgresObjectLocalStateStore,
     make_object_local_state_entry_effect,
     make_object_local_state_entry_mutation,
 )
@@ -48,129 +48,13 @@ from fyralis.semantic_loop.scientific_learning import (
     render_learning_discovery_prompt,
     validate_learning_discovery,
 )
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
 from tests.retrieval.conftest import bind_objects, commit_evidence
-from tests.semantic_loop.test_learning_runtime import (
+from tests.support.observed_states import (
     _append_connected_observed_states,
     _seed_connected_observed_states,
 )
-
-
-class ScientificModel:
-    def __init__(
-        self,
-        *,
-        search_first: bool = False,
-        write: bool = False,
-        investigate: bool = False,
-        empty_investigation_focus: bool = False,
-        contextualize_non_support: bool = False,
-        neutralize_first_non_support: bool = False,
-    ) -> None:
-        self.search_first = search_first
-        self.write = write
-        self.investigate = investigate
-        self.empty_investigation_focus = empty_investigation_focus
-        self.contextualize_non_support = contextualize_non_support
-        self.neutralize_first_non_support = neutralize_first_non_support
-        self.seed_count = 1
-        self.discovery_requests: list[LearningDiscoveryRequest] = []
-        self.hypothesis_requests: list[LearningHypothesisRequest] = []
-
-    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
-        self.discovery_requests.append(request)
-        entry_ids = tuple(sorted(item.entry_version_id for item in request.frontier_entries))
-        by_entry = {item.entry_version_id: item for item in request.frontier_entries}
-        groups = (entry_ids,) if self.seed_count == 1 else (entry_ids[:3], entry_ids[3:])
-        return LearningDiscoveryOutput(
-            seeds=tuple(
-                LearningSeedProposal(
-                    ordinal=ordinal,
-                    hypothesis="Missing rollback ownership may be associated with readiness waits.",
-                    why_useful="It could improve risk interpretation before another release.",
-                    focus_object_ids=tuple(
-                        sorted({by_entry[item].object_id for item in group}, key=str)
-                    )[:2],
-                    source_entry_version_ids=group,
-                )
-                for ordinal, group in enumerate(groups, start=1)
-            ),
-        )
-
-    def test_learning_hypothesis(
-        self, request: LearningHypothesisRequest
-    ) -> LearningHypothesisOutput:
-        self.hypothesis_requests.append(request)
-        if self.search_first and not request.search_rounds:
-            return fixture_output(
-                request,
-                decision="search",
-                search_questions=("Which release episodes had assigned rollback ownership?",),
-                reason="Search for a disconfirming ownership case.",
-            )
-        if self.investigate:
-            support = request.trajectories[:1]
-            return fixture_output(
-                request,
-                decision="investigation",
-                basis_entry_version_ids=tuple(
-                    sorted(
-                        {entry.entry_version_id for case in support[:1] for entry in case.entries}
-                    )
-                ),
-                grounding_trajectory_ids=(support[0].trajectory_id,),
-                proposal=LearningProposal(
-                    text="Does missing rollback ownership predict readiness waits?",
-                    resolution_test=(
-                        "Observe additional comparable releases with and without assigned "
-                        "ownership."
-                    ),
-                ),
-                reason="The question is consequential but current support is insufficient.",
-            )
-        if not self.write:
-            support = (
-                request.trajectories[:2] if self.contextualize_non_support else request.trajectories
-            )
-            context = request.trajectories[2:] if self.contextualize_non_support else ()
-            return fixture_output(
-                request,
-                decision="no_candidate",
-                basis_entry_version_ids=tuple(
-                    sorted({entry.entry_version_id for case in support for entry in case.entries})
-                ),
-                grounding_trajectory_ids=tuple(item.trajectory_id for item in support),
-                falsification_trajectory_ids=tuple(item.trajectory_id for item in context),
-                reason="The bounded histories do not establish a reusable conclusion.",
-            )
-        support_items: list[LearningTrajectory] = []
-        support_owners: set[ObjectId] = set()
-        for item in request.trajectories:
-            owner_id = item.entries[0].object_id
-            if (
-                owner_id != request.owner_candidates[0].object_id
-                and owner_id not in support_owners
-                and len(support_items) < 2
-            ):
-                support_items.append(item)
-                support_owners.add(owner_id)
-        support = tuple(support_items)
-        return fixture_output(
-            request,
-            decision="learned_belief",
-            basis_entry_version_ids=tuple(
-                sorted({entry.entry_version_id for case in support for entry in case.entries})
-            ),
-            grounding_trajectory_ids=tuple(item.trajectory_id for item in support),
-            falsification_trajectory_ids=(support[1].trajectory_id,),
-            proposal=LearningProposal(
-                dimension="rollback ownership association with readiness waits",
-                text=(
-                    "In the reviewed release-readiness workflow, missing rollback ownership is "
-                    "associated with readiness waits; this is not established as causal."
-                ),
-            ),
-            reason="Two independent episodes support a narrow noncausal association.",
-        )
+from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
 class LifecycleScientificModel:
@@ -255,81 +139,6 @@ class LifecycleScientificModel:
             ),
             reason="Later independent cases contradict the broader continuing association.",
         )
-
-
-def _runtime(
-    connection_factory: Callable[[], Connection[tuple[object, ...]]],
-    instant: datetime,
-    evidence_ledger: EvidenceLedger,
-    object_registry: ObjectRegistry,
-    tenant: TenantId,
-    model: ScientificModel,
-    *,
-    connected: bool = True,
-    fallback_owner: bool = False,
-) -> tuple[
-    PostgresScientificLearningLoop, ScientificLearningFrontierRequest, ScientificLearningSeedRequest
-]:
-    viewer, _workflow, _projects, store = _seed_connected_observed_states(
-        connection_factory,
-        instant,
-        evidence_ledger,
-        object_registry,
-        tenant,
-        connected=connected,
-    )
-    fallback_owner_object_id = None
-    if fallback_owner:
-        fallback_owner_object_id = object_registry.register(
-            RegisterObjectRequest(
-                tenant_id=tenant,
-                kind=ObjectKind.ORGANIZATION,
-                canonical_name="CompanyYear Test Company",
-            ),
-            "scientific-learning-companyyear-root",
-        ).object.object_id
-    retrieval = PostgresRetrieval(connection_factory)
-    with connection_factory() as connection:
-        evidence_row = connection.execute(
-            """
-            SELECT evidence_id FROM evidence.items
-            WHERE tenant_id=%s ORDER BY evidence_sequence LIMIT 1
-            """,
-            (str(tenant),),
-        ).fetchone()
-    assert evidence_row is not None
-    context = retrieval.bootstrap(
-        tenant,
-        viewer,
-        BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION,
-            scope_id=RunId("scientific-learning-snapshot"),
-            trigger_evidence_id=EvidenceId(evidence_row[0]),
-        ),
-    )
-    writer = PostgresLearningStateWriter(connection_factory, store, clock=FrozenClock(instant))
-    loop = PostgresScientificLearningLoop(
-        connection_factory,
-        model,
-        store,
-        writer,
-        PostgresInvestigationStore(connection_factory, clock=FrozenClock(instant)),
-        clock=FrozenClock(instant),
-    )
-    frontier = ScientificLearningFrontierRequest(
-        tenant_id=tenant,
-        learning_run_id=RunId("scientific-frontier-1"),
-        learning_scope="company",
-        principal=viewer,
-    )
-    seed = ScientificLearningSeedRequest(
-        tenant_id=tenant,
-        learning_scope="company",
-        principal=viewer,
-        snapshot=context.snapshot,
-        fallback_owner_object_id=fallback_owner_object_id,
-    )
-    return loop, frontier, seed
 
 
 def test_discovery_leaves_unselected_frontier_entries_for_trusted_carryover() -> None:
@@ -1662,7 +1471,7 @@ def test_later_observed_state_revises_active_companyyear_belief_and_replays(
     assert investigations == (0,)
 
 
-def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
+def test_scientific_learning_preserves_wide_evidence_union_and_replay(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
     evidence_ledger: EvidenceLedger,
@@ -1696,12 +1505,12 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
             item="support",
             content=f"Independent support observation {index}.",
         ).evidence_id
-        for index in range(65)
+        for index in range(71)
     )
     support_entries = tuple(entry for trajectory in support for entry in trajectory.entries)
     with connection_factory() as connection, connection.transaction():
         for index, entry in enumerate(support_entries):
-            basis = evidence[:33] if index == 0 else evidence[33:]
+            basis = evidence[:36] if index == 0 else evidence[36:]
             connection.execute(
                 """
                 UPDATE semantic_runs.object_local_state_entry_versions
@@ -1720,10 +1529,10 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
         grounding_trajectory_ids=support_ids,
         falsification_trajectory_ids=(support_ids[-1],),
         proposal=LearningProposal(
-            text="The bounded evidence closure cannot represent this candidate exactly.",
+            text="The exact evidence union supports the qualified pattern.",
             dimension="bounded capacity pattern",
         ),
-        reason="The exact basis is intentionally wider than synthesized State can represent.",
+        reason="The exact basis combines independently bounded observed States.",
     )
 
     outcome = loop._apply_final_output(
@@ -1737,19 +1546,28 @@ def test_scientific_learning_terminalizes_unrepresentable_evidence_basis(
     completed = loop._complete_seed(tenant, frontier.seed_ids[0], outcome)
     replay = loop.run_next_seed(seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]}))
 
-    assert completed.disposition == "admission_rejected"
-    assert completed.reason == "learning_basis_evidence_capacity_exceeded"
+    assert completed.disposition == "learned_belief"
     assert replay is not None and replay.replayed
     assert replay.reason == completed.reason
     with connection_factory() as connection:
         synthesized = connection.execute(
             """
-            SELECT count(*) FROM semantic_runs.object_local_state_entry_versions
+            SELECT basis_evidence_ids FROM semantic_runs.object_local_state_entry_versions
             WHERE tenant_id=%s AND formation_mode='synthesized'
             """,
             (str(tenant),),
         ).fetchone()
-    assert synthesized == (0,)
+    assert synthesized is not None
+    assert set(synthesized[0]) == {str(item) for item in evidence}
+    assert completed.state_write is not None
+    update = completed.state_write.object_state_receipt.updates[0]
+    loaded = PostgresObjectLocalStateStore(connection_factory).load_version(
+        tenant, seed_request.principal, update.object_id, update.state_version
+    )
+    assert loaded is not None
+    learned = [entry for entry in loaded.active_entries if entry.formation_mode == "synthesized"]
+    assert len(learned) == 1
+    assert set(learned[0].full_support_evidence_ids) == set(evidence)
 
 
 def test_scientific_learning_exposes_completed_sibling_write_to_next_seed(
@@ -2005,7 +1823,7 @@ def test_new_runtime_does_not_claim_a_queued_seed_from_the_old_contract(
 
 
 @pytest.mark.parametrize("previous_version", ["scientific-learning-v15", "scientific-learning-v16"])
-def test_completed_previous_contract_replays_without_reinterpreting_or_reclaiming(
+def test_completed_previous_contract_is_not_executable_and_receipt_is_unchanged(
     connection_factory, instant, evidence_ledger, object_registry, tenant, previous_version
 ):
     model = ScientificModel()
@@ -2014,7 +1832,7 @@ def test_completed_previous_contract_replays_without_reinterpreting_or_reclaimin
     )
     frontier = loop.run_frontier_once(frontier_request)
     request = seed_request.model_copy(update={"seed_id": frontier.seed_ids[0]})
-    outcome = loop.run_next_seed(request)
+    loop.run_next_seed(request)
     calls = (len(model.discovery_requests), len(model.hypothesis_requests))
     with connection_factory() as connection, connection.transaction():
         connection.execute(
@@ -2027,10 +1845,9 @@ def test_completed_previous_contract_replays_without_reinterpreting_or_reclaimin
             "WHERE tenant_id=%s AND seed_id=%s",
             (str(tenant), request.seed_id),
         ).fetchone()
-    replay_frontier = loop.run_frontier_once(frontier_request)
-    replay_seed = loop.run_next_seed(request)
-    assert replay_frontier.replayed and replay_seed.replayed
-    assert replay_seed.model_copy(update={"replayed": False}) == outcome
+    with pytest.raises(SemanticRunConflict, match="different contract version"):
+        loop.run_frontier_once(frontier_request)
+    assert loop.run_next_seed(request) is None
     assert calls == (len(model.discovery_requests), len(model.hypothesis_requests))
     assert loop.run_next_seed(seed_request) is None
     with connection_factory() as connection:
@@ -2042,7 +1859,7 @@ def test_completed_previous_contract_replays_without_reinterpreting_or_reclaimin
             ).fetchone()
             == before
         )
-    with pytest.raises(SemanticRunConflict, match="changed its request"):
+    with pytest.raises(SemanticRunConflict, match="different contract version"):
         loop.run_frontier_once(
             frontier_request.model_copy(update={"max_meaningful_transitions": 32})
         )

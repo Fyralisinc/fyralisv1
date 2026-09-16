@@ -3,11 +3,9 @@ from typing import Any
 
 import pytest
 
-from fyralis.evaluation import EvaluationOnlyModelAdapter, RenderedPromptLimitExceeded
-from fyralis.providers import ScriptedProvider
+from fyralis.providers import BudgetedModelAdapter, RenderedPromptLimitExceeded, ScriptedProvider
 from fyralis.semantic_loop import (
-    NoChange,
-    SemanticFinalization,
+    NoChangeCall,
     SemanticTurnRequest,
     SemanticTurnResponse,
 )
@@ -50,16 +48,14 @@ def test_revision_in_requested_prefix_is_rejected() -> None:
 @pytest.mark.parametrize("characters", [200_000, 200_001])
 def test_runner_prompt_budget_boundary_without_live_calls(characters: int) -> None:
     assert RENDERED_PROMPT_LIMIT == 200_000
-    response = SemanticTurnResponse(
-        finalization=SemanticFinalization(no_change=NoChange(reason="control response"))
-    )
+    response = SemanticTurnResponse(calls=(NoChangeCall(reason="control response"),))
 
     class RenderedProvider(ScriptedProvider):
         def render_prompt(self, request: SemanticTurnRequest) -> str:
             return "x" * characters
 
     provider = RenderedProvider((response,))
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         provider,
         physical_call_limit=1,
         rendered_prompt_character_limit=RENDERED_PROMPT_LIMIT,

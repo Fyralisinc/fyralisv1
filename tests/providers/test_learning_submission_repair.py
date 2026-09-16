@@ -9,7 +9,7 @@ from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
-from fyralis.providers.codex_cli import _safe_progress_event
+from fyralis.providers.codex_transport import _safe_progress_event
 from fyralis.providers.learning_wire import learning_hypothesis_schema
 from tests.providers.unified_learning_fixture import LearningFixture
 

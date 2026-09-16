@@ -18,14 +18,6 @@ import psycopg
 from psycopg import Connection
 
 from fyralis.app import compose_runtime
-from fyralis.evaluation import (
-    EvaluationCallRecord,
-    EvaluationOnlyModelAdapter,
-    ForbiddenCurrentMeaning,
-    MeaningRequirement,
-    SemanticObligations,
-    evaluate_semantic_obligations,
-)
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -42,7 +34,12 @@ from fyralis.foundation import (
     TenantId,
 )
 from fyralis.objects import Object, ObjectKind
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    ModelCallRecord,
+)
 from fyralis.retrieval import (
     BootstrapMode,
     BootstrapRequest,
@@ -72,6 +69,12 @@ from fyralis.semantic_loop import (
 )
 from fyralis.semantic_loop.object_states import _access_scope_digest
 from fyralis.semantic_loop.prompts import PROMPT_VERSION
+from fyralis_evaluation import (
+    ForbiddenCurrentMeaning,
+    MeaningRequirement,
+    SemanticObligations,
+    evaluate_semantic_obligations,
+)
 from scripts.migrate import apply_migrations
 from scripts.run_state_first_longitudinal_assay import (
     SignalSpec,
@@ -126,8 +129,9 @@ _RUNTIME_FILES = (
     "migrations/semantic_runs/006_object_local_state.sql",
     "migrations/semantic_runs/008_object_state_formation_context.sql",
     "src/fyralis/app/compose.py",
-    "src/fyralis/evaluation/model_adapter.py",
-    "src/fyralis/evaluation/obligations.py",
+    "src/fyralis/providers/model_budget.py",
+    "src/fyralis/foundation/usage.py",
+    "fyralis_evaluation/obligations.py",
     "src/fyralis/providers/codex_cli.py",
     "src/fyralis/retrieval/postgres.py",
     "src/fyralis/semantic_loop/admission.py",
@@ -496,7 +500,6 @@ class ProviderFreeH7Model:
                 object=object_handles["Atlas"],
                 add=(
                     StateEntryAdd(
-
                         dimension="assay current state",
                         statement=expectation.state,
                         basis_evidence_handles=_state_basis_handles(request),
@@ -605,7 +608,7 @@ class DurableLiveModel:
     def __init__(
         self,
         provider: CodexCliProvider,
-        adapter: EvaluationOnlyModelAdapter,
+        adapter: BudgetedModelAdapter,
         prompt_log: Path,
         attempt_log: Path,
     ) -> None:
@@ -669,7 +672,7 @@ def _file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _call_record(record: EvaluationCallRecord) -> dict[str, object]:
+def _call_record(record: ModelCallRecord) -> dict[str, object]:
     return {
         "ordinal": record.ordinal,
         "semantic_phase": record.semantic_phase,
@@ -1547,7 +1550,7 @@ def _run_live(args: argparse.Namespace) -> int:
             timeout_seconds=args.timeout_seconds,
         )
     )
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         provider,
         physical_call_limit=PHYSICAL_CALL_LIMIT,
         rendered_prompt_character_limit=RENDERED_PROMPT_LIMIT,

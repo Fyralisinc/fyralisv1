@@ -6834,3 +6834,28 @@ with AND for both ordinary and exact route claims. Neither guard can release the
 A clean checkout also exposes hidden test dependencies: saved untracked evaluation receipts and
 numbered duplicate source/SQL files can make a previous workspace look more portable than it is.
 Separate current integration regressions from preserved legacy qualification/cleanup debt.
+
+
+## 2026-09-16 — AST edits must respect byte offsets
+
+Python AST column offsets count UTF-8 bytes, while Python string slices count characters.
+Response-envelope migration briefly malformed calls containing citation glyphs when these were
+mixed. Restored the pre-edit checkpoint, converted each line-local byte offset to a character
+position, reran the transformation, then verified full collection and affected behavior checks.
+For mechanical edits, preserve a checkpoint and check syntax before interpreting test failures.
+
+## 2026-09-16 — Cleanup counts and portable gates
+
+Count the effective source tree, including new untracked files and relocated modules, against the
+baseline Git blobs. A tracked-only diff exaggerates deletions during moves. Report frontend
+formatting expansion and migration additions explicitly; archived SQL data and documentation are
+not source-code savings.
+
+A current gate should run without the author's ignored artifacts or old Git revisions. Keep frozen
+prompt comparisons in the explicit historical suite, retain their assertions, and identify the
+required bundle/revision before deep execution. Dynamic PostgreSQL fixture requests need an
+explicit marker so the non-database command cannot accidentally acquire a database.
+
+Measure serialized tool responses after their actual transport projection. Canonical receipt JSON
+can be larger than delivered material; neither is actual billed-token usage. Preserve unknown
+provider usage as unknown and state whether a budget stops an in-flight call or the next call.

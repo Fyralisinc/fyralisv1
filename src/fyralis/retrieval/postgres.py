@@ -714,7 +714,6 @@ class PostgresRetrieval:
             include_historical=True,
             strict_object_filter=request.mode == BootstrapMode.ANSWER and bool(request.object_ids),
             budget=request.budget,
-            backend=None,
             initial_omissions=(
                 *_candidate_backend_omissions(snapshot),
                 *_execution_omissions(executions),
@@ -951,7 +950,6 @@ class PostgresRetrieval:
                 include_historical=bool(historical_seed_ids),
                 strict_object_filter=bool(request.hard_object_handles),
                 budget=request.budget,
-                backend=None,
                 initial_omissions=(
                     *_candidate_backend_omissions(request.snapshot),
                     *_execution_omissions(executions),
@@ -1693,10 +1691,9 @@ def _assemble_context(
     include_historical: bool,
     strict_object_filter: bool,
     budget: RetrievalBudget,
-    backend: CandidateBackendResult | None,
     initial_omissions: tuple[str, ...],
-    planned_propositions: dict[PropositionId, _Scored] | None = None,
-    planned_evidence: dict[EvidenceId, _Scored] | None = None,
+    planned_propositions: dict[PropositionId, _Scored],
+    planned_evidence: dict[EvidenceId, _Scored],
     required_evidence_ids: frozenset[EvidenceId] = frozenset(),
     required_proposition_ids: frozenset[PropositionId] = frozenset(),
     exclude_linked_planned_evidence: bool = False,
@@ -1744,62 +1741,14 @@ def _assemble_context(
     if mandatory_evidence_ids and not trigger_objects:
         omissions.append("trigger Evidence has no resolved Object binding at the frozen cutoff")
 
-    backend_prop_scores = (
-        {}
-        if backend is None
-        else {item.proposition_id: max(1, 21 - item.rank) for item in backend.proposition_hits}
-    )
-    backend_evidence = frozenset() if backend is None else frozenset(backend.evidence_ids)
-    tokens = _tokens(query)
-    trigger_sources = frozenset(
-        state.evidence[evidence_id].source_id for evidence_id in mandatory_evidence_ids
-    )
-    history_ids = _history_closure(state.propositions, visible_direct_ids)
     scored_propositions: dict[PropositionId, _Scored] = {}
     for proposition in state.propositions.values():
         if strict_object_filter and object_filter and not object_filter <= proposition.object_ids:
             continue
         if not include_historical and not proposition.is_current:
             continue
-        if planned_propositions is not None:
-            planned = planned_propositions.get(proposition.proposition_id)
-            if planned is not None:
-                scored_propositions[proposition.proposition_id] = planned
-            continue
-        reasons: list[RetrievalReason] = []
-        score = 0
-        if proposition.proposition_id in visible_direct_ids:
-            reasons.append(RetrievalReason.DIRECT_TARGET)
-            score += 120
-        if proposition.proposition_id in history_ids:
-            reasons.append(RetrievalReason.SUCCESSOR_HISTORY)
-            score += 100
-        if proposition.evidence_ids & mandatory_evidence_ids:
-            reasons.append(RetrievalReason.PROVENANCE)
-            score += 95
-        if object_filter and object_filter <= proposition.object_ids:
-            reasons.append(RetrievalReason.OBJECT_INTERSECTION)
-            score += 70 + len(object_filter)
-        lexical_hits = len(tokens & _tokens(proposition.meaning))
-        if lexical_hits:
-            reasons.append(RetrievalReason.LEXICAL)
-            score += lexical_hits * 10
-        linked_sources = {
-            state.evidence[evidence_id].source_id
-            for evidence_id in proposition.evidence_ids
-            if evidence_id in state.evidence
-        }
-        if trigger_sources & linked_sources:
-            reasons.append(RetrievalReason.SOURCE_LOCAL)
-            score += 12
-        if proposition.proposition_id in backend_prop_scores:
-            reasons.append(RetrievalReason.OPTIONAL_ACCELERATION)
-            score += backend_prop_scores[proposition.proposition_id]
-        if reasons:
-            scored_propositions[proposition.proposition_id] = _Scored(
-                score=score + (2 if proposition.is_current else 0),
-                reasons=_dedupe_reasons(reasons),
-            )
+        if (planned := planned_propositions.get(proposition.proposition_id)) is not None:
+            scored_propositions[proposition.proposition_id] = planned
 
     selected_history_seeds = (
         frozenset(scored_propositions)
@@ -1964,40 +1913,14 @@ def _assemble_context(
             continue
         if (
             evidence.evidence_id in linked_memory_evidence
-            and (planned_evidence is None or exclude_linked_planned_evidence)
+            and exclude_linked_planned_evidence
             and evidence.evidence_id not in required_evidence_ids
         ):
             continue
         if strict_object_filter and object_filter and not object_filter <= evidence.object_ids:
             continue
-        if planned_evidence is not None:
-            planned = planned_evidence.get(evidence.evidence_id)
-            if planned is not None:
-                scored_evidence[evidence.evidence_id] = planned
-            continue
-        reasons = []
-        score = 0
-        if object_filter and object_filter <= evidence.object_ids:
-            reasons.append(RetrievalReason.OBJECT_INTERSECTION)
-            score += 60 + len(object_filter)
-        lexical_hits = len(tokens & _tokens(evidence.content))
-        if lexical_hits:
-            reasons.append(RetrievalReason.LEXICAL)
-            score += lexical_hits * 8
-        if evidence.source_id in trigger_sources:
-            reasons.append(RetrievalReason.SOURCE_LOCAL)
-            score += 8
-        if evidence.evidence_id in backend_evidence:
-            reasons.append(RetrievalReason.OPTIONAL_ACCELERATION)
-            score += 1
-        if reasons:
-            reasons.append(RetrievalReason.RECENT_EVIDENCE)
-            if mode != BootstrapMode.ANSWER:
-                reasons.append(RetrievalReason.COUNTEREVIDENCE_CANDIDATE)
-            scored_evidence[evidence.evidence_id] = _Scored(
-                score=score,
-                reasons=_dedupe_reasons(reasons),
-            )
+        if (planned := planned_evidence.get(evidence.evidence_id)) is not None:
+            scored_evidence[evidence.evidence_id] = planned
 
     ordered_evidence = sorted(
         scored_evidence,

@@ -12,7 +12,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
-from fyralis.evaluation.semantic_reconciliation import (
+from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers.codex_cli import _belief_reconciliation_output_schema
+from fyralis.providers.codex_transport import CodexCliProviderError, _run_process
+from fyralis.semantic_loop import BeliefReconciliationOutput, BeliefReconciliationRequest
+from fyralis.semantic_loop.payload import digest
+from fyralis_evaluation.semantic_reconciliation import (
     SemanticReconciliationBenchmark,
     SemanticReconciliationFixture,
     build_semantic_reconciliation_fixture,
@@ -20,15 +25,7 @@ from fyralis.evaluation.semantic_reconciliation import (
     score_compilation,
     score_semantic_output,
 )
-from fyralis.evaluation.strict_schema import strict_schema_errors
-from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.providers.codex_cli import (
-    CodexCliProviderError,
-    _belief_reconciliation_output_schema,
-    _run_process,
-)
-from fyralis.semantic_loop import BeliefReconciliationOutput, BeliefReconciliationRequest
-from fyralis.semantic_loop.payload import digest
+from fyralis_evaluation.strict_schema import strict_schema_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK_ROOT = ROOT / "benchmarks" / "semantic_reconciliation_v6"
@@ -50,8 +47,8 @@ _RUNTIME_FILES = (
     "benchmarks/semantic_reconciliation_v6/manifest.json",
     "benchmarks/semantic_reconciliation_v6/policy.json",
     "scripts/run_semantic_reconciliation_qualification.py",
-    "src/fyralis/evaluation/semantic_reconciliation.py",
-    "src/fyralis/evaluation/strict_schema.py",
+    "fyralis_evaluation/semantic_reconciliation.py",
+    "fyralis_evaluation/strict_schema.py",
     "src/fyralis/providers/codex_cli.py",
     "src/fyralis/semantic_loop/belief_reconciliation.py",
     "src/fyralis/semantic_loop/prompts.py",
@@ -114,7 +111,6 @@ def _semantic_transport_payload(
             {
                 "belief": belief.belief.token,
                 "decision": "unaffected",
-
                 "stable_question": None,
                 "current_answer": None,
                 "retains_existing_meaning": False,
@@ -370,9 +366,9 @@ def _run_live(args: argparse.Namespace) -> int:
 
     benchmark = _benchmark()
     repair_gate = args.command == "live-repair"
-    selected_case_ids = set(REPAIR_CASE_IDS) if repair_gate else {
-        item.case_id for item in benchmark.cases
-    }
+    selected_case_ids = (
+        set(REPAIR_CASE_IDS) if repair_gate else {item.case_id for item in benchmark.cases}
+    )
     fixtures = tuple(
         build_semantic_reconciliation_fixture(item)
         for item in benchmark.cases

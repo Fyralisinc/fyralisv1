@@ -162,7 +162,7 @@ def test_native_material_json_roundtrip_preserves_resumed_inquiry(tool, malforme
     from fyralis.providers.learning_handles import LearningHandles
     from fyralis.providers.learning_material import material_context
     from fyralis.semantic_loop.scientific_learning import LearningInvestigationContext
-    from tests.providers.test_learning_material import request_with_entries
+    from tests.support.providers_learning_material import request_with_entries
 
     request = request_with_entries().model_copy(
         update={
@@ -287,10 +287,15 @@ def test_search_delivery_has_one_material_copy_and_preserves_full_audit(mode):
         "search": {
             "ordinal": 1,
             "results": {
-                "visible_evidence": [{
-                    "handle": "E1", "content": old_text, "author_locator": "U12",
-                    "source_locator": "jira/LNS-22", "heading_path": ["Harness"],
-                }],
+                "visible_evidence": [
+                    {
+                        "handle": "E1",
+                        "content": old_text,
+                        "author_locator": "U12",
+                        "source_locator": "jira/LNS-22",
+                        "heading_path": ["Harness"],
+                    }
+                ],
                 "resolved_objects": [{"handle": "P1", "canonical_name": "Sara"}],
                 "current_propositions": [{"handle": "M1", "meaning": "Supported memory"}],
                 "evidence_candidates": ["E1"],
@@ -303,12 +308,21 @@ def test_search_delivery_has_one_material_copy_and_preserves_full_audit(mode):
         "result_digest": "d" * 64,
     }
     delta = {
-        "objects": {"upsert": [{
-            "object": "P1", "current_beliefs": [{
-                "belief": "status", "stable_question": "What is Sara's assignment/status?",
-                "current_answer": state_answer,
-            }],
-        }], "remove": []},
+        "objects": {
+            "upsert": [
+                {
+                    "object": "P1",
+                    "current_beliefs": [
+                        {
+                            "belief": "status",
+                            "stable_question": "What is Sara's assignment/status?",
+                            "current_answer": state_answer,
+                        }
+                    ],
+                }
+            ],
+            "remove": [],
+        },
         "evidence": {"upsert": [{"handle": "E1", "content": old_text}], "remove": []},
     }
     original = copy.deepcopy(raw)
@@ -339,16 +353,21 @@ def test_search_delivery_has_one_material_copy_and_preserves_full_audit(mode):
                 assert "visible_evidence" not in data["search"]["results"]
                 assert "resolved_objects" not in data["search"]["results"]
                 assert data["context_delta"] == delta
-                assert data["search"]["results"]["source_metadata"] == [{
-                    "handle": "E1", "author_locator": "U12",
-                    "source_locator": "jira/LNS-22", "heading_path": ["Harness"],
-                }]
+                assert data["search"]["results"]["source_metadata"] == [
+                    {
+                        "handle": "E1",
+                        "author_locator": "U12",
+                        "source_locator": "jira/LNS-22",
+                        "heading_path": ["Harness"],
+                    }
+                ]
 
     with CodexSearchMcpServer(
         lambda _: SimpleNamespace(model_dump=lambda **_: copy.deepcopy(raw)),
         refresh_context=(lambda: delta) if mode != "plain" else None,
         identity_batch_tools={"lookup": lambda _: {}, "apply": lambda _: {}}
-        if mode == "shared_batch" else None,
+        if mode == "shared_batch"
+        else None,
         tool_result_sink=receipts.append,
     ) as server:
         asyncio.run(exercise(server))

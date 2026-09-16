@@ -7,7 +7,8 @@ import pytest
 from scripts import migrate
 
 
-@pytest.mark.parametrize("baseline,count", [("main", 78), ("sources", 63)])
+@pytest.mark.postgres
+@pytest.mark.parametrize("baseline,count", [("main", 78)])
 def test_local_main_migration_history_upgrades_without_rewriting_sql(
     baseline,
     count,
@@ -38,7 +39,7 @@ def test_local_main_migration_history_upgrades_without_rewriting_sql(
         after = connection.execute(
             "SELECT component,migration_id,checksum FROM fyralis_migrations.applied_migrations"
         ).fetchall()
-        assert len(after) == 80
+        assert len(after) == 82
         assert set(before) <= set(after)
 
 
@@ -48,6 +49,8 @@ def test_merged_history_still_rejects_unrelated_migration_gaps(postgres_database
             "DELETE FROM fyralis_migrations.applied_migrations "
             "WHERE component='evidence' AND migration_id='evidence/005_document_entitlements.sql'"
         )
-    with psycopg.connect(postgres_database_url) as connection:
-        with pytest.raises(RuntimeError, match="not an artifact-order prefix"):
-            migrate.apply_migrations(connection)
+    with (
+        psycopg.connect(postgres_database_url) as connection,
+        pytest.raises(RuntimeError, match="not an artifact-order prefix"),
+    ):
+        migrate.apply_migrations(connection)

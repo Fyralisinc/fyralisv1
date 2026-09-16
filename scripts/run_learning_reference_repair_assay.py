@@ -22,7 +22,7 @@ from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, TenantId
 from fyralis.objects import ObjectRegistry
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.providers.codex_cli import CodexCliProtocolError
+from fyralis.providers.codex_transport import CodexCliProtocolError
 from fyralis.semantic_loop.learning_reference_repair import prepare_reference_repair
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisRequest,
@@ -31,7 +31,7 @@ from fyralis.semantic_loop.scientific_learning import (
 )
 from scripts.migrate import apply_migrations
 from scripts.run_changing_company_story import RecordingTransport, source_digest
-from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
+from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/semantic_loop/fixtures/learning_reference_repair"

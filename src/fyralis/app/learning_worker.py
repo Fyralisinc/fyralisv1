@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from typing import Any
 
 from psycopg import Connection
@@ -44,22 +45,85 @@ class BackgroundLearningWorker:
     ) -> dict[str, Any]:
         scope = state_access_scope_digest(principal)
         digest = workflow_digest(principal)
-        lock_key = f"background-learning:{principal.tenant_id}:{scope}"
-        # Session lock isolates workers only. No transaction or ingestion lock spans model work.
+        with self._worker_lock(principal) as acquired:
+            if not acquired:
+                return {"status": "busy"}
+            job = self._claim(principal, scope, digest, fallback_owner_object_id)
+            return {"status": "not_due"} if job is None else self._execute(principal, job)
+
+    @contextmanager
+    def _worker_lock(self, principal: PrincipalContext) -> Iterator[bool]:
+        lock_key = (
+            f"background-learning:{principal.tenant_id}:{state_access_scope_digest(principal)}"
+        )
         with self._connect() as lock:
             lock.autocommit = True
-            acquired = lock.execute(
+            row = lock.execute(
                 "SELECT pg_try_advisory_lock(hashtextextended(%s,0))", (lock_key,)
             ).fetchone()
-            if acquired is None or not acquired[0]:
-                return {"status": "busy"}
+            acquired = row is not None and bool(row[0])
             try:
-                job = self._claim(principal, scope, digest, fallback_owner_object_id)
-                if job is None:
-                    return {"status": "not_due"}
-                return self._execute(principal, job)
+                yield acquired
             finally:
-                lock.execute("SELECT pg_advisory_unlock(hashtextextended(%s,0))", (lock_key,))
+                if acquired:
+                    lock.execute("SELECT pg_advisory_unlock(hashtextextended(%s,0))", (lock_key,))
+
+    def _scoped_job(self, principal: PrincipalContext, job_id: str) -> dict[str, Any]:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT * FROM semantic_runs.background_learning_jobs WHERE tenant_id=%s "
+                "AND job_id=%s AND access_scope_digest=%s AND principal_digest=%s",
+                (
+                    str(principal.tenant_id),
+                    job_id,
+                    state_access_scope_digest(principal),
+                    workflow_digest(principal),
+                ),
+            )
+            row = cursor.fetchone()
+        if row is None:
+            raise ValueError("Learning job is not available to this principal")
+        return dict(row)
+
+    def inspect_job(self, principal: PrincipalContext, job_id: str) -> dict[str, Any]:
+        job = self._scoped_job(principal, job_id)
+        run_ids = tuple(
+            dict.fromkeys(
+                RunId(item["learning_run_id"]) for item in (job["result"] or {}).get("passes", [])
+            )
+        ) or (RunId(job_id),)
+        blockers = (
+            ("job is not failed",)
+            if job["status"] != "failed"
+            else (self._loop.recovery_blockers(principal, LEARNING_SCOPE, run_ids))
+        )
+        return {
+            "job_id": job_id,
+            "status": job["status"],
+            "resumable": not blockers,
+            "blockers": blockers,
+            "result": job["result"],
+            "previous_failures": job["recovery_history"],
+        }
+
+    def resume_failed(self, principal: PrincipalContext, job_id: str) -> dict[str, Any]:
+        with self._worker_lock(principal) as acquired:
+            if not acquired:
+                return {"status": "busy"}
+            inspection = self.inspect_job(principal, job_id)
+            if not inspection["resumable"]:
+                raise ValueError("Learning recovery refused: " + "; ".join(inspection["blockers"]))
+            with self._connect() as connection:
+                changed = connection.execute(
+                    "UPDATE semantic_runs.background_learning_jobs SET "
+                    "recovery_history=recovery_history || jsonb_build_array(result), "
+                    "status='running',result=NULL,completed_at=NULL "
+                    "WHERE tenant_id=%s AND job_id=%s AND status='failed'",
+                    (str(principal.tenant_id), job_id),
+                ).rowcount
+                if changed != 1:
+                    raise RuntimeError("Learning job changed before recovery")
+            return self._execute(principal, self._scoped_job(principal, job_id))
 
     def _claim(
         self,
@@ -106,12 +170,23 @@ class BackgroundLearningWorker:
                          SELECT 1 FROM workflow_assimilation.batch_members member
                          WHERE member.tenant_id=job.tenant_id AND member.event_id=job.event_id
                      )
+                   EXCEPT
+                   SELECT unnest(batch_ids) FROM semantic_runs.background_learning_jobs
+                   WHERE tenant_id=%s AND access_scope_digest=%s AND principal_digest=%s
                    ORDER BY batch_id""",
-                (str(principal.tenant_id), digest, str(principal.tenant_id), digest),
+                (
+                    str(principal.tenant_id),
+                    digest,
+                    str(principal.tenant_id),
+                    digest,
+                    str(principal.tenant_id),
+                    scope,
+                    digest,
+                ),
             )
             batch_ids = [row["batch_id"] for row in cursor.fetchall()]
             prior_count = 0 if previous is None else int(previous["through_batch_count"])
-            if len(batch_ids) - prior_count < BATCHES_PER_LEARNING:
+            if len(batch_ids) < BATCHES_PER_LEARNING:
                 return None
             cursor.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
@@ -171,7 +246,7 @@ class BackgroundLearningWorker:
                     digest,
                     job_id,
                     batch_ids,
-                    len(batch_ids),
+                    prior_count + len(batch_ids),
                     watermark,
                     Jsonb(snapshot.model_dump(mode="json")),
                     self._clock.now(),

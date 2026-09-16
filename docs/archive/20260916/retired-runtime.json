@@ -1,0 +1,101 @@
+{
+  "source_revision": "632e581c2141d91a2ac90f3c565f8da98cee560a",
+  "policy": "Historical runners are not supported by current runtime. Git retains original source; receipt bytes remain evidence.",
+  "files": [
+    {
+      "path": "scripts/run_learning_runtime_canary.py",
+      "sha256_before_retirement": "ec19cbb521e1121196ed8946fa728803eff4515b852bc7a15472a207a7c81841",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "scripts/run_learning_end_to_end_canary.py",
+      "sha256_before_retirement": "9cb25aadf86297e7e63c36e95e51d4e2fedfe9618bcf136e8af4375d2f18db09",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "scripts/run_state_learning_companyyear_18k.py",
+      "sha256_before_retirement": "fa38b6240e3d67ba84d4d6ba619ce2b6d9e6fbf5dd86ef4cc1c34ac8598c564d",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "scripts/prove_state_learning_partial_recovery.py",
+      "sha256_before_retirement": "34fddaf9835a27e2db29a3e89681ef4078312ae05bc71b1d8f76e5b00585589f",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "scripts/run_world_model_live.py",
+      "sha256_before_retirement": "495be92b037c49cbb993ce07504253e2ef38b010b9af8693eb25a4110fbcced2",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "scripts/run_world_model_reliability_suite.py",
+      "sha256_before_retirement": "3d0828b795b9866ebfb0ee71f0712f67b7c1a1bd34eaa0da4f9958762684cb5a",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "tests/evaluation/test_learning_runtime_canary.py",
+      "sha256_before_retirement": "8aceb02fcd7e4f976580579a0e5b7bd8e63a40c061863b3201e310a4c09bba07",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "tests/evaluation/test_learning_end_to_end_canary.py",
+      "sha256_before_retirement": "347d11bd1eac911f0c349b5404e83f14a9db96d8b413b934d1d48fe6f53242b1",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "tests/evaluation/test_state_learning_companyyear_18k.py",
+      "sha256_before_retirement": "37a359a68a466435ee6fc9549806470fbbb775e7cdc2b19c0466d1ca0838c7ff",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "tests/evaluation/test_state_learning_partial_recovery.py",
+      "sha256_before_retirement": "6c01f1f2d22a84568118fa49a98c20f33b75baf9398fc32c884a61435f036526",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "tests/evaluation/test_world_model_live.py",
+      "sha256_before_retirement": "32a83bd937819f05330c098ef9898bd5f6f0ff6af72634f255b74d4e42cb7c6f",
+      "reason": "Legacy incremental Learning engine consumer; current Scientific Learning replaces this path."
+    },
+    {
+      "path": "scripts/run_background_learning.py",
+      "sha256_before_retirement": "aff78d1f8895cb6b0a1fc6456485b8a318e1dcbbeeabc610fdb91a246cec0db3",
+      "reason": "Replaced by run_current.py learn, learning-status and resume-learning; no compatibility runner."
+    },
+    {
+      "path": "scripts/run_i10.py",
+      "sha256_at_source_revision": "aff91b2cc27594e47dfdacd56ec77751e3e98fe026f3741a501b5cbad35995ea",
+      "reason": "Dedicated retired Proposition write executable or its dedicated check; current application rejects this capability."
+    },
+    {
+      "path": "scripts/run_company_demo_live_canary.py",
+      "sha256_at_source_revision": "d345aeee3c9715c061689d50ad91e78f7e1f0325c03502685b69bcf5c4c11387",
+      "reason": "Dedicated retired Proposition write executable or its dedicated check; current application rejects this capability."
+    },
+    {
+      "path": "scripts/run_company_demo_rehearsal.py",
+      "sha256_at_source_revision": "71593cc0d5ce260a7c144e74350abb55812910dd0f3d821ff1320ead1dd43a1e",
+      "reason": "Dedicated retired Proposition write executable or its dedicated check; current application rejects this capability."
+    },
+    {
+      "path": "scripts/run_live_batching_10x20.py",
+      "sha256_at_source_revision": "0404314c051cd3e3d5b94f7314498139f68e58e2d656c8ec4edd8b8748ed765a",
+      "reason": "Dedicated retired Proposition write executable or its dedicated check; current application rejects this capability."
+    },
+    {
+      "path": "scripts/run_company_demo_live_canary_v2_preflight.py",
+      "sha256_at_source_revision": "c97ce6d486ef477719a50a1084dd78e50b7dbf19364b0c594790c8f9d4e0dbda",
+      "reason": "Dedicated retired Proposition write executable or its dedicated check; current application rejects this capability."
+    },
+    {
+      "path": "tests/evaluation/test_company_demo_live_canary_v2.py",
+      "sha256_at_source_revision": "6e5fcb52e29e45c149e21a9a295e2a3e56e09ea3b6f020072ded6d384fca8d01",
+      "reason": "Dedicated retired Proposition write executable or its dedicated check; current application rejects this capability."
+    },
+    {
+      "path": "tests/scripts/test_live_batching_receipt.py",
+      "sha256_at_source_revision": "42f20cc95b530506d33b9bd10371121d9f028f41268b9169079c07eb4335e06a",
+      "reason": "Dedicated retired Proposition write executable or its dedicated check; current application rejects this capability."
+    }
+  ]
+}

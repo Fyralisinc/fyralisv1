@@ -9,8 +9,8 @@ from fyralis.foundation import RunId
 from fyralis.objects import ContextualBindEvidenceRequest, Mention, ObjectKind
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from tests.evidence.conftest import candidate
-from tests.objects.test_identity_sequences import setup_source
-from tests.objects.test_postgres_registry import _principal, _register
+from tests.support.objects_identity_sequences import setup_source
+from tests.support.objects_postgres_registry import _principal, _register
 
 
 def hydrate(connect, tenant, viewer, evidence_id):

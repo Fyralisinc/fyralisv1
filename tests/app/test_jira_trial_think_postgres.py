@@ -19,38 +19,13 @@ from fyralis.app.source_trial import (
 )
 from fyralis.app.source_trial_jira import JiraTrialSourceImporterV3
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId, TenantId
-from fyralis.ingestion import NormalizedObservationV2
 from fyralis.semantic_loop import NoChangeCall, SemanticTurnRequest, SemanticTurnResponse
-from tests.app.test_jira_trial_import_postgres import _observation, _replace, _spool
+from tests.support.app_jira_trial_import_postgres import _observation, _replace, _spool
+from tests.support.app_jira_trial_think_postgres import _comment_copy
 
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _comment_copy(value: NormalizedObservationV2, ordinal: int) -> NormalizedObservationV2:
-    payload = value.payload
-    if payload.kind != "jira_comment":
-        raise AssertionError("comment fixture required")
-    updated_at = payload.updated_at + timedelta(seconds=ordinal)
-    comment_id = str(30_001 + ordinal)
-    revision = updated_at.isoformat(timespec="microseconds")
-    data = value.model_dump(mode="python")
-    data.update(
-        provider_item_id=f"jira:comment:{comment_id}",
-        provider_revision_id=revision,
-        immutable_event_id=f"jira:comment:{comment_id}:{revision}",
-        source_created_at=updated_at,
-        source_updated_at=updated_at,
-        payload=payload.model_copy(
-            update={
-                "comment_id": comment_id,
-                "created_at": updated_at,
-                "updated_at": updated_at,
-            }
-        ),
-    )
-    return NormalizedObservationV2.model_validate(data, strict=True)
 
 
 def _route_counts(database_url: str) -> tuple[int, int]:

@@ -9,7 +9,7 @@ from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescripto
 from fyralis.foundation import RunId
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from scripts.run_rook_identity import source_candidate
-from tests.objects.test_postgres_registry import _principal
+from tests.support.objects_postgres_registry import _principal
 
 
 @pytest.mark.parametrize("source", ["slack", "standup", "jira", "notion"])

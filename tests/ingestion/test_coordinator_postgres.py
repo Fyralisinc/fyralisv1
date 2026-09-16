@@ -24,8 +24,8 @@ from fyralis.ingestion import (
     serialize_normalized_envelope_v1,
 )
 from fyralis.ingestion.jira import adapt_jira_snapshot_v1
-from tests.connectors.test_jira_normalization_delivery import _authority as jira_authority
 from tests.evidence.conftest import candidate, source_descriptor
+from tests.support.connectors_jira_normalization_delivery import _authority as jira_authority
 
 ROOT = Path(__file__).parents[2]
 FIXTURES = ROOT / "tests" / "ingestion" / "fixtures" / "jira" / "adapter_v1"

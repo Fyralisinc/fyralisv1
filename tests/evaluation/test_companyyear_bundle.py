@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from fyralis.app.companyyear_bundle import (
+from fyralis_evaluation.companyyear_bundle import (
     CorpusExecutionJournal,
     diagnostic_report,
     iter_execution_events,

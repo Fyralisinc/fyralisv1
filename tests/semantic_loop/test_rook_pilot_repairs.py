@@ -7,7 +7,7 @@ from fyralis.semantic_loop.runtime import _pending_from_error, _repair_needed_fo
 from fyralis.semantic_loop.types import SemanticToolName
 from scripts.prepare_rook_demo import source_rows
 from scripts.rook_demo_inputs import candidate
-from tests.semantic_loop.test_trusted_admission import _bind_named_dimension_add
+from tests.support.semantic_loop_trusted_admission import _bind_named_dimension_add
 
 
 def test_complete_multi_call_diagnostics_survive_restart_and_transport():

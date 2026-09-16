@@ -15,7 +15,7 @@ from fyralis.semantic_loop import (
     StateEntryAdd,
     UpdateObjectStateCall,
 )
-from tests.semantic_loop.test_runtime_loop import _run_request, _seed_assimilation
+from tests.support.semantic_loop_runtime_loop import _run_request, _seed_assimilation
 
 
 @pytest.fixture
@@ -102,9 +102,9 @@ def test_new_identity_flows_into_real_state_writer_without_provider_launch(
     from fyralis.foundation import RunId
     from fyralis.objects import IdentityService
     from fyralis.retrieval import BootstrapMode, BootstrapRequest
-    from tests.objects.test_identity_service import NewProject
-    from tests.objects.test_postgres_registry import _principal
     from tests.retrieval.conftest import commit_evidence
+    from tests.support.objects_identity_service import NewProject
+    from tests.support.objects_postgres_registry import _principal
 
     provider = ScriptedProvider(())
     app = compose_runtime(connection_factory, provider)

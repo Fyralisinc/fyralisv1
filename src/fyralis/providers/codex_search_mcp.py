@@ -176,7 +176,9 @@ class _BearerAuthApp:
         app: Callable[..., Awaitable[None]],
         token: str,
         rejected: Callable[[str], None],
+        response_bytes: Callable[[int], None],
     ) -> None:
+        self._response_bytes = response_bytes
         self._app = app
         self._token = token
         self._rejected = rejected
@@ -210,7 +212,13 @@ class _BearerAuthApp:
                     }
                 )
                 return
-        await self._app(scope, receive, send)
+
+        async def measured_send(message: dict[str, Any]) -> None:
+            await send(message)
+            if message.get("type") == "http.response.body":
+                self._response_bytes(len(message.get("body", b"")))
+
+        await self._app(scope, receive, measured_send)
 
 
 class CodexSearchMcpServer:
@@ -284,6 +292,45 @@ class CodexSearchMcpServer:
             log_level="ERROR",
         )
 
+        self._register_search(execute_search)
+
+        self._register_identity_batch(identity_batch_tools, strict_arguments)
+
+        if state_review_tools is not None or lookup_investigations is not None:
+            if state_review_tools is not None and (
+                learning_search is not None or learning_pass_tools is not None
+            ):
+                raise ValueError("State review belongs to Assimilation")
+            if strict_arguments.pass_arguments is None:
+                strict_arguments.pass_arguments = {"search_memory": {"questions"}}
+                if apply_identity is not None:
+                    strict_arguments.pass_arguments["apply_identity_decisions"] = {"decisions"}
+                if lookup_identity is not None:
+                    strict_arguments.pass_arguments["lookup_objects"] = {"names"}
+            if learning_search is None and learning_pass_tools is None:
+                strict_arguments.result_label = "Trusted review result is in structuredContent."
+                strict_arguments.budget_label = "Assimilation conversation tool budget exhausted"
+
+        self._register_state_review(state_review_tools, strict_arguments)
+
+        self._register_investigations(lookup_investigations, strict_arguments)
+
+        self._register_identity_lookup(lookup_identity)
+
+        self._register_identity_submission(apply_identity)
+
+        self._register_learning_hypothesis(learning_search, submit_learning, strict_arguments)
+
+        self._register_learning_pass(learning_pass_tools, discovery_schema, strict_arguments)
+
+        if lookup_investigations is not None:
+            assert strict_arguments.pass_arguments is not None
+            strict_arguments.pass_arguments["lookup_investigations"] = {"query"}
+
+    def _register_search(
+        self,
+        execute_search: InlineSearchExecutor | None,
+    ) -> None:
         if execute_search is not None:
 
             @self._mcp.tool(
@@ -361,6 +408,11 @@ class CodexSearchMcpServer:
                         )
                         raise ToolError(safe_code[:160]) from None
 
+    def _register_identity_batch(
+        self,
+        identity_batch_tools: dict[str, Callable[..., dict[str, object]]] | None,
+        strict_arguments: _StrictSearchArguments,
+    ) -> None:
         if identity_batch_tools is not None:
             strict_arguments.result_label = "Identity batch result is in structuredContent."
             strict_arguments.budget_label = "Shared conversation tool budget exhausted"
@@ -401,21 +453,11 @@ class CodexSearchMcpServer:
                     )
                     return result
 
-        if state_review_tools is not None or lookup_investigations is not None:
-            if state_review_tools is not None and (
-                learning_search is not None or learning_pass_tools is not None
-            ):
-                raise ValueError("State review belongs to Assimilation")
-            if strict_arguments.pass_arguments is None:
-                strict_arguments.pass_arguments = {"search_memory": {"questions"}}
-                if apply_identity is not None:
-                    strict_arguments.pass_arguments["apply_identity_decisions"] = {"decisions"}
-                if lookup_identity is not None:
-                    strict_arguments.pass_arguments["lookup_objects"] = {"names"}
-            if learning_search is None and learning_pass_tools is None:
-                strict_arguments.result_label = "Trusted review result is in structuredContent."
-                strict_arguments.budget_label = "Assimilation conversation tool budget exhausted"
-
+    def _register_state_review(
+        self,
+        state_review_tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] | None,
+        strict_arguments: _StrictSearchArguments,
+    ) -> None:
         if state_review_tools is not None:
             assert strict_arguments.pass_arguments is not None
             strict_arguments.pass_arguments.update(
@@ -464,6 +506,11 @@ class CodexSearchMcpServer:
             def amend_state_changes(amendment: dict[str, Any]) -> dict[str, object]:
                 return review_result("amend", amendment)
 
+    def _register_investigations(
+        self,
+        lookup_investigations: Callable[[dict[str, Any]], dict[str, Any]] | None,
+        strict_arguments: _StrictSearchArguments,
+    ) -> None:
         if lookup_investigations is not None:
             assert strict_arguments.pass_arguments is not None
             strict_arguments.pass_arguments["lookup_investigations"] = {"query"}
@@ -495,6 +542,10 @@ class CodexSearchMcpServer:
                     )
                     return result
 
+    def _register_identity_lookup(
+        self,
+        lookup_identity: Callable[[tuple[str, ...]], dict[str, object]] | None,
+    ) -> None:
         if lookup_identity is not None:
 
             @self._mcp.tool(
@@ -522,6 +573,10 @@ class CodexSearchMcpServer:
                     )
                     return result
 
+    def _register_identity_submission(
+        self,
+        apply_identity: Callable[[IdentityModelOutput], dict[str, object]] | None,
+    ) -> None:
         if apply_identity is not None:
 
             @self._mcp.tool(
@@ -562,6 +617,12 @@ class CodexSearchMcpServer:
                     )
                     return result
 
+    def _register_learning_hypothesis(
+        self,
+        learning_search: Callable[[tuple[str, ...]], dict[str, object]] | None,
+        submit_learning: Callable[[object], dict[str, object]] | None,
+        strict_arguments: _StrictSearchArguments,
+    ) -> None:
         if learning_search is not None and submit_learning is not None:
 
             def learning_call(
@@ -631,6 +692,12 @@ class CodexSearchMcpServer:
                     "submit_learning_result", lambda: submit_learning({"result": result})
                 )
 
+    def _register_learning_pass(
+        self,
+        learning_pass_tools: dict[str, Callable[[dict[str, Any]], dict[str, object]]] | None,
+        discovery_schema: dict[str, object] | None,
+        strict_arguments: _StrictSearchArguments,
+    ) -> None:
         if learning_pass_tools is not None:
             strict_arguments.pass_arguments = {
                 "select_learning_questions": {"result"},
@@ -746,10 +813,6 @@ class CodexSearchMcpServer:
             ) -> dict[str, object]:
                 return pass_call("submit_learning_result", {"seed_id": seed_id, "result": result})
 
-        if lookup_investigations is not None:
-            assert strict_arguments.pass_arguments is not None
-            strict_arguments.pass_arguments["lookup_investigations"] = {"query"}
-
     @property
     def port(self) -> int:
         if self._socket is None:
@@ -769,7 +832,12 @@ class CodexSearchMcpServer:
         listener.bind((_HOST, 0))
         listener.listen(128)
         self._socket = listener
-        app = _BearerAuthApp(self._mcp.streamable_http_app(host=_HOST), self.token, self._reject)
+        app = _BearerAuthApp(
+            self._mcp.streamable_http_app(host=_HOST),
+            self.token,
+            self._reject,
+            lambda count: self._emit("mcp_response_body", bytes=count),
+        )
         self._server = Server(
             Config(
                 app,

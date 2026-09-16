@@ -1,130 +1,11 @@
-import hashlib
-
 from fyralis.app import compose_runtime
 from fyralis.foundation import RunId
 from fyralis.objects import AddAliasRequest
 from fyralis.providers import ScriptedProvider
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
-from fyralis.semantic_loop import PostgresObjectLocalStateStore, PostgresRunJournal
-from fyralis.semantic_loop.object_states import (
-    ObjectLocalStateCloseDisposition,
-    ObjectLocalStateFormationContext,
-    make_object_local_state_entry_effect,
-    make_object_local_state_entry_mutation,
-)
+from fyralis.retrieval import BootstrapMode, BootstrapRequest
+from fyralis.semantic_loop import PostgresObjectLocalStateStore
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
-from tests.semantic_loop.test_object_states import _start_run
-
-
-class MeaningVectors:
-    dimensions = 512
-    model_id = "meaning-test"
-    model_digest = hashlib.sha256(b"meaning-test").hexdigest()
-
-    def __init__(self):
-        self.calls = []
-
-    def embed(self, texts):
-        self.calls.append(texts)
-        return tuple(self.vector(text) for text in texts)
-
-    def vector(self, text):
-        # Paraphrases deliberately have no shared lexical terms.
-        key = 0 if ("receiving reviewer" in text or "handoff bottleneck" in text) else 1
-        return tuple(1.0 if i == key else 0.0 for i in range(512))
-
-
-def seed(
-    connect,
-    evidence_ledger,
-    registry,
-    tenant,
-    owner,
-    text,
-    *,
-    viewer=None,
-    participants=(),
-    version=1,
-    close=False,
-    entry_id=None,
-):
-    viewer = viewer or principal(tenant)
-    entry_id = entry_id or f"{owner.object_id}-role"
-    evidence = commit_evidence(
-        evidence_ledger,
-        tenant,
-        source=entry_id,
-        item=str(version),
-        content="SOURCE ONLY: "
-        + ", ".join(x.canonical_name for x in (owner, *participants))
-        + ": "
-        + text,
-        compartments=viewer.compartments,
-    )
-    bind_objects(registry, evidence, (owner, *participants), viewer)
-    retrieval = PostgresRetrieval(connect)
-    journal = PostgresRunJournal(connect)
-    store = PostgresObjectLocalStateStore(connect)
-    run_id = f"seed-{entry_id}-{version}"
-    context = _start_run(retrieval, journal, tenant, viewer, evidence, run_id)
-    target = store.load(tenant, viewer, context.snapshot, (owner.object_id,)).targets[0]
-    current = target.current
-    previous = None if current is None else current.active_entries[0]
-    mutation = make_object_local_state_entry_mutation(
-        operation_ordinal=1,
-        operation="close" if close else "add" if previous is None else "revise",
-        dimension="delivery responsibility",
-        entry_id=entry_id,
-        entry_version=version,
-        entry_version_id=f"{entry_id}-v{version}",
-        statement=None if close else text,
-        basis_evidence_ids=(evidence.evidence_id,),
-        grounded_object_ids=tuple(sorted((owner.object_id, *(p.object_id for p in participants)))),
-        predecessor_version_id=None if previous is None else previous.entry_version_id,
-        close_disposition=ObjectLocalStateCloseDisposition.RESOLVED if close else None,
-        close_reason="Assignment ended" if close else None,
-    )
-    store.apply_effects(
-        tenant,
-        RunId(run_id),
-        viewer,
-        (
-            make_object_local_state_entry_effect(
-                effect_ordinal=1,
-                object_id=owner.object_id,
-                expected_object_version=target.object_version,
-                expected_state_version=0 if current is None else current.state_version,
-                expected_prior_effect_digest=None if current is None else current.effect_digest,
-                supporting_evidence_ids=(evidence.evidence_id,),
-                grounded_object_ids=mutation.grounded_object_ids,
-                entry_mutations=(mutation,),
-                active_entry_version_ids=() if close else (mutation.entry_version_id,),
-                access_scope_digest=context.snapshot.access_scope_digest,
-                formation_context=ObjectLocalStateFormationContext(
-                    turn_request_digest="9" * 64,
-                    model_evidence_ids=(evidence.evidence_id,),
-                    trigger_evidence_ids=(evidence.evidence_id,),
-                ),
-            ),
-        ),
-    )
-    return evidence
-
-
-def answer_snapshot(connect, tenant, viewer, question="handoff bottleneck"):
-    return (
-        PostgresRetrieval(connect)
-        .bootstrap(
-            tenant,
-            viewer,
-            BootstrapRequest(
-                mode=BootstrapMode.ANSWER,
-                scope_id=RunId("state-query"),
-                question=question,
-            ),
-        )
-        .snapshot
-    )
+from tests.support.semantic_loop_state_discovery import MeaningVectors, answer_snapshot, seed
 
 
 def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
@@ -231,7 +112,12 @@ def test_private_and_future_states_cannot_displace_or_be_embedded(
     evidence_ledger,
     object_registry,
     tenant,
+    monkeypatch,
 ):
+    from fyralis.semantic_loop import state_discovery
+
+    monkeypatch.setattr(state_discovery, "DISCOVERY_PAGE_SIZE", 1)
+    monkeypatch.setattr(state_discovery, "MAX_DISCOVERY_CANDIDATES", 2)
     owner = register_object(object_registry, tenant, "Public", "public")
     seed(
         connection_factory,
@@ -283,10 +169,9 @@ def test_followup_questions_discover_closed_state_sources_and_replay_without_emb
 ):
     from fyralis.answering import QuestionRequest
     from fyralis.semantic_loop import (
-        AnswerOutcome,
+        AnswerCall,
         AnswerSegment,
         SearchCall,
-        SemanticFinalization,
         SemanticTurnResponse,
     )
 
@@ -330,19 +215,16 @@ def test_followup_questions_discover_closed_state_sources_and_replay_without_emb
                 # This branch can already hydrate the source through QA comparison context.
                 # The follow-up still must independently embed both questions and recover history.
                 return SemanticTurnResponse(
-                    search=SearchCall(
-                        questions=(
-                            "handoff bottleneck",
-                            "who accepted the transfer?",
-                        )
+                    calls=(
+                        SearchCall(questions=("handoff bottleneck", "who accepted the transfer?")),
                     )
                 )
             sources = request.context.visible_evidence
             old = next(e for e in sources if "receiving reviewer" in e.content)
             assert any("Assignment ended" in e.content for e in sources)
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    answer=AnswerOutcome(
+                calls=(
+                    AnswerCall(
                         segments=(
                             AnswerSegment(
                                 text="Harbor previously awaited a receiving reviewer.",
@@ -351,7 +233,7 @@ def test_followup_questions_discover_closed_state_sources_and_replay_without_emb
                             ),
                         ),
                         coverage_statement="bounded historical finding",
-                    )
+                    ),
                 )
             )
 
@@ -562,3 +444,35 @@ def test_equal_lexical_votes_preserve_semantic_ranking(
         max_entries=1,
     )
     assert found.discovered_entries[0].object_id == owners[-1].object_id
+
+
+def test_discovery_pages_authorized_candidates_and_stops_before_embedding(
+    connection_factory,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    monkeypatch,
+):
+    import pytest
+
+    from fyralis.semantic_loop import state_discovery
+    from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
+
+    monkeypatch.setattr(state_discovery, "DISCOVERY_PAGE_SIZE", 1)
+    monkeypatch.setattr(state_discovery, "MAX_DISCOVERY_CANDIDATES", 2)
+    for ordinal in range(3):
+        owner = register_object(object_registry, tenant, f"Owner {ordinal}", f"owner-{ordinal}")
+        seed(
+            connection_factory,
+            evidence_ledger,
+            object_registry,
+            tenant,
+            owner,
+            "Waiting for review.",
+        )
+    model = MeaningVectors()
+    store = PostgresObjectLocalStateStore(connection_factory, embedding_transport=model)
+    viewer = principal(tenant)
+    with pytest.raises(ObjectLocalStateConflict, match="authorized-candidate work bound"):
+        store.search(tenant, viewer, answer_snapshot(connection_factory, tenant, viewer), "review")
+    assert model.calls == []

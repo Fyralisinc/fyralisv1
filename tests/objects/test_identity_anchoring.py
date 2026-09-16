@@ -176,12 +176,15 @@ def test_wrong_target_feedback_identifies_exact_proposal_without_resolving_it():
     assert len(result.proposals) == 2
 
 
-@pytest.mark.parametrize("source,mention", [
-    ("Reproduced locally. I'll fix the UI state tomorrow", "I"),
-    ("Ann asked Joanne to help", "Ann"),
-    ("its owner will inspect it", "it"),
-    ("Zoë and Zoëlla reviewed it", "Zoë"),
-])
+@pytest.mark.parametrize(
+    "source,mention",
+    [
+        ("Reproduced locally. I'll fix the UI state tomorrow", "I"),
+        ("Ann asked Joanne to help", "Ann"),
+        ("its owner will inspect it", "it"),
+        ("Zoë and Zoëlla reviewed it", "Zoë"),
+    ],
+)
 def test_mentions_do_not_match_inside_other_words(source, mention):
     output = anchor(source, decision(mention, source))
     assert len(output.proposals) == 1

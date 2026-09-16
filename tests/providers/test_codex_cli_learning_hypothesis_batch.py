@@ -5,7 +5,6 @@ from typing import Any
 
 import pytest
 
-from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.foundation import ObjectId
 from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
 from fyralis.semantic_loop.learning import (
@@ -25,6 +24,7 @@ from fyralis.semantic_loop.scientific_learning import (
     render_learning_hypothesis_batch_prompt,
     render_learning_hypothesis_prompt,
 )
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
 
 
 def _trajectory(trajectory_id: str, object_id: str, statement: str) -> LearningTrajectory:

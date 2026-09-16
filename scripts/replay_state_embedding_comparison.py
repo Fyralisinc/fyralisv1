@@ -17,7 +17,7 @@ from fyralis.objects import ObjectRegistry
 from fyralis.semantic_loop import PostgresObjectLocalStateStore
 from scripts.migrate import apply_migrations
 from tests.retrieval.conftest import principal, register_object
-from tests.semantic_loop.test_state_discovery import answer_snapshot, seed
+from tests.support.semantic_loop_state_discovery import answer_snapshot, seed
 
 
 class EqualVectors:

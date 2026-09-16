@@ -4,11 +4,6 @@ from datetime import datetime
 import pytest
 from psycopg import Connection
 
-from fyralis.evaluation import (
-    MeaningRequirement,
-    SemanticObligations,
-    evaluate_semantic_obligations,
-)
 from fyralis.evidence import EvidenceLedger, RevisionCapability
 from fyralis.foundation import FrozenClock, PrincipalContext, RunHandle, RunId, TenantId
 from fyralis.memory import MemoryBindingDrift, MemoryLedger, MemoryObjectDrift
@@ -38,14 +33,15 @@ from fyralis.retrieval import (
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
-    Abstain,
+    AbstainCall,
+    AnswerCall,
     AnswerOutcome,
     AnswerSegment,
     InlineSearchExecutor,
     InlineSearchQuestions,
     InvestigateCall,
     InvestigationActivation,
-    NoChange,
+    NoChangeCall,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateLifecycle,
     ObjectLocalStateRevisionSupportMode,
@@ -59,7 +55,6 @@ from fyralis.semantic_loop import (
     SearchCall,
     SemanticDisposition,
     SemanticExecutionConfig,
-    SemanticFinalization,
     SemanticLoop,
     SemanticModelPreflightError,
     SemanticModelProtocolError,
@@ -90,6 +85,11 @@ from fyralis.semantic_loop.runtime import (
     _merge_evidence_hydration,
     _select_object_state_history,
 )
+from fyralis_evaluation import (
+    MeaningRequirement,
+    SemanticObligations,
+    evaluate_semantic_obligations,
+)
 from tests.retrieval.conftest import (
     bind_objects,
     commit_evidence,
@@ -97,6 +97,7 @@ from tests.retrieval.conftest import (
     register_object,
     remember,
 )
+from tests.support.semantic_loop_runtime_loop import _run_request, _seed_assimilation
 
 
 def _add_state_entry(
@@ -141,57 +142,6 @@ def _revise_only_state_entry(
     )
 
 
-def _seed_assimilation(
-    retrieval: PostgresRetrieval,
-    evidence_ledger: EvidenceLedger,
-    object_registry: ObjectRegistry,
-    tenant: TenantId,
-    *,
-    run_id: str,
-    content: str = "Atlas is approved.",
-) -> tuple[ContextBundle, PrincipalContext, RunHandle]:
-    viewer = principal(tenant)
-    atlas = register_object(object_registry, tenant, "Atlas", f"{run_id}-atlas")
-    trigger = commit_evidence(
-        evidence_ledger,
-        tenant,
-        attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
-        source=f"{run_id}-signals",
-        item="approval",
-        content=content,
-    )
-    bind_objects(object_registry, trigger, (atlas,), viewer)
-    context = retrieval.bootstrap(
-        tenant,
-        viewer,
-        BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION,
-            scope_id=RunId(run_id),
-            trigger_evidence_id=trigger.evidence_id,
-        ),
-    )
-    assert context.trigger.evidence_handle is not None
-    return context, viewer, context.trigger.evidence_handle
-
-
-def _run_request(
-    tenant: TenantId,
-    viewer: PrincipalContext,
-    context: ContextBundle,
-    *,
-    config: SemanticExecutionConfig | None = None,
-) -> SemanticRunRequest:
-    return SemanticRunRequest(
-        tenant_id=tenant,
-        semantic_run_id=context.snapshot.scope_id,
-        principal=viewer,
-        mode=RunMode.ASSIMILATE,
-        capabilities=frozenset({RunCapability.SEARCH, RunCapability.MEMORY_EDIT}),
-        context=context,
-        config=config or SemanticExecutionConfig(),
-    )
-
-
 def test_search_followup_preflight_failure_terminalizes_the_semantic_journal(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
@@ -221,7 +171,7 @@ def test_search_followup_preflight_failure_terminalizes_the_semantic_journal(
             del request
             self.calls += 1
             return SemanticTurnResponse(
-                search=SearchCall(questions=("What confirms Atlas approval?",))
+                calls=(SearchCall(questions=("What confirms Atlas approval?",)),)
             )
 
     provider = SearchThenRejectFollowup()
@@ -273,19 +223,15 @@ def _reconciliation_request(
 
 
 def _final_actions(*actions: object) -> SemanticTurnResponse:
-    return SemanticTurnResponse(
-        finalization=SemanticFinalization.model_validate({"actions": actions})
-    )
+    return SemanticTurnResponse(calls=(*actions,))
 
 
 def _no_change(reason: str) -> SemanticTurnResponse:
-    return SemanticTurnResponse(
-        finalization=SemanticFinalization(no_change=NoChange(reason=reason))
-    )
+    return SemanticTurnResponse(calls=(NoChangeCall(reason=reason),))
 
 
 def _abstain(reason: str) -> SemanticTurnResponse:
-    return SemanticTurnResponse(finalization=SemanticFinalization(abstain=Abstain(reason=reason)))
+    return SemanticTurnResponse(calls=(AbstainCall(reason=reason),))
 
 
 def _loop(
@@ -1993,7 +1939,7 @@ def test_search_then_one_finalization_commits_and_replays_without_source_leakage
     request = _run_request(tenant, viewer, context)
     provider = ScriptedProvider(
         (
-            SemanticTurnResponse(search=SearchCall(questions=("Atlas approval status",))),
+            SemanticTurnResponse(calls=(SearchCall(questions=("Atlas approval status",)),)),
             _final_actions(RememberCall(statement=f"Atlas is approved. ⟦{evidence_handle.token}⟧")),
         )
     )
@@ -2070,7 +2016,7 @@ def test_batched_information_needs_reach_the_next_turn_and_finalize(
     )
     provider = ScriptedProvider(
         (
-            SemanticTurnResponse(search=SearchCall(questions=questions)),
+            SemanticTurnResponse(calls=(SearchCall(questions=questions),)),
             _no_change("The retrieved context confirms the already visible approval."),
         )
     )
@@ -2130,9 +2076,9 @@ def test_semantic_search_question_cap_repairs_to_a_narrower_search(
     provider = ScriptedProvider(
         (
             SemanticTurnResponse(
-                search=SearchCall(questions=("Atlas status?", "Atlas owner?", "Atlas date?"))
+                calls=(SearchCall(questions=("Atlas status?", "Atlas owner?", "Atlas date?")),)
             ),
-            SemanticTurnResponse(search=SearchCall(questions=("Atlas status?", "Atlas owner?"))),
+            SemanticTurnResponse(calls=(SearchCall(questions=("Atlas status?", "Atlas owner?")),)),
             _no_change("The focused Search adds no new durable understanding."),
         )
     )
@@ -2228,7 +2174,7 @@ def test_search_discovered_current_proposition_is_corroboration_only(
     provider = ScriptedProvider(
         (
             SemanticTurnResponse(
-                search=SearchCall(questions=("What is Nebula's current launch date?",))
+                calls=(SearchCall(questions=("What is Nebula's current launch date?",)),)
             ),
             _no_change("The current Nebula launch date was retrieved without a new signal."),
         )
@@ -3053,7 +2999,13 @@ def test_question_mode_rejects_actions_then_accepts_typed_cited_answer(
     provider = ScriptedProvider(
         (
             _final_actions(RememberCall(statement=f"Atlas is approved. ⟦{evidence_handle.token}⟧")),
-            SemanticTurnResponse(finalization=SemanticFinalization(answer=answer)),
+            SemanticTurnResponse(
+                calls=(
+                    AnswerCall(
+                        segments=answer.segments, coverage_statement=answer.coverage_statement
+                    ),
+                )
+            ),
         )
     )
 
@@ -3237,13 +3189,13 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
                 else entry.supporting_evidence_handles
             )
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    answer=AnswerOutcome(
+                calls=(
+                    AnswerCall(
                         segments=(
                             AnswerSegment(
                                 text=(
-                                    "The incident is provisionally attributed to network "
-                                    "saturation."
+                                    "The incident is provisionally attributed "
+                                    "to network saturation."
                                 ),
                                 factual=True,
                                 state_entry_version_ids=(entry.entry_version_id,),
@@ -3251,7 +3203,7 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
                             ),
                         ),
                         coverage_statement="Current State is backed by one Evidence receipt.",
-                    )
+                    ),
                 )
             )
 
@@ -3321,20 +3273,20 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
             )
             assert len(directly_visible_support) == 1
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    answer=AnswerOutcome(
+                calls=(
+                    AnswerCall(
                         segments=(
                             AnswerSegment(
                                 text=(
-                                    "The current review says the network-saturation attribution "
-                                    "remains provisional."
+                                    "The current review says the network-saturation "
+                                    "attribution remains provisional."
                                 ),
                                 factual=True,
                                 citation_handles=directly_visible_support,
                             ),
                         ),
                         coverage_statement="Answer is limited to the directly visible review.",
-                    )
+                    ),
                 )
             )
 
@@ -3386,8 +3338,8 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
             entry = turn.object_local_states[0].entries[0]
             assert not set(entry.supporting_evidence_handles) <= set(turn.model_evidence_handles)
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    answer=AnswerOutcome(
+                calls=(
+                    AnswerCall(
                         segments=(
                             AnswerSegment(
                                 text="The source used the State wording verbatim.",
@@ -3397,7 +3349,7 @@ def test_question_answers_directly_from_current_state_with_opaque_evidence_recei
                             ),
                         ),
                         coverage_statement="State support was not rendered as raw Evidence.",
-                    )
+                    ),
                 )
             )
 
@@ -3569,8 +3521,12 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
             if len(self.requests) == 1:
                 assert turn.allowed_tools == (SemanticToolName.SEARCH_MEMORY,)
                 return SemanticTurnResponse(
-                    search=SearchCall(
-                        questions=("What does Deployment Registry entry DR-742 say about Atlas?",)
+                    calls=(
+                        SearchCall(
+                            questions=(
+                                "What does Deployment Registry entry DR-742 say about Atlas?",
+                            )
+                        ),
                     )
                 )
             retrieved = next(
@@ -3581,8 +3537,8 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
             )
             self.cited_handle = retrieved.handle
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    answer=AnswerOutcome(
+                calls=(
+                    AnswerCall(
                         segments=(
                             AnswerSegment(
                                 text="Atlas's rollout lane is cobalt.",
@@ -3591,7 +3547,7 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
                             ),
                         ),
                         coverage_statement="Limited to Deployment Registry entry DR-742.",
-                    )
+                    ),
                 )
             )
 
@@ -3656,13 +3612,15 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
             self.requests.append(turn)
             if len(self.requests) == 1:
                 return SemanticTurnResponse(
-                    search=SearchCall(
-                        questions=("Which current rollout lane color is being asked about?",)
+                    calls=(
+                        SearchCall(
+                            questions=("Which current rollout lane color is being asked about?",)
+                        ),
                     )
                 )
             return SemanticTurnResponse(
-                finalization=SemanticFinalization(
-                    answer=AnswerOutcome(
+                calls=(
+                    AnswerCall(
                         segments=(
                             AnswerSegment(
                                 text="The question does not identify one rollout lane.",
@@ -3670,7 +3628,7 @@ def test_question_search_can_answer_with_newly_retrieved_evidence(
                             ),
                         ),
                         coverage_statement="Two State candidates remain.",
-                    )
+                    ),
                 )
             )
 
@@ -3761,8 +3719,8 @@ def test_search_and_finalization_budgets_are_separate_and_fail_closed(
     )
     provider = ScriptedProvider(
         (
-            SemanticTurnResponse(search=SearchCall(questions=("Atlas approval",))),
-            SemanticTurnResponse(search=SearchCall(questions=("What else confirms Atlas?",))),
+            SemanticTurnResponse(calls=(SearchCall(questions=("Atlas approval",)),)),
+            SemanticTurnResponse(calls=(SearchCall(questions=("What else confirms Atlas?",)),)),
         )
     )
     outcome = _loop(
@@ -3814,7 +3772,7 @@ def test_typed_retrieval_failure_is_retryable_and_replays_without_another_model_
             raise RetrievalError("simulated typed availability failure")
 
     provider = ScriptedProvider(
-        (SemanticTurnResponse(search=SearchCall(questions=("Atlas approval status?",))),)
+        (SemanticTurnResponse(calls=(SearchCall(questions=("Atlas approval status?",)),)),)
     )
     journal = PostgresRunJournal(connection_factory, clock=FrozenClock(instant))
     request = _run_request(tenant, viewer, context)
@@ -3955,7 +3913,7 @@ def test_untyped_retriever_bug_propagates_and_reconstruction_does_not_call_model
             raise AssertionError("simulated retrieval invariant violation")
 
     provider = ScriptedProvider(
-        (SemanticTurnResponse(search=SearchCall(questions=("Atlas approval status?",))),)
+        (SemanticTurnResponse(calls=(SearchCall(questions=("Atlas approval status?",)),)),)
     )
     broken = BrokenRetriever()
     loop = SemanticLoop(
@@ -4046,9 +4004,9 @@ def test_coverage_only_search_progress_reaches_next_turn(
     )
     provider = ScriptedProvider(
         (
-            SemanticTurnResponse(search=SearchCall(questions=("Atlas approval status?",))),
+            SemanticTurnResponse(calls=(SearchCall(questions=("Atlas approval status?",)),)),
             SemanticTurnResponse(
-                search=SearchCall(questions=("Which sources checked Atlas approval?",))
+                calls=(SearchCall(questions=("Which sources checked Atlas approval?",)),)
             ),
             _no_change("The complete trigger meaning is already represented."),
         )
@@ -4089,8 +4047,8 @@ def test_exact_repeated_search_semantics_stop_before_another_model_turn(
     )
     provider = ScriptedProvider(
         (
-            SemanticTurnResponse(search=SearchCall(questions=("Atlas approval status?",))),
-            SemanticTurnResponse(search=SearchCall(questions=("What supports Atlas approval?",))),
+            SemanticTurnResponse(calls=(SearchCall(questions=("Atlas approval status?",)),)),
+            SemanticTurnResponse(calls=(SearchCall(questions=("What supports Atlas approval?",)),)),
             _no_change("This turn must never be requested."),
         )
     )

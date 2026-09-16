@@ -13,7 +13,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 
-from fyralis.app.companyyear_bundle import write_atomic_json
 from fyralis.evidence import signal_type_catalog, signal_type_definitions
 from fyralis.foundation import HandleKind, RunHandle
 from fyralis.providers import CodexCliConfig, CodexCliProvider
@@ -34,6 +33,7 @@ from fyralis.semantic_loop import (
     UpdateObjectStateCall,
     compile_reconciliation,
 )
+from fyralis_evaluation.companyyear_bundle import write_atomic_json
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "artifacts/evaluation/phase9-long-horizon-v3/runtime/open-signals.jsonl.gz"
@@ -93,7 +93,6 @@ def build_request() -> BeliefReconciliationRequest:
             ReconciliationSignalType(
                 signal_type=definition.signal_type,
                 description=definition.description,
-
             ),
         ),
         sources=(
@@ -152,7 +151,6 @@ def contract_perfect_output() -> BeliefReconciliationOutput:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
-
                         topic="draft integrated delivery plan",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement=(

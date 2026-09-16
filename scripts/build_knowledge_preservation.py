@@ -7,8 +7,9 @@ from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from fyralis.evaluation.corpus import CorpusPartition
-from fyralis.evaluation.long_horizon import (
+from fyralis.evidence import EvidenceKind
+from fyralis_evaluation.corpus import CorpusPartition
+from fyralis_evaluation.long_horizon import (
     LongHorizonCompanySpec,
     LongHorizonEntity,
     LongHorizonMaterializedCompany,
@@ -17,8 +18,7 @@ from fyralis.evaluation.long_horizon import (
     LongHorizonSignal,
     LongHorizonSignalRole,
 )
-from fyralis.evaluation.native_sources import emit_native_record
-from fyralis.evidence import EvidenceKind
+from fyralis_evaluation.native_sources import emit_native_record
 from scripts.build_changing_company_story import write_records
 
 ROOT = Path(__file__).resolve().parents[1] / "benchmarks/knowledge_preservation_v1"

@@ -42,6 +42,7 @@ from fyralis.semantic_loop import (
 from fyralis.workflows.batch_store import PostgresAssimilationBatches
 from fyralis.workflows.batching import AssimilationBatchPolicy, FixedCountBatchPolicy
 from fyralis.workflows.errors import AssimilationEventConflict, AssimilationJobConflict
+from fyralis.workflows.outcomes import status_for_outcome
 from fyralis.workflows.types import (
     AssimilationAttempt,
     AssimilationBatch,
@@ -242,7 +243,7 @@ class PostgresAssimilationJobs:
         event_id: str,
         outcome: SemanticRunOutcome,
     ) -> AssimilationJob:
-        status = _status_for_outcome(outcome)
+        status = status_for_outcome(outcome)
         now = self._clock.now()
         terminal = status in {AssimilationStatus.COMPLETE, AssimilationStatus.FAILED}
         outcome_json = outcome.model_dump(mode="json")
@@ -1162,26 +1163,6 @@ def _require_running_attempt(job: AssimilationJob, semantic_run_id: RunId) -> No
         raise AssimilationJobConflict(
             "assimilation current attempt is not the expected running run"
         )
-
-
-def _status_for_outcome(outcome: SemanticRunOutcome) -> AssimilationStatus:
-    if outcome.mode != RunMode.ASSIMILATE:
-        raise AssimilationJobConflict("assimilation cannot record another Semantic mode")
-    if outcome.disposition == SemanticDisposition.FAILED_RETRYABLE:
-        return AssimilationStatus.RETRYABLE
-    if outcome.disposition in {
-        SemanticDisposition.COMPLETED_WITH_WRITES,
-        SemanticDisposition.COMPLETED_WITH_INVESTIGATIONS,
-        SemanticDisposition.COMPLETED_NO_CHANGE,
-        SemanticDisposition.ABSTAINED_NO_WRITE,
-    }:
-        return AssimilationStatus.COMPLETE
-    if outcome.disposition in {
-        SemanticDisposition.UNRESOLVED_NO_WRITE,
-        SemanticDisposition.FAILED_TERMINAL,
-    }:
-        return AssimilationStatus.FAILED
-    raise AssimilationJobConflict("assimilation received an impossible Semantic disposition")
 
 
 def _batch_accounting_complete(

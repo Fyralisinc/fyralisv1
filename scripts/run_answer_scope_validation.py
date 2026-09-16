@@ -12,8 +12,9 @@ from datetime import UTC, datetime
 import psycopg
 from psycopg import sql
 
-from fyralis.app.companyyear import CorpusExecutionState, MutableCorpusClock
+from fyralis_evaluation.companyyear import CorpusExecutionState, MutableCorpusClock
 from scripts import run_changing_company_story as story
+from scripts.postgres_tools import required_executable
 from scripts.run_story_stage_continuation import PreflightBoundary, sha, verify, write
 
 ROOT = story.ROOT / "artifacts/evaluation/answer-scope-validation-v1"
@@ -46,7 +47,7 @@ def main():
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
     subprocess.run(
         [
-            "/opt/homebrew/bin/pg_restore",
+            required_executable("pg_restore"),
             "--exit-on-error",
             "--no-owner",
             "--dbname",

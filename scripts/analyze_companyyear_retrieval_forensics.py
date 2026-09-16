@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from fyralis.evaluation.retrieval_forensics import (
+from fyralis_evaluation.retrieval_forensics import (
     RetrievalForensicLabel,
     RetrievalForensicTrace,
     analyze_retrieval_forensics,

@@ -10,7 +10,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.state_review_session import StateReviewSession
-from tests.providers.test_state_change_review import case
+from tests.support.providers_state_change_review import case
 
 
 def test_review_receipts_retain_decisions_without_changing_responses_or_metadata():

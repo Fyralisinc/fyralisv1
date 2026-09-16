@@ -24,7 +24,7 @@ from fyralis.semantic_loop import (
 from fyralis.semantic_loop.prompts import _repair_diagnostic_guidance
 from fyralis.semantic_loop.runtime import _validation_error_code
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
-from tests.semantic_loop.test_runtime_repair_projection import _request
+from tests.support.semantic_loop_runtime_repair_projection import _request
 
 
 @pytest.mark.parametrize("voluntary_keep", [False, True])

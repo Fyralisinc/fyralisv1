@@ -49,8 +49,15 @@ def retained_response(request):
     return BeliefReconciliationOutput.model_validate_json(json.dumps(rebind(fixture["response"])))
 
 
-def exercise(connection_factory, evidence_ledger, object_registry, tenant, repair_model,
-             *, invalid_citation=False):
+def exercise(
+    connection_factory,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    repair_model,
+    *,
+    invalid_citation=False,
+):
     viewer = principal(tenant)
     company = register_object(
         object_registry, tenant, "Northstar Systems", "company", kind=ObjectKind.ORGANIZATION
@@ -182,6 +189,12 @@ def test_retained_vector_state_survives_investigation_repair(
             return SemanticTurnResponse(calls=())  # Drop only the rejected investigation.
 
     repair = Repair()
-    exercise(connection_factory, evidence_ledger, object_registry, tenant, repair,
-             invalid_citation=invalid_citation)
+    exercise(
+        connection_factory,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        repair,
+        invalid_citation=invalid_citation,
+    )
     assert repair.calls == int(invalid_citation)

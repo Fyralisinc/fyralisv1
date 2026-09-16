@@ -14,8 +14,8 @@ from fyralis.semantic_loop.scientific_learning import (
     LearningProposal,
     validate_learning_basis,
 )
-from tests.semantic_loop.test_claim_support_repair import _cases
-from tests.semantic_loop.test_learning_assessment import assessment, case, check
+from tests.support.semantic_loop_claim_support_repair import _cases
+from tests.support.semantic_loop_learning_assessment import assessment, case, check
 
 
 def packet():
@@ -114,7 +114,7 @@ def test_cited_exclusion_reaches_persisted_state_evidence_and_replay(
     object_registry,
     tenant,
 ):
-    from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
+    from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
     class ExclusionModel(ScientificModel):
         def test_learning_hypothesis(self, request):

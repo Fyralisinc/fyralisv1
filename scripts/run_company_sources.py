@@ -26,9 +26,8 @@ from fyralis.connectors.runtime import (
     TrialFileCustody,
     TrialObservationSpool,
 )
-from fyralis.evaluation import EvaluationOnlyModelAdapter
 from fyralis.foundation import PrincipalContext, PrincipalId, RunId, TenantId
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import BudgetedModelAdapter, CodexCliConfig, CodexCliProvider
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -157,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
         provider = CodexCliProvider(
             CodexCliConfig(model=args.model, reasoning_effort=args.reasoning_effort)
         )
-        bounded = EvaluationOnlyModelAdapter(provider, physical_call_limit=args.physical_call_limit)
+        bounded = BudgetedModelAdapter(provider, physical_call_limit=args.physical_call_limit)
         app = compose_runtime(connect, bounded)
         tenant = TenantId(args.tenant)
         answer = app.answering.ask(

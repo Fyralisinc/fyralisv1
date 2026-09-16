@@ -12,12 +12,6 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 
-from fyralis.evaluation.reference_memory import (
-    ReferenceAdmission,
-    ReferenceEvidence,
-    ReferenceMemory,
-    ReferenceProposition,
-)
 from fyralis.evidence import (
     Evidence,
     EvidenceCandidate,
@@ -74,6 +68,12 @@ from fyralis.semantic_loop import (
     SemanticTurnRequest,
     SemanticTurnResponse,
     TrustedAdmission,
+)
+from fyralis_evaluation.reference_memory import (
+    ReferenceAdmission,
+    ReferenceEvidence,
+    ReferenceMemory,
+    ReferenceProposition,
 )
 from scripts.migrate import apply_migrations
 

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import pytest
 
-from fyralis.evaluation.native_sources import native_source_profiles
 from fyralis.evidence.signal_types import (
     SignalTypeCatalogError,
     SignalTypeEpistemicCeiling,
@@ -12,6 +11,7 @@ from fyralis.evidence.signal_types import (
     signal_type_description,
     signal_type_epistemic_ceiling,
 )
+from fyralis_evaluation.native_sources import native_source_profiles
 
 
 def test_catalog_exactly_covers_every_current_native_content_projection() -> None:

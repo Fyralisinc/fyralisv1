@@ -3,8 +3,8 @@
 import pytest
 
 from fyralis.objects import IdentityOutput, IdentityService, IdentityValidationError, ObjectRegistry
-from tests.objects.test_identity_service import NewProject
-from tests.objects.test_postgres_registry import _commit_evidence, _principal
+from tests.support.objects_identity_service import NewProject
+from tests.support.objects_postgres_registry import _commit_evidence, _principal
 
 
 def test_prepared_identity_is_call_free_rejects_bad_output_and_replays_acceptance(

@@ -16,8 +16,8 @@ from fyralis.connectors import (
 )
 from fyralis.connectors.jira import JiraAcquisitionError
 from scripts import run_jira_trial_handoff
-from tests.connectors.test_jira_trial_capture_normalize import _config, _responses
-from tests.connectors.test_source_http import mock_source
+from tests.support.connectors_jira_trial_capture_normalize import _config, _responses
+from tests.support.connectors_source_http import mock_source
 
 
 def _inventory(path: Path) -> Path:

@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 80
+        assert count is not None and count[0] == 82
         assert connection.execute(
             "SELECT to_regclass('semantic_runs.learning_conversations')"
         ).fetchone() == ("semantic_runs.learning_conversations",)

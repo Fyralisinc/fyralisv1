@@ -15,9 +15,9 @@ from mcp.client.streamable_http import streamable_http_client
 from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliProvider
 from fyralis.semantic_loop import ObjectLocalStateContext, ObjectLocalStateEntryContext
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
-from tests.providers.test_native_belief_search import native_turn
-from tests.providers.test_question_review import reviewed_fixture
-from tests.providers.test_shared_identity_core import final
+from tests.support.providers_native_belief_search import native_turn
+from tests.support.providers_question_review import reviewed_fixture
+from tests.support.providers_shared_identity_core import final
 
 
 @pytest.mark.parametrize("shared", [False, True])
@@ -148,7 +148,7 @@ def test_native_revision_cannot_bypass_review_and_settled_digest_compiles(shared
 def test_native_review_refresh_invalidates_pre_search_digest():
     from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
     from fyralis.providers.state_review_session import StateReviewSession
-    from tests.providers.test_state_change_review import case
+    from tests.support.providers_state_change_review import case
 
     request, payload = case("ANC-46 is open.", "ANC-46 is accepted.")
     current = request

@@ -12,7 +12,7 @@ from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.retrieval import BootstrapMode, ContextObject, ContextReference, ContextTrigger
 from fyralis.semantic_loop import RunCapability, RunMode, SemanticToolName, SemanticTurnRequest
 from fyralis.semantic_loop.types import merge_context_evidence
-from tests.providers.test_codex_cli import _request
+from tests.support.providers_codex_cli import _request
 
 
 def question_request(kind):
@@ -91,8 +91,8 @@ def test_question_physical_prompt_preserves_reference_and_catalog(kind):
 
 
 def test_reconciliation_render_only_preserves_reference():
-    from tests.providers.test_belief_reconciliation import ALICE
-    from tests.providers.test_belief_reconciliation import _request as reconciliation_request
+    from tests.support.providers_belief_reconciliation import ALICE
+    from tests.support.providers_belief_reconciliation import _request as reconciliation_request
 
     request = reconciliation_request()
     evidence = request.evidence[0].model_copy(

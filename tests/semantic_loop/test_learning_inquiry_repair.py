@@ -9,8 +9,8 @@ import pytest
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop.learning_inquiry_repair import LearningInquiryBasisRepair
 from fyralis.semantic_loop.scientific_learning import validate_learning_assessment_references
-from tests.semantic_loop.test_learning_reference_repair import restart
-from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
+from tests.support.semantic_loop_learning_reference_repair import restart
+from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
 class GapModel(ScientificModel):

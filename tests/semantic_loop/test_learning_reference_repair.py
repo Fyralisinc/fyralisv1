@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.providers.codex_cli import CodexCliProtocolError
+from fyralis.providers.codex_transport import CodexCliProtocolError
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.learning import LearningRunIndeterminate
 from fyralis.semantic_loop.learning_reference_repair import (
@@ -17,11 +17,11 @@ from fyralis.semantic_loop.learning_reference_repair import (
 )
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisRequest,
-    PostgresScientificLearningLoop,
     batch_learning_hypothesis_requests,
     validate_learning_assessment_references,
 )
-from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
+from tests.support.semantic_loop_learning_reference_repair import restart
+from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 FIXTURE = Path(__file__).parent / "fixtures/learning_reference_repair"
 
@@ -135,17 +135,6 @@ class RepairModel(ScientificModel):
         raise CodexCliProtocolError(
             "unissued related State", diagnostic_response_bytes=invalid.model_dump_json().encode()
         )
-
-
-def restart(loop):
-    return PostgresScientificLearningLoop(
-        loop._connect,
-        loop._model,
-        loop._object_states,
-        loop._state_writer,
-        loop._investigations,
-        clock=loop._clock,
-    )
 
 
 @pytest.mark.parametrize("search", [False, True])

@@ -6,9 +6,7 @@ import copy
 from collections.abc import Callable
 from typing import Any
 
-from fyralis.providers import question_review
-from fyralis.providers.state_change_review import StateChangeReview
-from fyralis.semantic_loop import BeliefReconciliationRequest
+from fyralis.semantic_loop import BeliefReconciliationRequest, StateChangeReview, question_review
 
 GUIDANCE = """
 FOCUSED STATE CHANGE REVIEW

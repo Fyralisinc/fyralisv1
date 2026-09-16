@@ -1,8 +1,8 @@
 import pytest
 
 from fyralis.foundation import ObjectId
-from tests.semantic_loop.test_learning_runtime import _append_connected_observed_states
-from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
+from tests.support.observed_states import _append_connected_observed_states
+from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
 def _objects(connect, registry, tenant, principal):

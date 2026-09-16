@@ -2,14 +2,6 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.evaluation.state_admission_context_competition import (
-    NEWSROOM_EVIDENCE_ID,
-    PROPOSAL_EVIDENCE_ID,
-    StateAdmissionFixture,
-    contract_perfect_output,
-    merge_outputs,
-    score_state_admission,
-)
 from fyralis.foundation import HandleKind, RunHandle
 from fyralis.semantic_loop import (
     BeliefReconciliationOutput,
@@ -17,6 +9,14 @@ from fyralis.semantic_loop import (
     ObjectLocalStateLifecycle,
     ReconciledBelief,
     ReconciledObject,
+)
+from fyralis_evaluation.state_admission_context_competition import (
+    NEWSROOM_EVIDENCE_ID,
+    PROPOSAL_EVIDENCE_ID,
+    StateAdmissionFixture,
+    contract_perfect_output,
+    merge_outputs,
+    score_state_admission,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,7 +73,6 @@ def test_scorer_rejects_newsroom_promotion() -> None:
                 beliefs=(
                     ReconciledBelief(
                         belief=None,
-
                         topic="execution status",
                         lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                         statement="The company publicly reports Project 0BE61D as complete.",

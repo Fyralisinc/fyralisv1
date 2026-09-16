@@ -1480,3 +1480,43 @@ and existing formatting debt separately. No production/deployment claim is impli
 The migration runner retains the known source-branch component order alongside main; remove that
 compatibility only after every supported source database has upgraded and historical upgrade
 fixtures no longer require it. Never rewrite old migration SQL to remove compatibility.
+
+
+## 2026-09-16 — Main audit cleanup resumed; core subset completed
+
+Status: resumed by user authorization, prioritizing core work and focused checks. Completed:
+runtime/evaluation import separation, operational budgeting ownership, explicit capability default,
+ten architecture violations, shared helper/transition implementations, unused seed state removal,
+migration packaging, lint/format baseline including demo, numbered-document deduplication and
+current-system orientation. See docs/reports/core-cleanup-20260916.md for evidence and remaining
+large-module, query-scaling and fixture-portability work; those remain outstanding, not cancelled.
+
+Compatibility ownership: evaluation tooling owns historical model-adapter aliases; remove only
+once retained harnesses/replay consumers migrate. Learning/evaluation maintainers own the thin old
+transition-method adapter used by four frozen baselines; retire after those harnesses are pinned
+to original runtimes or migrated and replayed. No separate current implementation remains behind
+these names. Existing legacy receipt and migration-order retirement gates remain unchanged.
+State review regrouping remains the earlier explicit deferral; no new semantic deferral was made.
+
+
+## 2026-09-16 — Full cleanup in progress; compatibility obligation retired
+
+User requires all 56 original checklist items and net code reduction, counting new/relocated code.
+The earlier bounded-core closeout is superseded by docs/plans/cleanup-checklist-20260916.md.
+Historical compatibility gates are cancelled by explicit user instruction. Legacy Learning engine,
+provider call, budgeting aliases and alternate migration-order acceptance are removed.
+Outstanding unchecked items are active work, not accepted deferrals. State review regrouping and
+semantic experiments remain distinct from mechanical changes, as originally requested.
+
+
+## 2026-09-16 — Full original cleanup completed
+
+Status: complete. All 56 original audit items have explicit dispositions in
+`docs/plans/cleanup-checklist-20260916.md`; the isolated current gate passes 1,890 tests. Net source
+reduction is 7,168 lines including new files and frontend formatting. This supersedes the earlier
+core-subset closeout and compatibility-removal gates. Historical runtime shims are not maintained.
+
+The original audit's separate behavior boundaries remain explicit: real-account automatic identity,
+continuous native Learning activation and semantic-ranking/prompt experiments require their own
+qualification. State-review regrouping retains its previously agreed deferral. No unfinished
+mechanical cleanup is relabeled as deferred, and no live/production proof is inferred.

@@ -4,7 +4,7 @@ from fyralis.foundation import EvidenceId, HandleKind, ObjectId, RunHandle
 from fyralis.semantic_loop.object_states import ObjectLocalStateSnapshot
 from fyralis.semantic_loop.runtime import _required_state_review_entry_handles
 from fyralis.semantic_loop.types import ObjectLocalStateContext, ObjectLocalStateEntryContext
-from tests.semantic_loop.test_runtime_state_entry_routing import _target
+from tests.support.semantic_loop_runtime_state_entry_routing import _target
 
 
 @pytest.mark.parametrize(
@@ -25,26 +25,36 @@ def test_mandatory_review_uses_trusted_lineage_with_hidden_support(
 ):
     evidence = EvidenceId("old-jira")
     target = _target(
-        object_id=ObjectId("sara"), canonical_name="Sara", evidence_id=evidence,
-        ordinal=0, instant=instant, write_scope=scope, synthesized=False,
+        object_id=ObjectId("sara"),
+        canonical_name="Sara",
+        evidence_id=evidence,
+        ordinal=0,
+        instant=instant,
+        write_scope=scope,
+        synthesized=False,
     )
     raw = target.current.active_entries[0]
     if support == "corroboration":
-        raw = raw.model_copy(update={
-            "basis_evidence_ids": (EvidenceId("other-source"),),
-            "corroborating_evidence_ids": (evidence,),
-        })
-        target = target.model_copy(update={
-            "current": target.current.model_copy(update={"active_entries": (raw,)})
-        })
+        raw = raw.model_copy(
+            update={
+                "basis_evidence_ids": (EvidenceId("other-source"),),
+                "corroborating_evidence_ids": (evidence,),
+            }
+        )
+        target = target.model_copy(
+            update={"current": target.current.model_copy(update={"active_entries": (raw,)})}
+        )
     snapshot = ObjectLocalStateSnapshot(access_scope_digest="a" * 64, targets=(target,))
     entry = ObjectLocalStateEntryContext(
-        entry=raw.handle, statement="A preserved qualification.",
-        supporting_evidence_handles=(), corroborating_evidence_handles=(),
+        entry=raw.handle,
+        statement="A preserved qualification.",
+        supporting_evidence_handles=(),
+        corroborating_evidence_handles=(),
     )
     context = ObjectLocalStateContext(
         object_handle=RunHandle(token="owner", kind=HandleKind.OBJECT),
-        write_scope=scope, entries=(entry,),
+        write_scope=scope,
+        entries=(entry,),
     )
     handles = _required_state_review_entry_handles(
         snapshot, (context,), frozenset((evidence,)) if changed else frozenset()

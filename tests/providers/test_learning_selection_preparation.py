@@ -9,7 +9,7 @@ from fyralis.semantic_loop.scientific_learning import (
     LearningDiscoveryRequest,
     LearningFrontierEntry,
 )
-from tests.providers.test_learning_material import request_with_entries
+from tests.support.providers_learning_material import request_with_entries
 
 
 def _drive(invoke, select, prepare):

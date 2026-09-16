@@ -168,8 +168,9 @@ def test_many_basis_trajectories_from_one_episode_terminalize_without_writing() 
                     counterexample=False,
                 ),
             ),
-            case_separation=("Multiple dimensions describe one occurrence, "
-                             "not separate observations."),
+            case_separation=(
+                "Multiple dimensions describe one occurrence, not separate observations."
+            ),
             contribution="additional_understanding",
             contribution_explanation="A proposed relationship requiring further cases.",
             related_entry_version_ids=(),

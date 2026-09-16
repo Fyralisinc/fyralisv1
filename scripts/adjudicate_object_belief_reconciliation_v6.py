@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from fyralis.evaluation.object_belief_reconciliation import (
+from fyralis_evaluation.object_belief_reconciliation import (
     ShadowRunReport,
     adjudicate_v6_shadow,
     load_v6_policy,

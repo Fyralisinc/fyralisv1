@@ -7,29 +7,27 @@ from pathlib import Path
 from psycopg import Connection
 
 from fyralis.app import compose_runtime
-from fyralis.app.companyyear import MutableCorpusClock, ProviderFreeCorpusModel
-from fyralis.evaluation.world_model_benchmark import (
-    BenchmarkSubmission,
-    WorldModelBenchmark,
-    gold_submission,
-)
-from fyralis.evaluation.world_model_runtime import (
-    CodexWorldModelProjector,
-    CodexWorldModelProjectorConfig,
-    FyralisWorldModelLearningRunner,
-    FyralisWorldModelRunner,
-    ProviderFreeWorldModelLearningModel,
-    WorldModelRuntimeObservation,
-    _benchmark_answer_text,
-    build_gold_blind_request,
-    diagnose_submission,
-    validate_projection_fidelity,
-)
 from fyralis.foundation import EvidenceId
 from fyralis.semantic_loop import (
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
     SemanticExecutionConfig,
+)
+from fyralis_evaluation.companyyear import MutableCorpusClock, ProviderFreeCorpusModel
+from fyralis_evaluation.world_model_benchmark import (
+    BenchmarkSubmission,
+    WorldModelBenchmark,
+    gold_submission,
+)
+from fyralis_evaluation.world_model_runtime import (
+    CodexWorldModelProjector,
+    CodexWorldModelProjectorConfig,
+    FyralisWorldModelRunner,
+    WorldModelRuntimeObservation,
+    _benchmark_answer_text,
+    build_gold_blind_request,
+    diagnose_submission,
+    validate_projection_fidelity,
 )
 
 ROOT = Path(__file__).resolve().parents[2] / "benchmarks" / "world_model_v1"
@@ -190,54 +188,3 @@ def test_first_batch_runs_through_real_postgres_composition(
         )
     )
     assert observation.learning_status.value == "unsupported"
-
-
-def test_public_learning_miniworld_runs_real_postgres_loop_and_replays(
-    connection_factory: Callable[[], Connection[tuple[object, ...]]],
-) -> None:
-    benchmark = WorldModelBenchmark.load(ROOT)
-    request = build_gold_blind_request(benchmark)
-    clock = MutableCorpusClock(datetime.now(UTC) - timedelta(seconds=1))
-    config = _config()
-    learning_model = ProviderFreeWorldModelLearningModel()
-    application = compose_runtime(
-        connection_factory,
-        ProviderFreeCorpusModel(search_before_finalization=False),
-        clock=clock,
-        semantic_config=config,
-        assimilation_batch_size=5,
-        learning_model=learning_model,
-    )
-    runner = FyralisWorldModelRunner(
-        application,
-        connection_factory,
-        clock,
-        semantic_config=config,
-        learning_runner=FyralisWorldModelLearningRunner(
-            application,
-            config,
-            learning_model,
-        ),
-    )
-
-    observation = runner.execute(
-        request,
-        execution_id="provider-free-learning-miniworld",
-        max_batches=1,
-        ask_questions=False,
-    )
-
-    assert observation.learning_status.value == "completed", observation.learning_error
-    assert [item.learning_id for item in observation.learned_outputs] == ["L-01", "L-02"]
-    assert len(learning_model.requests) == 1
-    with connection_factory() as connection:
-        assert connection.execute(
-            "SELECT status FROM semantic_runs.learning_batches"
-        ).fetchone() == ("completed",)
-        assert connection.execute(
-            """
-            SELECT count(*)
-            FROM semantic_runs.object_local_state_entry_versions
-            WHERE formation_mode = 'synthesized'
-            """
-        ).fetchone() == (1,)

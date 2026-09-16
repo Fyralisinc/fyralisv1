@@ -17,11 +17,10 @@ from fyralis.memory import (
 from fyralis.objects import ObjectRegistry
 from fyralis.retrieval import PostgresRetrieval, RetrievalNotFound
 from fyralis.semantic_loop import (
-    AnswerOutcome,
+    AnswerCall,
     AnswerSegment,
     PostgresRunJournal,
     RememberCall,
-    SemanticFinalization,
     SemanticLoop,
     SemanticTurnRequest,
     SemanticTurnResponse,
@@ -122,9 +121,7 @@ class InjectionProvider:
         evidence = request.context.visible_evidence[0]
         if len(self.requests) == 1:
             action = RememberCall(statement=f"Atlas is approved. ⟦{evidence.handle.token}⟧")
-            return SemanticTurnResponse(
-                finalization=SemanticFinalization.model_validate({"actions": (action,)})
-            )
+            return SemanticTurnResponse(calls=(action,))
         return _answer("Atlas is approved.", (evidence.handle,))
 
 
@@ -153,8 +150,8 @@ class QualifiedUnknownProvider:
             assert request.context.visible_evidence == ()
             assert request.context.current_propositions == ()
         return SemanticTurnResponse(
-            finalization=SemanticFinalization(
-                answer=AnswerOutcome(
+            calls=(
+                AnswerCall(
                     segments=(
                         AnswerSegment(
                             text="The issued context does not support a complete answer.",
@@ -162,24 +159,18 @@ class QualifiedUnknownProvider:
                         ),
                     ),
                     coverage_statement="model-authored coverage is ignored",
-                )
+                ),
             )
         )
 
 
 def _answer(text: str, citations: tuple[RunHandle, ...]) -> SemanticTurnResponse:
     return SemanticTurnResponse(
-        finalization=SemanticFinalization(
-            answer=AnswerOutcome(
-                segments=(
-                    AnswerSegment(
-                        text=text,
-                        factual=True,
-                        citation_handles=citations,
-                    ),
-                ),
+        calls=(
+            AnswerCall(
+                segments=(AnswerSegment(text=text, factual=True, citation_handles=citations),),
                 coverage_statement="model-authored coverage is ignored",
-            )
+            ),
         )
     )
 

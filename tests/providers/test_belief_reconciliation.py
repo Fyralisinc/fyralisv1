@@ -1,6 +1,5 @@
 import json
 import subprocess
-from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -10,17 +9,11 @@ from fyralis.providers import CodexCliConfig, CodexCliProtocolError, CodexCliPro
 from fyralis.providers.codex_cli import _parse_belief_reconciliation_response
 from fyralis.semantic_loop.belief_reconciliation import (
     BeliefReconciliationRequest,
-    ReconciliationBeliefContext,
     ReconciliationEvidence,
-    ReconciliationIssuedObject,
     ReconciliationObjectContext,
     ReconciliationSignalType,
     ReconciliationSource,
     ReconciliationStableQuestion,
-)
-from fyralis.semantic_loop.object_states import (
-    ObjectLocalStateEntryHandle,
-    ObjectLocalStateLifecycle,
 )
 from fyralis.semantic_loop.types import (
     ActivatedInvestigation,
@@ -28,108 +21,22 @@ from fyralis.semantic_loop.types import (
     InvestigationHandle,
     SemanticToolName,
 )
-
-NOW = datetime(2026, 9, 2, tzinfo=UTC)
-SOURCE = RunHandle(kind=HandleKind.SOURCE_INSTANCE, token="jira")
-ATLAS = RunHandle(kind=HandleKind.OBJECT, token="atlas")
-ALICE = RunHandle(kind=HandleKind.OBJECT, token="alice")
-EVIDENCE = RunHandle(kind=HandleKind.EVIDENCE, token="e2")
-BELIEF = ObjectLocalStateEntryHandle(token="belief-1")
-SIGNAL_TYPE = "issue_tracker.issue.fields.description"
-
-
-def _request() -> BeliefReconciliationRequest:
-    return BeliefReconciliationRequest(
-        signal_type_catalog_version="test-v1",
-        signal_types=(
-            ReconciliationSignalType(
-                signal_type=SIGNAL_TYPE,
-                description="A Jira issue description; not an unseen structured status field.",
-
-            ),
-        ),
-        sources=(
-            ReconciliationSource(
-                handle=SOURCE,
-                source_type="issue_tracker",
-                semantic_role="Project workflow records.",
-                authority_notes="Authoritative for status.",
-                freshness_notes="Source time is event time.",
-            ),
-        ),
-        evidence=(
-            ReconciliationEvidence(
-                handle=EVIDENCE,
-                content="Alice moves Atlas from queued to blocked.",
-                source_handle=SOURCE,
-                signal_type=SIGNAL_TYPE,
-                recorded_at=NOW,
-                source_updated_at=NOW,
-                source_item_key="ATLAS-1",
-                revision_key="2",
-                predecessor_revision_key="1",
-                bound_object_handles=(ATLAS, ALICE),
-            ),
-        ),
-        trigger_evidence_handles=(EVIDENCE,),
-        object_catalog=(
-            ReconciliationIssuedObject(
-                object=ATLAS,
-                kind="project",
-                canonical_name="Atlas",
-            ),
-            ReconciliationIssuedObject(
-                object=ALICE,
-                kind="person",
-                canonical_name="Alice",
-            ),
-        ),
-        objects=(
-            ReconciliationObjectContext(
-                object=ATLAS,
-                kind="project",
-                canonical_name="Atlas",
-                write_scope="direct",
-                beliefs=(
-                    ReconciliationBeliefContext(
-                        belief=BELIEF,
-                        topic="execution status",
-                        lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
-                        statement="Atlas is currently queued.",
-                        basis_evidence_handles=(EVIDENCE,),
-                        support_evidence_count=16,
-                    ),
-                ),
-            ),
-        ),
-        company_timeline_cutoff=NOW,
-    )
+from tests.support.providers_belief_reconciliation import (
+    ALICE,
+    ATLAS,
+    BELIEF,
+    EVIDENCE,
+    NOW,
+    SIGNAL_TYPE,
+    SOURCE,
+    _request,
+    _unaffected_belief,
+    _unaffected_object,
+)
 
 
 def _output_path(command: tuple[str, ...]) -> Path:
     return Path(command[command.index("--output-last-message") + 1])
-
-
-def _unaffected_belief() -> dict[str, object]:
-    return {
-        "belief": "belief-1",
-
-        "decision": "unaffected",
-        "stable_question": None,
-        "current_answer": None,
-        "retains_existing_meaning": False,
-        "admission_path": None,
-        "consequence": None,
-        "basis_evidence_handles": [],
-    }
-
-
-def _unaffected_object() -> dict[str, object]:
-    return {
-        "object": "atlas",
-        "beliefs": [_unaffected_belief()],
-        "remove": [],
-    }
 
 
 def test_reconciliation_prompt_is_compact_semantic_and_handle_only() -> None:
@@ -169,7 +76,6 @@ def test_reconciliation_prompt_is_compact_semantic_and_handle_only() -> None:
         {
             "signal_type": SIGNAL_TYPE,
             "description": "A Jira issue description; not an unseen structured status field.",
-
         }
     ]
     assert payload["evidence"][0]["signal_type"] == SIGNAL_TYPE  # type: ignore[index]
@@ -207,7 +113,6 @@ def test_reconciliation_prompt_includes_every_visible_source_and_signal_descript
                 *base.signal_types,
                 ReconciliationSignalType(
                     signal_type=press_signal_type,
-
                     description=(
                         "A corporate newsroom article records the published statement, not "
                         "privileged internal execution truth."
@@ -340,7 +245,6 @@ def test_reconciliation_transport_round_trips_strict_response() -> None:
                                 "beliefs": [
                                     {
                                         "belief": "belief-1",
-
                                         "decision": "current",
                                         "stable_question": None,
                                         "current_answer": "Atlas is currently blocked.",
@@ -562,7 +466,6 @@ def test_reconciliation_transport_accepts_new_belief_without_lifecycle() -> None
                                 "beliefs": [
                                     {
                                         "belief": None,
-
                                         "decision": "current",
                                         "stable_question": "deployment blocker",
                                         "current_answer": (
@@ -634,7 +537,6 @@ def test_reconciliation_transport_rejects_null_answer_for_new_belief() -> None:
                                 "beliefs": [
                                     {
                                         "belief": None,
-
                                         "decision": "current",
                                         "stable_question": "What currently blocks Atlas?",
                                         "current_answer": None,
@@ -680,7 +582,6 @@ def test_reconciliation_transport_derives_unchanged_existing_answer_from_null() 
                                 "beliefs": [
                                     {
                                         "belief": "belief-1",
-
                                         "decision": "current",
                                         "stable_question": None,
                                         "current_answer": None,
@@ -787,9 +688,9 @@ def test_stable_question_catalog_constrains_new_belief_identity_and_owner_kind()
     payload = provider.render_belief_reconciliation_payload(request)
     schema = provider.render_belief_reconciliation_schema(request)
     finalize = schema["properties"]["response"]["anyOf"][0]
-    stable_question = finalize["properties"]["objects"]["items"]["properties"]["beliefs"][
-        "items"
-    ]["properties"]["stable_question"]
+    stable_question = finalize["properties"]["objects"]["items"]["properties"]["beliefs"]["items"][
+        "properties"
+    ]["stable_question"]
 
     assert payload["stable_question_catalog"] == [
         {
@@ -818,7 +719,6 @@ def test_stable_question_catalog_constrains_new_belief_identity_and_owner_kind()
                                     _unaffected_belief(),
                                     {
                                         "belief": None,
-
                                         "decision": "current",
                                         "stable_question": "person_availability",
                                         "current_answer": "Alice is currently available.",
@@ -1151,10 +1051,16 @@ def test_unchanged_support_accepts_paired_null_admission_metadata(explicit_answe
     row.update(decision="current", basis_evidence_handles=[EVIDENCE.token])
     if explicit_answer:
         row["current_answer"] = request.objects[0].beliefs[0].statement
-    response = {"kind": "finalize", "objects": [{"object": ATLAS.token,
-        "beliefs": [row], "remove": []}], "open_investigations": [],
-        "investigation_decisions": [], "no_change_evidence_handles": []}
-    parsed = _parse_belief_reconciliation_response(request, json.dumps({"response": response}).encode())
+    response = {
+        "kind": "finalize",
+        "objects": [{"object": ATLAS.token, "beliefs": [row], "remove": []}],
+        "open_investigations": [],
+        "investigation_decisions": [],
+        "no_change_evidence_handles": [],
+    }
+    parsed = _parse_belief_reconciliation_response(
+        request, json.dumps({"response": response}).encode()
+    )
     assert parsed.objects[0].beliefs[0].statement == request.objects[0].beliefs[0].statement
     assert parsed.objects[0].beliefs[0].admission_path is None
     row["current_answer"] = "Atlas is now blocked."

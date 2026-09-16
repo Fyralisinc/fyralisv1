@@ -27,15 +27,10 @@ from fyralis.semantic_loop import (
     StateEntryKeep,
     UpdateObjectStateCall,
 )
-from tests.app.test_jira_trial_import_postgres import (
-    _observation,
-    _replace,
-)
-from tests.app.test_jira_trial_import_postgres import (
-    _spool as jira_spool,
-)
-from tests.app.test_source_trial_postgres import _slack_observation, _spool
-from tests.ingestion.test_trial_adapter import notion_observation
+from tests.support.app_jira_trial_import_postgres import _observation, _replace
+from tests.support.app_jira_trial_import_postgres import _spool as jira_spool
+from tests.support.app_source_trial_postgres import _slack_observation, _spool
+from tests.support.ingestion_trial_adapter import notion_observation
 
 
 def sha(path):
@@ -66,12 +61,14 @@ class SourceModel:
             if not request.search_results:
                 self.bootstrap_ids = {e.handle for e in request.context.visible_evidence}
                 return SemanticTurnResponse(
-                    search=SearchCall(
-                        questions=(
-                            "What do Synthetic message records say?",
-                            "What is the Café deployment status?",
-                            "What is the Launch Timeline in October?",
-                        )
+                    calls=(
+                        SearchCall(
+                            questions=(
+                                "What do Synthetic message records say?",
+                                "What is the Café deployment status?",
+                                "What is the Launch Timeline in October?",
+                            )
+                        ),
                     )
                 )
             evidence = {
@@ -283,7 +280,7 @@ def test_frozen_batch_never_claims_unrelated_work_and_recovers_after_state_commi
             imported.tenant_id, principal, "busy", batch.route_event_ids
         )
     assert len(model.requests) == calls
-    clock = FrozenClock(instant + timedelta(minutes=6))
+    clock = FrozenClock(instant + app.workflow_lease_duration + timedelta(seconds=1))
     app = compose_runtime(connection_factory, model, clock=clock, assimilation_batch_size=2)
     recovered = app.assimilation.run_frozen_batch(
         imported.tenant_id, principal, "restart", batch.route_event_ids

@@ -18,12 +18,6 @@ from typing import cast
 import psycopg
 from psycopg import Connection, sql
 
-from fyralis.app.companyyear import (
-    CompanyYearCorpusExecutor,
-    CorpusExecutionConfig,
-    _worker_principal_from_state,
-)
-from fyralis.app.companyyear_bundle import CorpusExecutionJournal, iter_execution_events
 from fyralis.foundation import ObjectId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
@@ -35,8 +29,14 @@ from fyralis.semantic_loop import (
     render_learning_discovery_prompt,
     render_learning_hypothesis_prompt,
 )
+from fyralis_evaluation.companyyear import (
+    CompanyYearCorpusExecutor,
+    CorpusExecutionConfig,
+    _worker_principal_from_state,
+)
+from fyralis_evaluation.companyyear_bundle import CorpusExecutionJournal, iter_execution_events
 from scripts.migrate import apply_migrations
-from tests.app.test_companyyear_learning_lifecycle import (
+from tests.support.evaluation_companyyear_learning_lifecycle import (
     AutomaticLifecycleModel,
     _automatic_lifecycle_corpus,
 )
@@ -128,7 +128,7 @@ def _runtime_manifest() -> dict[str, object]:
     names = (
         "scripts/run_companyyear_learning_lifecycle_assay.py",
         "tests/app/test_companyyear_learning_lifecycle.py",
-        "src/fyralis/app/companyyear.py",
+        "fyralis_evaluation/companyyear.py",
         "src/fyralis/providers/codex_cli.py",
         "src/fyralis/semantic_loop/scientific_learning.py",
     )

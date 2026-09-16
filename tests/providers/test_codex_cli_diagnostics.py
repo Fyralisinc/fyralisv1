@@ -8,9 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from fyralis.providers import CodexCliConfig, CodexCliProvider, CodexCliTimeout
-from fyralis.providers import codex_cli as transport
-from fyralis.providers.codex_cli import _command, _run_process, _safe_progress_event
+from fyralis.providers import CodexCliConfig, CodexCliProvider, CodexCliTimeout, codex_cli
+from fyralis.providers import codex_transport as transport
+from fyralis.providers.codex_transport import _command, _run_process, _safe_progress_event
 
 
 def test_timeout_preserves_safe_output_including_shutdown_stderr(tmp_path: Path) -> None:
@@ -181,7 +181,7 @@ time.sleep(30)
         os.kill(int(pid_file.read_text()), 0)
 
 
-@pytest.mark.parametrize("stage", ["semantic", "learning", "structured"])
+@pytest.mark.parametrize("stage", ["semantic", "structured"])
 def test_injected_runner_timeout_retains_safe_metadata(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -196,13 +196,10 @@ def test_injected_runner_timeout_retains_safe_metadata(
 
     provider = CodexCliProvider(CodexCliConfig(), runner=runner)
     monkeypatch.setattr(provider, "render_prompt", lambda request: "test")
-    monkeypatch.setattr(transport, "_strict_output_schema", lambda request: {})
-    monkeypatch.setattr(transport, "render_learning_prompt", lambda request: "test")
+    monkeypatch.setattr(codex_cli, "_strict_output_schema", lambda request: {})
     with pytest.raises(CodexCliTimeout) as caught:
         if stage == "semantic":
             provider.deliberate(SimpleNamespace())
-        elif stage == "learning":
-            provider.learn(SimpleNamespace())
         else:
             provider._run_structured_stage(
                 prompt="test", schema={}, stage_slug="test", response_label="test"

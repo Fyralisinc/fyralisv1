@@ -5,7 +5,7 @@ import pytest
 
 from fyralis.providers.codex_cli import _parse_transport_response
 from scripts.scoped_claim_prototype import assemble, compile_proposal, scoped_schema
-from tests.scripts.test_persisted_scope_answer_adapter import packet
+from tests.support.scripts_persisted_scope_answer_adapter import packet
 
 
 def proposal(req):

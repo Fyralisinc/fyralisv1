@@ -28,7 +28,7 @@ from fyralis.semantic_loop import (
     SemanticTurnRequest,
     SemanticTurnResponse,
 )
-from tests.app.test_source_trial_postgres import _slack_observation, _spool
+from tests.support.app_source_trial_postgres import _slack_observation, _spool
 
 
 def _sha256(path: Path) -> str:

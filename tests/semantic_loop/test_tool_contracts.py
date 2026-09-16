@@ -2,10 +2,10 @@ import pytest
 from pydantic import ValidationError
 
 from fyralis.semantic_loop import (
-    Abstain,
+    AbstainCall,
     InvestigationDurability,
     InvestigationHandle,
-    NoChange,
+    NoChangeCall,
     ObjectLocalStateEntryHandle,
     RememberCall,
     ReplaceCall,
@@ -13,7 +13,6 @@ from fyralis.semantic_loop import (
     RetireCall,
     SameAsCall,
     SearchCall,
-    SemanticFinalization,
     SemanticTurnResponse,
     StateEntryAdd,
     StateEntryKeep,
@@ -104,7 +103,6 @@ def test_object_state_update_is_an_evidence_bound_entry_delta() -> None:
         object=atlas,
         add=(
             StateEntryAdd(
-
                 dimension="deployment review status",
                 statement="Atlas deployment has recently stalled during review.",
                 basis_evidence_handles=(evidence,),
@@ -163,32 +161,25 @@ def test_escaped_source_lookalike_cannot_become_a_citation() -> None:
 
 
 def test_response_distinguishes_search_and_complete_finalization_shapes() -> None:
-    memory = SemanticTurnResponse(
-        finalization=SemanticFinalization(
-            actions=(RememberCall(statement="Atlas is approved ⟦e7⟧."),)
-        )
+    memory = SemanticTurnResponse(calls=(RememberCall(statement="Atlas is approved ⟦e7⟧."),))
+    search = SemanticTurnResponse(
+        calls=(SearchCall(questions=("What is Atlas approval status?",)),)
     )
-    search = SemanticTurnResponse(search=SearchCall(questions=("What is Atlas approval status?",)))
-    no_change = SemanticTurnResponse(
-        finalization=SemanticFinalization(no_change=NoChange(reason="Already represented."))
-    )
-    abstain = SemanticTurnResponse(
-        finalization=SemanticFinalization(abstain=Abstain(reason="Atlas identity is ambiguous."))
-    )
+    no_change = SemanticTurnResponse(calls=(NoChangeCall(reason="Already represented."),))
+    abstain = SemanticTurnResponse(calls=(AbstainCall(reason="Atlas identity is ambiguous."),))
 
-    assert memory.finalization is not None
-    assert len(memory.finalization.actions) == 1
-    assert search.search is not None
-    assert no_change.finalization is not None
-    assert no_change.finalization.no_change is not None
-    assert abstain.finalization is not None
-    assert abstain.finalization.abstain is not None
+    assert len(memory.calls) == 1 and isinstance(memory.calls[0], RememberCall)
+    assert isinstance(search.calls[0], SearchCall)
+    assert isinstance(no_change.calls[0], NoChangeCall)
+    assert isinstance(abstain.calls[0], AbstainCall)
 
     assert SemanticTurnResponse().calls == ()
     with pytest.raises(ValidationError):
         SemanticTurnResponse(
-            search=SearchCall(questions=("What changed?",)),
-            finalization=SemanticFinalization(no_change=NoChange(reason="Nothing changed.")),
+            calls=(
+                SearchCall(questions=("What changed?",)),
+                NoChangeCall(reason="Nothing changed."),
+            )
         )
 
 

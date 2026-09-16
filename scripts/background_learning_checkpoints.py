@@ -7,12 +7,12 @@ inspect any due Learning result. A segment with fewer than five new batches invo
 
 from typing import Any
 
-from fyralis.app.companyyear import (
+from fyralis_evaluation.companyyear import (
     CompanyYearCorpusExecutor,
     CorpusExecutionState,
     _worker_principal_from_state,
 )
-from fyralis.app.companyyear_bundle import CorpusExecutionJournal
+from fyralis_evaluation.companyyear_bundle import CorpusExecutionJournal
 
 
 def execute_checkpoint(

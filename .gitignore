@@ -10,3 +10,6 @@ dist/
 *.egg-info/
 .demo-runs/
 .env.openai
+
+# Desktop metadata is not source.
+.DS_Store

@@ -8,7 +8,7 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 
 from fyralis.evidence import Evidence, EvidenceLedger, RevisionCapability
-from fyralis.foundation import FrozenClock, PrincipalContext, RunId, SourceInstanceId, TenantId
+from fyralis.foundation import FrozenClock, RunId, SourceInstanceId, TenantId
 from fyralis.objects import (
     AddAliasRequest,
     AddSourceReferenceRequest,
@@ -17,7 +17,7 @@ from fyralis.objects import (
     ObjectRegistry,
     SourceReferenceInput,
 )
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, ContextBundle, PostgresRetrieval
+from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
     PostgresObjectLocalStateStore,
     PostgresRunJournal,
@@ -61,6 +61,7 @@ from tests.retrieval.conftest import (
     principal,
     register_object,
 )
+from tests.support.semantic_loop_object_states import _start_run
 
 
 def test_object_state_entry_capacity_constraints_are_migrated(
@@ -82,38 +83,11 @@ def test_object_state_entry_capacity_constraints_are_migrated(
 
     assert len(rows) == 2
     definitions = {str(name): str(clause) for name, clause in rows}
-    assert "<= 64" in definitions["object_local_state_entry_versions_basis_evidence_ids_check"]
+    assert (
+        "64 * GREATEST(1, cardinality(basis_state_entry_version_ids))"
+        in definitions["object_local_state_entry_versions_basis_evidence_ids_check"]
+    )
     assert "<= 1980" in definitions["object_local_state_entry_versions_statement_check"]
-
-
-def _start_run(
-    retrieval: PostgresRetrieval,
-    journal: PostgresRunJournal,
-    tenant: TenantId,
-    viewer: PrincipalContext,
-    evidence: Evidence,
-    run_id: str,
-) -> ContextBundle:
-    context = retrieval.bootstrap(
-        tenant,
-        viewer,
-        BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION,
-            scope_id=RunId(run_id),
-            trigger_evidence_id=evidence.evidence_id,
-        ),
-    )
-    journal.begin_or_load(
-        SemanticRunRequest(
-            tenant_id=tenant,
-            semantic_run_id=RunId(run_id),
-            principal=viewer,
-            mode=RunMode.ASSIMILATE,
-            capabilities=frozenset({RunCapability.SEARCH, RunCapability.MEMORY_EDIT}),
-            context=context,
-        )
-    )
-    return context
 
 
 def _effect(

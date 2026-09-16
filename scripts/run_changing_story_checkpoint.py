@@ -14,13 +14,14 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 
-from fyralis.app.companyyear import CompanyYearCorpusExecutor, CorpusExecutionConfig
-from fyralis.app.companyyear_bundle import dump_postgres_database
-from fyralis.evaluation.long_horizon import LongHorizonMaterializedCorpus
 from fyralis.foundation import TenantId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import RunCapability
+from fyralis_evaluation.companyyear import CompanyYearCorpusExecutor, CorpusExecutionConfig
+from fyralis_evaluation.companyyear_bundle import dump_postgres_database
+from fyralis_evaluation.long_horizon import LongHorizonMaterializedCorpus
 from scripts.background_learning_checkpoints import execute_checkpoint
+from scripts.postgres_tools import required_executable
 from scripts.run_changing_company_story import (
     CORPUS,
     LIMIT,
@@ -180,7 +181,7 @@ def main():
     try:
         subprocess.run(
             [
-                "/opt/homebrew/bin/pg_restore",
+                required_executable("pg_restore"),
                 "--exit-on-error",
                 "--no-owner",
                 "--dbname",

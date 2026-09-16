@@ -5,15 +5,15 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from fyralis.providers.identity_batch import resolve_initial_state
+from fyralis.semantic_loop import resolve_initial_state
 
 
 def test_mixed_existing_and_created_state_keeps_existing_decisions(monkeypatch):
     import fyralis.retrieval
-    import fyralis.semantic_loop
+    import fyralis.semantic_loop.belief_reconciliation as reconciliation
 
     monkeypatch.setattr(
-        fyralis.semantic_loop,
+        reconciliation,
         "reconciliation_request",
         lambda turn: NS(
             objects=[
@@ -52,10 +52,10 @@ def test_unissued_or_noninitial_local_state_remains_rejected(
     monkeypatch, ref, beliefs, prior, remove
 ):
     import fyralis.retrieval
-    import fyralis.semantic_loop
+    import fyralis.semantic_loop.belief_reconciliation as reconciliation
 
     monkeypatch.setattr(
-        fyralis.semantic_loop,
+        reconciliation,
         "reconciliation_request",
         lambda turn: NS(objects=[NS(object=NS(token="created"), beliefs=beliefs)]),
     )

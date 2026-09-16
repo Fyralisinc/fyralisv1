@@ -15,9 +15,9 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 
-from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.providers import OpenAIEmbeddingTransport
 from fyralis.semantic_loop import RunCapability
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
 from scripts import run_changing_company_story as story
 from scripts.background_learning_checkpoints import execute_checkpoint
 from scripts.run_story_stage_continuation import sha, write

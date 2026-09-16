@@ -8,12 +8,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
-from fyralis.evaluation.memory_feedback import (
-    MemoryFeedbackArm,
-    MemoryFeedbackArmObservation,
-    canonical_digest,
-    evaluate_memory_feedback,
-)
 from fyralis.foundation import HandleKind, RunHandle, RunId, TenantId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.retrieval import (
@@ -35,6 +29,12 @@ from fyralis.semantic_loop import (
     SemanticPhase,
     SemanticToolName,
     SemanticTurnRequest,
+)
+from fyralis_evaluation.memory_feedback import (
+    MemoryFeedbackArm,
+    MemoryFeedbackArmObservation,
+    canonical_digest,
+    evaluate_memory_feedback,
 )
 
 _COMPACT_MEANINGS = (

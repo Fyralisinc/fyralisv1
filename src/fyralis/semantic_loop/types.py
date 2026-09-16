@@ -30,6 +30,7 @@ from fyralis.retrieval import (
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
+    MAX_SYNTHESIZED_STATE_EVIDENCE,
     ObjectLocalStateEntryHandle,
     ObjectLocalStateLifecycle,
     ObjectLocalStateReceipt,
@@ -37,7 +38,6 @@ from fyralis.semantic_loop.object_states import (
 )
 from fyralis.semantic_loop.tools import (
     InvestigateCall,
-    MemoryToolCall,
     RememberCall,
     ReplaceCall,
     RetireCall,
@@ -559,9 +559,7 @@ class ObjectLocalStateEntryContext(Contract):
     learning_receipt_digest: Digest | None = None
     effective_at: datetime | None = None
     basis_quality_flags: tuple[NonEmpty, ...] = ()
-    support_evidence_count: Annotated[
-        int, Field(ge=1, le=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE)
-    ] = 1
+    support_evidence_count: Annotated[int, Field(ge=1, le=MAX_SYNTHESIZED_STATE_EVIDENCE)] = 1
     supporting_evidence_handles: tuple[RunHandle, ...] = ()
     corroborating_evidence_handles: tuple[RunHandle, ...] = ()
 
@@ -571,6 +569,11 @@ class ObjectLocalStateEntryContext(Contract):
 
     @model_validator(mode="after")
     def coherent_lineage(self) -> "ObjectLocalStateEntryContext":
+        if (
+            self.formation_mode == "observed"
+            and self.support_evidence_count > MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE
+        ):
+            raise ValueError("observed State support exceeds its Evidence capacity")
         if any(handle.kind != HandleKind.OBJECT for handle in self.grounded_object_handles):
             raise ValueError("State grounded links require Object handles")
         if len(self.grounded_object_handles) != len(set(self.grounded_object_handles)):
@@ -1211,36 +1214,13 @@ def merge_context_evidence(
     )
 
 
-class SemanticFinalization(Contract):
-    actions: tuple[MemoryToolCall, ...] = ()
-    object_state_updates: tuple[UpdateObjectStateCall, ...] = ()
-    investigations: tuple[InvestigateCall, ...] = ()
-    investigation_decisions: tuple[InvestigationDecision, ...] = ()
-    no_change: NoChange | None = None
-    abstain: Abstain | None = None
-    answer: AnswerOutcome | None = None
-
-    @model_validator(mode="after")
-    def exactly_one_terminal_shape(self) -> "SemanticFinalization":
-        effects = bool(
-            self.actions
-            or self.object_state_updates
-            or self.investigations
-            or self.investigation_decisions
-        )
-        choices = (effects, self.no_change, self.abstain, self.answer)
-        if sum(choice is not None and choice is not False for choice in choices) != 1:
-            raise ValueError("finalization returns semantic effects, no_change, abstain, or Answer")
-        return self
-
-
 class SemanticTurnResponse(Contract):
     calls: tuple[SemanticCall, ...] = ()
 
     @model_validator(mode="before")
     @classmethod
-    def accept_legacy_envelope(cls, value: object) -> object:
-        """Read historical scripted fixtures while current schemas expose only flat calls."""
+    def parse_flat_calls(cls, value: object) -> object:
+        """Parse the current discriminated call list."""
 
         if not isinstance(value, dict):
             return value
@@ -1273,65 +1253,7 @@ class SemanticTurnResponse(Contract):
                 for item in raw_calls
             )
             return {**value, "calls": parsed}
-        search = value.get("search")
-        finalization = value.get("finalization")
-        if (search is None) == (finalization is None):
-            return value
-        if search is not None:
-            call = search if isinstance(search, SearchCall) else SearchCall.model_validate(search)
-            return {"calls": (call,)}
-        final = (
-            finalization
-            if isinstance(finalization, SemanticFinalization)
-            else SemanticFinalization.model_validate_json(json.dumps(finalization))
-        )
-        calls: list[SemanticCall] = [
-            *final.actions,
-            *final.object_state_updates,
-            *final.investigations,
-        ]
-        for decision in final.investigation_decisions:
-            if decision.disposition == InvestigationDisposition.KEEP_OPEN:
-                assert decision.working_state is not None and decision.next_needed is not None
-                calls.append(
-                    ContinueInvestigationCall(
-                        investigation=decision.investigation,
-                        reason=decision.reason,
-                        evidence_handles=decision.evidence_handles,
-                        working_state=decision.working_state,
-                        next_needed=decision.next_needed,
-                    )
-                )
-            elif decision.disposition == InvestigationDisposition.RESOLVED:
-                calls.append(
-                    ResolveInvestigationCall(
-                        investigation=decision.investigation,
-                        reason=decision.reason,
-                        evidence_handles=decision.evidence_handles,
-                        durability=decision.durability,
-                        represented_by=decision.represented_by,
-                    )
-                )
-            else:
-                calls.append(
-                    RejectInvestigationCall(
-                        investigation=decision.investigation,
-                        reason=decision.reason,
-                        evidence_handles=decision.evidence_handles,
-                    )
-                )
-        if final.no_change is not None:
-            calls.append(NoChangeCall(reason=final.no_change.reason))
-        if final.abstain is not None:
-            calls.append(AbstainCall(reason=final.abstain.reason))
-        if final.answer is not None:
-            calls.append(
-                AnswerCall(
-                    segments=final.answer.segments,
-                    coverage_statement=final.answer.coverage_statement,
-                )
-            )
-        return {"calls": tuple(calls)}
+        return value
 
     @model_validator(mode="after")
     def coherent_call_set(self) -> "SemanticTurnResponse":
@@ -1346,52 +1268,6 @@ class SemanticTurnResponse(Contract):
         if terminal and (len(terminal) != 1 or len(self.calls) != 1):
             raise ValueError("terminal calls cannot be mixed with semantic effects")
         return self
-
-    @property
-    def search(self) -> SearchCall | None:
-        """Private compatibility accessor for historical evaluation readers."""
-
-        return (
-            self.calls[0]
-            if len(self.calls) == 1 and isinstance(self.calls[0], SearchCall)
-            else None
-        )
-
-    @property
-    def finalization(self) -> SemanticFinalization | None:
-        """Private compatibility accessor; current runtime consumes flat calls directly."""
-
-        if not self.calls or self.search is not None:
-            return None
-        actions = tuple(
-            call
-            for call in self.calls
-            if isinstance(call, (RememberCall, ReplaceCall, SameAsCall, RetireCall))
-        )
-        object_state_updates = tuple(
-            call for call in self.calls if isinstance(call, UpdateObjectStateCall)
-        )
-        investigations = tuple(call for call in self.calls if isinstance(call, InvestigateCall))
-        decisions = tuple(
-            call.decision()
-            for call in self.calls
-            if isinstance(
-                call,
-                (ContinueInvestigationCall, ResolveInvestigationCall, RejectInvestigationCall),
-            )
-        )
-        no_change_call = next((call for call in self.calls if isinstance(call, NoChangeCall)), None)
-        abstain_call = next((call for call in self.calls if isinstance(call, AbstainCall)), None)
-        answer_call = next((call for call in self.calls if isinstance(call, AnswerCall)), None)
-        return SemanticFinalization(
-            actions=actions,
-            object_state_updates=object_state_updates,
-            investigations=investigations,
-            investigation_decisions=decisions,
-            no_change=None if no_change_call is None else no_change_call.outcome(),
-            abstain=None if abstain_call is None else abstain_call.outcome(),
-            answer=None if answer_call is None else answer_call.outcome(),
-        )
 
 
 def _semantic_call_from_json(value: object) -> SemanticCall:

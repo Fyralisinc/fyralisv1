@@ -17,45 +17,17 @@ from fyralis.connectors.runtime import (
     deliver_raw_message_v1,
     deserialize_raw_capture_message_v1,
 )
-from fyralis.foundation import AccessLabel, SourceInstanceId, TenantId
 from fyralis.ingestion import (
     EvidenceSnapshotEnvelopeV1,
     NormalizedEnvelopeV1,
     ProducerVersionsV1,
-    TrustedJiraAuthorityV1,
-    TrustedJiraProjectAccessV1,
-    TrustedSourceAuthorityV1,
     deserialize_normalized_envelope,
 )
-from tests.connectors.test_jira_acquisition_runtime import client, config, fixture, mock_jira
+from tests.support.connectors_jira_acquisition_runtime import client, config, fixture, mock_jira
+from tests.support.connectors_jira_normalization_delivery import _authority
 
 FIXTURES = Path(__file__).parent / "fixtures" / "jira" / "acquisition_v1"
 NOW = datetime(2026, 9, 4, 8, 0, tzinfo=UTC)
-
-
-def _authority(*, generation: int = 7) -> TrustedJiraAuthorityV1:
-    tenant_id = TenantId("tenant-synthetic")
-    return TrustedJiraAuthorityV1(
-        installation=TrustedSourceAuthorityV1(
-            active=True,
-            tenant_id=tenant_id,
-            source_instance_id=SourceInstanceId("jira:synthetic"),
-            connector_installation_id="installation-synthetic",
-            installation_generation=generation,
-            source_type="jira",
-        ),
-        allowed_project_ids=frozenset({"10001"}),
-        accepted_project_access=(
-            TrustedJiraProjectAccessV1(
-                project_id="10001",
-                access=AccessLabel(
-                    tenant_id=tenant_id,
-                    required_compartments=frozenset({"jira.project:10001"}),
-                ),
-            ),
-        ),
-        native_signal_type=None,
-    )
 
 
 def _captured(name: str = "page_1.json"):

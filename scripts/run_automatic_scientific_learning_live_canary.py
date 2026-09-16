@@ -9,10 +9,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-from fyralis.app.companyyear_bundle import json_digest, write_immutable_json
-from fyralis.evaluation import NativeSourceRecord
-from fyralis.evaluation.learning_meaning_fixture import fixture_output
-from fyralis.evaluation.native_sources import emit_native_record
 from fyralis.semantic_loop import (
     LearningDiscoveryOutput,
     LearningHypothesisOutput,
@@ -23,6 +19,10 @@ from fyralis.semantic_loop import (
     StateEntryAdd,
     UpdateObjectStateCall,
 )
+from fyralis_evaluation import NativeSourceRecord
+from fyralis_evaluation.companyyear_bundle import json_digest, write_immutable_json
+from fyralis_evaluation.learning_meaning_fixture import fixture_output
+from fyralis_evaluation.native_sources import emit_native_record
 from scripts import run_canonical_learning_20_canary as base
 from scripts import run_full_system_e2e_100 as full
 
@@ -116,7 +116,6 @@ class _ProviderFreeSemanticModel(base._CanonicalProviderFreeSemanticModel):
                 continue
             additions[project].append(
                 StateEntryAdd(
-
                     dimension=EPISODE_DIMENSION,
                     statement=evidence.content,
                     basis_evidence_handles=(evidence.handle,),
@@ -180,7 +179,8 @@ class _ProviderFreeScientificModel(full._ProviderFreeScientificLearningModel):
             if is_counterexample:
                 falsification_ids.append(trajectory.trajectory_id)
                 counterexample_ids.append(trajectory.trajectory_id)
-        return fixture_output(request,
+        return fixture_output(
+            request,
             decision="learned_belief",
             basis_entry_version_ids=tuple(
                 sorted(
@@ -275,9 +275,7 @@ def _materialize_runtime_slice(
             update={
                 "content": content,
                 "entity_ids": tuple(
-                    dict.fromkeys(
-                        (signal.author_id, project["entity_id"], vendor["entity_id"])
-                    )
+                    dict.fromkeys((signal.author_id, project["entity_id"], vendor["entity_id"]))
                 ),
                 "role": routine_role,
                 "narrative_arc_id": None,
@@ -303,9 +301,7 @@ def _materialize_runtime_slice(
     full._write_gzip_models(native_path, rewritten_native)
     signal_path = slice_root / company.signals.path
     full._write_gzip_models(signal_path, (*rewritten_initial, revision))
-    native_contract = full._materialized_file(
-        company.native_records, native_path, SIGNAL_COUNT + 1
-    )
+    native_contract = full._materialized_file(company.native_records, native_path, SIGNAL_COUNT + 1)
     signal_contract = full._materialized_file(company.signals, signal_path, SIGNAL_COUNT + 1)
     role_counts = Counter(item.role.value for item in (*rewritten_initial, revision))
     metrics = company.metrics.model_copy(

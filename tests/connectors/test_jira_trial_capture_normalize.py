@@ -6,11 +6,8 @@ import pytest
 from pydantic import SecretStr
 
 from fyralis.connectors import (
-    EnvironmentSecretReferenceV1,
     JiraCloudCaptureClientV1,
     JiraCloudCaptureLimitsV1,
-    JiraCloudTrialInstallationConfigV1,
-    SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
     normalize_jira_trial_capture_v2,
 )
@@ -20,33 +17,12 @@ from fyralis.ingestion import (
     JiraCommentObservationPayloadV2,
     JiraIssueObservationPayloadV2,
 )
-from tests.connectors.test_source_http import mock_source
-
-FIXTURES = Path(__file__).parent / "fixtures" / "jira" / "trial_v2"
-
-
-def _fixture(name: str) -> bytes:
-    return (FIXTURES / name).read_bytes()
-
-
-def _config(**changes: object) -> JiraCloudTrialInstallationConfigV1:
-    values: dict[str, object] = {
-        "tenant_id": "tenant-synthetic",
-        "source_instance_id": "jira:synthetic",
-        "connector_installation_id": "installation-synthetic",
-        "installation_generation": 7,
-        "enabled": True,
-        "site_url": "https://synthetic.atlassian.net",
-        "account_email": "owner@example.invalid",
-        "expected_account_id": "account-owner",
-        "credential_reference": EnvironmentSecretReferenceV1(
-            variable_name="FYRALIS_COMPANY_JIRA_API_TOKEN"
-        ),
-        "allowed_project_ids": frozenset({"10001"}),
-        "http_limits": SourceHttpLimitsV1(),
-    }
-    values.update(changes)
-    return JiraCloudTrialInstallationConfigV1.model_validate(values, strict=True)
+from tests.support.connectors_jira_trial_capture_normalize import (
+    _config,
+    _fixture,
+    _responses,
+)
+from tests.support.connectors_source_http import mock_source
 
 
 def _client(base_url: str, **limit_changes: object) -> JiraCloudCaptureClientV1:
@@ -72,14 +48,6 @@ def _limits(**changes: object) -> JiraCloudCaptureLimitsV1:
         },
         strict=True,
     )
-
-
-def _responses() -> list[tuple[int, dict[str, str], bytes]]:
-    return [
-        (200, {}, _fixture("myself.json")),
-        (200, {}, _fixture("issues_page_1.json")),
-        (200, {}, _fixture("comments_20001_page_1.json")),
-    ]
 
 
 def test_sanitized_jira_raw_fixtures_are_immutable() -> None:

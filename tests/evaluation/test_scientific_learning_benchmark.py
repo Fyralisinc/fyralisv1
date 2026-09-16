@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from fyralis.evaluation.scientific_learning import (
+from fyralis_evaluation.scientific_learning import (
     ScientificLearningObservation,
     classify_scientific_learning_result,
     file_sha256,

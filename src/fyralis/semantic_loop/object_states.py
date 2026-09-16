@@ -31,6 +31,10 @@ Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 MAX_OBJECT_STATE_ENTRY_CHARACTERS = 1_980
 MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE = 64
+MAX_OBJECT_STATE_BASIS_STATES = 64
+MAX_SYNTHESIZED_STATE_EVIDENCE = (
+    MAX_OBJECT_STATE_BASIS_STATES * MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE
+)
 MAX_QUESTION_STATE_OBJECTS = 128
 MAX_QUESTION_STATE_ENTRIES = 256
 MAX_QUESTION_STATE_CHARACTERS = 100_000
@@ -111,6 +115,11 @@ class ObjectLocalStateLifecycle(StrEnum):
     EPISODIC = "episodic"
 
 
+def state_evidence_capacity(basis_state_entry_version_ids: tuple[str, ...] | list[str]) -> int:
+    """A synthesized union is bounded by its observed inputs, each independently bounded."""
+    return MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE * max(1, len(basis_state_entry_version_ids))
+
+
 class ObjectLocalStateEntryMutation(Contract):
     """One trusted add, revision, or closure in an Object-level State delta."""
 
@@ -127,11 +136,13 @@ class ObjectLocalStateEntryMutation(Contract):
     ) = None
     basis_evidence_ids: Annotated[
         tuple[EvidenceId, ...],
-        Field(min_length=1, max_length=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE),
+        Field(min_length=1, max_length=MAX_SYNTHESIZED_STATE_EVIDENCE),
     ]
     grounded_object_ids: tuple[ObjectId, ...] = ()
     formation_mode: Literal["observed", "synthesized"] = "observed"
-    basis_state_entry_version_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=64)] = ()
+    basis_state_entry_version_ids: Annotated[
+        tuple[NonEmpty, ...], Field(max_length=MAX_OBJECT_STATE_BASIS_STATES)
+    ] = ()
     learning_receipt_digest: Digest | None = None
     predecessor_version_id: str | None = None
     close_disposition: ObjectLocalStateCloseDisposition | None = None
@@ -140,6 +151,9 @@ class ObjectLocalStateEntryMutation(Contract):
 
     @model_validator(mode="after")
     def coherent_mutation(self) -> "ObjectLocalStateEntryMutation":
+        limit = state_evidence_capacity(self.basis_state_entry_version_ids)
+        if len(self.basis_evidence_ids) > limit:
+            raise ValueError("State-entry Evidence exceeds its basis-derived capacity")
         if len(self.basis_evidence_ids) != len(set(self.basis_evidence_ids)):
             raise ValueError("State-entry basis Evidence must be unique")
         if len(self.grounded_object_ids) != len(set(self.grounded_object_ids)):
@@ -198,16 +212,18 @@ class ObjectLocalStateEntryRecord(Contract):
     statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
     basis_evidence_ids: Annotated[
         tuple[EvidenceId, ...],
-        Field(min_length=1, max_length=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE),
+        Field(min_length=1, max_length=MAX_SYNTHESIZED_STATE_EVIDENCE),
     ]
     grounded_object_ids: tuple[ObjectId, ...] = ()
     support_evidence_ids: Annotated[
-        tuple[EvidenceId, ...], Field(max_length=MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE)
+        tuple[EvidenceId, ...], Field(max_length=MAX_SYNTHESIZED_STATE_EVIDENCE)
     ] = ()
     support_grounded_object_ids: tuple[ObjectId, ...] = ()
     corroborating_evidence_ids: tuple[EvidenceId, ...] = ()
     formation_mode: Literal["observed", "synthesized"] = "observed"
-    basis_state_entry_version_ids: Annotated[tuple[NonEmpty, ...], Field(max_length=64)] = ()
+    basis_state_entry_version_ids: Annotated[
+        tuple[NonEmpty, ...], Field(max_length=MAX_OBJECT_STATE_BASIS_STATES)
+    ] = ()
     learning_receipt_digest: Digest | None = None
     predecessor_version_id: str | None = None
     entry_version_digest: Digest
@@ -217,6 +233,11 @@ class ObjectLocalStateEntryRecord(Contract):
 
     @model_validator(mode="after")
     def coherent_record(self) -> "ObjectLocalStateEntryRecord":
+        limit = state_evidence_capacity(self.basis_state_entry_version_ids)
+        if len(self.basis_evidence_ids) > limit:
+            raise ValueError("State-entry Evidence exceeds its basis-derived capacity")
+        if len(self.support_evidence_ids) > limit:
+            raise ValueError("State-entry support exceeds its basis-derived capacity")
         if self.handle.token != self.entry_id:
             raise ValueError("State-entry handle must identify its durable lineage")
         if len(self.basis_evidence_ids) != len(set(self.basis_evidence_ids)):
@@ -2419,9 +2440,10 @@ def _validate_entry_effect_transition(
             else:
                 support_evidence = {str(item) for item in mutation.basis_evidence_ids}
                 support_objects = {str(item) for item in mutation.grounded_object_ids}
-            if len(support_evidence) > MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE:
+            limit = state_evidence_capacity(mutation.basis_state_entry_version_ids)
+            if len(support_evidence) > limit:
                 raise ObjectLocalStateConflict(
-                    "fused State support exceeds the sixteen-Evidence limit"
+                    f"fused State support exceeds the {limit}-Evidence limit"
                 )
             working[mutation.entry_version_id] = {
                 "entry_version_id": mutation.entry_version_id,
@@ -2817,6 +2839,43 @@ def _validate_synthesized_entry_basis(
         raise ObjectLocalStateConflict("synthesized State Person identity authorization changed")
 
 
+def _visible_evidence_ids(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    evidence_ids: tuple[EvidenceId, ...],
+    snapshot: RetrievalSnapshot | None = None,
+) -> set[str]:
+    parameters: tuple[Any, ...] = (
+        str(tenant_id),
+        list(evidence_ids),
+        sorted(principal.compartments),
+        str(principal.principal_id),
+        sorted(principal.compartments),
+    )
+    visibility = (
+        "evidence.current_document_evidence_visible(item.tenant_id,item.evidence_id,%s,%s::text[])"
+    )
+    if snapshot is not None:
+        visibility = (
+            "evidence.document_evidence_visible_at("
+            "item.tenant_id,item.evidence_id,%s,%s::text[],%s,%s) "
+            "AND item.evidence_sequence<=%s"
+        )
+        parameters += (
+            snapshot.document_catalog_version,
+            snapshot.document_entitlement_version,
+            snapshot.evidence_cutoff_sequence,
+        )
+    cursor.execute(
+        "SELECT item.evidence_id FROM evidence.items AS item "
+        "WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s) "
+        "AND item.access_compartments <@ %s::text[] AND " + visibility,
+        parameters,
+    )
+    return {row["evidence_id"] for row in cursor.fetchall()}
+
+
 def _evidence_visible_at_snapshot(
     cursor: Any,
     tenant_id: TenantId,
@@ -2824,30 +2883,9 @@ def _evidence_visible_at_snapshot(
     snapshot: RetrievalSnapshot,
     evidence_ids: tuple[EvidenceId, ...],
 ) -> bool:
-    cursor.execute(
-        """
-        SELECT item.evidence_id
-        FROM evidence.items AS item
-        WHERE item.tenant_id = %s
-          AND item.evidence_id = ANY(%s)
-          AND item.evidence_sequence <= %s
-          AND item.access_compartments <@ %s::text[]
-          AND evidence.document_evidence_visible_at(
-              item.tenant_id, item.evidence_id, %s, %s::text[], %s, %s
-          )
-        """,
-        (
-            str(tenant_id),
-            [str(item) for item in evidence_ids],
-            snapshot.evidence_cutoff_sequence,
-            sorted(principal.compartments),
-            str(principal.principal_id),
-            sorted(principal.compartments),
-            snapshot.document_catalog_version,
-            snapshot.document_entitlement_version,
-        ),
+    return _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids, snapshot) == set(
+        evidence_ids
     )
-    return {row["evidence_id"] for row in cursor.fetchall()} == {str(item) for item in evidence_ids}
 
 
 def _current_evidence_visible(
@@ -2856,26 +2894,7 @@ def _current_evidence_visible(
     principal: PrincipalContext,
     evidence_ids: tuple[EvidenceId, ...],
 ) -> bool:
-    cursor.execute(
-        """
-        SELECT item.evidence_id
-        FROM evidence.items AS item
-        WHERE item.tenant_id = %s
-          AND item.evidence_id = ANY(%s)
-          AND item.access_compartments <@ %s::text[]
-          AND evidence.current_document_evidence_visible(
-              item.tenant_id, item.evidence_id, %s, %s::text[]
-          )
-        """,
-        (
-            str(tenant_id),
-            [str(item) for item in evidence_ids],
-            sorted(principal.compartments),
-            str(principal.principal_id),
-            sorted(principal.compartments),
-        ),
-    )
-    return {row["evidence_id"] for row in cursor.fetchall()} == {str(item) for item in evidence_ids}
+    return _visible_evidence_ids(cursor, tenant_id, principal, evidence_ids) == set(evidence_ids)
 
 
 def _mark_pending_learning_support(
@@ -2915,41 +2934,7 @@ def _visible_entry_records_at_snapshot(
     snapshot: RetrievalSnapshot,
     entry_version_ids: tuple[str, ...],
 ) -> tuple[ObjectLocalStateEntryRecord, ...]:
-    rows = _active_entry_rows(cursor, tenant_id, entry_version_ids)
-    cursor.execute(
-        "SELECT object_id FROM objects.objects WHERE tenant_id=%s AND object_id=ANY(%s) "
-        "AND objects.identity_visible(tenant_id,object_id,%s,%s::text[])",
-        (
-            str(tenant_id),
-            list({row["object_id"] for row in rows}),
-            str(principal.principal_id),
-            sorted(principal.compartments),
-        ),
-    )
-    visible_owners = {row["object_id"] for row in cursor.fetchall()}
-    rows = [row for row in rows if row["object_id"] in visible_owners]
-    _mark_pending_learning_support(cursor, tenant_id, principal, rows)
-    return tuple(
-        _entry_record(row).model_copy(
-            update={
-                "corroborating_evidence_ids": _visible_entry_corroboration(
-                    cursor,
-                    tenant_id,
-                    principal,
-                    row["entry_version_id"],
-                    snapshot=snapshot,
-                )
-            }
-        )
-        for row in rows
-        if _evidence_visible_at_snapshot(
-            cursor,
-            tenant_id,
-            principal,
-            snapshot,
-            tuple(EvidenceId(item) for item in row["support_evidence_ids"]),
-        )
-    )
+    return _visible_entry_records_current(cursor, tenant_id, principal, entry_version_ids, snapshot)
 
 
 def _visible_entry_records_current(
@@ -2957,6 +2942,7 @@ def _visible_entry_records_current(
     tenant_id: TenantId,
     principal: PrincipalContext,
     entry_version_ids: tuple[str, ...],
+    snapshot: RetrievalSnapshot | None = None,
 ) -> tuple[ObjectLocalStateEntryRecord, ...]:
     rows = _active_entry_rows(cursor, tenant_id, entry_version_ids)
     cursor.execute(
@@ -2972,56 +2958,35 @@ def _visible_entry_records_current(
     visible_owners = {row["object_id"] for row in cursor.fetchall()}
     rows = [row for row in rows if row["object_id"] in visible_owners]
     _mark_pending_learning_support(cursor, tenant_id, principal, rows)
+    cursor.execute(
+        "SELECT entry_version_id,evidence_id,created_at "
+        "FROM semantic_runs.object_local_state_entry_support_edges "
+        "WHERE tenant_id=%s AND entry_version_id=ANY(%s) ORDER BY created_at,evidence_id",
+        (str(tenant_id), [row["entry_version_id"] for row in rows]),
+    )
+    edges = [
+        edge
+        for edge in cursor.fetchall()
+        if snapshot is None or edge["created_at"] <= snapshot.frozen_at
+    ]
+    evidence_ids = {EvidenceId(item) for row in rows for item in row["support_evidence_ids"]}
+    evidence_ids.update(EvidenceId(edge["evidence_id"]) for edge in edges)
+    visible = _visible_evidence_ids(cursor, tenant_id, principal, tuple(evidence_ids), snapshot)
+    corroboration: dict[str, list[EvidenceId]] = {}
+    for edge in edges:
+        if edge["evidence_id"] in visible:
+            corroboration.setdefault(edge["entry_version_id"], []).append(
+                EvidenceId(edge["evidence_id"])
+            )
     return tuple(
         _entry_record(row).model_copy(
             update={
-                "corroborating_evidence_ids": _visible_entry_corroboration(
-                    cursor,
-                    tenant_id,
-                    principal,
-                    row["entry_version_id"],
-                )
+                "corroborating_evidence_ids": tuple(corroboration.get(row["entry_version_id"], ())),
             }
         )
         for row in rows
-        if _current_evidence_visible(
-            cursor,
-            tenant_id,
-            principal,
-            tuple(EvidenceId(item) for item in row["support_evidence_ids"]),
-        )
+        if set(row["support_evidence_ids"]) <= visible
     )
-
-
-def _visible_entry_corroboration(
-    cursor: Any,
-    tenant_id: TenantId,
-    principal: PrincipalContext,
-    entry_version_id: str,
-    *,
-    snapshot: RetrievalSnapshot | None = None,
-) -> tuple[EvidenceId, ...]:
-    cursor.execute(
-        """
-        SELECT evidence_id, created_at
-        FROM semantic_runs.object_local_state_entry_support_edges
-        WHERE tenant_id = %s AND entry_version_id = %s
-        ORDER BY created_at, evidence_id
-        """,
-        (str(tenant_id), entry_version_id),
-    )
-    result: list[EvidenceId] = []
-    for row in cursor.fetchall():
-        evidence_id = EvidenceId(row["evidence_id"])
-        if snapshot is not None:
-            visible = row["created_at"] <= snapshot.frozen_at and _evidence_visible_at_snapshot(
-                cursor, tenant_id, principal, snapshot, (evidence_id,)
-            )
-        else:
-            visible = _current_evidence_visible(cursor, tenant_id, principal, (evidence_id,))
-        if visible:
-            result.append(evidence_id)
-    return tuple(result)
 
 
 def _active_entry_rows(
@@ -3046,8 +3011,11 @@ def _active_entry_rows(
         raise ObjectLocalStateConflict("active State-entry membership is incomplete")
     if any(row["operation"] == "close" or row["statement"] is None for row in rows):
         raise ObjectLocalStateConflict("closed State-entry version was marked active")
+    ancestors = _support_ancestors(cursor, tenant_id, rows)
     for row in rows:
-        support_evidence, support_objects = _entry_support_closure(cursor, tenant_id, row)
+        support_evidence, support_objects = _entry_support_closure(
+            cursor, tenant_id, row, ancestors
+        )
         row["support_evidence_ids"] = [str(item) for item in support_evidence]
         row["support_grounded_object_ids"] = [str(item) for item in support_objects]
     evidence_ids = sorted(
@@ -3148,15 +3116,42 @@ def _state_context_objects(
     )
 
 
+def _support_ancestors(
+    cursor: Any,
+    tenant_id: TenantId,
+    rows: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    roots = [row["entry_version_id"] for row in rows if row.get("support_mode") == "extend"]
+    if not roots:
+        return {}
+    cursor.execute(
+        """WITH RECURSIVE lineage AS (
+               SELECT * FROM semantic_runs.object_local_state_entry_versions
+               WHERE tenant_id=%s AND entry_version_id=ANY(%s)
+               UNION
+               SELECT predecessor.* FROM semantic_runs.object_local_state_entry_versions predecessor
+               JOIN lineage child ON predecessor.tenant_id=child.tenant_id
+                    AND predecessor.entry_version_id=child.predecessor_version_id
+               WHERE child.support_mode='extend'
+           ) SELECT * FROM lineage""",
+        (str(tenant_id), roots),
+    )
+    return {item["entry_version_id"]: item for item in cursor.fetchall()}
+
+
 def _entry_support_closure(
     cursor: Any,
     tenant_id: TenantId,
     row: dict[str, Any],
+    ancestors: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[tuple[EvidenceId, ...], tuple[ObjectId, ...]]:
     """Follow only explicit extend revisions to recover the bounded current support."""
 
+    limit = state_evidence_capacity(row.get("basis_state_entry_version_ids", ()))
     evidence = {EvidenceId(item) for item in row["basis_evidence_ids"]}
     objects = {ObjectId(item) for item in row["grounded_object_ids"]}
+    if ancestors is None:
+        ancestors = _support_ancestors(cursor, tenant_id, [row])
     current = row
     visited = {str(row["entry_version_id"])}
     while (
@@ -3165,15 +3160,7 @@ def _entry_support_closure(
         predecessor_id = current.get("predecessor_version_id")
         if predecessor_id is None or predecessor_id in visited:
             raise ObjectLocalStateConflict("extended State support lineage is invalid")
-        cursor.execute(
-            """
-            SELECT *
-            FROM semantic_runs.object_local_state_entry_versions
-            WHERE tenant_id = %s AND entry_version_id = %s
-            """,
-            (str(tenant_id), predecessor_id),
-        )
-        predecessor = cursor.fetchone()
+        predecessor = ancestors.get(predecessor_id)
         if (
             predecessor is None
             or predecessor["entry_id"] != row["entry_id"]
@@ -3186,8 +3173,10 @@ def _entry_support_closure(
         visited.add(predecessor_id)
         evidence.update(EvidenceId(item) for item in predecessor["basis_evidence_ids"])
         objects.update(ObjectId(item) for item in predecessor["grounded_object_ids"])
-        if len(evidence) > MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE:
-            raise ObjectLocalStateConflict("fused State support exceeds the sixteen-Evidence limit")
+        if len(evidence) > limit:
+            raise ObjectLocalStateConflict(
+                f"fused State support exceeds the {limit}-Evidence limit"
+            )
         current = predecessor
     return tuple(sorted(evidence, key=str)), tuple(sorted(objects, key=str))
 

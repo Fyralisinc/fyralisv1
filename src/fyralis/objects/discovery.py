@@ -112,7 +112,7 @@ class IdentityValidationError(ValueError):
     pass
 
 
-def _source_spans(source: str, fragment: str) -> tuple[tuple[int, int], ...]:
+def source_spans(source: str, fragment: str) -> tuple[tuple[int, int], ...]:
     if not fragment.strip():
         return ()
     pattern = (
@@ -135,11 +135,11 @@ def anchor_identity_output(
     unavailable_local_ids = set()
     for index, proposal in enumerate(output.proposals):
         spans = set()
-        quotes = _source_spans(context.trigger.text, proposal.mention.quote)
+        quotes = source_spans(context.trigger.text, proposal.mention.quote)
         if not quotes:
             raise IdentityValidationError("mention quote is absent from the trigger")
         for start, end in quotes:
-            mention_spans = _source_spans(context.trigger.text[start:end], proposal.mention.text)
+            mention_spans = source_spans(context.trigger.text[start:end], proposal.mention.text)
             if not mention_spans:
                 # Mentions may begin mid-sentence while their exact source quote begins a
                 # sentence. Normalize only that first letter, then store source spelling.
@@ -153,7 +153,7 @@ def anchor_identity_output(
                         {
                             span
                             for variant in variants
-                            for span in _source_spans(context.trigger.text[start:end], variant)
+                            for span in source_spans(context.trigger.text[start:end], variant)
                         }
                     )
                 )

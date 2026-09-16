@@ -4,9 +4,9 @@ import copy
 
 import pytest
 
-from fyralis.providers.state_change_review import StateChangeReview
+from fyralis.semantic_loop import StateChangeReview
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
-from tests.providers.test_state_change_review import case
+from tests.support.providers_state_change_review import case
 
 
 def settle(review, packet):

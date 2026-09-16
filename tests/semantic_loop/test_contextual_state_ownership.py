@@ -24,7 +24,7 @@ from fyralis.semantic_loop import (
 from scripts.prepare_rook_demo import STAGE, source_rows
 from scripts.rook_demo_inputs import append_fixed
 from tests.retrieval.conftest import principal
-from tests.semantic_loop.test_runtime_repair_projection import _request
+from tests.support.semantic_loop_runtime_repair_projection import _request
 
 
 @pytest.mark.parametrize("owner", ["Cedar", "Ben Okafor"])

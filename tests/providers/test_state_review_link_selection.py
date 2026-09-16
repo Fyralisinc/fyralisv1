@@ -1,8 +1,8 @@
 """Stored relationships nominate bounded review; they do not adjudicate perspectives."""
 
-from fyralis.providers.state_change_review import StateChangeReview
+from fyralis.semantic_loop import StateChangeReview
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
-from tests.providers.test_source_state_review import packet
+from tests.support.providers_source_state_review import packet
 
 
 def linked_case(*, exact=False):

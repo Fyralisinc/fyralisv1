@@ -5,53 +5,16 @@ from datetime import datetime
 
 from psycopg import Connection
 
-from fyralis.evaluation.learning_meaning_fixture import fixture_output
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import TenantId
 from fyralis.objects import ObjectRegistry
 from fyralis.semantic_loop.scientific_learning import (
-    LearningDiscoveryOutput,
-    LearningDiscoveryRequest,
-    LearningHypothesisOutput,
-    LearningHypothesisRequest,
-    LearningSeedProposal,
     ScientificLearningSeedRequest,
 )
-from tests.semantic_loop.test_scientific_learning import _runtime
-
-
-class _SingleSeedScientificModel:
-    def __init__(self) -> None:
-        self.hypothesis_requests: list[LearningHypothesisRequest] = []
-
-    def discover_learning(self, request: LearningDiscoveryRequest) -> LearningDiscoveryOutput:
-        entries = request.frontier_entries
-        groups = tuple(entries[index::4] for index in range(4))
-        return LearningDiscoveryOutput(
-            seeds=tuple(
-                LearningSeedProposal(
-                    ordinal=ordinal,
-                    hypothesis=f"Hypothesis {ordinal} may describe a repeated readiness pattern.",
-                    why_useful="It may improve interpretation of future readiness changes.",
-                    focus_object_ids=tuple(sorted({item.object_id for item in group}, key=str))[:8],
-                    source_entry_version_ids=tuple(item.entry_version_id for item in group),
-                )
-                for ordinal, group in enumerate(groups, start=1)
-            )
-        )
-
-    def test_learning_hypothesis(
-        self, request: LearningHypothesisRequest
-    ) -> LearningHypothesisOutput:
-        self.hypothesis_requests.append(request)
-        searches = ":seed:3:" in request.seed_id or ":seed:4:" in request.seed_id
-        if searches and not request.search_rounds:
-            return fixture_output(request,
-                decision="search",
-                search_questions=(f"What State history could falsify {request.seed_id}?",),
-                reason="One bounded falsification search is required.",
-            )
-        return _no_candidate(request)
+from tests.support.semantic_loop_scientific_learning import _runtime
+from tests.support.semantic_loop_scientific_learning_seed_batch_runtime import (
+    _SingleSeedScientificModel,
+)
 
 
 def test_seed_batch_preserves_per_seed_attempts_searches_outcomes_and_replay(
@@ -133,17 +96,4 @@ def test_seed_batch_preserves_per_seed_attempts_searches_outcomes_and_replay(
     assert all(item is not None and item.replayed for item in replay)
     assert tuple(item.seed_id if item is not None else None for item in replay) == (
         *frontier.seed_ids,
-    )
-
-
-def _no_candidate(request: LearningHypothesisRequest) -> LearningHypothesisOutput:
-    return LearningHypothesisOutput(
-        decision="no_candidate",
-        basis_entry_version_ids=tuple(
-            sorted(
-                {entry.entry_version_id for case in request.trajectories for entry in case.entries}
-            )
-        ),
-        grounding_trajectory_ids=tuple(item.trajectory_id for item in request.trajectories),
-        reason="The bounded evidence does not establish a reusable conclusion.",
     )

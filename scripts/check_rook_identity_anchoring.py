@@ -27,6 +27,7 @@ from fyralis.foundation import (
 )
 from fyralis.objects import IdentityOutput, IdentityService, ObjectRegistry
 from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis_evaluation.native_sources import parse_employee_directory
 from scripts.migrate import apply_migrations
 
 PRIOR = Path("artifacts/rook-identity/20260907T160812298556Z")
@@ -170,7 +171,12 @@ def main():
             print(json.dumps({"stage": row["record_id"], "live_calls": model.calls}), flush=True)
             selected = live if row["record_id"] == "T001" else setup
             result = selected.ingest(
-                candidate, viewer, "rook:" + row["record_id"], directory=row["record_id"] == "N001"
+                candidate,
+                viewer,
+                "rook:" + row["record_id"],
+                directory_entries=parse_employee_directory(candidate.content)
+                if row["record_id"] == "N001"
+                else None,
             )
             before = model.calls
             assert (
@@ -178,7 +184,9 @@ def main():
                     candidate,
                     viewer,
                     "rook:" + row["record_id"],
-                    directory=row["record_id"] == "N001",
+                    directory_entries=parse_employee_directory(candidate.content)
+                    if row["record_id"] == "N001"
+                    else None,
                 )
                 == result
             )

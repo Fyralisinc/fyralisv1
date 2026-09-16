@@ -4,13 +4,10 @@ These instructions apply to the entire repository.
 
 ## Before substantial work
 
-Read:
-
-1. `docs/learnings/journey.md` for current implementation state;
-2. `docs/learnings/decisions.md` for accepted design choices;
-3. `docs/learnings/todo.md` for explicit deferrals;
-4. `docs/learnings/learnings.md` for known engineering lessons; and
-5. the relevant file under `docs/plans/`.
+Read `docs/learnings/current.md` for the current architecture, open defects and deferrals, then
+read the relevant file under `docs/plans/`. Follow its links into `journey.md`, `decisions.md`,
+`todo.md` and `learnings.md` when the change touches a recorded boundary. Historical records remain
+mandatory evidence for the relevant decision, not a requirement to reread the entire archive.
 
 Treat current code, migrations, tests and proof output as stronger evidence than planning prose.
 

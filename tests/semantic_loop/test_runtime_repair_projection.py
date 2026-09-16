@@ -5,23 +5,19 @@ import pytest
 from psycopg import Connection
 
 from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import FrozenClock, PrincipalContext, RunId, TenantId
+from fyralis.foundation import FrozenClock, RunId, TenantId
 from fyralis.memory import MemoryLedger
 from fyralis.objects import ObjectRegistry
-from fyralis.retrieval import BootstrapMode, BootstrapRequest, ContextBundle, PostgresRetrieval
+from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     ObjectLocalStateLifecycle,
     PostgresObjectLocalStateStore,
     PostgresRunJournal,
-    RunCapability,
-    RunMode,
     SemanticDisposition,
-    SemanticExecutionConfig,
     SemanticLoop,
     SemanticPhase,
-    SemanticRunRequest,
     SemanticTurnRequest,
     SemanticTurnResponse,
     StateEntryAdd,
@@ -29,33 +25,13 @@ from fyralis.semantic_loop import (
     TrustedAdmission,
     UpdateObjectStateCall,
 )
-from fyralis.semantic_loop.prompts import STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION
 from tests.retrieval.conftest import (
     bind_objects,
     commit_evidence,
     principal,
     register_object,
 )
-
-
-def _request(
-    tenant: TenantId,
-    viewer: PrincipalContext,
-    context: ContextBundle,
-) -> SemanticRunRequest:
-    return SemanticRunRequest(
-        tenant_id=tenant,
-        semantic_run_id=context.snapshot.scope_id,
-        principal=viewer,
-        mode=RunMode.ASSIMILATE,
-        capabilities=frozenset({RunCapability.OBJECT_STATE}),
-        context=context,
-        config=SemanticExecutionConfig(
-            prompt_version=STATE_ONLY_PROMPT_VERSION,
-            protocol_version=STATE_ONLY_PROTOCOL_VERSION,
-            max_actions_per_finalization=20,
-        ),
-    )
+from tests.support.semantic_loop_runtime_repair_projection import _request
 
 
 @pytest.mark.parametrize("inline", [False, True])

@@ -13,7 +13,7 @@ from fyralis.semantic_loop.learning_pending import (
 def test_claim_acknowledges_only_frozen_versions(
     connection_factory, instant, evidence_ledger, object_registry, tenant
 ):
-    from tests.semantic_loop.test_learning_runtime import _seed_connected_observed_states
+    from tests.support.observed_states import _seed_connected_observed_states
 
     _seed_connected_observed_states(
         connection_factory, instant, evidence_ledger, object_registry, tenant
@@ -38,7 +38,6 @@ def test_claim_acknowledges_only_frozen_versions(
             cursor,
             scope,
             "run1",
-            pending_rows(cursor, scope),
             {row["entry_version_id"]: row for row in sources},
         )[0]
         assert len(claim["claimed_source_ids"]) == 2
@@ -76,10 +75,10 @@ def test_fair_claim_freezes_three_maintenance_and_subject_without_dropping_rest(
                 target=f"t{index}",
             )
         enqueue_work(cursor, scope, key="subject:p", kind="subject", sources=[source], subject="p")
-        claims = claim_work(cursor, scope, "run", pending_rows(cursor, scope), {"s1": source})
+        claims = claim_work(cursor, scope, "run", {"s1": source})
         assert [row["work_kind"] for row in claims] == ["maintenance"] * 3 + ["subject"]
         assert len(pending_rows(cursor, scope)) == 4
-        assert not claim_work(cursor, scope, "run2", [], {"s1": source})
+        assert not claim_work(cursor, scope, "run2", {})
 
 
 def test_acknowledgement_is_idempotent_for_absent_claim(connection_factory):

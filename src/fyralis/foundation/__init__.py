@@ -30,6 +30,7 @@ __all__ = [
     "Contract",
     "ContractConflict",
     "EvidenceId",
+    "FairnessBudget",
     "FrozenClock",
     "FyralisError",
     "HandleKind",
@@ -43,5 +44,8 @@ __all__ = [
     "StaleSnapshot",
     "SystemClock",
     "TenantId",
+    "UsageAccounting",
     "can_read",
 ]
+
+from fyralis.foundation.usage import FairnessBudget, UsageAccounting

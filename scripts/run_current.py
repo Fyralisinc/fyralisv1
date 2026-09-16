@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Inspect or execute the supported shared-assimilation and independent-Learning paths."""
+
+import argparse
+import json
+import os
+import subprocess
+import time
+from dataclasses import asdict
+from itertools import count
+from pathlib import Path
+
+import psycopg
+
+from fyralis.app import SharedIdentityBatchRunner, compose_runtime
+from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, PrincipalId, TenantId
+from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers.codex_transport import _run_process
+from fyralis.providers.conversation_usage import ConversationBudget
+from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    SemanticExecutionConfig,
+)
+from fyralis.workflows import SharedIdentitySessions
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "action", choices=("inspect", "assimilate", "learn", "learning-status", "resume-learning")
+    )
+    parser.add_argument("--job-id")
+    parser.add_argument("--tenant")
+    parser.add_argument("--principal")
+    parser.add_argument("--compartment", action="append", default=[])
+    parser.add_argument("--policy-version", type=int, default=1)
+    parser.add_argument("--source", action="append", default=[], help="Held canonical Evidence ID")
+    parser.add_argument("--fallback-owner-object-id")
+    parser.add_argument("--authorize-live", action="store_true")
+    parser.add_argument("--model", default="gpt-5.6-sol")
+    parser.add_argument("--reasoning-effort", default="medium")
+    parser.add_argument("--timeout-seconds", type=float, default=240)
+    parser.add_argument("--receipts", type=Path, help="New private directory for this invocation")
+    parser.add_argument("--watch", action="store_true", help="Poll Learning; no final-tail flush")
+    parser.add_argument("--max-calls", type=int, default=100)
+    parser.add_argument("--max-input-bytes", type=int, default=20_000_000)
+    parser.add_argument("--max-input-tokens", type=int, default=2_000_000)
+    args = parser.parse_args(argv)
+    budget = ConversationBudget(
+        calls=args.max_calls, input_bytes=args.max_input_bytes, input_tokens=args.max_input_tokens
+    )
+    database_url = os.environ.get("FYRALIS_DATABASE_URL")
+    if args.watch and args.action != "learn":
+        parser.error("--watch applies only to learn")
+    writes_receipts = args.action not in {"inspect", "learning-status"}
+    if args.action != "inspect":
+        if not all((args.tenant, args.principal, database_url)):
+            parser.error("provide --tenant, --principal and FYRALIS_DATABASE_URL")
+        if args.action in {"learning-status", "resume-learning"} and not args.job_id:
+            parser.error("provide --job-id")
+        if writes_receipts:
+            if not args.authorize_live or args.receipts is None:
+                parser.error("execution needs --authorize-live and --receipts")
+            if (
+                args.action == "assimilate"
+                and not 1 <= len(set(args.source)) == len(args.source) <= 8
+            ):
+                parser.error("assimilate requires one to eight distinct --source IDs")
+            args.receipts.mkdir(mode=0o700, parents=True, exist_ok=False)
+
+    def connect():
+        assert database_url is not None
+        return psycopg.connect(database_url)
+
+    def save(name: str, value: object) -> None:
+        if writes_receipts:
+            (args.receipts / name).write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
+
+    def event(value: dict[str, object]) -> None:
+        budget.observe(value)
+        if writes_receipts:
+            with (args.receipts / "events.jsonl").open("a") as stream:
+                stream.write(json.dumps(value, sort_keys=True) + "\n")
+
+    calls = count(1)
+
+    def run_process(
+        command: tuple[str, ...],
+        prompt: str,
+        workspace: Path,
+        timeout: float,
+        environment: dict[str, str] | None = None,
+    ) -> subprocess.CompletedProcess[str]:
+        ordinal = next(calls)
+        schema = Path(command[command.index("--output-schema") + 1])
+        response = Path(command[command.index("--output-last-message") + 1])
+        budget.begin_call(prompt, schema.read_bytes())
+        save(
+            f"call-{ordinal:04d}-request.json",
+            {
+                "prompt": prompt,
+                "schema": json.loads(schema.read_text()),
+                "timeout_seconds": timeout,
+            },
+        )
+        try:
+            return _run_process(
+                command,
+                prompt,
+                workspace,
+                timeout,
+                child_environment=environment,
+                diagnostic_sink=event,
+            )
+        finally:
+            if response.exists():
+                budget.record_output(response.read_bytes())
+                (args.receipts / f"call-{ordinal:04d}-response.json").write_bytes(
+                    response.read_bytes()
+                )
+            save("usage.json", budget.snapshot())
+
+    provider = CodexCliProvider(
+        CodexCliConfig(
+            model=args.model,
+            reasoning_effort=args.reasoning_effort,
+            timeout_seconds=args.timeout_seconds,
+        ),
+        runner=run_process,
+        tool_runner=run_process,
+        mcp_event_sink=event,
+        mcp_tool_result_sink=event,
+    )
+    app = compose_runtime(
+        connect,
+        provider,
+        identity_model=provider,
+        scientific_learning_model=provider,
+        belief_reconciliation_model=provider,
+        semantic_config=SemanticExecutionConfig(
+            provider_id="codex-cli",
+            model_version=f"{args.model}:{args.reasoning_effort}",
+            prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+            protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+        ),
+    )
+    selection = {
+        "ingestion": "canonical Evidence held with append_for_identity",
+        "identity_and_assimilation": "SharedIdentityBatchRunner.reconcile_identity_batch",
+        "question_semantics": "ReconciliationSemanticModel with native Search",
+        "learning": "standalone frontier and seeds; independent five-batch worker",
+        "embeddings": "disabled",
+        "workflow_lease_seconds": app.workflow_lease_duration.total_seconds(),
+        "provider": asdict(provider.config),
+        "conversation_allowances": {
+            "physical_calls": args.max_calls,
+            "input_bytes": args.max_input_bytes,
+            "reported_input_tokens": args.max_input_tokens,
+            "enforcement": "before each call; an in-flight call can exceed the allowance",
+        },
+        "semantic_config": app.config.model_dump(mode="json"),
+    }
+    if args.action == "inspect":
+        print(json.dumps(selection, sort_keys=True, indent=2))
+        return 0
+    save("configuration.json", selection)
+    principal = PrincipalContext(
+        tenant_id=TenantId(args.tenant),
+        principal_id=PrincipalId(args.principal),
+        compartments=frozenset(args.compartment),
+        policy_version=args.policy_version,
+    )
+    if args.action == "learning-status":
+        assert app.learning_worker is not None
+        print(json.dumps(app.learning_worker.inspect_job(principal, args.job_id), indent=2))
+        return 0
+    save(
+        "invocation.json",
+        {
+            "action": args.action,
+            "principal": principal.model_dump(mode="json"),
+            "sources": args.source,
+            "fallback_owner": args.fallback_owner_object_id,
+            "job_id": args.job_id,
+        },
+    )
+    if args.action == "assimilate":
+        result = SharedIdentityBatchRunner(
+            app,
+            SharedIdentitySessions(connect),
+            provider,
+            app.config,
+        ).run(principal, tuple(EvidenceId(source) for source in args.source))
+        save("result.json", result.model_dump(mode="json"))
+        print(result.model_dump_json())
+        return 0 if result.acknowledged and result.batch.status == "complete" else 1
+    assert app.learning_worker is not None
+    if args.action == "resume-learning":
+        resumed = app.learning_worker.resume_failed(principal, args.job_id)
+        save("result.json", resumed)
+        print(json.dumps(resumed, sort_keys=True))
+        return 0 if resumed["status"] == "completed" else 1
+    for poll in count(1):
+        outcome = app.learning_worker.run_once(
+            principal,
+            fallback_owner_object_id=(
+                ObjectId(args.fallback_owner_object_id) if args.fallback_owner_object_id else None
+            ),
+        )
+        save(f"poll-{poll:04d}.json", outcome)
+        print(json.dumps(outcome, sort_keys=True), flush=True)
+        if not args.watch:
+            return 1 if outcome["status"] == "failed" else 0
+        time.sleep(5)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

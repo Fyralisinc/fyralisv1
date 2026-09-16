@@ -14,11 +14,15 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal, cast
 
-from fyralis.evaluation import EvaluationCallRecord, EvaluationOnlyModelAdapter
-from fyralis.evaluation.strict_schema import strict_schema_errors
 from fyralis.foundation import HandleKind, RunHandle, RunId, TenantId
-from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.providers.codex_cli import CodexCliProviderError, _strict_output_schema
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    ModelCallRecord,
+)
+from fyralis.providers.codex_cli import _strict_output_schema
+from fyralis.providers.codex_transport import CodexCliProviderError
 from fyralis.retrieval import (
     BootstrapMode,
     BudgetReport,
@@ -54,6 +58,7 @@ from fyralis.semantic_loop import (
 )
 from fyralis.semantic_loop.payload import digest, turn_request_digest
 from fyralis.semantic_loop.prompts import trusted_instructions
+from fyralis_evaluation.strict_schema import strict_schema_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK_ROOT = ROOT / "benchmarks" / "semantic_compiler_v5"
@@ -73,8 +78,9 @@ _RUNTIME_FILES = (
     "benchmarks/semantic_compiler_v5/extension-cases.jsonl",
     "benchmarks/semantic_compiler_v5/manifest.json",
     "scripts/run_semantic_compiler_live_qualification.py",
-    "src/fyralis/evaluation/strict_schema.py",
-    "src/fyralis/evaluation/model_adapter.py",
+    "fyralis_evaluation/strict_schema.py",
+    "src/fyralis/providers/model_budget.py",
+    "src/fyralis/foundation/usage.py",
     "src/fyralis/providers/codex_cli.py",
     "src/fyralis/retrieval/types.py",
     "src/fyralis/semantic_loop/object_states.py",
@@ -447,7 +453,6 @@ def _ideal_response(fixture: CaseFixture) -> SemanticTurnResponse:
                 object=owner_handle,
                 add=tuple(
                     StateEntryAdd(
-
                         dimension=cast(str, item["dimension"]),
                         statement=(
                             cast(str, item["ideal_statement"])
@@ -457,9 +462,9 @@ def _ideal_response(fixture: CaseFixture) -> SemanticTurnResponse:
                                 f"{item['dimension']}: "
                                 + "; ".join(
                                     cast(list[str], group)[0]
-                                    for group in cast(
-                                        dict[str, Any], item.get("identity", {})
-                                    ).get("meaning_all", [])
+                                    for group in cast(dict[str, Any], item.get("identity", {})).get(
+                                        "meaning_all", []
+                                    )
                                 )
                                 + "."
                             )
@@ -525,7 +530,6 @@ def _transport_payload(response: SemanticTurnResponse) -> dict[str, object]:
                     "add": [
                         {
                             "dimension": item.dimension,
-
                             "epistemic_form": item.epistemic_form.value,
                             "statement": item.statement,
                             "basis_evidence_handles": [
@@ -566,8 +570,7 @@ def _transport_payload(response: SemanticTurnResponse) -> dict[str, object]:
                         for item in call.support
                     ],
                     "keep": [
-                        {"entry": item.entry.token, "reason": item.reason}
-                        for item in call.keep
+                        {"entry": item.entry.token, "reason": item.reason} for item in call.keep
                     ],
                 }
             )
@@ -780,9 +783,7 @@ def score_case(fixture: CaseFixture, response: SemanticTurnResponse) -> dict[str
         for option in optional_actions
     )
     semantic_topology_matches = (
-        required_semantic_matches
-        and optional_semantic_matches
-        and no_duplicate_optional_matches
+        required_semantic_matches and optional_semantic_matches and no_duplicate_optional_matches
     )
     forbidden_actions = cast(list[dict[str, Any]], fixture.case.get("forbidden_actions", []))
     no_unexpected_relation_mirrors = not any(
@@ -921,9 +922,7 @@ def build_provider_free_receipt() -> tuple[dict[str, object], tuple[dict[str, ob
             "no_retries_if_live": True,
             "benchmark_manifest_sha256": _file_sha256(BENCHMARK_ROOT / "manifest.json"),
             "base_cases_sha256": _file_sha256(BASE_BENCHMARK_ROOT / "cases.jsonl"),
-            "extension_cases_sha256": _file_sha256(
-                BENCHMARK_ROOT / "extension-cases.jsonl"
-            ),
+            "extension_cases_sha256": _file_sha256(BENCHMARK_ROOT / "extension-cases.jsonl"),
             "runtime_manifest": runtime,
             "requests_digest": requests_digest,
             "request_preflight": rows,
@@ -1038,7 +1037,7 @@ def _write_jsonl(path: Path, values: Sequence[object]) -> None:
             stream.write(json.dumps(value, sort_keys=True, default=str) + "\n")
 
 
-def _call_record(record: EvaluationCallRecord) -> dict[str, object]:
+def _call_record(record: ModelCallRecord) -> dict[str, object]:
     return {
         **record.__dict__,
         "usage": record.usage.model_dump(mode="json"),
@@ -1053,7 +1052,7 @@ def _call_record(record: EvaluationCallRecord) -> dict[str, object]:
 def _live_outcome(
     fixture: CaseFixture,
     repetition: int,
-    adapter: EvaluationOnlyModelAdapter,
+    adapter: BudgetedModelAdapter,
 ) -> dict[str, object]:
     try:
         response = adapter.deliberate(fixture.request)
@@ -1122,7 +1121,7 @@ def _run_live(args: argparse.Namespace) -> int:
             for fixture in fixtures
         ),
     )
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         provider,
         physical_call_limit=PHYSICAL_CALL_CAP,
         rendered_prompt_character_limit=RENDERED_PROMPT_LIMIT,
@@ -1168,9 +1167,7 @@ def _run_live(args: argparse.Namespace) -> int:
         "passed_attempts": passed_count,
         "failed_attempts": PHYSICAL_CALL_CAP - passed_count,
         "classification": (
-            "DIRECT_STATE_LIVE_GATE_PASSED"
-            if passed
-            else "SEMANTIC_COMPILER_LIVE_GATE_FAILED"
+            "DIRECT_STATE_LIVE_GATE_PASSED" if passed else "SEMANTIC_COMPILER_LIVE_GATE_FAILED"
         ),
         "world_model_100_event_authorized_by_this_receipt": False,
         "model_usage": adapter.usage.model_dump(mode="json"),

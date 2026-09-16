@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from fyralis.evaluation.semantic_commitments import (
+from fyralis_evaluation.semantic_commitments import (
     AnswerCommitmentExpectation,
     ObservedAnswerCommitment,
     ObservedStateCommitment,

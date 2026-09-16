@@ -32,8 +32,11 @@ def test_nonempty_identity_then_empty_finish_then_search_retains_existing_answer
         return packet["context_delta"]
 
     def accept(_):
-        return {"status": "accepted", "state_ready": True,
-                "context_delta": take("apply_identity_decisions")}
+        return {
+            "status": "accepted",
+            "state_ready": True,
+            "context_delta": take("apply_identity_decisions"),
+        }
 
     async def exercise(server):
         target = None
@@ -65,7 +68,9 @@ def test_nonempty_identity_then_empty_finish_then_search_retains_existing_answer
                 for owner in objects.get("upsert", []):
                     context.setdefault(owner["object"], {}).update(copy.deepcopy(owner))
                 actual = next(
-                    b for o in context.values() for b in o.get("current_beliefs", [])
+                    b
+                    for o in context.values()
+                    for b in o.get("current_beliefs", [])
                     if b["belief"] == case["target"]
                 )
                 if target is None:

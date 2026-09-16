@@ -3,60 +3,16 @@
 import pytest
 
 from fyralis.app import SourceIdentityIngestor
-from fyralis.evidence import RevisionCapability
 from fyralis.objects import (
-    IdentityMention,
-    IdentityModelOutput,
-    IdentityModelProposal,
     IdentityOutput,
     IdentityService,
     IdentitySupport,
     ObjectKind,
-    anchor_identity_output,
 )
-from tests.evidence.conftest import candidate, source_descriptor
-from tests.objects.test_postgres_registry import _principal
-
-
-def output(context, mention, *, target=None, name=None, kind=ObjectKind.DOCUMENT, support=()):
-    fields = (
-        dict(action="match", targets=(str(target),))
-        if target
-        else dict(
-            action="create",
-            local_id="new",
-            name=name or mention,
-            kind=kind,
-        )
-    )
-    return anchor_identity_output(
-        context,
-        IdentityModelOutput(
-            proposals=(
-                IdentityModelProposal(
-                    mention=IdentityMention(text=mention, quote=context.trigger.text),
-                    reason="Scripted interpretation for integration; not model quality proof.",
-                    support=(
-                        IdentitySupport(
-                            evidence_id=context.trigger.evidence_id, quote=context.trigger.text
-                        ),
-                        *support,
-                    ),
-                    **fields,
-                ),
-            )
-        ),
-    )
-
-
-def setup_source(ledger, tenant):
-    ledger.register_source(
-        source_descriptor(
-            tenant,
-            "source",
-            capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
-        )
-    )
+from fyralis_evaluation.native_sources import parse_employee_directory
+from tests.evidence.conftest import candidate
+from tests.support.objects_identity_sequences import output, setup_source
+from tests.support.objects_postgres_registry import _principal
 
 
 def test_experiment_revision_reuses_prior_mapping_and_preserves_native_context(
@@ -293,7 +249,12 @@ def test_candidate_history_and_aliases_cannot_broaden_public_trigger_authority(
     first = candidate(
         tenant, "source", "people", "1", order=1, content="- U01 | @alex | Alex Chen | Engineer"
     )
-    directory.ingest(first, _principal(tenant), "directory1", directory=True)
+    directory.ingest(
+        first,
+        _principal(tenant),
+        "directory1",
+        directory_entries=parse_employee_directory(first.content),
+    )
     second = first.model_copy(
         update={
             "revision_key": "2",
@@ -308,7 +269,12 @@ def test_candidate_history_and_aliases_cannot_broaden_public_trigger_authority(
             "access": AccessLabel(tenant_id=tenant, required_compartments=frozenset({"private"}))
         }
     )
-    directory.ingest(second, _principal(tenant, "private"), "directory2", directory=True)
+    directory.ingest(
+        second,
+        _principal(tenant, "private"),
+        "directory2",
+        directory_entries=parse_employee_directory(second.content),
+    )
 
     class Public:
         model_version = "public-context-check"

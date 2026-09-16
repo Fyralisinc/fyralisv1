@@ -16,9 +16,13 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
-from fyralis.evaluation import EvaluationCallRecord, EvaluationOnlyModelAdapter
 from fyralis.foundation import HandleKind, RunHandle, RunId, TenantId
-from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.providers import (
+    BudgetedModelAdapter,
+    CodexCliConfig,
+    CodexCliProvider,
+    ModelCallRecord,
+)
 from fyralis.providers.codex_cli import _strict_output_schema
 from fyralis.retrieval import (
     BootstrapMode,
@@ -201,7 +205,8 @@ FROZEN_EXPECTATIONS: tuple[dict[str, str], ...] = (
 _RUNTIME_FILES = (
     "scripts/run_capability_shaped_prompt_assay.py",
     "scripts/run_delta_first_persistence_diagnostic.py",
-    "src/fyralis/evaluation/model_adapter.py",
+    "src/fyralis/providers/model_budget.py",
+    "src/fyralis/foundation/usage.py",
     "src/fyralis/providers/codex_cli.py",
     "src/fyralis/semantic_loop/prompts.py",
     "src/fyralis/semantic_loop/types.py",
@@ -614,7 +619,6 @@ def _state_add(
         object=object_handle,
         add=(
             StateEntryAdd(
-
                 dimension="assay current state",
                 statement=statement,
                 basis_evidence_handles=request.model_evidence_handles[-8:],
@@ -1084,7 +1088,7 @@ def build_provider_free_receipt() -> tuple[dict[str, object], tuple[dict[str, ob
     )
 
 
-def _call_record(record: EvaluationCallRecord) -> dict[str, object]:
+def _call_record(record: ModelCallRecord) -> dict[str, object]:
     return {
         **record.__dict__,
         "usage": record.usage.model_dump(mode="json"),
@@ -1138,7 +1142,7 @@ def _write_jsonl(path: Path, values: Sequence[object]) -> None:
 def _outcome(
     name: str,
     request: SemanticTurnRequest,
-    adapter: EvaluationOnlyModelAdapter,
+    adapter: BudgetedModelAdapter,
 ) -> dict[str, object]:
     try:
         response = adapter.deliberate(request)
@@ -1181,7 +1185,7 @@ def _run_live(args: argparse.Namespace) -> int:
     prompt_log = args.output.with_suffix(".prompts.jsonl")
     model_call_log = args.output.with_suffix(".model-calls.jsonl")
     _write_jsonl(prompt_log, prompts)
-    adapter = EvaluationOnlyModelAdapter(
+    adapter = BudgetedModelAdapter(
         CodexCliProvider(
             CodexCliConfig(
                 model=args.model,

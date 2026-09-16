@@ -5,15 +5,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from fyralis.app.companyyear_bundle import json_digest
-from fyralis.evaluation import (
+from fyralis.foundation import HandleKind, RunHandle
+from fyralis.providers import CodexCliProtocolError, CodexCliTimeout
+from fyralis_evaluation import (
     CorpusPartition,
     LongHorizonMaterializedCorpus,
     LongHorizonSignal,
     NativeSourceRecord,
 )
-from fyralis.foundation import HandleKind, RunHandle
-from fyralis.providers import CodexCliProtocolError, CodexCliTimeout
+from fyralis_evaluation.companyyear_bundle import json_digest
 from scripts import run_multisource_automatic_learning_pilot_200 as multisource
 from scripts.run_full_system_e2e_100 import (
     BATCH_SIZE,

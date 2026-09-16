@@ -4,9 +4,6 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from fyralis.app import compose_phase0
-from fyralis.evaluation import ReferenceAdmission, ReferenceEvidence, ReferenceMemory
-from fyralis.evaluation.scenarios import ExpectedEffect, OpenScenarioSuite
 from fyralis.foundation import (
     AccessLabel,
     EvidenceId,
@@ -15,6 +12,9 @@ from fyralis.foundation import (
 )
 from fyralis.memory import MemoryEditBatch, Remember
 from fyralis.semantic_loop import RememberCall, parse_memory_tool_call
+from fyralis_evaluation import ReferenceAdmission, ReferenceEvidence, ReferenceMemory
+from fyralis_evaluation.phase0 import compose_phase0
+from fyralis_evaluation.scenarios import ExpectedEffect, OpenScenarioSuite
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,7 +65,7 @@ def _reference_smoke() -> None:
 
 
 def _open_scenarios() -> None:
-    suite = OpenScenarioSuite.load(ROOT / "src" / "fyralis" / "evaluation" / "open_cases.json")
+    suite = OpenScenarioSuite.load(ROOT / "fyralis_evaluation" / "open_cases.json")
     effects = {
         "new-coherent-update": frozenset({ExpectedEffect.REMEMBER}),
         "same-meaning-new-support": frozenset({ExpectedEffect.SAME_AS}),

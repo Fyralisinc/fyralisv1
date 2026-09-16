@@ -1,8 +1,6 @@
 import fcntl
 import hashlib
 import json
-import os
-import tempfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Annotated, Literal
@@ -10,6 +8,8 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
+
+from .files import atomic_write
 
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
@@ -70,26 +70,6 @@ def _canonical_bytes(value: Contract) -> bytes:
     ).encode("utf-8")
 
 
-def _atomic_write(path: Path, content: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.parent.chmod(0o700)
-    descriptor, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
-    try:
-        with os.fdopen(descriptor, "wb") as stream:
-            stream.write(content)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        directory = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-
-
 class TrialFileCustody:
     """Single-host trial custody with object -> receipt -> checkpoint ordering."""
 
@@ -120,7 +100,7 @@ class TrialFileCustody:
                 if path.read_bytes() != expected:
                     raise TrialCustodyConflict("trial capture authority does not match")
                 return
-            _atomic_write(path, expected)
+            atomic_write(path, expected)
 
     def authority(self) -> TrialCaptureAuthorityV1:
         path = self._root / "authority.json"
@@ -195,7 +175,7 @@ class TrialFileCustody:
             if existing != expected:
                 raise TrialCustodyConflict("trial capture manifest does not match durable pages")
             return existing
-        _atomic_write(path, _canonical_bytes(expected))
+        atomic_write(path, _canonical_bytes(expected))
         return expected
 
     def verify_sealed(self) -> TrialCaptureManifestV1:
@@ -328,7 +308,7 @@ class TrialFileCustody:
                     if object_path.read_bytes() != raw_response:
                         raise TrialCustodyConflict("raw object digest collision")
                 else:
-                    _atomic_write(object_path, raw_response)
+                    atomic_write(object_path, raw_response)
                 self._after_stage("raw_durable")
                 receipt = TrialRawReceiptV1(
                     source_type=source_type,
@@ -341,7 +321,7 @@ class TrialFileCustody:
                     raw_digest=digest,
                     raw_length=len(raw_response),
                 )
-                _atomic_write(receipt_path, _canonical_bytes(receipt))
+                atomic_write(receipt_path, _canonical_bytes(receipt))
                 self._after_stage("receipt_durable")
 
             receipt_digest = hashlib.sha256(_canonical_bytes(receipt)).hexdigest()
@@ -353,7 +333,7 @@ class TrialFileCustody:
                 complete=complete,
                 last_receipt_digest=receipt_digest,
             )
-            _atomic_write(
+            atomic_write(
                 self._checkpoint_path(source_type, resource_id), _canonical_bytes(advanced)
             )
             self._after_stage("checkpoint_durable")

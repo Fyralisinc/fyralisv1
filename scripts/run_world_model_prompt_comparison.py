@@ -78,6 +78,15 @@ def requests(saved_calls: Path) -> list[tuple[str, SemanticTurnRequest]]:
 
 
 def prepare(root: Path, saved_calls: Path) -> None:
+    if subprocess.run(
+        ["git", "cat-file", "-e", f"{BASE_REVISION}^{{commit}}"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    ).returncode:
+        raise RuntimeError(
+            f"Historical comparison requires Git revision {BASE_REVISION}; "
+            "restore the original repository history before running this experiment."
+        )
     root.mkdir(parents=True, exist_ok=False)
     for name, source in (
         ("baseline-prompts.py", "src/fyralis/semantic_loop/prompts.py"),

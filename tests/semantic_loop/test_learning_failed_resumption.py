@@ -11,8 +11,8 @@ from fyralis.semantic_loop.scientific_learning import (
     ScientificLearningFrontierRequest,
 )
 from fyralis.workflows.batch_store import _digest
-from tests.app.test_background_learning import _batches
-from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
+from tests.support.app_background_learning import _batches
+from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
 @pytest.mark.parametrize("reservation", ["failed", "running", "inflight", "journaled"])

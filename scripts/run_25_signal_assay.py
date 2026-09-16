@@ -21,28 +21,6 @@ from typing import Protocol
 import psycopg
 from psycopg import sql
 
-from fyralis.evaluation.lifecycle_policy import LIFECYCLE_POLICY_VERSION
-from fyralis.evaluation.obligations import (
-    OBLIGATION_EVALUATOR_VERSION,
-    ForbiddenCurrentMeaning,
-    MeaningRequirement,
-    SemanticObligations,
-    evaluate_semantic_obligations,
-)
-from fyralis.evaluation.signal_policy import (
-    SIGNAL_POLICY_VERSION,
-    MeaningPattern,
-    SignalLocalityPolicy,
-    evaluate_signal_policy,
-)
-from fyralis.evaluation.topology import (
-    TOPOLOGY_EVALUATOR_VERSION,
-    FactHomePolicy,
-    ReadabilityPattern,
-    SemanticTopicPolicy,
-    TopologyPolicy,
-    evaluate_topology,
-)
 from fyralis.evidence import (
     AppendDisposition,
     Evidence,
@@ -94,6 +72,28 @@ from fyralis.workflows import (
     PostgresReconciliationStore,
     ReconciliationImpactSelector,
     ReconciliationWorker,
+)
+from fyralis_evaluation.lifecycle_policy import LIFECYCLE_POLICY_VERSION
+from fyralis_evaluation.obligations import (
+    OBLIGATION_EVALUATOR_VERSION,
+    ForbiddenCurrentMeaning,
+    MeaningRequirement,
+    SemanticObligations,
+    evaluate_semantic_obligations,
+)
+from fyralis_evaluation.signal_policy import (
+    SIGNAL_POLICY_VERSION,
+    MeaningPattern,
+    SignalLocalityPolicy,
+    evaluate_signal_policy,
+)
+from fyralis_evaluation.topology import (
+    TOPOLOGY_EVALUATOR_VERSION,
+    FactHomePolicy,
+    ReadabilityPattern,
+    SemanticTopicPolicy,
+    TopologyPolicy,
+    evaluate_topology,
 )
 from scripts.migrate import apply_migrations
 

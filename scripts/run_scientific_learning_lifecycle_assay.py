@@ -11,7 +11,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
-from fyralis.evaluation.learning_meaning_fixture import assessed_history_roles, fixture_output
 from fyralis.foundation import ObjectId, RunId
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop.learning import (
@@ -33,6 +32,7 @@ from fyralis.semantic_loop.scientific_learning import (
     render_learning_hypothesis_prompt,
     validate_learning_discovery,
 )
+from fyralis_evaluation.learning_meaning_fixture import assessed_history_roles, fixture_output
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT_ROOT = ROOT / "artifacts" / "evaluation" / "scientific-learning-lifecycle-v2"

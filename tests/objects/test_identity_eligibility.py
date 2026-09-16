@@ -10,8 +10,8 @@ from fyralis.objects import (
     Mention,
 )
 from tests.evidence.conftest import candidate
-from tests.objects.test_identity_sequences import output, setup_source
-from tests.objects.test_postgres_registry import _principal
+from tests.support.objects_identity_sequences import output, setup_source
+from tests.support.objects_postgres_registry import _principal
 
 
 @pytest.mark.parametrize("initial_action", ["not_entity", "unresolved", None])

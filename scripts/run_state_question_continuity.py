@@ -13,7 +13,6 @@ import psycopg
 from psycopg import sql
 from psycopg.rows import dict_row
 
-from fyralis.app.companyyear import MutableCorpusClock
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import PrincipalContext, PrincipalId, RunId, TenantId
 from fyralis.memory import MemoryLedger
@@ -33,6 +32,7 @@ from fyralis.semantic_loop import (
     TrustedAdmission,
 )
 from fyralis.semantic_loop.prompts import STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION
+from fyralis_evaluation.companyyear import MutableCorpusClock
 from scripts.migrate import apply_migrations
 from scripts.prepare_rook_demo import STAGE
 from scripts.rook_demo_inputs import append_fixed

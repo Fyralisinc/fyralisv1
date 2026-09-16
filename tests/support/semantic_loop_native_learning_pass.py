@@ -1,0 +1,29 @@
+"""Shared scenario builders; contains no test cases."""
+
+from tests.support.semantic_loop_scientific_learning import ScientificModel
+
+
+class PassModel(ScientificModel):
+    def __init__(self, *, stop=None, empty=False):
+        super().__init__(contextualize_non_support=True, neutralize_first_non_support=True)
+        self.seed_count = 2
+        self.sessions = 0
+        self.stop = stop
+        self.empty = empty
+        self.prepared = []
+
+    def run_learning_pass_with_tools(self, request, select, prepare):
+        from fyralis.semantic_loop.scientific_learning import LearningDiscoveryOutput
+
+        self.sessions += 1
+        output = LearningDiscoveryOutput() if self.empty else self.discover_learning(request)
+        ids = select(output)
+        for index, seed_id in enumerate(ids):
+            question = prepare(seed_id)
+            self.prepared.append(question)
+            if index == 1 and self.stop == "before_second":
+                raise RuntimeError("interrupted second question")
+            self.write = index == 0
+            question.submit(self.test_learning_hypothesis(question.current()))
+        if self.stop == "tail":
+            raise RuntimeError("lost provider tail")

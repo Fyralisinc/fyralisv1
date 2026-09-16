@@ -2,7 +2,6 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 
 import pytest
-from psycopg.types.json import Jsonb
 
 from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.evidence import EvidenceLedger
@@ -11,31 +10,8 @@ from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest
 from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop.object_states import _access_scope_digest
 from fyralis.workflows.batch_store import _digest
-from tests.semantic_loop.test_scientific_learning import ScientificModel, _runtime
-
-
-def _batches(connect, principal, start, end):
-    """Committed scheduling receipts; semantic behavior uses the real State fixture."""
-    with connect() as c:
-        for n in range(start, end + 1):
-            c.execute(
-                """INSERT INTO workflow_assimilation.batches
-                   (tenant_id,batch_id,workflow_id,policy_id,target_size,member_digest,
-                    principal_digest,config_digest,status,current_attempt,semantic_run_id,
-                    terminal_outcome,created_at,updated_at,completed_at)
-                   VALUES (%s,%s,%s,'fixed-count',20,%s,%s,%s,'complete',1,%s,%s,
-                           now(),now(),now())""",
-                (
-                    str(principal.tenant_id),
-                    f"batch-{n}",
-                    f"workflow-{n}",
-                    "a" * 64,
-                    _digest(principal),
-                    "b" * 64,
-                    f"semantic-{n}",
-                    Jsonb({"disposition": "completed"}),
-                ),
-            )
+from tests.support.app_background_learning import _batches
+from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
 
 @pytest.fixture
@@ -77,6 +53,12 @@ def test_fifth_batch_triggers_once_and_restart_keeps_cadence(connection_factory,
     assert result["through_batch_count"] == 12  # coalesces backlog; no three redundant calls
     assert result["frontier"]["disposition"] == "no_work"
     assert len(model.discovery_requests) == 1
+    with connection_factory() as connection:
+        memberships = connection.execute(
+            "SELECT cardinality(batch_ids), through_batch_count "
+            "FROM semantic_runs.background_learning_jobs ORDER BY through_batch_count"
+        ).fetchall()
+    assert memberships == [(5, 5), (7, 12)]
 
 
 def test_claim_restart_reuses_frozen_job(connection_factory, stage):
@@ -191,13 +173,13 @@ def test_real_ingestion_five_batches_then_learning_and_pending_tail(
 ):
     import hashlib
 
-    from fyralis.app.companyyear import (
+    from fyralis.semantic_loop import LearningDiscoveryOutput, RunCapability
+    from fyralis_evaluation.companyyear import (
         CompanyYearCorpusExecutor,
         CorpusExecutionConfig,
         _worker_principal_from_state,
     )
-    from fyralis.semantic_loop import LearningDiscoveryOutput, RunCapability
-    from tests.app.test_companyyear_learning_lifecycle import _automatic_lifecycle_corpus
+    from tests.support.evaluation_companyyear_learning_lifecycle import _automatic_lifecycle_corpus
 
     class DismissModel:
         calls = 0
@@ -285,3 +267,55 @@ def test_lagging_worker_clock_aligns_snapshot_and_replays_after_restart(
     assert result["seed_outcomes"][0]["search_count"] == 1
     assert len(model.hypothesis_requests) >= 1
     assert restarted.run_once(principal)["status"] == "not_due"
+
+
+@pytest.mark.parametrize("unsafe", [False, True])
+def test_explicit_recovery_preserves_failure_and_refuses_inflight(
+    connection_factory, stage, monkeypatch, unsafe
+):
+    from fyralis.providers import CodexCliTimeout
+
+    worker, _, principal, model = stage
+    _batches(connection_factory, principal, 1, 5)
+    original = model.test_learning_hypothesis
+
+    def fail(request):
+        raise CodexCliTimeout("settled test failure")
+
+    monkeypatch.setattr(model, "test_learning_hypothesis", fail)
+    failed = worker.run_once(principal)
+    assert failed["status"] == "failed"
+    job_id = failed["job_id"]
+    assert worker.run_once(principal)["status"] == "not_due"
+    assert worker.inspect_job(principal, job_id)["resumable"]
+    with connection_factory() as connection:
+        attempts = connection.execute(
+            "SELECT row_to_json(a) FROM semantic_runs.attempts a WHERE status='failed'"
+        ).fetchall()
+        if unsafe:
+            connection.execute(
+                "UPDATE semantic_runs.attempts SET status='inflight', completed_at=NULL "
+                "WHERE status='failed'"
+            )
+    monkeypatch.setattr(model, "test_learning_hypothesis", original)
+    if unsafe:
+        assert not worker.inspect_job(principal, job_id)["resumable"]
+        with pytest.raises(ValueError, match="unfinished"):
+            worker.resume_failed(principal, job_id)
+        assert worker.inspect_job(principal, job_id)["previous_failures"] == []
+        return
+    resumed = worker.resume_failed(principal, job_id)
+    assert resumed["status"] == "completed", resumed
+    inspection = worker.inspect_job(principal, job_id)
+    assert inspection["previous_failures"] == [failed]
+    assert not inspection["resumable"]
+    with connection_factory() as connection:
+        assert (
+            connection.execute(
+                "SELECT row_to_json(a) FROM semantic_runs.attempts a WHERE status='failed'"
+            ).fetchall()
+            == attempts
+        )
+    other = principal.model_copy(update={"principal_id": PrincipalId("other-operator")})
+    with pytest.raises(ValueError, match="not available"):
+        worker.inspect_job(other, job_id)

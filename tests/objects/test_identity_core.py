@@ -12,24 +12,7 @@ from fyralis.objects.discovery import (
     IdentityValidationError,
     validate_identity_output,
 )
-
-
-def context(text="Launch Lantern."):
-    return IdentityContext(trigger=IdentitySource(evidence_id=EvidenceId("ev"), text=text))
-
-
-def proposal(**kw):
-    fields = dict(
-        mention=Mention(text="Lantern", start=7, end=14),
-        action="create",
-        local_id="new:1",
-        name="Lantern",
-        kind=ObjectKind.PROJECT,
-        support=(IdentitySupport(evidence_id=EvidenceId("ev"), quote="Launch Lantern."),),
-        reason="explicit introduction",
-    )
-    fields.update(kw)
-    return IdentityProposal(**fields)
+from tests.support.objects_identity_core import context, proposal
 
 
 def test_creation_and_same_batch_match():

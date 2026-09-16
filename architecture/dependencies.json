@@ -11,31 +11,33 @@
     "app"
   ],
   "adapters": {
-    "ingestion": ["foundation", "evidence"],
-    "connectors": ["foundation", "evidence", "ingestion"],
-    "providers": ["foundation", "objects", "semantic_loop"],
-    "evaluation": [
+    "ingestion": [
+      "foundation",
+      "evidence"
+    ],
+    "connectors": [
       "foundation",
       "evidence",
+      "ingestion"
+    ],
+    "providers": [
+      "foundation",
       "objects",
-      "memory",
-      "retrieval",
-      "semantic_loop",
-      "workflows",
-      "answering",
-      "app",
-      "connectors",
-      "providers"
+      "semantic_loop"
     ]
   },
   "forbidden_runtime_import_prefixes": [
     "fyraliscore",
     "services",
     "lib.shared",
-    "lib.observability"
+    "lib.observability",
+    "fyralis_evaluation",
+    "fyralis.evaluation"
   ],
   "scoped_forbidden_imports": {
-    "connectors/jira": ["fyralis.evidence"],
+    "connectors/jira": [
+      "fyralis.evidence"
+    ],
     "connectors/slack": [
       "fyralis.evidence",
       "fyralis.objects",

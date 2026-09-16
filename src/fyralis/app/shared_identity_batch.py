@@ -4,7 +4,7 @@ import hashlib
 import json
 from collections import Counter
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import Any, Protocol
 from uuid import uuid4
 
@@ -27,6 +27,7 @@ from fyralis.semantic_loop import (
     InlineSearchExecutor,
     InlineSearchQuestions,
     InlineSearchResult,
+    InvestigationLookupModel,
     PriorSearch,
     RunCapability,
     RunMode,
@@ -111,7 +112,7 @@ class SharedIdentityBatchRunner:
             ):
                 return AssimilationBatchWorkResult(batch=batch, acknowledged=True, replayed=True)
         owner = f"shared:{uuid4()}"
-        until = datetime.now(UTC) + timedelta(minutes=30)
+        until = datetime.now(UTC) + self.app.workflow_lease_duration
         if not self.app.assimilation_batches.claim_tenant(tenant, owner, until):
             raise ValueError("tenant assimilation is already owned")
         events: tuple[EvidenceRouteEvent, ...] = ()
@@ -193,7 +194,8 @@ class SharedIdentityBatchRunner:
                     session.turn,
                     **(
                         {"lookup_investigations": session.lookup_investigations}
-                        if getattr(self.model, "supports_investigation_lookup", False)
+                        if isinstance(self.model, InvestigationLookupModel)
+                        and self.model.supports_investigation_lookup
                         else {}
                     ),
                 )

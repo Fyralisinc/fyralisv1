@@ -13,17 +13,17 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 
-from fyralis.app.companyyear import (
+from fyralis.foundation import PrincipalContext, PrincipalId, TenantId
+from fyralis.objects import ObjectKind, RegisterObjectRequest
+from fyralis.providers import CodexCliConfig, CodexCliProvider, OpenAIEmbeddingTransport
+from fyralis_evaluation.companyyear import (
     CompanyYearCorpusExecutor,
     CorpusExecutionConfig,
     CorpusExecutionState,
     MutableCorpusClock,
 )
-from fyralis.app.companyyear_bundle import dump_postgres_database
-from fyralis.evaluation.corpus import CorpusPartition
-from fyralis.foundation import PrincipalContext, PrincipalId, TenantId
-from fyralis.objects import ObjectKind, RegisterObjectRequest
-from fyralis.providers import CodexCliConfig, CodexCliProvider, OpenAIEmbeddingTransport
+from fyralis_evaluation.companyyear_bundle import dump_postgres_database
+from fyralis_evaluation.corpus import CorpusPartition
 from scripts import run_changing_company_story as shared
 from scripts.migrate import apply_migrations
 from scripts.prepare_rook_demo import ROOT, SOURCE, STAGE, source_rows, validate

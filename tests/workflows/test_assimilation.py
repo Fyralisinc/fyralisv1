@@ -42,9 +42,10 @@ from fyralis.objects import (
 from fyralis.providers import ScriptedProvider
 from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop import (
-    Abstain,
+    AbstainCall,
     InvestigationEffectReceipt,
     NoChange,
+    NoChangeCall,
     PostgresRunJournal,
     RememberCall,
     ReplaceCall,
@@ -54,7 +55,6 @@ from fyralis.semantic_loop import (
     SearchCall,
     SemanticDisposition,
     SemanticExecutionConfig,
-    SemanticFinalization,
     SemanticLoop,
     SemanticPhase,
     SemanticRunOutcome,
@@ -73,13 +73,10 @@ from fyralis.workflows import (
     PostgresAssimilationBatches,
     PostgresAssimilationJobs,
 )
-from fyralis.workflows.batch_store import _status_for_outcome as _batch_status_for_outcome
 from fyralis.workflows.ingest import (
     _batch_accounting_complete,
 )
-from fyralis.workflows.ingest import (
-    _status_for_outcome as _job_status_for_outcome,
-)
+from fyralis.workflows.outcomes import status_for_outcome
 
 
 class InjectedWorkflowCrash(RuntimeError):
@@ -118,8 +115,7 @@ def test_investigation_only_outcome_completes_assimilation_with_exact_accounting
     )
     incomplete_batch = SimpleNamespace(members=(SimpleNamespace(evidence_id=first),))
 
-    assert _job_status_for_outcome(outcome) == AssimilationStatus.COMPLETE
-    assert _batch_status_for_outcome(outcome) == AssimilationStatus.COMPLETE
+    assert status_for_outcome(outcome) == AssimilationStatus.COMPLETE
     assert _batch_accounting_complete(complete_batch, outcome)
     assert not _batch_accounting_complete(incomplete_batch, outcome)
 
@@ -229,14 +225,16 @@ class TwoSearchFixedSizeBatchProvider(FixedSizeBatchProvider):
                 if "AlphaBeacon" in item.meaning
             )
             return SemanticTurnResponse(
-                search=SearchCall(
-                    questions=(f"What current Memory does issued {target} represent?",)
+                calls=(
+                    SearchCall(questions=(f"What current Memory does issued {target} represent?",)),
                 )
             )
         if len(request.search_results) == 1:
             return SemanticTurnResponse(
-                search=SearchCall(
-                    questions=("What is Nebula BetaLantern's current deployment marker?",)
+                calls=(
+                    SearchCall(
+                        questions=("What is Nebula BetaLantern's current deployment marker?",)
+                    ),
                 )
             )
         handles = request.context.trigger.evidence_handles
@@ -248,19 +246,15 @@ class TwoSearchFixedSizeBatchProvider(FixedSizeBatchProvider):
 
 
 def _finalize(*actions: object) -> SemanticTurnResponse:
-    return SemanticTurnResponse(
-        finalization=SemanticFinalization.model_validate({"actions": actions})
-    )
+    return SemanticTurnResponse(calls=(*actions,))
 
 
 def _no_change(reason: str) -> SemanticTurnResponse:
-    return SemanticTurnResponse(
-        finalization=SemanticFinalization(no_change=NoChange(reason=reason))
-    )
+    return SemanticTurnResponse(calls=(NoChangeCall(reason=reason),))
 
 
 def _abstain(reason: str) -> SemanticTurnResponse:
-    return SemanticTurnResponse(finalization=SemanticFinalization(abstain=Abstain(reason=reason)))
+    return SemanticTurnResponse(calls=(AbstainCall(reason=reason),))
 
 
 class ConflictThenNoChange:

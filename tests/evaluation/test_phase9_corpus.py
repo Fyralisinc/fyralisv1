@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from fyralis.evaluation import (
+from fyralis_evaluation import (
     CorpusPartition,
     QualificationConfiguration,
     QualificationCorpusManifest,

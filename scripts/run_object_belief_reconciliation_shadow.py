@@ -11,7 +11,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from fyralis.evaluation.object_belief_reconciliation import (
+from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.semantic_loop import (
+    BeliefReconciliationModel,
+    BeliefReconciliationOutput,
+    BeliefReconciliationRequest,
+)
+from fyralis_evaluation.object_belief_reconciliation import (
     OBJECT_BELIEF_RECONCILIATION_SCORER_VERSION,
     ContractPerfectReconciliationModel,
     ObjectBeliefReconciliationBenchmark,
@@ -28,12 +34,6 @@ from fyralis.evaluation.object_belief_reconciliation import (
     run_closed_loop_shadow,
     run_expanded_recall_shadow,
     run_isolated_gold_context_shadow,
-)
-from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.semantic_loop import (
-    BeliefReconciliationModel,
-    BeliefReconciliationOutput,
-    BeliefReconciliationRequest,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
