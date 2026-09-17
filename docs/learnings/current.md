@@ -1,5 +1,14 @@
 # Current implementation context
 
+Updated 2026-09-16 (Goal → Gap → Next backend): `codex/goal-gap-next` adds authenticated,
+on-demand typed recommendations, durable replay, factual inquiry handoff and authorized child
+Goal acceptance with atomic origin metadata. Focused provider-free mechanics pass. Live semantic
+qualification remains incomplete: the Question type passed after two classification failures,
+but review caught recorded absence overstated as nonoccurrence. Final `goal-next-v4` guidance
+has not had a live rerun. Six calls used 89,324 input / 3,394 output tokens; no additional paid
+calls, full suite, merge, deployment or company-database migration. Grants deny by default.
+See the [implementation report](../reports/goal-gap-next-20260916.md) for proof, failures and limits.
+
 Updated 2026-09-16 (phase-separated live result): source ingestion, Learning capability publication,
 explicit Goal creation, cited advisory with actual Evidence Search, reauthorization and no-call replay
 passed live. Capability is strong/high within nine releases; advice separates ability from current

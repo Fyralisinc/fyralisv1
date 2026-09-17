@@ -7002,3 +7002,19 @@ out of the database until the earlier answer/replay checkpoint, then use a separ
 and plan. Assert phase membership before spending tokens. The old scripted model concealed this
 because it supplied the expected revision regardless of the actual first-phase contents.
 Evidence: [capability phase audit](../reports/capability-full-flow-20260916.md).
+
+
+### 2026-09-16 — A correct recommendation type is not a semantic quality gate
+
+The first two Next screens proposed useful discovery but encoded it as Action, even after stronger
+plain-text guidance. Defining purpose directly in the tagged schema, and stating that a Question is
+a read-only proposal rather than an Investigation write, produced the correct Question branch.
+Do not replace semantic reasoning with verb-based classification or silently relabel failed output.
+
+That same answer converted “no launch is recorded” into “no launch occurred.” Citation release and
+an expected type did not prove this inference. Preserve the original receipt and add a separate
+semantic adjudication. Review source wording and consequential uncertainty before claiming the core
+quality gate has passed or expanding around a narrow result. The later prompt correction still needs
+its own bounded live proof; do not attribute v3 receipts to v4. This campaign's six-call allowance
+was exhausted, so no corrective paid rerun was made. See the
+[report](../reports/goal-gap-next-20260916.md) and its immutable evidence links.

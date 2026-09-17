@@ -10,6 +10,7 @@ from fyralis.app.goal_clarifications import GoalClarificationService
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationService
 from fyralis.app.goal_gap_worker import GoalGapWorker, GoalGapWorkerAuthorizer
 from fyralis.app.goal_gaps import GoalGapAuthorizer, GoalGapService
+from fyralis.app.goal_next import GoalNextService
 from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.connectors import PostgresDocumentCheckpoints
 from fyralis.evidence import EvidenceLedger
@@ -72,6 +73,7 @@ class RuntimeApplication:
     goal_declarations: GoalDeclarationService
     goal_clarifications: GoalClarificationService
     goal_gaps: GoalGapService
+    goal_next: GoalNextService
     goal_gap_worker: GoalGapWorker
     normal_write_capabilities: frozenset[RunCapability]
     learning: PostgresLearningStateWriter
@@ -111,6 +113,8 @@ def compose_runtime(
     goal_declaration_authorizer: GoalDeclarationAuthorizer | None = None,
     goal_gap_authorizer: GoalGapAuthorizer | None = None,
     goal_gap_config: SemanticExecutionConfig | None = None,
+    goal_next_authorizer: GoalGapAuthorizer | None = None,
+    goal_next_inquiry_authorizer: GoalGapAuthorizer | None = None,
     goal_clarification_authorizer: GoalDeclarationAuthorizer | None = None,
     goal_gap_worker_authorizer: GoalGapWorkerAuthorizer | None = None,
 ) -> RuntimeApplication:
@@ -297,7 +301,23 @@ def compose_runtime(
         authorizer=goal_gap_authorizer,
         clock=clock,
     )
+    declarations = GoalDeclarationService(
+        connect, authorizer=goal_declaration_authorizer, clock=clock
+    )
     return RuntimeApplication(
+        goal_next=GoalNextService(
+            connect,
+            answering=answering,
+            retrieval=retrieval,
+            goals=goals,
+            gaps=goal_gaps,
+            gap_store=PostgresGoalGapStore(connect, clock=clock),
+            config=goal_gap_config or config,
+            authorizer=goal_next_authorizer,
+            inquiry_authorizer=goal_next_inquiry_authorizer,
+            declarations=declarations,
+            clock=clock,
+        ),
         goal_gaps=goal_gaps,
         goal_clarifications=GoalClarificationService(
             connect,
@@ -313,9 +333,7 @@ def compose_runtime(
             clock=clock,
         ),
         goals=goals,
-        goal_declarations=GoalDeclarationService(
-            connect, authorizer=goal_declaration_authorizer, clock=clock
-        ),
+        goal_declarations=declarations,
         normal_write_capabilities=write_capabilities,
         config=config,
         workflow_lease_duration=workflow_lease_duration,

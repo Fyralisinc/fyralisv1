@@ -9376,3 +9376,25 @@ transport abort callback terminates the provider process group; session close th
 handler. Do not broaden this to arbitrary ValueError/TypeError or remove normal model repair.
 All native runner callbacks carry the explicit abort check; no legacy callback adapter is retained.
 Evidence: [full-flow qualification](../reports/capability-full-flow-20260916.md).
+
+
+### 2026-09-16 — Next proposals reuse existing authority and admission
+
+A selected active Goal/current scoped Gap may request one typed Next through ordinary read-only
+QA/Search. Next is a proposal in a saved execution receipt, not a canonical plan graph. Spending,
+factual inquiry admission and human Goal declaration use distinct host grants, denied by default.
+Action output has no execution authority; owner-choice output cannot adopt intent through a factual
+reply. New child Goals use the existing declaration writer and an atomic immutable origin link.
+Existing Goals are references, never automatically reparented. No parent/child automatic closure.
+
+Acceptance fences the current Goal, exact assessment/generation and known authorized dependencies
+in a short serializable transaction. Existing advisory fences use try-locks where needed to avoid
+an alternate blocking lock order; conflict means retry/re-resolve, never automatic inference.
+Frozen requests and completed semantic journals support no-call recovery; an indeterminate provider
+outcome is surfaced without repeating it. Full input scope, including prior Gap and related Goals,
+is retained. Unrepresentable named-document scope rejects a canonical handoff. Gap follow-up uses a
+durable pending flag and explicit replay rather than another worker.
+
+The default-denied backend is implemented; semantic qualification remains open after factual review
+of the narrow live screen. See [the report](../reports/goal-gap-next-20260916.md). No runtime profile
+other than the explicit Next purpose gains these fields/instructions or changes its history limit.

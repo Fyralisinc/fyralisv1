@@ -1,5 +1,11 @@
 # Implementation journey
 
+Current position (2026-09-16, Goal → Gap → Next): backend mechanics are implemented on
+`codex/goal-gap-next`; focused integration covers HTTP, durable replay, guarded inquiry/Goal
+acceptance, privacy and recovery. Live quality is not qualified: a correct Question classification
+still contained a factual overstatement, and the final correction is not live-rerun. No production
+change. See [implementation and gate accounting](../reports/goal-gap-next-20260916.md).
+
 Current qualification position (2026-09-16, phase-separated live result): initial source-to-capability,
 explicit Goal, cited advice and replay passed live with corrections withheld. The input-token guard
 stopped the run after one correction batch (12 calls; 222,266 input / 11,577 output). Reassessment
@@ -16695,3 +16701,26 @@ unqualified. Saved all receipts and DB; no runtime edits or repeat tests. See
 [report](../reports/capability-full-flow-20260916.md). Updated current/journey/TODO only; no new
 architectural decision or lesson requiring decisions/learnings changes. Removed nothing; retained
 historical failures and unrelated working-tree changes.
+
+
+## 2026-09-16 — Next backend delivered; live semantic quality gate remains open
+
+Added a read-only Next profile to ordinary QA/Search and a narrow operational receipt/acceptance
+surface. Canonical factual questions reuse Investigations; human-ratified child Goals reuse original
+Evidence declarations and retain parent/assessment/run provenance atomically. Actions remain advice,
+owner choices do not become factual inquiries, and duplicate retries do not create new destinations.
+The new migration is 050, applied only in disposable tests. Default host grants deny Next spending
+and inquiry admission. No UI, Next worker, business task executor, batch/cadence change or deployment.
+
+Provider-free PostgreSQL checks cover the new boundary, original Gap helpers and authenticated
+HTTP. The 19-case backend selection passed, followed by the new inquiry-reply and indeterminate
+provider checks. A complete source-to-recovery campaign was not run. The source fixture and history
+limits remain explicit; do not inherit the earlier capability campaign's proof.
+
+The live allowance ended at six calls and 89,324 input / 3,394 output tokens (zero cached input).
+The first two profiles mislabeled discovery as Action. v3 chose Question and replayed without a call,
+but later factual review caught “no launch is recorded” becoming “no launch occurred.” v4 adds the
+missing distinction and remains live-unverified. Operational work proceeded after too narrow a
+classification gate; G1 semantic quality stays open. Original failed receipts are preserved alongside
+a separate review. The [report](../reports/goal-gap-next-20260916.md) records delivery, cleanup,
+configuration and the remaining qualification boundary. Existing user edits/artifacts are preserved.

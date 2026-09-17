@@ -57,7 +57,7 @@ class Services:
 def host():
     services = Services()
     runtime = SimpleNamespace(
-        goal_declarations=services, goal_gaps=services, goal_clarifications=services
+        goal_declarations=services, goal_gaps=services, goal_clarifications=services, goal_next=None
     )
     policy = GoalHostPolicy(principal=PRINCIPAL)
     return GoalApiHttpApp(runtime, bearer_secret=SecretStr(TOKEN), policy=policy), services
@@ -93,6 +93,8 @@ def test_policy_defaults_are_denied_and_immutable():
     assert policy.declaration_authorizer(PRINCIPAL, "company") is None
     assert policy.clarification_authorizer(PRINCIPAL, "company") is None
     assert not policy.gap_authorizer(PRINCIPAL, goal)
+    assert not policy.next_authorizer(PRINCIPAL, goal)
+    assert not policy.next_inquiry_authorizer(PRINCIPAL, goal)
     assert not policy.worker_authorizer(PRINCIPAL)
     with pytest.raises(ValidationError):
         policy.actor_object_id = "forged"

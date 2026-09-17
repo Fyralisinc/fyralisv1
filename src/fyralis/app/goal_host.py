@@ -22,7 +22,7 @@ _AUTHORIZATION = re.compile(r"Bearer +([A-Za-z0-9._~+/-]+=*)", re.ASCII | re.IGN
 class GoalHostPolicy(Contract):
     """Trusted operator configuration, never accepted from an HTTP request.
 
-    Compose the runtime with these four authorizers before mounting its HTTP host.
+    Compose the runtime with the selected authorizers before mounting its HTTP host.
     Read access alone grants neither human attribution nor inference expenditure.
     """
 
@@ -31,6 +31,8 @@ class GoalHostPolicy(Contract):
     declaration_owner_object_ids: frozenset[ObjectId] = frozenset()
     clarification_owner_object_ids: frozenset[ObjectId] = frozenset()
     refresh_owner_object_ids: frozenset[ObjectId] = frozenset()
+    next_owner_object_ids: frozenset[ObjectId] = frozenset()
+    next_inquiry_owner_object_ids: frozenset[ObjectId] = frozenset()
 
     @model_validator(mode="after")
     def attributed_writes(self) -> "GoalHostPolicy":
@@ -70,6 +72,20 @@ class GoalHostPolicy(Contract):
             and goal.owner_object_id in self.refresh_owner_object_ids
         )
 
+    def next_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
+        return (
+            principal == self.principal
+            and goal.tenant_id == principal.tenant_id
+            and goal.owner_object_id in self.next_owner_object_ids
+        )
+
+    def next_inquiry_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
+        return (
+            principal == self.principal
+            and goal.tenant_id == principal.tenant_id
+            and goal.owner_object_id in self.next_inquiry_owner_object_ids
+        )
+
     def worker_authorizer(self, principal: PrincipalContext) -> bool:
         return principal == self.principal and bool(self.refresh_owner_object_ids)
 
@@ -104,6 +120,7 @@ class GoalApiHttpApp:
             authenticate=self._authenticate,
             clarifications=runtime.goal_clarifications,
             declarations=runtime.goal_declarations,
+            next_service=runtime.goal_next,
         )
 
     def _authenticate(self, headers: Mapping[str, str]) -> PrincipalContext | None:

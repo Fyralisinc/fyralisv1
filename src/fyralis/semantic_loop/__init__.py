@@ -424,6 +424,15 @@ from fyralis.semantic_loop.goal_adoption import (
     adopt_reviewed_goal_duplicates,
 )
 from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt, verify_goal_lookup_receipt
+from fyralis.semantic_loop.goal_next import (
+    GoalNextAction,
+    GoalNextAnswer,
+    GoalNextContext,
+    GoalNextGoal,
+    GoalNextGoalCandidate,
+    GoalNextQuestion,
+)
+from fyralis.semantic_loop.goal_next_admission import validate_goal_next
 from fyralis.semantic_loop.goal_reading import GOAL_READING_GUIDANCE
 from fyralis.semantic_loop.goal_store import PostgresGoalStore
 from fyralis.semantic_loop.goals import (
@@ -456,3 +465,13 @@ from fyralis.semantic_loop.scientific_learning import (
     learning_hypothesis_instructions,
 )
 from fyralis.semantic_loop.state_change_review import StateChangeReview
+
+__all__ += [
+    "GoalNextAction",
+    "GoalNextAnswer",
+    "GoalNextContext",
+    "GoalNextGoal",
+    "GoalNextGoalCandidate",
+    "GoalNextQuestion",
+    "validate_goal_next",
+]

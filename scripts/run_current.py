@@ -56,6 +56,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-gap-refreshes", type=int, default=1)
     parser.add_argument("--goal-actor-object-id")
     parser.add_argument("--declare-goal-owner-object-id", action="append", default=[])
+    parser.add_argument("--next-owner-object-id", action="append", default=[])
+    parser.add_argument("--next-inquiry-owner-object-id", action="append", default=[])
     parser.add_argument("--clarify-goal-owner-object-id", action="append", default=[])
     parser.add_argument("--port", type=int, default=8788)
     parser.add_argument("--job-id")
@@ -210,6 +212,10 @@ def main(argv: list[str] | None = None) -> int:
                 ObjectId(x) for x in args.clarify_goal_owner_object_id
             ),
             refresh_owner_object_ids=frozenset(ObjectId(x) for x in args.gap_owner_object_id),
+            next_owner_object_ids=frozenset(ObjectId(x) for x in args.next_owner_object_id),
+            next_inquiry_owner_object_ids=frozenset(
+                ObjectId(x) for x in args.next_inquiry_owner_object_id
+            ),
         )
         if principal is not None and args.action in {"serve-goals", "refresh-gaps"}
         else None
@@ -219,6 +225,8 @@ def main(argv: list[str] | None = None) -> int:
         provider,
         identity_model=provider,
         goal_gap_authorizer=goal_policy.gap_authorizer if goal_policy else None,
+        goal_next_authorizer=goal_policy.next_authorizer if goal_policy else None,
+        goal_next_inquiry_authorizer=goal_policy.next_inquiry_authorizer if goal_policy else None,
         goal_gap_worker_authorizer=goal_policy.worker_authorizer if goal_policy else None,
         goal_declaration_authorizer=goal_policy.declaration_authorizer if goal_policy else None,
         goal_clarification_authorizer=goal_policy.clarification_authorizer if goal_policy else None,

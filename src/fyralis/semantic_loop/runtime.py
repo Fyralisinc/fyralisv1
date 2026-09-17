@@ -90,6 +90,8 @@ from fyralis.semantic_loop.goal_lookup import (
     merge_goal_lookup,
     verify_goal_lookup,
 )
+from fyralis.semantic_loop.goal_next import GoalNextAction
+from fyralis.semantic_loop.goal_next_admission import validate_goal_next
 from fyralis.semantic_loop.goal_store import PostgresGoalStore
 from fyralis.semantic_loop.goals import (
     GoalDisposition,
@@ -787,7 +789,7 @@ class SemanticLoop:
                     tuple(sorted(uncertainty_objects, key=str)),
                     evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
                     max_results=request.config.max_activated_investigations_per_run,
-                    include_ids=request.config.goal_gap,
+                    include_ids=request.config.goal_gap or request.goal_next_context is not None,
                     snapshot=request.context.snapshot,
                 )
             self._journal.record_investigation_context(request, lease, activation)
@@ -1449,6 +1451,7 @@ class SemanticLoop:
         )
         turn = SemanticTurnRequest(
             allow_goal_gap=request.config.goal_gap,
+            goal_next_context=request.goal_next_context,
             goals=goals,
             goal_lookup_results=tuple(
                 goal_lookup_result(r, request, state.exposure) for r in state.goal_lookups
@@ -2353,12 +2356,24 @@ class SemanticLoop:
             if request.mode != RunMode.QUESTION or RunCapability.ANSWER not in request.capabilities:
                 raise _StructuralResponse("answer_capability_missing")
             answer = validate_goal_gap(calls[0].outcome(), turn)
+            try:
+                validate_goal_next(answer.goal_next, turn)
+            except ValueError as error:
+                raise _repair_needed(calls, (1,), str(error), repair_tools) from error
             state_evidence_by_handle = _question_state_evidence_by_handle(request, state)
             issued = {
                 *(item.handle for item in state.exposure.evidence),
                 *state_evidence_by_handle,
             }
             cited = {handle for segment in answer.segments for handle in segment.citation_handles}
+            if (
+                answer.goal_next is not None
+                and answer.goal_next.recommendation is not None
+                and not set(answer.goal_next.recommendation.basis_evidence) <= cited
+            ):
+                raise _repair_needed(
+                    calls, (1,), "goal_next_basis_not_cited_in_answer", repair_tools
+                )
             if not cited <= issued:
                 raise _repair_needed(
                     calls,
@@ -2375,6 +2390,22 @@ class SemanticLoop:
                     "answer_evidence_detail_not_visible",
                     repair_tools,
                 )
+            next_item = answer.goal_next.recommendation if answer.goal_next else None
+            if isinstance(next_item, GoalNextAction):
+                referenced = set(next_item.state_entry_version_ids) | set(
+                    next_item.capability_entry_version_ids
+                )
+                if next_item.existing_work_state_version_id is not None:
+                    referenced.add(next_item.existing_work_state_version_id)
+                declared = {
+                    entry
+                    for segment in answer.segments
+                    for entry in segment.state_entry_version_ids
+                }
+                if not referenced <= declared:
+                    raise _repair_needed(
+                        calls, (1,), "goal_next_state_basis_not_declared", repair_tools
+                    )
             support_by_entry = _question_state_support_by_entry(request, state)
             directly_visible = set(turn.model_evidence_handles)
             for segment in answer.segments:

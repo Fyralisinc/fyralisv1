@@ -165,6 +165,24 @@ class GoalDeclarationService:
                 "Goal declaration conflicts with its durable command"
             ) from error
 
+    def create_in_transaction(
+        self,
+        connection: Connection[Any],
+        principal: PrincipalContext,
+        request: CreateGoalRequest,
+    ) -> GoalDeclarationReceipt:
+        """Create with a caller-owned origin write; never commits the caller's transaction."""
+        grant = self._authorize(principal, request.owner_object_id)
+
+        @contextmanager
+        def borrowed() -> Iterator[Connection[Any]]:
+            yield connection
+
+        result = self._create(cast(Any, borrowed), principal, request, grant)
+        if self._authorize(principal, request.owner_object_id) != grant:
+            raise GoalDeclarationDenied("Goal declaration permission changed")
+        return result
+
     def revise(
         self,
         principal: PrincipalContext,

@@ -116,6 +116,11 @@ class QuestionAnsweringService:
             if len(goal_context.goals) != 1:
                 raise QuestionNotAnswered("Selected Goal is absent or inaccessible at the snapshot")
             selected_goal = goal_context.goals[0]
+            if request.goal_next_context is not None and (
+                selected_goal.version_id != request.goal_next_context.goal_version_id
+                or selected_goal.status != "active"
+            ):
+                raise QuestionNotAnswered("Next requires the selected active Goal version")
             goal_publication_sequence = goal_context.publication_sequence
             selected_names = self._goal_names(request, selected_goal)
             goal_history = self._goal_history(
@@ -179,6 +184,7 @@ class QuestionAnsweringService:
                 semantic_run_id=request.question_run_id,
                 principal=request.principal,
                 mode=RunMode.QUESTION,
+                goal_next_context=request.goal_next_context,
                 capabilities=frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
                 context=context,
                 config=request.config,
@@ -397,7 +403,7 @@ class QuestionAnsweringService:
             snapshot,
             goal_id=goal.goal_id,
             publication_sequence=publication_sequence,
-            limit=8,
+            limit=1 if request.goal_next_context is not None else 8,
         )
         if not versions or versions[0] != goal:
             raise QuestionNotAnswered("Selected Goal history head is inaccessible")
@@ -524,6 +530,7 @@ def _release(
         ]
     )
     return GroundedAnswer(
+        goal_next=outcome.answer.goal_next,
         goal_gap=outcome.answer.goal_gap,
         goal_gap_rejection=outcome.answer.goal_gap_rejection,
         tenant_id=request.tenant_id,

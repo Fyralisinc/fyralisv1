@@ -16,6 +16,18 @@ from fyralis.answering.goal_gap_types import (
     GoalGapConflict,
     GoalGapLeaseLost,
 )
+from fyralis.answering.goal_next_store import PostgresGoalNextStore
+from fyralis.answering.goal_next_types import (
+    FrozenGoalNext,
+    GoalNextAcceptance,
+    GoalNextAcceptRequest,
+    GoalNextConflict,
+    GoalNextDenied,
+    GoalNextNotReady,
+    GoalNextResolveRequest,
+    GoalNextRun,
+    ReleasedGoalNext,
+)
 from fyralis.answering.service import QuestionAnsweringService
 from fyralis.answering.types import (
     GroundedAnswer,
@@ -27,6 +39,7 @@ from fyralis.answering.types import (
 )
 
 __all__ = [
+    "FrozenGoalNext",
     "GapAssessment",
     "GapFrozenRequest",
     "GapHistoryPage",
@@ -36,8 +49,16 @@ __all__ = [
     "GapWatch",
     "GoalGapConflict",
     "GoalGapLeaseLost",
+    "GoalNextAcceptRequest",
+    "GoalNextAcceptance",
+    "GoalNextConflict",
+    "GoalNextDenied",
+    "GoalNextNotReady",
+    "GoalNextResolveRequest",
+    "GoalNextRun",
     "GroundedAnswer",
     "PostgresGoalGapStore",
+    "PostgresGoalNextStore",
     "QuestionAnsweringError",
     "QuestionAnsweringService",
     "QuestionCitationError",
@@ -47,6 +68,7 @@ __all__ = [
     "QuestionRequest",
     "ReleasedAnswerSegment",
     "ReleasedCitation",
+    "ReleasedGoalNext",
     "ReleasedQuestionAnswer",
     "gap_principal_digest",
 ]

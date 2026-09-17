@@ -8,11 +8,12 @@ from typing import Any, Literal, cast
 from psycopg import Connection
 from psycopg.types.json import Jsonb
 
-from fyralis.answering import GapAssessment
+from fyralis.answering import GapAssessment, ReleasedQuestionAnswer
 from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import Clock, Contract, HandleKind, PrincipalContext
+from fyralis.foundation import Clock, Contract, EvidenceId, HandleKind, ObjectId, PrincipalContext
 from fyralis.retrieval import make_run_handle
 from fyralis.semantic_loop import (
+    GoalGapInquiryProposal,
     InvestigationCapacityExceeded,
     InvestigationOpenEffect,
     InvestigationStoreConflict,
@@ -36,6 +37,134 @@ class GapInquiryAdmission(Contract):
     rejection_code: str | None = None
 
 
+def admit_inquiry_proposals(
+    connect: Callable[[], AbstractContextManager[Connection[Any]]],
+    principal: PrincipalContext,
+    released: ReleasedQuestionAnswer,
+    proposals: tuple[GoalGapInquiryProposal, ...],
+    *,
+    config: SemanticExecutionConfig,
+    clock: Clock,
+    extra_evidence_ids: tuple[EvidenceId, ...] = (),
+    extra_object_ids: tuple[ObjectId, ...] = (),
+) -> GapInquiryAdmission:
+    """Shared canonical opening; caller owns the outer transaction and origin receipt."""
+    answer = released.answer
+    try:
+        # Savepoint rolls back a partial group but preserves the valid root answer.
+        with connect() as connection, connection.transaction():
+            receipt = released.receipt
+            evidence_ids = tuple(
+                sorted(set(receipt.evidence_ids) | set(extra_evidence_ids), key=str)
+            )
+            # Every input may influence inquiry wording. The existing Investigation
+            # contract holds at most eight original seed sources; never drop private
+            # uncited inputs merely to fit. A larger group remains a rejected proposal.
+            if not 1 <= len(evidence_ids) <= 8:
+                raise ValueError("inquiry input closure exceeds existing seed contract")
+            originals = EvidenceLedger(cast(Any, connect)).get_many(
+                principal.tenant_id, evidence_ids, principal
+            )
+            if {item.evidence_id for item in originals} != set(evidence_ids):
+                raise ValueError("inquiry input is no longer accessible")
+            access = tuple(
+                sorted(
+                    set().union(
+                        *(item.candidate.access.required_compartments for item in originals)
+                    )
+                )
+            )
+            snapshot = receipt.request.snapshot
+            assert snapshot is not None
+            evidence = {
+                make_run_handle(principal.tenant_id, snapshot, HandleKind.EVIDENCE, str(eid)): eid
+                for eid in evidence_ids
+            }
+            objects = {
+                make_run_handle(principal.tenant_id, snapshot, HandleKind.OBJECT, str(oid)): oid
+                for oid in {*receipt.object_ids, *extra_object_ids}
+            }
+            store = PostgresInvestigationStore(cast(Any, connect), clock=clock)
+            questions = []
+            openings = []
+            for ordinal, proposal in enumerate(proposals, 1):
+                if not set(proposal.basis_evidence) <= evidence.keys():
+                    raise ValueError("unissued inquiry basis")
+                if not set(proposal.focus_objects) <= objects.keys():
+                    raise ValueError("unissued inquiry focus")
+                opening = InvestigationOpenEffect(
+                    effect_ordinal=ordinal,
+                    question=proposal.question,
+                    normalized_question=normalize_investigation_question(proposal.question),
+                    materiality=proposal.materiality,
+                    resolution_need=proposal.resolution_need,
+                    # Preserve visibility of every Object input, including uncited names.
+                    focus_object_ids=tuple(sorted(set(objects.values()), key=str)),
+                    seed_evidence_ids=evidence_ids,
+                    access_compartments=access,
+                    reviewed_investigation_ids=proposal.reviewed_investigation_ids,
+                    novelty_reason=proposal.novelty_reason,
+                    reuse_investigation_id=proposal.reuse_investigation_id,
+                )
+                store.validate_opening(
+                    principal.tenant_id,
+                    principal,
+                    opening,
+                    evidence_cutoff_sequence=snapshot.evidence_cutoff_sequence,
+                    snapshot=snapshot,
+                )
+                openings.append(opening)
+            store.apply_effects(
+                principal.tenant_id,
+                answer.question_run_id,
+                tuple(openings),
+                (),
+                max_open=config.max_open_investigations_per_tenant,
+                inactivity_window=config.investigation_inactivity_window,
+                principal=principal,
+                snapshot=snapshot,
+            )
+            # Read the store's canonical ordinal admissions rather than inventing IDs or
+            # pairing separate opened/reused arrays by position.
+            identities = dict(
+                connection.execute(
+                    "SELECT effect_ordinal,investigation_id FROM "
+                    "semantic_runs.investigation_opening_admissions "
+                    "WHERE tenant_id=%s AND semantic_run_id=%s",
+                    (str(principal.tenant_id), str(answer.question_run_id)),
+                ).fetchall()
+            )
+            for ordinal, proposal in enumerate(proposals, 1):
+                inquiry_id = identities.get(ordinal)
+                if inquiry_id is None:
+                    raise ValueError("inquiry admission has no canonical identity")
+                questions.append(
+                    GapSupportingQuestion(
+                        investigation_id=inquiry_id,
+                        question=proposal.question,
+                        resolution_need=proposal.resolution_need,
+                        materiality=proposal.materiality,
+                        assessed_inquiry_revision=next(
+                            (
+                                read.digest
+                                for read in receipt.inputs.inquiries
+                                if read.investigation_id == inquiry_id
+                            ),
+                            None,
+                        ),
+                    )
+                )
+            result = GapInquiryAdmission(status="admitted", questions=tuple(questions))
+    except (
+        ValueError,
+        PermissionError,
+        InvestigationStoreConflict,
+        InvestigationCapacityExceeded,
+    ):
+        result = GapInquiryAdmission(status="rejected", rejection_code="inquiry_admission_rejected")
+    return result
+
+
 def admit_supporting_inquiries(
     connect: Callable[[], AbstractContextManager[Connection[Any]]],
     principal: PrincipalContext,
@@ -53,120 +182,14 @@ def admit_supporting_inquiries(
             status="rejected", rejection_code=answer.goal_gap_rejection.error_code
         )
     elif details is not None and details.supporting_inquiries:
-        try:
-            # Savepoint rolls back a partial group but preserves the valid root answer.
-            with connect() as connection, connection.transaction():
-                receipt = assessment.released.receipt
-                evidence_ids = tuple(sorted(set(receipt.evidence_ids), key=str))
-                # Every input may influence inquiry wording. The existing Investigation
-                # contract holds at most eight original seed sources; never drop private
-                # uncited inputs merely to fit. A larger group remains a rejected proposal.
-                if not 1 <= len(evidence_ids) <= 8:
-                    raise ValueError("inquiry input closure exceeds existing seed contract")
-                originals = EvidenceLedger(cast(Any, connect)).get_many(
-                    principal.tenant_id, evidence_ids, principal
-                )
-                if {item.evidence_id for item in originals} != set(evidence_ids):
-                    raise ValueError("inquiry input is no longer accessible")
-                access = tuple(
-                    sorted(
-                        set().union(
-                            *(item.candidate.access.required_compartments for item in originals)
-                        )
-                    )
-                )
-                snapshot = receipt.request.snapshot
-                assert snapshot is not None
-                evidence = {
-                    make_run_handle(
-                        principal.tenant_id, snapshot, HandleKind.EVIDENCE, str(eid)
-                    ): eid
-                    for eid in evidence_ids
-                }
-                objects = {
-                    make_run_handle(principal.tenant_id, snapshot, HandleKind.OBJECT, str(oid)): oid
-                    for oid in receipt.object_ids
-                }
-                store = PostgresInvestigationStore(cast(Any, connect), clock=clock)
-                questions = []
-                openings = []
-                for ordinal, proposal in enumerate(details.supporting_inquiries, 1):
-                    if not set(proposal.basis_evidence) <= evidence.keys():
-                        raise ValueError("unissued inquiry basis")
-                    if not set(proposal.focus_objects) <= objects.keys():
-                        raise ValueError("unissued inquiry focus")
-                    opening = InvestigationOpenEffect(
-                        effect_ordinal=ordinal,
-                        question=proposal.question,
-                        normalized_question=normalize_investigation_question(proposal.question),
-                        materiality=proposal.materiality,
-                        resolution_need=proposal.resolution_need,
-                        # Preserve visibility of every Object input, including uncited names.
-                        focus_object_ids=tuple(sorted(set(objects.values()), key=str)),
-                        seed_evidence_ids=evidence_ids,
-                        access_compartments=access,
-                        reviewed_investigation_ids=proposal.reviewed_investigation_ids,
-                        novelty_reason=proposal.novelty_reason,
-                        reuse_investigation_id=proposal.reuse_investigation_id,
-                    )
-                    store.validate_opening(
-                        principal.tenant_id,
-                        principal,
-                        opening,
-                        evidence_cutoff_sequence=snapshot.evidence_cutoff_sequence,
-                        snapshot=snapshot,
-                    )
-                    openings.append(opening)
-                store.apply_effects(
-                    principal.tenant_id,
-                    answer.question_run_id,
-                    tuple(openings),
-                    (),
-                    max_open=config.max_open_investigations_per_tenant,
-                    inactivity_window=config.investigation_inactivity_window,
-                    principal=principal,
-                    snapshot=snapshot,
-                )
-                # Read the store's canonical ordinal admissions rather than inventing IDs or
-                # pairing separate opened/reused arrays by position.
-                identities = dict(
-                    connection.execute(
-                        "SELECT effect_ordinal,investigation_id FROM "
-                        "semantic_runs.investigation_opening_admissions "
-                        "WHERE tenant_id=%s AND semantic_run_id=%s",
-                        (str(principal.tenant_id), str(answer.question_run_id)),
-                    ).fetchall()
-                )
-                for ordinal, proposal in enumerate(details.supporting_inquiries, 1):
-                    inquiry_id = identities.get(ordinal)
-                    if inquiry_id is None:
-                        raise ValueError("inquiry admission has no canonical identity")
-                    questions.append(
-                        GapSupportingQuestion(
-                            investigation_id=inquiry_id,
-                            question=proposal.question,
-                            resolution_need=proposal.resolution_need,
-                            materiality=proposal.materiality,
-                            assessed_inquiry_revision=next(
-                                (
-                                    read.digest
-                                    for read in receipt.inputs.inquiries
-                                    if read.investigation_id == inquiry_id
-                                ),
-                                None,
-                            ),
-                        )
-                    )
-                result = GapInquiryAdmission(status="admitted", questions=tuple(questions))
-        except (
-            ValueError,
-            PermissionError,
-            InvestigationStoreConflict,
-            InvestigationCapacityExceeded,
-        ):
-            result = GapInquiryAdmission(
-                status="rejected", rejection_code="inquiry_admission_rejected"
-            )
+        result = admit_inquiry_proposals(
+            connect,
+            principal,
+            assessment.released,
+            details.supporting_inquiries,
+            config=config,
+            clock=clock,
+        )
     with connect() as connection:
         connection.execute(
             "INSERT INTO semantic_runs.goal_gap_inquiry_admissions VALUES (%s,%s,%s) "

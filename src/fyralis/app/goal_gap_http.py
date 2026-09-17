@@ -8,7 +8,15 @@ from urllib.parse import parse_qs
 
 from pydantic import ValidationError
 
-from fyralis.answering import GoalGapConflict, GoalGapLeaseLost
+from fyralis.answering import (
+    GoalGapConflict,
+    GoalGapLeaseLost,
+    GoalNextAcceptRequest,
+    GoalNextConflict,
+    GoalNextDenied,
+    GoalNextNotReady,
+    GoalNextResolveRequest,
+)
 from fyralis.app.goal_clarifications import (
     GoalClarificationConflict,
     GoalClarificationDenied,
@@ -27,6 +35,7 @@ from fyralis.app.goal_gaps import (
     GoalGapService,
     GoalGapUnavailable,
 )
+from fyralis.app.goal_next import GoalNextService
 from fyralis.foundation import PrincipalContext
 
 
@@ -44,8 +53,10 @@ class GoalGapHttpApp:
         authenticate: Callable[[Mapping[str, str]], PrincipalContext | None],
         clarifications: GoalClarificationService | None = None,
         declarations: GoalDeclarationService | None = None,
+        next_service: GoalNextService | None = None,
     ) -> None:
         self._service = service
+        self._next = next_service
         self._authenticate = authenticate
         self._clarifications, self._declarations = clarifications, declarations
 
@@ -63,7 +74,13 @@ class GoalGapHttpApp:
             return
         tail = parts[2:]
         route = (
-            "revise"
+            "next_resolve"
+            if tail == ["next", "resolve"]
+            else "next_read"
+            if len(tail) == 3 and tail[:2] == ["next", "runs"]
+            else "next_accept"
+            if len(tail) == 4 and tail[:2] == ["next", "runs"] and tail[3] == "accept"
+            else "revise"
             if tail == ["revise"]
             else "goal"
             if not tail
@@ -84,7 +101,12 @@ class GoalGapHttpApp:
         if route is None:
             await self._send(send, 404, {"error": "not_found"})
             return
-        expected = "POST" if route in {"refresh", "resume", "clarification", "revise"} else "GET"
+        expected = (
+            "POST"
+            if route
+            in {"refresh", "resume", "clarification", "revise", "next_resolve", "next_accept"}
+            else "GET"
+        )
         if scope.get("method") != expected:
             await self._send(send, 405, {"error": "method_not_allowed"}, allow=expected)
             return
@@ -131,9 +153,11 @@ class GoalGapHttpApp:
             code, result = await asyncio.to_thread(
                 self._dispatch, route, principal, parts[1], tail, bytes(body), query
             )
-        except (GoalGapDenied, GoalClarificationDenied, GoalDeclarationDenied):
+        except (GoalGapDenied, GoalClarificationDenied, GoalDeclarationDenied, GoalNextDenied):
             code, result = 403, {"error": "goal_gap_denied"}
         except (
+            GoalNextConflict,
+            GoalNextNotReady,
             GoalGapConflict,
             GoalGapLeaseLost,
             GoalClarificationConflict,
@@ -155,6 +179,26 @@ class GoalGapHttpApp:
         body: bytes,
         query: dict[str, list[str]],
     ) -> tuple[int, dict[str, Any]]:
+        if route.startswith("next_"):
+            if self._next is None:
+                return 503, {"error": "goal_next_unavailable"}
+            if route == "next_resolve":
+                next_value = self._next.resolve(
+                    principal, goal_id, GoalNextResolveRequest.model_validate_json(body)
+                )
+            elif route == "next_accept":
+                next_value = self._next.accept(
+                    principal, goal_id, tail[2], GoalNextAcceptRequest.model_validate_json(body)
+                )
+            else:
+                next_value = self._next.read(principal, goal_id, tail[2])
+            return (
+                202
+                if next_value.status in {"pending", "running"}
+                else 500
+                if next_value.status in {"failed", "indeterminate"}
+                else 200
+            ), next_value.model_dump(mode="json")
         if route in {"goal", "gap"}:
             value = self._service.get(principal, goal_id)
             return 200, (value if route == "goal" else value.current_gap).model_dump(mode="json")

@@ -15,6 +15,8 @@ from fyralis.retrieval import BootstrapRequest, ReconciliationCoverageInput, Ret
 from fyralis.semantic_loop import (
     GoalGapAnswerDetails,
     GoalGapRejection,
+    GoalNextAnswer,
+    GoalNextContext,
     GoalVersion,
     QuestionInputClosure,
     SemanticExecutionConfig,
@@ -30,6 +32,7 @@ class QuestionRequest(Contract):
     unpinned context is rejected by the semantic journal rather than silently refreshed.
     """
 
+    goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     tenant_id: TenantId
     question_run_id: RunId
     principal: PrincipalContext
@@ -47,6 +50,8 @@ class QuestionRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_request(self) -> "QuestionRequest":
+        if self.goal_next_context is not None and (self.goal_id is None or self.config.goal_gap):
+            raise ValueError("Next requires a selected Goal and cannot synthesize its Gap")
         if self.goal_publication_sequence is not None and self.goal_id is None:
             raise ValueError("Goal publication pin requires a selected Goal")
         if self.principal.tenant_id != self.tenant_id:
@@ -82,6 +87,7 @@ class ReleasedAnswerSegment(Contract):
 
 
 class GroundedAnswer(Contract):
+    goal_next: GoalNextAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_gap: GoalGapAnswerDetails | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_gap_rejection: GoalGapRejection | None = Field(
         default=None, exclude_if=lambda v: v is None

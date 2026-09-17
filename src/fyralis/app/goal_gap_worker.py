@@ -120,7 +120,7 @@ class GoalGapChangeRouter:
             affected: set[str] = set()
             for row in rows:
                 # An event's private existence must not change a reader's public freshness.
-                visible = self._visible(cur, principal, row)
+                visible = goal_change_visible(cur, principal, row)
                 if visible:
                     affected.add(row["view_id"])
                 cur.execute(
@@ -147,77 +147,77 @@ class GoalGapChangeRouter:
             ).fetchone()
             return bool(row and row[0])
 
-    @staticmethod
-    def _visible(cur: Any, principal: PrincipalContext, row: Any) -> bool:
-        if not set(row["required_compartments"]) <= principal.compartments:
-            return False
-        if row["access_scope_digest"] is not None and row[
-            "access_scope_digest"
-        ] != state_access_scope_digest(principal):
-            return False
-        if row["origin_run_id"] is not None:
-            cur.execute(
-                "SELECT a.question_run_id FROM semantic_runs.goal_gap_views v "
-                "JOIN semantic_runs.goal_gap_assessments a ON a.tenant_id=v.tenant_id "
-                "AND a.assessment_id=v.latest_assessment_id "
-                "WHERE v.tenant_id=%s AND v.view_id=%s",
-                (str(principal.tenant_id), row["view_id"]),
-            )
-            latest = cur.fetchone()
-            if latest and latest["question_run_id"] == row["origin_run_id"]:
-                return False
-        ids = list(row["evidence_ids"])
-        objects = row["object_ids"]
-        if row["producer_key"].startswith("objects."):
-            # Some identity support is attached later within the producer transaction.
-            # Resolve that complete support after commit, before exposing even staleness.
-            cur.execute(
-                """SELECT unnest(evidence_ids) AS id FROM objects.identity_alias_support
-                   WHERE tenant_id=%s AND object_id=ANY(%s) AND normalized_alias=%s
-                   UNION SELECT unnest(s.evidence_ids) FROM objects.identity_reference_support s
-                   JOIN objects.object_source_refs r USING (tenant_id,source_reference_id)
-                   WHERE r.tenant_id=%s AND r.object_id=ANY(%s) AND s.source_reference_id=%s
-                   UNION SELECT unnest(s.evidence_ids) FROM objects.contextual_binding_support s
-                   JOIN objects.evidence_binding_decisions b USING (tenant_id,binding_id)
-                   WHERE b.tenant_id=%s AND b.evidence_id=ANY(%s)
-                   UNION SELECT correction_support->>'evidence_id' FROM objects.object_merges
-                   WHERE tenant_id=%s AND (source_object_id=ANY(%s) OR target_object_id=ANY(%s))
-                     AND correction_support IS NOT NULL""",
-                (
-                    str(principal.tenant_id),
-                    objects,
-                    row["identity_alias_key"],
-                    str(principal.tenant_id),
-                    objects,
-                    row["identity_reference_id"],
-                    str(principal.tenant_id),
-                    ids,
-                    str(principal.tenant_id),
-                    objects,
-                    objects,
-                ),
-            )
-            ids.extend(value["id"] for value in cur.fetchall() if value["id"] is not None)
-        # Empty source scope cannot certify a semantic/private transition. Administrative Object
-        # changes have explicit Object identity visibility and need not fabricate original Evidence.
-        if not ids and not objects:
-            return False
+
+def goal_change_visible(cur: Any, principal: PrincipalContext, row: Any) -> bool:
+    if not set(row["required_compartments"]) <= principal.compartments:
+        return False
+    if row["access_scope_digest"] is not None and row[
+        "access_scope_digest"
+    ] != state_access_scope_digest(principal):
+        return False
+    if row["origin_run_id"] is not None:
         cur.execute(
-            "SELECT objects.identity_support_visible(%s,%s::text[],%s,%s::text[]) AND "
-            "NOT EXISTS (SELECT 1 FROM unnest(%s::text[]) AS o(id) WHERE NOT "
-            "objects.identity_visible(%s,o.id,%s,%s::text[])) AS visible",
+            "SELECT a.question_run_id FROM semantic_runs.goal_gap_views v "
+            "JOIN semantic_runs.goal_gap_assessments a ON a.tenant_id=v.tenant_id "
+            "AND a.assessment_id=v.latest_assessment_id "
+            "WHERE v.tenant_id=%s AND v.view_id=%s",
+            (str(principal.tenant_id), row["view_id"]),
+        )
+        latest = cur.fetchone()
+        if latest and latest["question_run_id"] == row["origin_run_id"]:
+            return False
+    ids = list(row["evidence_ids"])
+    objects = row["object_ids"]
+    if row["producer_key"].startswith("objects."):
+        # Some identity support is attached later within the producer transaction.
+        # Resolve that complete support after commit, before exposing even staleness.
+        cur.execute(
+            """SELECT unnest(evidence_ids) AS id FROM objects.identity_alias_support
+               WHERE tenant_id=%s AND object_id=ANY(%s) AND normalized_alias=%s
+               UNION SELECT unnest(s.evidence_ids) FROM objects.identity_reference_support s
+               JOIN objects.object_source_refs r USING (tenant_id,source_reference_id)
+               WHERE r.tenant_id=%s AND r.object_id=ANY(%s) AND s.source_reference_id=%s
+               UNION SELECT unnest(s.evidence_ids) FROM objects.contextual_binding_support s
+               JOIN objects.evidence_binding_decisions b USING (tenant_id,binding_id)
+               WHERE b.tenant_id=%s AND b.evidence_id=ANY(%s)
+               UNION SELECT correction_support->>'evidence_id' FROM objects.object_merges
+               WHERE tenant_id=%s AND (source_object_id=ANY(%s) OR target_object_id=ANY(%s))
+                 AND correction_support IS NOT NULL""",
             (
                 str(principal.tenant_id),
-                ids,
-                str(principal.principal_id),
-                sorted(principal.compartments),
                 objects,
+                row["identity_alias_key"],
                 str(principal.tenant_id),
-                str(principal.principal_id),
-                sorted(principal.compartments),
+                objects,
+                row["identity_reference_id"],
+                str(principal.tenant_id),
+                ids,
+                str(principal.tenant_id),
+                objects,
+                objects,
             ),
         )
-        return bool(cur.fetchone()["visible"])
+        ids.extend(value["id"] for value in cur.fetchall() if value["id"] is not None)
+    # Empty source scope cannot certify a semantic/private transition. Administrative Object
+    # changes have explicit Object identity visibility and need not fabricate original Evidence.
+    if not ids and not objects:
+        return False
+    cur.execute(
+        "SELECT objects.identity_support_visible(%s,%s::text[],%s,%s::text[]) AND "
+        "NOT EXISTS (SELECT 1 FROM unnest(%s::text[]) AS o(id) WHERE NOT "
+        "objects.identity_visible(%s,o.id,%s,%s::text[])) AS visible",
+        (
+            str(principal.tenant_id),
+            ids,
+            str(principal.principal_id),
+            sorted(principal.compartments),
+            objects,
+            str(principal.tenant_id),
+            str(principal.principal_id),
+            sorted(principal.compartments),
+        ),
+    )
+    return bool(cur.fetchone()["visible"])
 
 
 class GoalGapWorker:
