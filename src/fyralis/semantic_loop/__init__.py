@@ -8,7 +8,9 @@ from fyralis.semantic_loop.admission import (
 )
 from fyralis.semantic_loop.api import (
     InlineCodeSearchExecutor,
+    InlineCodeSearchNeedV2,
     InlineCodeSearchQuestions,
+    InlineCodeSearchRequestV2,
     InlineCodeSearchResult,
     InlineSearchCapableModel,
     InlineSearchExecutor,
@@ -235,7 +237,9 @@ __all__ = [
     "HandleAdmissionError",
     "HistoricalObjectStateContext",
     "InlineCodeSearchExecutor",
+    "InlineCodeSearchNeedV2",
     "InlineCodeSearchQuestions",
+    "InlineCodeSearchRequestV2",
     "InlineCodeSearchResult",
     "InlineSearchCapableModel",
     "InlineSearchExecutor",

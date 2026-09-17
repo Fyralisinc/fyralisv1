@@ -31642,6 +31642,30 @@
       "is_current"
     ]
   },
+  "fyralis.semantic_loop.api.InlineCodeSearchNeedV2": {
+    "additionalProperties": false,
+    "properties": {
+      "evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "question": {
+        "maxLength": 512,
+        "minLength": 1,
+        "title": "Question",
+        "type": "string"
+      }
+    },
+    "required": [
+      "question",
+      "evidence_ids"
+    ]
+  },
   "fyralis.semantic_loop.api.InlineCodeSearchQuestions": {
     "additionalProperties": false,
     "properties": {
@@ -31659,6 +31683,58 @@
     },
     "required": [
       "questions"
+    ]
+  },
+  "fyralis.semantic_loop.api.InlineCodeSearchRequestV2": {
+    "$defs": {
+      "InlineCodeSearchNeedV2": {
+        "additionalProperties": false,
+        "description": "One code question scoped by Evidence handles issued in the same frozen turn.",
+        "properties": {
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "question": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "evidence_ids"
+        ],
+        "title": "InlineCodeSearchNeedV2",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "needs": {
+        "items": {
+          "$ref": "#/$defs/InlineCodeSearchNeedV2"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "title": "Needs",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": "inline-code-search-v2",
+        "default": "inline-code-search-v2",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "needs"
     ]
   },
   "fyralis.semantic_loop.api.InlineSearchQuestions": {

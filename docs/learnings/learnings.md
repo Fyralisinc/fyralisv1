@@ -6049,3 +6049,14 @@ Future guardrail: diagnose retrieval misses in order: current access, selected s
 inventory/parser coverage, then ranking. For pull-request claims, compose exact base/head snapshots
 and bind selection to trusted PR Evidence. Never present head-only code as default-branch or merged
 truth, and never spend model calls to compensate for absent index coverage.
+
+## LRN-20260917-CODE-INDEX-39 — PR snapshot selection must originate from issued Evidence
+
+A natural-language code question can mention a PR number, branch or commit, but those strings are
+model-controlled and cannot authorize a snapshot. With several open PRs, searching every head would
+also mix mutually incompatible unmerged worlds.
+
+Future guardrail: require each PR-aware code question to cite handles issued in its frozen Think
+turn. Resolve those handles through trusted Evidence-to-Repository/PR relationships to no more than
+one exact overlay, recheck current access, and label all head context unmerged. Never accept a
+branch, commit, Repository or tenant directly from the model.

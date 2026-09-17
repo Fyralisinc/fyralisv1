@@ -2437,3 +2437,22 @@ GH-K9 improves bounded diversity and one measured path case but does not close t
 The next boundary is exact PR-head graph context, using trusted PR Evidence to select a separately
 identified head snapshot without representing unmerged code as default-branch truth. Parser
 coverage remains separate. No model rerun is justified yet.
+
+## 72. GH-K10 provider-free PR-overlay selection core
+
+The owner approved full default-branch graphs plus incremental overlays for open PR changed files,
+not continuous indexing of every branch. GH-K10 freezes the identity seam before persistence: a
+new inactive V2 request pairs each code question with issued Evidence handles, and a pure trusted
+selector resolves those handles to one exact default snapshot or one exact unmerged PR-head
+overlay.
+
+The selector binds overlay tenant/source/installation, Repository, PR, custody digests, exact base
+commit/generation, exact head commit/generation and sorted changed paths. It rechecks current
+Repository/code authority and principal access. Unknown handles, cross-Repository questions,
+several PRs in one question, stale bases, authority substitution and unsafe paths fail closed.
+
+V1 `search_code` remains active and unchanged; V2 is not exposed to a model. No schema, graph build,
+provider call, model call or State behavior changes. Exact contracts and limits are recorded in
+`docs/reports/github-pr-overlay-selection-20260917.md`. The next gate is multi-snapshot overlay
+persistence and effective graph retrieval, followed by separate V2 MCP activation only after the
+provider-free data path passes.

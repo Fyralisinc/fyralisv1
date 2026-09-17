@@ -9469,3 +9469,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   spans no longer consume repeated context, and the query-count/character ceilings are unchanged.
   MCP implementation coverage remains honestly incomplete until an exact PR-head graph is composed;
   open-PR code is not inferred to exist on the default branch.
+
+## DEC-20260917-322 — Index default branches fully and open PRs as Evidence-selected overlays
+
+- Status: accepted by the project/change owner and implemented only through the inactive GH-K10
+  provider-free selection core; persistence and model-tool activation remain later gates.
+- Authority: after reviewing the cost of indexing every branch, the project/change owner directed
+  continuation with the recommended default-graph plus open-PR-overlay design.
+- Decision: keep one full durable default-branch graph. Represent each open same-Repository PR as an
+  exact, explicitly unmerged changed-file head overlay tied to its recorded base. A V2 code question
+  must cite Evidence handles issued in the frozen turn; trusted mappings—not question text—select
+  at most one PR overlay. Do not index arbitrary branches automatically.
+- Reason: every-branch indexing duplicates most code and creates unbounded acquisition, parsing,
+  storage and cleanup. Default-only indexing cannot inspect open-PR implementation claims. Evidence-
+  selected overlays cover the valuable case without letting the model choose a branch or commit.
+- Consequences: the selection contract now distinguishes default truth from unmerged head context
+  and fails closed on unknown/mixed handles or stale authority. The active MCP tool remains V1 until
+  multi-snapshot storage and effective overlay retrieval pass provider-free tests.

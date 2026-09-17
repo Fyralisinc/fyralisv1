@@ -92,7 +92,9 @@ dated journey entries are append-only and preserve what happened, including mist
   authorized required-context private batch with conservative Evidence-grounded State. GH-K9 now
   removes overlapping selected spans and corrects leading-subject query loss provider-free; it also
   proves the remaining MCP miss requires exact PR-head/index coverage rather than more lexical
-  tuning. Further live-model use remains gated.
+  tuning. GH-K10 adds the inactive issued-Evidence-to-exact-unmerged-overlay selection core after
+  the owner approved full default graphs plus open-PR overlays instead of every-branch indexing.
+  Further live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
@@ -16633,3 +16635,28 @@ Lifecycle accounting:
   checks, exact provenance, code-as-context policy, State behavior and every production gate.
 - Deferred: exact PR-head graph composition, the parser miss, natural tool selection, another model
   comparison, precise Rust/Go semantics and production operation.
+
+## 2026-09-17 — Completed GH-K10 inactive PR-overlay selection core
+
+Tests first specified the approved branch policy at its security boundary. Each V2 code question
+must carry Evidence handles issued in the same frozen turn. Trusted mappings resolve those handles
+to one Repository and at most one PR overlay; question text cannot choose tenant, Repository,
+branch, commit or generation.
+
+The provider-free selector now returns either the exact registered default snapshot or an exact
+head overlay labeled unmerged. It validates overlay authority and base identity, current principal
+access and current code authority, then re-reads authority before return. Unknown handles, mixed
+PRs, stale bases, installation substitution, unsafe paths and access narrowing fail closed. The
+active MCP tool remains V1, so no model-visible behavior changed.
+
+Lifecycle accounting:
+
+- Added: inactive V2 request contracts, exact overlay/selection contracts, the pure selector, six
+  focused tests, DEC-322, a report and one reusable lesson.
+- Modified: semantic-loop exports and the GitHub plan/journey/TODO status only.
+- Superseded: no active path; V1 remains the sole live code-search request.
+- Retired or deleted: nothing.
+- Preserved: default graph authority, all historical receipts, schemas/migrations, provider and
+  model gates, code-as-context policy, State admission and production deferrals.
+- Deferred: multi-snapshot persistence, changed-file overlay construction/effective retrieval, V2
+  MCP activation, live PR qualification, parser completion and another model comparison.
