@@ -86,8 +86,10 @@ dated journey entries are append-only and preserve what happened, including mist
   database-role plus fresh backup/restore qualification. GH-J18-local adds a separate uncomposed
   governed writer: deterministic commands bind the exact trusted actor, authority generation and
   authority snapshot, bounded reason and transition; authority is checked again under the database
-  lock and the canonical governance record is append-only. It does not authenticate callers,
-  replace GH-J14/GH-J15 composition, grant a runtime role or activate retrieval.
+  lock and the canonical governance record is append-only. GH-J19-local now makes that governed
+  history the only backend of a new disabled PostgreSQL composition and matches a trusted caller
+  principal to decision authority before writes. It does not authenticate that principal, alter
+  GH-J14/GH-J15, add a release role or workload, or activate retrieval.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -16135,3 +16137,36 @@ non-green on three stale migration-count fixtures; those fixtures were updated a
 run has 529 passes and 31 explicit environment skips. The exact pinned PostgreSQL role/recovery
 subset has six passes and one preserved historical skip. No external system, provider, model or
 production runtime was used.
+
+## 2026-09-17 — Completed GH-J19-local governed PostgreSQL composition
+
+Tests were written first and failed at import because GH-J18 had no application composition. The
+new strict configuration defaults disabled and selects only `postgres_governed_v1`; disabled
+composition opens no dependency. Enabled provider-free composition replays the existing private
+custody and canonical composition artifacts, requires governed history and adapts only its decision
+to the unchanged GH-J13 query seam. A small decision service matches the trusted caller tenant and
+principal to current authority before GH-J18 performs exact command verification and under-lock
+authority revalidation. Governed revocation is visible immediately and blocks the code reader.
+
+The release-policy audit showed that adding a named database role now would change production
+provisioning without a deployed workload or credential lifecycle. Instead, disposable synthetic
+reader/writer roles prove the exact local operations and denied surfaces, then are deleted. Release
+policy, Helm and production credentials remain unchanged.
+
+Lifecycle accounting:
+
+- Added: one PostgreSQL runtime configuration/composer, one caller-matching decision service,
+  focused provider-free/real-PostgreSQL tests and the GH-J19 report.
+- Modified: the existing runtime's private admission dependency now targets its minimal decision-
+  reader protocol; GitHub plan/decision/TODO/current-position/learning records describe the gate.
+- Superseded: manual GH-J18 assembly as the proposed local governed entry point.
+- Retired or deleted: nothing. GH-J14/GH-J15 and the file store remain explicit local compatibility,
+  never a PostgreSQL fallback; all historical decisions and migrations remain preserved.
+- Preserved: schemas, migrations, release roles, Helm, provider/custody formats, Evidence, graph,
+  access, model and Think behavior.
+- Deferred: caller authentication, deployed reader/writer identities and credentials, immutable
+  audit, production custody, resource qualification and activation remain TODO-20260916-087.
+
+The 55-test focused admission/runtime/query suite passes on pinned pgvector 0.8.6/PostgreSQL 16.
+Broader validation and exact limitations are recorded in
+`docs/reports/github-pull-code-postgres-composition-20260917.md`. No external system was touched.

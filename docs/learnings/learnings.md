@@ -5869,3 +5869,15 @@ Future guardrail: bind security-sensitive commands to canonical bytes of the com
 snapshot as well as its generation, and re-read the identical snapshot after serialization but
 before persistence. Keep reasons bounded and content-free. Describe the reader as trusted authority
 input until an actual authenticated caller boundary and immutable external audit are qualified.
+
+## LRN-20260917-CODE-INDEX-24 — An unused release role is still deployed authority
+
+A local store can prove that separate read-only and append-only credentials are sufficient without
+adding those principals to the release contract. Adding a named role before its workload, secret
+delivery and rotation lifecycle exist would change production provisioning while leaving no
+executable owner for the permission.
+
+Future guardrail: inject disposable restricted connections for provider-free composition tests and
+prove denied operations there. Add a release role only in the boundary that deploys its single
+disabled workload, with an exact credential owner and removal gate. Never treat a role that has no
+running consumer as harmless preparation.

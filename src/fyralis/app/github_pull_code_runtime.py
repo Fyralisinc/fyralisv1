@@ -5,14 +5,21 @@ import os
 import stat
 from collections.abc import Callable
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Protocol
 
+from psycopg import Error as PsycopgError
 from pydantic import Field, model_validator
 
 from fyralis.app.github_pull_code_admission import (
+    ConnectionFactory,
+    GitHubPullCodeAdmissionCommandV1,
     GitHubPullCodeAdmissionConflict,
+    GitHubPullCodeAdmissionDecisionV1,
+    GitHubPullCodeAdmissionGovernedRecordV1,
     GitHubPullCodeAdmissionIdentityV1,
+    GitHubPullCodeDecisionAuthorityV1,
     LocalGitHubPullCodeAdmissionStoreV1,
+    PostgresGovernedGitHubPullCodeAdmissionStoreV1,
     github_pull_code_admission_identity_v1,
     query_admitted_github_pull_file_code_v1,
 )
@@ -77,6 +84,45 @@ class GitHubPullCodeLocalRuntimeConfigV1(Contract):
         return self
 
 
+class GitHubPullCodePostgresRuntimeConfigV1(Contract):
+    schema_version: Literal["github-pull-code-postgres-runtime-config-v1"] = (
+        "github-pull-code-postgres-runtime-config-v1"
+    )
+    enabled: bool = False
+    admission_backend: Literal["postgres_governed_v1"] = "postgres_governed_v1"
+    custody_root: Path | None = None
+    composition_receipt_path: Path | None = None
+    repository_id: PositiveInteger | None = None
+    pull_number: PositiveInteger | None = None
+    per_file_chunk_limit: Annotated[int, Field(ge=1, le=10)] = 3
+    total_chunk_limit: Annotated[int, Field(ge=1, le=100)] = 25
+
+    @model_validator(mode="after")
+    def enabled_configuration_is_complete(self) -> "GitHubPullCodePostgresRuntimeConfigV1":
+        if not self.enabled:
+            return self
+        required = (
+            self.custody_root,
+            self.composition_receipt_path,
+            self.repository_id,
+            self.pull_number,
+        )
+        if any(value is None for value in required):
+            raise ValueError("enabled PostgreSQL pull-code runtime artifacts are required")
+        paths = tuple(
+            path for path in (self.custody_root, self.composition_receipt_path) if path is not None
+        )
+        if len(paths) != 2 or any(not path.is_absolute() for path in paths):
+            raise ValueError("enabled PostgreSQL pull-code runtime paths must be absolute")
+        return self
+
+
+class GitHubPullCodeAdmissionReaderV1(Protocol):
+    def read(
+        self, identity: GitHubPullCodeAdmissionIdentityV1
+    ) -> GitHubPullCodeAdmissionDecisionV1: ...
+
+
 class GitHubPullCodeRuntimeHealthV1(Contract):
     schema_version: Literal["github-pull-code-runtime-health-v1"] = (
         "github-pull-code-runtime-health-v1"
@@ -123,7 +169,7 @@ class GitHubPullCodeRuntimeHealthV1(Contract):
 class GitHubPullCodeLocalRuntimeV1:
     def __init__(
         self,
-        configuration: GitHubPullCodeLocalRuntimeConfigV1,
+        configuration: GitHubPullCodeLocalRuntimeConfigV1 | GitHubPullCodePostgresRuntimeConfigV1,
         *,
         acquisition_authority: GitHubInstallationAuthorityV1,
         github_authority_reader: Callable[[], TrustedGitHubAuthorityV1],
@@ -132,7 +178,7 @@ class GitHubPullCodeLocalRuntimeV1:
         custody: TrialFileCustody | None = None,
         receipt: GitHubPullCodeContextCustodyReceiptV1 | None = None,
         composition: GitHubRepositoryCompositionReceiptV1 | None = None,
-        admissions: LocalGitHubPullCodeAdmissionStoreV1 | None = None,
+        admissions: GitHubPullCodeAdmissionReaderV1 | None = None,
         admission_identity: GitHubPullCodeAdmissionIdentityV1 | None = None,
     ) -> None:
         self._configuration = configuration
@@ -267,6 +313,136 @@ def compose_github_pull_code_local_runtime_v1(
     receipt = replay.receipt
     admission_identity = github_pull_code_admission_identity_v1(receipt, composition)
     admissions.read(admission_identity)
+    return GitHubPullCodeLocalRuntimeV1(
+        configuration,
+        acquisition_authority=acquisition_authority,
+        github_authority_reader=github_authority_reader,
+        code_authority_reader=code_authority_reader,
+        code_file_reader=code_file_reader,
+        custody=custody,
+        receipt=receipt,
+        composition=composition,
+        admissions=admissions,
+        admission_identity=admission_identity,
+    )
+
+
+class GitHubPullCodeGovernedDecisionServiceV1:
+    """Provider-free caller-to-governed-store boundary; caller authentication is external."""
+
+    def __init__(
+        self,
+        connect: ConnectionFactory,
+        *,
+        authority_reader: Callable[[], GitHubPullCodeDecisionAuthorityV1],
+    ) -> None:
+        if not callable(authority_reader):
+            raise TypeError("GitHub pull-code decision authority reader must be callable")
+        self._store = PostgresGovernedGitHubPullCodeAdmissionStoreV1(connect)
+        self._authority_reader = authority_reader
+
+    def decide(
+        self,
+        identity: GitHubPullCodeAdmissionIdentityV1,
+        command: GitHubPullCodeAdmissionCommandV1,
+        *,
+        caller: PrincipalContext,
+    ) -> GitHubPullCodeAdmissionGovernedRecordV1:
+        if type(caller) is not PrincipalContext:
+            raise TypeError("GitHub pull-code decision requires an exact caller principal")
+        caller = PrincipalContext.model_validate(caller.model_dump(mode="python"), strict=True)
+        authority = self._authority_reader()
+        if type(authority) is not GitHubPullCodeDecisionAuthorityV1:
+            raise TypeError("GitHub pull-code decision requires exact trusted authority")
+        authority = GitHubPullCodeDecisionAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+        if caller.tenant_id != authority.tenant_id or caller.principal_id != authority.principal_id:
+            raise PermissionError("GitHub pull-code decision caller does not match authority")
+        return self._store.decide(
+            identity,
+            command,
+            authority_reader=self._authority_reader,
+        )
+
+
+class _GovernedPostgresAdmissionReaderV1:
+    def __init__(self, store: PostgresGovernedGitHubPullCodeAdmissionStoreV1) -> None:
+        self._store = store
+
+    def read(
+        self, identity: GitHubPullCodeAdmissionIdentityV1
+    ) -> GitHubPullCodeAdmissionDecisionV1:
+        try:
+            return self._store.read(identity).decision
+        except GitHubPullCodeAdmissionConflict:
+            raise
+        except PsycopgError as error:
+            raise GitHubPullCodeAdmissionConflict(
+                "PostgreSQL pull-code governed admission is unavailable"
+            ) from error
+
+
+def compose_github_pull_code_postgres_runtime_v1(
+    configuration: GitHubPullCodePostgresRuntimeConfigV1,
+    *,
+    connect: ConnectionFactory,
+    acquisition_authority: GitHubInstallationAuthorityV1,
+    github_authority_reader: Callable[[], TrustedGitHubAuthorityV1],
+    code_authority_reader: Callable[[], CodeIndexAuthorityV1],
+    code_file_reader: GitHubPullFileCodeReaderV1,
+) -> GitHubPullCodeLocalRuntimeV1:
+    if type(configuration) is not GitHubPullCodePostgresRuntimeConfigV1:
+        raise TypeError("PostgreSQL pull-code runtime requires an exact configuration")
+    configuration = GitHubPullCodePostgresRuntimeConfigV1.model_validate(
+        configuration.model_dump(mode="python"), strict=True
+    )
+    if not configuration.enabled:
+        return GitHubPullCodeLocalRuntimeV1(
+            configuration,
+            acquisition_authority=acquisition_authority,
+            github_authority_reader=github_authority_reader,
+            code_authority_reader=code_authority_reader,
+            code_file_reader=code_file_reader,
+        )
+
+    custody_root = configuration.custody_root
+    composition_path = configuration.composition_receipt_path
+    repository_id = configuration.repository_id
+    pull_number = configuration.pull_number
+    if (
+        custody_root is None
+        or composition_path is None
+        or repository_id is None
+        or pull_number is None
+    ):
+        raise GitHubPullCodeRuntimeConfigurationError(
+            "enabled PostgreSQL pull-code runtime configuration is incomplete"
+        )
+    _assert_private_directory(custody_root, label="custody root")
+    _assert_private_regular_file(
+        composition_path,
+        label="composition receipt",
+        maximum_bytes=_MAX_COMPOSITION_RECEIPT_BYTES_V1,
+    )
+    composition = _load_composition(composition_path)
+    custody = TrialFileCustody(custody_root)
+    replay = replay_github_pull_code_context_v1(
+        custody,
+        authority=acquisition_authority,
+        repository_id=repository_id,
+        pull_number=pull_number,
+    )
+    receipt = replay.receipt
+    admission_identity = github_pull_code_admission_identity_v1(receipt, composition)
+    store = PostgresGovernedGitHubPullCodeAdmissionStoreV1(connect)
+    admissions = _GovernedPostgresAdmissionReaderV1(store)
+    try:
+        admissions.read(admission_identity)
+    except GitHubPullCodeAdmissionConflict as error:
+        raise GitHubPullCodeRuntimeConfigurationError(
+            "PostgreSQL pull-code governed admission is unavailable"
+        ) from error
     return GitHubPullCodeLocalRuntimeV1(
         configuration,
         acquisition_authority=acquisition_authority,

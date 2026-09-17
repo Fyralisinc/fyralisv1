@@ -2031,3 +2031,30 @@ are unchanged. A later boundary must authenticate the writer, select this as the
 backend, define its least-privilege role, qualify external immutable audit and replace trial custody
 before private or production use. No GitHub request, code disclosure, model context or Think route
 is added here.
+
+## 56. GH-J19 disabled governed-PostgreSQL composition
+
+GH-J19-local is complete on 2026-09-17 as the first application composition that selects GH-J18
+governed history. Its strict configuration defaults disabled and names exactly one backend,
+`postgres_governed_v1`. Enabled local startup requires the existing private custody and canonical
+composition artifacts plus an injected connection factory; no DSN, password or secret reference is
+placed in the contract. Disabled composition opens none of those dependencies.
+
+The decision service accepts a trusted `PrincipalContext` assertion from an outer boundary and
+requires its tenant and principal to match the current GH-J18 authority before writing. GH-J18 then
+retains its own exact command, authority, generation and under-lock revalidation. This match is not
+caller authentication and does not claim a network identity boundary. The query composition adapts
+the governed record to the existing admission-decision reader; all GH-J13 custody, current GitHub
+and code authority, principal-access and before/after decision checks remain load-bearing.
+
+There is no fallback to the local file store. Legacy ungoverned database history blocks startup,
+and a governed revocation becomes visible to health and prevents code-reader use immediately.
+Disposable roles prove that the query side needs only `SELECT` and the decision side needs only
+`SELECT, INSERT` on the admission table plus schema usage; neither can read code tables, the reader
+cannot insert, and the writer cannot update. These proof roles are not added to release policy:
+doing so without a deployed workload and credential lifecycle would create latent production
+authority. GH-J14/GH-J15 remain unchanged local compatibility paths.
+
+This boundary adds no listener, route, Helm workload, release role, credential mechanism, provider
+call, custody replacement, code-index role, model context or Think activation. Those remain later
+gates with caller authentication, external immutable audit and production custody.

@@ -9176,3 +9176,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   each transition and can reject drift, substitution, collisions, stale writers and legacy
   ungoverned history. The authority reader is trusted input, not an authentication mechanism;
   database administrators can still rewrite storage, and no runtime principal can call this store.
+
+## DEC-20260917-308 — Select governed PostgreSQL only in a separate disabled composition
+
+- Status: accepted and implemented for the provider-free GH-J19-local boundary only; no deployed
+  workload, caller authentication, release credential, model/Think use or activation is approved.
+- Authority: on 2026-09-17 the project/change owner directed continued local/provider-free work
+  after GH-J18; disposable PostgreSQL and synthetic credentials/data were already authorized.
+- Decision: add one explicit configuration whose only backend value is `postgres_governed_v1` and
+  whose database connections are injected rather than stored in artifacts. Match the exact caller
+  tenant/principal assertion to current decision authority before invoking the GH-J18 writer. Adapt
+  governed records to the existing decision-reader seam so GH-J13 query checks remain unchanged.
+  Preserve the file-backed composition as local historical/provider-free compatibility, not as a
+  fallback. Do not add release roles until a deployed workload and credential lifecycle exist.
+- Reason: silently switching GH-J14 would invalidate its artifact-only preflight, while allowing a
+  runtime fallback would create ambiguous authorization. Adding an unused production role would be
+  latent deployed authority rather than evidence of a local composition.
+- Consequences: local callers can exercise the complete governed decision-to-query/revocation path
+  with distinct injected reader/writer credentials. Authentication, DSN/secret delivery, a named
+  release role, immutable audit, production custody and deployment remain explicit later gates.
