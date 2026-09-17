@@ -7307,8 +7307,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260917-262 — Bridge applications only through connector-verified tenant identity
 
-- Status: implemented and provider-free/PostgreSQL proven; the OpenAI adapter is implemented but
-  no paid model call or production activation has occurred.
+- Status: implemented and provider-free/PostgreSQL proven; the Codex-authenticated adapter is
+  implemented but no live model qualification or production activation has occurred.
 - Identity authority: Slack, Jira and GitHub may emit `verified_email` or
   `verified_project_id` annotations only when the connector has verified that account-to-tenant
   mapping. Extraction normalizes those namespaces into the tenant-scoped
@@ -7318,9 +7318,11 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Generic projects: formation/promotion policy v3 permits stable single-kind project mentions from
   documents and Slack to reuse a provisional identity. Promotion still requires three independent
   source-item roots across two source instances. Multi-kind mentions remain ambiguous.
-- Model boundary: the first live qualification target is `gpt-5.6-luna` with low reasoning and
-  strict Responses API structured output. Each call receives one ambiguity case and opaque local
-  candidate handles, disables response storage, and remains subject to deterministic effect gates.
+- Model boundary: the live qualification target is locked to `gpt-5.6-luna` with low reasoning,
+  authenticated by the local Codex/ChatGPT login rather than an API key. Each ephemeral Codex CLI
+  call receives one ambiguity case and opaque local candidate handles, disables tools and web
+  search, runs read-only, emits strict structured output, and remains subject to deterministic
+  effect gates.
 - Lifecycle: source-profile v1/v2 history, scenario-quality v1, migrations, reviews and receipts
   remain preserved. Scenario-quality v2 supersedes only current repeated-project expectations.
   There is no dual write, schema cleanup or production traffic change.

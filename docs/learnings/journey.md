@@ -136,7 +136,8 @@ dated journey entries are append-only and preserve what happened, including mist
   preserved for audit. PostgreSQL 17/pgvector migration, ER, Object, composition and workflow proof
   passes. A post-simulation amendment now resolves connector-verified tenant email/project IDs
   across applications, admits qualified generic project provisionals from documents and Slack,
-  freezes scenario-quality v2, and provides an isolated `gpt-5.6-luna` Responses API adapter.
+  freezes scenario-quality v2, and provides an isolated Codex-authenticated `gpt-5.6-luna`
+  adjudicator without API-key configuration.
   Paid live-model quality, deployment and production remain inactive.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
@@ -11537,8 +11538,9 @@ two unresolved multi-kind observations. Mention, candidate, disposition, pairwis
 metrics are 1,000,000 ppm with zero false links, merges, splits, unauthorized exposures or
 provisional leaks.
 
-An OpenAI Responses API adjudicator is now available for the next paid run. It defaults to
-`gpt-5.6-luna`, low reasoning, strict structured output, no response storage and one isolated case
-per call. No external model call, deployment or production traffic occurred in this closeout.
+The earlier API-key transport has been superseded by a Codex CLI adjudicator locked to
+`gpt-5.6-luna`. It uses the local Codex/ChatGPT login, low reasoning, strict structured output and
+one isolated case per ephemeral read-only call; tools and web search are disabled. No external
+model call, deployment or production traffic occurred in this closeout.
 `todo.md` required no status change: the requested live qualification is the immediate next gate,
 while production remains deferred under TODO-20260809-012.

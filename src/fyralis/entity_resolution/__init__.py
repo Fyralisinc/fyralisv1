@@ -33,6 +33,9 @@ from fyralis.entity_resolution.candidates import (
     generate_candidates,
     generate_similarity_evidence,
 )
+from fyralis.entity_resolution.codex_adjudicator import (
+    CodexLunaEntityResolutionAdjudicator,
+)
 from fyralis.entity_resolution.contextual import (
     DEFAULT_CALIBRATION_OBSERVATIONS,
     DEFAULT_CONTEXTUAL_CALIBRATION,
@@ -81,9 +84,6 @@ from fyralis.entity_resolution.extraction import (
 from fyralis.entity_resolution.lifecycle import (
     IdentityLifecycleService,
     PostgresIdentityLifecycleStore,
-)
-from fyralis.entity_resolution.openai_adjudicator import (
-    OpenAIResponsesEntityResolutionAdjudicator,
 )
 from fyralis.entity_resolution.payload import (
     alias_assertion_decision_id_for,
@@ -392,6 +392,7 @@ __all__ = [
     "CandidateSetWriter",
     "CanonicalNameSelection",
     "CanonicalNameSelectionId",
+    "CodexLunaEntityResolutionAdjudicator",
     "CommitContextualLinkRequest",
     "CompleteProvisionalResolutionRequest",
     "ConsolidateProvisionalIdentitiesRequest",
@@ -476,7 +477,6 @@ __all__ = [
     "NativeIdentitySyntax",
     "ObserveProvisionalIdentityRequest",
     "ObserveSourceIdentifierRequest",
-    "OpenAIResponsesEntityResolutionAdjudicator",
     "OpenReviewCaseRequest",
     "PostgresAmbiguityStore",
     "PostgresEntityResolutionRuntimeStore",

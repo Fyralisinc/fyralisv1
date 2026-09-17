@@ -239,7 +239,8 @@ The smallest replacement lifecycle is:
   earlier profile version and persisted extraction receipt;
 - add generic-project formation/promotion policy v3 for documents and generic project mentions in
   Slack, retaining the same three-source-item/two-source-instance gate;
-- add a dependency-free OpenAI Responses API adjudicator using isolated strict structured output;
+- add a Codex-login-authenticated adjudicator, locked to `gpt-5.6-luna`, using one isolated case and
+  strict structured output per invocation without an API key;
 - supersede the scenario-v1 expectation that repeated stable project names are unrelated with a
   separately frozen scenario-v2 oracle; preserve v1 byte-for-byte;
 - leave schemas, migrations, canonical Object authority, historical review data and production
