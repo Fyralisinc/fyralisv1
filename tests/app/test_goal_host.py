@@ -111,6 +111,7 @@ def test_policy_defaults_are_denied_and_immutable():
         "clarification_owner_object_ids",
         "graph_owner_object_ids",
         "authority_binding_owner_object_ids",
+        "decision_owner_object_ids",
     ],
 )
 def test_human_permission_requires_explicit_actor(field):

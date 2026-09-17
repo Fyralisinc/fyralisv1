@@ -9,6 +9,15 @@ from fyralis.app.compose import (
     RuntimeApplication,
     compose_runtime,
 )
+from fyralis.app.decision_http import DecisionHttpApp
+from fyralis.app.decisions import (
+    DecisionAuthorizer,
+    DecisionCommitRequest,
+    DecisionDenied,
+    DecisionService,
+    DecisionWriteRequest,
+    WaitingOnUserQueue,
+)
 from fyralis.app.goal_clarifications import (
     GoalClarificationConflict,
     GoalClarificationDenied,
@@ -70,6 +79,12 @@ __all__ = [
     "AuthorityBindingService",
     "AuthorityBindingWriteRequest",
     "CreateGoalRequest",
+    "DecisionAuthorizer",
+    "DecisionCommitRequest",
+    "DecisionDenied",
+    "DecisionHttpApp",
+    "DecisionService",
+    "DecisionWriteRequest",
     "GapInquiryAdmission",
     "GapSupportingQuestion",
     "GoalApiHttpApp",
@@ -114,5 +129,6 @@ __all__ = [
     "RuntimeApplication",
     "SharedIdentityBatchRunner",
     "SourceIdentityIngestor",
+    "WaitingOnUserQueue",
     "compose_runtime",
 ]

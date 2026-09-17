@@ -49,6 +49,7 @@ class PostgresAuthorityBindingStore:
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
+            self._lock(cursor, tenant_id)
             cursor.execute(
                 "SELECT binding_id,version,request_digest "
                 "FROM semantic_runs.authority_binding_commands "
@@ -97,6 +98,25 @@ class PostgresAuthorityBindingStore:
                 ),
             )
             return self._version(cursor, tenant_id, binding.binding_id, version)
+
+    def current(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        *,
+        binding_id: str,
+    ) -> AuthorityBindingVersion | None:
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            version = self._current_version(cursor, tenant_id, binding_id)
+            if version == 0:
+                return None
+            binding = self._version(cursor, tenant_id, binding_id, version)
+        return (
+            binding
+            if self._references_visible(tenant_id, principal, snapshot, binding)
+            else None
+        )
 
     def active_for_goal(
         self,
@@ -184,6 +204,13 @@ class PostgresAuthorityBindingStore:
             (str(tenant_id), binding_id),
         )
         return int(cursor.fetchone()["version"])
+
+    @staticmethod
+    def _lock(cursor: Any, tenant_id: TenantId) -> None:
+        cursor.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+            ("fyralis-authority:" + str(tenant_id),),
+        )
 
     @staticmethod
     def _version(

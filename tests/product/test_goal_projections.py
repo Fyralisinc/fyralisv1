@@ -57,6 +57,7 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
         declaration_owner_object_ids=frozenset({owner.object_id}),
         graph_owner_object_ids=frozenset({owner.object_id}),
         authority_binding_owner_object_ids=frozenset({owner.object_id}),
+        decision_owner_object_ids=frozenset({owner.object_id}),
         product_goal_owner_object_ids=frozenset({owner.object_id}),
     )
     runtime = compose_runtime(
@@ -67,6 +68,7 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
         goal_graph_reader_authorizer=policy.product_goal_authorizer,
         goal_graph_authorizer=policy.graph_authorizer,
         authority_binding_authorizer=policy.authority_binding_authorizer,
+        decision_authorizer=policy.decision_authorizer,
     )
     app = ProductGoalApiHttpApp(runtime, bearer_secret=SecretStr(TOKEN), policy=policy)
 
@@ -153,6 +155,94 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     )
     assert authority_status == 200
     assert authority["version"] == 1
+
+    decision_status, decision = invoke(
+        app,
+        path=f"/goals/{goal_id}/decisions/atlas-release",
+        method="PUT",
+        body={
+            "command_id": "request-atlas-release",
+            "expected_version": 0,
+            "decision": {
+                "decision_id": "atlas-release",
+                "question": "Should Atlas ship under the approved exception?",
+                "blocking_reason": "The release cannot proceed without approval.",
+                "authority_binding_id": "atlas-approval",
+                "required_scope": "approval",
+                "related_goal_ids": [goal_id],
+                "options": [
+                    {"option_id": "approve", "description": "Approve release."},
+                    {"option_id": "decline", "description": "Decline release."},
+                ],
+                "basis_evidence_ids": [created["evidence_id"]],
+            },
+        },
+    )
+    assert decision_status == 200
+    assert decision["version"] == 1
+    waiting_status, waiting = invoke(app, path="/waiting-on-you")
+    assert waiting_status == 200
+    assert [item["item_id"] for item in waiting["items"]] == ["atlas-release"]
+    authority_body = {
+        "binding_id": "atlas-approval",
+        "subject_object_id": str(actor.object_id),
+        "scope": "approval",
+        "target_goal_ids": [goal_id],
+        "rationale": "Alex is the recorded approver.",
+        "basis_evidence_ids": [created["evidence_id"]],
+    }
+    revoked_status, revoked = invoke(
+        app,
+        path=f"/goals/{goal_id}/authority/atlas-approval",
+        method="PUT",
+        body={
+            "command_id": "revoke-alex",
+            "expected_version": 1,
+            "binding": {**authority_body, "status": "revoked"},
+        },
+    )
+    assert revoked_status == 200 and revoked["version"] == 2
+    assert invoke(app, path="/waiting-on-you") == (200, {"items": []})
+    restored_status, restored = invoke(
+        app,
+        path=f"/goals/{goal_id}/authority/atlas-approval",
+        method="PUT",
+        body={
+            "command_id": "restore-alex",
+            "expected_version": 2,
+            "binding": authority_body,
+        },
+    )
+    assert restored_status == 200 and restored["version"] == 3
+    assert [
+        item["item_id"] for item in invoke(app, path="/waiting-on-you")[1]["items"]
+    ] == ["atlas-release"]
+    commit_status, committed = invoke(
+        app,
+        path="/decisions/atlas-release/commit",
+        method="POST",
+        body={
+            "command_id": "approve-atlas-release",
+            "expected_version": 1,
+            "chosen_option_id": "approve",
+        },
+    )
+    assert commit_status == 200
+    assert committed["version"] == 2
+    assert committed["status"] == "committed"
+    assert invoke(app, path="/waiting-on-you") == (200, {"items": []})
+    replay_status, replayed_commit = invoke(
+        app,
+        path="/decisions/atlas-release/commit",
+        method="POST",
+        body={
+            "command_id": "approve-atlas-release",
+            "expected_version": 99,
+            "chosen_option_id": "approve",
+        },
+    )
+    assert replay_status == 200
+    assert replayed_commit == committed
 
     status, index = invoke(app, path="/goals")
     assert status == 200
@@ -249,4 +339,12 @@ def test_product_goal_index_requires_explicit_server_scope(connection_factory):
     )
     assert authority_status == 403
     assert authority_body == {"error": "authority_binding_denied"}
+    decision_status, decision_body = invoke(
+        app,
+        path="/goals/goal-one/decisions/forged-decision",
+        method="PUT",
+        body={},
+    )
+    assert decision_status == 403
+    assert decision_body == {"error": "decision_denied"}
     assert not provider.requests

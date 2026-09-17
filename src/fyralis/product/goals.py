@@ -12,6 +12,7 @@ from pydantic import SecretStr
 
 from fyralis.app import (
     AuthorityBindingHttpApp,
+    DecisionHttpApp,
     GoalApiHttpApp,
     GoalGapDenied,
     GoalGapRead,
@@ -445,6 +446,11 @@ class ProductGoalApiHttpApp:
             runtime.authority_binding_service,
             authenticate=self._legacy.authenticate,
         )
+        self._decisions = DecisionHttpApp(
+            runtime.decision_service,
+            authenticate=self._legacy.authenticate,
+            actor_object_id=policy.actor_object_id,
+        )
 
     async def __call__(
         self,
@@ -453,6 +459,13 @@ class ProductGoalApiHttpApp:
         send: Callable[[dict[str, Any]], Awaitable[None]],
     ) -> None:
         path = str(scope.get("path", ""))
+        if scope["type"] == "http" and (
+            path == "/waiting-on-you"
+            or (path.startswith("/decisions/") and path.endswith("/commit"))
+            or ("/decisions/" in path and path.startswith("/goals/"))
+        ):
+            await self._decisions(scope, receive, send)
+            return
         if scope["type"] == "http" and (
             (path == "/goals" and scope.get("method") == "GET")
             or (path == "/company/projection" and scope.get("method") == "GET")

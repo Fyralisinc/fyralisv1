@@ -7,6 +7,7 @@ from psycopg import Connection
 
 from fyralis.answering import PostgresGoalGapStore, QuestionAnsweringService
 from fyralis.app.authority_bindings import AuthorityBindingAuthorizer, AuthorityBindingService
+from fyralis.app.decisions import DecisionAuthorizer, DecisionService
 from fyralis.app.goal_clarifications import GoalClarificationService
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationService
 from fyralis.app.goal_gap_worker import GoalGapWorker, GoalGapWorkerAuthorizer
@@ -29,6 +30,7 @@ from fyralis.semantic_loop import (
     BeliefReconciliationModel,
     DeadlineModel,
     PostgresAuthorityBindingStore,
+    PostgresDecisionStore,
     PostgresGoalGraphStore,
     PostgresGoalStore,
     PostgresInvestigationStore,
@@ -77,6 +79,8 @@ class RuntimeApplication:
     goals: PostgresGoalStore
     authority_bindings: PostgresAuthorityBindingStore
     authority_binding_service: AuthorityBindingService
+    decisions: PostgresDecisionStore
+    decision_service: DecisionService
     goal_graphs: GoalGraphService
     goal_declarations: GoalDeclarationService
     goal_clarifications: GoalClarificationService
@@ -125,6 +129,7 @@ def compose_runtime(
     goal_graph_authorizer: GoalGraphAuthorizer | None = None,
     goal_graph_reader_authorizer: GoalGraphAuthorizer | None = None,
     authority_binding_authorizer: AuthorityBindingAuthorizer | None = None,
+    decision_authorizer: DecisionAuthorizer | None = None,
     goal_gap_config: SemanticExecutionConfig | None = None,
     goal_outcome_authorizer: GoalGapAuthorizer | None = None,
     goal_outcome_observation_authorizer: GoalDeclarationAuthorizer | None = None,
@@ -232,6 +237,7 @@ def compose_runtime(
     goals = PostgresGoalStore(connect, clock=clock)
     graph = PostgresGoalGraphStore(connect)
     authority_bindings = PostgresAuthorityBindingStore(connect)
+    decisions = PostgresDecisionStore(connect)
     semantic_loop = SemanticLoop(
         selected_model,
         retrieval,
@@ -360,6 +366,15 @@ def compose_runtime(
             goals=goals,
             store=authority_bindings,
             authorizer=authority_binding_authorizer,
+        ),
+        decisions=decisions,
+        decision_service=DecisionService(
+            retrieval=retrieval,
+            goals=goals,
+            authorities=authority_bindings,
+            decisions=decisions,
+            authorizer=decision_authorizer,
+            clock=clock,
         ),
         goal_clarifications=GoalClarificationService(
             connect,

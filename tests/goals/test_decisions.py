@@ -4,7 +4,9 @@ import pytest
 from pydantic import ValidationError
 
 from fyralis.foundation import RunId
+from fyralis.objects import ObjectKind
 from fyralis.semantic_loop import AuthorityBinding
+from fyralis.semantic_loop.authority_store import PostgresAuthorityBindingStore
 from fyralis.semantic_loop.decision_store import DecisionConflict, PostgresDecisionStore
 from fyralis.semantic_loop.decisions import (
     Decision,
@@ -12,6 +14,7 @@ from fyralis.semantic_loop.decisions import (
     decision_scope,
     waiting_on_user,
 )
+from tests.retrieval.conftest import register_object
 
 pytest_plugins = ("tests.goals.test_goal_store",)
 
@@ -92,7 +95,8 @@ def test_only_choice_authority_scopes_can_back_decision_requests():
 def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
     scenario, connection_factory
 ):
-    tenant, viewer, sources, context, goals, run, op, _, _, _ = scenario
+    tenant, viewer, sources, context, goals, run, op, _, registry, _ = scenario
+    person = register_object(registry, tenant, "Maya", "maya", kind=ObjectKind.PERSON)
     run("decision-goal")
     goals.apply(
         tenant,
@@ -102,6 +106,18 @@ def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
         expected_publication_sequence=0,
     )
     store = PostgresDecisionStore(connection_factory)
+    authorities = PostgresAuthorityBindingStore(connection_factory)
+    current_authority = authorities.write(
+        tenant,
+        viewer,
+        context.snapshot,
+        command_id="authorize-maya",
+        binding=binding(
+            subject_object_id=person.object_id,
+            basis_evidence_ids=(sources[0].evidence_id,),
+        ),
+        expected_version=0,
+    )
     value = decision(
         related_goal_ids=("atlas",), basis_evidence_ids=(sources[0].evidence_id,)
     )
@@ -111,6 +127,8 @@ def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
         context.snapshot,
         command_id="ask-maya",
         decision=value,
+        authority=current_authority,
+        at=datetime(2026, 9, 17, tzinfo=UTC),
         expected_version=0,
     )
     assert first.version == 1
@@ -120,6 +138,8 @@ def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
         context.snapshot,
         command_id="ask-maya",
         decision=value,
+        authority=current_authority,
+        at=datetime(2026, 9, 17, tzinfo=UTC),
         expected_version=99,
     ) == first
     with pytest.raises(DecisionConflict, match="version changed"):
@@ -129,5 +149,24 @@ def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
             context.snapshot,
             command_id="changed",
             decision=value,
+            authority=current_authority,
+            at=datetime(2026, 9, 17, tzinfo=UTC),
             expected_version=0,
         )
+    assert store.open(tenant, viewer, context.snapshot) == (first,)
+    committed = store.commit(
+        tenant,
+        viewer,
+        context.snapshot,
+        command_id="approve-atlas",
+        decision_id=value.decision_id,
+        chosen_option_id="approve",
+        actor_object_id=person.object_id,
+        authority=current_authority,
+        at=datetime(2026, 9, 17, 1, tzinfo=UTC),
+        expected_version=1,
+    )
+    assert committed.version == 2
+    assert committed.status == "committed"
+    assert committed.chosen_option_id == "approve"
+    assert store.open(tenant, viewer, context.snapshot) == ()

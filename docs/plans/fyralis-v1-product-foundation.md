@@ -137,3 +137,20 @@ checks every referenced Goal and supporting Evidence through the existing access
 then enforces optimistic versioning and exact replay. It stores no State, Route, Gap, Attention, or
 notification effect, and it does not expose a command until the application can select and recheck
 the named active authority binding before writing or committing a Decision.
+
+### Product Decision and Waiting-on-You flow — complete
+
+The product host now accepts `PUT /goals/{goal}/decisions/{decision}`, returns the configured
+actor's current queue from `GET /waiting-on-you`, and commits one declared option through
+`POST /decisions/{decision}/commit`. Creation requires every related Goal to be active, visible,
+and covered by the host's separate Decision scope. The named authority binding must be the current
+visible version, active at the operation time, scope-compatible, and broad enough for every related
+Goal. The request cannot supply its actor or permissions.
+
+Authority writes and Decision writes/commits share a short tenant transaction lock. A commit stores
+the chosen option, trusted actor, and timestamp as a new immutable Decision version; because the
+Waiting-on-You queue is derived from current open versions, the decision record and queue removal
+become visible atomically. Revocation or expiry also removes the item without rewriting the
+Decision, and exact commit retries return the original committed version. This phase does not mutate
+State, Route, Gap, Attention, or notifications: the current Decision options contain descriptions,
+not authorized mutation programs, so applying business changes would invent execution semantics.
