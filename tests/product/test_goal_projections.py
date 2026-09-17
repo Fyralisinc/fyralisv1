@@ -161,6 +161,13 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert [item["route_id"] for item in focus["graph"]["routes"]] == [
         "atlas-security-route"
     ]
+    child_focus_status, child_focus = invoke(
+        app, path=f"/goals/{child['goal']['goal_id']}/focus"
+    )
+    assert child_focus_status == 200
+    assert [item["route_id"] for item in child_focus["graph"]["routes"]] == [
+        "atlas-security-route"
+    ]
     assert not provider.requests
 
 

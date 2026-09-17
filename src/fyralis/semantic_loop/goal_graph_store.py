@@ -59,8 +59,7 @@ class PostgresGoalGraphStore:
             routes=tuple(
                 item
                 for item in routes
-                if item.parent_goal_id == goal_id
-                and {item.parent_goal_id, *item.requirement_goal_ids} <= visible
+                if {item.parent_goal_id, *item.requirement_goal_ids} <= visible
             ),
         )
 
@@ -324,11 +323,12 @@ class PostgresGoalGraphStore:
     ) -> tuple[GoalRouteVersion, ...]:
         cursor.execute(
             "SELECT record,version,created_at FROM ("
-            "SELECT DISTINCT ON (route_id) record,version,created_at,parent_goal_id "
+            "SELECT DISTINCT ON (route_id) record,version,created_at,parent_goal_id,"
+            "requirement_goal_ids "
             "FROM semantic_runs.goal_route_versions WHERE tenant_id=%s "
             "ORDER BY route_id,version DESC"
-            ") AS current WHERE parent_goal_id=%s",
-            (str(tenant_id), goal_id),
+            ") AS current WHERE parent_goal_id=%s OR %s = ANY(requirement_goal_ids)",
+            (str(tenant_id), goal_id, goal_id),
         )
         return tuple(
             PostgresGoalGraphStore._route_version(row)
