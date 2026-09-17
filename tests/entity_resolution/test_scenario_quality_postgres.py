@@ -29,7 +29,7 @@ from fyralis.objects import normalize_alias
 from fyralis.providers import ScriptedProvider
 from tests.evidence.conftest import source_descriptor
 
-ROOT = Path(__file__).resolve().parents[2] / "benchmarks" / "entity_resolution_scenarios_v1"
+ROOT = Path(__file__).resolve().parents[2] / "benchmarks" / "entity_resolution_scenarios_v2"
 
 
 @pytest.mark.postgres
@@ -87,10 +87,9 @@ def test_zero_seed_company_scenarios_pass_quality_and_safety(
             )
             assert observation is not None
             entity_key = _runtime_entity_key(event.event_id, observation)
-            cluster_key = (
-                str(outcome.object_ids[0])
-                if outcome.object_ids
-                else str(outcome.provisional_identity_id or observation.observation_id)
+            cluster_key = str(
+                outcome.provisional_identity_id
+                or (outcome.object_ids[0] if outcome.object_ids else observation.observation_id)
             )
             automatic = outcome.disposition in {
                 EntityResolutionRuntimeDisposition.EXACT_LINKED,
@@ -141,8 +140,8 @@ def test_zero_seed_company_scenarios_pass_quality_and_safety(
     assert score.metrics.provisional_leaks == 0
     assert telemetry.total_jobs == 19
     assert telemetry.running_jobs == 0
-    assert telemetry.promotions == 10
-    assert telemetry.open_provisionals == 4
+    assert telemetry.promotions == 11
+    assert telemetry.open_provisionals == 8
     assert max(elapsed_by_event) < 5.0
     with connection_factory() as measurement_connection:
         growth_row = measurement_connection.execute(
@@ -172,7 +171,7 @@ def test_zero_seed_company_scenarios_pass_quality_and_safety(
         "database_bytes",
     )
     growth = dict(zip(growth_keys, growth_row, strict=True))
-    assert growth["objects"] == 10
+    assert growth["objects"] == 11
     assert growth["runtime_jobs"] == 19
     ordered_elapsed = sorted(elapsed_by_event)
     p95_elapsed = ordered_elapsed[max(0, round(0.95 * len(ordered_elapsed)) - 1)]
@@ -259,7 +258,9 @@ def _runtime_entity_key(event_id, observation) -> str:
     if observation.native_reference is not None:
         reference = observation.native_reference
         return f"native:{reference.source_instance_id}:{reference.namespace}:{reference.value}"
-    if len(observation.candidate_kinds) == 1 and (observation.candidate_kinds[0].value == "person"):
+    if len(observation.candidate_kinds) == 1 and (
+        observation.extraction_method.value == "generic"
+    ):
         return (
             f"surface:{observation.candidate_kinds[0].value}:"
             f"{normalize_alias(observation.mention.text)}"

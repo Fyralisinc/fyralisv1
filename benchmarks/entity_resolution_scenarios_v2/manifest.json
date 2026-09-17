@@ -1,0 +1,23 @@
+{
+  "benchmark_version":"fyralis-er-scenarios-v2",
+  "schema_version":1,
+  "source_count":14,
+  "event_count":20,
+  "scenario_count":7,
+  "required_scenarios":[
+    "access-isolation",
+    "atlas-launch",
+    "homonym-accounts",
+    "malformed-native",
+    "plain-name-reuse",
+    "repository-migration",
+    "vega-incident"
+  ],
+  "files":{
+    "README.md":"da5c1309a12211f9d12725193eb9053067dd72840a7c22388bfce26aab482bd0",
+    "events.jsonl":"231fb930faf38e10be11502c980ab1e66609edf44dfdbca36439436030bf8cef",
+    "oracle.json":"1a39bc5bb86aa06b5295b5cb4984a50a23b21bd0366edbc9fefb96e1c8f207de",
+    "policy.json":"4760d25f717de0bcb68415438c5c295ae085f0fe1ba2811601028193ee5cb194",
+    "sources.json":"01f91a4491d877b06dfe2479d6163aded7197758b33e2f81275f2fb9f3f9db35"
+  }
+}

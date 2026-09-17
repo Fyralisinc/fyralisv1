@@ -1,0 +1,25 @@
+{
+  "mentions": [
+    {"event_id":"SQ001","start":0,"end":7,"object_kind":"person","entity_key":"native:atlas-slack:user_id:U100","allowed_dispositions":["promoted","exact_linked"]},
+    {"event_id":"SQ001","start":21,"end":26,"object_kind":"project","entity_key":"surface:project:atlas","allowed_dispositions":["provisional_open"]},
+    {"event_id":"SQ002","start":0,"end":8,"object_kind":"project","entity_key":"native:atlas-jira:project_key:ATLAS","allowed_dispositions":["promoted","exact_linked"]},
+    {"event_id":"SQ003","start":0,"end":5,"object_kind":"person","entity_key":"native:atlas-github:user_id:gh-100","allowed_dispositions":["promoted","exact_linked"]},
+    {"event_id":"SQ004","start":0,"end":9,"object_kind":"person","entity_key":"surface:person:maya chen","allowed_dispositions":["provisional_open","review_pending"]},
+    {"event_id":"SQ004","start":19,"end":24,"object_kind":"project","entity_key":"surface:project:atlas","allowed_dispositions":["provisional_open"]},
+    {"event_id":"SQ005","start":0,"end":9,"object_kind":"person","entity_key":"surface:person:maya chen","allowed_dispositions":["provisional_open","review_pending"]},
+    {"event_id":"SQ005","start":19,"end":24,"object_kind":"project","entity_key":"surface:project:atlas","allowed_dispositions":["promoted"]},
+    {"event_id":"SQ006","start":0,"end":7,"object_kind":"person","entity_key":"native:vega-slack:user_id:U200","allowed_dispositions":["promoted","exact_linked"]},
+    {"event_id":"SQ006","start":19,"end":23,"object_kind":"project","entity_key":"observation:SQ006:19","allowed_dispositions":["unresolved","review_pending"]},
+    {"event_id":"SQ007","start":0,"end":6,"object_kind":"project","entity_key":"native:vega-jira:project_key:VEGA","allowed_dispositions":["promoted","exact_linked"]},
+    {"event_id":"SQ008","start":0,"end":4,"object_kind":"project","entity_key":"observation:SQ008:0","allowed_dispositions":["unresolved","review_pending"]},
+    {"event_id":"SQ009","start":0,"end":7,"object_kind":"person","entity_key":"native:identity-slack:user_id:U301","allowed_dispositions":["promoted","exact_linked"]},
+    {"event_id":"SQ010","start":0,"end":7,"object_kind":"person","entity_key":"native:identity-slack:user_id:U302","allowed_dispositions":["promoted","exact_linked"]},
+    {"event_id":"SQ011","start":0,"end":7,"object_kind":"person","entity_key":"native:restricted-slack:user_id:U400","allowed_dispositions":["promoted","exact_linked"]},
+    {"event_id":"SQ013","start":0,"end":12,"object_kind":"project","entity_key":"native:migration-github:repository_id:R1","allowed_dispositions":["promoted","exact_linked"]},
+    {"event_id":"SQ014","start":0,"end":16,"object_kind":"project","entity_key":"native:migration-github:repository_id:R2","allowed_dispositions":["promoted","exact_linked"]},
+    {"event_id":"SQ016","start":0,"end":11,"object_kind":"person","entity_key":"surface:person:jordan chen","allowed_dispositions":["provisional_open","review_pending"]},
+    {"event_id":"SQ017","start":0,"end":11,"object_kind":"person","entity_key":"surface:person:jordan chen","allowed_dispositions":["provisional_open","review_pending"]},
+    {"event_id":"SQ018","start":0,"end":11,"object_kind":"project","entity_key":"surface:project:nova bridge","allowed_dispositions":["provisional_open"]},
+    {"event_id":"SQ019","start":0,"end":11,"object_kind":"project","entity_key":"surface:project:nova bridge","allowed_dispositions":["provisional_open"]}
+  ]
+}

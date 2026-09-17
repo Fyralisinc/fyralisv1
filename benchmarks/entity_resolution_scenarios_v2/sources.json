@@ -1,0 +1,16 @@
+[
+  {"tenant_id":"tenant-scenario","source_instance_id":"atlas-slack","source_type":"slack"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"atlas-jira","source_type":"jira"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"atlas-github","source_type":"github"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"atlas-docs-a","source_type":"document"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"atlas-docs-b","source_type":"document"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"vega-slack","source_type":"slack"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"vega-jira","source_type":"jira"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"identity-slack","source_type":"slack"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"restricted-slack","source_type":"slack"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"migration-github","source_type":"github"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"people-docs-a","source_type":"document"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"people-docs-b","source_type":"document"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"project-docs-a","source_type":"document"},
+  {"tenant_id":"tenant-scenario","source_instance_id":"project-docs-b","source_type":"document"}
+]

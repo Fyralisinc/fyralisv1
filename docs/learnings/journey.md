@@ -134,7 +134,10 @@ dated journey entries are append-only and preserve what happened, including mist
   Active composition exposes only resolved/ambiguous state and has no human-review producer,
   recovery call or promotion-store dependency. Historical review contracts, rows and readers are
   preserved for audit. PostgreSQL 17/pgvector migration, ER, Object, composition and workflow proof
-  passes; live-model quality, deployment and production remain inactive.
+  passes. A post-simulation amendment now resolves connector-verified tenant email/project IDs
+  across applications, admits qualified generic project provisionals from documents and Slack,
+  freezes scenario-quality v2, and provides an isolated `gpt-5.6-luna` Responses API adapter.
+  Paid live-model quality, deployment and production remain inactive.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11511,3 +11514,31 @@ four script tests and one semantic fixture-manifest test require absent checked-
 `artifacts/evaluation` corpora, receipts or preflight bytes. No ER, Object, database migration, app
 composition or workflow test failed. Ruff, strict mypy over 154 source files and public-contract
 verification pass on the final tree.
+
+## 2026-09-17 — Company simulation closes cross-app and project-policy gaps
+
+The first real PostgreSQL company simulation processed 20 Slack, Jira, GitHub and document Evidence
+items and persisted ten native canonical Objects, two open person provisionals and seven ambiguity
+cases. It also proved two missing behaviors: Slack `U100`, GitHub `gh-100` and textual “Maya Chen”
+did not share identity authority, while five model-classified generic project cases were vetoed by
+the deterministic effect gate because project provisional formation was not qualified.
+
+Versioned source profiles now accept connector-verified tenant email/project annotations. The
+shared reference is normalized and wins over an overlapping app-local observation; a focused
+PostgreSQL run proves Slack and GitHub evidence with one verified email resolve to the same Object.
+Formation/promotion policy v3 now contains stable generic projects from documents and Slack and
+promotes only after three independent items across two source instances. Multi-kind “Vega” remains
+ambiguous.
+
+The preserved scenario-v1 corpus is superseded for current qualification by frozen scenario-v2,
+which recognizes contained repeated project identities. Its 19 visible events/21 mentions produce
+11 canonical Objects, 14 provisional records, 11 promotions, eight provisional-open outcomes and
+two unresolved multi-kind observations. Mention, candidate, disposition, pairwise and B-cubed
+metrics are 1,000,000 ppm with zero false links, merges, splits, unauthorized exposures or
+provisional leaks.
+
+An OpenAI Responses API adjudicator is now available for the next paid run. It defaults to
+`gpt-5.6-luna`, low reasoning, strict structured output, no response storage and one isolated case
+per call. No external model call, deployment or production traffic occurred in this closeout.
+`todo.md` required no status change: the requested live qualification is the immediate next gate,
+while production remains deferred under TODO-20260809-012.

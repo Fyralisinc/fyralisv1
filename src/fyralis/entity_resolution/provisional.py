@@ -136,6 +136,15 @@ QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY = ProvisionalFormationPolicy(
                     maximum_name_characters=120,
                     maximum_candidate_probability_ppm=199_999,
                 ),
+                ProvisionalFormationRule(
+                    source_profile_id="slack-user",
+                    object_kind=ObjectKind.PROJECT,
+                    allowed_extraction_methods=(ExtractionMethod.GENERIC,),
+                    name_validator_id="generic-entity-name-v1",
+                    minimum_name_characters=2,
+                    maximum_name_characters=120,
+                    maximum_candidate_probability_ppm=199_999,
+                ),
             ),
             key=lambda item: (item.source_profile_id, item.object_kind.value),
         )

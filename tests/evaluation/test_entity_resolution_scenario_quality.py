@@ -7,7 +7,7 @@ from fyralis.evaluation.entity_resolution_scenario_quality import (
     score_scenario_submission,
 )
 
-ROOT = Path(__file__).resolve().parents[2] / "benchmarks" / "entity_resolution_scenarios_v1"
+ROOT = Path(__file__).resolve().parents[2] / "benchmarks" / "entity_resolution_scenarios_v2"
 
 
 def test_frozen_scenario_corpus_and_gold_control_pass_every_metric() -> None:

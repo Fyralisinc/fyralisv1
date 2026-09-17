@@ -115,6 +115,12 @@ QUALIFIED_PROVISIONAL_PROMOTION_POLICY = ProvisionalPromotionPolicy(
                     reviewed_promotion_allowed=True,
                     single_verified_identifier_allowed=True,
                 ),
+                ProvisionalPromotionRule(
+                    source_profile_id="slack-user",
+                    object_kind=ObjectKind.PROJECT,
+                    reviewed_promotion_allowed=True,
+                    single_verified_identifier_allowed=False,
+                ),
             ),
             key=lambda item: (item.source_profile_id, item.object_kind.value),
         )

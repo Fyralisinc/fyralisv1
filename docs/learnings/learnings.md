@@ -4690,3 +4690,14 @@ Future guardrail: give the validated attempt and its deterministic effect separa
 Recover effectless resolved attempts through stable public writer commands, apply Evidence access
 before the recovery bound, and record a fail-closed ambiguous effect when deterministic predecessor
 or lineage checks reject the mutation.
+
+## LRN-20260917-318 — Cross-app equality needs a shared verified identifier, not similar labels
+
+App-local Slack and GitHub identifiers can belong to the same employee while remaining unrelated
+namespaces. A model, embedding or repeated display name cannot safely convert that fact into one
+identity; the first company simulation correctly produced separate Objects.
+
+Future guardrail: require connectors to emit an explicitly profile-authorized tenant identity such
+as a verified corporate email or HR/project identifier. Normalize that reference consistently,
+prefer it over an overlapping local observation, and retain deterministic kind/access/provenance
+checks. When no verified bridge exists, separation is the correct outcome.

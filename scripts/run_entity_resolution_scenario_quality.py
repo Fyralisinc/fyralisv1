@@ -8,7 +8,7 @@ from fyralis.evaluation.entity_resolution_scenario_quality import (
     score_scenario_submission,
 )
 
-DEFAULT_ROOT = Path(__file__).resolve().parents[1] / "benchmarks" / "entity_resolution_scenarios_v1"
+DEFAULT_ROOT = Path(__file__).resolve().parents[1] / "benchmarks" / "entity_resolution_scenarios_v2"
 
 
 def main() -> None:

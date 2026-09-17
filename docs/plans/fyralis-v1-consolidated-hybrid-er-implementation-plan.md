@@ -223,3 +223,28 @@ The work is complete only when:
 - focused tests, migration replay, Ruff and strict mypy pass;
 - unrelated user changes remain unmodified; and
 - the completed branch is pushed and a pull request is opened.
+
+## 2026-09-17 post-simulation amendment — Cross-app bridges and generic projects
+
+The first persisted company simulation exposed two concrete gaps. App-local Slack and GitHub IDs
+for one person remained separate because no authoritative cross-source identifier existed, and the
+LLM could classify a stable generic project as `new_identity` while deterministic provisional
+policy still rejected that Object kind.
+
+The smallest replacement lifecycle is:
+
+- add versioned Slack, Jira and GitHub profiles that accept connector-verified `verified_email` or
+  `verified_project_id` annotations and normalize them into a tenant-scoped source reference;
+- prefer that trusted reference over an overlapping app-local observation, while preserving every
+  earlier profile version and persisted extraction receipt;
+- add generic-project formation/promotion policy v3 for documents and generic project mentions in
+  Slack, retaining the same three-source-item/two-source-instance gate;
+- add a dependency-free OpenAI Responses API adjudicator using isolated strict structured output;
+- supersede the scenario-v1 expectation that repeated stable project names are unrelated with a
+  separately frozen scenario-v2 oracle; preserve v1 byte-for-byte;
+- leave schemas, migrations, canonical Object authority, historical review data and production
+  activation unchanged. No compatibility dual write or cleanup flag is introduced.
+
+Focused extraction/runtime proof must show one verified email resolving across Slack and GitHub,
+and one repeated project promoting only after the independent-Evidence threshold. Scenario v2 must
+retain perfect safety and clustering metrics before a paid live-model run is authorized.
