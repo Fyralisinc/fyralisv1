@@ -4,9 +4,12 @@ from pydantic import ValidationError
 from fyralis.entity_resolution import (
     DEFAULT_SOURCE_IDENTITY_PROFILES,
     GITHUB_IDENTITY_PROFILE,
+    GITHUB_IDENTITY_PROFILE_V2,
     JIRA_PROJECT_PROFILE,
     JIRA_PROJECT_PROFILE_V2,
+    JIRA_PROJECT_PROFILE_V3,
     SLACK_USER_PROFILE,
+    SLACK_USER_PROFILE_V2,
     ExtractionMethod,
     MentionObservationInput,
     NativeIdentityRule,
@@ -67,15 +70,26 @@ def test_default_profiles_are_versioned_mapping_free_and_deterministic() -> None
 
     assert identities == sorted(identities)
     assert DEFAULT_SOURCE_IDENTITY_PROFILES.get("slack-user", 1) == SLACK_USER_PROFILE
-    assert DEFAULT_SOURCE_IDENTITY_PROFILES.for_source_type("github") == (GITHUB_IDENTITY_PROFILE,)
+    assert DEFAULT_SOURCE_IDENTITY_PROFILES.for_source_type("github") == (
+        GITHUB_IDENTITY_PROFILE,
+        GITHUB_IDENTITY_PROFILE_V2,
+    )
     assert DEFAULT_SOURCE_IDENTITY_PROFILES.for_source_type("jira") == (
         JIRA_PROJECT_PROFILE,
         JIRA_PROJECT_PROFILE_V2,
+        JIRA_PROJECT_PROFILE_V3,
+    )
+    assert DEFAULT_SOURCE_IDENTITY_PROFILES.for_source_type("slack") == (
+        SLACK_USER_PROFILE,
+        SLACK_USER_PROFILE_V2,
     )
     assert JIRA_PROJECT_PROFILE.profile_version == 1
     assert len(JIRA_PROJECT_PROFILE.native_rules) == 1
     assert JIRA_PROJECT_PROFILE_V2.profile_version == 2
     assert len(JIRA_PROJECT_PROFILE_V2.native_rules) == 2
+    assert JIRA_PROJECT_PROFILE_V3.profile_version == 3
+    assert GITHUB_IDENTITY_PROFILE_V2.profile_version == 2
+    assert SLACK_USER_PROFILE_V2.profile_version == 2
     assert all(
         "object_id" not in profile.model_dump_json()
         and "threshold" not in profile.model_dump_json()

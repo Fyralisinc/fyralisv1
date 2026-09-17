@@ -29,6 +29,7 @@ from fyralis.entity_resolution.types import (
     SourceIdentityProfile,
 )
 from fyralis.evidence import EvidenceCandidate, EvidenceReader, stable_payload_digest
+from fyralis.foundation import SourceInstanceId
 from fyralis.objects import Mention, ObjectKind, SourceReferenceInput
 
 _MAX_OBSERVATIONS = 256
@@ -67,6 +68,10 @@ _NON_ENTITY_SURFACES = frozenset(
     }
 )
 _LEADING_NON_ENTITY_WORDS = frozenset({"a", "an", "the"})
+TENANT_IDENTITY_SOURCE_INSTANCE = SourceInstanceId("__tenant_identity__")
+TENANT_SCOPED_IDENTITY_NAMESPACES = frozenset(
+    {"verified_email", "verified_person_id", "verified_project_id"}
+)
 
 
 class RuleBasedEnglishMentionExtractor:
@@ -320,6 +325,8 @@ def _native_observation(
     value: str,
     payload_digest: str,
 ) -> MentionObservationInput:
+    tenant_scoped = rule.namespace in TENANT_SCOPED_IDENTITY_NAMESPACES
+    normalized_value = value.strip().casefold() if rule.namespace == "verified_email" else value
     annotation_digest = _digest(
         {
             "end": end,
@@ -328,7 +335,7 @@ def _native_observation(
             "rule_id": rule.rule_id,
             "start": start,
             "surface": surface,
-            "value": value,
+            "value": normalized_value,
         }
     )
     return MentionObservationInput(
@@ -338,9 +345,13 @@ def _native_observation(
         extractor_version=profile.parser_version,
         candidate_kinds=rule.allowed_kinds,
         native_reference=SourceReferenceInput(
-            source_instance_id=candidate.source_instance_id,
+            source_instance_id=(
+                TENANT_IDENTITY_SOURCE_INSTANCE
+                if tenant_scoped
+                else candidate.source_instance_id
+            ),
             namespace=rule.namespace,
-            value=value,
+            value=normalized_value,
         ),
         source_rule_id=rule.rule_id,
         source_annotation_digest=annotation_digest,
@@ -353,7 +364,28 @@ def _reconcile(
 ) -> tuple[tuple[MentionObservationInput, ...], tuple[ExtractionDiagnostic, ...]]:
     selected: list[MentionObservationInput] = []
     diagnostics: list[ExtractionDiagnostic] = []
+    tenant_scoped_spans = {
+        observation.mention
+        for observation in native
+        if observation.native_reference is not None
+        and observation.native_reference.source_instance_id
+        == TENANT_IDENTITY_SOURCE_INSTANCE
+    }
     for observation in sorted(native, key=_observation_order):
+        if (
+            observation.mention in tenant_scoped_spans
+            and observation.native_reference is not None
+            and observation.native_reference.source_instance_id
+            != TENANT_IDENTITY_SOURCE_INSTANCE
+        ):
+            _append_diagnostic(
+                diagnostics,
+                _span_diagnostic(
+                    ExtractionDiagnosticCode.DUPLICATE_OBSERVATION_DROPPED,
+                    observation,
+                ),
+            )
+            continue
         duplicate = next(
             (
                 current

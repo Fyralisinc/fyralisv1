@@ -398,6 +398,98 @@ def test_zero_seed_runtime_promotes_native_identity_without_seed_mapping(
 
 
 @pytest.mark.postgres
+def test_zero_seed_runtime_resolves_verified_identity_across_apps(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tenant: TenantId,
+) -> None:
+    application = compose_runtime(
+        connection_factory,
+        ScriptedProvider(()),
+        clock=FrozenClock(instant),
+        entity_resolution_config=_config(
+            EntityResolutionRuntimeActivation.QUALIFIED_ZERO_SEED
+        ),
+    )
+    assert application.entity_resolution is not None
+    principal = _principal(tenant)
+    for source, source_type in (("company-slack", "slack"), ("company-github", "github")):
+        application.evidence.register_source(
+            source_descriptor(
+                tenant,
+                source,
+                RevisionCapability.IMMUTABLE_EVENT,
+            ).model_copy(update={"source_type": source_type})
+        )
+
+    slack_annotation = json.dumps(
+        [
+            {
+                "namespace": "verified_email",
+                "value": "maya.chen@acme.com",
+                "surface": "<@U100>",
+                "start": 0,
+                "end": 7,
+            }
+        ],
+        separators=(",", ":"),
+    )
+    github_annotation = slack_annotation.replace(
+        '"surface":"<@U100>","start":0,"end":7',
+        '"surface":"@maya","start":0,"end":5',
+    )
+    slack = candidate(
+        tenant,
+        "company-slack",
+        "message-1",
+        "1",
+        content="<@U100> approved the launch.",
+    ).model_copy(
+        update={"attributes": (("identity_annotations.v1", slack_annotation),)}
+    )
+    github = candidate(
+        tenant,
+        "company-github",
+        "pull-1",
+        "1",
+        content="@maya approved the pull request.",
+    ).model_copy(
+        update={"attributes": (("identity_annotations.v1", github_annotation),)}
+    )
+
+    outcomes = []
+    for index, evidence_candidate in enumerate((slack, github), start=1):
+        evidence = application.evidence.append(
+            evidence_candidate,
+            f"cross-app-append-{index}",
+        ).evidence
+        outcomes.append(
+            application.entity_resolution.runtime.process(
+                ProcessEvidenceResolutionRequest(
+                    tenant_id=tenant,
+                    evidence_id=evidence.evidence_id,
+                    principal=principal,
+                )
+            ).receipt.outcomes[0]
+        )
+
+    assert outcomes[0].disposition == EntityResolutionRuntimeDisposition.PROMOTED
+    assert outcomes[1].disposition == EntityResolutionRuntimeDisposition.EXACT_LINKED
+    assert outcomes[0].object_ids == outcomes[1].object_ids
+    resolved = application.objects.resolve_source_reference(
+        tenant,
+        SourceReferenceInput(
+            source_instance_id="__tenant_identity__",
+            namespace="verified_email",
+            value="maya.chen@acme.com",
+        ),
+        principal,
+    )
+    assert resolved is not None
+    assert (resolved.object_id,) == outcomes[0].object_ids
+
+
+@pytest.mark.postgres
 def test_zero_seed_runtime_contains_plain_name_and_records_no_mention(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,

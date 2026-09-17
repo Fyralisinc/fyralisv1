@@ -3,8 +3,10 @@ from datetime import UTC, datetime
 
 from fyralis.entity_resolution import (
     GITHUB_IDENTITY_PROFILE,
+    GITHUB_IDENTITY_PROFILE_V2,
     JIRA_PROJECT_PROFILE,
     SLACK_USER_PROFILE,
+    SLACK_USER_PROFILE_V2,
     ExtractionDiagnosticCode,
     ExtractionMethod,
     GenericMentionProposal,
@@ -13,7 +15,7 @@ from fyralis.entity_resolution import (
 )
 from fyralis.evidence import EvidenceCandidate, EvidenceKind
 from fyralis.foundation import AccessLabel, SourceInstanceId, TenantId
-from fyralis.objects import Mention, ObjectKind
+from fyralis.objects import Mention, ObjectKind, SourceReferenceInput
 
 
 def _candidate(
@@ -97,6 +99,53 @@ def test_structured_annotation_is_exact_and_rejects_wrong_canonical_span() -> No
     assert invalid.diagnostics[0].code == (
         ExtractionDiagnosticCode.NATIVE_ANNOTATION_SPAN_REJECTED
     )
+
+
+def test_verified_email_is_tenant_scoped_and_supersedes_overlapping_local_id() -> None:
+    slack_annotation = json.dumps(
+        [
+            {
+                "namespace": "verified_email",
+                "value": "Maya.Chen@Acme.COM",
+                "surface": "<@U100>",
+                "start": 0,
+                "end": 7,
+            }
+        ],
+        separators=(",", ":"),
+    )
+    github_annotation = slack_annotation.replace(
+        '"surface":"<@U100>","start":0,"end":7',
+        '"surface":"@maya","start":0,"end":5',
+    )
+
+    slack = extract_candidate_mentions(
+        _candidate(
+            "<@U100> approved.",
+            attributes=(("identity_annotations.v1", slack_annotation),),
+        ),
+        SLACK_USER_PROFILE_V2,
+    )
+    github = extract_candidate_mentions(
+        _candidate(
+            "@maya approved.",
+            source="github-acme",
+            attributes=(("identity_annotations.v1", github_annotation),),
+        ),
+        GITHUB_IDENTITY_PROFILE_V2,
+    )
+
+    assert len(slack.observations) == 1
+    assert len(github.observations) == 1
+    assert slack.observations[0].native_reference == github.observations[0].native_reference
+    assert slack.observations[0].native_reference == SourceReferenceInput(
+        source_instance_id="__tenant_identity__",
+        namespace="verified_email",
+        value="maya.chen@acme.com",
+    )
+    assert ExtractionDiagnosticCode.DUPLICATE_OBSERVATION_DROPPED in {
+        item.code for item in slack.diagnostics
+    }
 
 
 def test_malformed_native_attributes_are_a_bounded_nonbinding_outcome() -> None:

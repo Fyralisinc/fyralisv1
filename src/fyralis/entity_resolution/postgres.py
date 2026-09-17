@@ -19,7 +19,11 @@ from fyralis.entity_resolution.errors import (
     ShadowScoreCommandConflict,
     SourceIdentityProfileMismatch,
 )
-from fyralis.entity_resolution.extraction import extract_native_mentions
+from fyralis.entity_resolution.extraction import (
+    TENANT_IDENTITY_SOURCE_INSTANCE,
+    TENANT_SCOPED_IDENTITY_NAMESPACES,
+    extract_native_mentions,
+)
 from fyralis.entity_resolution.payload import (
     candidate_set_content_digest,
     candidate_set_id_for,
@@ -988,7 +992,14 @@ def _validate_observations(
                 "source-native observation uses a rule outside its source profile"
             )
         reference = observation.native_reference
-        if reference.source_instance_id != evidence.candidate.source_instance_id:
+        source_instance_matches = (
+            reference.source_instance_id == evidence.candidate.source_instance_id
+            or (
+                reference.source_instance_id == TENANT_IDENTITY_SOURCE_INSTANCE
+                and reference.namespace in TENANT_SCOPED_IDENTITY_NAMESPACES
+            )
+        )
+        if not source_instance_matches:
             raise SourceIdentityProfileMismatch(
                 "source-native reference belongs to another source instance"
             )

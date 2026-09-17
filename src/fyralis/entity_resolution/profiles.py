@@ -101,6 +101,35 @@ SLACK_USER_PROFILE = SourceIdentityProfile(
     ),
 )
 
+SLACK_USER_PROFILE_V2 = SourceIdentityProfile(
+    profile_id="slack-user",
+    profile_version=2,
+    source_type="slack",
+    parser_id="fyralis.slack-native",
+    parser_version="2",
+    normalizer_version="evidence-content-v1",
+    native_rules=(
+        NativeIdentityRule(
+            rule_id="slack-user-token",
+            syntax=NativeIdentitySyntax.TOKEN_PATTERN,
+            selector=r"<@(?P<value>[A-Z0-9]+)(?:\|[^>]+)?>",
+            namespace="user_id",
+            allowed_kinds=(ObjectKind.PERSON,),
+            identity_bearing=True,
+            single_identifier_promotion_eligible=True,
+        ),
+        NativeIdentityRule(
+            rule_id="slack-verified-email-annotation",
+            syntax=NativeIdentitySyntax.ATTRIBUTE_ANNOTATIONS,
+            selector="identity_annotations.v1",
+            namespace="verified_email",
+            allowed_kinds=(ObjectKind.PERSON,),
+            identity_bearing=True,
+            single_identifier_promotion_eligible=True,
+        ),
+    ),
+)
+
 JIRA_PROJECT_PROFILE = SourceIdentityProfile(
     profile_id="jira-project",
     profile_version=1,
@@ -150,6 +179,44 @@ JIRA_PROJECT_PROFILE_V2 = SourceIdentityProfile(
     ),
 )
 
+JIRA_PROJECT_PROFILE_V3 = SourceIdentityProfile(
+    profile_id="jira-project",
+    profile_version=3,
+    source_type="jira",
+    parser_id="fyralis.jira-native",
+    parser_version="3",
+    normalizer_version="evidence-content-v1",
+    native_rules=(
+        NativeIdentityRule(
+            rule_id="jira-project-annotation",
+            syntax=NativeIdentitySyntax.ATTRIBUTE_ANNOTATIONS,
+            selector="identity_annotations.v1",
+            namespace="project_key",
+            allowed_kinds=(ObjectKind.PROJECT,),
+            identity_bearing=True,
+            single_identifier_promotion_eligible=True,
+        ),
+        NativeIdentityRule(
+            rule_id="jira-project-key",
+            syntax=NativeIdentitySyntax.TOKEN_PATTERN,
+            selector=r"(?<![A-Z0-9])(?P<value>[A-Z][A-Z0-9]+)-[0-9]+(?![A-Z0-9])",
+            namespace="project_key",
+            allowed_kinds=(ObjectKind.PROJECT,),
+            identity_bearing=True,
+            single_identifier_promotion_eligible=True,
+        ),
+        NativeIdentityRule(
+            rule_id="jira-verified-project-annotation",
+            syntax=NativeIdentitySyntax.ATTRIBUTE_ANNOTATIONS,
+            selector="identity_annotations.v1",
+            namespace="verified_project_id",
+            allowed_kinds=(ObjectKind.PROJECT,),
+            identity_bearing=True,
+            single_identifier_promotion_eligible=True,
+        ),
+    ),
+)
+
 GITHUB_IDENTITY_PROFILE = SourceIdentityProfile(
     profile_id="github-identity",
     profile_version=1,
@@ -179,6 +246,36 @@ GITHUB_IDENTITY_PROFILE = SourceIdentityProfile(
     ),
 )
 
+GITHUB_IDENTITY_PROFILE_V2 = SourceIdentityProfile(
+    profile_id="github-identity",
+    profile_version=2,
+    source_type="github",
+    parser_id="fyralis.github-native",
+    parser_version="2",
+    normalizer_version="evidence-content-v1",
+    native_rules=(
+        *GITHUB_IDENTITY_PROFILE.native_rules,
+        NativeIdentityRule(
+            rule_id="github-verified-email-annotation",
+            syntax=NativeIdentitySyntax.ATTRIBUTE_ANNOTATIONS,
+            selector="identity_annotations.v1",
+            namespace="verified_email",
+            allowed_kinds=(ObjectKind.PERSON,),
+            identity_bearing=True,
+            single_identifier_promotion_eligible=True,
+        ),
+        NativeIdentityRule(
+            rule_id="github-verified-project-annotation",
+            syntax=NativeIdentitySyntax.ATTRIBUTE_ANNOTATIONS,
+            selector="identity_annotations.v1",
+            namespace="verified_project_id",
+            allowed_kinds=(ObjectKind.PROJECT,),
+            identity_bearing=True,
+            single_identifier_promotion_eligible=True,
+        ),
+    ),
+)
+
 GENERIC_DOCUMENT_PROFILE = SourceIdentityProfile(
     profile_id="generic-document",
     profile_version=1,
@@ -192,8 +289,11 @@ DEFAULT_SOURCE_IDENTITY_PROFILES = SourceIdentityProfileCatalog(
     (
         GENERIC_DOCUMENT_PROFILE,
         GITHUB_IDENTITY_PROFILE,
+        GITHUB_IDENTITY_PROFILE_V2,
         JIRA_PROJECT_PROFILE,
         JIRA_PROJECT_PROFILE_V2,
+        JIRA_PROJECT_PROFILE_V3,
         SLACK_USER_PROFILE,
+        SLACK_USER_PROFILE_V2,
     )
 )
