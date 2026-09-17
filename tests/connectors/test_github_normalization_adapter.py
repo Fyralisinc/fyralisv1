@@ -168,16 +168,19 @@ def test_sealed_capture_normalizes_initial_work_corpus_deterministically(tmp_pat
             outcome(page("review_comments.json", GitHubCollectionV1.REVIEW_COMMENTS)),
         ),
     )
-    assert len(outputs) == 5
+    assert len(outputs) == 8
     envelopes = tuple(deserialize_normalized_envelope(item.payload) for item in outputs)
     assert [item.root.payload.source_item_key for item in envelopes] == [
         "issue/81001",
+        "issue/81001/provider-lifecycle",
         "issue-comment/33001",
         "pull-request/94001",
+        "pull-request/94001/provider-lifecycle",
         "pull-review/44001",
+        "pull-review/44001/provider-disposition",
         "pull-review-comment/55001",
     ]
-    pr = envelopes[2].root.payload
+    pr = envelopes[3].root.payload
     assert pr.content.startswith("Pull request #94: Café retry policy")
     assert "Labels: payments, reliability" in pr.content
     assert pr.author_locator == "github:user:78241"
@@ -185,6 +188,21 @@ def test_sealed_capture_normalizes_initial_work_corpus_deterministically(tmp_pat
     assert pr.primary_object_claim.reference_namespace == "github.repository.id"
     assert pr.primary_object_claim.reference_value == "501"
     assert pr.source_updated_at == datetime(2026, 9, 15, 12, 5, tzinfo=UTC)
+
+    lifecycle = envelopes[4].root.payload
+    assert lifecycle.content == (
+        "GitHub pull request #94 provider lifecycle\nRepository ID: 501\nState: closed"
+    )
+    assert lifecycle.author_locator is None
+    assert dict(lifecycle.attributes) == {
+        "github_number": "94",
+        "github_state": "closed",
+    }
+
+    disposition = envelopes[6].root.payload
+    assert disposition.content.startswith("GitHub pull request #94 submitted review disposition\n")
+    assert "State: approved" in disposition.content
+    assert disposition.author_locator is None
 
     replay = normalize_github_capture_v1(
         sealed(tmp_path, ()),
@@ -209,7 +227,12 @@ def test_exact_history_work_collections_share_work_item_semantics(
     assert {
         deserialize_normalized_envelope(item.payload).root.payload.source_item_key
         for item in outputs
-    } == {"issue/81001", "pull-request/94001"}
+    } == {
+        "issue/81001",
+        "issue/81001/provider-lifecycle",
+        "pull-request/94001",
+        "pull-request/94001/provider-lifecycle",
+    }
 
 
 def test_parent_scoped_comment_must_match_custody_parent(tmp_path: Path) -> None:
@@ -243,6 +266,9 @@ def test_adapter_produces_stable_evidence_and_keeps_wire_bytes_separate(tmp_path
     assert isinstance(adapted, AdaptedEvidenceCommandV1)
     assert adapted.candidate.kind is EvidenceKind.TICKET
     assert adapted.candidate.source_item_key == "pull-request/94001"
+    assert dict(adapted.candidate.attributes)["native_signal_type"] == (
+        "github.pull_request.authored_content"
+    )
     assert adapted.candidate.attributes[-5:] == (
         ("source_primary_claim_kind", "source_grounded_primary_object"),
         ("source_primary_object_kind", "repository"),
@@ -251,6 +277,70 @@ def test_adapter_produces_stable_evidence_and_keeps_wire_bytes_separate(tmp_path
         ("source_primary_relationship", "pr_targets_repository"),
     )
     assert outputs[0].payload != canonical_evidence_candidate_bytes(adapted.candidate)
+
+
+def test_trusted_adapter_separates_authored_reports_from_provider_facts(tmp_path: Path) -> None:
+    outputs = normalized(
+        tmp_path,
+        (
+            outcome(page("work_items.json", GitHubCollectionV1.WORK_ITEMS)),
+            outcome(
+                page(
+                    "pull_reviews.json",
+                    GitHubCollectionV1.PULL_REVIEWS,
+                    parent_number=94,
+                )
+            ),
+            outcome(page("issue_comments.json", GitHubCollectionV1.ISSUE_COMMENTS)),
+            outcome(page("review_comments.json", GitHubCollectionV1.REVIEW_COMMENTS)),
+        ),
+    )
+    signal_types = {}
+    for output in outputs:
+        envelope = deserialize_normalized_envelope(output.payload)
+        adapted = adapt_github_snapshot_v1(
+            envelope, authority=trusted(), active_descriptor=descriptor()
+        )
+        assert isinstance(adapted, AdaptedEvidenceCommandV1)
+        signal_types[adapted.candidate.source_item_key] = dict(adapted.candidate.attributes)[
+            "native_signal_type"
+        ]
+
+    assert signal_types == {
+        "issue/81001": "github.issue.authored_content",
+        "issue/81001/provider-lifecycle": "github.issue.provider_lifecycle",
+        "issue-comment/33001": "github.issue_comment.authored_content",
+        "pull-request/94001": "github.pull_request.authored_content",
+        "pull-request/94001/provider-lifecycle": "github.pull_request.provider_lifecycle",
+        "pull-review/44001": "github.pull_request_review.authored_content",
+        "pull-review/44001/provider-disposition": (
+            "github.pull_request_review.provider_disposition"
+        ),
+        "pull-review-comment/55001": ("github.pull_request_review_comment.authored_content"),
+    }
+
+
+def test_adapter_rejects_forged_provider_fact_content(tmp_path: Path) -> None:
+    output = next(
+        item
+        for item in normalized(
+            tmp_path,
+            (outcome(page("work_items.json", GitHubCollectionV1.WORK_ITEMS)),),
+        )
+        if deserialize_normalized_envelope(item.payload).root.payload.source_item_key
+        == "issue/81001/provider-lifecycle"
+    )
+    envelope = deserialize_normalized_envelope(output.payload)
+    payload = envelope.root.payload.model_copy(
+        update={"content": "GitHub issue #81 provider lifecycle\nState: closed"}
+    )
+    forged = envelope.model_copy(
+        update={"root": envelope.root.model_copy(update={"payload": payload})}
+    )
+
+    rejected = adapt_github_snapshot_v1(forged, authority=trusted(), active_descriptor=descriptor())
+
+    assert rejected.reason is AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH
 
 
 def test_raw_payload_volatility_does_not_change_evidence_bytes(tmp_path: Path) -> None:
@@ -416,6 +506,15 @@ def test_adapter_rejects_stale_authority_and_reserved_source_attributes(tmp_path
     rejected = adapt_github_snapshot_v1(forged, authority=trusted(), active_descriptor=descriptor())
     assert rejected.reason == "reserved_attribute_namespace_collision"
 
+    payload = envelope.root.payload.model_copy(
+        update={"attributes": (("native_signal_type", "forged"),)}
+    )
+    forged = envelope.model_copy(
+        update={"root": envelope.root.model_copy(update={"payload": payload})}
+    )
+    rejected = adapt_github_snapshot_v1(forged, authority=trusted(), active_descriptor=descriptor())
+    assert rejected.reason == "reserved_attribute_namespace_collision"
+
 
 def test_adapter_rejects_a_kind_relationship_mismatch(tmp_path: Path) -> None:
     output = normalized(
@@ -433,6 +532,15 @@ def test_adapter_rejects_a_kind_relationship_mismatch(tmp_path: Path) -> None:
     rejected = adapt_github_snapshot_v1(forged, authority=trusted(), active_descriptor=descriptor())
     assert rejected.reason is AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH
 
+    payload = envelope.root.payload.model_copy(
+        update={"source_item_key": "issue/81001/provider-disposition"}
+    )
+    forged = envelope.model_copy(
+        update={"root": envelope.root.model_copy(update={"payload": payload})}
+    )
+    rejected = adapt_github_snapshot_v1(forged, authority=trusted(), active_descriptor=descriptor())
+    assert rejected.reason is AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH
+
 
 def test_same_display_login_never_merges_exact_github_actors(tmp_path: Path) -> None:
     outputs = normalized(
@@ -444,7 +552,9 @@ def test_same_display_login_never_merges_exact_github_actors(tmp_path: Path) -> 
     }
     assert authors == {
         "issue/81001": "github:user:78242",
+        "issue/81001/provider-lifecycle": None,
         "pull-request/94001": "github:user:78241",
+        "pull-request/94001/provider-lifecycle": None,
     }
 
 

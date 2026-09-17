@@ -16995,6 +16995,7 @@
           "primary_object_claim_mismatch",
           "access_assertion_mismatch",
           "reserved_attribute_namespace_collision",
+          "native_signal_semantics_mismatch",
           "command_domain_mismatch",
           "command_assertion_mismatch"
         ],

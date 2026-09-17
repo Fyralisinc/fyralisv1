@@ -9365,3 +9365,28 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Repository snapshots separate, but the operator, PR branch comparison, live quality ablation and
   precise Rust/Go cross-file/call coverage remain separately measured boundaries. No production
   transport, webhook, deployment or code-to-State route is added.
+
+## DEC-20260917-317 — Separate GitHub authored reports from provider-owned facts
+
+- Status: accepted and implemented for the GH-K4 local/sanitized company-test boundary; live
+  provider compatibility and production activation remain unapproved.
+- Authority: on 2026-09-17 the project/change owner approved the recommended model-layer direction:
+  GitHub issue/pull-request lifecycle and submitted review disposition may be governing facts;
+  issue/PR bodies, comments and review text remain attributed reports; code remains noncanonical
+  context and cannot independently establish State.
+- Decision: assign catalog-governed attributed-report signal types to the existing issue, issue
+  comment, pull request, submitted-review and inline-review Evidence. For each issue and pull
+  request, normalize a separate provider-lifecycle Evidence projection; for each submitted review,
+  normalize a separate provider-disposition projection. Only those narrow machine projections have
+  a governing-fact ceiling. The trusted GitHub adapter derives every signal type from the validated
+  relationship and exact source-item shape; source attributes cannot supply or override it.
+- Reason: one epistemic ceiling applies to an entire Evidence item. Giving a mixed issue or review
+  record governing authority would allow human prose to be promoted as a machine fact, while
+  marking everything attributed would discard the useful authority of GitHub's own lifecycle and
+  submitted-disposition fields.
+- Consequences: five sanitized provider objects now produce eight deterministic Evidence candidates.
+  Existing authored source-item keys are preserved, while provider facts receive explicit suffixes
+  and no author attribution. Because adding a trusted signal type changes canonical Evidence bytes,
+  pre-GH-K4 disposable trial databases must be rebuilt rather than dual-read or silently rewritten;
+  historical receipts remain evidence. No schema, migration, runtime dependency, production
+  transport, code-as-Evidence path or admission weakening is introduced.

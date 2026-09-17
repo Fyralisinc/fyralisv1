@@ -2315,3 +2315,26 @@ GH-K3 does not authorize inferred GitHub signal semantics. A later model-layer d
 epistemic ceilings for GitHub record classes before another A/B. That rerun must freeze genuinely
 code-dependent cases and require actual code-tool receipts; ordinary wording variance without tool
 use is not graph value.
+
+## 66. GH-K4 GitHub signal-semantics implementation record
+
+The project/change owner approved the missing semantic policy after GH-K3. Human-authored issue and
+pull-request content, issue comments, submitted-review text and inline review comments are governed
+at the `attributed_report` ceiling. GitHub's own issue/PR open-or-closed lifecycle and a submitted
+review's disposition at its named commit may be `governing_fact`, but only for that exact
+source-local fact. Neither class establishes code correctness, merge, deployment or broader Project
+status. Code remains noncanonical context and cannot independently justify State.
+
+The implementation does not give a mixed issue or review one broad authority label. It preserves
+the existing authored record and emits a second authorless provider-fact projection for issue/PR
+lifecycle or submitted-review disposition. The trusted adapter derives one of eight exact catalog
+types from the validated relationship and source-item shape after rejecting source-supplied
+`native_signal_type`. Five sanitized provider objects therefore yield eight deterministic Evidence
+candidates. No schema, migration, dependency, production transport or Think activation is added.
+
+The contract intentionally changes canonical bytes for newly adapted authored Evidence because the
+trusted signal type is part of its attributes. There is no dual-read compatibility path: pre-GH-K4
+local trial databases are disposable and must be rebuilt, while historical receipts remain
+unchanged evidence. A subsequent GH-K5 comparison must use fresh isolated databases, equal inputs
+and budgets, a genuinely code-dependent case, and actual code-tool receipts before claiming graph
+value.

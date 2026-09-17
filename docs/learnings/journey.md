@@ -79,8 +79,10 @@ dated journey entries are append-only and preserve what happened, including mist
   registered Repository/commit/generation and principal access select the scope; lexical and exact
   symbol candidates plus bounded structural neighbors return actual cited source. Code remains
   noncanonical and cannot independently justify State. Provider-free Rust/Go and PostgreSQL gates
-  pass. GH-K3's first sanitized A/B produced no code-tool call and no admitted State because GitHub
-  Evidence lacks governed signal types, so graph-assisted quality remains unproved. GH-J13–J16 and
+  pass. GH-K3's first sanitized A/B produced no code-tool call and no admitted State. GH-K4 now
+  separates human-authored GitHub records from narrow provider lifecycle/disposition projections,
+  assigns eight trusted catalog signal types, and preserves code as noncanonical context. The
+  sanitized rerun remains the next gate, so graph-assisted quality is still unproved. GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
   was neither required for the company-data GitHub test nor justified by a shared SaaS control
@@ -16461,3 +16463,26 @@ Lifecycle accounting:
   ceilings, tenant/Repository authority and all production gates.
 - Deferred: defining GitHub signal semantics is an owner-approved model-layer decision; a new A/B
   must require actual code retrieval before claiming quality value.
+
+## 2026-09-17 — Completed GH-K4 GitHub signal-semantics separation
+
+Tests first froze eight exact GitHub signal types and the missing separation between authored prose
+and provider-owned facts. The five-record sanitized corpus now normalizes to eight candidates: the
+five existing authored records plus issue lifecycle, pull-request lifecycle and submitted-review
+disposition projections. Only the three narrow authorless machine projections can support a
+governing fact. The trusted adapter derives each type from an exact validated item shape and rejects
+source attempts to supply the reserved signal attribute.
+
+Lifecycle accounting:
+
+- Added: eight governed catalog definitions, three deterministic provider-fact projections and
+  focused separation/forgery tests.
+- Modified: the GitHub normalizer and adapter now emit and assign the approved signal semantics.
+- Superseded: the untyped mixed-record-only normalized contract for new local trials.
+- Retired or deleted: no historical receipt; pre-GH-K4 disposable trial databases must be rebuilt
+  rather than migrated or dual-read.
+- Preserved: source identities for authored records, command derivation, canonical digest rules,
+  fail-closed State admission, code-as-context-only policy, batching, schemas, other sources and all
+  production gates.
+- Deferred: GH-K5 must run a fresh equal-budget, code-dependent sanitized comparison and obtain
+  actual code-tool receipts before any graph-quality claim.

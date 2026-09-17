@@ -24,6 +24,7 @@ class AdapterRejectionReasonV1(StrEnum):
     PRIMARY_OBJECT_CLAIM_MISMATCH = "primary_object_claim_mismatch"
     ACCESS_ASSERTION_MISMATCH = "access_assertion_mismatch"
     RESERVED_ATTRIBUTE_NAMESPACE_COLLISION = "reserved_attribute_namespace_collision"
+    NATIVE_SIGNAL_SEMANTICS_MISMATCH = "native_signal_semantics_mismatch"
     COMMAND_DOMAIN_MISMATCH = "command_domain_mismatch"
     COMMAND_ASSERTION_MISMATCH = "command_assertion_mismatch"
 

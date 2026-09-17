@@ -204,9 +204,51 @@ def normalize_github_capture_v1(
         key=lambda pair: (_ORDER[pair[0].resource_kind], int(pair[0].provider_resource_id))
     )
     return tuple(
-        _output(record, receipt, authority, producer_versions, normalized_at)
+        output
         for record, receipt in records
+        for output in _outputs(record, receipt, authority, producer_versions, normalized_at)
     )
+
+
+def _outputs(
+    record: GitHubWorkRecordV1,
+    receipt: TrialRawReceiptV1,
+    authority: TrustedGitHubAuthorityV1,
+    versions: ProducerVersionsV1,
+    normalized_at: datetime,
+) -> tuple[NormalizationOutputV1, ...]:
+    outputs = [
+        _output(
+            record,
+            receipt,
+            authority,
+            versions,
+            normalized_at,
+            source_item_key=record.source_item_key,
+            content=record.semantic_content,
+            author_locator=(
+                None if record.actor is None else f"github:user:{record.actor.reference_value}"
+            ),
+            attributes=record.source_attributes,
+        )
+    ]
+    fact = _provider_fact_projection(record)
+    if fact is not None:
+        source_item_key, content, attributes = fact
+        outputs.append(
+            _output(
+                record,
+                receipt,
+                authority,
+                versions,
+                normalized_at,
+                source_item_key=source_item_key,
+                content=content,
+                author_locator=None,
+                attributes=attributes,
+            )
+        )
+    return tuple(outputs)
 
 
 def _output(
@@ -215,6 +257,11 @@ def _output(
     authority: TrustedGitHubAuthorityV1,
     versions: ProducerVersionsV1,
     normalized_at: datetime,
+    *,
+    source_item_key: str,
+    content: str,
+    author_locator: str | None,
+    attributes: tuple[tuple[str, str], ...],
 ) -> NormalizationOutputV1:
     installation = authority.installation
     access = next(
@@ -228,7 +275,7 @@ def _output(
     if access is None:
         raise ValueError("GitHub Repository has no trusted access assertion")
     command = derive_evidence_append_command_assertion_v1(
-        installation, source_item_key=record.source_item_key, revision_key=record.revision_key
+        installation, source_item_key=source_item_key, revision_key=record.revision_key
     )
     claim = record.primary_repository_claim
     envelope = NormalizedEnvelopeV1(
@@ -258,7 +305,7 @@ def _output(
             normalized_at=normalized_at,
             payload=EvidenceSnapshotPayloadV1(
                 operation="upsert_snapshot",
-                source_item_key=record.source_item_key,
+                source_item_key=source_item_key,
                 revision_key=record.revision_key,
                 predecessor_revision_key=None,
                 revision_order=None
@@ -266,17 +313,15 @@ def _output(
                 else _micros(record.source_updated_at),
                 revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
                 kind=_evidence_kind(record.resource_kind),
-                content=record.semantic_content,
+                content=content,
                 source_created_at=record.source_created_at,
                 source_updated_at=record.source_updated_at,
-                author_locator=None
-                if record.actor is None
-                else f"github:user:{record.actor.reference_value}",
+                author_locator=author_locator,
                 source_locator=record.source_locator,
                 access_assertion=AccessAssertionV1(
                     tenant_id=access.tenant_id, required_compartments=access.required_compartments
                 ),
-                attributes=record.source_attributes,
+                attributes=attributes,
                 primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
                     claim_kind=claim.claim_kind,
                     relationship=cast(Any, claim.relationship.value),
@@ -293,6 +338,51 @@ def _output(
         message_key=command.command_basis_digest,
         payload=serialize_normalized_envelope_v1(envelope),
     )
+
+
+def _provider_fact_projection(
+    record: GitHubWorkRecordV1,
+) -> tuple[str, str, tuple[tuple[str, str], ...]] | None:
+    attributes = dict(record.source_attributes)
+    if record.resource_kind in {
+        GitHubResourceKindV1.ISSUE,
+        GitHubResourceKindV1.PULL_REQUEST,
+    }:
+        number = attributes["github_number"]
+        state = attributes["github_state"]
+        label = "issue" if record.resource_kind is GitHubResourceKindV1.ISSUE else "pull request"
+        return (
+            f"{record.source_item_key}/provider-lifecycle",
+            "\n".join(
+                (
+                    f"GitHub {label} #{number} provider lifecycle",
+                    f"Repository ID: {record.repository_id}",
+                    f"State: {state}",
+                )
+            ),
+            (("github_number", number), ("github_state", state)),
+        )
+    if record.resource_kind is GitHubResourceKindV1.PULL_REQUEST_REVIEW:
+        parent = attributes["github_parent_number"]
+        state = attributes["github_review_state"]
+        commit = attributes["github_commit_sha"]
+        return (
+            f"{record.source_item_key}/provider-disposition",
+            "\n".join(
+                (
+                    f"GitHub pull request #{parent} submitted review disposition",
+                    f"Repository ID: {record.repository_id}",
+                    f"State: {state}",
+                    f"Commit: {commit}",
+                )
+            ),
+            (
+                ("github_commit_sha", commit),
+                ("github_parent_number", parent),
+                ("github_review_state", state),
+            ),
+        )
+    return None
 
 
 def _work_record(
