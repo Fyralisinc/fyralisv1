@@ -3,6 +3,26 @@
 Material behavioral and architectural choices are recorded here with stable IDs. Entries are
 append-only; when a decision changes, mark its status and add a new superseding decision.
 
+## DEC-20260917-001 — Derive Waiting-on-You from explicit open decisions and current authority
+
+- Status: accepted
+- Context: the product must show where execution cannot proceed without one person, but a title,
+  notification, importance score, or generic task is not enough to establish that claim.
+- Decision: represent the first executable core as an explicit Decision with bounded Goals, choice
+  options, supporting Evidence, a blocking reason, and a named authority binding/scope. Derive a
+  Waiting-on-You item only while the Decision is open and that binding is active, scope-matching,
+  and covers every related Goal.
+- Rationale: it gives the UI a falsifiable, access-aware waiting condition without inventing an
+  attention score, role inference, or a separate task-tracker authority.
+- Alternatives: infer requests from State text or job titles; persist a manually clearable task queue.
+- Consequences: durable creation and commit must validate the same inputs and make the selected
+  option, decision record, and disappearance of the derived item one transaction. State, Route,
+  Gap, Attention, and notification changes remain separate until their explicit mutation contracts
+  can join that transaction.
+- Revisit when: a concrete, authorized product flow needs a waiting type that cannot be represented
+  as an explicit choice request backed by a bounded authority binding.
+- Evidence: `src/fyralis/semantic_loop/decisions.py` and `tests/goals/test_decisions.py`.
+
 ## DEC-20260809-001 — Start as a boundary-enforced modular monolith
 
 - Status: accepted

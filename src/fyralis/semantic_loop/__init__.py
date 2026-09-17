@@ -51,6 +51,15 @@ from fyralis.semantic_loop.citations import (
     escape_reserved_citations,
     strip_citations,
 )
+from fyralis.semantic_loop.decisions import (
+    Decision,
+    DecisionOption,
+    DecisionScope,
+    DecisionStatus,
+    WaitingOnUserItem,
+    decision_scope,
+    waiting_on_user,
+)
 from fyralis.semantic_loop.errors import (
     CitationAdmissionError,
     GroundingAdmissionError,
@@ -523,11 +532,18 @@ from fyralis.semantic_loop.scientific_learning import (
 from fyralis.semantic_loop.state_change_review import StateChangeReview
 
 __all__ += [
+    "Decision",
+    "DecisionOption",
+    "DecisionScope",
+    "DecisionStatus",
     "GoalNextAction",
     "GoalNextAnswer",
     "GoalNextContext",
     "GoalNextGoal",
     "GoalNextGoalCandidate",
     "GoalNextQuestion",
+    "WaitingOnUserItem",
+    "decision_scope",
     "validate_goal_next",
+    "waiting_on_user",
 ]

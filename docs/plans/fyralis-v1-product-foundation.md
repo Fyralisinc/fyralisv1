@@ -117,3 +117,15 @@ edit scope for every named Goal; the request cannot grant itself permission. The
 the target Goals, supporting Evidence, and canonical Person subject through the existing
 access-scoped stores before writing a versioned, idempotent record. This adds no inferred authority,
 no Waiting-on-You item, notification, decision, or delegation behavior.
+
+### Decision and Waiting-on-You core gate — complete
+
+An open Decision now names a bounded Goal set, explicit choice options, its blocking reason,
+supporting Evidence, and the exact authority binding and scope required from one Person. A derived
+Waiting-on-You item exists only while that Decision is open and its referenced binding is active,
+matches its decision/approval/delegation scope, and covers every named Goal. Closing, revoking,
+expiring, or mismatching any one of those inputs removes the item; titles, job roles, risks, and
+notifications cannot create it. The core deliberately has no persistence or command yet: a later
+commit must atomically store the selected option and resolve the derived item with any separately
+authorized State or Goal/Route changes. It must not introduce a generic task queue or pretend a
+status edit is a business decision.
