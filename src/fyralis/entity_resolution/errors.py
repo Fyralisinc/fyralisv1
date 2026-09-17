@@ -49,6 +49,10 @@ class EntityResolutionRuntimeConflict(EntityResolutionError):
     pass
 
 
+class AmbiguityCommandConflict(EntityResolutionError):
+    pass
+
+
 class IdentityLifecycleCommandConflict(EntityResolutionError):
     pass
 

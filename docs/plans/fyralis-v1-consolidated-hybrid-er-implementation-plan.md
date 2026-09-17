@@ -77,6 +77,8 @@ Commit: `Add deterministic fuzzy and embedding candidates`.
 
 ### C3 — Durable ambiguity and isolated LLM adjudication
 
+Status: completed 2026-09-17 in the third implementation commit.
+
 Deliver:
 
 - `ResolutionState = resolved | ambiguous` and stable ambiguity reason contracts;
@@ -89,6 +91,16 @@ Deliver:
 - replay, unchanged-context suppression, access and case-isolation tests.
 
 The dispatcher may release several calls in one run, but invokes the adjudicator once per case.
+
+Closeout: ambiguity cases now freeze one mention, candidate/shadow chain, bounded local context,
+opaque candidate references and access provenance. Count-or-age eligibility releases independent
+single-case calls through an injected adjudicator; attempts are immutable per
+case/context/model digest, and an unchanged context is not selected again for that model. Typed
+model categories remain nonauthoritative until the deterministic gate rechecks candidate
+membership, kind, authority, complete search and hard-conflict vetoes. Provider failures and
+invalid outputs fail closed to `AMBIGUOUS`. The PostgreSQL proof is collected but skips in this
+shell because local PostgreSQL is unavailable; migration replay and durable replay tests remain in
+the suite for a database-enabled environment.
 
 Commit: `Add isolated LLM ambiguity adjudication`.
 

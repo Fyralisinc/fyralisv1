@@ -7,6 +7,8 @@ from pydantic import BaseModel
 from fyralis.entity_resolution.types import (
     AliasAssertionDecisionId,
     AliasAssertionId,
+    AmbiguityAttemptId,
+    AmbiguityCaseId,
     CandidateSetId,
     CanonicalNameSelectionId,
     CompleteProvisionalResolutionRequest,
@@ -24,6 +26,7 @@ from fyralis.entity_resolution.types import (
     ProvisionalIdentityId,
     ProvisionalObservationId,
     ProvisionalPromotionPolicy,
+    RecordAmbiguityCaseRequest,
     RecordCandidateSetRequest,
     RecordContextualShadowRequest,
     RecordExtractionRequest,
@@ -40,6 +43,63 @@ from fyralis.entity_resolution.types import (
     SourceIdentifierObservationId,
     SourceIdentityProfile,
 )
+
+
+def ambiguity_case_id_for(
+    tenant_id: str,
+    observation_id: str,
+    candidate_set_id: str,
+    shadow_receipt_id: str,
+) -> AmbiguityCaseId:
+    return AmbiguityCaseId(
+        "erac_"
+        + _digest(
+            {
+                "candidate_set": candidate_set_id,
+                "observation": observation_id,
+                "shadow_receipt": shadow_receipt_id,
+                "tenant": tenant_id,
+            }
+        )[:32]
+    )
+
+
+def ambiguity_attempt_id_for(
+    tenant_id: str,
+    ambiguity_case_id: AmbiguityCaseId,
+    context_digest: str,
+    model_digest: str,
+) -> AmbiguityAttemptId:
+    return AmbiguityAttemptId(
+        "eraa_"
+        + _digest(
+            {
+                "ambiguity_case": str(ambiguity_case_id),
+                "context_digest": context_digest,
+                "model_digest": model_digest,
+                "tenant": tenant_id,
+            }
+        )[:32]
+    )
+
+
+def ambiguity_case_request_digest(request: RecordAmbiguityCaseRequest) -> str:
+    return _digest(request.model_dump(mode="json"))
+
+
+def ambiguity_context_digest(request: RecordAmbiguityCaseRequest) -> str:
+    return _digest(
+        {
+            "candidate_references": tuple(
+                item.model_dump(mode="json") for item in request.candidate_references
+            ),
+            "candidate_search_complete": request.candidate_search_complete,
+            "candidate_set_digest": request.candidate_set_digest,
+            "has_hard_conflict": request.has_hard_conflict,
+            "model_request": request.model_request.model_dump(mode="json"),
+            "reasons": tuple(item.value for item in request.reasons),
+        }
+    )
 
 
 def contextual_shadow_receipt_id_for(

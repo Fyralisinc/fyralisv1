@@ -1,6 +1,8 @@
 from typing import Protocol
 
 from fyralis.entity_resolution.types import (
+    AmbiguityAttempt,
+    AmbiguityCase,
     BindMentionObservationRequest,
     CandidateSet,
     CandidateSetId,
@@ -18,6 +20,8 @@ from fyralis.entity_resolution.types import (
     GenerateCandidatesRequest,
     GenericMentionProposal,
     IdentityConstraint,
+    LLMEntityResolutionOutput,
+    LLMEntityResolutionRequest,
     MentionObservation,
     ObserveProvisionalIdentityRequest,
     OpenReviewCaseRequest,
@@ -32,6 +36,7 @@ from fyralis.entity_resolution.types import (
     ProvisionalResolutionEffect,
     ProvisionalResolutionOperation,
     ProvisionalResolutionResult,
+    RecordAmbiguityCaseRequest,
     RecordCandidateSetRequest,
     RecordContextualShadowRequest,
     RecordExtractionRequest,
@@ -53,6 +58,7 @@ from fyralis.entity_resolution.types import (
     SearchProvisionalIdentitiesRequest,
     SearchReviewObjectsRequest,
     TransitionProvisionalIdentityRequest,
+    ValidatedLLMResolution,
 )
 from fyralis.foundation import EvidenceId, PrincipalContext, TenantId
 from fyralis.objects import (
@@ -104,6 +110,64 @@ class EntityEmbeddingTransport(Protocol):
     def dimensions(self) -> int: ...
 
     def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]: ...
+
+
+class EntityResolutionAdjudicator(Protocol):
+    """One isolated ambiguity request per call; implementations perform no writes."""
+
+    @property
+    def model_id(self) -> str: ...
+
+    @property
+    def model_version(self) -> str: ...
+
+    @property
+    def model_digest(self) -> str: ...
+
+    def adjudicate(
+        self,
+        request: LLMEntityResolutionRequest,
+    ) -> LLMEntityResolutionOutput: ...
+
+
+class AmbiguityStore(Protocol):
+    def record_ambiguity_case(
+        self,
+        request: RecordAmbiguityCaseRequest,
+        command_id: str,
+    ) -> AmbiguityCase: ...
+
+    def ambiguity_case_for_command(
+        self,
+        tenant_id: TenantId,
+        command_id: str,
+        principal: PrincipalContext,
+    ) -> AmbiguityCase | None: ...
+
+    def pending_ambiguity_cases(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        model_digest: str,
+        limit: int,
+    ) -> tuple[AmbiguityCase, ...]: ...
+
+    def begin_ambiguity_attempt(
+        self,
+        ambiguity_case: AmbiguityCase,
+        model_id: str,
+        model_version: str,
+        model_digest: str,
+    ) -> tuple[AmbiguityAttempt, bool]: ...
+
+    def complete_ambiguity_attempt(
+        self,
+        tenant_id: TenantId,
+        ambiguity_attempt_id: str,
+        output: LLMEntityResolutionOutput | None,
+        validated_resolution: ValidatedLLMResolution,
+        error_message: str | None,
+    ) -> AmbiguityAttempt: ...
 
 
 class CandidateSetWriter(Protocol):

@@ -11466,3 +11466,13 @@ finite values are checked before exact cosine reranking. Every new technique emi
 evidence and retains stable model/configuration provenance. Fifty-two focused non-PostgreSQL tests,
 Ruff, strict mypy over all 151 source files and public-contract checks pass. Database-dependent
 candidate/context tests are collected but skip because this shell has no configured database URL.
+
+The third chunk adds durable ambiguity and isolated LLM adjudication without granting the model
+canonical write authority. Each case freezes one mention and its local candidates; a bounded
+dispatcher uses pending count or oldest age only to decide when work is due, then invokes the model
+separately for every case. Attempts are unique by case, context and pinned model digest, so an
+unchanged case is not repeatedly submitted while a versioned model change can be tried explicitly.
+Every typed model result passes deterministic kind, candidate-membership, authority, complete-search
+and hard-conflict checks and otherwise remains ambiguous. Four pure tests plus Ruff, strict mypy and
+the regenerated public-contract snapshot pass. The migration and PostgreSQL store/replay tests are
+collected but skip because local PostgreSQL is unavailable in this shell.

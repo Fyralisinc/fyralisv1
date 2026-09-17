@@ -45,6 +45,8 @@ IdentityConstraintId = NewType("IdentityConstraintId", str)
 CanonicalNameSelectionId = NewType("CanonicalNameSelectionId", str)
 IdentityReconsiderationId = NewType("IdentityReconsiderationId", str)
 EntityResolutionRuntimeJobId = NewType("EntityResolutionRuntimeJobId", str)
+AmbiguityCaseId = NewType("AmbiguityCaseId", str)
+AmbiguityAttemptId = NewType("AmbiguityAttemptId", str)
 
 
 class NativeIdentitySyntax(StrEnum):
@@ -1477,6 +1479,249 @@ class ConsolidateProvisionalIdentitiesRequest(Contract):
         return self
 
 
+class ResolutionState(StrEnum):
+    RESOLVED = "resolved"
+    AMBIGUOUS = "ambiguous"
+
+
+class AmbiguityReason(StrEnum):
+    NO_QUALIFIED_CANDIDATE = "no_qualified_candidate"
+    CANDIDATE_TIE = "candidate_tie"
+    HARD_CONFLICT = "hard_conflict"
+    INCOMPLETE_CANDIDATE_SEARCH = "incomplete_candidate_search"
+    BELOW_RESOLUTION_THRESHOLD = "below_resolution_threshold"
+    INVALID_LLM_OUTPUT = "invalid_llm_output"
+    LLM_AMBIGUOUS = "llm_ambiguous"
+    LLM_CONFLICT = "llm_conflict"
+
+
+class LLMEntityCandidateAuthority(StrEnum):
+    CANONICAL_OBJECT = "canonical_object"
+    PROVISIONAL_IDENTITY = "provisional_identity"
+
+
+class LLMEntityCandidate(Contract):
+    local_candidate_id: NonEmpty
+    authority: LLMEntityCandidateAuthority
+    object_kind: ObjectKind
+    display_name: NonEmpty
+    evidence_reasons: Annotated[tuple[NonEmpty, ...], Field(max_length=16)] = ()
+
+    @model_validator(mode="after")
+    def stable_reasons(self) -> LLMEntityCandidate:
+        if tuple(sorted(set(self.evidence_reasons))) != self.evidence_reasons:
+            raise ValueError("LLM candidate reasons must be unique and stably ordered")
+        return self
+
+
+class AmbiguityCandidateReference(Contract):
+    local_candidate_id: NonEmpty
+    authority: LLMEntityCandidateAuthority
+    object_kind: ObjectKind
+    object_id: ObjectId | None = None
+    provisional_identity_id: ProvisionalIdentityId | None = None
+
+    @model_validator(mode="after")
+    def exactly_one_target(self) -> AmbiguityCandidateReference:
+        canonical = self.object_id is not None
+        provisional = self.provisional_identity_id is not None
+        if canonical == provisional:
+            raise ValueError("ambiguity candidate reference requires exactly one target")
+        if canonical != (self.authority == LLMEntityCandidateAuthority.CANONICAL_OBJECT):
+            raise ValueError("ambiguity candidate authority and target disagree")
+        return self
+
+
+class LLMEntityResolutionRequest(Contract):
+    ambiguity_case_id: AmbiguityCaseId
+    mention_text: NonEmpty
+    local_context: NonEmpty
+    candidate_kinds: Annotated[tuple[ObjectKind, ...], Field(min_length=1)]
+    candidates: Annotated[tuple[LLMEntityCandidate, ...], Field(max_length=100)] = ()
+
+    @model_validator(mode="after")
+    def stable_local_candidates(self) -> LLMEntityResolutionRequest:
+        if tuple(sorted(set(self.candidate_kinds), key=lambda item: item.value)) != (
+            self.candidate_kinds
+        ):
+            raise ValueError("LLM request kinds must be unique and stably ordered")
+        local_ids = tuple(item.local_candidate_id for item in self.candidates)
+        if len(set(local_ids)) != len(local_ids):
+            raise ValueError("LLM request local candidate IDs must be unique")
+        if tuple(sorted(local_ids)) != local_ids:
+            raise ValueError("LLM request candidates must be stably ordered")
+        if any(item.object_kind not in self.candidate_kinds for item in self.candidates):
+            raise ValueError("LLM candidate kind is outside the mention kinds")
+        return self
+
+
+class LLMEntityResolutionCategory(StrEnum):
+    EXISTING_OBJECT = "existing_object"
+    SAME_PROVISIONAL = "same_provisional"
+    NEW_IDENTITY = "new_identity"
+    AMBIGUOUS = "ambiguous"
+    CONFLICT = "conflict"
+
+
+class LLMEntityResolutionOutput(Contract):
+    category: LLMEntityResolutionCategory
+    selected_local_candidate_id: NonEmpty | None = None
+    possible_kinds: Annotated[tuple[ObjectKind, ...], Field(min_length=1)]
+    rationale: NonEmpty
+
+    @model_validator(mode="after")
+    def valid_selection(self) -> LLMEntityResolutionOutput:
+        selects = self.category in {
+            LLMEntityResolutionCategory.EXISTING_OBJECT,
+            LLMEntityResolutionCategory.SAME_PROVISIONAL,
+        }
+        if selects != (self.selected_local_candidate_id is not None):
+            raise ValueError("LLM selection category and local candidate ID disagree")
+        if tuple(sorted(set(self.possible_kinds), key=lambda item: item.value)) != (
+            self.possible_kinds
+        ):
+            raise ValueError("LLM possible kinds must be unique and stably ordered")
+        return self
+
+
+class ValidatedLLMResolution(Contract):
+    state: ResolutionState
+    category: LLMEntityResolutionCategory
+    selected_object_id: ObjectId | None = None
+    selected_provisional_identity_id: ProvisionalIdentityId | None = None
+    resolved_kind: ObjectKind | None = None
+    reason: NonEmpty
+
+    @model_validator(mode="after")
+    def valid_effect(self) -> ValidatedLLMResolution:
+        target_count = sum(
+            value is not None
+            for value in (
+                self.selected_object_id,
+                self.selected_provisional_identity_id,
+            )
+        )
+        if self.state == ResolutionState.AMBIGUOUS:
+            if target_count or self.resolved_kind is not None:
+                raise ValueError("ambiguous LLM resolution cannot select an identity")
+        elif self.category == LLMEntityResolutionCategory.NEW_IDENTITY:
+            if target_count or self.resolved_kind is None:
+                raise ValueError("new identity resolution requires only its resolved kind")
+        elif target_count != 1 or self.resolved_kind is None:
+            raise ValueError("resolved existing identity requires one target and kind")
+        return self
+
+
+class RecordAmbiguityCaseRequest(Contract):
+    tenant_id: TenantId
+    evidence_id: EvidenceId
+    observation_id: MentionObservationId
+    candidate_set_id: CandidateSetId
+    candidate_set_digest: Digest
+    shadow_receipt_id: ContextualShadowReceiptId
+    reasons: Annotated[tuple[AmbiguityReason, ...], Field(min_length=1)]
+    candidate_search_complete: bool
+    has_hard_conflict: bool
+    candidate_references: Annotated[
+        tuple[AmbiguityCandidateReference, ...], Field(max_length=100)
+    ] = ()
+    model_request: LLMEntityResolutionRequest
+    principal: PrincipalContext
+
+    @model_validator(mode="after")
+    def valid_case(self) -> RecordAmbiguityCaseRequest:
+        if self.principal.tenant_id != self.tenant_id:
+            raise ValueError("ambiguity case Principal and tenant must match")
+        if tuple(sorted(set(self.reasons), key=lambda item: item.value)) != self.reasons:
+            raise ValueError("ambiguity reasons must be unique and stably ordered")
+        reference_ids = tuple(item.local_candidate_id for item in self.candidate_references)
+        request_ids = tuple(item.local_candidate_id for item in self.model_request.candidates)
+        if reference_ids != request_ids:
+            raise ValueError("ambiguity references and model candidates must align")
+        return self
+
+
+class AmbiguityCase(Contract):
+    ambiguity_case_id: AmbiguityCaseId
+    tenant_id: TenantId
+    evidence_id: EvidenceId
+    observation_id: MentionObservationId
+    candidate_set_id: CandidateSetId
+    candidate_set_digest: Digest
+    shadow_receipt_id: ContextualShadowReceiptId
+    context_digest: Digest
+    reasons: tuple[AmbiguityReason, ...]
+    candidate_search_complete: bool
+    has_hard_conflict: bool
+    candidate_references: tuple[AmbiguityCandidateReference, ...]
+    model_request: LLMEntityResolutionRequest
+    command_id: NonEmpty
+    request_digest: Digest
+    principal_id: PrincipalId
+    principal_compartments: frozenset[str]
+    access_policy_version: Annotated[int, Field(ge=1)]
+    created_at: datetime
+
+    @field_serializer("principal_compartments", when_used="json")
+    def serialize_case_compartments(
+        self, principal_compartments: frozenset[str]
+    ) -> tuple[str, ...]:
+        return tuple(sorted(principal_compartments))
+
+
+class AmbiguityDispatchPolicy(Contract):
+    policy_id: NonEmpty
+    policy_version: NonEmpty
+    minimum_pending_count: Annotated[int, Field(ge=1, le=100)]
+    maximum_oldest_age_seconds: Annotated[int, Field(ge=1, le=86_400)]
+    maximum_batch_size: Annotated[int, Field(ge=1, le=100)]
+
+
+class AmbiguityAttemptStatus(StrEnum):
+    RUNNING = "running"
+    COMPLETE = "complete"
+
+
+class AmbiguityAttempt(Contract):
+    ambiguity_attempt_id: AmbiguityAttemptId
+    tenant_id: TenantId
+    ambiguity_case_id: AmbiguityCaseId
+    context_digest: Digest
+    model_id: NonEmpty
+    model_version: NonEmpty
+    model_digest: Digest
+    status: AmbiguityAttemptStatus
+    output: LLMEntityResolutionOutput | None = None
+    validated_resolution: ValidatedLLMResolution | None = None
+    error_message: str | None = None
+    started_at: datetime
+    completed_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def valid_status(self) -> AmbiguityAttempt:
+        if self.status == AmbiguityAttemptStatus.RUNNING:
+            if any(
+                value is not None
+                for value in (
+                    self.output,
+                    self.validated_resolution,
+                    self.error_message,
+                    self.completed_at,
+                )
+            ):
+                raise ValueError("running ambiguity attempt cannot have a result")
+        elif self.validated_resolution is None or self.completed_at is None:
+            raise ValueError("complete ambiguity attempt requires a validated result and time")
+        return self
+
+
+class AmbiguityDispatchReport(Contract):
+    considered: Annotated[int, Field(ge=0)]
+    attempted: Annotated[int, Field(ge=0)]
+    resolved: Annotated[int, Field(ge=0)]
+    ambiguous: Annotated[int, Field(ge=0)]
+    threshold_reached: bool
+    attempts: tuple[AmbiguityAttempt, ...] = ()
 class EntityResolutionRuntimeActivation(StrEnum):
     EXACT_ONLY = "exact_only"
     QUALIFIED_CONTEXTUAL = "qualified_contextual"

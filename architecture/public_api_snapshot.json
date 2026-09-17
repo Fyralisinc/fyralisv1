@@ -2532,6 +2532,928 @@
       "object_result"
     ]
   },
+  "fyralis.entity_resolution.types.AmbiguityAttempt": {
+    "$defs": {
+      "AmbiguityAttemptStatus": {
+        "enum": [
+          "running",
+          "complete"
+        ],
+        "title": "AmbiguityAttemptStatus",
+        "type": "string"
+      },
+      "LLMEntityResolutionCategory": {
+        "enum": [
+          "existing_object",
+          "same_provisional",
+          "new_identity",
+          "ambiguous",
+          "conflict"
+        ],
+        "title": "LLMEntityResolutionCategory",
+        "type": "string"
+      },
+      "LLMEntityResolutionOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/$defs/LLMEntityResolutionCategory"
+          },
+          "possible_kinds": {
+            "items": {
+              "$ref": "#/$defs/ObjectKind"
+            },
+            "minItems": 1,
+            "title": "Possible Kinds",
+            "type": "array"
+          },
+          "rationale": {
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "selected_local_candidate_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Selected Local Candidate Id"
+          }
+        },
+        "required": [
+          "category",
+          "possible_kinds",
+          "rationale"
+        ],
+        "title": "LLMEntityResolutionOutput",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      },
+      "ResolutionState": {
+        "enum": [
+          "resolved",
+          "ambiguous"
+        ],
+        "title": "ResolutionState",
+        "type": "string"
+      },
+      "ValidatedLLMResolution": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/$defs/LLMEntityResolutionCategory"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "resolved_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObjectKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "selected_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Selected Object Id"
+          },
+          "selected_provisional_identity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Selected Provisional Identity Id"
+          },
+          "state": {
+            "$ref": "#/$defs/ResolutionState"
+          }
+        },
+        "required": [
+          "state",
+          "category",
+          "reason"
+        ],
+        "title": "ValidatedLLMResolution",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "ambiguity_attempt_id": {
+        "title": "Ambiguity Attempt Id",
+        "type": "string"
+      },
+      "ambiguity_case_id": {
+        "title": "Ambiguity Case Id",
+        "type": "string"
+      },
+      "completed_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Completed At"
+      },
+      "context_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Context Digest",
+        "type": "string"
+      },
+      "error_message": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Error Message"
+      },
+      "model_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Model Digest",
+        "type": "string"
+      },
+      "model_id": {
+        "minLength": 1,
+        "title": "Model Id",
+        "type": "string"
+      },
+      "model_version": {
+        "minLength": 1,
+        "title": "Model Version",
+        "type": "string"
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/LLMEntityResolutionOutput"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "started_at": {
+        "format": "date-time",
+        "title": "Started At",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/$defs/AmbiguityAttemptStatus"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "validated_resolution": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ValidatedLLMResolution"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "ambiguity_attempt_id",
+      "tenant_id",
+      "ambiguity_case_id",
+      "context_digest",
+      "model_id",
+      "model_version",
+      "model_digest",
+      "status",
+      "started_at"
+    ]
+  },
+  "fyralis.entity_resolution.types.AmbiguityCandidateReference": {
+    "$defs": {
+      "LLMEntityCandidateAuthority": {
+        "enum": [
+          "canonical_object",
+          "provisional_identity"
+        ],
+        "title": "LLMEntityCandidateAuthority",
+        "type": "string"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority": {
+        "$ref": "#/$defs/LLMEntityCandidateAuthority"
+      },
+      "local_candidate_id": {
+        "minLength": 1,
+        "title": "Local Candidate Id",
+        "type": "string"
+      },
+      "object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Object Id"
+      },
+      "object_kind": {
+        "$ref": "#/$defs/ObjectKind"
+      },
+      "provisional_identity_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Provisional Identity Id"
+      }
+    },
+    "required": [
+      "local_candidate_id",
+      "authority",
+      "object_kind"
+    ]
+  },
+  "fyralis.entity_resolution.types.AmbiguityCase": {
+    "$defs": {
+      "AmbiguityCandidateReference": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "$ref": "#/$defs/LLMEntityCandidateAuthority"
+          },
+          "local_candidate_id": {
+            "minLength": 1,
+            "title": "Local Candidate Id",
+            "type": "string"
+          },
+          "object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Object Id"
+          },
+          "object_kind": {
+            "$ref": "#/$defs/ObjectKind"
+          },
+          "provisional_identity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Provisional Identity Id"
+          }
+        },
+        "required": [
+          "local_candidate_id",
+          "authority",
+          "object_kind"
+        ],
+        "title": "AmbiguityCandidateReference",
+        "type": "object"
+      },
+      "AmbiguityReason": {
+        "enum": [
+          "no_qualified_candidate",
+          "candidate_tie",
+          "hard_conflict",
+          "incomplete_candidate_search",
+          "below_resolution_threshold",
+          "invalid_llm_output",
+          "llm_ambiguous",
+          "llm_conflict"
+        ],
+        "title": "AmbiguityReason",
+        "type": "string"
+      },
+      "LLMEntityCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "$ref": "#/$defs/LLMEntityCandidateAuthority"
+          },
+          "display_name": {
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "evidence_reasons": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Evidence Reasons",
+            "type": "array"
+          },
+          "local_candidate_id": {
+            "minLength": 1,
+            "title": "Local Candidate Id",
+            "type": "string"
+          },
+          "object_kind": {
+            "$ref": "#/$defs/ObjectKind"
+          }
+        },
+        "required": [
+          "local_candidate_id",
+          "authority",
+          "object_kind",
+          "display_name"
+        ],
+        "title": "LLMEntityCandidate",
+        "type": "object"
+      },
+      "LLMEntityCandidateAuthority": {
+        "enum": [
+          "canonical_object",
+          "provisional_identity"
+        ],
+        "title": "LLMEntityCandidateAuthority",
+        "type": "string"
+      },
+      "LLMEntityResolutionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ambiguity_case_id": {
+            "title": "Ambiguity Case Id",
+            "type": "string"
+          },
+          "candidate_kinds": {
+            "items": {
+              "$ref": "#/$defs/ObjectKind"
+            },
+            "minItems": 1,
+            "title": "Candidate Kinds",
+            "type": "array"
+          },
+          "candidates": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/LLMEntityCandidate"
+            },
+            "maxItems": 100,
+            "title": "Candidates",
+            "type": "array"
+          },
+          "local_context": {
+            "minLength": 1,
+            "title": "Local Context",
+            "type": "string"
+          },
+          "mention_text": {
+            "minLength": 1,
+            "title": "Mention Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ambiguity_case_id",
+          "mention_text",
+          "local_context",
+          "candidate_kinds"
+        ],
+        "title": "LLMEntityResolutionRequest",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access_policy_version": {
+        "minimum": 1,
+        "title": "Access Policy Version",
+        "type": "integer"
+      },
+      "ambiguity_case_id": {
+        "title": "Ambiguity Case Id",
+        "type": "string"
+      },
+      "candidate_references": {
+        "items": {
+          "$ref": "#/$defs/AmbiguityCandidateReference"
+        },
+        "title": "Candidate References",
+        "type": "array"
+      },
+      "candidate_search_complete": {
+        "title": "Candidate Search Complete",
+        "type": "boolean"
+      },
+      "candidate_set_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Candidate Set Digest",
+        "type": "string"
+      },
+      "candidate_set_id": {
+        "title": "Candidate Set Id",
+        "type": "string"
+      },
+      "command_id": {
+        "minLength": 1,
+        "title": "Command Id",
+        "type": "string"
+      },
+      "context_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Context Digest",
+        "type": "string"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "has_hard_conflict": {
+        "title": "Has Hard Conflict",
+        "type": "boolean"
+      },
+      "model_request": {
+        "$ref": "#/$defs/LLMEntityResolutionRequest"
+      },
+      "observation_id": {
+        "title": "Observation Id",
+        "type": "string"
+      },
+      "principal_compartments": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Principal Compartments",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "principal_id": {
+        "title": "Principal Id",
+        "type": "string"
+      },
+      "reasons": {
+        "items": {
+          "$ref": "#/$defs/AmbiguityReason"
+        },
+        "title": "Reasons",
+        "type": "array"
+      },
+      "request_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Request Digest",
+        "type": "string"
+      },
+      "shadow_receipt_id": {
+        "title": "Shadow Receipt Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "ambiguity_case_id",
+      "tenant_id",
+      "evidence_id",
+      "observation_id",
+      "candidate_set_id",
+      "candidate_set_digest",
+      "shadow_receipt_id",
+      "context_digest",
+      "reasons",
+      "candidate_search_complete",
+      "has_hard_conflict",
+      "candidate_references",
+      "model_request",
+      "command_id",
+      "request_digest",
+      "principal_id",
+      "principal_compartments",
+      "access_policy_version",
+      "created_at"
+    ]
+  },
+  "fyralis.entity_resolution.types.AmbiguityDispatchPolicy": {
+    "additionalProperties": false,
+    "properties": {
+      "maximum_batch_size": {
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Maximum Batch Size",
+        "type": "integer"
+      },
+      "maximum_oldest_age_seconds": {
+        "maximum": 86400,
+        "minimum": 1,
+        "title": "Maximum Oldest Age Seconds",
+        "type": "integer"
+      },
+      "minimum_pending_count": {
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Minimum Pending Count",
+        "type": "integer"
+      },
+      "policy_id": {
+        "minLength": 1,
+        "title": "Policy Id",
+        "type": "string"
+      },
+      "policy_version": {
+        "minLength": 1,
+        "title": "Policy Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "policy_id",
+      "policy_version",
+      "minimum_pending_count",
+      "maximum_oldest_age_seconds",
+      "maximum_batch_size"
+    ]
+  },
+  "fyralis.entity_resolution.types.AmbiguityDispatchReport": {
+    "$defs": {
+      "AmbiguityAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "ambiguity_attempt_id": {
+            "title": "Ambiguity Attempt Id",
+            "type": "string"
+          },
+          "ambiguity_case_id": {
+            "title": "Ambiguity Case Id",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Completed At"
+          },
+          "context_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Context Digest",
+            "type": "string"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Error Message"
+          },
+          "model_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Model Digest",
+            "type": "string"
+          },
+          "model_id": {
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          },
+          "model_version": {
+            "minLength": 1,
+            "title": "Model Version",
+            "type": "string"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LLMEntityResolutionOutput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/AmbiguityAttemptStatus"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "validated_resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ValidatedLLMResolution"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "ambiguity_attempt_id",
+          "tenant_id",
+          "ambiguity_case_id",
+          "context_digest",
+          "model_id",
+          "model_version",
+          "model_digest",
+          "status",
+          "started_at"
+        ],
+        "title": "AmbiguityAttempt",
+        "type": "object"
+      },
+      "AmbiguityAttemptStatus": {
+        "enum": [
+          "running",
+          "complete"
+        ],
+        "title": "AmbiguityAttemptStatus",
+        "type": "string"
+      },
+      "LLMEntityResolutionCategory": {
+        "enum": [
+          "existing_object",
+          "same_provisional",
+          "new_identity",
+          "ambiguous",
+          "conflict"
+        ],
+        "title": "LLMEntityResolutionCategory",
+        "type": "string"
+      },
+      "LLMEntityResolutionOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/$defs/LLMEntityResolutionCategory"
+          },
+          "possible_kinds": {
+            "items": {
+              "$ref": "#/$defs/ObjectKind"
+            },
+            "minItems": 1,
+            "title": "Possible Kinds",
+            "type": "array"
+          },
+          "rationale": {
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "selected_local_candidate_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Selected Local Candidate Id"
+          }
+        },
+        "required": [
+          "category",
+          "possible_kinds",
+          "rationale"
+        ],
+        "title": "LLMEntityResolutionOutput",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      },
+      "ResolutionState": {
+        "enum": [
+          "resolved",
+          "ambiguous"
+        ],
+        "title": "ResolutionState",
+        "type": "string"
+      },
+      "ValidatedLLMResolution": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/$defs/LLMEntityResolutionCategory"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "resolved_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObjectKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "selected_object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Selected Object Id"
+          },
+          "selected_provisional_identity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Selected Provisional Identity Id"
+          },
+          "state": {
+            "$ref": "#/$defs/ResolutionState"
+          }
+        },
+        "required": [
+          "state",
+          "category",
+          "reason"
+        ],
+        "title": "ValidatedLLMResolution",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "ambiguous": {
+        "minimum": 0,
+        "title": "Ambiguous",
+        "type": "integer"
+      },
+      "attempted": {
+        "minimum": 0,
+        "title": "Attempted",
+        "type": "integer"
+      },
+      "attempts": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/AmbiguityAttempt"
+        },
+        "title": "Attempts",
+        "type": "array"
+      },
+      "considered": {
+        "minimum": 0,
+        "title": "Considered",
+        "type": "integer"
+      },
+      "resolved": {
+        "minimum": 0,
+        "title": "Resolved",
+        "type": "integer"
+      },
+      "threshold_reached": {
+        "title": "Threshold Reached",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "considered",
+      "attempted",
+      "resolved",
+      "ambiguous",
+      "threshold_reached"
+    ]
+  },
   "fyralis.entity_resolution.types.BindMentionObservationRequest": {
     "$defs": {
       "PrincipalContext": {
@@ -7106,6 +8028,232 @@
       "reconsidered_at"
     ]
   },
+  "fyralis.entity_resolution.types.LLMEntityCandidate": {
+    "$defs": {
+      "LLMEntityCandidateAuthority": {
+        "enum": [
+          "canonical_object",
+          "provisional_identity"
+        ],
+        "title": "LLMEntityCandidateAuthority",
+        "type": "string"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority": {
+        "$ref": "#/$defs/LLMEntityCandidateAuthority"
+      },
+      "display_name": {
+        "minLength": 1,
+        "title": "Display Name",
+        "type": "string"
+      },
+      "evidence_reasons": {
+        "default": [],
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 16,
+        "title": "Evidence Reasons",
+        "type": "array"
+      },
+      "local_candidate_id": {
+        "minLength": 1,
+        "title": "Local Candidate Id",
+        "type": "string"
+      },
+      "object_kind": {
+        "$ref": "#/$defs/ObjectKind"
+      }
+    },
+    "required": [
+      "local_candidate_id",
+      "authority",
+      "object_kind",
+      "display_name"
+    ]
+  },
+  "fyralis.entity_resolution.types.LLMEntityResolutionOutput": {
+    "$defs": {
+      "LLMEntityResolutionCategory": {
+        "enum": [
+          "existing_object",
+          "same_provisional",
+          "new_identity",
+          "ambiguous",
+          "conflict"
+        ],
+        "title": "LLMEntityResolutionCategory",
+        "type": "string"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "category": {
+        "$ref": "#/$defs/LLMEntityResolutionCategory"
+      },
+      "possible_kinds": {
+        "items": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "minItems": 1,
+        "title": "Possible Kinds",
+        "type": "array"
+      },
+      "rationale": {
+        "minLength": 1,
+        "title": "Rationale",
+        "type": "string"
+      },
+      "selected_local_candidate_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Selected Local Candidate Id"
+      }
+    },
+    "required": [
+      "category",
+      "possible_kinds",
+      "rationale"
+    ]
+  },
+  "fyralis.entity_resolution.types.LLMEntityResolutionRequest": {
+    "$defs": {
+      "LLMEntityCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "$ref": "#/$defs/LLMEntityCandidateAuthority"
+          },
+          "display_name": {
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "evidence_reasons": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Evidence Reasons",
+            "type": "array"
+          },
+          "local_candidate_id": {
+            "minLength": 1,
+            "title": "Local Candidate Id",
+            "type": "string"
+          },
+          "object_kind": {
+            "$ref": "#/$defs/ObjectKind"
+          }
+        },
+        "required": [
+          "local_candidate_id",
+          "authority",
+          "object_kind",
+          "display_name"
+        ],
+        "title": "LLMEntityCandidate",
+        "type": "object"
+      },
+      "LLMEntityCandidateAuthority": {
+        "enum": [
+          "canonical_object",
+          "provisional_identity"
+        ],
+        "title": "LLMEntityCandidateAuthority",
+        "type": "string"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "ambiguity_case_id": {
+        "title": "Ambiguity Case Id",
+        "type": "string"
+      },
+      "candidate_kinds": {
+        "items": {
+          "$ref": "#/$defs/ObjectKind"
+        },
+        "minItems": 1,
+        "title": "Candidate Kinds",
+        "type": "array"
+      },
+      "candidates": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/LLMEntityCandidate"
+        },
+        "maxItems": 100,
+        "title": "Candidates",
+        "type": "array"
+      },
+      "local_context": {
+        "minLength": 1,
+        "title": "Local Context",
+        "type": "string"
+      },
+      "mention_text": {
+        "minLength": 1,
+        "title": "Mention Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "ambiguity_case_id",
+      "mention_text",
+      "local_context",
+      "candidate_kinds"
+    ]
+  },
   "fyralis.entity_resolution.types.MentionExtractionResult": {
     "$defs": {
       "ExtractionDiagnostic": {
@@ -11673,6 +12821,280 @@
       "tenant_id",
       "dependency_kind",
       "dependency_id",
+      "principal"
+    ]
+  },
+  "fyralis.entity_resolution.types.RecordAmbiguityCaseRequest": {
+    "$defs": {
+      "AmbiguityCandidateReference": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "$ref": "#/$defs/LLMEntityCandidateAuthority"
+          },
+          "local_candidate_id": {
+            "minLength": 1,
+            "title": "Local Candidate Id",
+            "type": "string"
+          },
+          "object_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Object Id"
+          },
+          "object_kind": {
+            "$ref": "#/$defs/ObjectKind"
+          },
+          "provisional_identity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Provisional Identity Id"
+          }
+        },
+        "required": [
+          "local_candidate_id",
+          "authority",
+          "object_kind"
+        ],
+        "title": "AmbiguityCandidateReference",
+        "type": "object"
+      },
+      "AmbiguityReason": {
+        "enum": [
+          "no_qualified_candidate",
+          "candidate_tie",
+          "hard_conflict",
+          "incomplete_candidate_search",
+          "below_resolution_threshold",
+          "invalid_llm_output",
+          "llm_ambiguous",
+          "llm_conflict"
+        ],
+        "title": "AmbiguityReason",
+        "type": "string"
+      },
+      "LLMEntityCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "$ref": "#/$defs/LLMEntityCandidateAuthority"
+          },
+          "display_name": {
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "evidence_reasons": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Evidence Reasons",
+            "type": "array"
+          },
+          "local_candidate_id": {
+            "minLength": 1,
+            "title": "Local Candidate Id",
+            "type": "string"
+          },
+          "object_kind": {
+            "$ref": "#/$defs/ObjectKind"
+          }
+        },
+        "required": [
+          "local_candidate_id",
+          "authority",
+          "object_kind",
+          "display_name"
+        ],
+        "title": "LLMEntityCandidate",
+        "type": "object"
+      },
+      "LLMEntityCandidateAuthority": {
+        "enum": [
+          "canonical_object",
+          "provisional_identity"
+        ],
+        "title": "LLMEntityCandidateAuthority",
+        "type": "string"
+      },
+      "LLMEntityResolutionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ambiguity_case_id": {
+            "title": "Ambiguity Case Id",
+            "type": "string"
+          },
+          "candidate_kinds": {
+            "items": {
+              "$ref": "#/$defs/ObjectKind"
+            },
+            "minItems": 1,
+            "title": "Candidate Kinds",
+            "type": "array"
+          },
+          "candidates": {
+            "default": [],
+            "items": {
+              "$ref": "#/$defs/LLMEntityCandidate"
+            },
+            "maxItems": 100,
+            "title": "Candidates",
+            "type": "array"
+          },
+          "local_context": {
+            "minLength": 1,
+            "title": "Local Context",
+            "type": "string"
+          },
+          "mention_text": {
+            "minLength": 1,
+            "title": "Mention Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ambiguity_case_id",
+          "mention_text",
+          "local_context",
+          "candidate_kinds"
+        ],
+        "title": "LLMEntityResolutionRequest",
+        "type": "object"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      },
+      "PrincipalContext": {
+        "additionalProperties": false,
+        "properties": {
+          "compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "policy_version": {
+            "minimum": 1,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "principal_id": {
+            "title": "Principal Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "principal_id",
+          "policy_version"
+        ],
+        "title": "PrincipalContext",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "candidate_references": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/AmbiguityCandidateReference"
+        },
+        "maxItems": 100,
+        "title": "Candidate References",
+        "type": "array"
+      },
+      "candidate_search_complete": {
+        "title": "Candidate Search Complete",
+        "type": "boolean"
+      },
+      "candidate_set_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Candidate Set Digest",
+        "type": "string"
+      },
+      "candidate_set_id": {
+        "title": "Candidate Set Id",
+        "type": "string"
+      },
+      "evidence_id": {
+        "title": "Evidence Id",
+        "type": "string"
+      },
+      "has_hard_conflict": {
+        "title": "Has Hard Conflict",
+        "type": "boolean"
+      },
+      "model_request": {
+        "$ref": "#/$defs/LLMEntityResolutionRequest"
+      },
+      "observation_id": {
+        "title": "Observation Id",
+        "type": "string"
+      },
+      "principal": {
+        "$ref": "#/$defs/PrincipalContext"
+      },
+      "reasons": {
+        "items": {
+          "$ref": "#/$defs/AmbiguityReason"
+        },
+        "minItems": 1,
+        "title": "Reasons",
+        "type": "array"
+      },
+      "shadow_receipt_id": {
+        "title": "Shadow Receipt Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "evidence_id",
+      "observation_id",
+      "candidate_set_id",
+      "candidate_set_digest",
+      "shadow_receipt_id",
+      "reasons",
+      "candidate_search_complete",
+      "has_hard_conflict",
+      "model_request",
       "principal"
     ]
   },
@@ -17908,6 +19330,95 @@
       "expected_current_decision_id",
       "reason",
       "principal"
+    ]
+  },
+  "fyralis.entity_resolution.types.ValidatedLLMResolution": {
+    "$defs": {
+      "LLMEntityResolutionCategory": {
+        "enum": [
+          "existing_object",
+          "same_provisional",
+          "new_identity",
+          "ambiguous",
+          "conflict"
+        ],
+        "title": "LLMEntityResolutionCategory",
+        "type": "string"
+      },
+      "ObjectKind": {
+        "enum": [
+          "person",
+          "organization",
+          "project",
+          "system",
+          "document",
+          "other"
+        ],
+        "title": "ObjectKind",
+        "type": "string"
+      },
+      "ResolutionState": {
+        "enum": [
+          "resolved",
+          "ambiguous"
+        ],
+        "title": "ResolutionState",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "category": {
+        "$ref": "#/$defs/LLMEntityResolutionCategory"
+      },
+      "reason": {
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      },
+      "resolved_kind": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ObjectKind"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "selected_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Selected Object Id"
+      },
+      "selected_provisional_identity_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Selected Provisional Identity Id"
+      },
+      "state": {
+        "$ref": "#/$defs/ResolutionState"
+      }
+    },
+    "required": [
+      "state",
+      "category",
+      "reason"
     ]
   },
   "fyralis.evaluation.answerability.AnswerabilityBudget": {
