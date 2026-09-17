@@ -90,3 +90,10 @@ current Gap is unassessed, stale, or unavailable. It is deliberately a mechanica
 the future Attention engine: it does not rank importance, guess who must act, derive priority from
 job titles, create notifications, or call a model. It gives the UX an immediately usable, truthful
 work surface while semantic attention and authority-backed Waiting-on-You remain later work.
+
+### Company projection — complete
+
+`GET /company/projection` returns the Goal index and review queue together from one bounded,
+frozen index read. This is the initial product-semantic read for a company overview; it does not
+rename the review queue to Attention or conceal that semantic prioritization, user authority,
+notifications, decisions, and delegation remain unimplemented.

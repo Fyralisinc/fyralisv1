@@ -1,6 +1,7 @@
 """Product-facing projections built only from public Fyralis application contracts."""
 
 from fyralis.product.goals import (
+    ProductCompanyProjection,
     ProductGoalApiHttpApp,
     ProductGoalFocus,
     ProductGoalHttpApp,
@@ -12,6 +13,7 @@ from fyralis.product.goals import (
 )
 
 __all__ = [
+    "ProductCompanyProjection",
     "ProductGoalApiHttpApp",
     "ProductGoalFocus",
     "ProductGoalHttpApp",

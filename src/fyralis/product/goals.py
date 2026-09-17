@@ -68,6 +68,13 @@ class ProductGoalReviewQueue(Contract):
     next_cursor: str | None = None
 
 
+class ProductCompanyProjection(Contract):
+    """Current Goal and review surfaces; semantic Attention is intentionally separate."""
+
+    goal_index: ProductGoalIndex
+    review_queue: ProductGoalReviewQueue
+
+
 GoalReadAuthorizer = Callable[[PrincipalContext, GoalVersion], bool]
 
 
@@ -171,7 +178,41 @@ class ProductGoalService:
             cursor=cursor,
             limit=limit,
         )
-        items = []
+        return ProductGoalReviewQueue(
+            snapshot=index.snapshot,
+            publication_sequence=index.publication_sequence,
+            items=self._review_items(principal, index),
+            next_cursor=index.next_cursor,
+        )
+
+    def company_projection(
+        self,
+        principal: PrincipalContext,
+        *,
+        owner_object_ids: frozenset[ObjectId],
+        cursor: str | None = None,
+        limit: int = 20,
+    ) -> ProductCompanyProjection:
+        index = self.index(
+            principal,
+            owner_object_ids=owner_object_ids,
+            cursor=cursor,
+            limit=limit,
+        )
+        return ProductCompanyProjection(
+            goal_index=index,
+            review_queue=ProductGoalReviewQueue(
+                snapshot=index.snapshot,
+                publication_sequence=index.publication_sequence,
+                items=self._review_items(principal, index),
+                next_cursor=index.next_cursor,
+            ),
+        )
+
+    def _review_items(
+        self, principal: PrincipalContext, index: ProductGoalIndex
+    ) -> tuple[ProductGoalReviewItem, ...]:
+        items: list[ProductGoalReviewItem] = []
         for summary in index.goals:
             if summary.status != "active":
                 continue
@@ -187,12 +228,7 @@ class ProductGoalService:
                         gap=current.current_gap,
                     )
                 )
-        return ProductGoalReviewQueue(
-            snapshot=index.snapshot,
-            publication_sequence=index.publication_sequence,
-            items=tuple(items),
-            next_cursor=index.next_cursor,
-        )
+        return tuple(items)
 
     def _index_cursor(
         self, principal: PrincipalContext, cursor: str | None
@@ -278,6 +314,8 @@ class ProductGoalHttpApp:
         route: str | None
         if path == "/goals":
             route = "index"
+        elif path == "/company/projection":
+            route = "company_projection"
         elif path == "/company/review-queue":
             route = "review_queue"
         elif path.startswith("/goals/") and path.endswith("/focus"):
@@ -307,10 +345,19 @@ class ProductGoalHttpApp:
             query = parse_qs(
                 scope.get("query_string", b"").decode("utf-8"), strict_parsing=True
             )
-            allowed = {"cursor", "limit"} if route in {"index", "review_queue"} else set()
+            allowed = (
+                {"cursor", "limit"}
+                if route in {"index", "review_queue", "company_projection"}
+                else set()
+            )
             if set(query) - allowed or any(len(v) != 1 for v in query.values()):
                 raise ValueError("Unsupported query parameters")
-            result: ProductGoalIndex | ProductGoalFocus | ProductGoalReviewQueue
+            result: (
+                ProductCompanyProjection
+                | ProductGoalIndex
+                | ProductGoalFocus
+                | ProductGoalReviewQueue
+            )
             if route == "index":
                 result = await asyncio.to_thread(
                     self._service.index,
@@ -322,6 +369,14 @@ class ProductGoalHttpApp:
             elif route == "review_queue":
                 result = await asyncio.to_thread(
                     self._service.review_queue,
+                    principal,
+                    owner_object_ids=self._owners,
+                    cursor=query.get("cursor", [None])[0],
+                    limit=int(query.get("limit", ["20"])[0]),
+                )
+            elif route == "company_projection":
+                result = await asyncio.to_thread(
+                    self._service.company_projection,
                     principal,
                     owner_object_ids=self._owners,
                     cursor=query.get("cursor", [None])[0],
@@ -395,6 +450,7 @@ class ProductGoalApiHttpApp:
         path = str(scope.get("path", ""))
         if scope["type"] == "http" and (
             (path == "/goals" and scope.get("method") == "GET")
+            or (path == "/company/projection" and scope.get("method") == "GET")
             or (path == "/company/review-queue" and scope.get("method") == "GET")
             or (path.startswith("/goals/") and path.endswith("/focus"))
         ):

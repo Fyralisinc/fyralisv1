@@ -150,6 +150,11 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     }
     assert {item["gap"]["freshness"] for item in queue["items"]} == {"unassessed"}
 
+    company_status, company = invoke(app, path="/company/projection")
+    assert company_status == 200
+    assert company["goal_index"]["goals"] == index["goals"]
+    assert company["review_queue"]["items"] == queue["items"]
+
     status, focus = invoke(app, path=f"/goals/{goal_id}/focus")
     assert status == 200
     assert focus["goal"]["goal_id"] == goal_id
