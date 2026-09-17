@@ -2201,3 +2201,38 @@ organization identifier. Email domain, display name and arbitrary configurable c
 not silently become tenant authority. This boundary does not select such a broker/provider, add
 login/PKCE/session behavior, persist tenant configuration, fetch keys, open a listener, add a
 workload or activate retrieval.
+
+## 62. BYOC correction and current GitHub completion boundary
+
+On 2026-09-17 the project/change owner clarified that the production product is BYOC: one company
+deploys and administers its own Fyralis data plane, customer data remains inside that environment,
+and Fyralis may receive only an explicitly content-free monitoring contract. Sections 50 through
+61 remain historical implementation records, but GH-J13–J16 and GH-J18–J24 are retired from the
+working tree. GH-J17's exact database inventory, narrowed Retrieval grants and recovery corrections
+remain because the code-index tables remain. The retired secondary admission and multi-company
+OIDC architecture assumed a shared control plane that is not part of the current product and did
+not advance GitHub ingestion, graph quality or Think.
+
+The current executable baseline is GH-J12. The next boundary must close one actual-company test
+path rather than add production preparation:
+
+```text
+approved GitHub App installation and Repository allowlist
+  -> bounded live capture and deterministic normalization
+  -> canonical Evidence import and exact Repository/actor grounding
+  -> exact-commit Level-1 code generation
+  -> PR changed-file alignment and bounded graph/code retrieval
+  -> explicit Think preflight and a separately authorized bounded Think run
+  -> one content-free receipt that reports every completed and skipped stage
+```
+
+The boundary must use the existing current-source, Repository-authority and principal-access checks,
+must not invent a second authorization subsystem, and must keep raw provider data and code out of
+receipts. It must prove restart/idempotency, pagination and exact repository/commit identity with
+sanitized/provider-free tests before a company-data run. Graph-assisted Think means retrieved code
+context is explicitly cited and bounded; it does not make code chunks canonical Evidence or allow
+the code graph to mutate State directly.
+
+Production S3/Kafka delivery, webhook exposure, generalized IdP integration, customer-IAM binding,
+fleet telemetry, production admission/audit persistence and deployment hardening remain later BYOC
+work. None may pre-empt completion and measurement of this GitHub company-test path.

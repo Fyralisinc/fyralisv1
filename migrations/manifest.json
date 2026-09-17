@@ -35,9 +35,7 @@
     {
       "name": "connector_runtime",
       "migrations": [
-        "connector_runtime/001_document_sync.sql",
-        "connector_runtime/002_github_pull_code_admissions.sql",
-        "connector_runtime/003_github_pull_code_admission_governance.sql"
+        "connector_runtime/001_document_sync.sql"
       ]
     },
     {

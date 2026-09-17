@@ -5940,3 +5940,18 @@ Future guardrail: parse the routing claim with the same token/JSON bounds, match
 an immutable configured issuer set, and run complete verification in only that selected issuer's
 service. Never try other issuers after signature failure. Keep provider-specific organization claim
 semantics explicit; similar-looking email/domain/name claims are not interchangeable tenant IDs.
+
+## LRN-20260917-CODE-INDEX-30 — Security design must start from the actual deployment boundary
+
+Technically sound authentication code can still be the wrong product work. The GH-J13–J16 and
+GH-J18–J24 sequence
+optimized a shared multi-company control plane before establishing whether Fyralis would operate
+one. The clarified BYOC model makes the customer deployment, customer IAM and customer-owned data
+plane the primary trust boundary; a Fyralis-wide identity federation stack is not an immediate
+requirement and did not advance the live GitHub-to-Think proof.
+
+Future guardrail: before adding authentication, authorization, tenancy, audit or telemetry
+infrastructure, write down who deploys the component, where customer data lives, who calls it, and
+which concrete current flow it protects. If that flow is not executable or authorized, do not add
+the subsystem as preparation. Prefer existing narrow source/currentness checks until a named BYOC
+runtime requires more.

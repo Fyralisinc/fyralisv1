@@ -70,36 +70,12 @@ dated journey entries are append-only and preserve what happened, including mist
   commit-side-correct PR file locators. GH-J12-local now proves every returned locator against the
   exact current code-generation inventory and can return access-checked, explicitly truncated code
   chunks from selected files while preserving excluded files as explicit inventory results. It
-  still creates no code node/edge, deployed route, model context or Think input. GH-J13-local now
-  adds a content-free admission identity binding the exact custody and composition receipts, a
-  private crash-durable local active/revoked decision store, and admission checks around GH-J12
-  retrieval. GH-J14-local now composes that gate behind an explicitly disabled local service with
-  strict private-artifact startup checks and content-free disabled/admitted/revoked/unavailable
-  health. GH-J15-local adds a private canonical-input operator preflight that validates this static
-  artifact chain without current-authority, provider, credential, code or model reads and can gate
-  automation on admitted state. Neither boundary is rollback-resistant production authorization or
-  part of deployed composition. GH-J16-local adds an uncomposed PostgreSQL append-only admission
-  history with transactional writer serialization, optimistic generation fencing and complete
-  history validation. It has no authenticated decision writer and does not yet replace the local
-  path. GH-J17-local now inventories every existing code-index table without granting application
-  access, narrows assimilation/reconciliation to exact legacy embedding tables and passes real
-  database-role plus fresh backup/restore qualification. GH-J18-local adds a separate uncomposed
-  governed writer: deterministic commands bind the exact trusted actor, authority generation and
-  authority snapshot, bounded reason and transition; authority is checked again under the database
-  lock and the canonical governance record is append-only. GH-J19-local now makes that governed
-  history the only backend of a new disabled PostgreSQL composition and matches a trusted caller
-  principal to decision authority before writes. GH-J20-local now supplies that principal only
-  after provider-free RS256 verification, fixed issuer/audience checks and an explicit verified
-  organization-to-tenant mapping. GH-J21-local adds strict same-origin discovery/JWKS parsing and a
-  serialized fail-closed signing-key cache behind an injected transport. GH-J22-local supplies the
-  still-disabled credential-free HTTPS adapter with verified TLS 1.2+, no ambient proxies or
-  redirects, bounded reads and content-free failures, proved against a disposable local TLS server.
-  GH-J23-local adds one still-disabled pure bearer HTTP request handler that sends only strict
-  identity/command contracts into that authenticated governed chain and returns content-free
-  outcomes. GH-J24-local adds a disabled exact-issuer federation registry so different companies
-  may use separately configured OIDC issuers without trusting token-selected URLs, providers or
-  tenants. It has no live identity broker/provider, network listener, release role or workload;
-  GH-J14/GH-J15 are unchanged and retrieval is not activated.
+  still creates no code node/edge, deployed route, model context or Think input. GH-J13–J16 and
+  GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
+  explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
+  was neither required for the company-data GitHub test nor justified by a shared SaaS control
+  plane. Their historical decisions and reports are retained as evidence; their source, tests,
+  migrations and release-policy effects are not part of the current architecture.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -16345,3 +16321,37 @@ Lifecycle accounting:
 
 Validation and exact limitations are recorded in
 `docs/reports/github-pull-code-oidc-federation-20260917.md`. No external system was touched.
+
+## 2026-09-17 — Retired speculative GitHub authorization after BYOC architecture correction
+
+The project/change owner clarified the governing deployment model: each company deploys Fyralis in
+its own cloud or network, company operators use customer-controlled administration, customer data
+does not enter a Fyralis-hosted data plane, and only explicitly content-free operational statistics
+may leave the deployment. That evidence invalidated the assumed shared multi-company control plane
+that had driven GH-J20 through GH-J24 and removed the immediate need for the secondary GH-J13–J16
+and GH-J18–J19 pull-code admission subsystem during company-data testing.
+
+The working tree therefore returns to GH-J12 as its last GitHub product-flow boundary. The cleanup
+removes the secondary admission stores and runtime, PostgreSQL admission migrations and governance,
+OIDC identity/discovery/HTTPS/HTTP/federation modules, preflight command and associated tests.
+Existing source-currentness, Repository authority, principal access checks and before/after checks
+inside GH-J12 remain unchanged. GH-J17's exact code-index inventory, narrowed Retrieval grants and
+recovery corrections also remain because they repair release policy for graph tables that still
+exist. Historical dated entries, decisions and reports remain as an audit of the mistaken direction
+and its correction.
+
+Lifecycle accounting:
+
+- Added: one corrective decision and this closeout record; no replacement runtime abstraction.
+- Modified: current-position, plan and deferred-work records now treat BYOC and the actual GitHub
+  company-data test as the priority filter.
+- Superseded: DEC-20260917-302 through DEC-20260917-305 and DEC-20260917-307 through
+  DEC-20260917-313; corresponding plan sections GH-J13–J16 and GH-J18–J24.
+- Retired or deleted: those admission runtimes and schemas, OIDC stack, tests and preflight.
+- Preserved: GH-A through GH-J12; GitHub App acquisition; normalization, Evidence, grounding and
+  provider-free Think proof; Rust/Go Level-1 graphs; exact Go navigation; PR custody/file alignment;
+  GH-J17 database-policy corrections; existing current-source and principal-access checks;
+  historical reports and git history.
+- Deferred: production identity, admission/audit persistence and telemetry remain valid future BYOC
+  design subjects only when a concrete deployment boundary requires them. They cannot pre-empt the
+  end-to-end GitHub company-test path again.

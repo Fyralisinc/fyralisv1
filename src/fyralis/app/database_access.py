@@ -19,7 +19,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "8069e342a62f06fa529ed10e618ca847c09fdc47916d2e31f00bda5ff45450af"
+_EXPECTED_POLICY_DIGEST = "47db9076a514435be0915228096cfba734be3c4333e1aab0322cb9ea7b1558e5"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",

@@ -9299,3 +9299,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   stable `org_id`, or each direct provider needs an explicit reviewed organization profile.
   Provider onboarding, registry persistence/revocation, login/session behavior and deployment
   remain external gates.
+
+## DEC-20260917-314 — Retire the speculative shared-control-plane authorization stack
+
+- Status: accepted and implemented as a cleanup of GH-J13–J16 and GH-J18–J24; the historical decisions
+  and reports remain evidence, but their runtime, tests, migrations and release wiring are retired.
+- Authority: on 2026-09-17 the project/change owner clarified that production Fyralis is BYOC,
+  directed that architecture be evaluated before adding security subsystems, and made completion of
+  the actual-company GitHub ingestion, graph and Think test the sole current priority.
+- Decision: return the executable GitHub path to GH-J12. Preserve its existing source-currentness,
+  Repository authority and principal-access checks. Remove the separate pull-code admission stores,
+  governed PostgreSQL writer/composition and OIDC verification/discovery/network/request/federation
+  stack. Preserve GH-J17's exact code-index inventory, narrowed Retrieval grants and recovery
+  corrections because the graph tables remain. Do not replace the retired chain with another
+  identity platform.
+  Treat each customer deployment as one locally configured organization unless a later approved
+  deployment design provides contrary evidence.
+- Reason: the retired chain assumed a shared multi-company SaaS control plane. The actual product
+  places the data plane and administration inside each customer's environment. The chain was
+  disabled, uncomposed and did not improve GitHub acquisition, graph quality, retrieval or Think;
+  retaining it would leave thousands of lines of unowned code and two authorization architectures.
+- Consequences: the repository keeps the narrower checks already required to avoid stale or
+  unauthorized retrieval, while the company test can focus on observable GitHub behavior. A future
+  BYOC production boundary may add customer-IAM integration, audit persistence or content-free
+  fleet telemetry only from a concrete deployment requirement and with an explicit cleanup plan.
