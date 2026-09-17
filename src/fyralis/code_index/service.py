@@ -492,7 +492,7 @@ class CodeIndexServiceV1:
         )
         receipt = CodeIndexBuildReceiptV1(
             generation_id=generation_id,
-            status="current",
+            status="current" if identity.branch_role == "default" else "ready",
             graph_digest=graph_digest,
             total_files=len(inventory),
             selected_files=len(analyses),
@@ -623,51 +623,61 @@ class CodeIndexServiceV1:
             _assert_build_authority(identity, _validated_authority(authority))
             if fault is not None:
                 fault("before_promote")
-            connection.execute(
-                """
-                UPDATE retrieval.code_index_generations
-                SET status = 'retired'
-                WHERE tenant_id = %s AND source_instance_id = %s
-                  AND provider_repository_id = %s AND status = 'current'
-                """,
-                (
-                    str(identity.tenant_id),
-                    str(identity.source_instance_id),
-                    identity.provider_repository_id,
-                ),
-            )
-            connection.execute(
-                """
-                UPDATE retrieval.code_index_generations
-                SET status = 'current', promoted_at = %s
-                WHERE tenant_id = %s AND generation_id = %s AND status = 'building'
-                """,
-                (now, str(identity.tenant_id), generation_id),
-            )
-            connection.execute(
-                """
-                INSERT INTO retrieval.code_repository_heads (
-                    tenant_id, source_instance_id, provider_repository_id,
-                    connector_installation_id, installation_generation,
-                    current_generation_id, visible, updated_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, true, %s)
-                ON CONFLICT (tenant_id, source_instance_id, provider_repository_id)
-                DO UPDATE SET connector_installation_id = EXCLUDED.connector_installation_id,
-                              installation_generation = EXCLUDED.installation_generation,
-                              current_generation_id = EXCLUDED.current_generation_id,
-                              visible = true,
-                              updated_at = EXCLUDED.updated_at
-                """,
-                (
-                    str(identity.tenant_id),
-                    str(identity.source_instance_id),
-                    identity.provider_repository_id,
-                    authority.connector_installation_id,
-                    identity.installation_generation,
-                    generation_id,
-                    now,
-                ),
-            )
+            if identity.branch_role == "default":
+                connection.execute(
+                    """
+                    UPDATE retrieval.code_index_generations
+                    SET status = 'retired'
+                    WHERE tenant_id = %s AND source_instance_id = %s
+                      AND provider_repository_id = %s AND status = 'current'
+                    """,
+                    (
+                        str(identity.tenant_id),
+                        str(identity.source_instance_id),
+                        identity.provider_repository_id,
+                    ),
+                )
+                connection.execute(
+                    """
+                    UPDATE retrieval.code_index_generations
+                    SET status = 'current', promoted_at = %s
+                    WHERE tenant_id = %s AND generation_id = %s AND status = 'building'
+                    """,
+                    (now, str(identity.tenant_id), generation_id),
+                )
+                connection.execute(
+                    """
+                    INSERT INTO retrieval.code_repository_heads (
+                        tenant_id, source_instance_id, provider_repository_id,
+                        connector_installation_id, installation_generation,
+                        current_generation_id, visible, updated_at
+                    ) VALUES (%s, %s, %s, %s, %s, %s, true, %s)
+                    ON CONFLICT (tenant_id, source_instance_id, provider_repository_id)
+                    DO UPDATE SET connector_installation_id = EXCLUDED.connector_installation_id,
+                                  installation_generation = EXCLUDED.installation_generation,
+                                  current_generation_id = EXCLUDED.current_generation_id,
+                                  visible = true,
+                                  updated_at = EXCLUDED.updated_at
+                    """,
+                    (
+                        str(identity.tenant_id),
+                        str(identity.source_instance_id),
+                        identity.provider_repository_id,
+                        authority.connector_installation_id,
+                        identity.installation_generation,
+                        generation_id,
+                        now,
+                    ),
+                )
+            else:
+                connection.execute(
+                    """
+                    UPDATE retrieval.code_index_generations
+                    SET status = 'ready'
+                    WHERE tenant_id = %s AND generation_id = %s AND status = 'building'
+                    """,
+                    (str(identity.tenant_id), generation_id),
+                )
         return receipt
 
     @staticmethod

@@ -4,6 +4,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 import psycopg
 import pytest
@@ -65,6 +66,7 @@ def _identity(
     repository: int = 501,
     dependency_mappings: tuple[CodeRepositoryMappingV1, ...] | None = None,
     multi_language: bool = False,
+    branch_role: Literal["default", "pull_request_head_overlay"] = "default",
 ):
     return CodeIndexGenerationIdentityV1(
         tenant_id="tenant-synthetic",
@@ -72,7 +74,7 @@ def _identity(
         installation_generation=generation,
         provider_repository_id=repository,
         repository_commit_sha=commit,
-        branch_role="default",
+        branch_role=branch_role,
         file_selection_policy_digest=(
             MULTI_LANGUAGE_CODE_FILE_SELECTION_POLICY_DIGEST_V1
             if multi_language
@@ -275,6 +277,49 @@ def test_build_promote_search_rebuild_and_incremental_blob_reuse(
     assert current[0].repository_commit_sha == "b" * 40
     assert any(".upper()" in (item.text or "") for item in current)
     assert service.search_lexical("obsolete_marker", authority=_authority(), limit=5) == ()
+
+
+def test_pull_overlay_build_is_durable_ready_and_never_replaces_default_head(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    default_root = tmp_path / "default"
+    _repository(default_root)
+    overlay_root = tmp_path / "overlay"
+    (overlay_root / "src").mkdir(parents=True)
+    (overlay_root / "src" / "retry.py").write_text(
+        "def pull_head_marker():\n    return 'unmerged'\n", encoding="utf-8"
+    )
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    default = service.build(default_root, identity=_identity(), authority=_authority())
+
+    overlay = service.build(
+        overlay_root,
+        identity=_identity("b" * 40, branch_role="pull_request_head_overlay"),
+        authority=_authority(),
+    )
+    replay = service.build(
+        overlay_root,
+        identity=_identity("b" * 40, branch_role="pull_request_head_overlay"),
+        authority=_authority(),
+    )
+
+    assert default.status == "current"
+    assert overlay.status == "ready"
+    assert replay == overlay
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            "SELECT status, count(*) FROM retrieval.code_index_generations "
+            "GROUP BY status ORDER BY status"
+        ).fetchall() == [("current", 1), ("ready", 1)]
+        head = connection.execute(
+            "SELECT current_generation_id FROM retrieval.code_repository_heads"
+        ).fetchone()
+        assert head == (default.generation_id,)
+    assert service.search_lexical("obsolete_marker", authority=_authority(), limit=5)
+    assert service.search_lexical("pull_head_marker", authority=_authority(), limit=5) == ()
 
 
 def test_access_and_installation_generation_are_rechecked_before_every_query(

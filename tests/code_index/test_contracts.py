@@ -128,6 +128,14 @@ def test_generation_identity_bytes_are_deterministic_and_domain_separated() -> N
     assert derive_code_index_generation_id_v1(changed_commit) != derive_code_index_generation_id_v1(
         identity
     )
+    overlay = CodeIndexGenerationIdentityV1.model_validate(
+        {**identity.model_dump(mode="python"), "branch_role": "pull_request_head_overlay"},
+        strict=True,
+    )
+    assert overlay.branch_role == "pull_request_head_overlay"
+    assert derive_code_index_generation_id_v1(overlay) != derive_code_index_generation_id_v1(
+        identity
+    )
 
     class IdentitySubclass(CodeIndexGenerationIdentityV1):
         pass

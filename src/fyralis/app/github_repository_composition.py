@@ -433,6 +433,8 @@ class GitHubRepositoryCompositionServiceV1:
             raise PermissionError("GitHub composition requires active authorities")
         if identity.tenant_id != installation.tenant_id:
             raise ValueError("GitHub composition identity tenant does not match authority")
+        if identity.branch_role != "default":
+            raise ValueError("GitHub composition requires the default-branch graph role")
         if (
             code_authority.tenant_id != installation.tenant_id
             or code_authority.source_instance_id != installation.source_instance_id
@@ -540,7 +542,10 @@ def _validated_work_receipt(value: TrialCanonicalImportReceiptV4) -> TrialCanoni
 def _validated_code_receipt(value: CodeIndexBuildReceiptV1) -> CodeIndexBuildReceiptV1:
     if type(value) is not CodeIndexBuildReceiptV1:
         raise TypeError("GitHub composition requires exact code-index receipt")
-    return CodeIndexBuildReceiptV1.model_validate(value.model_dump(mode="python"), strict=True)
+    validated = CodeIndexBuildReceiptV1.model_validate(value.model_dump(mode="python"), strict=True)
+    if validated.status != "current":
+        raise ValueError("GitHub composition requires a current default code graph")
+    return validated
 
 
 def _contract_digest(value: object) -> str:

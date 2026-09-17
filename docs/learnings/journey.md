@@ -95,7 +95,8 @@ dated journey entries are append-only and preserve what happened, including mist
   tuning. GH-K10 adds the inactive issued-Evidence-to-exact-unmerged-overlay selection core after
   the owner approved full default graphs plus open-PR overlays instead of every-branch indexing.
   GH-K11 now proves the inactive effective lexical view—base minus changed paths plus exact head
-  changed paths—without misusing the sole-current-generation persistence contract.
+  changed paths—without misusing the sole-current-generation persistence contract. GH-K12A now
+  persists overlay graphs as isolated ready generations while default promotion remains unchanged.
   Further live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
@@ -16687,3 +16688,22 @@ Lifecycle accounting:
   receipts, Evidence/State semantics and every provider/model/production gate.
 - Deferred: a distinct overlay persistence role, changed-file graph builds, explicit PostgreSQL
   snapshot reads, exact-symbol/structural effective merging, V2 MCP activation and live proof.
+
+## 2026-09-17 — Completed GH-K12A durable ready-generation role
+
+Tests first specified that a PR-head overlay must persist and replay as `ready` while the existing
+default remains the sole `current` Repository head and sole ordinary search source. The real test
+passed against a disposable pinned PostgreSQL 16/pgvector 0.8.6 container.
+
+Lifecycle accounting:
+
+- Added: the canonical overlay branch role, ready build outcome, one contract proof, one real
+  PostgreSQL isolation/replay test, DEC-324, report and lesson.
+- Modified: code-index promotion branches only on the strict role; default composition rejects
+  overlays/non-current receipts; public contracts and GitHub plan/TODO/current position advance.
+- Superseded, retired or deleted: nothing. Existing default generation IDs and behavior remain.
+- Schema/migration: unchanged; the historical ready state and identity JSON support this role.
+- Preserved: default search/head authority, all Evidence/State semantics, active MCP V1, provider
+  and model gates.
+- Deferred: PR registration/lifecycle, explicit snapshot reads, effective exact-symbol/structural
+  merging, V2 activation and live proof.

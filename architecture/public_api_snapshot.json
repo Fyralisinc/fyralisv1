@@ -1908,7 +1908,10 @@
         "type": "integer"
       },
       "status": {
-        "const": "current",
+        "enum": [
+          "current",
+          "ready"
+        ],
         "title": "Status",
         "type": "string"
       },
@@ -1949,7 +1952,10 @@
     "additionalProperties": false,
     "properties": {
       "branch_role": {
-        "const": "default",
+        "enum": [
+          "default",
+          "pull_request_head_overlay"
+        ],
         "title": "Branch Role",
         "type": "string"
       },
@@ -2072,7 +2078,10 @@
         "additionalProperties": false,
         "properties": {
           "branch_role": {
-            "const": "default",
+            "enum": [
+              "default",
+              "pull_request_head_overlay"
+            ],
             "title": "Branch Role",
             "type": "string"
           },

@@ -9501,3 +9501,14 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: deleted and replaced base paths cannot leak, unchanged base files need not be
   duplicated, and the next migration has executable query semantics to satisfy. The active reader,
   MCP tool and model remain unchanged.
+
+## DEC-20260917-324 — Persist PR graphs as ready generations, never Repository heads
+
+- Status: accepted as an implementation consequence of DEC-322/323 and implemented in GH-K12A.
+- Decision: include `pull_request_head_overlay` in canonical generation identity and persist those
+  builds with status `ready`. Only `default` builds may become `current`, retire predecessors or
+  update `code_repository_heads`.
+- Reason: the schema already has a durable non-queryable ready state. Reusing it is smaller and
+  safer than a parallel graph schema, while branch role domain-separates otherwise equal commits.
+- Consequences: overlay graph data is durable and isolated from default retrieval. Registration,
+  lifecycle retirement and explicit reads still require their own gate.

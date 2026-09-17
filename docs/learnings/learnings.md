@@ -6071,3 +6071,13 @@ Future guardrail: preserve the default head independently. Query an open PR as b
 changed paths plus head results limited to those paths; this naturally represents additions,
 updates and deletions without duplicating unchanged files. Validate the effective-view behavior
 before choosing its storage schema, and never expose a head overlay through the default pointer.
+
+## LRN-20260917-CODE-INDEX-41 — A dormant schema state can be safer than a parallel store
+
+The code-index schema already allowed durable `ready` generations, although normal builds always
+promoted to `current`. Giving that state one strict overlay meaning preserved all graph tables and
+default-query joins without a migration or duplicate persistence implementation.
+
+Future guardrail: use `ready` only for exact non-default snapshots, encode their role in canonical
+generation identity, and keep promotion conditional on `default`. A ready graph is not readable
+authority by itself; require separate current PR registration and explicit-snapshot authorization.

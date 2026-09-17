@@ -102,7 +102,7 @@ class CodeIndexGenerationIdentityV1(Contract):
     installation_generation: PositiveInteger
     provider_repository_id: PositiveInteger
     repository_commit_sha: CommitSha
-    branch_role: Literal["default"]
+    branch_role: Literal["default", "pull_request_head_overlay"]
     file_selection_policy_digest: Sha256Hex
     tree_sitter_grammar_bundle_digest: Sha256Hex
     tree_sitter_grammars: Annotated[tuple[NonBlank, ...], Field(min_length=1)]
@@ -371,7 +371,7 @@ class CodeIndexAuthorityV1(Contract):
 class CodeIndexBuildReceiptV1(Contract):
     schema_version: Literal["code-index-build-v1"] = "code-index-build-v1"
     generation_id: GenerationId
-    status: Literal["current"]
+    status: Literal["current", "ready"]
     graph_digest: Sha256Hex
     total_files: NonNegativeInteger
     selected_files: NonNegativeInteger

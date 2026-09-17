@@ -2475,3 +2475,15 @@ The next boundary may add a distinct durable overlay role, changed-file graph co
 explicit-snapshot PostgreSQL reads now that their query semantics are executable. Exact-symbol and
 structural effective merging, V2 MCP activation, live qualification and model use remain later
 gates.
+
+## 74. GH-K12A durable ready-generation role
+
+The existing generation table already contains a non-queryable `ready` state. GH-K12A gives it one
+strict use: an exact `pull_request_head_overlay` identity persists a changed-file graph as `ready`
+without promotion, while a `default` identity retains the existing `current` promotion behavior.
+Generation IDs remain domain-separated because branch role is part of canonical identity.
+
+Default GitHub composition rejects overlay identities and ready receipts. Ordinary retrieval still
+joins the sole visible Repository head and therefore cannot see an overlay. The next boundary must
+durably bind a ready generation to its PR/base/Evidence/changed-path authority and add explicit-
+snapshot reads before GH-K11 can use PostgreSQL. No V2 MCP or model path is activated here.
