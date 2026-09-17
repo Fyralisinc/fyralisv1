@@ -9486,3 +9486,18 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: the selection contract now distinguishes default truth from unmerged head context
   and fails closed on unknown/mixed handles or stale authority. The active MCP tool remains V1 until
   multi-snapshot storage and effective overlay retrieval pass provider-free tests.
+
+## DEC-20260917-323 — Prove the effective PR view before adding its persistence role
+
+- Status: accepted as the smallest engineering consequence of DEC-322 and implemented in the
+  inactive GH-K11 provider-free core; persistence remains a separate gate.
+- Authority: DEC-322 approved one durable default graph plus exact open-PR overlays. Repository
+  instructions require the smallest executable core before persistence.
+- Decision: define an open PR's effective view as exact base minus every changed path plus exact
+  head results restricted to those changed paths. Prove selection/result integrity before adding a
+  database role for overlays. Do not reuse default-generation promotion for PR heads.
+- Reason: the present schema has one current generation per Repository and the build contract
+  retires its predecessor. Persisting a PR through that path would silently replace default truth.
+- Consequences: deleted and replaced base paths cannot leak, unchanged base files need not be
+  duplicated, and the next migration has executable query semantics to satisfy. The active reader,
+  MCP tool and model remain unchanged.

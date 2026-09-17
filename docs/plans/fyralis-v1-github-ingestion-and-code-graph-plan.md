@@ -2456,3 +2456,22 @@ provider call, model call or State behavior changes. Exact contracts and limits 
 `docs/reports/github-pr-overlay-selection-20260917.md`. The next gate is multi-snapshot overlay
 persistence and effective graph retrieval, followed by separate V2 MCP activation only after the
 provider-free data path passes.
+
+## 73. GH-K11 provider-free effective PR-overlay search core
+
+Before introducing a second persistence role, GH-K11 proves the exact logical view required by the
+approved overlay design. Default selections query one exact default snapshot. PR selections query
+the exact base with every changed path excluded and the exact head with results restricted to the
+changed-path manifest. Head results precede unchanged base results under one bounded question
+limit. A deleted path is absent from both sides of the effective result; an updated path can appear
+only from the head.
+
+The request's issued Evidence handles must match the trusted GH-K10 selection. Every reader result
+is strictly revalidated against Repository, commit, generation and path-side constraints. This
+core is inactive and provider-free. It does not alter the existing sole-current-head schema,
+because using its normal promotion path for an unmerged PR would incorrectly retire default truth.
+
+The next boundary may add a distinct durable overlay role, changed-file graph construction and
+explicit-snapshot PostgreSQL reads now that their query semantics are executable. Exact-symbol and
+structural effective merging, V2 MCP activation, live qualification and model use remain later
+gates.

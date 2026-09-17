@@ -6060,3 +6060,14 @@ Future guardrail: require each PR-aware code question to cite handles issued in 
 turn. Resolve those handles through trusted Evidence-to-Repository/PR relationships to no more than
 one exact overlay, recheck current access, and label all head context unmerged. Never accept a
 branch, commit, Repository or tenant directly from the model.
+
+## LRN-20260917-CODE-INDEX-40 — A PR overlay is an effective view, not another Repository head
+
+The current graph schema intentionally promotes one Repository generation and retires the previous
+one. Sending an unmerged PR generation through that path would make speculative code appear to be
+default truth.
+
+Future guardrail: preserve the default head independently. Query an open PR as base minus all
+changed paths plus head results limited to those paths; this naturally represents additions,
+updates and deletions without duplicating unchanged files. Validate the effective-view behavior
+before choosing its storage schema, and never expose a head overlay through the default pointer.

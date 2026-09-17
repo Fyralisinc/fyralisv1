@@ -78,6 +78,8 @@ class GitHubCodeSnapshotSelectionV1(Contract):
     provider_repository_id: PositiveInteger
     repository_commit_sha: CommitSha
     code_generation_id: GenerationId
+    base_repository_commit_sha: CommitSha | None
+    base_code_generation_id: GenerationId | None
     snapshot_kind: Literal["default_branch", "pull_request_head_overlay"]
     pull_number: PositiveInteger | None
     unmerged: bool
@@ -88,6 +90,10 @@ class GitHubCodeSnapshotSelectionV1(Contract):
         overlay = self.snapshot_kind == "pull_request_head_overlay"
         if overlay != self.unmerged or overlay != (self.pull_number is not None):
             raise ValueError("GitHub code snapshot selection kind is inconsistent")
+        if overlay != (self.base_repository_commit_sha is not None) or overlay != (
+            self.base_code_generation_id is not None
+        ):
+            raise ValueError("GitHub code snapshot selection base identity is inconsistent")
         if not overlay and self.changed_paths:
             raise ValueError("default code snapshot cannot carry PR changed paths")
         return self
@@ -192,6 +198,8 @@ class GitHubPullOverlaySelectorV1:
                     provider_repository_id=repository_id,
                     repository_commit_sha=overlay.head_commit_sha,
                     code_generation_id=overlay.head_generation_id,
+                    base_repository_commit_sha=overlay.base_commit_sha,
+                    base_code_generation_id=overlay.base_generation_id,
                     snapshot_kind="pull_request_head_overlay",
                     pull_number=overlay.pull_number,
                     unmerged=True,
@@ -205,6 +213,8 @@ class GitHubPullOverlaySelectorV1:
                     provider_repository_id=repository_id,
                     repository_commit_sha=default.repository_commit_sha,
                     code_generation_id=default.code_generation_id,
+                    base_repository_commit_sha=None,
+                    base_code_generation_id=None,
                     snapshot_kind="default_branch",
                     pull_number=None,
                     unmerged=False,

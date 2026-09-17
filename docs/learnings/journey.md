@@ -94,6 +94,8 @@ dated journey entries are append-only and preserve what happened, including mist
   proves the remaining MCP miss requires exact PR-head/index coverage rather than more lexical
   tuning. GH-K10 adds the inactive issued-Evidence-to-exact-unmerged-overlay selection core after
   the owner approved full default graphs plus open-PR overlays instead of every-branch indexing.
+  GH-K11 now proves the inactive effective lexical view—base minus changed paths plus exact head
+  changed paths—without misusing the sole-current-generation persistence contract.
   Further live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
@@ -16660,3 +16662,28 @@ Lifecycle accounting:
   model gates, code-as-context policy, State admission and production deferrals.
 - Deferred: multi-snapshot persistence, changed-file overlay construction/effective retrieval, V2
   MCP activation, live PR qualification, parser completion and another model comparison.
+
+## 2026-09-17 — Completed GH-K11 inactive effective PR-overlay search core
+
+Tests first proved that a default selection reads only its exact snapshot and a PR selection forms
+the logical view `base - changed paths + head changed paths`. Base hits from replaced/deleted paths,
+head hits outside the manifest, wrong generations and request/selection substitutions fail closed.
+The combined result is bounded and explicitly labels PR results unmerged.
+
+Inspection showed why persistence must follow this proof: the current PostgreSQL service promotes
+one `current` generation and retires its predecessor, while its receipt contract means `current`.
+Using that path for a PR head would replace default truth. No schema or active query path was
+changed in this boundary.
+
+Lifecycle accounting:
+
+- Added: inactive effective-search contracts/coordinator, eight focused tests, DEC-323, one report
+  and one reusable lesson.
+- Modified: GH-K10 selections now retain their exact base commit/generation; public snapshots and
+  GitHub plan/journey/TODO status reflect the executable boundary.
+- Superseded, retired or deleted: nothing; V1 remains the sole active MCP request and default
+  persistence remains unchanged.
+- Preserved: tenant/source/install authority, default graph truth, historical migrations and
+  receipts, Evidence/State semantics and every provider/model/production gate.
+- Deferred: a distinct overlay persistence role, changed-file graph builds, explicit PostgreSQL
+  snapshot reads, exact-symbol/structural effective merging, V2 MCP activation and live proof.
