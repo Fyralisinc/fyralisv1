@@ -67,6 +67,10 @@ class SemanticRunError(FyralisError):
     pass
 
 
+class SemanticHostDefect(SemanticRunError):
+    """Trusted input is invalid; model retries cannot repair this failure."""
+
+
 class SemanticRunConflict(SemanticRunError):
     pass
 

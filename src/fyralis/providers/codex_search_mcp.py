@@ -10,8 +10,8 @@ import time
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from datetime import UTC, datetime
-from threading import Lock, Thread
-from typing import Annotated, Any, cast
+from threading import Event, Lock, Thread
+from typing import Annotated, Any, NoReturn, cast
 
 from mcp.server import MCPServer
 from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
@@ -29,6 +29,7 @@ from fyralis.providers.learning_wire import learning_hypothesis_schema
 from fyralis.semantic_loop import (
     InlineSearchExecutor,
     InlineSearchQuestions,
+    SemanticHostDefect,
 )
 
 _HOST = "127.0.0.1"
@@ -275,6 +276,8 @@ class CodexSearchMcpServer:
         self._tool_result_sink = tool_result_sink
         self._event_context = dict(event_context or {})
         self._execution_lock = Lock()
+        self._host_defect: SemanticHostDefect | None = None
+        self._closed = Event()
         self._call_ordinal = 0
         self._socket: socket.socket | None = None
         self._server: Server | None = None
@@ -398,6 +401,8 @@ class CodexSearchMcpServer:
                             if self._refresh_context is not None
                             else payload
                         )
+                    except SemanticHostDefect as error:
+                        self._abort_host_defect(error)
                     except (FyralisError, ValueError, RuntimeError) as error:
                         code = getattr(error, "code", None)
                         safe_code = (
@@ -480,6 +485,8 @@ class CodexSearchMcpServer:
                     arguments = copy.deepcopy(value) if self._tool_result_sink is not None else None
                     try:
                         result = state_review_tools[operation](value)
+                    except SemanticHostDefect as error:
+                        self._abort_host_defect(error)
                     except (ValueError, TypeError, KeyError) as error:
                         result = {"status": "rejected", "reason": str(error)}
                     self._emit_tool_result(
@@ -909,7 +916,20 @@ class CodexSearchMcpServer:
         self._emit("server_ready", server_port=self.port)
         return self
 
+    def raise_if_host_defect(self) -> None:
+        if self._host_defect is not None:
+            raise self._host_defect
+
+    def _abort_host_defect(self, error: SemanticHostDefect) -> NoReturn:
+        self._host_defect = error
+        self._emit("host_defect", error_code="visible_evidence_signal_type_missing")
+        # Hold the response until transport has killed the process and closes this server.
+        # Returning an MCP error first would allow another billable model continuation.
+        self._closed.wait()
+        raise ToolError("host_defect_session_terminated") from None
+
     def close(self, *, reason: str = "provider_completed") -> None:
+        self._closed.set()
         self._emit("server_stopping", shutdown_reason=reason)
         if self._server is not None:
             self._server.should_exit = True

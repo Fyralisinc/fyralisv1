@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import time
+from collections.abc import Callable
 from dataclasses import asdict
 from itertools import count
 from pathlib import Path
@@ -140,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
         workspace: Path,
         timeout: float,
         environment: dict[str, str] | None = None,
+        abort: Callable[[], None] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         ordinal = next(calls)
         schema = Path(command[command.index("--output-schema") + 1])
@@ -163,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
                 workspace,
                 timeout,
                 child_environment=provider_environment,
+                abort=abort,
                 diagnostic_sink=event,
             )
         finally:

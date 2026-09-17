@@ -78,7 +78,7 @@ def test_five_initial_plus_58_later_entries_use_one_format_and_scoped_review(req
         )
         return SimpleNamespace(model_dump=lambda **_: {"coverage": "Additional State found."})
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         assert "Atlas retains obligation 4." in prompt
         assert "Atlas retains obligation 62." not in prompt
         prefix = "mcp_servers.fyralis_search.url="

@@ -6980,3 +6980,14 @@ Observed CLI input near 14,000 tokens exceeded an estimate from application prom
 actual reported usage and resume only unrun cases when a budget stops execution. Never call a
 post-response token threshold an exact in-flight spend ceiling.
 Evidence: [capability follow-up](../reports/capability-adversarial-20260916.md).
+
+
+### 2026-09-16 — Scripted ownership can conceal an ambiguous source subject
+
+The capability control assumed that textual deployment channel C1 belonged to the source-bound
+Slack channel launches. Live assimilation correctly required evidence for that relationship and
+opened an inquiry instead of inventing ownership. Therefore no observed State reached Learning.
+Fixtures must establish subject identity in original source material, while preserving real binding
+and discovery. A passing scripted lifecycle is not attribution proof. Keep early phase gates so a
+missing capability stops before unrelated downstream spending.
+Evidence: [full-flow attempt](../reports/capability-full-flow-20260916.md).

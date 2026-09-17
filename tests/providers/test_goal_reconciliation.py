@@ -316,7 +316,7 @@ def test_shared_terminal_identity_exposes_goal_before_reconsidered_finalization(
         },
     }
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         prompts.append(prompt)
         value = {"result": terminal}
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())

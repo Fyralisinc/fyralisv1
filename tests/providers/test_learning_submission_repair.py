@@ -41,7 +41,7 @@ def test_real_failed_inputs_get_bounded_format_correction(connection_factory, in
     inputs = [malformed] * (3 if scenario == "exhaustion" else 1) + [final]
     responses = []
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         assert "SUBMISSION WIRE CONTRACT" in prompt
         assert "placeholder" in prompt
         prefix = "mcp_servers.fyralis_search.url="

@@ -99,7 +99,8 @@ ProcessRunner = Callable[[tuple[str, ...], str, Path, float], subprocess.Complet
 
 
 ToolProcessRunner = Callable[
-    [tuple[str, ...], str, Path, float, dict[str, str]], subprocess.CompletedProcess[str]
+    [tuple[str, ...], str, Path, float, dict[str, str], Callable[[], None]],
+    subprocess.CompletedProcess[str],
 ]
 
 
@@ -161,6 +162,7 @@ def _run_process(
     *,
     child_environment: dict[str, str] | None = None,
     diagnostic_sink: Callable[[dict[str, object]], None] | None = None,
+    abort: Callable[[], None] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     # CLI events are observations, not backend request receipts. Retain only bounded,
     # credential-redacted error text, never agent messages, reasoning or tool output.
@@ -218,12 +220,16 @@ def _run_process(
         emit("process_started", timeout_seconds=timeout_seconds, pid=process.pid)
         first = True
         while True:
+            if abort is not None:
+                abort()
             remaining = timeout_seconds - (time.monotonic() - started)
             try:
                 stdout, stderr = process.communicate(
                     input=prompt if first else None, timeout=max(0, min(1.0, remaining))
                 )
                 observe(stdout)
+                if abort is not None:
+                    abort()
                 emit(
                     "process_completed",
                     returncode=process.returncode,

@@ -48,7 +48,7 @@ class SequenceProvider(ScriptedReviewProvider):
             request, sources, search, apply, lookup, current, **kwargs
         )
 
-    def scripted_turn(self, command, prompt, workspace, timeout, environment):
+    def scripted_turn(self, command, prompt, workspace, timeout, environment, abort=None):
         self.calls += 1
         assert "RECONCILE SOURCE MEANING WITH EXISTING QUESTIONS" in prompt
         assert "For a new belief set `belief` to null" not in prompt

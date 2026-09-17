@@ -1,5 +1,10 @@
 # Implementation journey
 
+Current qualification position (2026-09-16, capability full flow): fail-fast native metadata
+handling and 59 focused checks pass. The bounded live attempt stopped before capability publication
+because the synthetic subject identity was ambiguous. The clarified source passes scripted controls
+but remains live-unqualified. No merge, deployment or company-database change.
+
 Current qualification position (2026-09-16, capability live probes): four frozen stateless
 Learning cases now pass, including manual attribution/scope review. Per-process HTTP transport
 with retries disabled completed all four; no production or global configuration changed.
@@ -16635,3 +16640,20 @@ unavailability and explicit adjacent-domain limits. Four successful calls report
 5,695 output tokens; the previous failed call's usage remains unknown. No retry messages appeared.
 Only the qualification script and evidence/records changed. No runtime cleanup or DB migration.
 Report: [capability adversarial follow-up](../reports/capability-adversarial-20260916.md).
+
+
+## 2026-09-16 — Native host-defect termination proved; full-flow live gate remains open
+
+Added one typed host defect for missing visible-Evidence signal types, held native Search/review
+responses until process termination, and threaded an abort callback through all native runners.
+Ordinary validation errors remain repairable. Focused proof: 59 unique tests, targeted typing/lint,
+architecture and contracts. No schema change or compatibility path. A public-import violation and
+minor script formatting/syntax errors were corrected before closeout; the syntax error made no call.
+
+The isolated harness passed both scripted controls. Its first live run completed five source batches
+but correctly declined to equate textual deployment channel C1 with the issued Slack channel launches.
+It produced no observed State, and Learning had no work. The explicit no-capability gate stopped
+before Goal/advisory/reassessment. Eight calls reported 178,902 input and 3,831 output tokens.
+A later manual stop request found the process already exited. Preserve this failure and database.
+The source now explicitly establishes the identity relationship; no second live campaign was run.
+No merge/deployment. Report: [full-flow attempt](../reports/capability-full-flow-20260916.md).

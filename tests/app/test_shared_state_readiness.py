@@ -43,7 +43,7 @@ def test_existing_state_precedes_even_no_change_judgment(
     later = app.evidence.append_for_identity(source, "held:later").evidence.evidence_id
     calls = []
 
-    def scripted(command, prompt, workspace, timeout, environment):
+    def scripted(command, prompt, workspace, timeout, environment, abort=None):
         calls.append(prompt)
         # Do not pre-apply identity or obtain State from a privileged current_turn callback.
         initial = json.JSONDecoder().raw_decode(

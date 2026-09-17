@@ -58,7 +58,7 @@ def test_native_revision_cannot_bypass_review_and_settled_digest_compiles(shared
         terminal = reviewed_fixture(terminal, ["h_trigger"])
     receipt = {}
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         from fyralis.semantic_loop import OBJECT_STATE_MEANING_GUIDANCE
 
         assert prompt.count(OBJECT_STATE_MEANING_GUIDANCE) == 1
@@ -251,7 +251,7 @@ def test_legacy_identity_noop_cannot_finalize_against_unread_state():
         )
         return {"status": "accepted"}
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         payload = {
             "result": {
                 "response": {
@@ -324,7 +324,7 @@ def test_native_no_change_requires_source_review_but_can_preserve_perspectives(
         terminal["identity_batch"] = None
         terminal = reviewed_fixture(terminal, ["h_trigger"])
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         result = terminal
         if acknowledge:
             prefix = "mcp_servers.fyralis_search.url="

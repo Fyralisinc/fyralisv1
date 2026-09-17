@@ -71,7 +71,7 @@ def test_real_state_search_and_grounded_submission_in_one_session(
     assert any(owner.is_company_fallback for owner in initial.owner_candidates)
     calls = 0
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         nonlocal calls
         calls += 1
         assert "UNIFIED LEARNING CONVERSATION" in prompt
@@ -164,7 +164,7 @@ def test_final_status_without_submission_cannot_count_as_learning(
 ):
     f = LearningFixture(connection_factory, instant, sparse=True)
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         Path(command[command.index("--output-last-message") + 1]).write_text(ending)
         return subprocess.CompletedProcess(command, 0, "", "")
 
@@ -186,7 +186,7 @@ def test_submission_exception_cannot_repeat_a_possibly_committed_callback(
         callback_calls += 1
         raise RuntimeError("Connection lost after a possible write")
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         prefix = "mcp_servers.fyralis_search.url="
         url = json.loads(next(c[len(prefix) :] for c in command if c.startswith(prefix)))
 

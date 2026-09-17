@@ -38,7 +38,7 @@ def proposal(f):
 def test_new_identity_in_same_session_and_final_reference_membership(fabricate, lookup_enabled):
     f = SharedFixture()
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         assert prompt.count(OBJECT_STATE_MEANING_GUIDANCE) == 1
         assert "apply_identity_decisions" in prompt
         assert "PARTIAL AMBIGUITY" in prompt
@@ -124,7 +124,7 @@ def test_new_identity_in_same_session_and_final_reference_membership(fabricate, 
 def test_noop_identity_cannot_authorize_an_invented_final_object():
     f = SharedFixture()
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(final()))
         return subprocess.CompletedProcess(command, 0, "", "")
 

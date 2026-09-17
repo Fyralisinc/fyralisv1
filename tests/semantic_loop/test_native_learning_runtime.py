@@ -183,7 +183,7 @@ def test_real_mcp_tools_publish_through_native_runtime(native_runtime, repair_re
     )
     conversations = 0
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         nonlocal conversations
         conversations += 1
         assert "UNIFIED LEARNING CONVERSATION" in prompt

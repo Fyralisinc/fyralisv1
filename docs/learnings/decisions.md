@@ -9366,3 +9366,13 @@ challenges under the same four-question bound and existing owner/source/admissio
 repairs a demonstrated missed reassessment without adding scheduling machinery. Version the new
 Learning runtime as v20, its prompt as v28, its wire as v4 and QA as v74; preserve historical receipts.
 See [proof and limits](../reports/localized-capability-state-20260916.md).
+
+
+### 2026-09-16 — Abort native conversation on classified trusted-input defects
+
+Missing visible-Evidence signal types are a SemanticHostDefect rather than model-repairable
+validation feedback. Search/context refresh and State review hold that response while the existing
+transport abort callback terminates the provider process group; session close then releases the
+handler. Do not broaden this to arbitrary ValueError/TypeError or remove normal model repair.
+All native runner callbacks carry the explicit abort check; no legacy callback adapter is retained.
+Evidence: [full-flow qualification](../reports/capability-full-flow-20260916.md).

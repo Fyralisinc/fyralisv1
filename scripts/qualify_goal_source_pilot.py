@@ -132,7 +132,7 @@ def main():
         with (args.receipts / "events.jsonl").open("a") as stream:
             stream.write(json.dumps(value, sort_keys=True) + "\n")
 
-    def run_process(command, prompt, workspace, timeout, environment=None):
+    def run_process(command, prompt, workspace, timeout, environment=None, abort=None):
         schema = Path(command[command.index("--output-schema") + 1])
         response = Path(command[command.index("--output-last-message") + 1])
         budget.begin_call(prompt, schema.read_bytes())
@@ -153,6 +153,7 @@ def main():
                 workspace,
                 timeout,
                 child_environment=environment,
+                abort=abort,
                 diagnostic_sink=event,
             )
             save(

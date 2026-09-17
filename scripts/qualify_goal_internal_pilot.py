@@ -325,7 +325,7 @@ def main():
         with (args.receipts / "events.jsonl").open("a") as stream:
             stream.write(json.dumps(value, sort_keys=True) + "\n")
 
-    def run_process(command, prompt, workspace, timeout, environment=None):
+    def run_process(command, prompt, workspace, timeout, environment=None, abort=None):
         if initial_replay_required:
             raise RuntimeError("Saved initial assimilation must replay without a provider call")
         schema = Path(command[command.index("--output-schema") + 1])
@@ -348,6 +348,7 @@ def main():
                 workspace,
                 timeout,
                 child_environment=environment,
+                abort=abort,
                 diagnostic_sink=event,
             )
             save(

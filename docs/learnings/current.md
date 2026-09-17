@@ -1,5 +1,12 @@
 # Current implementation context
 
+Updated 2026-09-16 (capability full-flow attempt): classified missing-Evidence-metadata failures
+now terminate native provider processes before returning repair feedback. All 59 focused tests
+pass, plus two scripted full-flow controls. The live run stopped at initial Learning: ambiguous
+C1/launches ownership yielded no observed State and no capability. Eight calls reported 178,902
+input and 3,831 output tokens. The fixture now explicitly identifies its subject; that correction
+is provider-free only. No merge/deployment. See [report](../reports/capability-full-flow-20260916.md).
+
 Updated 2026-09-16 (capability live probes): all four frozen stateless Learning cases passed on
 `gpt-5.6-sol` / medium after per-process transport overrides disabled WebSockets and HTTP/stream
 retries. Manual review confirmed attribution, event grouping, weak/high confidence and ability

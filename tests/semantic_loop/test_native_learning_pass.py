@@ -101,7 +101,7 @@ def test_actual_mcp_whole_pass_uses_one_session(pass_runtime, connection_factory
     discovery = None
     tool_results = []
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         nonlocal sessions
         sessions += 1
         assert "CONTINUOUS LEARNING PASS" in prompt

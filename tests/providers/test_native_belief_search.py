@@ -58,7 +58,7 @@ def test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication
             }
         )
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         assert "Use only the private search_memory tool" in prompt
         assert "Use no tools or outside knowledge." not in prompt
         assert "PARTIAL AMBIGUITY" in prompt

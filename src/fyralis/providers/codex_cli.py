@@ -148,13 +148,14 @@ class CodexCliProvider:
         self.config = config
         self._runner = runner or partial(_run_process, diagnostic_sink=diagnostic_sink)
         self._tool_runner = tool_runner or (
-            lambda command, prompt, workspace, timeout, environment: _run_process(
+            lambda command, prompt, workspace, timeout, environment, abort: _run_process(
                 command,
                 prompt,
                 workspace,
                 timeout,
                 child_environment=environment,
                 diagnostic_sink=diagnostic_sink,
+                abort=abort,
             )
         )
         self._mcp_event_sink = mcp_event_sink
@@ -357,6 +358,7 @@ class CodexCliProvider:
                     workspace,
                     timeout,
                     environment,
+                    server.raise_if_host_defect,
                 )
 
             yield run
@@ -1330,7 +1332,12 @@ as new.
                 command: tuple[str, ...], text: str, workspace: Path, timeout: float
             ) -> subprocess.CompletedProcess[str]:
                 return self._tool_runner(
-                    (*command[:-1], *extra, command[-1]), text, workspace, timeout, environment
+                    (*command[:-1], *extra, command[-1]),
+                    text,
+                    workspace,
+                    timeout,
+                    environment,
+                    server.raise_if_host_defect,
                 )
 
             raw = self._run_structured_stage(
@@ -1574,7 +1581,12 @@ as new.
                 command: tuple[str, ...], text: str, workspace: Path, timeout: float
             ) -> subprocess.CompletedProcess[str]:
                 return self._tool_runner(
-                    (*command[:-1], *extra, command[-1]), text, workspace, timeout, environment
+                    (*command[:-1], *extra, command[-1]),
+                    text,
+                    workspace,
+                    timeout,
+                    environment,
+                    server.raise_if_host_defect,
                 )
 
             self._run_structured_stage(

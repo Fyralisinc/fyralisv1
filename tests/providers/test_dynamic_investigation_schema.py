@@ -63,7 +63,7 @@ def test_frozen_native_schema_accepts_later_inquiry_and_final_parser_checks_iden
             model_dump=lambda **kw: {"activated_investigations": [inquiry.model_dump(mode="json")]}
         )
 
-    def runner(command, prompt, workspace, timeout, environment):
+    def runner(command, prompt, workspace, timeout, environment, abort=None):
         prefix = "mcp_servers.fyralis_search.url="
         url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
 

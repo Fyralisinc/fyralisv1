@@ -1569,3 +1569,12 @@ immediate blocked probe attempt; it does not close native/source-to-answer quali
 host-defect cancellation prerequisite, calibration, prose-baseline comparison or deployment.
 Four successful calls reported 52,278 input and 5,695 output tokens; prior failure usage is unknown.
 No global transport change was made. See [the report](../reports/capability-adversarial-20260916.md).
+
+
+2026-09-16 capability full-flow partial completion: native first-host-defect termination is
+implemented and subprocess-proved for Search refresh and State review. The full-flow live run
+stopped at initial Learning because synthetic subject identity was ambiguous; no capability was
+published and the downstream stages were not reached. The clarified fixture passes the same
+scripted harness but requires a new bounded live run. Preserve the failed database and receipts.
+Reassessment, live advisory/replay, merge and deployment remain open. No budget increase or second
+live attempt was made. See [the report](../reports/capability-full-flow-20260916.md).

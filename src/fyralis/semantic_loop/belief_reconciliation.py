@@ -22,7 +22,7 @@ from fyralis.semantic_loop.api import (
     PayloadRenderer,
     PromptRenderer,
 )
-from fyralis.semantic_loop.errors import SemanticModelPreflightError
+from fyralis.semantic_loop.errors import SemanticHostDefect, SemanticModelPreflightError
 from fyralis.semantic_loop.goals import (
     GoalContext,
     GoalLookupCall,
@@ -679,7 +679,7 @@ def reconciliation_request(
     visible = tuple(evidence_by_handle[handle] for handle in turn.model_evidence_handles)
     missing_signal_types = tuple(item.handle.token for item in visible if item.signal_type is None)
     if missing_signal_types:
-        raise ValueError(
+        raise SemanticHostDefect(
             "belief reconciliation requires signal types for visible Evidence: "
             + ", ".join(missing_signal_types)
         )
