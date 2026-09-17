@@ -1,0 +1,110 @@
+"""Product Goal projections exercise the public core boundary without model calls."""
+
+import asyncio
+import json
+
+from pydantic import SecretStr
+
+from fyralis.app import GoalHostPolicy, compose_runtime
+from fyralis.foundation import TenantId
+from fyralis.objects import ObjectKind
+from fyralis.product import ProductGoalApiHttpApp
+from tests.goals.test_goal_runtime import GoalProvider
+from tests.retrieval.conftest import principal, register_object
+
+TOKEN = "product-goal-host-token-0123456789"
+
+
+def invoke(app, *, path, method="GET", body=None, query=b""):
+    sent = []
+
+    async def receive():
+        return {"type": "http.request", "body": json.dumps(body or {}).encode()}
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio.run(
+        app(
+            {
+                "type": "http",
+                "path": path,
+                "method": method,
+                "query_string": query,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"authorization", ("Bearer " + TOKEN).encode()),
+                ],
+            },
+            receive,
+            send,
+        )
+    )
+    return sent[0]["status"], json.loads(sent[1]["body"])
+
+
+def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_factory):
+    tenant = TenantId("product-goal-projection")
+    viewer = principal(tenant)
+    provider = GoalProvider()
+    seed = compose_runtime(connection_factory, provider)
+    actor = register_object(seed.objects, tenant, "Alex", "actor", kind=ObjectKind.PERSON)
+    owner = register_object(seed.objects, tenant, "Rook", "owner", kind=ObjectKind.ORGANIZATION)
+    project = register_object(seed.objects, tenant, "Atlas", "project", kind=ObjectKind.PROJECT)
+    policy = GoalHostPolicy(
+        principal=viewer,
+        actor_object_id=actor.object_id,
+        declaration_owner_object_ids=frozenset({owner.object_id}),
+        product_goal_owner_object_ids=frozenset({owner.object_id}),
+    )
+    runtime = compose_runtime(
+        connection_factory,
+        provider,
+        goal_declaration_authorizer=policy.declaration_authorizer,
+        goal_gap_reader_authorizer=policy.product_goal_authorizer,
+    )
+    app = ProductGoalApiHttpApp(runtime, bearer_secret=SecretStr(TOKEN), policy=policy)
+
+    created_status, created = invoke(
+        app,
+        path="/goals",
+        method="POST",
+        body={
+            "command_id": "declare-atlas",
+            "owner_object_id": str(owner.object_id),
+            "desired_state": "Atlas is live for enterprise customers.",
+            "grounded_object_ids": [str(project.object_id)],
+        },
+    )
+    assert created_status == 201
+    goal_id = created["goal"]["goal_id"]
+
+    status, index = invoke(app, path="/goals")
+    assert status == 200
+    assert [item["goal_id"] for item in index["goals"]] == [goal_id]
+    assert index["goals"][0]["desired_state"] == "Atlas is live for enterprise customers."
+    assert index["next_cursor"] is None
+
+    status, focus = invoke(app, path=f"/goals/{goal_id}/focus")
+    assert status == 200
+    assert focus["goal"]["goal_id"] == goal_id
+    assert focus["gap"]["freshness"] == "unassessed"
+    assert [item["version_id"] for item in focus["history"]] == [focus["goal"]["version_id"]]
+    assert not provider.requests
+
+
+def test_product_goal_index_requires_explicit_server_scope(connection_factory):
+    tenant = TenantId("product-goal-denied")
+    viewer = principal(tenant)
+    provider = GoalProvider()
+    runtime = compose_runtime(connection_factory, provider)
+    app = ProductGoalApiHttpApp(
+        runtime,
+        bearer_secret=SecretStr(TOKEN),
+        policy=GoalHostPolicy(principal=viewer),
+    )
+
+    status, body = invoke(app, path="/goals")
+    assert status == 403
+    assert body == {"error": "goal_read_denied"}
+    assert not provider.requests

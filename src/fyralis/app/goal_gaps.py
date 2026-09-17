@@ -96,6 +96,7 @@ class GoalGapService:
         store: PostgresGoalGapStore,
         config: SemanticExecutionConfig,
         authorizer: GoalGapAuthorizer | None = None,
+        reader_authorizer: GoalGapAuthorizer | None = None,
         clock: Clock | None = None,
     ) -> None:
         self._connect = connect
@@ -105,6 +106,7 @@ class GoalGapService:
         self._store = store
         self._config = config
         self._authorizer = authorizer
+        self._reader_authorizer = reader_authorizer or authorizer
         self._clock = clock or SystemClock()
 
     def _current_goal(
@@ -129,6 +131,10 @@ class GoalGapService:
     def _authorize(self, principal: PrincipalContext, goal: GoalVersion) -> None:
         if self._authorizer is None or not self._authorizer(principal, goal):
             raise GoalGapDenied("Goal gap refresh is not authorized")
+
+    def _authorize_read(self, principal: PrincipalContext, goal: GoalVersion) -> None:
+        if self._reader_authorizer is None or not self._reader_authorizer(principal, goal):
+            raise GoalGapDenied("Goal gap read is not authorized")
 
     def request_refresh(
         self, principal: PrincipalContext, goal_id: str, command_id: str
@@ -161,7 +167,8 @@ class GoalGapService:
     def inspect_refresh(
         self, principal: PrincipalContext, goal_id: str, refresh_id: str
     ) -> GoalGapStatus:
-        self._current_goal(principal, goal_id)
+        goal, _, _ = self._current_goal(principal, goal_id)
+        self._authorize_read(principal, goal)
         refresh = self._store.get_refresh(principal, refresh_id)
         if refresh is None or refresh.goal_id != goal_id:
             raise GoalGapDenied("Refresh is absent or inaccessible")
@@ -333,6 +340,7 @@ class GoalGapService:
 
     def get(self, principal: PrincipalContext, goal_id: str) -> GoalWithGap:
         goal, _, _ = self._current_goal(principal, goal_id)
+        self._authorize_read(principal, goal)
         view = self._store.get_view(principal, goal.version_id)
         if view is None:
             return GoalWithGap(goal=goal, current_gap=GoalGapRead(goal_version_id=goal.version_id))
@@ -389,7 +397,8 @@ class GoalGapService:
         cursor: str | None = None,
         limit: int = 32,
     ) -> GoalGapHistory:
-        self._current_goal(principal, goal_id)
+        goal, _, _ = self._current_goal(principal, goal_id)
+        self._authorize_read(principal, goal)
         page = self._store.history(principal, goal_id, before_assessment_id=cursor, limit=limit)
         items = []
         for assessment in page.assessments:

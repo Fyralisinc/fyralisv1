@@ -9480,3 +9480,16 @@ Compact State/inquiry repairs must omit Goal write/lookup tools: these repairs a
 invalid Goal calls and freeze valid siblings. Advertising unrelated tools attempted a full native
 projection without State targets and crashed before provider transport. Preserve this reduced
 repair boundary rather than broadening its authority to make schema generation succeed.
+
+### 2026-09-17 — Product projections sit above the application core
+
+`fyralis.product` is a dependency-later package that consumes only public application contracts.
+It owns product projections and its outer transport; Evidence, Objects, State, Goals, Gap
+assessments and authorization of their canonical reads remain core authority. The core Goal host
+does not import product. Product transport delegates legacy commands to that host, keeping existing
+operator behavior intact while product-only routes evolve independently.
+
+Goal Gap reading is separately authorized from refresh spending. A server-owned product owner scope
+is required for the first Goal Index and Focus projection, while the core reader rechecks source
+and Object visibility. This is a bounded operator policy, not a multiuser role system or a grant of
+action authority. No model call, cache, migration, worker, or second company model is introduced.

@@ -35,6 +35,7 @@ class GoalHostPolicy(Contract):
     outcome_observation_owner_object_ids: frozenset[ObjectId] = frozenset()
     next_owner_object_ids: frozenset[ObjectId] = frozenset()
     next_inquiry_owner_object_ids: frozenset[ObjectId] = frozenset()
+    product_goal_owner_object_ids: frozenset[ObjectId] = frozenset()
 
     @model_validator(mode="after")
     def attributed_writes(self) -> "GoalHostPolicy":
@@ -105,6 +106,13 @@ class GoalHostPolicy(Contract):
     def worker_authorizer(self, principal: PrincipalContext) -> bool:
         return principal == self.principal and bool(self.refresh_owner_object_ids)
 
+    def product_goal_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
+        return (
+            principal == self.principal
+            and goal.tenant_id == principal.tenant_id
+            and goal.owner_object_id in self.product_goal_owner_object_ids
+        )
+
 
 class GoalApiHttpApp:
     """Mount existing Goal adapters using one bearer-authenticated operator scope.
@@ -149,6 +157,10 @@ class GoalApiHttpApp:
         ):
             return None
         return self._policy.principal
+
+    def authenticate(self, headers: Mapping[str, str]) -> PrincipalContext | None:
+        """Expose the host's server-owned authentication to an outer product transport."""
+        return self._authenticate(headers)
 
     async def __call__(
         self,

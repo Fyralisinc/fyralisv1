@@ -114,6 +114,7 @@ def compose_runtime(
     belief_reconciliation_model: BeliefReconciliationModel | None = None,
     goal_declaration_authorizer: GoalDeclarationAuthorizer | None = None,
     goal_gap_authorizer: GoalGapAuthorizer | None = None,
+    goal_gap_reader_authorizer: GoalGapAuthorizer | None = None,
     goal_gap_config: SemanticExecutionConfig | None = None,
     goal_outcome_authorizer: GoalGapAuthorizer | None = None,
     goal_outcome_observation_authorizer: GoalDeclarationAuthorizer | None = None,
@@ -303,6 +304,7 @@ def compose_runtime(
             }
         ),
         authorizer=goal_gap_authorizer,
+        reader_authorizer=goal_gap_reader_authorizer,
         clock=clock,
     )
     declarations = GoalDeclarationService(

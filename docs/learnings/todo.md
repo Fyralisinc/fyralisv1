@@ -1603,3 +1603,13 @@ Resume automatic evaluation only after measured missed/delayed outcomes, bounded
 semantic/cost qualification; resume similarity indexing after a case that existing Goal/child
 relationships cannot recover. No temporary worker, flag or index is introduced for these items.
 See [plan](../plans/fyralis-v1-outcome-feedback.md).
+
+### 2026-09-17 — Full-product semantic extensions
+
+Owner: Product foundation. Structured Gap conditions, sparse Goal relationships, Routes, Attention,
+Waiting on You, notifications, scenarios, decisions, delegation, and command interpretation remain
+outside the initial Goal Index and Focus slice. Resume each only after the preceding semantic gate
+shows that the existing Goal, State, Gap, Investigation, capability, and outcome contracts cannot
+express the required user-visible behavior. No product cache, event fan-out, scenario store, graph
+store, or automatic inference is introduced in advance. See
+[product foundation plan](../plans/fyralis-v1-product-foundation.md).
