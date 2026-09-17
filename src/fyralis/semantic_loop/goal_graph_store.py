@@ -49,7 +49,9 @@ class PostgresGoalGraphStore:
         for route in routes:
             needed.add(route.parent_goal_id)
             needed.update(route.requirement_goal_ids)
-        visible = self._visible_goals(tenant_id, principal, snapshot, tuple(needed))
+        visible = self._visible_goals(
+            tenant_id, principal, snapshot, tuple(needed), require_all=False
+        )
         return GoalGraphSnapshot(
             relations=tuple(
                 item
@@ -211,6 +213,8 @@ class PostgresGoalGraphStore:
         principal: PrincipalContext,
         snapshot: RetrievalSnapshot,
         goal_ids: tuple[str, ...],
+        *,
+        require_all: bool = True,
     ) -> set[str]:
         requested = tuple(dict.fromkeys(goal_ids))
         visible: set[str] = set()
@@ -224,7 +228,7 @@ class PostgresGoalGraphStore:
                 limit=len(goal_page),
             )
             visible.update(item.goal_id for item in selected.goals)
-        if visible != set(requested):
+        if require_all and visible != set(requested):
             raise GoalGraphConflict("Goal graph endpoints are absent or inaccessible")
         return visible
 
