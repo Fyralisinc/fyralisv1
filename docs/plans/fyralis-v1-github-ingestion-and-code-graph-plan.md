@@ -1911,3 +1911,28 @@ multi-host production authorization service. It remains absent from application 
 adds no migration, provider call, ingestion write, graph edge, code-analysis claim, model input,
 Think route, deployment setting or production activation. A production boundary must replace the
 mutable file with transactional governed admission/revocation and immutable audit evidence.
+
+## 51. GH-J14 local disabled application composition
+
+GH-J14-local is complete on 2026-09-17 as the first application-facing composition of the admitted
+pull-code path. Its strict configuration is disabled by default and contains no credential or
+provider endpoint. Enabled local mode requires explicit absolute paths for GH-J11 custody, the
+GH-J13 admission store and the canonical GH-J9 composition receipt, along with exact Repository and
+pull identities and bounded chunk limits.
+
+Startup verifies that custody and admission directories are caller-owned mode 0700, the composition
+receipt is a caller-owned canonical mode-0600 regular file, the sealed custody replay matches the
+configured Repository/pull under acquisition authority, and the exact admission decision exists.
+Missing, public-mode, malformed, noncanonical or symlink-resolved artifacts fail closed. Startup and
+health do not call current GitHub authority, the code index, a provider, or any credential source.
+
+Health returns only enabled state, disabled/admitted/revoked/unavailable status, admission activity,
+decision generation and the fixed retrieval-authority label. It exposes no paths, digests, commit,
+Repository, pull, access compartments, source text or credentials. Revocation and malformed state
+are visible without code disclosure. Query execution still traverses GH-J13 and GH-J12, including
+admission checks around custody replay, current GitHub/code authority, principal access and the
+exact-generation bounded read.
+
+The service is not added to the deployed composition root, CLI, HTTP, worker or release settings.
+It creates no listener, provider call, migration, canonical write, graph edge, model input or Think
+route and makes no production readiness claim.

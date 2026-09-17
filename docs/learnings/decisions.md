@@ -9080,3 +9080,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   changing canonical Evidence or the code graph. The mutable local file is crash-durable but cannot
   defeat privileged rollback or provide multi-host transactions; production requires an immutable
   audit history and transactional authorization authority before deployment.
+
+## DEC-20260917-303 — Compose pull-code retrieval as disabled local artifact replay
+
+- Status: accepted and implemented for the GH-J14-local application boundary only; no deployed
+  route, external listener, production authorization, model/Think use or activation is approved.
+- Authority: on 2026-09-17 the project/change owner directed continued provider-free implementation
+  after GH-J13; no provider, production, model or Think authority was required.
+- Decision: keep the application service disabled by default. Enabled local composition requires
+  explicit absolute custody, admission and composition paths plus Repository/pull identities; it
+  verifies caller-owned private modes, canonical composition bytes, sealed custody replay and an
+  existing exact admission decision before constructing the service. Startup and health make no
+  current-authority, provider or code read. Queries retain the complete GH-J13/GH-J12 checks.
+- Reason: the previously proven functions could only be assembled manually, which made it easy for
+  a local caller to omit an artifact or bypass the intended admitted entry point. Startup should
+  validate static local prerequisites without turning a health probe into provider work.
+- Consequences: a local application can expose one coherent disabled/admitted/revoked/unavailable
+  state and execute only the governed query path. This is not deployed wiring or production health;
+  rollback-resistant authorization, authenticated caller boundaries and operational release
+  qualification remain required.

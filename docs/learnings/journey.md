@@ -73,7 +73,9 @@ dated journey entries are append-only and preserve what happened, including mist
   still creates no code node/edge, deployed route, model context or Think input. GH-J13-local now
   adds a content-free admission identity binding the exact custody and composition receipts, a
   private crash-durable local active/revoked decision store, and admission checks around GH-J12
-  retrieval. It is not rollback-resistant production authorization and remains uncomposed.
+  retrieval. GH-J14-local now composes that gate behind an explicitly disabled local service with
+  strict private-artifact startup checks and content-free disabled/admitted/revoked/unavailable
+  health. It is not rollback-resistant production authorization and is not in deployed composition.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15950,3 +15952,33 @@ explicit PostgreSQL skips because no test database is configured; the skipped ca
 green. Changed-file Ruff lint/format, strict mypy over 217 source files, architecture, public-
 contract and release-input checks pass. The mutable single-host store is explicitly not a production
 authorization claim, and the known repository-wide formatting baseline is not relabeled green.
+
+## 2026-09-17 — Completed GH-J14-local disabled pull-code composition
+
+Tests were written first and failed at import because GH-J13 had no application-facing composition.
+The new configuration defaults disabled and opens nothing in that state. Enabled local startup
+requires absolute bounded configuration, private non-symlink custody/admission roots, a canonical
+private composition receipt, exact sealed custody replay and an existing admission decision. It does
+not invoke current GitHub/code authority readers or the code reader.
+
+The service exposes only content-free disabled/admitted/revoked/unavailable health. Its query method
+uses the GH-J13 admitted wrapper rather than reproducing retrieval logic, so admission revocation,
+current source/principal access and exact-generation checks remain load-bearing. Revocation is
+visible immediately and blocks the code reader.
+
+Lifecycle accounting:
+
+- Added: one local runtime module, one focused test module and the GH-J14 report.
+- Modified: GitHub plan, decision, TODO and current-position records.
+- Superseded: manual GH-J13 assembly as the proposed local entry point; GH-J11–J13 remain lower-level
+  implementation and test boundaries.
+- Retired or deleted: nothing; no schema, migration, deployed role or historical evidence changed.
+- Preserved: every provider, custody, Evidence, graph, access, model, Think and release behavior.
+- Deferred: production custody/authorization, authenticated deployed routing, release qualification,
+  model/Think use and broader work-to-code semantics remain TODO-20260916-087.
+
+The 274-test relevant GitHub connector/application and code-index suite has 246 passes and 28
+explicit PostgreSQL skips because no test database is configured; the skipped cases are not claimed
+green. Changed-file Ruff lint/format, strict mypy over 218 source files, architecture, public-
+contract and release-input checks pass. The runtime is absent from deployed composition, and the
+known repository-wide formatting baseline is not relabeled green.
