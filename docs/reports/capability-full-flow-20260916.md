@@ -123,3 +123,36 @@ within this attempt. Live qualification, merge and deployment remain pending. Re
 current position, journey, reusable lesson and the qualification TODO. No architectural decision
 changed; decisions.md requires no new entry. Removed now: the fixture's single-capture phase
 assumption. Preserved: historical receipts and the unchanged runtime planner/importer behavior.
+
+## Phase-separated live rerun — 2026-09-16
+
+`capability-full-flow-20260916-live-03` ran committed runtime `9692a7d2` against preserved local
+DB `fyralis_capability_e748774dfa00`, with the same HTTP/no-retry transport and unchanged budgets.
+The saved script matches the manifest SHA256. Initial SQL checks confirmed ten Evidence records
+and no correction material. All five initial ingestion batches completed.
+
+Initial Learning completed and published strong/high-confidence capability for launches, bounded
+to nine named release outcomes and explicitly distinguished from continuous availability. A separate
+inquiry retained uncertainty about the reporter's measurement/repair responsibilities instead of
+assigning that person the channel's capability. Manual review supports those judgments in this fixture.
+Explicit Goal creation succeeded. Normal goal-linked QA performed one actual Evidence Search,
+cited the source records, identified launches/C1, and correctly said the latest report showed it was
+unavailable pending newer confirmation. Reauthorization and replay passed without another model call.
+Only then were all ten correction records imported, as the phase-isolation receipt confirms.
+
+One correction batch completed and revised an observed delivery claim. The next provider attempt
+was blocked by the input-token allowance: call 12 began at 198,352 reported input tokens and ended
+at 222,266. This is a pre-call threshold, not an in-flight ceiling. The outer controller reports
+`TrialSourceImportError` / canary incomplete; its nested attempted call reports `RuntimeError`.
+`think-later.json` counts two attempted provider calls, but only one launched; the global physical
+counter and twelve saved requests are authoritative for actual invocations. No retry or budget
+increase was made. Four correction batches remain, and reassessment plus updated advisory/replay
+were not reached. This is partial live qualification, not a completed end-to-end lifecycle.
+
+Final reported usage: **12 physical invocations, 222,266 input tokens, 11,577 output tokens**, including
+4,549 reasoning output tokens; zero cached input. All twelve invocations reported usage.
+Receipts, manual review and database are preserved. No runtime changes, additional tests, merge,
+deployment, migration changes or company-database operations were made in this turn. Current,
+journey and TODO records reflect the new proof boundary. Decisions and learnings need no new entry:
+this attempt introduced no design decision or reusable lesson beyond the already documented
+phase-isolation requirement and pre-call budget semantics. Nothing was removed; prior evidence is retained.

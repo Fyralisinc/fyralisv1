@@ -1587,3 +1587,9 @@ the earlier single-capture before/after claim is superseded. A new bounded live 
 fixture, followed by advisory/reassessment/replay qualification, remains open. Prior failed databases
 and receipts are preserved; no runtime cleanup or additional paid campaign was introduced.
 See [phase-isolation report](../reports/capability-full-flow-20260916.md).
+
+2026-09-16 capability live partial completion: phase-separated live-03 proves initial source ingestion,
+Learning capability publication, explicit Goal, cited Evidence-Search advisory and no-call replay.
+Correction import followed replay; one correction batch passed before the unchanged input-token
+threshold blocked the next call. Correction reassessment and updated advisory/replay remain open.
+No runtime change or broader qualification claim. See [report](../reports/capability-full-flow-20260916.md).

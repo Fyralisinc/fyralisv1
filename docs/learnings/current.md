@@ -1,5 +1,13 @@
 # Current implementation context
 
+Updated 2026-09-16 (phase-separated live result): source ingestion, Learning capability publication,
+explicit Goal creation, cited advisory with actual Evidence Search, reauthorization and no-call replay
+passed live. Capability is strong/high within nine releases; advice separates ability from current
+unavailability. Corrections were absent until after that replay. One correction batch completed;
+the next call was blocked after usage reached 222,266 input / 11,577 output tokens in twelve calls.
+Reassessment and updated advisory remain unproven. No runtime changes, merge or deployment.
+See [report](../reports/capability-full-flow-20260916.md).
+
 Updated 2026-09-16 (capability phase isolation): the identity-corrected live run produced observed
 State, but its first frontier already included corrections because all records shared a frozen
 import time and planner ordering used event IDs. Stopped during invocation seven; six completed

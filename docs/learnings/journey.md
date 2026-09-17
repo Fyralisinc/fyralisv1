@@ -1,5 +1,10 @@
 # Implementation journey
 
+Current qualification position (2026-09-16, phase-separated live result): initial source-to-capability,
+explicit Goal, cited advice and replay passed live with corrections withheld. The input-token guard
+stopped the run after one correction batch (12 calls; 222,266 input / 11,577 output). Reassessment
+and updated advice remain open. No runtime change, merge or deployment.
+
 Current qualification position (2026-09-16, phase isolation): the identity-corrected live run
 published observations but exposed correction records in its initial frontier. It was stopped.
 Two separate source imports now enforce phase isolation and pass the scripted harness and advisory
@@ -16678,3 +16683,15 @@ attempt, its database and phase audit. Replaced the one-capture split with separ
 imports: first ten records, initial advisory/replay, then ten corrections. Scripted harness and
 updated advisory regression pass with explicit phase-isolation assertions. No further paid attempt,
 runtime change or deployment. See [report](../reports/capability-full-flow-20260916.md).
+
+## 2026-09-16 — Phase-separated live capability qualification
+
+Completed the initial source ingestion, Learning, explicit Goal declaration, Evidence-Search advisory,
+reauthorization and no-call replay in a fresh isolated database. Manual review confirmed strong/high
+capability limited to nine releases and availability kept separate. Correction import occurred only
+after replay; one correction batch completed before the unchanged token guard blocked the next call.
+Twelve calls reported 222,266 input / 11,577 output tokens. Reassessment and updated QA remain
+unqualified. Saved all receipts and DB; no runtime edits or repeat tests. See
+[report](../reports/capability-full-flow-20260916.md). Updated current/journey/TODO only; no new
+architectural decision or lesson requiring decisions/learnings changes. Removed nothing; retained
+historical failures and unrelated working-tree changes.
