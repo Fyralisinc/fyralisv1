@@ -173,8 +173,14 @@ class ProductGoalService:
         )
         items = []
         for summary in index.goals:
+            if summary.status != "active":
+                continue
             current = self._gaps.get(principal, summary.goal_id)
-            if current.current_gap.freshness in {"unassessed", "stale", "unavailable"}:
+            if current.goal.status == "active" and current.current_gap.freshness in {
+                "unassessed",
+                "stale",
+                "unavailable",
+            }:
                 items.append(
                     ProductGoalReviewItem(
                         goal=self._summary(current.goal),
