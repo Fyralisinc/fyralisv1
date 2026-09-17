@@ -2058,3 +2058,28 @@ authority. GH-J14/GH-J15 remain unchanged local compatibility paths.
 This boundary adds no listener, route, Helm workload, release role, credential mechanism, provider
 call, custody replacement, code-index role, model context or Think activation. Those remain later
 gates with caller authentication, external immutable audit and production custody.
+
+## 57. GH-J20 provider-free OIDC decision identity
+
+GH-J20-local is complete on 2026-09-17 as the smallest authenticated outer boundary for GH-J19
+decision writes. A strict disabled-by-default configuration fixes one HTTPS issuer, one audience
+and a one-to-one allowlist from the issuer's verified `org_id` to an internal tenant. It contains no
+client secret, token, discovery URL or provider-specific SDK setting. A caller's internal principal
+ID is a domain-separated digest of the verified issuer and `sub`; email, display name, requested
+tenant and other mutable claims never become authority.
+
+The provider-free verifier accepts only bounded RS256 compact JWTs with an exact safe header,
+selects one unique injected RSA signing key by `kid`, verifies signature/issuer/audience and
+requires bounded `iat`/`exp` plus bounded `nbf` when present against an injected trusted clock. Duplicate JSON members,
+algorithm confusion, embedded key URLs, stale/future/overlong tokens, unknown keys, malformed key
+sets and unmapped organizations fail closed with one content-free error. Benign extra provider
+claims do not affect identity. The authenticated wrapper then supplies only the resulting
+`PrincipalContext` to GH-J19, which still requires exact tenant/principal equality with current
+GH-J18 authority before the under-lock governed write.
+
+This is provider-free verification, not a live identity-provider or network-edge qualification.
+It adds no discovery/JWKS HTTP client, cache, session, listener, route, service-account flow, Auth0
+or Clerk selection, release role, Helm workload, secret, GitHub call, code disclosure, model use or
+Think activation. Before deployment, the selected identity provider and exact organization/audience
+claims, key discovery/rotation/failure behavior, external ingress/session boundary, credential and
+role lifecycle, immutable audit, production custody and security review remain required.

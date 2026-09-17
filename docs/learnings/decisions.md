@@ -9195,3 +9195,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: local callers can exercise the complete governed decision-to-query/revocation path
   with distinct injected reader/writer credentials. Authentication, DSN/secret delivery, a named
   release role, immutable audit, production custody and deployment remain explicit later gates.
+
+## DEC-20260917-309 — Derive admission identity from verified OIDC issuer, subject and organization
+
+- Status: accepted and implemented for the provider-free GH-J20-local boundary only; no live
+  identity provider, listener, deployed writer, release credential or activation is approved.
+- Authority: on 2026-09-17 the project/change owner chose the recommended OIDC/JWT authenticated
+  flow and authorized continued provider-free implementation. No external identity or security
+  owner approval is claimed.
+- Decision: verify bounded RS256 JWTs against an injected strict JWKS, fixed HTTPS issuer, fixed
+  audience and trusted clock. Map only a verified, explicitly allowlisted `org_id` to one internal
+  tenant and derive the stable internal principal from a domain-separated digest of issuer and
+  `sub`. Ignore mutable profile claims for authority. Pass that principal to the existing GH-J19
+  service, preserving its exact match to current GH-J18 authority. Keep configuration disabled and
+  omit provider discovery, network transport, sessions and deployment.
+- Reason: a signed token proves an issuer's subject but a caller-supplied tenant claim alone does
+  not establish Fyralis tenant authority. Exact organization mapping prevents cross-tenant claim
+  substitution, while issuer-plus-subject identity survives profile changes without persisting
+  external names or email addresses.
+- Consequences: synthetic tokens now prove authentication-to-governed-write and fail closed for
+  signature, algorithm, key, claim, time and tenant-mapping failures. Selecting and qualifying the
+  live provider, claim vocabulary, discovery/JWKS lifecycle, ingress/session boundary, service
+  accounts, deployed credentials/roles, immutable audit and production custody remain later gates.

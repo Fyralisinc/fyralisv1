@@ -1,9 +1,11 @@
 import uuid
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 
 import psycopg
 import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
 from psycopg import sql
 from pydantic import ValidationError
 
@@ -16,13 +18,30 @@ from fyralis.app.github_pull_code_admission import (
     derive_github_pull_code_admission_command_v1,
     github_pull_code_admission_identity_v1,
 )
+from fyralis.app.github_pull_code_identity import (
+    GitHubPullCodeOidcConfigV1,
+    GitHubPullCodeOidcTenantBindingV1,
+    OidcAuthenticationError,
+    OidcJwksV1,
+    OidcRsaJwkV1,
+    authenticate_github_pull_code_caller_v1,
+)
 from fyralis.app.github_pull_code_runtime import (
     GitHubPullCodeGovernedDecisionServiceV1,
+    GitHubPullCodeOidcDecisionServiceV1,
     GitHubPullCodePostgresRuntimeConfigV1,
     compose_github_pull_code_postgres_runtime_v1,
 )
-from fyralis.foundation import PrincipalContext, PrincipalId, TenantId
+from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId, TenantId
 from tests.app.test_github_pull_code_governance import _authority
+from tests.app.test_github_pull_code_oidc_identity import (
+    AUDIENCE,
+    ISSUER,
+    NOW,
+    _b64url,
+    _claims,
+    _token,
+)
 from tests.app.test_github_pull_code_runtime import _Bomb, _write_contract
 from tests.app.test_github_pull_file_query import (
     _code_authority,
@@ -201,6 +220,109 @@ def test_governed_decision_service_requires_matching_caller_and_current_authorit
     )
     with pytest.raises(PermissionError, match="authority"):
         narrowed_service.decide(identity, command, caller=_caller())
+
+
+def test_oidc_boundary_injects_only_verified_principal_into_governed_decision(
+    tmp_path: Path, connection_factory
+) -> None:  # type: ignore[no-untyped-def]
+    _, _, identity, _ = _artifacts(tmp_path)
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public = private_key.public_key().public_numbers()
+    jwks = OidcJwksV1(
+        keys=(
+            OidcRsaJwkV1(
+                kid="synthetic-key-1",
+                n=_b64url(public.n),
+                e=_b64url(public.e),
+            ),
+        )
+    )
+    oidc = GitHubPullCodeOidcConfigV1(
+        enabled=True,
+        issuer=ISSUER,
+        audience=AUDIENCE,
+        tenant_bindings=(
+            GitHubPullCodeOidcTenantBindingV1(
+                organization_id="org_synthetic_atlas",
+                tenant_id=TenantId("tenant-synthetic"),
+            ),
+        ),
+    )
+    token = _token(private_key)
+    principal = authenticate_github_pull_code_caller_v1(
+        token,
+        configuration=oidc,
+        jwks=jwks,
+        now=NOW,
+    )
+    decision_authority = _authority().model_copy(update={"principal_id": principal.principal_id})
+    command = derive_github_pull_code_admission_command_v1(
+        identity,
+        authority=decision_authority,
+        action=GitHubPullCodeAdmissionActionV1.ADMIT,
+        expected_decision_generation=0,
+        reason=GitHubPullCodeAdmissionReasonV1.INITIAL_APPROVAL,
+    )
+    service = GitHubPullCodeOidcDecisionServiceV1(
+        GitHubPullCodeGovernedDecisionServiceV1(
+            connection_factory,
+            authority_reader=lambda: decision_authority,
+        ),
+        configuration=oidc,
+        jwks_reader=lambda: jwks,
+        clock=FrozenClock(datetime.fromtimestamp(NOW, tz=UTC)),
+    )
+
+    admitted = service.decide(identity, command, bearer_token=token)
+    assert admitted.authority.principal_id == principal.principal_id
+
+    with pytest.raises(OidcAuthenticationError, match="authentication failed"):
+        service.decide(
+            identity,
+            command,
+            bearer_token=_token(private_key, claims=_claims(aud="wrong")),
+        )
+
+
+def test_oidc_boundary_sanitizes_jwks_reader_failure(tmp_path: Path) -> None:
+    _, _, identity, _ = _artifacts(tmp_path)
+    decision_authority = _authority()
+    command = derive_github_pull_code_admission_command_v1(
+        identity,
+        authority=decision_authority,
+        action=GitHubPullCodeAdmissionActionV1.ADMIT,
+        expected_decision_generation=0,
+        reason=GitHubPullCodeAdmissionReasonV1.INITIAL_APPROVAL,
+    )
+    oidc = GitHubPullCodeOidcConfigV1(
+        enabled=True,
+        issuer=ISSUER,
+        audience=AUDIENCE,
+        tenant_bindings=(
+            GitHubPullCodeOidcTenantBindingV1(
+                organization_id="org_synthetic_atlas",
+                tenant_id=TenantId("tenant-synthetic"),
+            ),
+        ),
+    )
+
+    def unavailable_jwks() -> OidcJwksV1:
+        raise RuntimeError("provider URL and transport detail must not escape")
+
+    service = GitHubPullCodeOidcDecisionServiceV1(
+        GitHubPullCodeGovernedDecisionServiceV1(
+            _Bomb(),
+            authority_reader=lambda: decision_authority,
+        ),
+        configuration=oidc,
+        jwks_reader=unavailable_jwks,
+        clock=FrozenClock(datetime.fromtimestamp(NOW, tz=UTC)),
+    )
+
+    with pytest.raises(OidcAuthenticationError, match="authentication failed") as captured:
+        service.decide(identity, command, bearer_token="synthetic.invalid.token")
+    assert "provider URL" not in str(captured.value)
+    assert captured.value.__cause__ is None
 
 
 def test_postgres_composition_queries_and_observes_governed_revocation(

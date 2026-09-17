@@ -23,6 +23,12 @@ from fyralis.app.github_pull_code_admission import (
     github_pull_code_admission_identity_v1,
     query_admitted_github_pull_file_code_v1,
 )
+from fyralis.app.github_pull_code_identity import (
+    GitHubPullCodeOidcConfigV1,
+    OidcAuthenticationError,
+    OidcJwksV1,
+    authenticate_github_pull_code_caller_v1,
+)
 from fyralis.app.github_pull_file_query import (
     GitHubPullFileCodeQueryResultV1,
     GitHubPullFileCodeReaderV1,
@@ -35,7 +41,7 @@ from fyralis.connectors import (
     TrialFileCustody,
     replay_github_pull_code_context_v1,
 )
-from fyralis.foundation import Contract, PrincipalContext
+from fyralis.foundation import Clock, Contract, PrincipalContext
 from fyralis.ingestion import TrustedGitHubAuthorityV1
 
 PositiveInteger = Annotated[int, Field(ge=1)]
@@ -364,6 +370,55 @@ class GitHubPullCodeGovernedDecisionServiceV1:
             command,
             authority_reader=self._authority_reader,
         )
+
+
+class GitHubPullCodeOidcDecisionServiceV1:
+    """Authenticate one bearer assertion before invoking the governed decision service."""
+
+    def __init__(
+        self,
+        decisions: GitHubPullCodeGovernedDecisionServiceV1,
+        *,
+        configuration: GitHubPullCodeOidcConfigV1,
+        jwks_reader: Callable[[], OidcJwksV1],
+        clock: Clock,
+    ) -> None:
+        if type(decisions) is not GitHubPullCodeGovernedDecisionServiceV1:
+            raise TypeError("OIDC decision boundary requires exact governed decision service")
+        if type(configuration) is not GitHubPullCodeOidcConfigV1:
+            raise TypeError("OIDC decision boundary requires exact configuration")
+        if not callable(jwks_reader):
+            raise TypeError("OIDC JWKS reader must be callable")
+        if not callable(getattr(clock, "now", None)):
+            raise TypeError("OIDC decision boundary requires a trusted clock")
+        self._decisions = decisions
+        self._configuration = GitHubPullCodeOidcConfigV1.model_validate(
+            configuration.model_dump(mode="python"), strict=True
+        )
+        self._jwks_reader = jwks_reader
+        self._clock = clock
+
+    def decide(
+        self,
+        identity: GitHubPullCodeAdmissionIdentityV1,
+        command: GitHubPullCodeAdmissionCommandV1,
+        *,
+        bearer_token: str,
+    ) -> GitHubPullCodeAdmissionGovernedRecordV1:
+        try:
+            jwks = self._jwks_reader()
+            instant = self._clock.now()
+            if instant.tzinfo is None or instant.utcoffset() is None:
+                raise ValueError("clock instant")
+        except Exception:
+            raise OidcAuthenticationError("OIDC caller authentication failed") from None
+        caller = authenticate_github_pull_code_caller_v1(
+            bearer_token,
+            configuration=self._configuration,
+            jwks=jwks,
+            now=int(instant.timestamp()),
+        )
+        return self._decisions.decide(identity, command, caller=caller)
 
 
 class _GovernedPostgresAdmissionReaderV1:

@@ -88,8 +88,11 @@ dated journey entries are append-only and preserve what happened, including mist
   authority snapshot, bounded reason and transition; authority is checked again under the database
   lock and the canonical governance record is append-only. GH-J19-local now makes that governed
   history the only backend of a new disabled PostgreSQL composition and matches a trusted caller
-  principal to decision authority before writes. It does not authenticate that principal, alter
-  GH-J14/GH-J15, add a release role or workload, or activate retrieval.
+  principal to decision authority before writes. GH-J20-local now supplies that principal only
+  after provider-free RS256 verification, fixed issuer/audience checks and an explicit verified
+  organization-to-tenant mapping. It remains disabled and has no live identity provider,
+  discovery/JWKS transport, listener, release role or workload; GH-J14/GH-J15 are unchanged and
+  retrieval is not activated.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -16170,3 +16173,38 @@ Lifecycle accounting:
 The 55-test focused admission/runtime/query suite passes on pinned pgvector 0.8.6/PostgreSQL 16.
 Broader validation and exact limitations are recorded in
 `docs/reports/github-pull-code-postgres-composition-20260917.md`. No external system was touched.
+
+## 2026-09-17 — Completed GH-J20-local provider-free OIDC decision identity
+
+Tests were written first and failed because no identity boundary existed. The new strict
+configuration defaults disabled, fixes one HTTPS issuer and audience, and maps one verified
+external organization to one internal tenant. The verifier accepts only bounded RS256 tokens and
+strict injected RSA signing keys, checks signature and temporal claims against an injected trusted
+clock, derives a stable content-free principal from issuer plus subject, and passes only that
+`PrincipalContext` to GH-J19. The real PostgreSQL test proves the authenticated principal must
+still match current GH-J18 authority before the governed append.
+
+Review corrected the first strict-JSON implementation so benign nested provider claims do not
+cause false rejection while duplicate members still fail closed. It also moved time ownership from
+the decision method's caller to an injected trusted clock and sanitized JWKS-reader failures. No
+live token, identity provider, network request or external system was used.
+
+Lifecycle accounting:
+
+- Added: strict OIDC configuration/tenant/JWKS contracts, one pure verifier, one authenticated
+  decision wrapper, synthetic key/token tests and the GH-J20 report.
+- Modified: the GH-J19 application module only to place authentication immediately outside its
+  unchanged governed service; architecture and GitHub plan/decision/TODO/current-position records
+  describe the boundary.
+- Superseded: an unauthenticated `PrincipalContext` as the proposed outer decision entry point.
+  The GH-J19 service remains the inner authorization/persistence seam and has no deployed caller.
+- Retired or deleted: nothing; all admissions, migrations, local compatibility paths and evidence
+  artifacts remain preserved.
+- Preserved: GitHub/provider acquisition, custody, Evidence, graph/search, access, database schema,
+  release roles, Helm, model and Think behavior.
+- Deferred: live IdP selection and claim qualification, discovery/JWKS transport and rotation,
+  sessions/ingress, service accounts, workload credentials/roles, immutable audit, production
+  custody, resource qualification and activation remain TODO-20260916-087.
+
+Validation and exact limitations are recorded in
+`docs/reports/github-pull-code-oidc-identity-20260917.md`. No external system was touched.

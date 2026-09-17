@@ -5881,3 +5881,16 @@ Future guardrail: inject disposable restricted connections for provider-free com
 prove denied operations there. Add a release role only in the boundary that deploys its single
 disabled workload, with an exact credential owner and removal gate. Never treat a role that has no
 running consumer as harmless preparation.
+
+## LRN-20260917-CODE-INDEX-25 — A signed tenant-shaped claim is not an internal tenant mapping
+
+OIDC signature verification establishes which configured issuer made a claim; it does not by
+itself prove that an arbitrary string in that claim names a Fyralis tenant. Copying a token's tenant
+field directly into `PrincipalContext` would let identity-provider configuration drift become a
+cross-tenant authorization decision. Mutable email and display-name claims are equally unsuitable
+as stable authority identifiers.
+
+Future guardrail: bind a verified external organization ID through an explicit one-to-one internal
+tenant allowlist, and derive the internal principal from the exact verified issuer plus stable
+subject. Keep authentication separate from current action/resource authority and test both checks
+in one real persistence path before composing a network endpoint.
