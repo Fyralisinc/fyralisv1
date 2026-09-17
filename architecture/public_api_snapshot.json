@@ -1826,7 +1826,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v73-material-uncertainty",
+              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -2488,7 +2488,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v73-material-uncertainty",
+            "default": "semantic-state-backed-answering-v74-capability-advisory",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -2768,7 +2768,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v73-material-uncertainty",
+              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -3076,7 +3076,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v73-material-uncertainty",
+            "default": "semantic-state-backed-answering-v74-capability-advisory",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -5105,7 +5105,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v73-material-uncertainty",
+              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -5767,7 +5767,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v73-material-uncertainty",
+            "default": "semantic-state-backed-answering-v74-capability-advisory",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -6071,7 +6071,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v73-material-uncertainty",
+              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -6379,7 +6379,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v73-material-uncertainty",
+            "default": "semantic-state-backed-answering-v74-capability-advisory",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -8743,7 +8743,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v73-material-uncertainty",
+              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -9242,7 +9242,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v73-material-uncertainty",
+            "default": "semantic-state-backed-answering-v74-capability-advisory",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -9685,7 +9685,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v73-material-uncertainty",
+            "default": "semantic-state-backed-answering-v74-capability-advisory",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -9748,7 +9748,7 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v73-material-uncertainty",
+          "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
           "protocol_version": "capability-calls-v38",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
@@ -11970,7 +11970,7 @@
               "max_seed_evidence_per_investigation": 8,
               "max_semantic_repairs": 1,
               "model_version": "scripted-v1",
-              "prompt_version": "semantic-state-backed-answering-v73-material-uncertainty",
+              "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
               "protocol_version": "capability-calls-v38",
               "provider_id": "scripted",
               "retrieval_version": "deterministic-algebra-v2",
@@ -12615,7 +12615,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v73-material-uncertainty",
+            "default": "semantic-state-backed-answering-v74-capability-advisory",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -41442,6 +41442,36 @@
         "title": "ActivatedInvestigation",
         "type": "object"
       },
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
+        "type": "object"
+      },
       "ContextReference": {
         "additionalProperties": false,
         "description": "Source-local interpretation; alternatives and attribution are not resolved membership.",
@@ -41664,6 +41694,17 @@
           },
           "belief": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "effective_at": {
             "anyOf": [
@@ -42743,6 +42784,36 @@
   },
   "fyralis.semantic_loop.belief_reconciliation.ReconciliationBeliefContext": {
     "$defs": {
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
+        "type": "object"
+      },
       "HandleKind": {
         "enum": [
           "evidence",
@@ -42822,6 +42893,17 @@
       },
       "belief": {
         "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+      },
+      "capability": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "effective_at": {
         "anyOf": [
@@ -43192,6 +43274,36 @@
   },
   "fyralis.semantic_loop.belief_reconciliation.ReconciliationObjectContext": {
     "$defs": {
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
+        "type": "object"
+      },
       "HandleKind": {
         "enum": [
           "evidence",
@@ -43250,6 +43362,17 @@
           },
           "belief": {
             "$ref": "#/$defs/ObjectLocalStateEntryHandle"
+          },
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "effective_at": {
             "anyOf": [
@@ -46850,6 +46973,33 @@
       "replacements"
     ]
   },
+  "fyralis.semantic_loop.object_states.CapabilityAssessment": {
+    "additionalProperties": false,
+    "properties": {
+      "confidence": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "Confidence",
+        "type": "string"
+      },
+      "strength": {
+        "enum": [
+          "weak",
+          "moderate",
+          "strong"
+        ],
+        "title": "Strength",
+        "type": "string"
+      }
+    },
+    "required": [
+      "strength",
+      "confidence"
+    ]
+  },
   "fyralis.semantic_loop.object_states.ObjectLocalStateEntryHandle": {
     "additionalProperties": false,
     "properties": {
@@ -46865,6 +47015,36 @@
   },
   "fyralis.semantic_loop.object_states.ObjectLocalStateEntryRecord": {
     "$defs": {
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
+        "type": "object"
+      },
       "ObjectLocalStateEntryHandle": {
         "additionalProperties": false,
         "description": "Opaque stable reference to one active Object-local State entry.",
@@ -46929,6 +47109,17 @@
         "maxItems": 64,
         "title": "Basis State Entry Version Ids",
         "type": "array"
+      },
+      "capability": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "corroborating_evidence_ids": {
         "default": [],
@@ -47258,6 +47449,36 @@
   },
   "fyralis.semantic_loop.object_states.ObjectLocalStateRecord": {
     "$defs": {
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
+        "type": "object"
+      },
       "ObjectLocalStateEntryHandle": {
         "additionalProperties": false,
         "description": "Opaque stable reference to one active Object-local State entry.",
@@ -47305,6 +47526,17 @@
             "maxItems": 64,
             "title": "Basis State Entry Version Ids",
             "type": "array"
+          },
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "corroborating_evidence_ids": {
             "default": [],
@@ -47875,6 +48107,17 @@
         "additionalProperties": false,
         "description": "One active synthesized meaning exposed only for duplicate checks.",
         "properties": {
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "dimension": {
             "anyOf": [
               {
@@ -47911,6 +48154,36 @@
           "statement"
         ],
         "title": "ActiveSynthesizedEntry",
+        "type": "object"
+      },
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
         "type": "object"
       },
       "LearningFrontierEntry": {
@@ -48331,6 +48604,36 @@
   },
   "fyralis.semantic_loop.scientific_learning.LearningHypothesisBatchOutput": {
     "$defs": {
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
+        "type": "object"
+      },
       "LearningAssessedCase": {
         "additionalProperties": false,
         "properties": {
@@ -48609,6 +48912,17 @@
         "additionalProperties": false,
         "description": "Small natural-language proposal; trusted code derives persistence mechanics.",
         "properties": {
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "dimension": {
             "anyOf": [
               {
@@ -48725,6 +49039,17 @@
         "additionalProperties": false,
         "description": "One active synthesized meaning exposed only for duplicate checks.",
         "properties": {
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "dimension": {
             "anyOf": [
               {
@@ -48761,6 +49086,36 @@
           "statement"
         ],
         "title": "ActiveSynthesizedEntry",
+        "type": "object"
+      },
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
         "type": "object"
       },
       "LearningHypothesisBatchSearchRound": {
@@ -49186,6 +49541,36 @@
   },
   "fyralis.semantic_loop.scientific_learning.LearningHypothesisOutput": {
     "$defs": {
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
+        "type": "object"
+      },
       "LearningAssessedCase": {
         "additionalProperties": false,
         "properties": {
@@ -49344,6 +49729,17 @@
         "additionalProperties": false,
         "description": "Small natural-language proposal; trusted code derives persistence mechanics.",
         "properties": {
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "dimension": {
             "anyOf": [
               {
@@ -49541,6 +49937,17 @@
         "additionalProperties": false,
         "description": "One active synthesized meaning exposed only for duplicate checks.",
         "properties": {
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "dimension": {
             "anyOf": [
               {
@@ -49577,6 +49984,36 @@
           "statement"
         ],
         "title": "ActiveSynthesizedEntry",
+        "type": "object"
+      },
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
         "type": "object"
       },
       "LearningInquiryBasisRepair": {
@@ -50175,8 +50612,51 @@
     ]
   },
   "fyralis.semantic_loop.scientific_learning.LearningProposal": {
+    "$defs": {
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
+        "type": "object"
+      }
+    },
     "additionalProperties": false,
     "properties": {
+      "capability": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "dimension": {
         "anyOf": [
           {
@@ -53795,6 +54275,36 @@
   },
   "fyralis.semantic_loop.types.ObjectLocalStateContext": {
     "$defs": {
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
+        "type": "object"
+      },
       "HandleKind": {
         "enum": [
           "evidence",
@@ -53839,6 +54349,17 @@
             },
             "title": "Basis Quality Flags",
             "type": "array"
+          },
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "corroborating_evidence_handles": {
             "default": [],
@@ -54063,6 +54584,36 @@
   },
   "fyralis.semantic_loop.types.ObjectLocalStateEntryContext": {
     "$defs": {
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
+        "type": "object"
+      },
       "HandleKind": {
         "enum": [
           "evidence",
@@ -54130,6 +54681,17 @@
         },
         "title": "Basis Quality Flags",
         "type": "array"
+      },
+      "capability": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CapabilityAssessment"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "corroborating_evidence_handles": {
         "default": [],
@@ -56768,7 +57330,7 @@
         "type": "string"
       },
       "prompt_version": {
-        "default": "semantic-state-backed-answering-v73-material-uncertainty",
+        "default": "semantic-state-backed-answering-v74-capability-advisory",
         "minLength": 1,
         "title": "Prompt Version",
         "type": "string"
@@ -62950,7 +63512,7 @@
             "type": "string"
           },
           "prompt_version": {
-            "default": "semantic-state-backed-answering-v73-material-uncertainty",
+            "default": "semantic-state-backed-answering-v74-capability-advisory",
             "minLength": 1,
             "title": "Prompt Version",
             "type": "string"
@@ -63049,7 +63611,7 @@
           "max_seed_evidence_per_investigation": 8,
           "max_semantic_repairs": 1,
           "model_version": "scripted-v1",
-          "prompt_version": "semantic-state-backed-answering-v73-material-uncertainty",
+          "prompt_version": "semantic-state-backed-answering-v74-capability-advisory",
           "protocol_version": "capability-calls-v38",
           "provider_id": "scripted",
           "retrieval_version": "deterministic-algebra-v2",
@@ -64091,6 +64653,36 @@
           "indexed_evidence_sequence"
         ],
         "title": "CandidateBackendSnapshot",
+        "type": "object"
+      },
+      "CapabilityAssessment": {
+        "additionalProperties": false,
+        "description": "Learning's assessment of a scoped ability, independent of current availability.",
+        "properties": {
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "weak",
+              "moderate",
+              "strong"
+            ],
+            "title": "Strength",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strength",
+          "confidence"
+        ],
+        "title": "CapabilityAssessment",
         "type": "object"
       },
       "ContextBundle": {
@@ -65676,6 +66268,17 @@
             },
             "title": "Basis Quality Flags",
             "type": "array"
+          },
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CapabilityAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "corroborating_evidence_handles": {
             "default": [],

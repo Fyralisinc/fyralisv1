@@ -357,6 +357,11 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
+- 2026-09-16 localized capability branch: optional Learning-owned ratings now flow through existing
+  State persistence, discovery and cited QA. 33 focused provider-free checks pass; live semantics,
+  broader scale and deployment remain unqualified. No agents or large suite were used. See
+  [implementation and proof](../reports/localized-capability-state-20260916.md).
+
 - 2026-09-14 repair prevention: one coordinator owns pending identity dispositions and recovery;
   candidate/source issuance follows actual delivered material; fresh unanchored proposals cannot
   silently commit; observed-State grammar does not grant identity; scoped repair and precise
@@ -16572,3 +16577,22 @@ existing data and old command hashes remain untouched. Architecture, contracts, 
 installed-package checks pass. Final source bytes have no new live qualification because the
 campaign allowance is exhausted. Current/journey/decision/lesson/plan/report/runbook changed;
 todo.md needs no change because no new deferral or cleanup agreement was made.
+
+
+### 2026-09-16 — Localized capability State on a new branch
+
+Implemented sequentially on `codex/localized-capability-state` from `74d7f813`, following the user's
+small-change/focused-test instruction. Two ordinals extend existing synthesized State; ordinary
+claims/accomplishments remain observed. Existing Learning admission, immutable State versions,
+actual discovery/Search and released QA carry the assessment, including confidence-only revisions.
+A source-to-advisory fixture exercises the existing five-batch worker twice, explicit Goal creation,
+current/historical ratings, exact replay and uncited-input reauthorization. Final selection: 33
+passed in 9.25s. The old-contract/default-version failures and their corrections are retained in
+[the report](../reports/localized-capability-state-20260916.md) and its artifacts.
+
+A concrete follow-up failure justified removing a normalization filter that dropped model-proposed
+issued-target challenges whenever pending claims existed. Mandatory work retains priority and its
+four-question bound. One nullable-column migration also admits Learning v20. No old SQL/receipts
+were rewritten; no company DB, live model or large suite was used. No new capability subsystem or
+cleanup shim remains. Live semantic qualification and its host-defect fail-fast prerequisite remain
+explicitly pending, along with broader scale and operational adoption.

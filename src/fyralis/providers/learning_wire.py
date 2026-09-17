@@ -70,6 +70,17 @@ def learning_hypothesis_schema() -> dict[str, object]:
                     "an investigation label does not establish a belief."
                 ),
             },
+            "capability": {
+                "anyOf": [
+                    _object_schema(
+                        {
+                            "strength": {"type": "string", "enum": ["weak", "moderate", "strong"]},
+                            "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
+                        }
+                    ),
+                    {"type": "null"},
+                ],
+            },
             "resolution_test": nullable_string(2_000),
             "reviewed_investigation_ids": {
                 "type": "array",
@@ -104,7 +115,7 @@ def learning_hypothesis_schema() -> dict[str, object]:
         }
     )
 
-    schema["title"] = "learning-hypothesis-wire-v3"
+    schema["title"] = "learning-hypothesis-wire-v4"
     return schema
 
 

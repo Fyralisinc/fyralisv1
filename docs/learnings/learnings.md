@@ -6948,3 +6948,14 @@ Native source compatibility must include application-created Evidence as well as
 API create/read/replay checks alone missed a declaration that could be retrieved but could not enter
 the next native State packet. Test the producer-to-Search-to-reconciliation seam, including human
 clarification and historical exact replay, before treating an external-write API as fully integrated.
+
+
+## 2026-09-16 — Versioned metadata must survive compact views and scheduling
+
+A correct typed State record is insufficient: the compact provider renderer can still omit its
+assessment, and pending-work normalization can drop a valid maintenance proposal before admission.
+The capability change checks both native/compact read views and a later confidence-only revision
+through the real worker. Test the changed behavior through each handoff, preserving mandatory-work
+priority and evidence authority. Version bumps also require the matching SQL version constraint
+and default runtime configuration; focused checks caught both omissions before any paid run.
+Proof: [localized capability report](../reports/localized-capability-state-20260916.md).

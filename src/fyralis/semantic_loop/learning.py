@@ -31,6 +31,7 @@ from fyralis.foundation import (
 from fyralis.semantic_loop.errors import SemanticJournalError, SemanticRunConflict
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
+    CapabilityAssessment,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateConflict,
     ObjectLocalStateEffect,
@@ -133,6 +134,9 @@ class ActiveSynthesizedEntry(Contract):
 
     owner_object_id: ObjectId
     entry_version_id: NonEmpty
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
 
@@ -187,6 +191,9 @@ class ShadowLearningProposal(Contract):
     """One proposed synthesized meaning; it is never itself a State write."""
 
     candidate_id: NonEmpty
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
     owner_object_id: ObjectId
@@ -213,6 +220,7 @@ class ShadowLearningProposal(Contract):
 
 
 ShadowLearningRejection = Literal[
+    "capability_requires_meaning_assessment",
     "unknown_basis_trajectory",
     "basis_entry_mismatch",
     "overlapping_basis_entries",
@@ -329,6 +337,8 @@ class LearningStateTransition(Contract):
             and mutation.statement != self.proposal.statement
         ):
             raise ValueError("Learning transition changed its admitted statement")
+        if mutation.operation != "close" and mutation.capability != self.proposal.capability:
+            raise ValueError("Learning transition changed its admitted capability")
         formation = self.effect.formation_context
         if (
             formation.formation_mode != "synthesized"
@@ -389,6 +399,9 @@ class LearningModelOutput(Contract):
     )
     decision: Literal["no_candidate", "transition"]
     operation: Literal["add", "revise", "close"] | None = None
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     statement: (
         Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)] | None
@@ -424,6 +437,7 @@ class LearningModelOutput(Contract):
             if len(values) != len(set(values)):
                 raise ValueError("Learning model references must be unique")
         proposal_fields = (
+            self.capability,
             self.operation,
             self.dimension,
             self.statement,
@@ -694,6 +708,8 @@ def assess_shadow_learning_candidate(
         if trajectory_id in trajectories
     )
     reasons: list[ShadowLearningRejection] = []
+    if proposal.capability is not None:
+        reasons.append("capability_requires_meaning_assessment")
     if len(selected) != len(proposal.basis_trajectory_ids):
         reasons.append("unknown_basis_trajectory")
 
@@ -829,6 +845,13 @@ def _assess_meaning_candidate(
         or proposal.basis_trajectory_ids != expected_histories
     ):
         reasons.append("basis_entry_mismatch")
+    if (
+        target is not None
+        and target.capability is not None
+        and proposal.capability is None
+        and context.assessment_operation != "close"
+    ):
+        reasons.append("capability_revision_requires_assessment")
     owner = target.owner_object_id if target else context.assessment.owner_object_id
     if proposal.owner_object_id != owner:
         reasons.append("learning_assessed_owner_changed")
@@ -933,6 +956,7 @@ def make_shadow_learning_state_mutation(
         statement=statement,
         basis_evidence_ids=basis_evidence_ids,
         grounded_object_ids=grounded_object_ids,
+        capability=proposal.capability if operation != "close" else None,
         formation_mode="synthesized",
         basis_state_entry_version_ids=receipt.basis_entry_version_ids,
         learning_receipt_digest=receipt.receipt_digest,
@@ -1001,6 +1025,7 @@ def _admit_learning_output(
         candidate_id=f"{request.learning_run_id}:candidate",
         dimension=output.dimension,
         statement=output.statement,
+        capability=output.capability,
         owner_object_id=output.owner_object_id,
         target_entry_version_id=output.target_entry_version_id,
         basis_trajectory_ids=cited_histories,

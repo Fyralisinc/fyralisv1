@@ -86,6 +86,7 @@ from fyralis.semantic_loop.learning_reference_repair import (
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
+    CapabilityAssessment,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateEntryHandle,
     ObjectLocalStateEntryRecord,
@@ -230,6 +231,7 @@ __all__ = [
     "BeliefReconciliationOutput",
     "BeliefReconciliationRequest",
     "BoundMemoryRequest",
+    "CapabilityAssessment",
     "CitationAdmissionError",
     "ContinueInvestigationCall",
     "DeadlineModel",

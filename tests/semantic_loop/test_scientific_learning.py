@@ -1822,7 +1822,10 @@ def test_new_runtime_does_not_claim_a_queued_seed_from_the_old_contract(
     assert model.hypothesis_requests == []
 
 
-@pytest.mark.parametrize("previous_version", ["scientific-learning-v15", "scientific-learning-v16"])
+@pytest.mark.parametrize(
+    "previous_version",
+    ["scientific-learning-v15", "scientific-learning-v16", "scientific-learning-v19"],
+)
 def test_completed_previous_contract_is_not_executable_and_receipt_is_unchanged(
     connection_factory, instant, evidence_ledger, object_registry, tenant, previous_version
 ):

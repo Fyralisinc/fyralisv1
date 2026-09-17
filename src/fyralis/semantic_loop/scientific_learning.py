@@ -55,6 +55,7 @@ from fyralis.semantic_loop.learning import (
 )
 from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
+    CapabilityAssessment,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateConflict,
     ObjectLocalStateStore,
@@ -88,9 +89,9 @@ from .learning_reference_repair import (
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
 ConnectionFactory = Callable[[], Connection[Any]]
-SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v19"] = "scientific-learning-v19"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v27"] = (
-    "scientific-learning-prompt-v27"
+SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v20"] = "scientific-learning-v20"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v28"] = (
+    "scientific-learning-prompt-v28"
 )
 
 
@@ -290,6 +291,9 @@ class LearningProposal(Contract):
     """Small natural-language proposal; trusted code derives persistence mechanics."""
 
     text: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     dimension: Annotated[str, Field(min_length=1, max_length=200)] | None = None
     resolution_test: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
     target_entry_version_id: NonEmpty | None = None
@@ -366,6 +370,7 @@ class LearningHypothesisOutput(Contract):
                 or self.proposal.resolution_test is None
                 or (self.assessment is None and not self.grounding_trajectory_ids)
                 or self.proposal.retire
+                or self.proposal.capability is not None
             ):
                 raise ValueError("Learning Investigation is incomplete")
         else:
@@ -895,12 +900,7 @@ def normalize_learning_discovery(
     required_targets = {seed.target_entry_version_id for seed in request.required_challenges}
     seeds = (
         *request.required_challenges,
-        *(
-            seed
-            for seed in output.seeds
-            if seed.target_entry_version_id not in required_targets
-            and (not request.pending_work_claims or seed.target_entry_version_id is None)
-        ),
+        *(seed for seed in output.seeds if seed.target_entry_version_id not in required_targets),
     )[:4]
     for ordinal, seed in enumerate(seeds, start=1):
         seed = seed.model_copy(update={"ordinal": ordinal})
@@ -1893,6 +1893,7 @@ class PostgresScientificLearningLoop:
                     entry_version_id=row["entry_version_id"],
                     dimension=row["dimension"],
                     statement=row["statement"],
+                    capability=row.get("capability"),
                 )
                 for row in active_rows
             )
@@ -2968,6 +2969,7 @@ class PostgresScientificLearningLoop:
                     entry_version_id=row["entry_version_id"],
                     dimension=row["dimension"],
                     statement=row["statement"],
+                    capability=row.get("capability"),
                 )
                 for row in cursor.fetchall()
             )
@@ -3922,6 +3924,7 @@ class PostgresScientificLearningLoop:
             operation=operation,
             dimension=output.proposal.dimension,
             statement=close_statement if operation == "close" else output.proposal.text,
+            capability=output.proposal.capability,
             owner_object_id=trusted_owner_id,
             target_entry_version_id=output.proposal.target_entry_version_id,
             basis_trajectory_ids=basis_trajectory_ids,
@@ -4213,6 +4216,7 @@ class PostgresScientificLearningLoop:
                 entry_version_id=row["entry_version_id"],
                 dimension=row["dimension"],
                 statement=row["statement"],
+                capability=row.get("capability"),
             )
             for row in rows
         )
@@ -4426,6 +4430,9 @@ Use hypothesis for this provisional question; its scope must fit the available c
 invent a population-wide frequency, superiority or causal comparison from a single event.
 Prefer a bounded relationship answerable from existing company history over a research question
 requiring unperformed experiments. Do not merely summarize the frontier or assume a conclusion.
+Repeated contributions may support a scoped ability of an existing subject. Consider such a
+capability hypothesis when useful; titles, endorsements and repeated reports of one event do not
+establish repeated performance. Keep availability and permission distinct from the ability.
 
 First examine the issued active synthesized beliefs. If new State may materially weaken, narrow,
 retire, or revise one, emit that challenge before any novel hypothesis and set its exact
@@ -4533,6 +4540,18 @@ these are candidate distinctions to investigate, never assumed truths.
 For a targeted belief, preserve its dimension and target identity. Set retire for retirement;
 otherwise return its warranted replacement text. Preserve valid historical associations when
 new events fall outside their explicit scope. Avoid unsupported causal or population claims.
+For a scoped ability to produce a change, proposal.capability may contain strength
+(weak/moderate/strong) and confidence (low/medium/high). Strength describes effectiveness within
+the stated scope; confidence describes certainty given independent evidence and counterexamples.
+Keep the specific ability question as dimension and explain conditions and limits in text. Claims,
+titles, participation and one success are observed leads, not rated capability by themselves.
+The normal grounding and falsification gates still apply; low confidence does not bypass them.
+Do not aggregate person ratings into a team rating. Attribute the actual subject's contribution.
+Temporary workload or missing permission affects current usability, not ability by default;
+loss of an essential collective resource may warrant a scoped revision. Unknown is not weak.
+For an existing capability, a revision supplies the complete assessment; changing either ordinal
+requires a revision even if the text is unchanged. reviewed_without_change retains both ordinals.
+Use null capability for other learned beliefs and investigations. Retire an invalid ability claim.
 Return only the schema. Empty arrays and null proposal fields are used when irrelevant.
 """
 )

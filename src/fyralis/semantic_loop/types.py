@@ -41,6 +41,7 @@ from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     MAX_SYNTHESIZED_STATE_EVIDENCE,
+    CapabilityAssessment,
     ObjectLocalStateEntryHandle,
     ObjectLocalStateLifecycle,
     ObjectLocalStateReceipt,
@@ -600,6 +601,9 @@ class ObjectLocalStateEntryContext(Contract):
     lifecycle: ObjectLocalStateLifecycle = ObjectLocalStateLifecycle.CONTINUOUS
     statement: Annotated[str, Field(min_length=1, max_length=MAX_OBJECT_STATE_ENTRY_CHARACTERS)]
     entry_version_id: NonEmpty | None = None
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     formation_mode: Literal["observed", "synthesized"] = "observed"
     learning_receipt_digest: Digest | None = None
     effective_at: datetime | None = None
@@ -614,6 +618,8 @@ class ObjectLocalStateEntryContext(Contract):
 
     @model_validator(mode="after")
     def coherent_lineage(self) -> "ObjectLocalStateEntryContext":
+        if self.capability is not None and self.formation_mode != "synthesized":
+            raise ValueError("capability assessments require synthesized State")
         if (
             self.formation_mode == "observed"
             and self.support_evidence_count > MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE
@@ -1348,7 +1354,7 @@ class SemanticExecutionConfig(Contract):
     )
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v73-material-uncertainty"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v74-capability-advisory"
     protocol_version: NonEmpty = "capability-calls-v38"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"

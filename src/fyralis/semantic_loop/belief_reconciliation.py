@@ -34,6 +34,7 @@ from fyralis.semantic_loop.object_states import (
     MAX_OBJECT_STATE_ENTRY_CHARACTERS,
     MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE,
     MAX_SYNTHESIZED_STATE_EVIDENCE,
+    CapabilityAssessment,
     ObjectLocalStateCloseDisposition,
     ObjectLocalStateEntryHandle,
     ObjectLocalStateLifecycle,
@@ -139,6 +140,9 @@ class ReconciliationEvidence(Contract):
 
 
 class ReconciliationBeliefContext(Contract):
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     formation_mode: Literal["observed", "synthesized"] = "observed"
     belief: ObjectLocalStateEntryHandle
     topic: NonEmpty
@@ -1120,6 +1124,7 @@ def _belief_context(entry: ObjectLocalStateEntryContext) -> ReconciliationBelief
     assert entry.dimension is not None
     return ReconciliationBeliefContext(
         belief=entry.entry,
+        capability=entry.capability,
         formation_mode=entry.formation_mode,
         topic=entry.dimension,
         lifecycle=entry.lifecycle,

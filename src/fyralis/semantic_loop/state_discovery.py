@@ -305,6 +305,8 @@ def discover_state(
         entry = visible_by_id[row["candidate_id"]]
         owner = ObjectId(row["object_id"])
         cost = len(entry.statement) + len(entry.dimension or "")
+        if entry.capability is not None:
+            cost += len(entry.capability.model_dump_json())
         if (
             len(selected) >= max_entries
             or characters + cost > max_characters

@@ -2124,6 +2124,11 @@ def _belief_reconciliation_payload(
                     {
                         "belief": belief.belief.token,
                         "formation_mode": belief.formation_mode,
+                        **(
+                            {"capability": belief.capability.model_dump(mode="json")}
+                            if belief.capability is not None
+                            else {}
+                        ),
                         "stable_question": belief.topic,
                         "current_answer": belief.statement,
                         "effective_at": (
@@ -2380,6 +2385,8 @@ def _compact_object_local_state(
                     catalog_entry["entry_version_id"] = item["entry_version_id"]
                 if item.get("effective_at") is not None:
                     catalog_entry["effective_at"] = item["effective_at"]
+                if item.get("capability") is not None:
+                    catalog_entry["capability"] = item["capability"]
                 compact_entries.append(catalog_entry)
                 continue
             compact_entry: dict[str, object] = {
@@ -2402,6 +2409,8 @@ def _compact_object_local_state(
             support = _handle_tokens(item.get("supporting_evidence_handles"))
             if support:
                 compact_entry["supporting_evidence_handles"] = support
+            if item.get("capability") is not None:
+                compact_entry["capability"] = item["capability"]
             compact_entries.append(compact_entry)
         result["entries"] = compact_entries
     legacy_orientation = value.get("legacy_orientation")

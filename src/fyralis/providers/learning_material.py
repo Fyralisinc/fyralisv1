@@ -3,9 +3,10 @@
 import json
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from fyralis.semantic_loop import (
+    CapabilityAssessment,
     LearningHypothesisRequest,
     LearningInvestigationContext,
     LearningOwnerCandidate,
@@ -18,6 +19,9 @@ class MaterialIndexEntry(BaseModel):
     kind: Literal["observed", "synthesized"]
     object_id: str
     dimension: str | None
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     state_version: int | None = None
     history_ids: tuple[str, ...] = ()
     observation_preview: str | None = None
@@ -85,6 +89,7 @@ def material_entries(request: LearningHypothesisRequest) -> dict[str, MaterialEn
             object_id=str(synthesized.owner_object_id),
             dimension=synthesized.dimension,
             statement=synthesized.statement,
+            capability=synthesized.capability,
         )
     return entries
 

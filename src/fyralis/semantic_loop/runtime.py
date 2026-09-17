@@ -3486,6 +3486,7 @@ def _object_local_state_contexts(
                     lifecycle=entry.lifecycle,
                     statement=sanitize_object_local_state(entry.statement),
                     entry_version_id=entry.entry_version_id,
+                    capability=entry.capability,
                     formation_mode=entry.formation_mode,
                     learning_receipt_digest=entry.learning_receipt_digest,
                     effective_at=entry.effective_at,

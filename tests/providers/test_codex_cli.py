@@ -1470,7 +1470,7 @@ def test_current_learning_wire_cannot_emit_the_saved_missing_dimension_failure()
     with pytest.raises(ValidationError, match="learned_belief proposal is incomplete"):
         LearningHypothesisOutput.model_validate_json(raw)
     schema = _learning_hypothesis_schema()
-    assert schema["title"] == "learning-hypothesis-wire-v3"
+    assert schema["title"] == "learning-hypothesis-wire-v4"
     proposal = schema["properties"]["proposal"]["anyOf"][0]
     dimension = proposal["properties"]["dimension"]
     assert "dimension" in proposal["required"]

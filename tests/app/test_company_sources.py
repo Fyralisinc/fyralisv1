@@ -122,6 +122,7 @@ class SourceModel:
             keep = tuple(
                 StateEntryKeep(entry=e.entry, reason="Other captured records remain unchanged.")
                 for e in (() if state is None else state.entries)
+                if e.formation_mode == "observed"
             )
             if entries or keep:
                 calls.append(UpdateObjectStateCall(object=owner, add=tuple(entries), keep=keep))

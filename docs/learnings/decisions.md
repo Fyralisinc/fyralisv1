@@ -9348,3 +9348,21 @@ used by Retrieval and State admission. Catalog semantics remain attributed repor
 establish desired outcomes, clarification is a source claim and never revised intent. Unknown
 untyped sources continue to fail. This is permanent support for an existing native format, not a
 temporary fallback to arbitrary document semantics, migration or bypass of State review.
+
+
+### 2026-09-16 — Localized capability remains Learning-owned State
+
+On `codex/localized-capability-state`, a specific State question may carry only strength/confidence
+metadata. Ratings require synthesized formation and current meaning assessment. Explicit claims
+and accomplishments stay observed, unassessed leads; no observed-to-synthesized writer transfer.
+Rating changes create normal versions even when the statement is unchanged. Active revisions must
+supply the complete assessment; withdrawal uses existing closure and preserves prior history.
+QA may give a Goal-linked advisory through existing evidence release, but diagnostic Goal Gap and
+execution authority are unchanged. No capability graph, worker, catalog table, index or new HTTP API.
+
+The source-to-correction fixture exposed discovery normalization discarding optional issued-target
+reassessments solely because pending claims existed. Retain these proposals after mandatory
+challenges under the same four-question bound and existing owner/source/admission checks. This
+repairs a demonstrated missed reassessment without adding scheduling machinery. Version the new
+Learning runtime as v20, its prompt as v28, its wire as v4 and QA as v74; preserve historical receipts.
+See [proof and limits](../reports/localized-capability-state-20260916.md).

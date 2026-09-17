@@ -1539,3 +1539,17 @@ Privileged correction of a revoked/replaced predecessor and explicit resolution/
 processing warnings require a separately governed design; current reads/writes fail closed or retain
 a conservative warning. This entry records the release boundary rather than claiming an unimplemented
 maintenance feature or broad production activation has been completed.
+
+
+### 2026-09-16 — Capability live qualification remains pending
+
+The approved capability implementation is code plus focused provider-free proof on
+`codex/localized-capability-state`; the user explicitly excluded unnecessary large testing.
+A separately authorized finite live campaign, ordinal/attribution quality assessment, measured
+larger-scale workload and operational adoption remain pending. Before a paid campaign, implement
+and prove the planned first-host-defect termination boundary for native Search/review; ordinary
+rejection alone previously caused retry churn. The capability change does not add cancellation
+machinery preemptively. Close this item only with candidate-specific live/source-to-recovery and
+spending receipts; scripted model outputs and earlier Goal qualification do not satisfy it.
+No feature compatibility shim or temporary worker remains for cleanup. See the
+[implementation report](../reports/localized-capability-state-20260916.md).

@@ -120,6 +120,13 @@ def state_evidence_capacity(basis_state_entry_version_ids: tuple[str, ...] | lis
     return MAX_OBJECT_STATE_ESTABLISHING_EVIDENCE * max(1, len(basis_state_entry_version_ids))
 
 
+class CapabilityAssessment(Contract):
+    """Learning's assessment of a scoped ability, independent of current availability."""
+
+    strength: Literal["weak", "moderate", "strong"]
+    confidence: Literal["low", "medium", "high"]
+
+
 class ObjectLocalStateEntryMutation(Contract):
     """One trusted add, revision, or closure in an Object-level State delta."""
 
@@ -139,6 +146,9 @@ class ObjectLocalStateEntryMutation(Contract):
         Field(min_length=1, max_length=MAX_SYNTHESIZED_STATE_EVIDENCE),
     ]
     grounded_object_ids: tuple[ObjectId, ...] = ()
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     formation_mode: Literal["observed", "synthesized"] = "observed"
     basis_state_entry_version_ids: Annotated[
         tuple[NonEmpty, ...], Field(max_length=MAX_OBJECT_STATE_BASIS_STATES)
@@ -162,6 +172,8 @@ class ObjectLocalStateEntryMutation(Contract):
             raise ValueError("State-entry basis State versions must be unique")
         if self.basis_state_entry_version_ids != tuple(sorted(self.basis_state_entry_version_ids)):
             raise ValueError("State-entry basis State versions must be ordered")
+        if self.capability is not None and self.formation_mode != "synthesized":
+            raise ValueError("capability assessments require synthesized State")
         if self.formation_mode == "observed":
             if self.basis_state_entry_version_ids or self.learning_receipt_digest is not None:
                 raise ValueError("observed State entries cannot carry synthesized lineage")
@@ -220,6 +232,9 @@ class ObjectLocalStateEntryRecord(Contract):
     ] = ()
     support_grounded_object_ids: tuple[ObjectId, ...] = ()
     corroborating_evidence_ids: tuple[EvidenceId, ...] = ()
+    capability: CapabilityAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     formation_mode: Literal["observed", "synthesized"] = "observed"
     basis_state_entry_version_ids: Annotated[
         tuple[NonEmpty, ...], Field(max_length=MAX_OBJECT_STATE_BASIS_STATES)
@@ -275,6 +290,8 @@ class ObjectLocalStateEntryRecord(Contract):
             raise ValueError("State-entry basis State versions must be ordered")
         if self.basis_quality_flags != tuple(sorted(set(self.basis_quality_flags))):
             raise ValueError("State-entry basis quality flags must be unique and ordered")
+        if self.capability is not None and self.formation_mode != "synthesized":
+            raise ValueError("capability assessments require synthesized State")
         if self.formation_mode == "observed":
             if self.basis_state_entry_version_ids or self.learning_receipt_digest is not None:
                 raise ValueError("observed State entries cannot carry synthesized lineage")
@@ -1332,6 +1349,8 @@ class PostgresObjectLocalStateStore:
                     if entry is None:
                         continue
                     cost = len(entry.dimension or "") + len(entry.statement)
+                    if entry.capability is not None:
+                        cost += len(entry.capability.model_dump_json())
                     if (
                         selected_entries >= max_entries
                         or selected_characters + cost > max_characters
@@ -1598,13 +1617,13 @@ class PostgresObjectLocalStateStore:
                             lifecycle, support_mode,
                             operation, statement, basis_evidence_ids,
                             grounded_object_ids, formation_mode,
-                            basis_state_entry_version_ids, learning_receipt_digest,
+                            basis_state_entry_version_ids, learning_receipt_digest, capability,
                             predecessor_version_id,
                             close_disposition, close_reason, formation_effect_id,
                             entry_version_digest, created_at
                         ) VALUES (
                             %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+                            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
                         )
                         """,
                         (
@@ -1625,6 +1644,11 @@ class PostgresObjectLocalStateStore:
                             mutation.formation_mode,
                             list(mutation.basis_state_entry_version_ids),
                             mutation.learning_receipt_digest,
+                            (
+                                mutation.capability.model_dump_json()
+                                if mutation.capability is not None
+                                else None
+                            ),
                             mutation.predecessor_version_id,
                             (
                                 None
@@ -2023,6 +2047,7 @@ def make_object_local_state_entry_mutation(
     statement: str | None,
     basis_evidence_ids: tuple[EvidenceId, ...],
     grounded_object_ids: tuple[ObjectId, ...],
+    capability: CapabilityAssessment | None = None,
     formation_mode: Literal["observed", "synthesized"] = "observed",
     basis_state_entry_version_ids: tuple[str, ...] = (),
     learning_receipt_digest: str | None = None,
@@ -2042,6 +2067,7 @@ def make_object_local_state_entry_mutation(
         statement=statement,
         basis_evidence_ids=basis_evidence_ids,
         grounded_object_ids=grounded_object_ids,
+        capability=capability,
         formation_mode=formation_mode,
         basis_state_entry_version_ids=tuple(sorted(basis_state_entry_version_ids)),
         learning_receipt_digest=learning_receipt_digest,
@@ -2062,6 +2088,7 @@ def make_object_local_state_entry_mutation(
         statement=statement,
         basis_evidence_ids=basis_evidence_ids,
         grounded_object_ids=grounded_object_ids,
+        capability=capability,
         formation_mode=formation_mode,
         basis_state_entry_version_ids=tuple(sorted(basis_state_entry_version_ids)),
         learning_receipt_digest=learning_receipt_digest,
@@ -2414,6 +2441,12 @@ def _validate_entry_effect_transition(
                 raise ObjectLocalStateConflict("State-entry revision changed lineage")
             if predecessor.get("formation_mode", "observed") != mutation.formation_mode:
                 raise ObjectLocalStateConflict("State-entry revision changed formation authority")
+            if (
+                mutation.operation == "revise"
+                and predecessor.get("capability") is not None
+                and mutation.capability is None
+            ):
+                raise ObjectLocalStateConflict("capability revision requires its full assessment")
             predecessor_dimension = predecessor.get("dimension")
             if mutation.dimension != predecessor_dimension:
                 raise ObjectLocalStateConflict("State-entry revision changed its dimension")
@@ -2461,6 +2494,11 @@ def _validate_entry_effect_transition(
                 "access_scope_digest": effect.access_scope_digest,
                 "operation": mutation.operation,
                 "formation_mode": mutation.formation_mode,
+                "capability": (
+                    mutation.capability.model_dump(mode="json")
+                    if mutation.capability is not None
+                    else None
+                ),
             }
 
     if contributed_evidence != set(effect.supporting_evidence_ids):
@@ -3203,6 +3241,7 @@ def _entry_record(row: dict[str, Any]) -> ObjectLocalStateEntryRecord:
         support_grounded_object_ids=tuple(
             ObjectId(item) for item in row.get("support_grounded_object_ids") or ()
         ),
+        capability=row.get("capability"),
         formation_mode=row.get("formation_mode", "observed"),
         basis_state_entry_version_ids=tuple(sorted(row.get("basis_state_entry_version_ids") or ())),
         learning_receipt_digest=row.get("learning_receipt_digest"),

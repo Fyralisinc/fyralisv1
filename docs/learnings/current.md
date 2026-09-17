@@ -1,5 +1,14 @@
 # Current implementation context
 
+Updated 2026-09-16 (localized capability branch): `codex/localized-capability-state` adds optional
+Learning-owned strength/confidence to existing State, with versioned history and normal discovery/
+QA. A focused 33-test provider-free selection passed, including source ingestion, five-batch
+Learning, an explicit Goal-linked advisory, confidence-only revision, replay and access rechecks.
+No new worker/service or action authority. One forward migration is applied only to test databases.
+No full suite, live-model capability proof or deployment is claimed. See the
+[capability implementation report](../reports/localized-capability-state-20260916.md).
+
+
 Updated 2026-09-16: Goal backend and authenticated local host are integrated into main. User-delegated
 selection produced an internal Fyralis project pilot using eight original development records.
 Automatic source ingestion, authenticated Goal creation, actual Search, a reviewed first gap and

@@ -5,6 +5,7 @@ import pytest
 from fyralis.providers.codex_cli import _belief_reconciliation_payload, _compact_object_local_state
 from fyralis.providers.identity_wire import ReconciliationDelta
 from fyralis.semantic_loop.belief_reconciliation import _belief_context
+from fyralis.semantic_loop.object_states import CapabilityAssessment
 from fyralis.semantic_loop.types import ObjectLocalStateEntryContext
 from tests.support.providers_belief_reconciliation import BELIEF, _request
 
@@ -21,6 +22,11 @@ def test_formation_survives_adapter_primary_delta_and_repair(mode):
         dimension="What constrains delivery?",
         statement="Review gates delivery.",
         formation_mode=mode,
+        capability=(
+            CapabilityAssessment(strength="strong", confidence="medium")
+            if mode == "synthesized"
+            else None
+        ),
         **lineage,
     )
     request = _request()
@@ -38,3 +44,23 @@ def test_formation_survives_adapter_primary_delta_and_repair(mode):
         }
     )
     assert ("synthesized" in repair["entries"][0]["status"]) == (mode == "synthesized")
+
+    for value in (
+        packet["objects"][0]["current_beliefs"][0],
+        changed["objects"]["upsert"][0]["current_beliefs"][0],
+        repair["entries"][0],
+    ):
+        if mode == "synthesized":
+            assert value["capability"] == {"strength": "strong", "confidence": "medium"}
+        else:
+            assert "capability" not in value
+    catalog = _compact_object_local_state(
+        {
+            "object_handle": owner.object.model_dump(mode="json"),
+            "entries": [
+                entry.model_copy(update={"presentation": "catalog"}).model_dump(mode="json")
+            ],
+        },
+        read_only=True,
+    )
+    assert catalog["entries"][0].get("capability") == repair["entries"][0].get("capability")
