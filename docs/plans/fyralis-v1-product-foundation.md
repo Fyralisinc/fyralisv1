@@ -48,3 +48,14 @@ historical receipts and migrations permanently.
 Define and prove structured Gap conditions, sparse Goal relationships, and Routes with one shared
 Goal example before adding persistence. These are core semantic extensions; Attention, notifications,
 scenarios, delegation, and command interpretation remain product work after that core gate.
+
+### Goal graph core gate — complete
+
+The first executable graph gate is intentionally pure: active `required_for` and `contributes_to`
+relationships form one sparse DAG; an active Route contributes its requirement edges; closed
+relationships and alternative/rejected/superseded Routes do not alter current structure. A Route is
+planning context only and cannot establish company State, capability, completion, or evidence.
+
+The next change may add append-only relationship and Route persistence with explicit user commands,
+current-read authorization, historical reads, and one product Focus projection. It must preserve
+`goal_child_origins` as acceptance provenance rather than repurposing it as a general graph.

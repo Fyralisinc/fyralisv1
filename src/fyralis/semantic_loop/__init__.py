@@ -59,6 +59,12 @@ from fyralis.semantic_loop.goal_gap import (
     GoalGapRejection,
     reject_goal_gap,
 )
+from fyralis.semantic_loop.goal_graph import (
+    GoalGraphError,
+    GoalRelation,
+    GoalRoute,
+    validate_goal_graph,
+)
 from fyralis.semantic_loop.goal_outcomes import (
     GoalExpectationDraft,
     GoalFeedbackContext,
@@ -255,6 +261,7 @@ __all__ = [
     "GoalGapAnswerDetails",
     "GoalGapInquiryProposal",
     "GoalGapRejection",
+    "GoalGraphError",
     "GoalHandle",
     "GoalLookupCall",
     "GoalLookupReceipt",
@@ -264,6 +271,8 @@ __all__ = [
     "GoalOutcomeLayer",
     "GoalReceipt",
     "GoalRejection",
+    "GoalRelation",
+    "GoalRoute",
     "GoalSnapshot",
     "GoalStoreConflict",
     "GoalUpdateCall",
@@ -423,6 +432,7 @@ __all__ = [
     "state_access_scope_digest",
     "strip_citations",
     "unsupported_quote_feedback",
+    "validate_goal_graph",
     "validate_goal_outcome",
     "validate_learning_assessment_references",
     "validate_learning_hypothesis_batch_output",
