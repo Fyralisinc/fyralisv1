@@ -352,7 +352,31 @@ def test_context_search_prioritizes_specific_term_pairs_over_full_question() -> 
     )
 
     assert reader.queries[0] == "qualification"
-    assert reader.queries == ["qualification", "authority", "GitHub qualification"]
+    assert reader.queries == ["qualification", "authority", "qualification authority"]
+
+
+def test_context_search_keeps_the_specific_leading_subject_as_a_query() -> None:
+    generation = "gix_v1_" + "a" * 64
+    reader = _Reader(())
+    coordinator = GitHubCodeContextCoordinatorV1(
+        reader,
+        github_authority_reader=_github_authority,
+        code_authority_reader=_code_authority,
+        compositions=(_composition(501, generation, "1" * 40),),
+        principal=_principal(501),
+    )
+
+    coordinator.search(
+        GitHubCodeContextQuestionsV1(
+            questions=(
+                "Where is Codex CLI in-session Fyralis Search through a private loopback MCP "
+                "server implemented?",
+            )
+        )
+    )
+
+    assert reader.queries[0] == "Codex"
+    assert reader.queries == ["Codex", "loopback", "Codex session"]
 
 
 def test_context_budget_is_shared_across_questions_and_bounds_each_excerpt() -> None:
@@ -395,6 +419,77 @@ def test_context_budget_is_shared_across_questions_and_bounds_each_excerpt() -> 
     assert all(item.excerpt_count >= 1 for item in result.coverage)
     assert "src/beta.py" in {item.path for item in result.excerpts}
     assert all(len(item.text) <= 6_000 and item.truncated for item in result.excerpts)
+
+
+def test_context_search_drops_overlapping_spans_without_dropping_distinct_code() -> None:
+    generation = "gix_v1_" + "a" * 64
+    commit = "1" * 40
+    broad = _hit(501, generation, commit, text="checkpoint broad\n" * 1_000).model_copy(
+        update={
+            "node_key": "broad",
+            "path": "src/admission.py",
+            "start_line": 1,
+            "end_line": 1_500,
+        }
+    )
+    nested = broad.model_copy(
+        update={
+            "node_key": "nested",
+            "start_line": 400,
+            "end_line": 900,
+            "text": "checkpoint nested\n" * 500,
+        }
+    )
+    separate = broad.model_copy(
+        update={
+            "node_key": "separate",
+            "path": "src/resolution.py",
+            "start_line": 20,
+            "end_line": 80,
+            "text": "checkpoint resolution\n" * 200,
+        }
+    )
+    nonoverlapping = broad.model_copy(
+        update={
+            "node_key": "nonoverlapping",
+            "start_line": 1_600,
+            "end_line": 1_650,
+            "text": "checkpoint later section\n" * 100,
+        }
+    )
+
+    class OverlapReader(_Reader):
+        def search_lexical(self, query, *, authority, limit):  # type: ignore[no-untyped-def]
+            self.authorities.append(authority)
+            self.queries.append(query)
+            return (broad, nested, separate, nonoverlapping)[:limit]
+
+        def expand_structural(self, node, *, authority, limit):  # type: ignore[no-untyped-def]
+            del node, limit
+            self.authorities.append(authority)
+            return ()
+
+    coordinator = GitHubCodeContextCoordinatorV1(
+        OverlapReader((broad, nested, separate, nonoverlapping)),
+        github_authority_reader=_github_authority,
+        code_authority_reader=_code_authority,
+        compositions=(_composition(501, generation, commit),),
+        principal=_principal(501),
+    )
+
+    result = coordinator.search(GitHubCodeContextQuestionsV1(questions=("checkpoint resolution",)))
+
+    admission = [item for item in result.excerpts if item.path == "src/admission.py"]
+    assert len(admission) == 2
+    assert {(item.start_line, item.end_line) for item in admission} == {
+        (1, 1_500),
+        (1_600, 1_650),
+    }
+    assert {item.path for item in result.excerpts} == {
+        "src/admission.py",
+        "src/resolution.py",
+    }
+    assert result.coverage[0].truncated is True
 
 
 def test_postgres_context_search_returns_actual_exact_commit_code_and_graph_neighbors(

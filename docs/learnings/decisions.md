@@ -9448,3 +9448,24 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   selects the implementation module first. Total limits, current authority checks, exact snapshot
   provenance and code-as-context-only semantics are unchanged. This is lexical Level-1 improvement,
   not semantic-ranking or production-latency qualification.
+
+## DEC-20260917-321 — Prefer distinct code spans and retain the implementation subject
+
+- Status: accepted and implemented for the GH-K9 provider-free correction; PR-head context and any
+  further private model use remain separate gates.
+- Authority: after the project/change owner directed the recommended continuation, the completed
+  private V1 batch supplied the concrete overlapping-span miss and authorized no additional model
+  egress.
+- Decision: do not return a candidate whose line range intersects an already-selected excerpt from
+  the same Repository, generation and path. Keep disjoint same-file spans eligible. Generate no
+  more than three lexical queries from the first meaningful subject, one longest remaining term
+  and the first adjacent pair; ignore GitHub/Fyralis and generic connective words whose scope is
+  already fixed by trusted authority.
+- Reason: three nested spans from one file consumed 60% of the live context budget, and length-only
+  term choice discarded `Codex` in favor of generic longer words. Exact provider-free replay also
+  showed that the remaining MCP miss is absent/zero-chunk source coverage, not a reason to add more
+  lexical queries.
+- Consequences: entity-resolution retrieval selects its implementation module first, overlapping
+  spans no longer consume repeated context, and the query-count/character ceilings are unchanged.
+  MCP implementation coverage remains honestly incomplete until an exact PR-head graph is composed;
+  open-PR code is not inferred to exist on the default branch.

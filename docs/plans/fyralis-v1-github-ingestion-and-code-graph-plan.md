@@ -2418,3 +2418,22 @@ Think is real zero-egress assimilation and publishes its routes. Further model s
 justified until provider-free retrieval improves Evidence-specific path relevance and overlapping
 chunk diversity. PR-head context, natural optional tool selection, repeated quality measurement,
 precise Rust/Go cross-file/call semantics and every production gate remain open.
+
+## 71. GH-K9 provider-free Evidence-specific relevance correction
+
+The first private live batch exposed three overlapping excerpts from one file. Tests now reject an
+excerpt when its line range intersects an already-selected excerpt from the same Repository,
+generation and path; disjoint spans remain eligible. Query planning preserves the first meaningful
+implementation subject, one longest companion and their first pair while ignoring GitHub/Fyralis
+scope words already fixed by trusted authority. The three-query ceiling is unchanged.
+
+An exact-commit provider-free replay now selects `src/fyralis/objects/resolution.py` first for the
+entity-resolution report. The MCP-search report still cannot reach its implementation: the open
+PR's `codex_search_mcp.py` is absent from the default commit, and the present `codex_cli.py` is the
+known zero-chunk Tree-sitter miss. The full result is recorded in
+`docs/reports/github-v1-provider-free-relevance-20260917.md`.
+
+GH-K9 improves bounded diversity and one measured path case but does not close the quality gate.
+The next boundary is exact PR-head graph context, using trusted PR Evidence to select a separately
+identified head snapshot without representing unmerged code as default-branch truth. Parser
+coverage remains separate. No model rerun is justified yet.

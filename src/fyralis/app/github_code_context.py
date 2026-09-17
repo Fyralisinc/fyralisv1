@@ -316,6 +316,15 @@ class GitHubCodeContextCoordinatorV1:
                 break
             hit = hits_by_key[key]
             assert hit.text is not None
+            if any(
+                item.provider_repository_id == hit.provider_repository_id
+                and item.code_generation_id == hit.generation_id
+                and item.path == hit.path
+                and item.start_line <= hit.end_line
+                and hit.start_line <= item.end_line
+                for item in excerpts
+            ):
+                continue
             remaining = self._maximum_excerpt_characters - sum(len(item.text) for item in excerpts)
             if remaining <= 0:
                 break
@@ -465,16 +474,20 @@ class GitHubCodeContextCoordinatorV1:
             "be",
             "does",
             "from",
+            "fyralis",
+            "github",
             "have",
             "how",
             "implemented",
             "implementation",
             "into",
             "is",
+            "private",
             "the",
             "to",
             "that",
             "this",
+            "through",
             "what",
             "when",
             "where",
@@ -487,11 +500,12 @@ class GitHubCodeContextCoordinatorV1:
             if item.casefold() not in stopwords
         ]
         selected_words = words[:6]
-        lexical_queries = sorted(selected_words, key=lambda item: (-len(item), item.casefold()))[:2]
+        lexical_queries = selected_words[:1]
         lexical_queries.extend(
-            " ".join(selected_words[index : index + 2])
-            for index in range(min(1, max(0, len(selected_words) - 1)))
+            sorted(selected_words[1:], key=lambda item: (-len(item), item.casefold()))[:1]
         )
+        if len(selected_words) > 1:
+            lexical_queries.append(" ".join(selected_words[:2]))
         seen_queries: set[str] = set()
         for query in lexical_queries:
             normalized = query.casefold()

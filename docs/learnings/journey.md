@@ -88,7 +88,11 @@ dated journey entries are append-only and preserve what happened, including mist
   composes several qualified Repositories from one installation into one work import, exact per-
   Repository graph generations and one access-filtered Think/search scope. GH-K7 now proves the
   private V1 Repository through fresh live read, import, grounding, graph, preflight and scripted
-  Think; its observed retrieval-budget defect is corrected, while live-model use remains gated.
+  Think; its observed retrieval-budget defect is corrected. GH-K8 completes one explicitly
+  authorized required-context private batch with conservative Evidence-grounded State. GH-K9 now
+  removes overlapping selected spans and corrects leading-subject query loss provider-free; it also
+  proves the remaining MCP miss requires exact PR-head/index coverage rather than more lexical
+  tuning. Further live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
@@ -16600,3 +16604,32 @@ Lifecycle accounting:
 - Deferred: Evidence-specific retrieval relevance, overlapping-chunk diversity, natural tool
   selection, PR-head context, repeated quality measurement, precise Rust/Go relationships and
   production operation.
+
+## 2026-09-17 — Completed GH-K9 provider-free V1 retrieval correction
+
+Tests first reproduced the live batch's overlapping nested spans and the query planner's loss of
+the leading `Codex` subject. New selection skips only intersecting spans from the same Repository,
+generation and path; disjoint same-file code remains eligible. The lexical planner retains the
+first meaningful subject, one longest companion and one adjacent pair under the unchanged
+three-query ceiling.
+
+The exact private V1 graph was then queried without provider or model access. Entity-resolution
+retrieval returned `src/fyralis/objects/resolution.py` first. MCP-search retrieval reduced the
+context from five unrelated paths/30,000 characters to three distinct scripts/18,000 characters,
+but did not reach a provider implementation. Exact inventory established why: the open PR's
+`codex_search_mcp.py` is absent from the default commit, and present `codex_cli.py` has zero chunks
+from the recorded Tree-sitter miss. Ranking cannot recover either missing source surface.
+
+Lifecycle accounting:
+
+- Added: two focused regressions, one provider-free relevance report, DEC-321 and one reusable
+  snapshot-diagnosis lesson.
+- Modified: only controlled GitHub code-context candidate selection plus the plan, journey and
+  TODO-087.
+- Superseded: selection of repeated intersecting spans and length-only loss of the leading subject
+  for new retrieval results.
+- Retired or deleted: nothing; historical receipts and the GH-K8 result remain unchanged.
+- Preserved: contracts, schemas, migrations, dependencies, query/character ceilings, authority
+  checks, exact provenance, code-as-context policy, State behavior and every production gate.
+- Deferred: exact PR-head graph composition, the parser miss, natural tool selection, another model
+  comparison, precise Rust/Go semantics and production operation.

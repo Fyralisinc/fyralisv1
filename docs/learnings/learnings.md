@@ -6036,3 +6036,16 @@ State but no stronger code-verified conclusion.
 Future guardrail: evaluate exact path relevance, chunk diversity and Evidence-question coverage
 before spending model calls. A source-text-free use receipt proves that code entered the turn; it
 does not prove that the code was the right context or improved the result.
+
+## LRN-20260917-CODE-INDEX-38 — Ranking cannot recover code outside the selected snapshot
+
+After overlap and term-selection corrections, a PR-derived entity-resolution question reached its
+default-branch implementation first, while a PR-derived MCP question still missed. The exact commit
+did not contain the new MCP module, and its remaining Codex provider file had zero chunks from the
+known parser failure. More lexical tuning would only rank neighboring default-branch files; it
+could not verify the open PR's implementation.
+
+Future guardrail: diagnose retrieval misses in order: current access, selected snapshot, file
+inventory/parser coverage, then ranking. For pull-request claims, compose exact base/head snapshots
+and bind selection to trusted PR Evidence. Never present head-only code as default-branch or merged
+truth, and never spend model calls to compensate for absent index coverage.
