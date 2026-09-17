@@ -1,6 +1,7 @@
 import hashlib
 import json
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -11,13 +12,48 @@ from scripts import run_github_company_trial
 from tests.connectors.test_github_normalization_adapter import normalized, outcome, page
 
 
-def _write_bundle(root: Path, *, commit: str = "a" * 40) -> tuple[Path, int]:
+def _write_bundle(
+    root: Path, *, commit: str = "a" * 40, repository_id: int = 501
+) -> tuple[Path, int]:
+    pages = (
+        (
+            outcome(
+                page(
+                    "work_items.json",
+                    GitHubCollectionV1.WORK_ITEMS,
+                    repository_id=repository_id,
+                )
+            ),
+            outcome(
+                page(
+                    "review_comments.json",
+                    GitHubCollectionV1.REVIEW_COMMENTS,
+                    repository_id=repository_id,
+                )
+            ),
+        )
+        if repository_id == 501
+        else (
+            outcome(
+                page(
+                    "issue_comments.json",
+                    GitHubCollectionV1.ISSUE_COMMENTS,
+                    repository_id=repository_id,
+                )
+            ),
+            outcome(
+                page(
+                    "pull_reviews.json",
+                    GitHubCollectionV1.PULL_REVIEWS,
+                    repository_id=repository_id,
+                    parent_number=94,
+                )
+            ),
+        )
+    )
     outputs = normalized(
         root / "capture-source",
-        (
-            outcome(page("work_items.json", GitHubCollectionV1.WORK_ITEMS)),
-            outcome(page("review_comments.json", GitHubCollectionV1.REVIEW_COMMENTS)),
-        ),
+        pages,
     )
     normalized_root = root / "normalized"
     normalized_root.mkdir(parents=True)
@@ -39,11 +75,11 @@ def _write_bundle(root: Path, *, commit: str = "a" * 40) -> tuple[Path, int]:
             "provider_installation_id": 3001,
             "provider_account_id": 7001,
             "provider_account_type": "organization",
-            "repository_ids": [501],
+            "repository_ids": [repository_id],
             "permissions": ["contents", "issues", "metadata", "pull_requests"],
         },
         "repository": {
-            "repository_id": 501,
+            "repository_id": repository_id,
             "full_name": "synthetic/atlas",
             "private": True,
             "archived": False,
@@ -100,6 +136,63 @@ def test_load_bundle_reconstructs_exact_authority_and_outputs(tmp_path: Path) ->
     assert all(
         item.kind is NormalizationOutputKindV1.NORMALIZED_ENVELOPE for item in bundle.outputs
     )
+
+
+def test_combine_bundles_builds_one_exact_installation_authority(tmp_path: Path) -> None:
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+    _write_bundle(first, repository_id=501)
+    _write_bundle(second, repository_id=902)
+
+    combined = run_github_company_trial.combine_qualification_bundles(
+        (
+            run_github_company_trial.load_qualification_bundle(first),
+            run_github_company_trial.load_qualification_bundle(second),
+        )
+    )
+
+    assert combined.repository_ids == (501, 902)
+    assert combined.authority.allowed_repository_ids == (501, 902)
+    assert combined.code_authority.allowed_repository_ids == (501, 902)
+    assert len(combined.outputs) == 8
+
+    changed = run_github_company_trial.load_qualification_bundle(second)
+    changed_installation = changed.authority.installation.model_copy(
+        update={"installation_generation": 8}
+    )
+    changed = replace(
+        changed,
+        authority=changed.authority.model_copy(update={"installation": changed_installation}),
+    )
+    with pytest.raises(ValueError, match="one installation authority"):
+        run_github_company_trial.combine_qualification_bundles(
+            (run_github_company_trial.load_qualification_bundle(first), changed)
+        )
+
+
+def test_compose_cli_accepts_paired_repeated_repositories() -> None:
+    args = run_github_company_trial.build_parser().parse_args(
+        [
+            "compose",
+            "--qualification-root",
+            "/tmp/q-501",
+            "--repository-root",
+            "/tmp/r-501",
+            "--qualification-root",
+            "/tmp/q-902",
+            "--repository-root",
+            "/tmp/r-902",
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--output-directory",
+            "/tmp/out",
+        ]
+    )
+
+    assert args.qualification_root == [Path("/tmp/q-501"), Path("/tmp/q-902")]
+    assert args.repository_root == [Path("/tmp/r-501"), Path("/tmp/r-902")]
 
 
 def test_load_bundle_rejects_extra_or_changed_normalized_artifacts(tmp_path: Path) -> None:
@@ -313,3 +406,98 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
     )
     assert think["completed_batches"] == 1
     assert think["physical_calls"] == 1
+
+
+def test_two_repository_compose_preflight_and_scripted_think_share_one_authority(
+    tmp_path: Path,
+    postgres_database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository_501 = tmp_path / "repository-501"
+    repository_902 = tmp_path / "repository-902"
+    commit_501 = _repository(repository_501)
+    commit_902 = _repository(repository_902)
+    qualification_501 = tmp_path / "qualification-501"
+    qualification_902 = tmp_path / "qualification-902"
+    qualification_501.mkdir()
+    qualification_902.mkdir()
+    _write_bundle(qualification_501, commit=commit_501, repository_id=501)
+    _write_bundle(qualification_902, commit=commit_902, repository_id=902)
+    output = tmp_path / "multi-output"
+    monkeypatch.setenv("FYRALIS_GITHUB_TEST_DATABASE_URL", postgres_database_url)
+
+    common_qualifications = [
+        "--qualification-root",
+        str(qualification_902),
+        "--qualification-root",
+        str(qualification_501),
+    ]
+    assert (
+        run_github_company_trial.main(
+            [
+                "compose",
+                *common_qualifications,
+                "--repository-root",
+                str(repository_902),
+                "--repository-root",
+                str(repository_501),
+                "--database-url-env",
+                "FYRALIS_GITHUB_TEST_DATABASE_URL",
+                "--output-directory",
+                str(output),
+                "--assimilation-batch-size",
+                "8",
+            ]
+        )
+        == 0
+    )
+    work = output / "work-import-receipt.json"
+    composition = json.loads((output / "repository-composition-receipt.json").read_text())
+    assert composition["schema_version"] == "github-multi-repository-composition-v1"
+    assert composition["repository_ids"] == [501, 902]
+    assert [item["provider_repository_id"] for item in composition["repositories"]] == [501, 902]
+
+    preflight = output / "think-preflight-receipt.json"
+    assert (
+        run_github_company_trial.main(
+            [
+                "think-preflight",
+                *common_qualifications,
+                "--database-url-env",
+                "FYRALIS_GITHUB_TEST_DATABASE_URL",
+                "--import-receipt",
+                str(work),
+                "--import-receipt-sha256",
+                hashlib.sha256(work.read_bytes()).hexdigest(),
+                "--output",
+                str(preflight),
+                "--batch-size",
+                "8",
+            ]
+        )
+        == 0
+    )
+    preflight_value = json.loads(preflight.read_text())
+    assert preflight_value["repository_ids"] == [501, 902]
+
+    scripted = output / "think-scripted-receipt.json"
+    assert (
+        run_github_company_trial.main(
+            [
+                "think-scripted",
+                *common_qualifications,
+                "--database-url-env",
+                "FYRALIS_GITHUB_TEST_DATABASE_URL",
+                "--preflight-receipt",
+                str(preflight),
+                "--preflight-receipt-sha256",
+                hashlib.sha256(preflight.read_bytes()).hexdigest(),
+                "--output",
+                str(scripted),
+                "--batch-limit",
+                "1",
+            ]
+        )
+        == 0
+    )
+    assert json.loads(scripted.read_text())["completed_batches"] == 1

@@ -5992,3 +5992,13 @@ result to code context. When measuring conditional value, make forced tool use a
 evaluation-only intervention and fail closed if it is skipped. Report that result separately from
 natural/default tool-selection quality; never turn one forced stochastic pair into a production
 uplift claim.
+
+## LRN-20260917-CODE-INDEX-34 — Verify paired identities before canonical sorting
+
+Multi-Repository qualifications must be canonically ordered for deterministic receipts, while the
+operator supplies each protected qualification beside its external checkout. Sorting only the
+qualification objects and leaving checkout paths in input order can silently break that pairing.
+
+Future guardrail: validate every identity-to-resource pair in input order first, key resources by
+the trusted identity, and only then produce canonical ordering. Never coordinate security-sensitive
+parallel lists by positional order after sorting one side.

@@ -6,7 +6,9 @@ import pytest
 from psycopg import Connection
 
 from fyralis.app.github_repository_composition import (
+    GitHubMultiRepositoryCompositionServiceV1,
     GitHubRepositoryCompositionError,
+    GitHubRepositoryCompositionInputV1,
     GitHubRepositoryCompositionServiceV1,
 )
 from fyralis.app.source_trial import (
@@ -149,6 +151,90 @@ class _Builder:
         if isinstance(self.receipt, BaseException):
             raise self.receipt
         return self.receipt
+
+
+class _IdentityBuilder:
+    def __init__(self) -> None:
+        self.identities: list[CodeIndexGenerationIdentityV1] = []
+
+    def build(self, root, *, identity, authority):  # type: ignore[no-untyped-def]
+        del root, authority
+        self.identities.append(identity)
+        return _code_receipt(identity)
+
+
+def test_multi_repository_composition_imports_once_and_builds_each_exact_snapshot(
+    tmp_path: Path,
+) -> None:
+    outputs = (
+        *_outputs(tmp_path / "capture-501"),
+        *normalized(
+            tmp_path / "capture-902",
+            (
+                outcome(
+                    page(
+                        "work_items.json",
+                        GitHubCollectionV1.WORK_ITEMS,
+                        repository_id=902,
+                    )
+                ),
+            ),
+        ),
+    )
+    importer = _Importer(
+        _work_receipt(repository_ids=(501, 902)).model_copy(
+            update={"required_compartments": ("github.repository:501", "github.repository:902")}
+        )
+    )
+    builder = _IdentityBuilder()
+    receipt_path = tmp_path / "multi-composition.json"
+
+    receipt = GitHubMultiRepositoryCompositionServiceV1(importer, builder).run(
+        outputs,
+        repositories=(
+            GitHubRepositoryCompositionInputV1(tmp_path, _identity(repository_id=501)),
+            GitHubRepositoryCompositionInputV1(tmp_path, _identity(repository_id=902)),
+        ),
+        authority=trusted(),
+        code_authority=_code_authority(repository_ids=(501, 902)),
+        active_descriptor=descriptor(),
+        work_receipt_path=tmp_path / "work.json",
+        composition_receipt_path=receipt_path,
+        limits=TrialImportLimitsV1(assimilation_batch_size=5),
+    )
+
+    assert importer.calls == 1
+    assert [item.provider_repository_id for item in builder.identities] == [501, 902]
+    assert receipt.repository_ids == (501, 902)
+    assert tuple(item.provider_repository_id for item in receipt.repositories) == (501, 902)
+    assert receipt.work_evidence_count == 5
+    assert receipt.link_authority == "repository_scope_only"
+    assert receipt_path.stat().st_mode & 0o777 == 0o600
+
+
+def test_multi_repository_composition_rejects_duplicate_or_unsorted_inputs_before_import(
+    tmp_path: Path,
+) -> None:
+    importer = _Importer(_work_receipt(repository_ids=(501, 902)))
+    builder = _IdentityBuilder()
+    service = GitHubMultiRepositoryCompositionServiceV1(importer, builder)
+
+    with pytest.raises(ValueError, match="unique and sorted"):
+        service.run(
+            _outputs(tmp_path / "capture"),
+            repositories=(
+                GitHubRepositoryCompositionInputV1(tmp_path, _identity(repository_id=902)),
+                GitHubRepositoryCompositionInputV1(tmp_path, _identity(repository_id=501)),
+            ),
+            authority=trusted(),
+            code_authority=_code_authority(repository_ids=(501, 902)),
+            active_descriptor=descriptor(),
+            work_receipt_path=tmp_path / "work.json",
+            composition_receipt_path=tmp_path / "composition.json",
+        )
+
+    assert importer.calls == 0
+    assert builder.identities == []
 
 
 def test_composition_binds_work_evidence_and_code_generation_at_repository_scope(

@@ -9413,3 +9413,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   V1 qualifications/receipts remain evidence, but current V2 trials require fresh disposable
   databases. No code becomes Evidence, no admission rule is relaxed, and no production activation
   is added.
+
+## DEC-20260917-319 — Compose qualified GitHub Repositories once per installation
+
+- Status: accepted and implemented for the GH-K6 provider-free company-test boundary; live company
+  data, model egress and production operation remain unapproved.
+- Authority: the project/change owner directed completion of the GitHub company-test flow and had
+  already established that Fyralis must support companies with several projects and Repositories.
+- Decision: accept repeated paired qualification/checkout inputs only when every qualification has
+  the same tenant, source instance, connector installation and generation. Verify pairs before
+  canonical Repository-ID ordering, import the combined work corpus once, build one exact code
+  generation per Repository and use one aggregate content-free composition receipt for retrieval.
+- Reason: independently importing each Repository under one source would create conflicting global
+  audits and fragmented Think plans. One installation-scoped import preserves the existing source
+  authority while exact per-Repository graph identities preserve code provenance.
+- Consequences: preflight and Think can cover several qualified Repositories and code Search can
+  select among the currently readable exact snapshots. No cross-Repository relationship is inferred;
+  default branches remain the durable graph scope and PR base/head custody remains the branch-
+  specific comparison path. Existing one-Repository commands and receipts remain supported.

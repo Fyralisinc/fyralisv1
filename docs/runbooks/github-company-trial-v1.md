@@ -1,6 +1,7 @@
 # GitHub company-trial handoff
 
-This runbook connects one explicitly approved GitHub Cloud Repository to the existing Fyralis
+This runbook connects one or more explicitly approved GitHub Cloud Repositories from one App
+installation to the existing Fyralis
 Evidence, grounding, Level-1 code-graph and Think paths. It is a controlled company-data test, not
 production deployment qualification. The commands never write to GitHub. Live Think is a separate,
 explicitly acknowledged step because it sends selected Evidence and any model-requested bounded
@@ -18,8 +19,8 @@ mutually exclusive with the control flag. Default company operation keeps code S
 
 1. Create and install a GitHub App using
    `docs/runbooks/github-app-live-qualification-v1.md`.
-2. Select exactly one approved Repository and grant only read-only Metadata, Contents, Issues and
-   Pull requests permissions.
+2. Select the approved Repositories from one installation and grant only read-only Metadata,
+   Contents, Issues and Pull requests permissions.
 3. Store the App PEM outside this checkout with mode `0600`.
 4. Prepare a migrated disposable/local PostgreSQL database and expose its URL through an environment
    variable. Do not place the URL in a committed file.
@@ -53,6 +54,8 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_github_live_qualification.py \
 
 Keep the generated `qualification-receipt.json`, `capture/` and `normalized/` together. The next
 stage verifies every normalized artifact against the receipt and current authority values.
+Run this step into a separate qualification directory for each approved Repository. Every receipt
+must describe the same tenant, source instance, connector installation and installation generation.
 
 ## 2. Check out the exact qualified commit
 
@@ -87,6 +90,25 @@ This produces:
 
 Neither receipt contains source content or code. A nonzero `code_failed_files`, or
 `code_tree_sitter_complete=false`, blocks a claim that the structural graph is complete.
+
+For several Repositories, repeat paired flags in the same order. The command verifies each pair,
+then canonicalizes the aggregate by Repository ID:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose \
+  --qualification-root '/protected/github-trial/repo-a/qualification' \
+  --repository-root '/checkouts/repo-a' \
+  --qualification-root '/protected/github-trial/repo-b/qualification' \
+  --repository-root '/checkouts/repo-b' \
+  --database-url-env FYRALIS_GITHUB_TRIAL_DATABASE_URL \
+  --output-directory '/protected/github-trial/composed' \
+  --assimilation-batch-size 10
+```
+
+Repeat every `--qualification-root` on preflight, scripted Think and live Think commands. Multi-
+Repository composition imports work once under the shared installation authority, builds one exact
+graph generation per Repository, and writes `github-multi-repository-composition-v1`. Duplicate,
+missing, cross-installation or checkout-mismatched inputs fail closed.
 
 ## 4. Freeze and rehearse Think without model egress
 
@@ -158,9 +180,9 @@ provenance and the semantic-run/tool-call linkage. It contains neither search qu
 text. Code remains noncanonical interpretation context; it cannot independently justify a State
 mutation, and existing State operations still require issued Evidence handles.
 
-The controlled command registers one default-branch Repository composition. The retrieval core can
-accept several separately qualified compositions and keeps every result tied to its own Repository,
-commit and generation, but multi-Repository operator composition is not claimed by this runbook.
+The controlled command registers every supplied default-branch Repository composition and keeps
+every result tied to its own Repository, commit and generation. Search runs only across the subset
+readable by the Think principal. It does not infer relationships between Repositories.
 PR base/head custody remains the exact comparison path for branch-specific inspection. This
 runbook must not be used to claim precise Rust/Go call graphs, automatic impact analysis, complete
 cross-file semantics or production readiness.

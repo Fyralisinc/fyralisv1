@@ -20,7 +20,10 @@ from pydantic import ValidationError
 
 from fyralis.app.github_code_context import GitHubCodeContextCoordinatorV1
 from fyralis.app.github_repository_composition import (
+    GitHubMultiRepositoryCompositionReceiptV1,
+    GitHubMultiRepositoryCompositionServiceV1,
     GitHubRepositoryCompositionError,
+    GitHubRepositoryCompositionInputV1,
     GitHubRepositoryCompositionReceiptV1,
     GitHubRepositoryCompositionServiceV1,
 )
@@ -88,6 +91,16 @@ class GitHubQualificationBundleV1:
     commit_sha: str
 
 
+@dataclass(frozen=True)
+class GitHubCombinedQualificationV1:
+    bundles: tuple[GitHubQualificationBundleV1, ...]
+    authority: TrustedGitHubAuthorityV1
+    descriptor: SourceDescriptor
+    code_authority: CodeIndexAuthorityV1
+    outputs: tuple[NormalizationOutputV1, ...]
+    repository_ids: tuple[int, ...]
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -95,8 +108,8 @@ def build_parser() -> argparse.ArgumentParser:
     compose = commands.add_parser(
         "compose", help="import qualified work and build the exact-commit Level-1 graph"
     )
-    compose.add_argument("--qualification-root", type=Path, required=True)
-    compose.add_argument("--repository-root", type=Path, required=True)
+    compose.add_argument("--qualification-root", type=Path, action="append", required=True)
+    compose.add_argument("--repository-root", type=Path, action="append", required=True)
     compose.add_argument("--database-url-env", required=True)
     compose.add_argument("--output-directory", type=Path, required=True)
     compose.add_argument("--max-observations", type=int, default=2_000_000)
@@ -106,7 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
     preflight = commands.add_parser(
         "think-preflight", help="freeze the exact ready GitHub Evidence batches"
     )
-    preflight.add_argument("--qualification-root", type=Path, required=True)
+    preflight.add_argument("--qualification-root", type=Path, action="append", required=True)
     preflight.add_argument("--database-url-env", required=True)
     preflight.add_argument("--import-receipt", type=Path, required=True)
     preflight.add_argument("--import-receipt-sha256", required=True)
@@ -117,7 +130,7 @@ def build_parser() -> argparse.ArgumentParser:
     scripted = commands.add_parser(
         "think-scripted", help="run frozen batches through the no-change model"
     )
-    scripted.add_argument("--qualification-root", type=Path, required=True)
+    scripted.add_argument("--qualification-root", type=Path, action="append", required=True)
     scripted.add_argument("--database-url-env", required=True)
     scripted.add_argument("--preflight-receipt", type=Path, required=True)
     scripted.add_argument("--preflight-receipt-sha256", required=True)
@@ -127,7 +140,7 @@ def build_parser() -> argparse.ArgumentParser:
     live = commands.add_parser(
         "think-live-codex", help="run frozen batches through the explicit Codex lane"
     )
-    live.add_argument("--qualification-root", type=Path, required=True)
+    live.add_argument("--qualification-root", type=Path, action="append", required=True)
     live.add_argument("--database-url-env", required=True)
     live.add_argument("--preflight-receipt", type=Path, required=True)
     live.add_argument("--preflight-receipt-sha256", required=True)
@@ -355,6 +368,60 @@ def load_qualification_bundle(root: Path) -> GitHubQualificationBundleV1:
     )
 
 
+def combine_qualification_bundles(
+    bundles: tuple[GitHubQualificationBundleV1, ...],
+) -> GitHubCombinedQualificationV1:
+    if not bundles:
+        raise ValueError("GitHub company trial requires at least one qualification")
+    ordered = tuple(sorted(bundles, key=lambda item: item.repository_id))
+    repository_ids = tuple(item.repository_id for item in ordered)
+    if repository_ids != tuple(sorted(set(repository_ids))):
+        raise ValueError("GitHub qualifications must have unique Repository IDs")
+    first = ordered[0]
+    installation = first.authority.installation
+    for item in ordered[1:]:
+        if item.authority.installation != installation:
+            raise ValueError("GitHub qualifications do not share one installation authority")
+        if item.descriptor != first.descriptor:
+            raise ValueError("GitHub qualifications do not share one source descriptor")
+    accesses = tuple(
+        access
+        for item in ordered
+        for access in item.authority.accepted_repository_access
+        if access.repository_id == item.repository_id
+    )
+    authority = TrustedGitHubAuthorityV1(
+        installation=installation,
+        allowed_repository_ids=repository_ids,
+        accepted_repository_access=accesses,
+    )
+    code_authority = CodeIndexAuthorityV1(
+        active=True,
+        tenant_id=installation.tenant_id,
+        source_instance_id=installation.source_instance_id,
+        connector_installation_id=installation.connector_installation_id,
+        installation_generation=installation.installation_generation,
+        allowed_repository_ids=repository_ids,
+    )
+    return GitHubCombinedQualificationV1(
+        bundles=ordered,
+        authority=authority,
+        descriptor=first.descriptor,
+        code_authority=code_authority,
+        outputs=tuple(output for item in ordered for output in item.outputs),
+        repository_ids=repository_ids,
+    )
+
+
+def _combined_qualification(roots: list[Path]) -> GitHubCombinedQualificationV1:
+    return combine_qualification_bundles(
+        tuple(
+            load_qualification_bundle(_external(root, "GitHub qualification root"))
+            for root in roots
+        )
+    )
+
+
 def verify_exact_checkout(repository_root: Path, expected_commit: str) -> str:
     if _COMMIT.fullmatch(expected_commit) is None:
         raise ValueError("expected GitHub commit is invalid")
@@ -439,54 +506,102 @@ class _PrivateJsonlJournal:
                 os.close(descriptor)
 
 
-def _composition_receipt(path: Path, expected_digest: str) -> GitHubRepositoryCompositionReceiptV1:
+def _composition_receipt(
+    path: Path, expected_digest: str
+) -> GitHubRepositoryCompositionReceiptV1 | GitHubMultiRepositoryCompositionReceiptV1:
     raw = _private_file(path, "GitHub composition receipt")
     if (
         _SHA256.fullmatch(expected_digest) is None
         or hashlib.sha256(raw).hexdigest() != expected_digest
     ):
         raise ValueError("GitHub composition receipt digest does not match")
+    value = _json_object(raw, "GitHub composition receipt")
+    if value.get("schema_version") == "github-multi-repository-composition-v1":
+        return GitHubMultiRepositoryCompositionReceiptV1.model_validate_json(raw, strict=True)
     return GitHubRepositoryCompositionReceiptV1.model_validate_json(raw, strict=True)
 
 
 def _compose(args: argparse.Namespace) -> None:
-    qualification_root = _external(args.qualification_root, "GitHub qualification root")
-    repository_root = _external(args.repository_root, "GitHub repository root")
+    input_bundles = tuple(
+        load_qualification_bundle(_external(root, "GitHub qualification root"))
+        for root in args.qualification_root
+    )
+    input_repository_roots = tuple(
+        _external(item, "GitHub repository root") for item in args.repository_root
+    )
+    if len(input_repository_roots) != len(input_bundles):
+        raise ValueError("GitHub qualification and repository-root counts differ")
+    for repository_root, bundle in zip(input_repository_roots, input_bundles, strict=True):
+        verify_exact_checkout(repository_root, bundle.commit_sha)
+    roots_by_repository = {
+        bundle.repository_id: root
+        for bundle, root in zip(input_bundles, input_repository_roots, strict=True)
+    }
+    combined = combine_qualification_bundles(input_bundles)
+    repository_roots = tuple(roots_by_repository[item] for item in combined.repository_ids)
     output = _external(args.output_directory, "GitHub company-trial output")
     output.mkdir(parents=True, exist_ok=True)
     output.chmod(0o700)
-    bundle = load_qualification_bundle(qualification_root)
-    verify_exact_checkout(repository_root, bundle.commit_sha)
     connection_factory = _connect(_database_url(args.database_url_env))
-    receipt = GitHubRepositoryCompositionServiceV1(
+    service = GitHubRepositoryCompositionServiceV1(
         GitHubTrialImporterV1(connection_factory),
         CodeIndexServiceV1(connection_factory),
-    ).run(
-        bundle.outputs,
-        repository_root=repository_root,
-        authority=bundle.authority,
-        code_authority=bundle.code_authority,
-        active_descriptor=bundle.descriptor,
-        identity=bundle.identity,
-        work_receipt_path=output / "work-import-receipt.json",
-        composition_receipt_path=output / "repository-composition-receipt.json",
-        limits=TrialImportLimitsV1(
-            max_observations=args.max_observations,
-            max_evidence=args.max_evidence,
-            assimilation_batch_size=args.assimilation_batch_size,
-        ),
+    )
+    limits = TrialImportLimitsV1(
+        max_observations=args.max_observations,
+        max_evidence=args.max_evidence,
+        assimilation_batch_size=args.assimilation_batch_size,
+    )
+    receipt: GitHubRepositoryCompositionReceiptV1 | GitHubMultiRepositoryCompositionReceiptV1
+    if len(combined.bundles) == 1:
+        bundle = combined.bundles[0]
+        receipt = service.run(
+            bundle.outputs,
+            repository_root=repository_roots[0],
+            authority=bundle.authority,
+            code_authority=bundle.code_authority,
+            active_descriptor=bundle.descriptor,
+            identity=bundle.identity,
+            work_receipt_path=output / "work-import-receipt.json",
+            composition_receipt_path=output / "repository-composition-receipt.json",
+            limits=limits,
+        )
+    else:
+        receipt = GitHubMultiRepositoryCompositionServiceV1(
+            GitHubTrialImporterV1(connection_factory),
+            CodeIndexServiceV1(connection_factory),
+        ).run(
+            combined.outputs,
+            repositories=tuple(
+                GitHubRepositoryCompositionInputV1(root, bundle.identity)
+                for root, bundle in zip(repository_roots, combined.bundles, strict=True)
+            ),
+            authority=combined.authority,
+            code_authority=combined.code_authority,
+            active_descriptor=combined.descriptor,
+            work_receipt_path=output / "work-import-receipt.json",
+            composition_receipt_path=output / "repository-composition-receipt.json",
+            limits=limits,
+        )
+    code_total_files = (
+        receipt.code_total_files
+        if isinstance(receipt, GitHubRepositoryCompositionReceiptV1)
+        else sum(item.code_total_files for item in receipt.repositories)
+    )
+    code_parsed_files = (
+        receipt.code_parsed_files
+        if isinstance(receipt, GitHubRepositoryCompositionReceiptV1)
+        else sum(item.code_parsed_files for item in receipt.repositories)
     )
     print(
         "GitHub work and code composed: "
-        f"evidence={receipt.work_evidence_count} files={receipt.code_total_files} "
-        f"parsed={receipt.code_parsed_files} model_calls=0"
+        f"evidence={receipt.work_evidence_count} files={code_total_files} "
+        f"parsed={code_parsed_files} model_calls=0"
     )
 
 
 def _think_preflight(args: argparse.Namespace) -> None:
-    bundle = load_qualification_bundle(
-        _external(args.qualification_root, "GitHub qualification root")
-    )
+    bundle = _combined_qualification(args.qualification_root)
     output = _external(args.output, "GitHub Think preflight receipt")
     TrialThinkPlannerV1(_connect(_database_url(args.database_url_env))).freeze(
         _external(args.import_receipt, "GitHub import receipt"),
@@ -506,9 +621,7 @@ def _think_preflight(args: argparse.Namespace) -> None:
 
 
 def _think_scripted(args: argparse.Namespace) -> None:
-    bundle = load_qualification_bundle(
-        _external(args.qualification_root, "GitHub qualification root")
-    )
+    bundle = _combined_qualification(args.qualification_root)
     receipt = TrialScriptedThinkControllerV1(_connect(_database_url(args.database_url_env))).run(
         _external(args.preflight_receipt, "GitHub Think preflight receipt"),
         args.preflight_receipt_sha256,
@@ -523,9 +636,7 @@ def _think_scripted(args: argparse.Namespace) -> None:
 
 
 def _think_live(args: argparse.Namespace) -> None:
-    bundle = load_qualification_bundle(
-        _external(args.qualification_root, "GitHub qualification root")
-    )
+    bundle = _combined_qualification(args.qualification_root)
     connection_factory = _connect(_database_url(args.database_url_env))
     composition = _composition_receipt(
         _external(args.composition_receipt, "GitHub composition receipt"),
@@ -551,7 +662,11 @@ def _think_live(args: argparse.Namespace) -> None:
             CodeIndexServiceV1(connection_factory),
             github_authority_reader=lambda: bundle.authority,
             code_authority_reader=lambda: bundle.code_authority,
-            compositions=(composition,),
+            compositions=(
+                composition
+                if isinstance(composition, GitHubMultiRepositoryCompositionReceiptV1)
+                else (composition,)
+            ),
             principal=principal,
             receipt_sink=journal.append,
         )

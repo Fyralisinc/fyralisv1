@@ -2360,3 +2360,22 @@ uplift result. Natural optional tool uptake remains unproved, as do repetition, 
 multi-Repository selection, precise call/impact semantics and production operation. Exact results
 and receipt digests are in
 `docs/reports/github-think-code-context-ablation-20260917-v2.md`.
+
+## 68. GH-K6 provider-free multi-Repository company composition
+
+GH-K6 removes the remaining one-Repository operator restriction without changing source authority
+or retrieval semantics. The company command accepts paired qualification and clean-checkout inputs
+from one exact installation generation. It verifies each pair before sorting by Repository ID,
+merges only identical installation/source authority, imports all work once, builds one exact Level-1
+generation per Repository and emits one content-free aggregate composition receipt.
+
+Think preflight and scripted/live execution reconstruct the same merged current authority. The
+existing code-context coordinator accepts the aggregate receipt, intersects current GitHub access,
+code authority and principal compartments, and searches only readable exact snapshots. It does not
+infer cross-Repository edges, choose unqualified branches or make code canonical Evidence.
+
+Provider-free tests prove out-of-order paired inputs, deterministic canonical ordering, duplicate
+and authority rejection, two exact graph generations, aggregate retrieval and the complete two-
+Repository PostgreSQL import/grounding/preflight/scripted-Think path. No GitHub request, model call,
+schema/migration, production transport or activation is added. Live company data, natural tool
+selection and precise Rust/Go cross-file/call semantics remain separate gates.

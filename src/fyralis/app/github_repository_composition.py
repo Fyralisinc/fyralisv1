@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal, Protocol
 
@@ -101,6 +102,219 @@ class GitHubRepositoryCompositionReceiptV1(Contract):
         if self.code_tree_sitter_complete != (self.code_failed_files == 0):
             raise ValueError("GitHub composition Tree-sitter completeness does not match failures")
         return self
+
+
+@dataclass(frozen=True)
+class GitHubRepositoryCompositionInputV1:
+    repository_root: Path
+    identity: CodeIndexGenerationIdentityV1
+
+
+class GitHubRepositoryCodeCompositionV1(Contract):
+    provider_repository_id: PositiveInteger
+    repository_commit_sha: CommitSha
+    code_receipt_digest: Sha256Hex
+    code_generation_id: GenerationId
+    code_graph_digest: Sha256Hex
+    code_total_files: NonNegativeInteger
+    code_selected_files: NonNegativeInteger
+    code_parsed_files: NonNegativeInteger
+    code_excluded_files: NonNegativeInteger
+    code_failed_files: NonNegativeInteger
+    code_chunk_count: NonNegativeInteger
+    code_symbol_count: NonNegativeInteger
+    code_edge_count: NonNegativeInteger
+    code_tree_sitter_complete: bool
+
+    @model_validator(mode="after")
+    def counts_are_coherent(self) -> "GitHubRepositoryCodeCompositionV1":
+        if self.code_selected_files + self.code_excluded_files != self.code_total_files:
+            raise ValueError("GitHub code files do not partition the inventory")
+        if self.code_parsed_files + self.code_failed_files != self.code_selected_files:
+            raise ValueError("GitHub code parse counts do not cover selected files")
+        if self.code_tree_sitter_complete != (self.code_failed_files == 0):
+            raise ValueError("GitHub Tree-sitter completeness does not match failures")
+        return self
+
+
+class GitHubMultiRepositoryCompositionReceiptV1(Contract):
+    schema_version: Literal["github-multi-repository-composition-v1"] = (
+        "github-multi-repository-composition-v1"
+    )
+    tenant_id: TenantId
+    source_instance_id: str
+    connector_installation_id: str
+    installation_generation: PositiveInteger
+    repository_ids: tuple[PositiveInteger, ...]
+    work_receipt_digest: Sha256Hex
+    work_corpus_digest: Sha256Hex
+    work_evidence_count: PositiveInteger
+    work_ready_routes: PositiveInteger
+    repositories: tuple[GitHubRepositoryCodeCompositionV1, ...]
+    link_authority: Literal["repository_scope_only"] = "repository_scope_only"
+
+    @model_validator(mode="after")
+    def inventory_is_coherent(self) -> "GitHubMultiRepositoryCompositionReceiptV1":
+        ids = tuple(item.provider_repository_id for item in self.repositories)
+        if not ids or ids != tuple(sorted(set(ids))) or self.repository_ids != ids:
+            raise ValueError("GitHub multi-Repository inventory must be unique and sorted")
+        if self.work_ready_routes != self.work_evidence_count:
+            raise ValueError("GitHub multi-Repository composition requires every work item ready")
+        return self
+
+
+class GitHubMultiRepositoryCompositionServiceV1:
+    """Compose one installation-scoped work import with exact per-Repository code graphs."""
+
+    def __init__(
+        self,
+        work_importer: GitHubWorkImporterV1,
+        code_index_builder: GitHubCodeIndexBuilderV1,
+    ) -> None:
+        self._work_importer = work_importer
+        self._code_index_builder = code_index_builder
+
+    def run(
+        self,
+        outputs: tuple[NormalizationOutputV1, ...],
+        *,
+        repositories: tuple[GitHubRepositoryCompositionInputV1, ...],
+        authority: TrustedGitHubAuthorityV1,
+        code_authority: CodeIndexAuthorityV1,
+        active_descriptor: SourceDescriptor,
+        work_receipt_path: Path,
+        composition_receipt_path: Path,
+        limits: TrialImportLimitsV1 | None = None,
+    ) -> GitHubMultiRepositoryCompositionReceiptV1:
+        authority = _validated_github_authority(authority)
+        code_authority = _validated_code_authority(code_authority)
+        active_descriptor = _validated_descriptor(active_descriptor)
+        if work_receipt_path.absolute() == composition_receipt_path.absolute():
+            raise ValueError("work and composition receipts require distinct paths")
+        identities = tuple(_validated_identity(item.identity) for item in repositories)
+        repository_ids = tuple(item.provider_repository_id for item in identities)
+        if not identities or repository_ids != tuple(sorted(set(repository_ids))):
+            raise ValueError("GitHub multi-Repository inputs must be unique and sorted")
+        for item, identity in zip(repositories, identities, strict=True):
+            if not item.repository_root.is_absolute() or not item.repository_root.is_dir():
+                raise ValueError("GitHub composition repository root must be an absolute directory")
+            if item.repository_root.is_symlink():
+                raise ValueError("GitHub composition repository root cannot be a symbolic link")
+            GitHubRepositoryCompositionServiceV1._validate_authority_alignment(
+                authority,
+                code_authority=code_authority,
+                descriptor=active_descriptor,
+                identity=identity,
+            )
+        self._validate_outputs(outputs, authority=authority, identities=identities)
+
+        work_receipt = _validated_work_receipt(
+            self._work_importer.run(
+                outputs,
+                authority=authority,
+                active_descriptor=active_descriptor,
+                receipt_path=work_receipt_path,
+                limits=limits,
+            )
+        )
+        if work_receipt.repository_ids != repository_ids:
+            raise GitHubRepositoryCompositionError(
+                "GitHub multi-Repository work receipt changed the Repository inventory"
+            )
+        installation = authority.installation
+        if (
+            work_receipt.tenant_id != installation.tenant_id
+            or work_receipt.source_instance_id != str(installation.source_instance_id)
+            or work_receipt.connector_installation_id != installation.connector_installation_id
+            or work_receipt.installation_generation != installation.installation_generation
+        ):
+            raise GitHubRepositoryCompositionError(
+                "GitHub multi-Repository work receipt changed the trusted authority"
+            )
+
+        code_products: list[GitHubRepositoryCodeCompositionV1] = []
+        for item, identity in zip(repositories, identities, strict=True):
+            code_receipt = _validated_code_receipt(
+                self._code_index_builder.build(
+                    item.repository_root,
+                    identity=identity,
+                    authority=code_authority,
+                )
+            )
+            if code_receipt.generation_id != derive_code_index_generation_id_v1(identity):
+                raise GitHubRepositoryCompositionError(
+                    "GitHub multi-Repository code receipt does not match the exact generation"
+                )
+            code_products.append(
+                GitHubRepositoryCodeCompositionV1(
+                    provider_repository_id=identity.provider_repository_id,
+                    repository_commit_sha=identity.repository_commit_sha,
+                    code_receipt_digest=_contract_digest(code_receipt.model_dump(mode="json")),
+                    code_generation_id=code_receipt.generation_id,
+                    code_graph_digest=code_receipt.graph_digest,
+                    code_total_files=code_receipt.total_files,
+                    code_selected_files=code_receipt.selected_files,
+                    code_parsed_files=code_receipt.parsed_files,
+                    code_excluded_files=code_receipt.excluded_files,
+                    code_failed_files=code_receipt.failed_files,
+                    code_chunk_count=code_receipt.chunk_count,
+                    code_symbol_count=code_receipt.symbol_count,
+                    code_edge_count=code_receipt.edge_count,
+                    code_tree_sitter_complete=code_receipt.tree_sitter_complete,
+                )
+            )
+        receipt = GitHubMultiRepositoryCompositionReceiptV1(
+            tenant_id=work_receipt.tenant_id,
+            source_instance_id=work_receipt.source_instance_id,
+            connector_installation_id=work_receipt.connector_installation_id,
+            installation_generation=work_receipt.installation_generation,
+            repository_ids=repository_ids,
+            work_receipt_digest=_contract_digest(work_receipt.model_dump(mode="json")),
+            work_corpus_digest=work_receipt.corpus_digest,
+            work_evidence_count=work_receipt.evidence_count,
+            work_ready_routes=work_receipt.ready_routes,
+            repositories=tuple(code_products),
+        )
+        _atomic_receipt(composition_receipt_path, receipt)
+        return receipt
+
+    @staticmethod
+    def _validate_outputs(
+        outputs: tuple[NormalizationOutputV1, ...],
+        *,
+        authority: TrustedGitHubAuthorityV1,
+        identities: tuple[CodeIndexGenerationIdentityV1, ...],
+    ) -> None:
+        by_repository = {item.provider_repository_id: item for item in identities}
+        seen: set[int] = set()
+        if type(outputs) is not tuple or not outputs:
+            raise TypeError("GitHub composition requires a nonempty exact output tuple")
+        for output in outputs:
+            if type(output) is not NormalizationOutputV1:
+                raise TypeError("GitHub composition requires exact normalization outputs")
+            if output.kind is not NormalizationOutputKindV1.NORMALIZED_ENVELOPE:
+                raise ValueError("GitHub composition accepts only normalized envelopes")
+            envelope = deserialize_normalized_envelope(output.payload)
+            if not isinstance(envelope.root, EvidenceSnapshotEnvelopeV1):
+                raise ValueError("GitHub composition accepts only Evidence snapshots")
+            claim = envelope.root.payload.primary_object_claim
+            if claim.reference_namespace != "github.repository.id":
+                raise PermissionError("normalized work lacks an exact GitHub Repository")
+            try:
+                repository_id = int(claim.reference_value)
+                identity = by_repository[repository_id]
+            except (ValueError, KeyError) as error:
+                raise PermissionError(
+                    "normalized work Repository is outside the composition"
+                ) from error
+            GitHubRepositoryCompositionServiceV1._validate_normalized_work(
+                (output,), authority=authority, identity=identity
+            )
+            seen.add(repository_id)
+        if seen != set(by_repository):
+            raise GitHubRepositoryCompositionError(
+                "GitHub multi-Repository composition requires work for every Repository"
+            )
 
 
 class GitHubRepositoryCompositionServiceV1:

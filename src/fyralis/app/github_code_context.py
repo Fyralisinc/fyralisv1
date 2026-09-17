@@ -6,11 +6,15 @@ import hashlib
 import json
 import re
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Annotated, Literal, Protocol
 
 from pydantic import Field, field_validator, model_validator
 
-from fyralis.app.github_repository_composition import GitHubRepositoryCompositionReceiptV1
+from fyralis.app.github_repository_composition import (
+    GitHubMultiRepositoryCompositionReceiptV1,
+    GitHubRepositoryCompositionReceiptV1,
+)
 from fyralis.code_index import (
     CodeEdgeV1,
     CodeIndexAuthorityV1,
@@ -32,6 +36,17 @@ RetrievalRoute = Literal["lexical", "exact_symbol", "structural_graph"]
 
 
 GitHubCodeContextQuestionsV1 = InlineCodeSearchQuestions
+
+
+@dataclass(frozen=True)
+class _RegisteredCodeComposition:
+    tenant_id: str
+    source_instance_id: str
+    connector_installation_id: str
+    installation_generation: int
+    provider_repository_id: int
+    repository_commit_sha: str
+    code_generation_id: str
 
 
 class GitHubCodeRelationshipV1(Contract):
@@ -195,7 +210,10 @@ class GitHubCodeContextCoordinatorV1:
         *,
         github_authority_reader: Callable[[], TrustedGitHubAuthorityV1],
         code_authority_reader: Callable[[], CodeIndexAuthorityV1],
-        compositions: tuple[GitHubRepositoryCompositionReceiptV1, ...],
+        compositions: (
+            tuple[GitHubRepositoryCompositionReceiptV1, ...]
+            | GitHubMultiRepositoryCompositionReceiptV1
+        ),
         principal: PrincipalContext,
         receipt_sink: Callable[[GitHubCodeContextReceiptV1], None] | None = None,
         maximum_excerpts: int = 12,
@@ -203,15 +221,41 @@ class GitHubCodeContextCoordinatorV1:
     ) -> None:
         if not 1 <= maximum_excerpts <= 24 or not 1 <= maximum_excerpt_characters <= 60_000:
             raise ValueError("GitHub code-context limits must be bounded")
-        if not compositions:
+        if isinstance(compositions, GitHubMultiRepositoryCompositionReceiptV1):
+            registered = tuple(
+                _RegisteredCodeComposition(
+                    tenant_id=str(compositions.tenant_id),
+                    source_instance_id=compositions.source_instance_id,
+                    connector_installation_id=compositions.connector_installation_id,
+                    installation_generation=compositions.installation_generation,
+                    provider_repository_id=item.provider_repository_id,
+                    repository_commit_sha=item.repository_commit_sha,
+                    code_generation_id=item.code_generation_id,
+                )
+                for item in compositions.repositories
+            )
+        else:
+            registered = tuple(
+                _RegisteredCodeComposition(
+                    tenant_id=str(item.tenant_id),
+                    source_instance_id=item.source_instance_id,
+                    connector_installation_id=item.connector_installation_id,
+                    installation_generation=item.installation_generation,
+                    provider_repository_id=item.provider_repository_id,
+                    repository_commit_sha=item.repository_commit_sha,
+                    code_generation_id=item.code_generation_id,
+                )
+                for item in compositions
+            )
+        if not registered:
             raise ValueError("GitHub code context requires at least one registered composition")
-        repository_ids = tuple(item.provider_repository_id for item in compositions)
+        repository_ids = tuple(item.provider_repository_id for item in registered)
         if repository_ids != tuple(sorted(set(repository_ids))):
             raise ValueError("GitHub code-context compositions must be unique and sorted")
         self._reader = reader
         self._github_authority_reader = github_authority_reader
         self._code_authority_reader = code_authority_reader
-        self._compositions = compositions
+        self._compositions = registered
         self._principal = principal
         self._receipt_sink = receipt_sink
         self._maximum_excerpts = maximum_excerpts
@@ -364,7 +408,7 @@ class GitHubCodeContextCoordinatorV1:
         self,
         github: TrustedGitHubAuthorityV1,
         code: CodeIndexAuthorityV1,
-    ) -> tuple[CodeIndexAuthorityV1, dict[int, GitHubRepositoryCompositionReceiptV1]]:
+    ) -> tuple[CodeIndexAuthorityV1, dict[int, _RegisteredCodeComposition]]:
         github = TrustedGitHubAuthorityV1.model_validate(
             github.model_dump(mode="python"), strict=True
         )
@@ -385,7 +429,7 @@ class GitHubCodeContextCoordinatorV1:
             item.repository_id: item.access for item in github.accepted_repository_access
         }
         readable = []
-        snapshots: dict[int, GitHubRepositoryCompositionReceiptV1] = {}
+        snapshots: dict[int, _RegisteredCodeComposition] = {}
         for receipt in self._compositions:
             repository_id = receipt.provider_repository_id
             access = access_by_repository.get(repository_id)
@@ -466,7 +510,7 @@ class GitHubCodeContextCoordinatorV1:
     @staticmethod
     def _validate_hit(
         hit: CodeSearchHitV1,
-        snapshots: dict[int, GitHubRepositoryCompositionReceiptV1],
+        snapshots: dict[int, _RegisteredCodeComposition],
     ) -> None:
         receipt = snapshots.get(hit.provider_repository_id)
         if (

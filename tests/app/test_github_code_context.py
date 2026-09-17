@@ -11,7 +11,11 @@ from fyralis.app.github_code_context import (
     GitHubCodeContextCoordinatorV1,
     GitHubCodeContextQuestionsV1,
 )
-from fyralis.app.github_repository_composition import GitHubRepositoryCompositionReceiptV1
+from fyralis.app.github_repository_composition import (
+    GitHubMultiRepositoryCompositionReceiptV1,
+    GitHubRepositoryCodeCompositionV1,
+    GitHubRepositoryCompositionReceiptV1,
+)
 from fyralis.code_index import (
     CodeEdgeAuthorityV1,
     CodeEdgeRelationshipV1,
@@ -224,6 +228,52 @@ def test_context_search_selects_only_accessible_exact_repository_generations() -
     rendered_receipt = json.dumps(receipts[0].model_dump(mode="json"))
     assert "restore_checkpoint" not in rendered_receipt
     assert "src/checkpoint.rs" in rendered_receipt
+
+
+def test_context_search_accepts_one_multi_repository_composition_receipt() -> None:
+    first = _composition(501, "gix_v1_" + "a" * 64, "1" * 40)
+    second = _composition(777, "gix_v1_" + "b" * 64, "2" * 40)
+    aggregate = GitHubMultiRepositoryCompositionReceiptV1(
+        tenant_id="tenant-synthetic",
+        source_instance_id="github:synthetic",
+        connector_installation_id="installation-synthetic",
+        installation_generation=7,
+        repository_ids=(501, 777),
+        work_receipt_digest="5" * 64,
+        work_corpus_digest="6" * 64,
+        work_evidence_count=4,
+        work_ready_routes=4,
+        repositories=tuple(
+            GitHubRepositoryCodeCompositionV1(
+                **{
+                    key: value
+                    for key, value in item.model_dump(mode="python").items()
+                    if key.startswith("code_")
+                    or key in {"provider_repository_id", "repository_commit_sha"}
+                }
+            )
+            for item in (first, second)
+        ),
+    )
+    coordinator = GitHubCodeContextCoordinatorV1(
+        _Reader(
+            (
+                _hit(501, first.code_generation_id, first.repository_commit_sha, text="checkpoint"),
+                _hit(
+                    777, second.code_generation_id, second.repository_commit_sha, text="checkpoint"
+                ),
+            )
+        ),
+        github_authority_reader=_github_authority,
+        code_authority_reader=_code_authority,
+        compositions=aggregate,
+        principal=_principal(501, 777),
+    )
+
+    result = coordinator.search(GitHubCodeContextQuestionsV1(questions=("checkpoint",)))
+
+    assert result.repository_ids_searched == (501, 777)
+    assert {item.provider_repository_id for item in result.excerpts} == {501, 777}
 
 
 def test_context_search_rejects_hits_from_unregistered_commit_or_generation() -> None:

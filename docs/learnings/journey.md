@@ -84,7 +84,9 @@ dated journey entries are append-only and preserve what happened, including mist
   assigns eight trusted catalog signal types, and preserves code as noncanonical context. The
   GH-K5 sanitized rerun now proves one required-context code call through seven exact-commit
   excerpts and Evidence-grounded State. This is a positive operational result and preliminary
-  quality signal; natural optional tool uptake and general uplift remain unproved. GH-J13–J16 and
+  quality signal; natural optional tool uptake and general uplift remain unproved. GH-K6 now
+  composes several qualified Repositories from one installation into one work import, exact per-
+  Repository graph generations and one access-filtered Think/search scope. GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
   was neither required for the company-data GitHub test nor justified by a shared SaaS control
@@ -16517,3 +16519,24 @@ Lifecycle accounting:
   canonical admission, source access, batching, schemas, other sources and every production gate.
 - Deferred: natural tool selection, repeated/blinded model uplift, company data, multi-Repository
   composition and stronger Rust/Go cross-file/call semantics remain open.
+
+## 2026-09-17 — Completed GH-K6 provider-free multi-Repository composition
+
+Tests first exposed the one-Repository operator restriction. The company command now accepts paired
+qualification/checkouts from one installation, verifies each exact clean commit before canonical
+sorting, imports the combined work corpus once, builds one Level-1 generation per Repository and
+passes one aggregate receipt into access-filtered code retrieval. A disposable PostgreSQL run
+proved two Repositories through canonical Evidence, exact grounding, preflight and one provider-free
+Think batch with zero external model calls.
+
+Lifecycle accounting:
+
+- Added: aggregate composition contracts/service, repeated operator inputs, multi-Repository
+  retrieval registration and provider-free/PostgreSQL tests.
+- Modified: the company runbook and GitHub plan now document one-installation multi-Repository use.
+- Superseded: the one-Repository-only operator restriction, not the V1 single-Repository receipt.
+- Retired or deleted: no historical receipt, schema, migration or single-Repository path.
+- Preserved: exact current authority, repository compartments, default-branch generations, PR
+  base/head inspection, code-as-context policy, model-egress gates and production gates.
+- Deferred: live company execution, cross-Repository relationship mapping, natural optional tool
+  selection and precise Rust/Go cross-file/call semantics remain open.
