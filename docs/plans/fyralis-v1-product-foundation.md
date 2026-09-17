@@ -69,3 +69,16 @@ Focused PostgreSQL proof covers clean/replay migration application, current grap
 idempotent replay, optimistic-version conflict, and cycle rejection at the persistence boundary.
 The store retains old graph versions as audit history; a historical graph reader and product command
 transport are the next explicitly authorized slice.
+
+### Product graph commands — complete
+
+The product host now accepts authenticated `PUT /goals/{goal}/relations/{relation}` and
+`PUT /goals/{goal}/routes/{route}` commands. The path must match the complete declared record;
+the host derives the principal from its bearer credential and accepts neither owner scope nor
+authorization from JSON. Focus includes the access-filtered current graph. Product read authority
+and graph-edit authority remain separate server-owned scopes.
+
+The provider-free host proof declares two Goals through the existing external Goal command, writes
+their dependency through the new command, and reads it back through Focus. This does not introduce
+structured Gap fields: the approved Gap design keeps its versioned question/answer synthesis as
+the canonical current understanding.

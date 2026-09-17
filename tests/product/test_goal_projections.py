@@ -55,6 +55,7 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
         principal=viewer,
         actor_object_id=actor.object_id,
         declaration_owner_object_ids=frozenset({owner.object_id}),
+        graph_owner_object_ids=frozenset({owner.object_id}),
         product_goal_owner_object_ids=frozenset({owner.object_id}),
     )
     runtime = compose_runtime(
@@ -63,6 +64,7 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
         goal_declaration_authorizer=policy.declaration_authorizer,
         goal_gap_reader_authorizer=policy.product_goal_authorizer,
         goal_graph_reader_authorizer=policy.product_goal_authorizer,
+        goal_graph_authorizer=policy.graph_authorizer,
     )
     app = ProductGoalApiHttpApp(runtime, bearer_secret=SecretStr(TOKEN), policy=policy)
 
@@ -80,10 +82,45 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert created_status == 201
     goal_id = created["goal"]["goal_id"]
 
+    child_status, child = invoke(
+        app,
+        path="/goals",
+        method="POST",
+        body={
+            "command_id": "declare-security",
+            "owner_object_id": str(owner.object_id),
+            "desired_state": "Atlas has completed its enterprise security review.",
+            "grounded_object_ids": [str(project.object_id)],
+        },
+    )
+    assert child_status == 201
+    relation_status, relation = invoke(
+        app,
+        path=f"/goals/{goal_id}/relations/atlas-needs-security",
+        method="PUT",
+        body={
+            "command_id": "connect-atlas-security",
+            "expected_version": 0,
+            "relation": {
+                "relation_id": "atlas-needs-security",
+                "parent_goal_id": goal_id,
+                "child_goal_id": child["goal"]["goal_id"],
+                "relation_type": "required_for",
+                "rationale": "Security review must finish before enterprise launch.",
+            },
+        },
+    )
+    assert relation_status == 200
+    assert relation["version"] == 1
+
     status, index = invoke(app, path="/goals")
     assert status == 200
-    assert [item["goal_id"] for item in index["goals"]] == [goal_id]
-    assert index["goals"][0]["desired_state"] == "Atlas is live for enterprise customers."
+    assert {item["goal_id"] for item in index["goals"]} == {
+        goal_id,
+        child["goal"]["goal_id"],
+    }
+    atlas_summary = next(item for item in index["goals"] if item["goal_id"] == goal_id)
+    assert atlas_summary["desired_state"] == "Atlas is live for enterprise customers."
     assert index["next_cursor"] is None
 
     status, focus = invoke(app, path=f"/goals/{goal_id}/focus")
@@ -91,6 +128,9 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert focus["goal"]["goal_id"] == goal_id
     assert focus["gap"]["freshness"] == "unassessed"
     assert [item["version_id"] for item in focus["history"]] == [focus["goal"]["version_id"]]
+    assert [item["relation_id"] for item in focus["graph"]["relations"]] == [
+        "atlas-needs-security"
+    ]
     assert not provider.requests
 
 

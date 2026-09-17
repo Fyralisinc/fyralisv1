@@ -14,6 +14,7 @@ from fyralis.app import (
     GoalApiHttpApp,
     GoalGapDenied,
     GoalGapRead,
+    GoalGraphHttpApp,
     GoalGraphService,
     GoalHostPolicy,
     RuntimeApplication,
@@ -321,6 +322,10 @@ class ProductGoalApiHttpApp:
             authenticate=self._legacy.authenticate,
             owner_object_ids=policy.product_goal_owner_object_ids,
         )
+        self._graph = GoalGraphHttpApp(
+            runtime.goal_graphs,
+            authenticate=self._legacy.authenticate,
+        )
 
     async def __call__(
         self,
@@ -335,4 +340,9 @@ class ProductGoalApiHttpApp:
         ):
             await self._product(scope, receive, send)
             return
+        if scope["type"] == "http" and scope.get("method") == "PUT":
+            path_parts = str(scope.get("path", "")).split("/")
+            if len(path_parts) == 5 and path_parts[3] in {"relations", "routes"}:
+                await self._graph(scope, receive, send)
+                return
         await self._legacy(scope, receive, send)

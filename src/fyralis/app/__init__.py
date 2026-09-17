@@ -47,6 +47,7 @@ from fyralis.app.goal_graph import (
     GoalRelationWriteRequest,
     GoalRouteWriteRequest,
 )
+from fyralis.app.goal_graph_http import GoalGraphHttpApp
 from fyralis.app.goal_host import GoalApiHttpApp, GoalHostPolicy
 from fyralis.app.goal_next import GoalNextService
 from fyralis.app.goal_outcomes import (
@@ -87,6 +88,7 @@ __all__ = [
     "GoalGapWorkerResult",
     "GoalGraphAuthorizer",
     "GoalGraphDenied",
+    "GoalGraphHttpApp",
     "GoalGraphService",
     "GoalHostPolicy",
     "GoalNextService",
