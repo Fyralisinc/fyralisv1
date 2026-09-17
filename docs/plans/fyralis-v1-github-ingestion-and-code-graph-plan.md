@@ -2517,3 +2517,19 @@ prevents a replaced file's old symbol from leaking while retaining unchanged bas
 
 Structural-neighbor traversal remains the next provider-free gate. No V2 MCP, model or provider
 composition is activated.
+
+## 78. GH-K13B effective structural-neighbor hydration
+
+The inactive effective-view reader now expands one hop of exact chunk-to-chunk structural edges
+from a previously selected source chunk. The seed determines its trusted side: a changed path uses
+only the registered head generation, while an unchanged path uses only the still-current base and
+excludes every changed path. The PostgreSQL read holds the same governing authority lock used by
+lexical and symbol reads, proves the seed exists on that side, filters related chunks by the same
+path constraints and hydrates only same-generation node IDs.
+
+The effective coordinator independently rejects forged seeds, foreign-generation edges, edges that
+do not touch the seed, unrelated hydration results and path-side substitutions. Provider-free and
+disposable PostgreSQL proofs cover head neighbors, unchanged-base neighbors, stale-base denial and
+forged node denial. This completes the inactive lexical, exact-symbol and one-hop structural
+effective-view core. V2 MCP composition, model visibility, live PR qualification and production
+activation remain separate gates.

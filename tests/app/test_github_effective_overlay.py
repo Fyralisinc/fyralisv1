@@ -1,7 +1,14 @@
 import pytest
 
 from fyralis.app.github_effective_overlay import GitHubEffectiveOverlaySearchV1
-from fyralis.code_index import CodeSearchHitV1
+from fyralis.code_index import (
+    CodeEdgeAuthorityV1,
+    CodeEdgeRelationshipV1,
+    CodeEdgeV1,
+    CodeNodeKindV1,
+    CodeNodeReferenceV1,
+    CodeSearchHitV1,
+)
 from fyralis.foundation import EvidenceId
 from fyralis.semantic_loop import InlineCodeSearchNeedV2, InlineCodeSearchRequestV2
 from tests.app.test_github_pull_overlay_selection import _overlay, _request, _selector
@@ -50,6 +57,42 @@ class _Reader:
 
     def search_exact_symbol_chunks_snapshot(self, query, **arguments):
         return self.search_lexical_snapshot(query, **arguments)
+
+    def expand_structural_snapshot(self, node, **arguments):
+        self.calls.append({"node": node, **arguments})
+        generation = arguments["generation_id"]
+        related = CodeNodeReferenceV1(
+            node_kind=CodeNodeKindV1.CHUNK,
+            node_key="chunk_v1_" + "c" * 64,
+        )
+        if self.violate == "wrong_edge_generation":
+            generation = "gix_v1_" + "9" * 64
+        if self.violate == "unrelated_edge":
+            node = CodeNodeReferenceV1(
+                node_kind=CodeNodeKindV1.CHUNK,
+                node_key="chunk_v1_" + "d" * 64,
+            )
+        return (
+            CodeEdgeV1(
+                generation_id=generation,
+                edge_id="edge_v1_" + "e" * 64,
+                source=node,
+                relationship=CodeEdgeRelationshipV1.NEXT,
+                target=related,
+                unresolved_target_locator=None,
+                authority=CodeEdgeAuthorityV1.STRUCTURAL_EXACT,
+                producer="synthetic",
+                producer_version="1",
+            ),
+        )
+
+    def hydrate_nodes_snapshot(self, nodes, **arguments):
+        self.calls.append({"nodes": nodes, **arguments})
+        path = arguments["include_paths"][0] if arguments["include_paths"] else "src/stable.py"
+        if self.violate == "neighbor_wrong_path":
+            path = "src/stable.py" if arguments["include_paths"] else "src/provider.py"
+        marker = "d" if self.violate == "unrelated_hydration" else "c"
+        return (_hit(arguments["generation_id"], arguments["repository_commit_sha"], path, marker),)
 
 
 def test_default_selection_queries_only_the_exact_default_snapshot() -> None:
@@ -144,3 +187,72 @@ def test_effective_search_rejects_request_selection_substitution() -> None:
 
     with pytest.raises(PermissionError, match="does not match"):
         GitHubEffectiveOverlaySearchV1(_Reader()).search(substituted, selection, limit_per_need=8)
+
+
+@pytest.mark.parametrize("seed_side", ["head", "base"])
+def test_structural_expansion_stays_on_the_seed_snapshot_side(seed_side: str) -> None:
+    selection = (
+        _selector(_overlay())
+        .select(_request("Where is MCP search implemented?", "ev_pr_94"))
+        .selections[0]
+    )
+    seed = (
+        _hit("gix_v1_" + "4" * 64, "4" * 40, "src/provider.py", "b")
+        if seed_side == "head"
+        else _hit("gix_v1_" + "a" * 64, "1" * 40, "src/stable.py", "a")
+    )
+    reader = _Reader()
+
+    result = GitHubEffectiveOverlaySearchV1(reader).expand_structural(
+        seed, selection, edge_limit=6, hit_limit=4
+    )
+
+    edge_call, hydrate_call = reader.calls
+    assert edge_call["generation_id"] == seed.generation_id
+    assert hydrate_call["generation_id"] == seed.generation_id
+    if seed_side == "head":
+        assert edge_call["include_paths"] == ("src/provider.py",)
+        assert edge_call["exclude_paths"] == ()
+    else:
+        assert edge_call["include_paths"] == ()
+        assert edge_call["exclude_paths"] == ("src/provider.py",)
+    assert result.seed == seed
+    assert len(result.edges) == 1
+    assert len(result.hits) == 1
+
+
+@pytest.mark.parametrize(
+    "violation",
+    [
+        "wrong_edge_generation",
+        "unrelated_edge",
+        "neighbor_wrong_path",
+        "unrelated_hydration",
+    ],
+)
+def test_structural_expansion_rejects_reader_substitution(violation: str) -> None:
+    selection = (
+        _selector(_overlay())
+        .select(_request("Where is MCP search implemented?", "ev_pr_94"))
+        .selections[0]
+    )
+    seed = _hit("gix_v1_" + "4" * 64, "4" * 40, "src/provider.py", "b")
+
+    with pytest.raises(PermissionError, match=r"provenance|touch seed|related node"):
+        GitHubEffectiveOverlaySearchV1(_Reader(violate=violation)).expand_structural(
+            seed, selection, edge_limit=6, hit_limit=4
+        )
+
+
+def test_structural_expansion_rejects_forged_seed() -> None:
+    selection = (
+        _selector(_overlay())
+        .select(_request("Where is MCP search implemented?", "ev_pr_94"))
+        .selections[0]
+    )
+    forged = _hit("gix_v1_" + "a" * 64, "1" * 40, "src/provider.py", "a")
+
+    with pytest.raises(PermissionError, match="seed"):
+        GitHubEffectiveOverlaySearchV1(_Reader()).expand_structural(
+            forged, selection, edge_limit=6, hit_limit=4
+        )

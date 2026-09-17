@@ -6100,3 +6100,14 @@ it through a generic current-head path can silently return another version of th
 Future guardrail: apply effective-view path constraints during symbol discovery and hydrate only
 overlapping chunks from the same tenant, generation and path in the same authorized transaction.
 Merge hydrated chunks afterward; never carry a symbol ID across base/head generations.
+
+## LRN-20260917-CODE-INDEX-44 — Graph traversal must inherit the seed's effective-view side
+
+A generation-scoped edge is insufficient authority for a PR comparison. A valid base edge can
+still lead into a path replaced by the head, and a caller-supplied node ID can name content outside
+the selected result.
+
+Future guardrail: derive generation and path constraints from a previously validated seed, prove
+the seed exists in that exact authorized side, constrain related nodes before returning edges, and
+accept hydrated chunks only when their IDs are among those related nodes. Recheck current authority
+around each read; never use generic current-head graph expansion for an unmerged overlay.

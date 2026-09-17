@@ -1454,6 +1454,230 @@ class CodeIndexServiceV1:
             for row in rows
         )
 
+    def expand_structural_snapshot(
+        self,
+        node: CodeNodeReferenceV1,
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        include_paths: tuple[str, ...],
+        exclude_paths: tuple[str, ...],
+        authority: CodeIndexAuthorityV1,
+        limit: int,
+    ) -> tuple[CodeEdgeV1, ...]:
+        """Expand one node in an exact authorized default or PR-head snapshot."""
+        if type(node) is not CodeNodeReferenceV1:
+            raise TypeError("explicit graph expansion requires an exact node reference")
+        node = CodeNodeReferenceV1.model_validate(node.model_dump(mode="python"), strict=True)
+        if node.node_kind is not CodeNodeKindV1.CHUNK:
+            raise ValueError("explicit structural expansion requires a chunk node")
+        if not 1 <= limit <= 100:
+            raise ValueError("explicit graph expansion limit must be bounded")
+        self._validate_explicit_paths(include_paths, exclude_paths)
+        authority = _validated_authority(authority)
+        if not authority.active or provider_repository_id not in authority.allowed_repository_ids:
+            raise PermissionError("explicit code snapshot is not authorized")
+        with self._connect() as connection:
+            self._authorize_explicit_snapshot(
+                connection,
+                generation_id=generation_id,
+                provider_repository_id=provider_repository_id,
+                repository_commit_sha=repository_commit_sha,
+                include_paths=include_paths,
+                exclude_paths=exclude_paths,
+                authority=authority,
+            )
+            seed = connection.execute(
+                """SELECT 1 FROM retrieval.code_chunks
+                     WHERE tenant_id=%s AND generation_id=%s AND chunk_id=%s
+                       AND (%s::text[] = '{}'::text[] OR path=ANY(%s::text[]))
+                       AND NOT (path=ANY(%s::text[]))""",
+                (
+                    str(authority.tenant_id),
+                    generation_id,
+                    node.node_key,
+                    list(include_paths),
+                    list(include_paths),
+                    list(exclude_paths),
+                ),
+            ).fetchone()
+            if seed is None:
+                raise PermissionError("structural seed does not belong to explicit snapshot view")
+            rows = connection.execute(
+                """SELECT edge.edge_id, edge.source_kind, edge.source_key,
+                          edge.relationship, edge.target_kind, edge.target_key,
+                          edge.unresolved_target_locator, edge.authority,
+                          edge.producer, edge.producer_version
+                   FROM retrieval.code_edges edge
+                   JOIN retrieval.code_chunks related
+                     ON related.tenant_id=edge.tenant_id
+                    AND related.generation_id=edge.generation_id
+                    AND (
+                      (edge.source_kind=%s AND edge.source_key=%s
+                       AND edge.target_kind='chunk' AND related.chunk_id=edge.target_key)
+                      OR
+                      (edge.target_kind=%s AND edge.target_key=%s
+                       AND edge.source_kind='chunk' AND related.chunk_id=edge.source_key))
+                   WHERE edge.tenant_id=%s AND edge.generation_id=%s
+                     AND (%s::text[] = '{}'::text[] OR related.path=ANY(%s::text[]))
+                     AND NOT (related.path=ANY(%s::text[]))
+                   ORDER BY edge.relationship, edge.edge_id LIMIT %s""",
+                (
+                    node.node_kind.value,
+                    node.node_key,
+                    node.node_kind.value,
+                    node.node_key,
+                    str(authority.tenant_id),
+                    generation_id,
+                    list(include_paths),
+                    list(include_paths),
+                    list(exclude_paths),
+                    limit,
+                ),
+            ).fetchall()
+        return tuple(
+            CodeEdgeV1(
+                generation_id=generation_id,
+                edge_id=str(row[0]),
+                source=CodeNodeReferenceV1(
+                    node_kind=CodeNodeKindV1(str(row[1])), node_key=str(row[2])
+                ),
+                relationship=CodeEdgeRelationshipV1(str(row[3])),
+                target=(
+                    None
+                    if row[5] is None
+                    else CodeNodeReferenceV1(
+                        node_kind=CodeNodeKindV1(str(row[4])), node_key=str(row[5])
+                    )
+                ),
+                unresolved_target_locator=None if row[6] is None else str(row[6]),
+                authority=CodeEdgeAuthorityV1(str(row[7])),
+                producer=str(row[8]),
+                producer_version=str(row[9]),
+            )
+            for row in rows
+        )
+
+    def hydrate_nodes_snapshot(
+        self,
+        nodes: tuple[CodeNodeReferenceV1, ...],
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        include_paths: tuple[str, ...],
+        exclude_paths: tuple[str, ...],
+        authority: CodeIndexAuthorityV1,
+        limit: int,
+    ) -> tuple[CodeSearchHitV1, ...]:
+        """Hydrate related nodes without leaving one explicit effective-view side."""
+        if not 1 <= len(nodes) <= 24 or not 1 <= limit <= 24:
+            raise ValueError("explicit node hydration inputs and limit must be bounded")
+        if any(type(item) is not CodeNodeReferenceV1 for item in nodes):
+            raise TypeError("explicit node hydration requires exact node references")
+        nodes = tuple(
+            CodeNodeReferenceV1.model_validate(item.model_dump(mode="python"), strict=True)
+            for item in nodes
+        )
+        keys = tuple((item.node_kind.value, item.node_key) for item in nodes)
+        if len(keys) != len(set(keys)) or any(
+            item.node_kind not in {CodeNodeKindV1.CHUNK, CodeNodeKindV1.SYMBOL} for item in nodes
+        ):
+            raise ValueError("explicit node hydration requires unique chunk or symbol nodes")
+        self._validate_explicit_paths(include_paths, exclude_paths)
+        authority = _validated_authority(authority)
+        if not authority.active or provider_repository_id not in authority.allowed_repository_ids:
+            raise PermissionError("explicit code snapshot is not authorized")
+        chunk_ids = [item.node_key for item in nodes if item.node_kind is CodeNodeKindV1.CHUNK]
+        symbol_ids = [item.node_key for item in nodes if item.node_kind is CodeNodeKindV1.SYMBOL]
+        with self._connect() as connection:
+            self._authorize_explicit_snapshot(
+                connection,
+                generation_id=generation_id,
+                provider_repository_id=provider_repository_id,
+                repository_commit_sha=repository_commit_sha,
+                include_paths=include_paths,
+                exclude_paths=exclude_paths,
+                authority=authority,
+            )
+            rows = connection.execute(
+                """WITH candidates AS (
+                     SELECT chunk.path, chunk.start_line, chunk.end_line,
+                            left(chunk.text, 20000) AS text, chunk.chunk_id, 0 AS priority
+                     FROM retrieval.code_chunks chunk
+                     WHERE chunk.tenant_id=%s AND chunk.generation_id=%s
+                       AND chunk.chunk_id=ANY(%s::text[])
+                     UNION ALL
+                     SELECT chunk.path, chunk.start_line, chunk.end_line,
+                            left(chunk.text, 20000), chunk.chunk_id, 1
+                     FROM retrieval.code_symbols symbol
+                     JOIN retrieval.code_chunks chunk
+                       ON chunk.tenant_id=symbol.tenant_id
+                      AND chunk.generation_id=symbol.generation_id
+                      AND chunk.path=symbol.path
+                      AND chunk.start_line <= symbol.end_line
+                      AND chunk.end_line >= symbol.start_line
+                     WHERE symbol.tenant_id=%s AND symbol.generation_id=%s
+                       AND symbol.symbol_id=ANY(%s::text[])
+                   ), unique_hits AS (
+                     SELECT DISTINCT ON (chunk_id) path, start_line, end_line, text, chunk_id
+                     FROM candidates
+                     WHERE (%s::text[] = '{}'::text[] OR path=ANY(%s::text[]))
+                       AND NOT (path=ANY(%s::text[]))
+                     ORDER BY chunk_id, priority
+                   )
+                   SELECT path, start_line, end_line, text, chunk_id FROM unique_hits
+                   ORDER BY path, start_line, end_line, chunk_id LIMIT %s""",
+                (
+                    str(authority.tenant_id),
+                    generation_id,
+                    chunk_ids,
+                    str(authority.tenant_id),
+                    generation_id,
+                    symbol_ids,
+                    list(include_paths),
+                    list(include_paths),
+                    list(exclude_paths),
+                    limit,
+                ),
+            ).fetchall()
+        return tuple(
+            CodeSearchHitV1(
+                hit_kind="chunk",
+                node_key=str(row[4]),
+                generation_id=generation_id,
+                provider_repository_id=provider_repository_id,
+                repository_commit_sha=repository_commit_sha,
+                path=str(row[0]),
+                start_line=int(row[1]),
+                end_line=int(row[2]),
+                qualified_name=None,
+                text=str(row[3]),
+            )
+            for row in rows
+        )
+
+    @staticmethod
+    def _validate_explicit_paths(
+        include_paths: tuple[str, ...], exclude_paths: tuple[str, ...]
+    ) -> None:
+        for paths in (include_paths, exclude_paths):
+            if (
+                len(paths) > 3000
+                or paths != tuple(sorted(set(paths)))
+                or any(
+                    not path
+                    or path.startswith("/")
+                    or "\\" in path
+                    or any(part in {"", ".", ".."} for part in path.split("/"))
+                    for path in paths
+                )
+            ):
+                raise ValueError("explicit code snapshot paths must be bounded and canonical")
+        if set(include_paths).intersection(exclude_paths):
+            raise ValueError("explicit code snapshot path constraints cannot overlap")
+
     def search_exact_symbol(
         self, query: str, *, authority: CodeIndexAuthorityV1, limit: int
     ) -> tuple[CodeSearchHitV1, ...]:

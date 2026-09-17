@@ -14,7 +14,7 @@ from fyralis.app.github_pull_overlay import (
     GitHubPullCodeOverlayV1,
     GitHubPullOverlaySelectionResultV1,
 )
-from fyralis.code_index import CodeIndexServiceV1
+from fyralis.code_index import CodeIndexServiceV1, CodeNodeKindV1, CodeNodeReferenceV1
 from fyralis.foundation import EvidenceId, FrozenClock
 from fyralis.semantic_loop import InlineCodeSearchNeedV2, InlineCodeSearchRequestV2
 from tests.code_index.test_postgres_runtime import _authority, _identity, _repository
@@ -76,7 +76,10 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     _repository(default_root)
     head_root = tmp_path / "head"
     (head_root / "src").mkdir(parents=True)
-    (head_root / "src" / "retry.py").write_text("def changed_marker():\n    return 2\n")
+    (head_root / "src" / "retry.py").write_text(
+        "def changed_marker():\n    return 2\n\n"
+        "def changed_neighbor():\n    return changed_marker()\n"
+    )
     service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
     base = service.build(default_root, identity=_identity(), authority=_authority())
     head = service.build(
@@ -187,6 +190,15 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
         item.path == "src/retry.py" and item.repository_commit_sha == "b" * 40
         for item in exact_hits
     )
+    head_expansion = GitHubEffectiveOverlaySearchV1(reader).expand_structural(
+        exact_hits[0], selections.selections[0], edge_limit=20, hit_limit=10
+    )
+    assert head_expansion.edges
+    assert head_expansion.hits
+    assert all(
+        item.path == "src/retry.py" and item.repository_commit_sha == "b" * 40
+        for item in head_expansion.hits
+    )
     base_symbol_request = InlineCodeSearchRequestV2(
         needs=(
             InlineCodeSearchNeedV2(
@@ -205,6 +217,56 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
         item.path == "src/stable.py" and item.repository_commit_sha == "a" * 40
         for item in base_symbol_hits
     )
+    replaced_base_hits = reader.search_exact_symbol_chunks_snapshot(
+        "RateLimiter.resume",
+        generation_id=base.generation_id,
+        provider_repository_id=501,
+        repository_commit_sha="a" * 40,
+        include_paths=(),
+        exclude_paths=(),
+        limit=10,
+    )
+    assert replaced_base_hits
+    excluded_edge_id = "edge_v1_" + "8" * 64
+    with connection_factory() as connection:
+        connection.execute(
+            """INSERT INTO retrieval.code_edges (
+                 tenant_id, generation_id, edge_id, source_kind, source_key,
+                 relationship, target_kind, target_key, unresolved_target_locator,
+                 authority, producer, producer_version
+               ) VALUES (%s, %s, %s, 'chunk', %s, 'next', 'chunk', %s, NULL,
+                         'structural_exact', 'synthetic-boundary-proof', '1')""",
+            (
+                "tenant-synthetic",
+                base.generation_id,
+                excluded_edge_id,
+                base_symbol_hits[0].node_key,
+                replaced_base_hits[0].node_key,
+            ),
+        )
+    base_expansion = GitHubEffectiveOverlaySearchV1(reader).expand_structural(
+        base_symbol_hits[0], selections.selections[0], edge_limit=20, hit_limit=10
+    )
+    assert base_expansion.edges
+    assert base_expansion.hits
+    assert all(
+        item.path == "src/stable.py" and item.repository_commit_sha == "a" * 40
+        for item in base_expansion.hits
+    )
+    assert excluded_edge_id not in {item.edge_id for item in base_expansion.edges}
+    with pytest.raises(PermissionError, match="seed"):
+        reader.expand_structural_snapshot(
+            CodeNodeReferenceV1(
+                node_kind=CodeNodeKindV1.CHUNK,
+                node_key="chunk_v1_" + "9" * 64,
+            ),
+            generation_id=head.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="b" * 40,
+            include_paths=("src/retry.py",),
+            exclude_paths=(),
+            limit=5,
+        )
     removed_symbol_request = InlineCodeSearchRequestV2(
         needs=(
             InlineCodeSearchNeedV2(
@@ -246,6 +308,19 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     with pytest.raises(PermissionError, match="authorized"):
         reader.search_exact_symbol_chunks_snapshot(
             "changed_marker",
+            generation_id=head.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="b" * 40,
+            include_paths=("src/retry.py",),
+            exclude_paths=(),
+            limit=5,
+        )
+    with pytest.raises(PermissionError, match="authorized"):
+        reader.expand_structural_snapshot(
+            CodeNodeReferenceV1(
+                node_kind=CodeNodeKindV1.CHUNK,
+                node_key=exact_hits[0].node_key,
+            ),
             generation_id=head.generation_id,
             provider_repository_id=501,
             repository_commit_sha="b" * 40,

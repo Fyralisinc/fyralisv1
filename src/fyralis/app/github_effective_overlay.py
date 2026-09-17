@@ -9,7 +9,12 @@ from fyralis.app.github_pull_overlay import (
     GitHubCodeSnapshotSelectionV1,
     GitHubPullOverlaySelectionResultV1,
 )
-from fyralis.code_index import CodeSearchHitV1
+from fyralis.code_index import (
+    CodeEdgeV1,
+    CodeNodeKindV1,
+    CodeNodeReferenceV1,
+    CodeSearchHitV1,
+)
 from fyralis.foundation import Contract
 from fyralis.semantic_loop import InlineCodeSearchRequestV2
 
@@ -43,6 +48,30 @@ class GitHubSnapshotSearchReaderV1(Protocol):
         limit: int,
     ) -> Sequence[CodeSearchHitV1]: ...
 
+    def expand_structural_snapshot(
+        self,
+        node: CodeNodeReferenceV1,
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        include_paths: tuple[str, ...],
+        exclude_paths: tuple[str, ...],
+        limit: int,
+    ) -> Sequence[CodeEdgeV1]: ...
+
+    def hydrate_nodes_snapshot(
+        self,
+        nodes: tuple[CodeNodeReferenceV1, ...],
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        include_paths: tuple[str, ...],
+        exclude_paths: tuple[str, ...],
+        limit: int,
+    ) -> Sequence[CodeSearchHitV1]: ...
+
 
 class GitHubEffectiveCodeNeedResultV1(Contract):
     need_ordinal: PositiveInteger
@@ -64,6 +93,25 @@ class GitHubEffectiveOverlaySearchResultV1(Contract):
         "github-effective-overlay-search-v1"
     )
     needs: Annotated[tuple[GitHubEffectiveCodeNeedResultV1, ...], Field(min_length=1)]
+
+
+class GitHubEffectiveStructuralExpansionV1(Contract):
+    schema_version: Literal["github-effective-structural-expansion-v1"] = (
+        "github-effective-structural-expansion-v1"
+    )
+    snapshot_kind: Literal["default_branch", "pull_request_head_overlay"]
+    pull_number: PositiveInteger | None
+    unmerged: bool
+    seed: CodeSearchHitV1
+    edges: tuple[CodeEdgeV1, ...]
+    hits: tuple[CodeSearchHitV1, ...]
+
+    @model_validator(mode="after")
+    def snapshot_label_is_coherent(self) -> "GitHubEffectiveStructuralExpansionV1":
+        overlay = self.snapshot_kind == "pull_request_head_overlay"
+        if overlay != self.unmerged or overlay != (self.pull_number is not None):
+            raise ValueError("effective structural result snapshot label is inconsistent")
+        return self
 
 
 class GitHubEffectiveOverlaySearchV1:
@@ -89,6 +137,114 @@ class GitHubEffectiveOverlaySearchV1:
         limit_per_need: int,
     ) -> GitHubEffectiveOverlaySearchResultV1:
         return self._search(request, selections, limit_per_need=limit_per_need, exact=True)
+
+    def expand_structural(
+        self,
+        seed: CodeSearchHitV1,
+        selection: GitHubCodeSnapshotSelectionV1,
+        *,
+        edge_limit: int,
+        hit_limit: int,
+    ) -> GitHubEffectiveStructuralExpansionV1:
+        if not 1 <= edge_limit <= 100 or not 1 <= hit_limit <= 24:
+            raise ValueError("effective structural expansion limits must be bounded")
+        seed = CodeSearchHitV1.model_validate(seed.model_dump(mode="python"), strict=True)
+        if seed.hit_kind != "chunk" or seed.text is None:
+            raise PermissionError("structural seed must be a hydrated source chunk")
+        selection = GitHubCodeSnapshotSelectionV1.model_validate(
+            selection.model_dump(mode="python"), strict=True
+        )
+        generation, commit, include, exclude = self._seed_snapshot(seed, selection)
+        node = CodeNodeReferenceV1(node_kind=CodeNodeKindV1.CHUNK, node_key=seed.node_key)
+        edge_values = self._reader.expand_structural_snapshot(
+            node,
+            generation_id=generation,
+            provider_repository_id=selection.provider_repository_id,
+            repository_commit_sha=commit,
+            include_paths=include,
+            exclude_paths=exclude,
+            limit=edge_limit,
+        )
+        if len(edge_values) > edge_limit:
+            raise PermissionError("code snapshot reader exceeded its bounded edge limit")
+        edges = tuple(
+            CodeEdgeV1.model_validate(item.model_dump(mode="python"), strict=True)
+            for item in edge_values
+        )
+        related: dict[tuple[str, str], CodeNodeReferenceV1] = {}
+        for edge in edges:
+            if edge.generation_id != generation:
+                raise PermissionError("structural edge provenance does not match selection")
+            if edge.source == node:
+                candidate = edge.target
+            elif edge.target == node:
+                candidate = edge.source
+            else:
+                raise PermissionError("structural edge does not touch seed")
+            if candidate is not None and candidate.node_kind is CodeNodeKindV1.CHUNK:
+                related[(candidate.node_kind.value, candidate.node_key)] = candidate
+        hits: tuple[CodeSearchHitV1, ...] = ()
+        if related:
+            hit_values = self._reader.hydrate_nodes_snapshot(
+                tuple(related.values()),
+                generation_id=generation,
+                provider_repository_id=selection.provider_repository_id,
+                repository_commit_sha=commit,
+                include_paths=include,
+                exclude_paths=exclude,
+                limit=hit_limit,
+            )
+            hits = self._validated_hits(hit_values, limit=hit_limit)
+            self._verify_hits(
+                hits,
+                selection,
+                head=generation == selection.code_generation_id,
+                constrained_paths=selection.changed_paths if selection.unmerged else (),
+            )
+            related_chunk_ids = {item.node_key for item in related.values()}
+            if any(hit.node_key not in related_chunk_ids for hit in hits):
+                raise PermissionError("hydrated structural hit does not match a related node")
+        return GitHubEffectiveStructuralExpansionV1(
+            snapshot_kind=selection.snapshot_kind,
+            pull_number=selection.pull_number,
+            unmerged=selection.unmerged,
+            seed=seed,
+            edges=edges,
+            hits=hits,
+        )
+
+    @staticmethod
+    def _seed_snapshot(
+        seed: CodeSearchHitV1, selection: GitHubCodeSnapshotSelectionV1
+    ) -> tuple[str, str, tuple[str, ...], tuple[str, ...]]:
+        if (
+            seed.provider_repository_id == selection.provider_repository_id
+            and seed.generation_id == selection.code_generation_id
+            and seed.repository_commit_sha == selection.repository_commit_sha
+            and (not selection.unmerged or seed.path in selection.changed_paths)
+        ):
+            return (
+                selection.code_generation_id,
+                selection.repository_commit_sha,
+                selection.changed_paths if selection.unmerged else (),
+                (),
+            )
+        if (
+            selection.unmerged
+            and seed.provider_repository_id == selection.provider_repository_id
+            and seed.generation_id == selection.base_code_generation_id
+            and seed.repository_commit_sha == selection.base_repository_commit_sha
+            and seed.path not in selection.changed_paths
+        ):
+            assert selection.base_code_generation_id is not None
+            assert selection.base_repository_commit_sha is not None
+            return (
+                selection.base_code_generation_id,
+                selection.base_repository_commit_sha,
+                (),
+                selection.changed_paths,
+            )
+        raise PermissionError("structural seed does not belong to selected effective view")
 
     def _search(
         self,

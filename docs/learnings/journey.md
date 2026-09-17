@@ -102,6 +102,8 @@ dated journey entries are append-only and preserve what happened, including mist
   GH-K12B2B retires registration authority on PR closure, access narrowing or installation change.
   GH-K12B3 completes inactive authority-checked PostgreSQL lexical effective reads.
   GH-K13A adds inactive exact-symbol discovery and same-generation chunk hydration to that view.
+  GH-K13B adds inactive one-hop structural-neighbor hydration without crossing its exact base/head
+  generation or changed-path side.
   Further live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
@@ -16773,3 +16775,23 @@ Lifecycle accounting:
 - Superseded, retired or deleted: nothing; schema and migrations are unchanged.
 - Preserved: active V1 MCP, Evidence/State semantics and all provider/model/production gates.
 - Deferred: structural-neighbor effective retrieval, V2 MCP composition and live qualification.
+
+## 2026-09-17 — Completed GH-K13B effective structural-neighbor hydration
+
+Tests first specified head-side and unchanged-base structural expansion plus forged seed, reader
+substitution and unrelated-hydration rejection. The explicit PostgreSQL reader now proves a chunk
+seed exists inside one authorized snapshot side, expands only same-generation chunk neighbors and
+hydrates only those exact node IDs under the same path constraints. A disposable pinned PostgreSQL
+proof passed for both sides and denied a forged chunk and a head overlay after its base advanced.
+
+Lifecycle accounting:
+
+- Added: inactive explicit-snapshot edge expansion/node hydration, effective-view structural
+  coordinator contract, provider-free and PostgreSQL regressions, report and lesson.
+- Modified: the existing authority adapter and effective-view reader contract only; no active
+  composition consumes the new methods.
+- Superseded, retired or deleted: nothing; schema, migrations and dependencies are unchanged.
+- Preserved: default-only V1 MCP, canonical Evidence/State behavior, historical graphs and every
+  provider/model/production gate.
+- Deferred: V2 MCP composition review, live PR qualification, natural retrieval-quality
+  measurement and production activation.
