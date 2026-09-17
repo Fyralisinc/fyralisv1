@@ -169,7 +169,9 @@ company trial even when a receipt exists.
 The compose stage builds and aligns the exact-commit Level-1 structural graph. During the live
 State-only v52/v34 turn, the model receives its normal Evidence/State context first. It may call the
 private `search_code` tool at most twice per model session, with one to four bounded questions per
-call. Fyralis—not the model—selects the
+call. Candidate queries are bounded, questions receive fair shared-budget coverage, and no excerpt
+can exceed 6,000 characters. Source and operator paths rank ahead of test/benchmark paths when
+otherwise relevant. Fyralis—not the model—selects the
 currently readable registered Repository and exact composition commit, searches lexical and exact
 symbols, expands one hop through proven structural edges, and returns actual cited excerpts. The
 model cannot submit a tenant, Repository, branch, commit, path, SQL filter or result limit.

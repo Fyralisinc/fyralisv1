@@ -2379,3 +2379,21 @@ and authority rejection, two exact graph generations, aggregate retrieval and th
 Repository PostgreSQL import/grounding/preflight/scripted-Think path. No GitHub request, model call,
 schema/migration, production transport or activation is added. Live company data, natural tool
 selection and precise Rust/Go cross-file/call semantics remain separate gates.
+
+## 69. GH-K7 real V1 rehearsal and bounded retrieval correction
+
+The owner-authorized private V1 Repository completed fresh corrected-history qualification,
+canonical import, exact grounding, default-commit graph composition, Think preflight and one
+provider-free scripted batch. The exact result and receipt identities are recorded in
+`docs/reports/github-v1-live-rehearsal-20260917.md`; no model call or GitHub write occurred.
+
+The live graph exposed an observed retrieval defect: candidate ordering could spend the entire
+30,000-character budget on large weak matches for an earlier question. GH-K7 keeps the same total
+authority and budget while limiting each excerpt to 6,000 characters, allocating candidates across
+questions in round-robin order, issuing only three bounded lexical queries per question, including
+normalized path terms in ranking, and preferring source/scripts over tests/benchmarks. Exact access,
+Repository, commit and generation validation is unchanged.
+
+The correction is justified by the retained before/after proof, not hypothetical scale. It adds no
+schema, migration, dependency, embedding activation, code-as-Evidence route or model authorization.
+The qualified snapshot has one Tree-sitter-incomplete Python file and remains honestly partial.

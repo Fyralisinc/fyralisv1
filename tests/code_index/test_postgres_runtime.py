@@ -404,6 +404,30 @@ def test_lexical_search_bounds_returned_source_text(
     assert all(item.text is not None and len(item.text) <= 20_000 for item in hits)
 
 
+def test_lexical_search_prioritizes_exact_path_terms(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    (root / "src").mkdir(parents=True)
+    (root / "src" / "github_qualification.py").write_text(
+        "def validate_authority() -> bool:\n    return True\n",
+        encoding="utf-8",
+    )
+    (root / "src" / "unrelated.py").write_text(
+        "# github qualification\n" * 50 + "def unrelated() -> None:\n    pass\n",
+        encoding="utf-8",
+    )
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    service.build(root, identity=_identity(), authority=_authority())
+
+    hits = service.search_lexical("github qualification", authority=_authority(), limit=5)
+
+    assert hits
+    assert hits[0].path == "src/github_qualification.py"
+
+
 def test_read_file_contexts_uses_exact_current_generation_and_reports_excluded_files(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,

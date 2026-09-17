@@ -6002,3 +6002,14 @@ qualification objects and leaving checkout paths in input order can silently bre
 Future guardrail: validate every identity-to-resource pair in input order first, key resources by
 the trusted identity, and only then produce canonical ordering. Never coordinate security-sensitive
 parallel lists by positional order after sorting one side.
+
+## LRN-20260917-CODE-INDEX-35 — A total context bound does not guarantee fair question coverage
+
+A real Repository probe stayed within its 30,000-character ceiling but spent all context on large
+weak matches for the first question, leaving a second matched question with no excerpt. A global
+budget alone therefore prevents unbounded output but does not make retrieval useful.
+
+Future guardrail: cap individual excerpts, allocate candidates across questions before filling
+remaining capacity, retain per-question coverage receipts and evaluate retrieval with questions
+grounded in the actual Evidence/commit scope. Prefer implementation paths when relevance otherwise
+ties, but do not hide missing matches or promote tests into governing source truth.

@@ -86,7 +86,10 @@ dated journey entries are append-only and preserve what happened, including mist
   excerpts and Evidence-grounded State. This is a positive operational result and preliminary
   quality signal; natural optional tool uptake and general uplift remain unproved. GH-K6 now
   composes several qualified Repositories from one installation into one work import, exact per-
-  Repository graph generations and one access-filtered Think/search scope. GH-J13–J16 and
+  Repository graph generations and one access-filtered Think/search scope. GH-K7 now proves the
+  private V1 Repository through fresh live read, import, grounding, graph, preflight and scripted
+  Think; its observed retrieval-budget defect is corrected, while live-model use remains gated.
+  GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
   was neither required for the company-data GitHub test nor justified by a shared SaaS control
@@ -16540,3 +16543,27 @@ Lifecycle accounting:
   base/head inspection, code-as-context policy, model-egress gates and production gates.
 - Deferred: live company execution, cross-Repository relationship mapping, natural optional tool
   selection and precise Rust/Go cross-file/call semantics remain open.
+
+## 2026-09-17 — Completed GH-K7 V1 live-read and provider-free rehearsal
+
+The existing read-only GitHub App requalified the private V1 Repository under the corrected history
+policy. Four work Evidence items imported and grounded, the exact 2,622-blob default commit produced
+8,247 chunks and 36,764 edges, one preflight batch froze and one scripted batch completed with zero
+external model calls. One accepted Python file remains Tree-sitter-incomplete because the pinned
+grammar rejects unusual but Python-valid continuation indentation; the partial claim is preserved.
+
+The first local code probe exposed unfair context allocation and weak path ranking. Tests first
+froze the failure. Per-excerpt bounds, round-robin question allocation, bounded term queries and
+path/source priority now make the PR-derived entity-resolution question select
+`src/fyralis/objects/resolution.py` first while retaining both questions' coverage.
+
+Lifecycle accounting:
+
+- Added: real-rehearsal report and focused budget/path-ranking regressions.
+- Modified: lexical retrieval ranking and code-context candidate allocation only.
+- Superseded: unbounded-per-excerpt, first-question-dominant selection for new code searches.
+- Retired or deleted: no historical artifact, graph generation, receipt, schema or authority path.
+- Preserved: the immutable qualified commit, 30,000-character total budget, exact provenance,
+  access checks, code-as-context boundary, single/multi-Repository composition and model gates.
+- Deferred: live model egress, PR-head context, the one Tree-sitter miss, natural tool selection,
+  repeated quality measurement and production latency/indexing remain open.

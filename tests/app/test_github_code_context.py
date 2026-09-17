@@ -91,9 +91,11 @@ class _Reader:
     def __init__(self, hits: tuple[CodeSearchHitV1, ...]) -> None:
         self.hits = hits
         self.authorities: list[CodeIndexAuthorityV1] = []
+        self.queries: list[str] = []
 
     def search_lexical(self, query: str, *, authority: CodeIndexAuthorityV1, limit: int):
         self.authorities.append(authority)
+        self.queries.append(query)
         if "checkpoint" not in query.casefold():
             return ()
         return tuple(
@@ -330,6 +332,69 @@ def test_context_request_is_bounded_and_deterministic() -> None:
         GitHubCodeContextQuestionsV1(questions=("Checkpoint state", " checkpoint   STATE "))
     with pytest.raises(ValueError):
         GitHubCodeContextQuestionsV1(questions=("x" * 513,))
+
+
+def test_context_search_prioritizes_specific_term_pairs_over_full_question() -> None:
+    generation = "gix_v1_" + "a" * 64
+    reader = _Reader(())
+    coordinator = GitHubCodeContextCoordinatorV1(
+        reader,
+        github_authority_reader=_github_authority,
+        code_authority_reader=_code_authority,
+        compositions=(_composition(501, generation, "1" * 40),),
+        principal=_principal(501),
+    )
+
+    coordinator.search(
+        GitHubCodeContextQuestionsV1(
+            questions=("Where is GitHub qualification authority validated?",)
+        )
+    )
+
+    assert reader.queries[0] == "qualification"
+    assert reader.queries == ["qualification", "authority", "GitHub qualification"]
+
+
+def test_context_budget_is_shared_across_questions_and_bounds_each_excerpt() -> None:
+    generation = "gix_v1_" + "a" * 64
+    commit = "1" * 40
+    alpha = _hit(501, generation, commit, text="alpha " * 4_000).model_copy(
+        update={"node_key": "alpha", "path": "src/alpha.py"}
+    )
+    alpha_second = alpha.model_copy(
+        update={"node_key": "alpha-second", "path": "src/alpha_second.py"}
+    )
+    beta = _hit(501, generation, commit, text="beta " * 4_000).model_copy(
+        update={"node_key": "beta", "path": "src/beta.py"}
+    )
+
+    class QuestionReader(_Reader):
+        def search_lexical(self, query, *, authority, limit):  # type: ignore[no-untyped-def]
+            self.authorities.append(authority)
+            if "alphaonly" in query.casefold():
+                return (alpha, alpha_second)
+            if "betaonly" in query.casefold():
+                return (beta,)
+            return ()
+
+        def expand_structural(self, node, *, authority, limit):  # type: ignore[no-untyped-def]
+            del node, limit
+            self.authorities.append(authority)
+            return ()
+
+    coordinator = GitHubCodeContextCoordinatorV1(
+        QuestionReader((alpha, alpha_second, beta)),
+        github_authority_reader=_github_authority,
+        code_authority_reader=_code_authority,
+        compositions=(_composition(501, generation, commit),),
+        principal=_principal(501),
+    )
+
+    result = coordinator.search(GitHubCodeContextQuestionsV1(questions=("alphaonly", "betaonly")))
+
+    assert all(item.excerpt_count >= 1 for item in result.coverage)
+    assert "src/beta.py" in {item.path for item in result.excerpts}
+    assert all(len(item.text) <= 6_000 and item.truncated for item in result.excerpts)
 
 
 def test_postgres_context_search_returns_actual_exact_commit_code_and_graph_neighbors(

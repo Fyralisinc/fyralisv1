@@ -1096,9 +1096,27 @@ class CodeIndexServiceV1:
                   AND head.installation_generation = %s
                   AND head.provider_repository_id = ANY(%s::bigint[])
                   AND generation.status = 'current'
-                  AND to_tsvector('simple', chunk.text) @@ plainto_tsquery('simple', %s)
-                ORDER BY ts_rank_cd(
-                    to_tsvector('simple', chunk.text), plainto_tsquery('simple', %s)
+                  AND (
+                    setweight(
+                      to_tsvector('simple', translate(chunk.path, '/_.-', '    ')), 'A'
+                    ) || setweight(to_tsvector('simple', chunk.text), 'B')
+                  ) @@ plainto_tsquery('simple', %s)
+                ORDER BY (
+                    to_tsvector('simple', translate(chunk.path, '/_.-', '    '))
+                    @@ plainto_tsquery('simple', %s)
+                ) DESC,
+                CASE
+                  WHEN chunk.path LIKE 'src/%%' THEN 0
+                  WHEN chunk.path LIKE 'scripts/%%' THEN 1
+                  WHEN chunk.path LIKE 'tests/%%' THEN 2
+                  WHEN chunk.path LIKE 'benchmarks/%%' THEN 3
+                  ELSE 4
+                END,
+                ts_rank_cd(
+                    setweight(
+                      to_tsvector('simple', translate(chunk.path, '/_.-', '    ')), 'A'
+                    ) || setweight(to_tsvector('simple', chunk.text), 'B'),
+                    plainto_tsquery('simple', %s)
                 ) DESC, chunk.path, chunk.start_line, chunk.chunk_id
                 LIMIT %s
                 """,
@@ -1108,6 +1126,7 @@ class CodeIndexServiceV1:
                     authority.connector_installation_id,
                     authority.installation_generation,
                     list(authority.allowed_repository_ids),
+                    query,
                     query,
                     query,
                     limit,

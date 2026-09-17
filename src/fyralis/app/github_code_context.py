@@ -33,6 +33,7 @@ CommitSha = Annotated[str, Field(pattern=r"^[a-f0-9]{40}$")]
 GenerationId = Annotated[str, Field(pattern=r"^gix_v1_[a-f0-9]{64}$")]
 Question = Annotated[str, Field(min_length=1, max_length=512)]
 RetrievalRoute = Literal["lexical", "exact_symbol", "structural_graph"]
+_MAX_EXCERPT_CHARACTERS = 6_000
 
 
 GitHubCodeContextQuestionsV1 = InlineCodeSearchQuestions
@@ -274,6 +275,9 @@ class GitHubCodeContextCoordinatorV1:
         matched_by_question: dict[int, set[tuple[str, str]]] = {
             ordinal: set() for ordinal in range(1, len(request.questions) + 1)
         }
+        ordered_by_question: dict[int, list[tuple[str, str]]] = {
+            ordinal: [] for ordinal in matched_by_question
+        }
 
         for ordinal, question in enumerate(request.questions, 1):
             initial = self._candidates(question, authority)
@@ -295,32 +299,28 @@ class GitHubCodeContextCoordinatorV1:
                 hits_by_key.setdefault(key, hit)
                 routes_by_key.setdefault(key, set()).add(route)
                 ordinals_by_key.setdefault(key, set()).add(ordinal)
+                if key not in matched_by_question[ordinal]:
+                    ordered_by_question[ordinal].append(key)
                 matched_by_question[ordinal].add(key)
 
         excerpts: list[GitHubCodeExcerptV1] = []
         returned_keys: set[tuple[str, str]] = set()
-        exhausted = False
-        for key, hit in sorted(
-            hits_by_key.items(),
-            key=lambda item: (
-                min(ordinals_by_key[item[0]]),
-                item[1].provider_repository_id,
-                item[1].path,
-                item[1].start_line,
-                item[1].node_key,
-            ),
-        ):
+        selection_order: list[tuple[str, str]] = []
+        for depth in range(max((len(items) for items in ordered_by_question.values()), default=0)):
+            for ordinal in ordered_by_question:
+                items = ordered_by_question[ordinal]
+                if depth < len(items) and items[depth] not in selection_order:
+                    selection_order.append(items[depth])
+        for key in selection_order:
             if len(excerpts) >= self._maximum_excerpts:
-                exhausted = True
                 break
+            hit = hits_by_key[key]
             assert hit.text is not None
             remaining = self._maximum_excerpt_characters - sum(len(item.text) for item in excerpts)
             if remaining <= 0:
-                exhausted = True
                 break
-            text = hit.text[: min(20_000, remaining)]
+            text = hit.text[: min(_MAX_EXCERPT_CHARACTERS, remaining)]
             if not text:
-                exhausted = True
                 break
             relationships = self._relationships(hit, authority)
             excerpts.append(
@@ -340,6 +340,9 @@ class GitHubCodeContextCoordinatorV1:
                 )
             )
             returned_keys.add(key)
+        exhausted = any(
+            bool(matched_by_question[ordinal] - returned_keys) for ordinal in matched_by_question
+        )
 
         current_github = self._github_authority_reader()
         current_code = self._code_authority_reader()
@@ -457,14 +460,19 @@ class GitHubCodeContextCoordinatorV1:
         self, question: str, authority: CodeIndexAuthorityV1
     ) -> tuple[tuple[Literal["lexical", "exact_symbol"], CodeSearchHitV1], ...]:
         candidates: list[tuple[Literal["lexical", "exact_symbol"], CodeSearchHitV1]] = []
-        lexical_queries = [question]
         stopwords = {
+            "are",
+            "be",
             "does",
             "from",
             "have",
+            "how",
             "implemented",
             "implementation",
             "into",
+            "is",
+            "the",
+            "to",
             "that",
             "this",
             "what",
@@ -478,7 +486,12 @@ class GitHubCodeContextCoordinatorV1:
             for item in re.findall(r"[A-Za-z_][A-Za-z0-9_]{3,}", question)
             if item.casefold() not in stopwords
         ]
-        lexical_queries.extend(words[:4])
+        selected_words = words[:6]
+        lexical_queries = sorted(selected_words, key=lambda item: (-len(item), item.casefold()))[:2]
+        lexical_queries.extend(
+            " ".join(selected_words[index : index + 2])
+            for index in range(min(1, max(0, len(selected_words) - 1)))
+        )
         seen_queries: set[str] = set()
         for query in lexical_queries:
             normalized = query.casefold()

@@ -9431,3 +9431,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   select among the currently readable exact snapshots. No cross-Repository relationship is inferred;
   default branches remain the durable graph scope and PR base/head custody remains the branch-
   specific comparison path. Existing one-Repository commands and receipts remain supported.
+
+## DEC-20260917-320 — Share code-context budget across questions and favor implementation paths
+
+- Status: accepted and implemented for GH-K7 after the owner-authorized V1 rehearsal exposed the
+  defect; live model use remains separately gated.
+- Authority: the project/change owner authorized the recommended V1 Repository test, whose local
+  retrieval proof supplied the concrete failure and correction evidence.
+- Decision: cap each returned excerpt at 6,000 characters, interleave candidate selection across
+  questions, bound lexical expansion to two specific terms plus one adjacent pair, include
+  normalized paths in lexical matching and rank source/scripts ahead of tests/benchmarks.
+- Reason: the first real graph probe returned two large weak files for question one and exhausted
+  the shared 30,000-character budget before question two. That result would waste model tokens and
+  conceal missing coverage.
+- Consequences: both questions now receive coverage and a PR-derived entity-resolution question
+  selects the implementation module first. Total limits, current authority checks, exact snapshot
+  provenance and code-as-context-only semantics are unchanged. This is lexical Level-1 improvement,
+  not semantic-ranking or production-latency qualification.
