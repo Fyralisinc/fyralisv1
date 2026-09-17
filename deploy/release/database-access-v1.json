@@ -63,6 +63,16 @@
     {"schema": "objects", "name": "object_source_refs", "kind": "table"},
     {"schema": "objects", "name": "objects", "kind": "table"},
     {"schema": "objects", "name": "registry_versions", "kind": "table"},
+    {"schema": "retrieval", "name": "code_blob_analyses", "kind": "table"},
+    {"schema": "retrieval", "name": "code_chunk_embeddings", "kind": "table"},
+    {"schema": "retrieval", "name": "code_chunks", "kind": "table"},
+    {"schema": "retrieval", "name": "code_edges", "kind": "table"},
+    {"schema": "retrieval", "name": "code_embedding_cache", "kind": "table"},
+    {"schema": "retrieval", "name": "code_generation_files", "kind": "table"},
+    {"schema": "retrieval", "name": "code_index_generations", "kind": "table"},
+    {"schema": "retrieval", "name": "code_references", "kind": "table"},
+    {"schema": "retrieval", "name": "code_repository_heads", "kind": "table"},
+    {"schema": "retrieval", "name": "code_symbols", "kind": "table"},
     {"schema": "retrieval", "name": "embedding_generations", "kind": "table"},
     {"schema": "retrieval", "name": "evidence_embeddings", "kind": "table"},
     {"schema": "retrieval", "name": "proposition_embeddings", "kind": "table"},
@@ -159,13 +169,15 @@
         "evidence": ["SELECT"],
         "objects": ["SELECT"],
         "memory": ["SELECT", "INSERT", "UPDATE"],
-        "retrieval": ["SELECT"],
         "semantic_runs": ["SELECT", "INSERT", "UPDATE"],
         "workflow_assimilation": ["SELECT", "INSERT", "UPDATE"],
         "workflow_reconciliation": ["SELECT", "INSERT", "UPDATE"]
       },
       "table_overrides": {
-        "evidence.route_outbox": ["SELECT", "UPDATE"]
+        "evidence.route_outbox": ["SELECT", "UPDATE"],
+        "retrieval.embedding_generations": ["SELECT"],
+        "retrieval.evidence_embeddings": ["SELECT"],
+        "retrieval.proposition_embeddings": ["SELECT"]
       },
       "sequences": {
         "semantic_runs": ["SELECT", "USAGE"]
@@ -179,13 +191,15 @@
         "evidence": ["SELECT"],
         "objects": ["SELECT"],
         "memory": ["SELECT", "INSERT", "UPDATE"],
-        "retrieval": ["SELECT"],
         "semantic_runs": ["SELECT", "INSERT", "UPDATE"],
         "workflow_assimilation": ["SELECT", "INSERT", "UPDATE"],
         "workflow_reconciliation": ["SELECT", "INSERT", "UPDATE"]
       },
       "table_overrides": {
-        "evidence.route_outbox": ["SELECT", "UPDATE"]
+        "evidence.route_outbox": ["SELECT", "UPDATE"],
+        "retrieval.embedding_generations": ["SELECT"],
+        "retrieval.evidence_embeddings": ["SELECT"],
+        "retrieval.proposition_embeddings": ["SELECT"]
       },
       "sequences": {
         "semantic_runs": ["SELECT", "USAGE"]

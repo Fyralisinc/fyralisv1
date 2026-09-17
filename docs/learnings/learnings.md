@@ -5844,3 +5844,16 @@ contain NUL, even though the same byte is useful in in-memory hash-domain separa
 Future guardrail: keep binary domain separation inside byte-oriented application hashing. For
 database text lock keys, use a printable deterministic encoding of already validated components
 and exercise the exact bind through real PostgreSQL before claiming concurrency qualification.
+
+## LRN-20260917-CODE-INDEX-22 — Schema-wide grants and recovery lists drift silently
+
+Adding code-index tables under the existing Retrieval schema made them inherit a broad read grant
+even though their runtime remained disabled, while the recovery schema list independently omitted
+the already-active ingestion schema. A new append-only trigger then exposed that the backup TOC
+grammar had never been exercised with triggers. Each local component test passed, but the complete
+release role/recovery proof failed.
+
+Future guardrail: inventory every migrated object before release, prefer exact table overrides for
+unrelated workloads sharing a schema, and grant no principal to an uncomposed subsystem. Run real
+role application and fresh backup/restore after any schema-object kind is added; keep the recovery
+schema set derived against the fail-closed release inventory and explicitly review new TOC kinds.

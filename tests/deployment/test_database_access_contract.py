@@ -42,8 +42,12 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     assert policy["principals"]["assimilation"] == policy["principals"]["reconciliation"]
     assert policy["principals"]["assimilation"]["tables"]["evidence"] == ["SELECT"]
     assert policy["principals"]["assimilation"]["table_overrides"] == {
-        "evidence.route_outbox": ["SELECT", "UPDATE"]
+        "evidence.route_outbox": ["SELECT", "UPDATE"],
+        "retrieval.embedding_generations": ["SELECT"],
+        "retrieval.evidence_embeddings": ["SELECT"],
+        "retrieval.proposition_embeddings": ["SELECT"],
     }
+    assert "retrieval" not in policy["principals"]["assimilation"]["tables"]
     assert policy["principals"]["assimilation"]["tables"]["memory"] == [
         "SELECT",
         "INSERT",
@@ -51,6 +55,23 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     ]
     assert policy["principals"]["assimilation"]["functions"] == {"evidence": ["EXECUTE"]}
     assert policy["principals"]["assimilation"]["search_path"] == ["pg_catalog"]
+    code_objects = {
+        item["name"]
+        for item in policy["objects"]
+        if item["schema"] == "retrieval" and item["name"].startswith("code_")
+    }
+    assert code_objects == {
+        "code_blob_analyses",
+        "code_chunk_embeddings",
+        "code_chunks",
+        "code_edges",
+        "code_embedding_cache",
+        "code_generation_files",
+        "code_index_generations",
+        "code_references",
+        "code_repository_heads",
+        "code_symbols",
+    }
     assert policy["functions"] == [
         {
             "schema": "connector_runtime",

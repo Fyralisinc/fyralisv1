@@ -1982,3 +1982,26 @@ accidental runtime paths. It adds no GitHub call, credential, provider/current-a
 code disclosure, model context, Think route, listener, worker or production activation. Database
 administrative privilege can still disable triggers or rewrite storage; release-qualified roles,
 backup/recovery and an external immutable audit sink remain production gates.
+
+## 54. GH-J17 fail-closed code-index database inventory and recovery
+
+GH-J17-local is complete on 2026-09-17 as the release-policy reconciliation for the ten code-index
+tables introduced before GH-J16. Every table is now part of the exact database object inventory,
+but no application role receives code-table access while the code-index runtime remains disabled
+and uncomposed. The backup role retains read-only coverage through its existing all-inventory rule;
+the migrator remains the owner. Evidence coordination, assimilation and reconciliation are proven
+unable to read code chunks.
+
+This boundary also removes an accidental schema-wide Retrieval grant from assimilation and
+reconciliation. Those roles retain their prior read-only behavior only on the three existing
+embedding tables through exact table overrides. This makes future Retrieval migrations fail closed
+instead of silently inheriting access. A dedicated code-index writer/reader role is intentionally
+deferred until a workload is actually composed and its exact operations can be qualified.
+
+Disposable PostgreSQL role tests now pass the exact inventory, non-owner attributes, allowed and
+denied access, unexpected-object/function detection and migration-history checks. Backup/restore
+qualification uncovered and repaired two independent coverage holes: reviewed PostgreSQL trigger
+TOC entries are now accepted, and the existing `ingestion` schema is included in the exact backup
+schema set. Fresh restore, role reapplication and state/schema receipts pass. This changes no
+GitHub/provider behavior, source data, code-index runtime, model context, Think route, Helm wiring
+or production activation.

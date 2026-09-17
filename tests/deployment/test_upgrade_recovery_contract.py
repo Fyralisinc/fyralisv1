@@ -211,6 +211,7 @@ def test_archive_toc_allows_only_the_exact_application_schemas() -> None:
 2; 1259 2 TABLE evidence items owner
 3; 0 2 TABLE DATA evidence items owner
 4; 2606 2 CONSTRAINT evidence items items_pkey owner
+5; 2620 2 TRIGGER evidence items append_only owner
 """
     assert validate_archive_toc(valid, require_all_schemas=False) == ("evidence",)
 

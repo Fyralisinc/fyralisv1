@@ -19,7 +19,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "43aa58fe00a86e2c377ecb258eba5d0c24072d291ce7311bb72030b4d97e1e58"
+_EXPECTED_POLICY_DIGEST = "8069e342a62f06fa529ed10e618ca847c09fdc47916d2e31f00bda5ff45450af"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -207,12 +207,16 @@ def _specified_principal_policy() -> dict[str, object]:
             "evidence": ["SELECT"],
             "objects": ["SELECT"],
             "memory": ["SELECT", "INSERT", "UPDATE"],
-            "retrieval": ["SELECT"],
             "semantic_runs": ["SELECT", "INSERT", "UPDATE"],
             "workflow_assimilation": ["SELECT", "INSERT", "UPDATE"],
             "workflow_reconciliation": ["SELECT", "INSERT", "UPDATE"],
         },
-        "table_overrides": {"evidence.route_outbox": ["SELECT", "UPDATE"]},
+        "table_overrides": {
+            "evidence.route_outbox": ["SELECT", "UPDATE"],
+            "retrieval.embedding_generations": ["SELECT"],
+            "retrieval.evidence_embeddings": ["SELECT"],
+            "retrieval.proposition_embeddings": ["SELECT"],
+        },
         "sequences": {"semantic_runs": ["SELECT", "USAGE"]},
         "functions": {"evidence": ["EXECUTE"]},
         "search_path": ["pg_catalog"],

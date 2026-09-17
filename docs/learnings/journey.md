@@ -81,7 +81,9 @@ dated journey entries are append-only and preserve what happened, including mist
   part of deployed composition. GH-J16-local adds an uncomposed PostgreSQL append-only admission
   history with transactional writer serialization, optimistic generation fencing and complete
   history validation. It has no authenticated decision writer and does not yet replace the local
-  path.
+  path. GH-J17-local now inventories every existing code-index table without granting application
+  access, narrows assimilation/reconciliation to exact legacy embedding tables and passes real
+  database-role plus fresh backup/restore qualification.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -16057,3 +16059,41 @@ The explicitly enabled database-role/recovery suite remains non-green at 4 passe
 inventory; this boundary adds its own table/function to that inventory but does not claim or hide
 the older release-policy failure. Repository-wide formatting remains non-green at 77 pre-existing
 files.
+
+## 2026-09-17 — Completed GH-J17-local code database policy and recovery reconciliation
+
+Tests were changed first to require exact code-table inventory, denial for evidence coordination,
+assimilation and reconciliation, retained backup read, and table-specific legacy embedding grants.
+The previous policy failed those expectations and the live role suite on all ten unreviewed
+`retrieval.code_*` tables. The corrected policy inventories them but deliberately grants no
+application role while the code runtime remains disabled. It also removes schema-wide Retrieval
+access from assimilation/reconciliation, retaining their existing three embedding tables through
+exact overrides.
+
+The real recovery test then exposed two independent gaps that earlier skipped execution had hidden:
+the archive TOC validator rejected the GH-J16 trigger kind, and the recovery schema list omitted the
+existing ingestion schema. The validator now accepts only the additional reviewed `TRIGGER` kind,
+and ingestion joins the exact approved schema set. Fresh dump, TOC validation, restore, role
+reapplication and logical/schema receipt comparison pass.
+
+Lifecycle accounting:
+
+- Added: exact release inventory entries for ten existing code tables, role denial/backup coverage,
+  one reusable learning and the GH-J17 report.
+- Modified: the database access policy/digest, assimilation/reconciliation Retrieval grants,
+  recovery schema/TOC validation and focused deployment tests.
+- Superseded: schema-wide Retrieval read for assimilation/reconciliation; exact grants preserve
+  their three legacy embedding-table operations.
+- Retired or deleted: no role, table, migration, runtime or evidence artifact.
+- Preserved: migrator ownership, backup read, existing embedding behavior, GH-J13–J16 local paths,
+  provider/custody/Evidence/access/model/Think behavior and disabled code runtime.
+- Deferred: a dedicated code-index workload role, authenticated admission actor/reason, explicit
+  PostgreSQL-backed composition, external immutable audit and production custody remain
+  TODO-20260916-087.
+
+The complete relevant suite has 392 passes and 25 explicit skips: 24 need a pinned Helm binary and
+one needs the preserved unpublished historical PR 1B candidate. The live database role/recovery
+subset has 24 passes and that one historical skip. Validation and limitations are recorded in
+`docs/reports/github-code-database-policy-recovery-20260917.md`. Architecture, public-contract,
+release-input, changed-file lint/format, strict mypy over 218 source files and diff checks pass.
+Repository-wide formatting remains non-green at 77 pre-existing files.

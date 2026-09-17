@@ -9136,3 +9136,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   detects stale concurrency, gaps, substitution and mutation. It does not identify who authorized
   a decision, defeat privileged database tampering, provide an external audit sink, or qualify
   deployed roles/recovery. Those remain required before this can replace the local path.
+
+## DEC-20260917-306 — Inventory disabled code tables without granting a runtime principal
+
+- Status: accepted and implemented for the GH-J17-local release-policy boundary only; no code-index
+  workload, pull-code composition or production activation is approved.
+- Authority: on 2026-09-17 the project/change owner directed continued local/provider-free work
+  after GH-J16; disposable local PostgreSQL and synthetic data were already authorized.
+- Decision: inventory all ten current code-index tables, retain backup read and migrator ownership,
+  and grant no application principal access while the feature is uncomposed. Replace assimilation
+  and reconciliation's schema-wide Retrieval access with exact grants on only the three legacy
+  embedding tables they already consume. Extend recovery's approved schemas and TOC grammar only
+  for the already-present ingestion schema and PostgreSQL trigger entries.
+- Reason: inventing a deployed code-index role before a workload exists would violate the disabled
+  boundary, while leaving a schema-wide grant would silently authorize every future Retrieval
+  table. Exact inventory plus denial closes both failure modes.
+- Consequences: database policy and backup/restore now cover the complete current schema, existing
+  embedding behavior remains available, and application roles cannot disclose code. A dedicated
+  authenticated code-index role remains a later composition requirement, not latent permission.

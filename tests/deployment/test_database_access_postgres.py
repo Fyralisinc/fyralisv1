@@ -165,6 +165,7 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                 ).fetchone()
                 _fails(coordinator, "UPDATE evidence.route_readiness SET current_decision = NULL")
                 _fails(coordinator, "SELECT * FROM memory.propositions")
+                _fails(coordinator, "SELECT * FROM retrieval.code_chunks")
 
             for principal in ("identity-repair-redrive",):
                 with psycopg.connect(
@@ -193,6 +194,7 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                 backup.execute(
                     "SELECT count(*) FROM fyralis_migrations.applied_migrations"
                 ).fetchone()
+                backup.execute("SELECT count(*) FROM retrieval.code_chunks").fetchone()
                 _fails(
                     backup,
                     "INSERT INTO evidence.tenant_sequences (tenant_id) VALUES ('forbidden')",
@@ -239,6 +241,7 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
                         connection,
                         sql.SQL("SET ROLE {}").format(sql.Identifier(roles["migrator"])),
                     )
+                    _fails(connection, "SELECT * FROM retrieval.code_chunks")
 
             outside_role = f"fyralis_outside_{uuid.uuid4().hex[:12]}"
             admin.execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(sql.Identifier(outside_role)))
