@@ -112,6 +112,25 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     )
     assert relation_status == 200
     assert relation["version"] == 1
+    route_status, route = invoke(
+        app,
+        path=f"/goals/{goal_id}/routes/atlas-security-route",
+        method="PUT",
+        body={
+            "command_id": "choose-atlas-route",
+            "expected_version": 0,
+            "route": {
+                "route_id": "atlas-security-route",
+                "parent_goal_id": goal_id,
+                "description": "Complete security review before the enterprise launch.",
+                "rationale": "This is the currently selected delivery route.",
+                "status": "active",
+                "requirement_goal_ids": [child["goal"]["goal_id"]],
+            },
+        },
+    )
+    assert route_status == 200
+    assert route["version"] == 1
 
     status, index = invoke(app, path="/goals")
     assert status == 200
@@ -138,6 +157,9 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert [item["version_id"] for item in focus["history"]] == [focus["goal"]["version_id"]]
     assert [item["relation_id"] for item in focus["graph"]["relations"]] == [
         "atlas-needs-security"
+    ]
+    assert [item["route_id"] for item in focus["graph"]["routes"]] == [
+        "atlas-security-route"
     ]
     assert not provider.requests
 
