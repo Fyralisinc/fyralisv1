@@ -190,4 +190,22 @@ def test_product_goal_index_requires_explicit_server_scope(connection_factory):
     status, body = invoke(app, path="/goals")
     assert status == 403
     assert body == {"error": "goal_read_denied"}
+    graph_status, graph_body = invoke(
+        app,
+        path="/goals/goal-one/relations/goal-one-needs-goal-two",
+        method="PUT",
+        body={
+            "command_id": "forged-graph-write",
+            "expected_version": 0,
+            "relation": {
+                "relation_id": "goal-one-needs-goal-two",
+                "parent_goal_id": "goal-one",
+                "child_goal_id": "goal-two",
+                "relation_type": "required_for",
+                "rationale": "This host has no graph grant.",
+            },
+        },
+    )
+    assert graph_status == 403
+    assert graph_body == {"error": "goal_graph_denied"}
     assert not provider.requests
