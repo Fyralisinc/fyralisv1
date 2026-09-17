@@ -136,6 +136,8 @@ the independent-Evidence threshold, and the preserved native path.
 
 ### C5 — Integration, cleanup and closeout
 
+Status: completed 2026-09-17 in the fifth implementation commit.
+
 Deliver:
 
 - global producer/consumer audit for review and superseded runtime dispositions;
@@ -145,6 +147,22 @@ Deliver:
 - exact inventory of active removal versus historical compatibility retention.
 
 Commit: `Close consolidated hybrid ER integration`.
+
+Closeout inventory:
+
+- Added: three forward-only migrations, public two-state/ambiguity contracts, isolated adjudicator
+  and embedding ports, deterministic effect recovery, LLM binding provenance and promotion policy
+  v2.
+- Modified: candidate generation, runtime composition/orchestration/telemetry, provisional
+  promotion evaluation, Object binding validation, tests, public snapshot and learning records.
+- Superseded/retired from active paths: candidate-v2 as the default generator, review-case creation,
+  pending-review recovery, `REVIEW_PENDING` production and active promotion access to `ReviewStore`.
+- Preserved for compatibility: every historical migration and row; `ReviewService`, review
+  contracts/store readers, reviewed binding provenance and legacy detailed runtime dispositions.
+- Deleted: no historical evidence. `EntityResolutionApplication.review` and active review wiring
+  were removed; no temporary dual-read/write or feature flag remains.
+- Deferred: live embedding/model selection and quality/cost qualification, deployment and production
+  traffic. Existing TODO-20260809-012 remains their gate.
 
 ## Significant-change lifecycle
 

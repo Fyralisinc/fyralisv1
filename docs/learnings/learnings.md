@@ -4666,3 +4666,27 @@ in the same work.
 Future guardrail: evaluate activity coherence and identity separately. Require a verified bridge,
 review or qualified independent evidence before convergence; count unresolved as correct when that
 proof is absent.
+
+## LRN-20260917-316 — Batch scheduling must not become batch semantic context
+
+Accumulating ambiguous mentions is useful for cost and throughput, but placing unrelated mentions
+in one model request silently adds an identity edge: the model can infer that co-batched names,
+projects or accounts belong together. A count or age threshold is therefore a scheduling concern,
+not permission to construct a shared prompt.
+
+Future guardrail: persist one frozen ambiguity case per mention, release several cases when a
+bounded count-or-age policy fires, and invoke the adjudicator separately for each case. Use opaque
+local candidate IDs, deterministically validate output membership/kind/conflicts, and suppress
+unchanged case/context/model retries.
+
+## LRN-20260917-317 — A model receipt and its canonical effect need separate recovery
+
+Persisting a validated LLM response before calling a canonical writer leaves a crash gap: the model
+attempt is complete and should not be repeated, but the selected Object or provisional mutation may
+not exist. Treating model completion as effect completion either loses the decision or risks a
+second non-idempotent inference.
+
+Future guardrail: give the validated attempt and its deterministic effect separate durable receipts.
+Recover effectless resolved attempts through stable public writer commands, apply Evidence access
+before the recovery bound, and record a fail-closed ambiguous effect when deterministic predecessor
+or lineage checks reject the mutation.

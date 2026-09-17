@@ -91,6 +91,9 @@ def test_runtime_composition_wires_er_only_under_explicit_activation() -> None:
     )
 
     assert application.entity_resolution is not None
+    assert not hasattr(application.entity_resolution, "review")
+    assert application.entity_resolution.ambiguity_dispatcher is None
+    assert application.entity_resolution.promotions._reviews is None
     assert (
         application.assimilation._evidence_preprocessor
         is application.entity_resolution.runtime

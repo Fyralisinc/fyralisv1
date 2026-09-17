@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-06
+- Last updated: 2026-09-17
 - Current newcomer documentation position: three code-grounded guides under `docs/onboarding/`
   now provide approximately 25-minute technical reading paths for whole-repository navigation,
   ordinary/large-document ingestion, and the current State-first model/memory layer. They follow
@@ -71,7 +71,9 @@ dated journey entries are append-only and preserve what happened, including mist
   nonauthoritative candidates, qualified contextual linking and contained provisional identity is
   specified in `docs/plans/fyralis-v1-entity-resolution-evolution-plan.md`; and its authorized
   zero-seed M0-M12 implementation sequence is specified in
-  `docs/plans/fyralis-v1-zero-seed-entity-resolution-implementation-plan.md`
+  `docs/plans/fyralis-v1-zero-seed-entity-resolution-implementation-plan.md`; and its implemented
+  hybrid deterministic/isolated-LLM successor is specified in
+  `docs/plans/fyralis-v1-consolidated-hybrid-er-implementation-plan.md`
 - Current entity-resolution implementation position: branch
   `feature/zero-seed-entity-resolution` preserves the user's pre-existing documentation and starts
   the approved zero-seed implementation. M0 freezes the unchanged external `EvidenceCandidate`
@@ -126,6 +128,13 @@ dated journey entries are append-only and preserve what happened, including mist
   perfect mention, candidate, disposition and clustering metrics and zero safety violations.
   CompanyYear's direct mention path remains compatibility-only because opaque locators failed the
   equivalence gate; broader activation, deployment and production remain inactive.
+  The successor branch `feature/consolidated-hybrid-er` now adds lexical, fuzzy and optional pinned
+  embedding evidence; durable isolated ambiguity attempts; deterministic post-model gates and
+  crash-recoverable effects; and automatic native-ID or qualified independent-Evidence promotion.
+  Active composition exposes only resolved/ambiguous state and has no human-review producer,
+  recovery call or promotion-store dependency. Historical review contracts, rows and readers are
+  preserved for audit. PostgreSQL 17/pgvector migration, ER, Object, composition and workflow proof
+  passes; live-model quality, deployment and production remain inactive.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11492,3 +11501,13 @@ balance and strict receipt JSON reload. The complete ER and migration suites, pl
 composition and workflow suites, pass against that database. Ruff, strict mypy over 154 source
 files and the regenerated public-contract snapshot also pass. Historical review tables, contracts,
 receipts and readers remain present, while no active composition path constructs or invokes them.
+
+The final integration audit removes the last active promotion dependency on `ReviewStore` while
+preserving the legacy review service, contracts, tables, binding provenance and lifecycle readers.
+TODO-20260809-005 is complete for provider-free automatic contextual Object creation; live-model
+quality and production remain gated separately. The full repository collected 1,270 tests and
+passed 1,153. The remaining 117 failures are the unchanged historical set: 112 evaluation tests,
+four script tests and one semantic fixture-manifest test require absent checked-out
+`artifacts/evaluation` corpora, receipts or preflight bytes. No ER, Object, database migration, app
+composition or workflow test failed. Ruff, strict mypy over 154 source files and public-contract
+verification pass on the final tree.

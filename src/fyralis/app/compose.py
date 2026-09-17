@@ -274,7 +274,7 @@ def compose_runtime(
         promotions = ProvisionalPromotionService(
             provisional_store,
             er_store,
-            er_store,
+            None,
             objects,
             evidence_reader=evidence,
             profiles=profiles,

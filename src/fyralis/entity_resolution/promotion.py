@@ -131,7 +131,7 @@ class ProvisionalPromotionService:
         self,
         provisional_store: ProvisionalIdentityStore,
         extraction_reader: ExtractionReader,
-        review_store: ReviewStore,
+        review_store: ReviewStore | None,
         object_registry: _PromotionObjectRegistry,
         *,
         evidence_reader: EvidenceReader | None = None,
@@ -785,6 +785,10 @@ class ProvisionalPromotionService:
         review_decision_id: ReviewDecisionId,
         principal: PrincipalContext,
     ) -> tuple[ReviewDecision, ReviewCase]:
+        if self._reviews is None:
+            raise ProvisionalPromotionRejected(
+                "review authorization is unavailable in active automatic composition"
+            )
         decision = self._reviews.get_review_decision(
             provisional.tenant_id,
             review_decision_id,
