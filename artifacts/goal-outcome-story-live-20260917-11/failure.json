@@ -1,0 +1,5 @@
+{
+  "message": "(500, {'error': 'goal_gap_unavailable'})",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/scripts/qualify_goal_outcome_story.py\", line 247, in main\n    result = run_story(\n             ^^^^^^^^^^\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/fyralis_evaluation/goals/outcome_story.py\", line 204, in run_story\n    assessed = checkpoints.get(\"assessment\") or http(\n                                                ^^^^^\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/fyralis_evaluation/goals/outcome_story.py\", line 109, in http\n    assert status in {200, 201, 202}, (status, response)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (500, {'error': 'goal_gap_unavailable'})\n",
+  "type": "AssertionError"
+}

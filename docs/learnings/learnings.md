@@ -7046,3 +7046,11 @@ Source outbox acknowledgement includes terminal failures. Qualification must ins
 and the relevant canonical receipt, not infer success from delivery acknowledgement or a reviewed
 model draft. Also check source publication timestamps on application-authored human reports:
 recorded_at alone does not satisfy State admission's source-time ordering for revisions.
+
+### 2026-09-17 — Exercise post-resolution history and schema generation
+
+A valid native review can still fail canonical admission. A retained live inquiry-only repair
+revealed that merely rendering its prompt missed a schema-generation crash caused by unrelated
+Goal tools. Test the actual provider schema/parser for reduced repair contexts. Also exercise
+historical feedback after an inquiry resolves: strict current-open equality is a freshness check,
+not a historical access check. Preserve current Evidence/compartment authorization in both paths.

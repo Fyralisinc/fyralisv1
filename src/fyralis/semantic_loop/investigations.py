@@ -260,6 +260,7 @@ class InvestigationStore(Protocol):
         *,
         evidence_cutoff_sequence: int,
         snapshot: RetrievalSnapshot,
+        historical: bool = False,
     ) -> None: ...
 
     def search_open(
@@ -736,7 +737,31 @@ class PostgresInvestigationStore:
         *,
         evidence_cutoff_sequence: int,
         snapshot: RetrievalSnapshot,
+        historical: bool = False,
     ) -> None:
+        if principal.tenant_id != tenant_id:
+            raise InvestigationStoreConflict("investigation Principal and tenant must match")
+        if historical:
+            # Receipts are frozen trusted inputs. Later resolution must not erase their history.
+            with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+                for receipt in receipts:
+                    cursor.execute(
+                        "SELECT access_compartments, state_access_compartments "
+                        "FROM semantic_runs.investigations "
+                        "WHERE tenant_id=%s AND investigation_id=%s",
+                        (str(tenant_id), receipt.investigation_id),
+                    )
+                    row = cursor.fetchone()
+                    if (
+                        row is None
+                        or not set((*row["access_compartments"], *row["state_access_compartments"]))
+                        <= principal.compartments
+                        or not _support_visible(
+                            cursor, tenant_id, principal, receipt.evidence_ids, snapshot
+                        )
+                    ):
+                        raise InvestigationStoreConflict("historical inquiry input is inaccessible")
+            return
         for receipt in receipts:
             current = self.read_for_question(
                 tenant_id,

@@ -44,7 +44,16 @@ CORRECTION = (
 )
 
 
-def run_story(connect, model, save, *, calls, next_command_id="initial-next", checkpoints=None):
+def run_story(
+    connect,
+    model,
+    save,
+    *,
+    calls,
+    next_command_id="initial-next",
+    checkpoints=None,
+    republish_observation=False,
+):
     checkpoints = checkpoints or {}
     clock = FrozenClock(datetime(2026, 7, 16, 12, tzinfo=UTC))
     policy = None
@@ -69,7 +78,8 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next", ch
     save("initial-source", raw)
     source = run_source(app, connect, model, viewer, ids)
     save("initial-ingestion", source)
-    assert source.acknowledged and source.batch.terminal_outcome.goal_receipt
+    assert source.acknowledged and source.batch.status == "complete"
+    assert source.batch.terminal_outcome.goal_receipt
     goals = source.batch.terminal_outcome.goal_receipt.versions
     goal = next(g for g in goals if "conversion" in g.desired_state.lower())
     save("goal", goal)
@@ -134,16 +144,40 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next", ch
     save("accepted", accepted)
     eid = accepted["acceptance"]["expectation_id"]
     path = f"/goals/{goal.goal_id}/expectations/{eid}"
-    frozen = http(path)["expectation"]
+    initial_view = http(path)
+    frozen = initial_view["expectation"]
+    continuation = checkpoints.get("continuation") or {
+        "republished": republish_observation,
+        "prior_assessment_id": initial_view["latest_assessment_id"]
+        if republish_observation
+        else None,
+        "history_count": sum(
+            item["status"] == "completed" for item in http(path + "/assessments")["items"]
+        )
+        if republish_observation
+        else 0,
+        "report_command": next_command_id + ":report"
+        if republish_observation
+        else "outcome-report",
+        "evaluation_command": next_command_id + ":evaluate"
+        if republish_observation
+        else "evaluate-outcome",
+    }
+    save("continuation", continuation)
     assert calls() == before
     clock._instant = datetime(2026, 8, 30, 12, tzinfo=UTC)
     report = checkpoints.get("observation") or http(
         path + "/observations",
         method="POST",
         payload={
-            "command_id": "outcome-report",
-            "expected_assessment_id": None,
-            "text": OBSERVATION,
+            "command_id": continuation["report_command"],
+            "expected_assessment_id": continuation["prior_assessment_id"],
+            "text": OBSERVATION
+            + (
+                " This republishes the same August 30 audit; it is not an independent measurement."
+                if continuation["republished"]
+                else ""
+            ),
         },
     )
     save("observation", report)
@@ -167,7 +201,10 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next", ch
     save("observation-ingestion-recovered", recovered)
     assert recovered.acknowledged and recovered.batch.status == "complete", recovered
     assert calls() == before_recovery
-    evaluate = {"command_id": "evaluate-outcome", "expected_assessment_id": None}
+    evaluate = {
+        "command_id": continuation["evaluation_command"],
+        "expected_assessment_id": continuation["prior_assessment_id"],
+    }
     assessed = checkpoints.get("assessment") or http(
         path + "/evaluate", method="POST", payload=evaluate
     )
@@ -187,7 +224,7 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next", ch
         f"/goals/{goal.goal_id}/next/resolve",
         method="POST",
         payload={
-            "command_id": "feedback-next",
+            "command_id": next_command_id + ":feedback-next",
             "expected_goal_version_id": gap_view["current_gap"]["goal_version_id"],
             "expected_gap_assessment_id": gap_view["current_gap"]["assessment_id"],
         },
@@ -208,7 +245,12 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next", ch
             "command_id": "corrected-report",
             "expected_assessment_id": assessed["assessment_id"],
             "corrects_evidence_id": report["evidence_id"],
-            "text": CORRECTION,
+            "text": CORRECTION
+            + (
+                " This withdrawal applies to the original audit report and its republication."
+                if continuation["republished"]
+                else ""
+            ),
         },
     )
     save("correction", correction)
@@ -217,7 +259,7 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next", ch
     save("correction-ingestion", corrected)
     assert corrected.acknowledged and corrected.batch.status == "complete", corrected
     revision_command = {
-        "command_id": "review-correction",
+        "command_id": continuation.get("revision_command", "review-correction"),
         "expected_assessment_id": assessed["assessment_id"],
     }
     revised = checkpoints.get("revised-assessment") or http(
@@ -234,7 +276,11 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next", ch
     assert http(path + "/evaluate", method="POST", payload=revision_command)["replayed"]
     history = http(path + "/assessments")
     save("history", history)
-    assert len(history["items"]) == 2 and calls() == before
+    assert (
+        sum(item["status"] == "completed" for item in history["items"])
+        == continuation["history_count"] + 2
+        and calls() == before
+    )
     old = http(path + "/evaluations/" + assessed["assessment_id"])
     assert old["freshness"] == "historical" and old["answer"] == assessed["answer"]
     return {

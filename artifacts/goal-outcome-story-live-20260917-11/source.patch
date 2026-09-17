@@ -1,0 +1,14 @@
+diff --git a/src/fyralis/semantic_loop/runtime.py b/src/fyralis/semantic_loop/runtime.py
+index 61796a9f..28f0e010 100644
+--- a/src/fyralis/semantic_loop/runtime.py
++++ b/src/fyralis/semantic_loop/runtime.py
+@@ -4272,7 +4272,8 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
+     allowed_tools = tuple(
+         tool
+         for tool in turn.allowed_tools
+-        if (tool != SemanticToolName.UPDATE_OBJECT_STATE or target_handles)
++        if tool not in {SemanticToolName.UPDATE_GOAL, SemanticToolName.LOOKUP_GOALS}
++        and (tool != SemanticToolName.UPDATE_OBJECT_STATE or target_handles)
+         and (
+             tool
+             not in {

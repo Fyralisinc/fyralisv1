@@ -1,0 +1,51 @@
+[
+  [
+    "olstev_88e6ffb031d3a9506652d1ca3ffacfa0",
+    "revise",
+    "How will Project Atlas assess the self-service workflow's expected conversion benefit?",
+    "Qualified synthesis: Attributed report: The sponsor asked to assess the self-service workflow's expected conversion benefit after the next 20 qualified opportunities finished under the same qualification policy, with pricing and customer mix checked. The August 30 assertion that this horizon had passed and that 100 subsequent outcomes had been evaluated was withdrawn as a draft projection. Original completion records and measured cohort outcomes are still needed before making that assessment.",
+    [
+      "ev_82df1b39ab0abe53459d49b224769492",
+      "ev_d52e6954039dc35e204f7581dcab6965"
+    ]
+  ],
+  [
+    "olstev_ae34e1a76f4f1338abedd9009c5eb45d",
+    "revise",
+    "What is the rollout status of Project Atlas's self-service deployment workflow?",
+    "Qualified synthesis: Attributed report: As of July 16, the self-service deployment workflow had been approved, tested, authorized, and made access-ready, with rollout available to begin. The August 30 assertion that Operations (identity unresolved) completed the approved rollout on July 17 was withdrawn on August 31 because it came from a draft projection rather than an actual audit. No completion record is available, so whether the rollout was actually executed remains unknown.",
+    [
+      "ev_82df1b39ab0abe53459d49b224769492",
+      "ev_d52e6954039dc35e204f7581dcab6965"
+    ]
+  ],
+  [
+    "olstev_c59617b688893d3b65203ee6b8544af9",
+    "revise",
+    "What enterprise conversion outcome was observed after Project Atlas's self-service rollout?",
+    "Attributed report: Attributed correction: The August 30 audit assertions of 18 conversions from 100 subsequent opportunities are withdrawn because they came from a draft projection rather than an actual audit. Actual rollout execution and later conversion outcomes are unknown; original completion records and measured cohort outcomes are needed before judging the expected benefit.",
+    [
+      "ev_d52e6954039dc35e204f7581dcab6965"
+    ]
+  ],
+  [
+    "olstev_f59fd9b7de6fd22f4dd5ed6418fa0b95",
+    "revise",
+    "What does Project Atlas currently know about the cause of enterprise deployment friction?",
+    "Qualified synthesis: Attributed report: Buyer interviews identified deployment friction as one possible cause of Project Atlas's enterprise conversion result, without establishing it as dominant. The August 30 assertions of completed rollout, 6-day deployment, and later conversion outcomes were withdrawn as draft projections, so they do not support a causal judgment. Actual execution and measured cohort outcomes remain unknown and are required before judging the workflow's expected conversion benefit.",
+    [
+      "ev_82df1b39ab0abe53459d49b224769492",
+      "ev_d52e6954039dc35e204f7581dcab6965"
+    ]
+  ],
+  [
+    "olstev_f93aa1e6ad66c99f8ac1f1ae8229068b",
+    "revise",
+    "What deployment-time improvement has the sponsor selected for Project Atlas?",
+    "Qualified synthesis: Attributed report: On July 16, Project Atlas deployment took 24 days, and the sponsor selected the self-service workflow to target deployment below 7 days. The August 30 audit assertions that Operations (identity unresolved) completed rollout and that deployment fell to 6 days were withdrawn on August 31 because they came from a draft projection rather than an actual audit. No completion record is available; actual execution and later deployment time remain unknown.",
+    [
+      "ev_82df1b39ab0abe53459d49b224769492",
+      "ev_d52e6954039dc35e204f7581dcab6965"
+    ]
+  ]
+]

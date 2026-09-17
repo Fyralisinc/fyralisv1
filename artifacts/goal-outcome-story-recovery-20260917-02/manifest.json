@@ -1,0 +1,8 @@
+{
+  "resume_from": null,
+  "republish_observation": true,
+  "boundary": "operator-assisted recovery; clone only; original failed DB unchanged; saved native output replayed through production admission",
+  "original_database": "fyralis_outcome_story_44162c6d40d4",
+  "original_run": "assimilation-batch:8f7d15955706a80f285a98024366b7d1:1",
+  "saved_final_sha256": "63cbd4295d75071665cce40ce720ec14a70632e8880d6986872f9be999e3963b"
+}

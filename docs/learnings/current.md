@@ -1,5 +1,13 @@
 # Current implementation context
 
+Updated 2026-09-17 (Outcome continuation, final assessment pending): corrected audit ingestion,
+three-layer assessment and feedback Gap/Next pass live with explicit operator-assisted recovery.
+Correction ingestion then completed normally and restored unknown execution/effects in State.
+Fixed compact inquiry repair schema generation and historical inquiry authorization after resolution;
+12 focused tests, static checks and scripted flow pass. Call 30 crossed the between-call token
+threshold: 857,654 reported input / 29,203 output, seven missing usage reports. Final reassessment
+is budget-blocked; no merge/company migration. See [canary report](../reports/goal-outcome-story-20260917.md).
+
 Updated 2026-09-17 (Next passes; report timestamp repair): live v7 returned the correct scheduled
 Action and prospective expectation; acceptance passed. Later source ingestion failed because
 human reports lacked source publication timestamps. Fixed new reports and stable/legacy replay;

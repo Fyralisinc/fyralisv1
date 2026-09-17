@@ -562,3 +562,39 @@ command lock; no new abstraction, migration or policy. Both outcome and clarific
 use this helper. Strengthen the source fixture to revise existing dated State and the canary to
 require a complete batch. Add clock-advance replay coverage. Preserve all failed originals;
 never backfill their timestamps or silently relabel these receipts as passing ingestion.
+
+### Expanded continuation authorized — 2026-09-17
+
+User requested continuation and expanded the budget, accepting the proposed 32 total calls /
+750,000 reported-input threshold. Preserve cumulative usage, including unknown usage on seven
+attempts. The harness explicitly republishes the same synthetic audit through the repaired API
+with new command IDs and current assessment-head pins; it does not count as an independent audit.
+Keep the old undated Evidence, failed batch and previous assessment. Correction/history checks
+include that existing assessment. Checkpoints stop at the republication boundary so older stages
+cannot replace missing new-stage receipts. Native calls get up to 300 seconds to finish State
+review; production defaults remain unchanged. No further runtime changes are planned.
+
+Live call 22 exposed a pre-transport repair defect: an inquiry-only compact repair retained
+Goal lookup/update tools, whose native schema projection requires State targets removed by
+compaction. Diagnostic replay in a disposable clone reproduced the exact exception with all
+provider transport blocked. Modify the existing compact-repair tool filter to exclude Goal tools:
+its eligibility already excludes Goal calls, so Goal siblings remain frozen. Add a retained
+repair-request regression through the real provider schema/parser. No schema, migration,
+configuration, public contract or new abstraction. Preserve original failed journals and native
+output; diagnostic clone rewinds are not qualification evidence. No compatibility path is added.
+
+After the live repair committed State, outcome evaluation exposed a second boundary defect:
+historical feedback authorization called the current-open-inquiry equality check. Resolving an
+inquiry therefore made the accepted Next inaccessible. Thread the existing historical mode into
+the existing inquiry reauthorization method. Historical mode checks tenant, current inquiry access
+restrictions and the frozen receipt's original Evidence visibility at the saved snapshot; it does
+not require current inquiry content/lifecycle equality. Current answer release keeps strict equality.
+Modify the store protocol, implementation and sole runtime caller; add lifecycle/revocation tests.
+No new persistence, migration, configuration or compatibility path. Preserve all prior receipts.
+
+Correction ingestion completed normally at call 30 and preserved baseline/intent while restoring
+unknown execution and outcomes. Its large native review crossed the 750,000 between-call threshold;
+final assessment was blocked before transport. Total 857,654 reported input, 30 calls. Requested
+1,000,000 threshold retaining 32 calls; do not initiate more model calls without approval. Preserve
+the failed evaluation; continuation uses a new explicit command. Completed-history assertions
+exclude retained failed attempts. Latest scripted08 story passes all mechanics in 15 simulated calls.

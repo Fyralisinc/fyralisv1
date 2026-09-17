@@ -142,3 +142,55 @@ Evidence: live-06 through live-09; scripted-05 (zero-call complete lineage repla
 No merge, deployment or company DB migration. The recovery adapter is retained only as an artifact;
 no production recovery subsystem or compatibility flag was added. Existing outcome follow-on
 TODOs remain unchanged. Current/journey, decisions, learnings and plan document these findings.
+
+## Expanded continuation and two boundary repairs
+
+The user approved continued work with an expanded budget. This continuation uses 32 cumulative
+physical calls and a 750,000 reported-input-token threshold, with a 300-second qualification-only
+provider deadline. Seven earlier attempts lack usage reports, so totals remain lower bounds.
+Batch capacity remains 20; Learning still waits for five completed batches.
+
+The new timestamped republication is explicitly the same audit, not independent corroboration.
+Call 22 completed native review, but its two inquiry resolutions omitted durability. The reduced
+repair request still advertised Goal tools, and schema generation crashed before transport because
+it no longer contained State targets. A diagnostic database copy reproduced the exact exception
+with transport prohibited. The existing compact-repair filter now excludes Goal lookup/update.
+Its eligibility already excludes Goal calls; valid Goal siblings remain frozen.
+
+Operator recovery copied the disposable database and replayed the saved native output through
+production admission. Original database `fyralis_outcome_story_44162c6d40d4` and its failed attempts
+remain intact. Recovery database `fyralis_outcome_story_recovery_0917` is explicitly modified for
+this diagnostic recovery; this is not proof of automatic retry or uninterrupted execution.
+Call 23 repaired only the two inquiry decisions. The recovered source batch is complete with
+canonical State and inquiry receipts. See `goal-outcome-story-recovery-20260917-02/` and
+`goal-outcome-story-live-20260917-11/`.
+
+Resolution then exposed an authorization bug: historical feedback required its original inquiry
+to remain open and unchanged. The existing historical mode now reaches inquiry authorization,
+which checks current compartment restrictions and original Evidence access at the saved snapshot.
+Current releases still require current inquiry equality. Store conflicts are normalized at the
+semantic boundary so changed freshness is reported as historical rather than an HTTP 500.
+No persistence, migration, production configuration or new abstraction was added.
+
+Three reduced-repair tests and nine inquiry/history/outcome-service tests passed. Changed-source
+mypy, lint/format, architecture and public contract checks passed. Diagnostic HTTP failures in
+live12–15 occurred before transport and consumed no model calls. Live16 passed three-layer
+assessment and feedback Gap/Next: deployment improvement supported, conversion improvement not
+supported in the measured episode, no universal causal conclusion, and reuse of the factual
+causal inquiry. Correction and final history/replay checks were still running at this entry.
+
+Call 30 completed correction ingestion normally, with five canonical State revisions. Inspection
+confirms the withdrawn rollout/6-day/100-opportunity claims are now unknown, preserving baseline,
+prospective target and uncertainty about actual occurrence. It required two review stages and an
+amendment over 32 review items; that single call reported 259,392 input / 6,457 output tokens.
+The cumulative total is 30 physical calls, 857,654 reported input (427,648 cached), 29,203 output.
+The between-call threshold cannot cap an in-flight provider conversation; it blocked final
+reassessment before call 31. Seven prior calls still have unknown usage. Requested approval for
+1,000,000 reported input while retaining 32 physical calls. Final reassessment/reopening/history
+remain unqualified at this entry; no merge or company migration.
+
+The budget-blocked assessment is preserved as failed. A continuation must use a new explicit
+assessment command, not overwrite/retry its frozen terminal receipt. The harness accepts that
+command in its saved continuation and counts completed assessment history separately from retained
+failed attempts. All original failures and database copies remain preserved. No temporary runtime
+path was introduced; removed unrelated Goal tools only from compact State/inquiry repairs.

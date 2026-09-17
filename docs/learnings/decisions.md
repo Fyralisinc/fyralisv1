@@ -9465,3 +9465,18 @@ are also acknowledged to prevent endless redelivery. Earlier progress statements
 publication succeeded were corrected after inspecting failed_terminal/semantic_repair_exhausted.
 A settled native review replay is not itself proof of canonical State publication. Preserve
 failed receipts and make this distinction explicit in the final proof report.
+
+### 2026-09-17 — Historical inquiry access survives lifecycle changes
+
+Outcome feedback preserves the accepted Next and its original input closure after new Evidence
+resolves an inquiry. Historical authorization must therefore verify current access restrictions
+and the receipt's original Evidence at its saved snapshot without requiring the inquiry to remain
+open/unchanged. Current answer release still requires matching current inquiry content. Thread the
+existing historical flag through the store port and normalize its conflict at the semantic boundary
+so callers can distinguish historical freshness from inaccessible history. No new history tables
+or public contract. Current compartment restrictions remain conservative for old inquiry receipts.
+
+Compact State/inquiry repairs must omit Goal write/lookup tools: these repairs already exclude
+invalid Goal calls and freeze valid siblings. Advertising unrelated tools attempted a full native
+projection without State targets and crashed before provider transport. Preserve this reduced
+repair boundary rather than broadening its authority to make schema generation succeed.

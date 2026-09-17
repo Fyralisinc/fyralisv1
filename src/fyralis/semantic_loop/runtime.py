@@ -109,6 +109,7 @@ from fyralis.semantic_loop.investigations import (
     InvestigationDecisionEffect,
     InvestigationOpenEffect,
     InvestigationStore,
+    InvestigationStoreConflict,
 )
 from fyralis.semantic_loop.journal import (
     JournalAttemptStatus,
@@ -2499,13 +2500,17 @@ class SemanticLoop:
         if inputs.inquiries:
             if self._investigation_store is None:
                 raise SemanticRunConflict("question inquiry authorization unavailable")
-            self._investigation_store.reauthorize_question_reads(
-                request.tenant_id,
-                request.principal,
-                inputs.inquiries,
-                evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
-                snapshot=request.context.snapshot,
-            )
+            try:
+                self._investigation_store.reauthorize_question_reads(
+                    request.tenant_id,
+                    request.principal,
+                    inputs.inquiries,
+                    evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
+                    snapshot=request.context.snapshot,
+                    historical=historical,
+                )
+            except InvestigationStoreConflict as error:
+                raise SemanticRunConflict(str(error)) from error
 
     def _reauthorize_investigation_context(
         self,
@@ -4272,7 +4277,8 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
     allowed_tools = tuple(
         tool
         for tool in turn.allowed_tools
-        if (tool != SemanticToolName.UPDATE_OBJECT_STATE or target_handles)
+        if tool not in {SemanticToolName.UPDATE_GOAL, SemanticToolName.LOOKUP_GOALS}
+        and (tool != SemanticToolName.UPDATE_OBJECT_STATE or target_handles)
         and (
             tool
             not in {

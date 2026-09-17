@@ -1,5 +1,22 @@
 # Implementation journey
 
+### 2026-09-17 — Outcome correction reaches State; final assessment budget-blocked
+
+Expanded the authorized canary to 32 calls/750,000 reported input. Reproduced a pre-transport
+inquiry repair schema crash in a transport-blocked diagnostic clone; removed unrelated Goal tools
+from compact repair scope. An explicit recovery copy replayed the saved native output and call 23
+completed canonical State/inquiry publication. Original failed DB/journals remain untouched.
+Resolution exposed current-open inquiry equality in historical feedback authorization. Threaded
+existing historical mode through the inquiry store, preserving current compartment/original Evidence
+checks and current-release equality. Normalized store conflicts at the semantic boundary.
+Twelve focused tests and static checks pass. Live assessment and reused factual Next inquiry pass;
+call 30 normally committed correction State, restoring uncertainty without false nonoccurrence.
+Its 259,392 input tokens crossed the between-call threshold (857,654 cumulative reported input;
+seven earlier unknown usage reports). Final assessment stopped before transport; preserved its failed
+receipt and requested a 1,000,000 threshold with the same 32-call cap. No merge/company migration.
+Added plan/report/decision/lesson records. Existing automatic-evaluation deferrals are unchanged;
+no new subsystem or compatibility path was added. Current and historical proof artifacts preserved.
+
 Updated 2026-09-17 (Next passes; report timestamp repair): live v7 returned the correct scheduled
 Action and prospective expectation; acceptance passed. Later source ingestion failed because
 human reports lacked source publication timestamps. Fixed new reports and stable/legacy replay;

@@ -1,0 +1,201 @@
+{
+  "acknowledged": true,
+  "batch": {
+    "batch_id": "ea2aa53e81d539ff4ecde74f605a8cc9",
+    "completed_at": "2026-07-16T17:45:00+05:45",
+    "created_at": "2026-07-16T17:45:00+05:45",
+    "current_attempt": {
+      "attempt_number": 1,
+      "error_code": null,
+      "finished_at": "2026-07-16T17:45:00+05:45",
+      "outcome": {
+        "abstain": null,
+        "answer": null,
+        "answer_citations": [],
+        "answer_search_coverage": null,
+        "disposition": "completed_with_writes",
+        "error_code": null,
+        "goal_receipt": {
+          "semantic_run_id": "assimilation-batch:9a077b2b978e40e7273aaf662c2f3c45:1",
+          "tenant_id": "goal-source-pilot",
+          "versions": [
+            {
+              "access_scope_digest": "75751313f829b84140045de0b3ab721b5475828c0b1e39e88ee3a7cde4dd2997",
+              "close_reason": null,
+              "created_at": "2026-07-16T12:00:00Z",
+              "desired_state": "Improve Atlas enterprise conversion above the measured 18 percent baseline.",
+              "effect_digest": "d986f965113637b98f6ef3145b5b9f1828b9be4c9ca7ceecb4e738cdb428d0f7",
+              "effective_at": null,
+              "expected_version": 0,
+              "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+              "grounded_object_ids": [
+                "obj_2262423c2ee52720d0f88ab19e9db05d",
+                "obj_c691516c6923ee8cb42959c937c08188"
+              ],
+              "inherit_prior_support": false,
+              "operation": "add",
+              "operation_evidence_ids": [
+                "ev_82df1b39ab0abe53459d49b224769492"
+              ],
+              "ordinal": 1,
+              "owner_object_id": "obj_c691516c6923ee8cb42959c937c08188",
+              "predecessor_version_id": null,
+              "publication_sequence": 1,
+              "reason": "CEO-approved declaration establishes Rook Systems' pursuit.",
+              "semantic_run_id": "assimilation-batch:9a077b2b978e40e7273aaf662c2f3c45:1",
+              "standing": "declared",
+              "status": "active",
+              "supporting_evidence_ids": [
+                "ev_82df1b39ab0abe53459d49b224769492"
+              ],
+              "tenant_id": "goal-source-pilot",
+              "version": 1,
+              "version_id": "goalv_5a90da1c8b321aeb9c87b0fcbefc5cb5"
+            }
+          ]
+        },
+        "investigation_receipt": null,
+        "memory_commit": null,
+        "mode": "assimilate",
+        "no_change": null,
+        "object_state_receipt": {
+          "supports": [],
+          "updates": [
+            {
+              "effect_digest": "4f1a488df4f4fc4501ef67a70f881d1ebfe36243511f2feed95810717ef828cd",
+              "object_id": "obj_2262423c2ee52720d0f88ab19e9db05d",
+              "state_version": 1
+            }
+          ]
+        },
+        "protocol_corrections": 0,
+        "rejected_noncanonical_calls": [],
+        "repairs": 0,
+        "replayed": false,
+        "searches": 0,
+        "semantic_calls": 1,
+        "semantic_repairs": 0,
+        "semantic_run_id": "assimilation-batch:9a077b2b978e40e7273aaf662c2f3c45:1",
+        "tenant_id": "goal-source-pilot",
+        "trigger_accounting": [
+          {
+            "disposition": "contributed",
+            "evidence_id": "ev_82df1b39ab0abe53459d49b224769492"
+          }
+        ]
+      },
+      "retrieval_snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "75751313f829b84140045de0b3ab721b5475828c0b1e39e88ee3a7cde4dd2997",
+        "binding_cutoff_sequence": 2,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 1,
+        "frozen_at": "2026-07-16T17:45:00+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 2,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "assimilation-batch:9a077b2b978e40e7273aaf662c2f3c45:1",
+        "semantic_cutoff_version": 0
+      },
+      "semantic_run_id": "assimilation-batch:9a077b2b978e40e7273aaf662c2f3c45:1",
+      "started_at": "2026-07-16T17:45:00+05:45",
+      "status": "complete"
+    },
+    "last_error_code": null,
+    "members": [
+      {
+        "event_id": "route_65a997f4a7b0c4a3ce7ef4f61566fe93",
+        "evidence_id": "ev_82df1b39ab0abe53459d49b224769492",
+        "ordinal": 1,
+        "routed_at": "2026-07-16T17:45:00+05:45"
+      }
+    ],
+    "policy_id": "shared-identity-batch-v1",
+    "status": "complete",
+    "target_size": 1,
+    "tenant_id": "goal-source-pilot",
+    "terminal_outcome": {
+      "abstain": null,
+      "answer": null,
+      "answer_citations": [],
+      "answer_search_coverage": null,
+      "disposition": "completed_with_writes",
+      "error_code": null,
+      "goal_receipt": {
+        "semantic_run_id": "assimilation-batch:9a077b2b978e40e7273aaf662c2f3c45:1",
+        "tenant_id": "goal-source-pilot",
+        "versions": [
+          {
+            "access_scope_digest": "75751313f829b84140045de0b3ab721b5475828c0b1e39e88ee3a7cde4dd2997",
+            "close_reason": null,
+            "created_at": "2026-07-16T12:00:00Z",
+            "desired_state": "Improve Atlas enterprise conversion above the measured 18 percent baseline.",
+            "effect_digest": "d986f965113637b98f6ef3145b5b9f1828b9be4c9ca7ceecb4e738cdb428d0f7",
+            "effective_at": null,
+            "expected_version": 0,
+            "goal_id": "goal:36847335890ae158e00ebb76afe25c67",
+            "grounded_object_ids": [
+              "obj_2262423c2ee52720d0f88ab19e9db05d",
+              "obj_c691516c6923ee8cb42959c937c08188"
+            ],
+            "inherit_prior_support": false,
+            "operation": "add",
+            "operation_evidence_ids": [
+              "ev_82df1b39ab0abe53459d49b224769492"
+            ],
+            "ordinal": 1,
+            "owner_object_id": "obj_c691516c6923ee8cb42959c937c08188",
+            "predecessor_version_id": null,
+            "publication_sequence": 1,
+            "reason": "CEO-approved declaration establishes Rook Systems' pursuit.",
+            "semantic_run_id": "assimilation-batch:9a077b2b978e40e7273aaf662c2f3c45:1",
+            "standing": "declared",
+            "status": "active",
+            "supporting_evidence_ids": [
+              "ev_82df1b39ab0abe53459d49b224769492"
+            ],
+            "tenant_id": "goal-source-pilot",
+            "version": 1,
+            "version_id": "goalv_5a90da1c8b321aeb9c87b0fcbefc5cb5"
+          }
+        ]
+      },
+      "investigation_receipt": null,
+      "memory_commit": null,
+      "mode": "assimilate",
+      "no_change": null,
+      "object_state_receipt": {
+        "supports": [],
+        "updates": [
+          {
+            "effect_digest": "4f1a488df4f4fc4501ef67a70f881d1ebfe36243511f2feed95810717ef828cd",
+            "object_id": "obj_2262423c2ee52720d0f88ab19e9db05d",
+            "state_version": 1
+          }
+        ]
+      },
+      "protocol_corrections": 0,
+      "rejected_noncanonical_calls": [],
+      "repairs": 0,
+      "replayed": false,
+      "searches": 0,
+      "semantic_calls": 1,
+      "semantic_repairs": 0,
+      "semantic_run_id": "assimilation-batch:9a077b2b978e40e7273aaf662c2f3c45:1",
+      "tenant_id": "goal-source-pilot",
+      "trigger_accounting": [
+        {
+          "disposition": "contributed",
+          "evidence_id": "ev_82df1b39ab0abe53459d49b224769492"
+        }
+      ]
+    },
+    "updated_at": "2026-07-16T17:45:00+05:45",
+    "workflow_id": "assimilation-batch:ea2aa53e81d539ff4ecde74f605a8cc9"
+  },
+  "replayed": false
+}

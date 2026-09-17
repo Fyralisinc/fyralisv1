@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--receipts", type=Path, required=True)
     parser.add_argument("--resume-from", type=Path)
     parser.add_argument("--scripted", action="store_true")
+    parser.add_argument("--republish-observation", action="store_true")
     args = parser.parse_args()
     root = args.receipts.resolve()
     root.mkdir(parents=True, exist_ok=False)
@@ -34,7 +35,7 @@ def main():
             value = value.model_dump(mode="json")
         (root / name).write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
 
-    budget = ConversationBudget(calls=24, input_bytes=1_600_000, input_tokens=500_000)
+    budget = ConversationBudget(calls=32, input_bytes=1_600_000, input_tokens=750_000)
     if args.resume_from is not None:
         budget.usage = ConversationUsage(
             **json.loads((args.resume_from / "usage.json").read_text())
@@ -84,7 +85,7 @@ def main():
             save("usage.json", budget.snapshot())
 
     model = CodexCliProvider(
-        CodexCliConfig(timeout_seconds=180),
+        CodexCliConfig(timeout_seconds=300),
         runner=runner,
         tool_runner=runner,
         mcp_event_sink=event,
@@ -150,10 +151,11 @@ def main():
         "manifest.json",
         {
             "head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-            "max_calls": 24,
-            "timeout_seconds": 180,
-            "input_token_threshold": 500000,
+            "max_calls": 32,
+            "timeout_seconds": 300,
+            "input_token_threshold": 750000,
             "resume_from": str(args.resume_from.resolve()) if args.resume_from else None,
+            "republish_observation": args.republish_observation,
             "batch_size": 20,
             "boundary": (
                 "Synthetic source discovery through HTTP outcome/correction and feedback; "
@@ -222,6 +224,7 @@ def main():
         if json.loads((parent / "database.json").read_text())["database"] != database:
             raise ValueError("Checkpoint belongs to another database")
         for name in (
+            "continuation",
             "draft",
             "accepted",
             "observation",
@@ -235,8 +238,11 @@ def main():
             path = parent / (name + ".json")
             if name not in checkpoints and path.exists():
                 checkpoints[name] = json.loads(path.read_text())
-        previous = json.loads((parent / "manifest.json").read_text()).get("resume_from")
-        parent = Path(previous) if previous else None
+        manifest = json.loads((parent / "manifest.json").read_text())
+        previous = manifest.get("resume_from")
+        parent = Path(previous) if previous and not manifest.get("republish_observation") else None
+    if args.republish_observation:
+        checkpoints = {k: v for k, v in checkpoints.items() if k in {"draft", "accepted"}}
     try:
         result = run_story(
             connect,
@@ -245,6 +251,7 @@ def main():
             calls=calls,
             next_command_id=(root.name + ":next") if args.resume_from else "initial-next",
             checkpoints=checkpoints,
+            republish_observation=args.republish_observation,
         )
         save("checks.json", result)
     except Exception as error:
