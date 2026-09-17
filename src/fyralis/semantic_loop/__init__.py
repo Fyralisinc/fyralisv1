@@ -24,6 +24,10 @@ from fyralis.semantic_loop.authority import (
     AuthorityStatus,
     authority_is_active,
 )
+from fyralis.semantic_loop.authority_store import (
+    AuthorityBindingConflict,
+    PostgresAuthorityBindingStore,
+)
 from fyralis.semantic_loop.belief_reconciliation import (
     BeliefReconciliationModel,
     BeliefReconciliationOutput,
@@ -258,6 +262,7 @@ __all__ = [
     "AnswerSearchCoverage",
     "AnswerSegment",
     "AuthorityBinding",
+    "AuthorityBindingConflict",
     "AuthorityBindingVersion",
     "AuthorityScope",
     "AuthorityStatus",
@@ -358,6 +363,7 @@ __all__ = [
     "ObjectLocalStateRecord",
     "ObjectLocalStateRevisionSupportMode",
     "PayloadRenderer",
+    "PostgresAuthorityBindingStore",
     "PostgresGoalGraphStore",
     "PostgresGoalStore",
     "PostgresInvestigationStore",

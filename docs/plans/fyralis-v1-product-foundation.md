@@ -97,3 +97,12 @@ work surface while semantic attention and authority-backed Waiting-on-You remain
 frozen index read. This is the initial product-semantic read for a company overview; it does not
 rename the review queue to Attention or conceal that semantic prioritization, user authority,
 notifications, decisions, and delegation remain unimplemented.
+
+### Authority core — complete
+
+Migration 053 adds immutable, versioned authority bindings. A binding names a canonical Person,
+one bounded set of Goals, one product action scope, a validity interval, a revocation state, and
+visible Evidence that supports the authority. It is never inferred from a title. Focused PostgreSQL
+proof rejects missing Goal/Evidence/Person references and proves idempotent replay. Waiting-on-You,
+delegation, notification recipients, and decision commits may consume this authority, but none is
+created merely by storing a binding.

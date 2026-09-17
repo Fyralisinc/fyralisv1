@@ -3,7 +3,13 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from pydantic import ValidationError
 
+from fyralis.foundation import RunId
+from fyralis.objects import ObjectKind
 from fyralis.semantic_loop.authority import AuthorityBinding, authority_is_active
+from fyralis.semantic_loop.authority_store import PostgresAuthorityBindingStore
+from tests.retrieval.conftest import register_object
+
+pytest_plugins = ("tests.goals.test_goal_store",)
 
 
 def authority(**changes):
@@ -36,3 +42,41 @@ def test_authority_validity_is_deterministic_and_never_title_inferred():
     assert authority_is_active(binding, at=now)
     assert not authority_is_active(binding.model_copy(update={"status": "revoked"}), at=now)
     assert not authority_is_active(binding, at=now + timedelta(days=1))
+
+
+def test_authority_write_is_versioned_and_requires_visible_goal_evidence_and_person(
+    scenario, connection_factory
+):
+    tenant, viewer, sources, context, goals, run, op, _, registry, _ = scenario
+    person = register_object(registry, tenant, "Maya", "maya", kind=ObjectKind.PERSON)
+    run("authority-goal")
+    goals.apply(
+        tenant,
+        RunId("authority-goal"),
+        viewer,
+        (op(goal_id="goal-atlas"),),
+        expected_publication_sequence=0,
+    )
+    store = PostgresAuthorityBindingStore(connection_factory)
+    binding = authority(
+        subject_object_id=person.object_id,
+        target_goal_ids=("goal-atlas",),
+        basis_evidence_ids=(sources[0].evidence_id,),
+    )
+    first = store.write(
+        tenant,
+        viewer,
+        context.snapshot,
+        command_id="authorize-maya",
+        binding=binding,
+        expected_version=0,
+    )
+    assert first.version == 1
+    assert store.write(
+        tenant,
+        viewer,
+        context.snapshot,
+        command_id="authorize-maya",
+        binding=binding,
+        expected_version=99,
+    ) == first

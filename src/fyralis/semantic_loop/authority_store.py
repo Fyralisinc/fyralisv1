@@ -1,0 +1,148 @@
+"""Authorized persistence for explicit Goal-scoped authority bindings."""
+
+import hashlib
+from collections.abc import Callable
+from typing import Any
+
+from psycopg import Connection
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+from fyralis.evidence import EvidenceLedger
+from fyralis.foundation import PrincipalContext, TenantId
+from fyralis.objects import ObjectKind, ObjectRegistry
+from fyralis.retrieval import RetrievalSnapshot
+from fyralis.semantic_loop.authority import AuthorityBinding, AuthorityBindingVersion
+from fyralis.semantic_loop.goal_store import PostgresGoalStore
+
+
+class AuthorityBindingConflict(ValueError):
+    pass
+
+
+class PostgresAuthorityBindingStore:
+    def __init__(self, connect: Callable[[], Connection[Any]]) -> None:
+        self._connect = connect
+        self._goals = PostgresGoalStore(connect)
+        self._evidence = EvidenceLedger(connect)
+        self._objects = ObjectRegistry(connect, self._evidence)
+
+    def write(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        *,
+        command_id: str,
+        binding: AuthorityBinding,
+        expected_version: int,
+    ) -> AuthorityBindingVersion:
+        self._validate_references(tenant_id, principal, snapshot, binding)
+        digest = hashlib.sha256(binding.model_dump_json().encode()).hexdigest()
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            cursor.execute(
+                "SELECT binding_id,version,request_digest "
+                "FROM semantic_runs.authority_binding_commands "
+                "WHERE tenant_id=%s AND principal_id=%s AND command_id=%s",
+                (str(tenant_id), str(principal.principal_id), command_id),
+            )
+            replay = cursor.fetchone()
+            if replay is not None:
+                if (replay["binding_id"], replay["request_digest"]) != (
+                    binding.binding_id,
+                    digest,
+                ):
+                    raise AuthorityBindingConflict("Authority command changed")
+                return self._version(cursor, tenant_id, binding.binding_id, int(replay["version"]))
+            current = self._current_version(cursor, tenant_id, binding.binding_id)
+            if current != expected_version:
+                raise AuthorityBindingConflict("Authority binding version changed")
+            version = current + 1
+            cursor.execute(
+                "INSERT INTO semantic_runs.authority_binding_versions "
+                "(tenant_id,binding_id,version,subject_object_id,authority_scope,status,"
+                "target_goal_ids,basis_evidence_ids,record) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                (
+                    str(tenant_id),
+                    binding.binding_id,
+                    version,
+                    str(binding.subject_object_id),
+                    binding.scope,
+                    binding.status,
+                    list(binding.target_goal_ids),
+                    [str(item) for item in binding.basis_evidence_ids],
+                    Jsonb(binding.model_dump(mode="json")),
+                ),
+            )
+            cursor.execute(
+                "INSERT INTO semantic_runs.authority_binding_commands "
+                "(tenant_id,principal_id,command_id,binding_id,version,request_digest) "
+                "VALUES (%s,%s,%s,%s,%s,%s)",
+                (
+                    str(tenant_id),
+                    str(principal.principal_id),
+                    command_id,
+                    binding.binding_id,
+                    version,
+                    digest,
+                ),
+            )
+            return self._version(cursor, tenant_id, binding.binding_id, version)
+
+    def _validate_references(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        binding: AuthorityBinding,
+    ) -> None:
+        selected = self._goals.load(
+            tenant_id,
+            principal,
+            snapshot,
+            goal_ids=binding.target_goal_ids,
+            limit=len(binding.target_goal_ids),
+        )
+        if {item.goal_id for item in selected.goals} != set(binding.target_goal_ids):
+            raise AuthorityBindingConflict("Authority targets are absent or inaccessible")
+        evidence = self._evidence.get_many(tenant_id, binding.basis_evidence_ids, principal)
+        if {item.evidence_id for item in evidence} != set(binding.basis_evidence_ids):
+            raise AuthorityBindingConflict("Authority basis Evidence is absent or inaccessible")
+        subject = self._objects.get(tenant_id, binding.subject_object_id, principal)
+        if subject is None or subject.kind != ObjectKind.PERSON:
+            raise AuthorityBindingConflict("Authority subject must be a Person Object")
+
+    @staticmethod
+    def _current_version(cursor: Any, tenant_id: TenantId, binding_id: str) -> int:
+        cursor.execute(
+            "SELECT COALESCE(max(version),0) AS version "
+            "FROM semantic_runs.authority_binding_versions WHERE tenant_id=%s AND binding_id=%s",
+            (str(tenant_id), binding_id),
+        )
+        return int(cursor.fetchone()["version"])
+
+    @staticmethod
+    def _version(
+        cursor: Any, tenant_id: TenantId, binding_id: str, version: int
+    ) -> AuthorityBindingVersion:
+        cursor.execute(
+            "SELECT record,version,created_at FROM semantic_runs.authority_binding_versions "
+            "WHERE tenant_id=%s AND binding_id=%s AND version=%s",
+            (str(tenant_id), binding_id, version),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise AuthorityBindingConflict("Authority command receipt is absent")
+        record = dict(row["record"])
+        record["target_goal_ids"] = tuple(record["target_goal_ids"])
+        record["basis_evidence_ids"] = tuple(record["basis_evidence_ids"])
+        return AuthorityBindingVersion.model_validate(
+            {**record, "version": row["version"], "created_at": row["created_at"]}
+        )
+
+
+__all__ = ["AuthorityBindingConflict", "PostgresAuthorityBindingStore"]
