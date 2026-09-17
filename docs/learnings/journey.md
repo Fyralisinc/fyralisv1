@@ -1,5 +1,19 @@
 # Implementation journey
 
+### 2026-09-17 — Outcome live semantic gate passed within 32 calls
+
+User approved 1,000,000 reported input with the unchanged 32-call cap. Calls 31–32 completed final
+reassessment from original Evidence Search: execution unknown, both effects inconclusive, expectation
+reopened with its original prediction unchanged. History retains three completed assessments and the
+budget-blocked failure; exact-command replay adds no calls. Correction State rejected the inquiry
+whose premise was withdrawn. Review05 records a passed single-story semantic gate with explicit
+operator-assisted audit recovery, not uninterrupted automatic retry or production qualification.
+Final total: 891,133 reported input (427,648 cached), 30,974 output; seven earlier unknown reports.
+Prepared the passing candidate for the authorized local-main fast-forward. Company migration remains
+prepared only. Updated report/runbook/current/plan; prior decision and lesson entries cover the two
+boundary fixes. Existing TODO deferrals unchanged. Removed unrelated compact-repair Goal tools;
+all failed receipts, databases and historical assessments preserved; no compatibility path added.
+
 ### 2026-09-17 — Outcome correction reaches State; final assessment budget-blocked
 
 Expanded the authorized canary to 32 calls/750,000 reported input. Reproduced a pre-transport

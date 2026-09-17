@@ -1,5 +1,13 @@
 # Current implementation context
 
+Updated 2026-09-17 (Outcome story passed): synthetic live source/Goal/Gap/Next, outcome assessment,
+feedback, correction, reopening, immutable history and no-call replay pass semantic review.
+Audit ingestion used explicit operator-assisted recovery; correction ingestion completed normally.
+Three completed assessments plus the budget-blocked failure are preserved. Final campaign: 32 calls,
+891,133 reported input / 30,974 output, seven unknown prior usage reports. Twelve focused tests,
+scripted complete flow and static checks pass. Local-main semantic merge gate met; company migration
+remains prepared only. No production/automatic-recovery claim. See [final report](../reports/goal-outcome-story-20260917.md).
+
 Updated 2026-09-17 (Outcome continuation, final assessment pending): corrected audit ingestion,
 three-layer assessment and feedback Gap/Next pass live with explicit operator-assisted recovery.
 Correction ingestion then completed normally and restored unknown execution/effects in State.

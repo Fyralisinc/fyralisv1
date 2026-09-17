@@ -1,0 +1,8 @@
+{
+  "evaluation_command": "goal-outcome-story-live-20260917-10:next:evaluate",
+  "history_count": 1,
+  "prior_assessment_id": "goal-outcome:f56a9aa3bb2a510fe6cbc586b5c66bb0",
+  "report_command": "goal-outcome-story-live-20260917-10:next:report",
+  "republished": true,
+  "revision_command": "review-correction-final-20260917"
+}

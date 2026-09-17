@@ -1,7 +1,7 @@
 # Outcome Feedback company migration preparation
 
-Prepared only. The live semantic merge gate is still open; no company migration was performed.
-Use the reviewed candidate only after that gate passes and its commit is merged. Preserve the
+Prepared only. The synthetic live semantic gate passed with operator-assisted recovery; no company
+migration was performed. Use the reviewed candidate only after its commit is merged. Preserve the
 company database and historical migrations. This change adds `semantic_runs/051_goal_outcomes.sql`
 after the existing Next migration; the migration runner applies the complete ordered bundle and
 checks historical bytes. Do not cherry-pick SQL files or change old migrations.

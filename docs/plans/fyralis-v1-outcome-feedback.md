@@ -598,3 +598,14 @@ final assessment was blocked before transport. Total 857,654 reported input, 30 
 1,000,000 threshold retaining 32 calls; do not initiate more model calls without approval. Preserve
 the failed evaluation; continuation uses a new explicit command. Completed-history assertions
 exclude retained failed attempts. Latest scripted08 story passes all mechanics in 15 simulated calls.
+
+User explicitly approved 1,000,000 reported input with the unchanged 32-call cap. Continue from
+live16 using a new final-assessment command. Existing report/correction ingestion and prior
+assessment/feedback checkpoints replay; no new source or database rewind. Preserve failed
+budget-blocked command and all other original receipts.
+
+Final calls 31–32 passed correction reassessment, reopening, immutable history and no-call replay.
+Manual semantic review05 passes the scoped synthetic story with explicit operator-assisted recovery;
+merge gate met for that boundary. Final usage 891,133 reported input / 30,974 output, seven unknown
+prior reports. No more paid calls, company migration or deployment. Keep automatic evaluation and
+experience-indexing deferrals unchanged. All historical failures and copy-recovery evidence retained.

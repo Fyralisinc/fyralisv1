@@ -35,7 +35,7 @@ def main():
             value = value.model_dump(mode="json")
         (root / name).write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
 
-    budget = ConversationBudget(calls=32, input_bytes=1_600_000, input_tokens=750_000)
+    budget = ConversationBudget(calls=32, input_bytes=1_600_000, input_tokens=1_000_000)
     if args.resume_from is not None:
         budget.usage = ConversationUsage(
             **json.loads((args.resume_from / "usage.json").read_text())
@@ -153,7 +153,7 @@ def main():
             "head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
             "max_calls": 32,
             "timeout_seconds": 300,
-            "input_token_threshold": 750000,
+            "input_token_threshold": 1000000,
             "resume_from": str(args.resume_from.resolve()) if args.resume_from else None,
             "republish_observation": args.republish_observation,
             "batch_size": 20,

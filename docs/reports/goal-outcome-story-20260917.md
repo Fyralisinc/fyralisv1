@@ -1,6 +1,6 @@
 # Outcome source-to-feedback canary — 2026-09-17
 
-Status: **live qualification incomplete; merge gate not met**. Candidate branch
+Status: **synthetic live story passed with operator-assisted recovery; semantic merge gate met**. Candidate branch
 `codex/outcome-feedback`, starting HEAD `1eac9f68`. No company database changes.
 
 ## What executed
@@ -194,3 +194,30 @@ assessment command, not overwrite/retry its frozen terminal receipt. The harness
 command in its saved continuation and counts completed assessment history separately from retained
 failed attempts. All original failures and database copies remain preserved. No temporary runtime
 path was introduced; removed unrelated Goal tools only from compact State/inquiry repairs.
+
+## Final result — semantic gate passed
+
+After explicit approval of the 1,000,000-input threshold, calls 31–32 completed the final assessment
+using original Evidence Search. Execution is unknown; immediate and parent effects are inconclusive;
+the expectation reopens unchanged. The corrected State also rejected the causal inquiry whose
+premise was withdrawn. Three completed assessments remain (including the earlier incomplete-State
+assessment), plus the budget-blocked failed attempt. Earlier answers are unchanged/historical.
+Exact-command replay used zero additional model calls. Manual review passed in
+`artifacts/goal-outcome-story-review-20260917-05/review.json`; live17 contains final receipts.
+The scripted08 full story and 12 focused tests passed; static checks passed.
+
+Final campaign totals: **32 physical calls; 891,133 reported input tokens, including 427,648 cached;
+30,974 output tokens**. Seven earlier attempts still have unknown usage. No further paid calls.
+These are provider-reported model totals, not Codex task usage or dollar charges. The final two
+calls used 33,479 input tokens. The earlier 750,000 threshold was crossed inside call 30 and then
+blocked subsequent transport until the user raised it; a between-call threshold is not a hard
+in-flight token ceiling.
+
+The semantic gate is met for this one synthetic story, including real discovery/binding and
+Evidence Search. Audit ingestion needed explicit operator-assisted recovery in a database copy;
+correction ingestion completed normally. Saved failures still produce honest incomplete-coverage
+warnings. This does not prove uninterrupted automatic recovery, broader company quality, Learning,
+deployment or production operation. Company migration remains prepared only. Removed unrelated
+Goal tools from compact repairs; preserved all original databases, failed receipts and assessment
+history. No temporary compatibility path or new subsystem remains to clean up. Existing automatic
+outcome evaluation and experience-indexing deferrals remain unchanged.
