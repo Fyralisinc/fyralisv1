@@ -52,6 +52,7 @@ from fyralis.entity_resolution.types import (
     ReviewDecisionId,
     ReviewDisposition,
 )
+from fyralis.evidence import EvidenceReader
 from fyralis.foundation import ObjectId, PrincipalContext, TenantId
 from fyralis.objects import (
     BindEvidenceRequest,
@@ -68,12 +69,12 @@ from fyralis.objects import (
 )
 
 _PROMOTION_QUALIFICATION_DIGEST = (
-    "5624ec8c0696ab4ddf467272b9a6b07d7dd7520b712ea12e72250a8de6452eec"
+    "c7661fbc3dac2e152fef9e4788ce3458fdc4b46bd0f34dbebbf48466f47c21ef"
 )
 
 QUALIFIED_PROVISIONAL_PROMOTION_POLICY = ProvisionalPromotionPolicy(
     policy_id="zero-seed-provisional-promotion",
-    policy_version="1",
+    policy_version="2",
     qualification_digest=_PROMOTION_QUALIFICATION_DIGEST,
     rules=tuple(
         sorted(
@@ -133,6 +134,7 @@ class ProvisionalPromotionService:
         review_store: ReviewStore,
         object_registry: _PromotionObjectRegistry,
         *,
+        evidence_reader: EvidenceReader | None = None,
         profiles: SourceIdentityProfileCatalog = DEFAULT_SOURCE_IDENTITY_PROFILES,
         policy: ProvisionalPromotionPolicy = QUALIFIED_PROVISIONAL_PROMOTION_POLICY,
         resolver_version: str = "provisional-promotion-v1",
@@ -144,6 +146,7 @@ class ProvisionalPromotionService:
         self._extractions = extraction_reader
         self._reviews = review_store
         self._objects = object_registry
+        self._evidence = evidence_reader
         self._profiles = profiles
         self._policy = policy
         self._policy_digest = provisional_promotion_policy_digest(policy)
@@ -188,28 +191,50 @@ class ProvisionalPromotionService:
             sorted({item.evidence_id for _, item in observations}, key=str)
         )
         independence_keys = {item.independence_key for _, item in observations}
+        source_instances = self._source_instances(observations, request.principal)
         rule = self._rule(provisional.source_profile_id, provisional.candidate_kind)
         every_observation_verified = len(references) == 1 and all(
             self._verified_reference(member, observation, request.principal) == references[0]
             for member, observation in observations
         )
-        qualified = rule.single_verified_identifier_allowed and every_observation_verified
-        if not rule.single_verified_identifier_allowed:
-            reason = "source and Object kind require reviewed promotion"
-        elif not references:
-            reason = "no promotion-qualified source-native identifier"
-        elif len(references) > 1:
-            reason = "conflicting verified source-native identifiers require review"
-        elif not every_observation_verified:
-            reason = "not every consolidated observation proves the same native identifier"
-        else:
+        native_qualified = (
+            rule.single_verified_identifier_allowed and every_observation_verified
+        )
+        independent_qualified = (
+            rule.independent_evidence_allowed
+            and len(independence_keys) >= rule.minimum_independent_source_items
+            and len(source_instances) >= rule.minimum_source_instances
+            and len(references) <= 1
+        )
+        if native_qualified:
+            basis = PromotionAuthorizationBasis.QUALIFIED_NATIVE_IDENTIFIER
             reason = "one verified native identifier qualifies automatic promotion"
+        elif independent_qualified:
+            basis = PromotionAuthorizationBasis.QUALIFIED_INDEPENDENT_EVIDENCE
+            reason = "qualified independent Evidence across source instances"
+        elif len(references) > 1:
+            basis = None
+            reason = "conflicting verified source-native identifiers remain ambiguous"
+        elif not rule.independent_evidence_allowed:
+            basis = None
+            reason = "source and Object kind do not allow independent-Evidence promotion"
+        elif len(independence_keys) < rule.minimum_independent_source_items:
+            basis = None
+            reason = "insufficient independent source items for automatic promotion"
+        elif len(source_instances) < rule.minimum_source_instances:
+            basis = None
+            reason = "insufficient source-instance diversity for automatic promotion"
+        else:
+            basis = None
+            reason = "provisional identity remains ambiguous"
         return PromotionEvidenceSummary(
             provisional_identity_id=provisional.provisional_identity_id,
             evidence_ids=evidence_ids,
             independent_source_item_count=len(independence_keys),
+            source_instance_count=len(source_instances),
             verified_source_references=references,
-            qualified_for_automatic_promotion=qualified,
+            qualified_for_automatic_promotion=basis is not None,
+            authorization_basis=basis,
             qualification_reason=reason,
         )
 
@@ -253,8 +278,14 @@ class ProvisionalPromotionService:
             )
             if not summary.qualified_for_automatic_promotion:
                 raise ProvisionalPromotionRejected(summary.qualification_reason)
-            basis = PromotionAuthorizationBasis.QUALIFIED_NATIVE_IDENTIFIER
-            registration_reference = summary.verified_source_references[0]
+            if summary.authorization_basis is None:
+                raise ProvisionalPromotionRejected("qualified promotion lost its basis")
+            basis = summary.authorization_basis
+            registration_reference = (
+                summary.verified_source_references[0]
+                if basis == PromotionAuthorizationBasis.QUALIFIED_NATIVE_IDENTIFIER
+                else None
+            )
         resolution_kind = (
             ProvisionalResolutionKind.PROMOTE_NEW_OBJECT
             if request.target_object_id is None
@@ -632,6 +663,28 @@ class ProvisionalPromotionService:
                 "provisional resolution family exceeds the 64-observation bound"
             )
         return observations
+
+    def _source_instances(
+        self,
+        observations: tuple[tuple[ProvisionalIdentity, ProvisionalObservation], ...],
+        principal: PrincipalContext,
+    ) -> set[str]:
+        if self._evidence is None:
+            return {
+                observation.independence_key.split(":", 1)[0]
+                for _, observation in observations
+            }
+        source_instances: set[str] = set()
+        for member, observation in observations:
+            evidence = self._evidence.get(
+                member.tenant_id,
+                observation.evidence_id,
+                principal,
+            )
+            if evidence is None:
+                raise EvidenceNotAccessible("promotion Evidence is not visible")
+            source_instances.add(str(evidence.candidate.source_instance_id))
+        return source_instances
 
     def _verified_reference(
         self,

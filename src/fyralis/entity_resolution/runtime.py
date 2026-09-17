@@ -11,6 +11,9 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
 
+from fyralis.entity_resolution.ambiguity import AmbiguityResolutionService
+from fyralis.entity_resolution.ambiguity_effects import AmbiguityEffectRouter
+from fyralis.entity_resolution.api import AmbiguityStore
 from fyralis.entity_resolution.candidates import CandidateGenerationService
 from fyralis.entity_resolution.contextual import ContextualShadowService
 from fyralis.entity_resolution.errors import (
@@ -20,13 +23,16 @@ from fyralis.entity_resolution.errors import (
 )
 from fyralis.entity_resolution.exact_binding import ExactBindingService
 from fyralis.entity_resolution.extraction import MentionExtractionService
+from fyralis.entity_resolution.payload import ambiguity_case_id_for
 from fyralis.entity_resolution.profiles import SourceIdentityProfileCatalog
 from fyralis.entity_resolution.promotion import ProvisionalPromotionService
 from fyralis.entity_resolution.provisional import ProvisionalIdentityService
 from fyralis.entity_resolution.qualified_contextual import QualifiedContextualLinkService
-from fyralis.entity_resolution.review import ReviewService
 from fyralis.entity_resolution.types import (
+    AmbiguityCandidateReference,
+    AmbiguityReason,
     BindMentionObservationRequest,
+    CandidateSet,
     CommitContextualLinkRequest,
     ContextualShadowReceipt,
     EntityResolutionObservationOutcome,
@@ -42,14 +48,18 @@ from fyralis.entity_resolution.types import (
     ExtractionReceipt,
     FormProvisionalIdentityRequest,
     GenerateCandidatesRequest,
+    LLMEntityCandidate,
+    LLMEntityCandidateAuthority,
+    LLMEntityResolutionRequest,
     MentionObservation,
     MentionObservationId,
     ObserveProvisionalIdentityRequest,
-    OpenReviewCaseRequest,
     ProcessEvidenceResolutionRequest,
     PromoteProvisionalIdentityRequest,
     ProvisionalIdentity,
     ProvisionalResolutionEffect,
+    RecordAmbiguityCaseRequest,
+    ResolutionState,
     ScoreCandidateSetRequest,
     SearchProvisionalIdentitiesRequest,
     ShadowResolutionDecision,
@@ -212,7 +222,8 @@ class PostgresEntityResolutionRuntimeStore:
                     observation_count = %s, exact_link_count = %s,
                     contextual_link_count = %s, review_count = %s,
                     unresolved_count = %s, rejected_count = %s,
-                    provisional_count = %s, promotion_count = %s, completed_at = %s
+                    provisional_count = %s, promotion_count = %s,
+                    llm_resolution_count = %s, completed_at = %s
                 WHERE tenant_id = %s AND runtime_job_id = %s AND status = 'running'
                 """,
                 (
@@ -226,6 +237,7 @@ class PostgresEntityResolutionRuntimeStore:
                     counts[EntityResolutionRuntimeDisposition.REJECTED],
                     counts[EntityResolutionRuntimeDisposition.PROVISIONAL_OPEN],
                     counts[EntityResolutionRuntimeDisposition.PROMOTED],
+                    counts[EntityResolutionRuntimeDisposition.LLM_RESOLVED],
                     completed_at,
                     str(request.tenant_id),
                     str(job_id),
@@ -318,6 +330,7 @@ class PostgresEntityResolutionRuntimeStore:
                     coalesce(sum(observation_count), 0) AS total_observations,
                     coalesce(sum(exact_link_count), 0) AS exact_links,
                     coalesce(sum(contextual_link_count), 0) AS contextual_links,
+                    coalesce(sum(llm_resolution_count), 0) AS llm_resolutions,
                     coalesce(sum(review_count), 0) AS pending_reviews,
                     coalesce(sum(unresolved_count), 0) AS unresolved,
                     coalesce(sum(rejected_count), 0) AS rejected,
@@ -339,6 +352,7 @@ class PostgresEntityResolutionRuntimeStore:
                 total_observations=int(row["total_observations"]),
                 exact_links=int(row["exact_links"]),
                 contextual_links=int(row["contextual_links"]),
+                llm_resolutions=int(row["llm_resolutions"]),
                 pending_reviews=int(row["pending_reviews"]),
                 unresolved=int(row["unresolved"]),
                 rejected=int(row["rejected"]),
@@ -365,7 +379,9 @@ class EntityResolutionRuntimeService:
         candidates: CandidateGenerationService,
         shadows: ContextualShadowService,
         contextual_binder: QualifiedContextualLinkService,
-        reviewer: ReviewService,
+        ambiguity_store: AmbiguityStore,
+        ambiguity_dispatcher: AmbiguityResolutionService | None,
+        ambiguity_effects: AmbiguityEffectRouter,
         provisionals: ProvisionalIdentityService,
         promoter: ProvisionalPromotionService,
         store: PostgresEntityResolutionRuntimeStore,
@@ -382,7 +398,9 @@ class EntityResolutionRuntimeService:
         self._candidates = candidates
         self._shadows = shadows
         self._contextual = contextual_binder
-        self._reviewer = reviewer
+        self._ambiguity_store = ambiguity_store
+        self._ambiguity_dispatcher = ambiguity_dispatcher
+        self._ambiguity_effects = ambiguity_effects
         self._provisionals = provisionals
         self._promoter = promoter
         self._store = store
@@ -413,7 +431,7 @@ class EntityResolutionRuntimeService:
         tenant_id: TenantId,
         principal: PrincipalContext,
     ) -> None:
-        self._reviewer.recover_pending_effects(tenant_id, principal)
+        self._ambiguity_effects.route_pending(tenant_id, principal)
 
     def process(
         self,
@@ -459,7 +477,7 @@ class EntityResolutionRuntimeService:
         )
         prefix = f"er-runtime:{job_id}"
         self.recover_pending(request.tenant_id, request.principal)
-        self._hit("after_runtime_review_recovery")
+        self._hit("after_runtime_ambiguity_recovery")
         extraction = self._extractor.extract(
             ExtractEvidenceRequest(
                 tenant_id=request.tenant_id,
@@ -558,6 +576,7 @@ class EntityResolutionRuntimeService:
             )
             return EntityResolutionObservationOutcome(
                 observation_id=observation.observation_id,
+                resolution_state=ResolutionState.RESOLVED,
                 disposition=EntityResolutionRuntimeDisposition.CONTEXTUAL_LINKED,
                 binding_id=contextual.binding.binding_id,
                 object_ids=contextual.binding.object_ids,
@@ -594,6 +613,7 @@ class EntityResolutionRuntimeService:
                     binding = _promotion_binding(promotion.effects, observation)
                     return EntityResolutionObservationOutcome(
                         observation_id=observation.observation_id,
+                        resolution_state=ResolutionState.RESOLVED,
                         disposition=EntityResolutionRuntimeDisposition.PROMOTED,
                         binding_id=(
                             exact.binding.binding_id if binding is None else binding.binding_id
@@ -605,46 +625,156 @@ class EntityResolutionRuntimeService:
                     )
                 return EntityResolutionObservationOutcome(
                     observation_id=observation.observation_id,
+                    resolution_state=ResolutionState.AMBIGUOUS,
                     disposition=EntityResolutionRuntimeDisposition.PROVISIONAL_OPEN,
                     binding_id=exact.binding.binding_id,
                     candidate_set_id=candidate_set.candidate_set_id,
                     shadow_receipt_id=shadow.shadow_receipt_id,
                     provisional_identity_id=provisional.provisional_identity_id,
                 )
-        if decision.disposition == ShadowResolutionDisposition.REJECTED:
-            return EntityResolutionObservationOutcome(
-                observation_id=observation.observation_id,
-                disposition=EntityResolutionRuntimeDisposition.REJECTED,
-                binding_id=exact.binding.binding_id,
-                object_ids=exact.binding.object_ids,
-                candidate_set_id=candidate_set.candidate_set_id,
-                shadow_receipt_id=shadow.shadow_receipt_id,
-            )
+        return self._resolve_ambiguity(
+            request,
+            observation,
+            candidate_set,
+            shadow,
+            exact.binding.binding_id,
+            decision,
+            prefix,
+        )
+
+    def _resolve_ambiguity(
+        self,
+        request: ProcessEvidenceResolutionRequest,
+        observation: MentionObservation,
+        candidate_set: CandidateSet,
+        shadow: ContextualShadowReceipt,
+        expected_current_binding_id: str,
+        decision: ShadowResolutionDecision,
+        prefix: str,
+    ) -> EntityResolutionObservationOutcome:
+        evidence = self._evidence.get(
+            request.tenant_id,
+            observation.evidence_id,
+            request.principal,
+        )
+        if evidence is None:
+            raise EvidenceNotAccessible("ambiguity Evidence is no longer visible")
+        hard_conflict = bool(
+            candidate_set.hard_conflicts
+            or any(item.hard_conflicts for item in candidate_set.candidates)
+        )
+        reasons: set[AmbiguityReason] = set()
+        if hard_conflict:
+            reasons.add(AmbiguityReason.HARD_CONFLICT)
+        if candidate_set.object_scan_truncated:
+            reasons.add(AmbiguityReason.INCOMPLETE_CANDIDATE_SEARCH)
         if decision.disposition == ShadowResolutionDisposition.REVIEW:
-            review = self._reviewer.open_case(
-                OpenReviewCaseRequest(
-                    tenant_id=request.tenant_id,
-                    candidate_set_id=candidate_set.candidate_set_id,
-                    principal=request.principal,
-                ),
-                f"{prefix}:review:{observation_key}",
+            reasons.add(
+                AmbiguityReason.CANDIDATE_TIE
+                if decision.top_probability_ppm == decision.runner_up_probability_ppm
+                else AmbiguityReason.BELOW_RESOLUTION_THRESHOLD
             )
+        if not candidate_set.candidates:
+            reasons.add(AmbiguityReason.NO_QUALIFIED_CANDIDATE)
+        if not reasons:
+            reasons.add(AmbiguityReason.BELOW_RESOLUTION_THRESHOLD)
+        case_id = ambiguity_case_id_for(
+            str(request.tenant_id),
+            str(observation.observation_id),
+            str(candidate_set.candidate_set_id),
+            str(shadow.shadow_receipt_id),
+        )
+        model_candidates = tuple(
+            LLMEntityCandidate(
+                local_candidate_id=f"candidate-{item.rank:03d}",
+                authority=LLMEntityCandidateAuthority.CANONICAL_OBJECT,
+                object_kind=item.object_kind,
+                display_name=item.canonical_name,
+                evidence_reasons=tuple(
+                    sorted(
+                        {
+                            f"{feature.generator_kind.value}:{feature.raw_score_ppm}"
+                            for feature in item.generator_evidence
+                        }
+                    )
+                ),
+            )
+            for item in candidate_set.candidates
+        )
+        references = tuple(
+            AmbiguityCandidateReference(
+                local_candidate_id=f"candidate-{item.rank:03d}",
+                authority=LLMEntityCandidateAuthority.CANONICAL_OBJECT,
+                object_kind=item.object_kind,
+                object_id=item.object_id,
+            )
+            for item in candidate_set.candidates
+        )
+        case = self._ambiguity_store.record_ambiguity_case(
+            RecordAmbiguityCaseRequest(
+                tenant_id=request.tenant_id,
+                evidence_id=observation.evidence_id,
+                observation_id=observation.observation_id,
+                candidate_set_id=candidate_set.candidate_set_id,
+                candidate_set_digest=candidate_set.candidate_set_digest,
+                shadow_receipt_id=shadow.shadow_receipt_id,
+                reasons=tuple(sorted(reasons, key=lambda item: item.value)),
+                candidate_search_complete=not candidate_set.object_scan_truncated,
+                has_hard_conflict=hard_conflict,
+                candidate_references=references,
+                model_request=LLMEntityResolutionRequest(
+                    ambiguity_case_id=case_id,
+                    mention_text=observation.mention.text,
+                    local_context=evidence.candidate.content,
+                    candidate_kinds=observation.candidate_kinds,
+                    candidates=model_candidates,
+                ),
+                principal=request.principal,
+                expected_current_binding_id=expected_current_binding_id,
+            ),
+            f"{prefix}:ambiguity:{observation.observation_id}",
+        )
+        if self._ambiguity_dispatcher is not None:
+            self._ambiguity_dispatcher.dispatch_due(request.tenant_id, request.principal)
+        self._ambiguity_effects.route_pending(request.tenant_id, request.principal)
+        effect = self._ambiguity_store.ambiguity_effect_for_case(
+            request.tenant_id,
+            str(case.ambiguity_case_id),
+            request.principal,
+        )
+        if effect is not None and effect.result.state == ResolutionState.RESOLVED:
+            if effect.result.object_ids:
+                return EntityResolutionObservationOutcome(
+                    observation_id=observation.observation_id,
+                    resolution_state=ResolutionState.RESOLVED,
+                    disposition=EntityResolutionRuntimeDisposition.LLM_RESOLVED,
+                    binding_id=effect.result.binding_id,
+                    object_ids=effect.result.object_ids,
+                    candidate_set_id=candidate_set.candidate_set_id,
+                    shadow_receipt_id=shadow.shadow_receipt_id,
+                    provisional_identity_id=effect.result.provisional_identity_id,
+                )
             return EntityResolutionObservationOutcome(
                 observation_id=observation.observation_id,
-                disposition=EntityResolutionRuntimeDisposition.REVIEW_PENDING,
-                binding_id=exact.binding.binding_id,
-                object_ids=exact.binding.object_ids,
+                resolution_state=ResolutionState.RESOLVED,
+                disposition=EntityResolutionRuntimeDisposition.PROVISIONAL_OPEN,
+                binding_id=expected_current_binding_id,
                 candidate_set_id=candidate_set.candidate_set_id,
                 shadow_receipt_id=shadow.shadow_receipt_id,
-                review_case_id=review.review_case_id,
+                provisional_identity_id=effect.result.provisional_identity_id,
             )
         return EntityResolutionObservationOutcome(
             observation_id=observation.observation_id,
-            disposition=EntityResolutionRuntimeDisposition.UNRESOLVED,
-            binding_id=exact.binding.binding_id,
-            object_ids=exact.binding.object_ids,
+            resolution_state=ResolutionState.AMBIGUOUS,
+            disposition=(
+                EntityResolutionRuntimeDisposition.REJECTED
+                if decision.disposition == ShadowResolutionDisposition.REJECTED
+                else EntityResolutionRuntimeDisposition.UNRESOLVED
+            ),
+            binding_id=expected_current_binding_id,
             candidate_set_id=candidate_set.candidate_set_id,
             shadow_receipt_id=shadow.shadow_receipt_id,
+            ambiguity_case_id=case.ambiguity_case_id,
         )
 
     def _resolve_provisional(
@@ -717,6 +847,7 @@ def _binding_outcome(
 ) -> EntityResolutionObservationOutcome:
     return EntityResolutionObservationOutcome(
         observation_id=observation.observation_id,
+        resolution_state=ResolutionState.RESOLVED,
         disposition=disposition,
         binding_id=result.binding.binding_id,
         object_ids=result.binding.object_ids,

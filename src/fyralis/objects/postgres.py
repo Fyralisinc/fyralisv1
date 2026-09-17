@@ -920,12 +920,14 @@ class ObjectRegistry:
                     contextual_calibration_digest,
                     contextual_policy_digest,
                     contextual_qualification_digest,
+                    ambiguity_case_id,
+                    ambiguity_attempt_id,
                     decision_reason_codes,
                     created_at
                 ) VALUES (
                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s
+                    %s, %s, %s, %s, %s, %s, %s, %s
                 )
                 """,
                 (
@@ -997,6 +999,12 @@ class ObjectRegistry:
                         None
                         if request.explanation is None
                         else request.explanation.contextual_qualification_digest
+                    ),
+                    None if request.explanation is None else request.explanation.ambiguity_case_id,
+                    (
+                        None
+                        if request.explanation is None
+                        else request.explanation.ambiguity_attempt_id
                     ),
                     (
                         None
@@ -2482,6 +2490,40 @@ def _binding_resolution(
     *,
     effective_at: datetime,
 ) -> _BindingResolution:
+    if request.adjudicated_object_id is not None:
+        explanation = request.explanation
+        if explanation is None or explanation.candidate_set_digest is None:
+            raise BindingConflict("LLM-adjudicated selection lacks candidate provenance")
+        if (
+            _load_object_or_none(cursor, request.tenant_id, request.adjudicated_object_id)
+            is None
+        ):
+            raise ObjectNotFound(f"unknown Object {request.adjudicated_object_id}")
+        representative_id = _representative_id(
+            cursor,
+            request.tenant_id,
+            request.adjudicated_object_id,
+        )
+        if not _object_kind_allowed(
+            cursor,
+            request.tenant_id,
+            representative_id,
+            request.allowed_object_kinds,
+        ):
+            raise BindingConflict("LLM-adjudicated Object kind is not allowed")
+        adjudicated_reasons = [BindingDecisionReason.LLM_SELECTED_OBJECT]
+        if representative_id != request.adjudicated_object_id:
+            adjudicated_reasons.append(BindingDecisionReason.MERGE_REPRESENTATIVE_APPLIED)
+        return _BindingResolution(
+            object_ids=(representative_id,),
+            basis=BindingResolutionBasis.LLM_ADJUDICATED,
+            matched_source_reference_id=None,
+            matched_alias_ids=(),
+            candidate_set_digest=explanation.candidate_set_digest,
+            reason_codes=tuple(
+                sorted(adjudicated_reasons, key=lambda item: item.value)
+            ),
+        )
     if request.qualified_contextual_object_id is not None:
         explanation = request.explanation
         if explanation is None or explanation.candidate_set_digest is None:
@@ -2732,6 +2774,8 @@ def _binding_explanation_matches(
         and current.contextual_calibration_digest == requested.contextual_calibration_digest
         and current.contextual_policy_digest == requested.contextual_policy_digest
         and current.contextual_qualification_digest == requested.contextual_qualification_digest
+        and current.ambiguity_case_id == requested.ambiguity_case_id
+        and current.ambiguity_attempt_id == requested.ambiguity_attempt_id
         and current.decision_reason_codes == resolution.reason_codes
     )
 
@@ -2831,6 +2875,8 @@ def _load_binding(cursor: Any, tenant_id: TenantId, binding_id: str) -> Evidence
         contextual_calibration_digest=row["contextual_calibration_digest"],
         contextual_policy_digest=row["contextual_policy_digest"],
         contextual_qualification_digest=row["contextual_qualification_digest"],
+        ambiguity_case_id=row["ambiguity_case_id"],
+        ambiguity_attempt_id=row["ambiguity_attempt_id"],
         decision_reason_codes=(
             ()
             if row["decision_reason_codes"] is None

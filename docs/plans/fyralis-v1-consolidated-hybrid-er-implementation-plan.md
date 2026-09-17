@@ -106,6 +106,8 @@ Commit: `Add isolated LLM ambiguity adjudication`.
 
 ### C4 — Runtime cutover and automatic promotion
 
+Status: completed 2026-09-17 in the fourth implementation commit.
+
 Deliver:
 
 - active runtime maps every observation to only `RESOLVED` or `AMBIGUOUS`;
@@ -119,6 +121,18 @@ Deliver:
 - PostgreSQL replay, crash-gap, access, promotion and no-review-production tests.
 
 Commit: `Cut ER runtime to two-state automatic resolution`.
+
+Closeout: active composition now owns durable ambiguity cases/effects and optionally injects one
+provider-neutral adjudicator. It no longer constructs or exposes `ReviewService`, and runtime
+recovery routes completed validated attempts instead of recovering human decisions. Existing
+Object selections receive their own LLM-adjudicated ObjectRegistry binding basis and immutable
+case/attempt provenance; same/new identity selections stay inside provisional services. Every
+runtime outcome now carries `resolved | ambiguous`, while historical detailed dispositions and
+review readers remain loadable. Provisional promotion policy v2 keeps the single verified native
+identifier path and adds a conservative second path requiring at least three independent source
+items across at least two source instances with stable kind and no conflicting native identity.
+PostgreSQL proves migration replay, isolated LLM-to-Object effect/replay, zero active review rows,
+the independent-Evidence threshold, and the preserved native path.
 
 ### C5 — Integration, cleanup and closeout
 

@@ -13,9 +13,13 @@ from fyralis.entity_resolution import (
     QUALIFIED_CONTEXTUAL_CALIBRATION,
     QUALIFIED_CONTEXTUAL_POLICY,
     QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY,
+    AmbiguityDispatchPolicy,
+    AmbiguityEffectRouter,
+    AmbiguityResolutionService,
     CandidateGenerationService,
     ContextualShadowService,
     EntityEmbeddingTransport,
+    EntityResolutionAdjudicator,
     EntityResolutionRuntimeConfig,
     EntityResolutionRuntimeFaultInjector,
     EntityResolutionRuntimeService,
@@ -23,13 +27,13 @@ from fyralis.entity_resolution import (
     ExactBindingService,
     IdentityLifecycleService,
     MentionExtractionService,
+    PostgresAmbiguityStore,
     PostgresEntityResolutionRuntimeStore,
     PostgresIdentityLifecycleStore,
     PostgresProvisionalIdentityStore,
     ProvisionalIdentityService,
     ProvisionalPromotionService,
     QualifiedContextualLinkService,
-    ReviewService,
     SourceIdentityProfileCatalog,
 )
 from fyralis.evaluation import CanonicalReaderFake, ReferenceMemory
@@ -90,7 +94,8 @@ class EntityResolutionApplication:
     store: EntityResolutionStore
     runtime_store: PostgresEntityResolutionRuntimeStore
     runtime: EntityResolutionRuntimeService
-    review: ReviewService
+    ambiguity_store: PostgresAmbiguityStore
+    ambiguity_dispatcher: AmbiguityResolutionService | None
     lifecycle: IdentityLifecycleService
     provisionals: ProvisionalIdentityService
     promotions: ProvisionalPromotionService
@@ -159,6 +164,8 @@ def compose_runtime(
     belief_reconciliation_model: BeliefReconciliationModel | None = None,
     entity_resolution_config: EntityResolutionRuntimeConfig | None = None,
     entity_resolution_embedding_transport: EntityEmbeddingTransport | None = None,
+    entity_resolution_adjudicator: EntityResolutionAdjudicator | None = None,
+    entity_resolution_ambiguity_policy: AmbiguityDispatchPolicy | None = None,
     entity_resolution_fault_injector: EntityResolutionRuntimeFaultInjector | None = None,
 ) -> RuntimeApplication:
     """Wire every implemented runtime component through its public contract.
@@ -233,7 +240,24 @@ def compose_runtime(
             objects,
             QUALIFIED_CONTEXTUAL_ACTIVATION,
         )
-        review = ReviewService(er_store, objects)
+        ambiguity_store = PostgresAmbiguityStore(connect, evidence, clock=clock)
+        ambiguity_dispatcher = (
+            None
+            if entity_resolution_adjudicator is None
+            else AmbiguityResolutionService(
+                ambiguity_store,
+                entity_resolution_adjudicator,
+                entity_resolution_ambiguity_policy
+                or AmbiguityDispatchPolicy(
+                    policy_id="bounded-isolated-ambiguity",
+                    policy_version="1",
+                    minimum_pending_count=8,
+                    maximum_oldest_age_seconds=300,
+                    maximum_batch_size=32,
+                ),
+                clock=clock,
+            )
+        )
         provisional_store = PostgresProvisionalIdentityStore(
             connect,
             evidence,
@@ -252,7 +276,15 @@ def compose_runtime(
             er_store,
             er_store,
             objects,
+            evidence_reader=evidence,
             profiles=profiles,
+        )
+        ambiguity_effects = AmbiguityEffectRouter(
+            ambiguity_store,
+            er_store,
+            objects,
+            provisionals,
+            promotions,
         )
         runtime_store = PostgresEntityResolutionRuntimeStore(
             connect,
@@ -269,7 +301,9 @@ def compose_runtime(
             candidates,
             shadows,
             contextual,
-            review,
+            ambiguity_store,
+            ambiguity_dispatcher,
+            ambiguity_effects,
             provisionals,
             promotions,
             runtime_store,
@@ -287,7 +321,8 @@ def compose_runtime(
             store=er_store,
             runtime_store=runtime_store,
             runtime=entity_resolution_preprocessor,
-            review=review,
+            ambiguity_store=ambiguity_store,
+            ambiguity_dispatcher=ambiguity_dispatcher,
             lifecycle=lifecycle,
             provisionals=provisionals,
             promotions=promotions,

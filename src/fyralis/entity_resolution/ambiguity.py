@@ -90,15 +90,26 @@ class AmbiguityResolutionService:
                 continue
             output: LLMEntityResolutionOutput | None = None
             error_message: str | None = None
-            try:
-                output = self._adjudicator.adjudicate(case.model_request)
-                decision = validate_llm_resolution(case, output)
-            except Exception as error:
-                error_message = type(error).__name__
+            if case.has_hard_conflict:
+                decision = _ambiguous(
+                    LLMEntityResolutionCategory.CONFLICT,
+                    "authoritative conflict vetoed model dispatch",
+                )
+            elif not case.candidate_search_complete:
                 decision = _ambiguous(
                     LLMEntityResolutionCategory.AMBIGUOUS,
-                    "LLM call or output validation failed closed",
+                    "incomplete candidate search vetoed model dispatch",
                 )
+            else:
+                try:
+                    output = self._adjudicator.adjudicate(case.model_request)
+                    decision = validate_llm_resolution(case, output)
+                except Exception as error:
+                    error_message = type(error).__name__
+                    decision = _ambiguous(
+                        LLMEntityResolutionCategory.AMBIGUOUS,
+                        "LLM call or output validation failed closed",
+                    )
             attempts.append(
                 self._store.complete_ambiguity_attempt(
                     tenant_id,

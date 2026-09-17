@@ -25,6 +25,7 @@ from fyralis.entity_resolution import (
     OpenReviewCaseRequest,
     PostgresProvisionalIdentityStore,
     PromoteProvisionalIdentityRequest,
+    PromotionAuthorizationBasis,
     PromotionFaultInjector,
     ProvisionalIdentityService,
     ProvisionalIdentityStatus,
@@ -511,7 +512,7 @@ def test_native_registration_race_consolidates_without_a_second_object(
 
 
 @pytest.mark.postgres
-def test_plain_independent_evidence_still_requires_review(
+def test_plain_independent_evidence_requires_three_items_and_two_sources(
     ledger: EvidenceLedger,
     registry: ObjectRegistry,
     er_store: EntityResolutionStore,
@@ -591,6 +592,59 @@ def test_plain_independent_evidence_still_requires_review(
             ),
             "reject-plain-auto-promotion",
         )
+
+    third, _third_candidates, _third_shadow = _pipeline(
+        ledger,
+        registry,
+        er_store,
+        tenant,
+        principal,
+        source_instance="promotion-docs",
+        source_type="document",
+        source_profile_id="generic-document",
+        item="plain-name-third",
+        content="Quinn Vale joined another release call.",
+        mention_text="Quinn Vale",
+    )
+    ProvisionalIdentityService(
+        er_store,
+        er_store,
+        er_store,
+        ledger,
+        provisional_store,
+        policy=QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY,
+    ).observe(
+        ObserveProvisionalIdentityRequest(
+            tenant_id=tenant,
+            provisional_identity_id=provisional.provisional_identity_id,
+            observation_id=third.observation_id,
+            principal=principal,
+        ),
+        "observe-plain-name-third",
+    )
+    qualified = service.evaluate(
+        EvaluateProvisionalPromotionRequest(
+            tenant_id=tenant,
+            provisional_identity_id=provisional.provisional_identity_id,
+            principal=principal,
+        )
+    )
+
+    assert qualified.independent_source_item_count == 3
+    assert qualified.source_instance_count == 2
+    assert qualified.authorization_basis == (
+        PromotionAuthorizationBasis.QUALIFIED_INDEPENDENT_EVIDENCE
+    )
+    promoted = service.promote(
+        PromoteProvisionalIdentityRequest(
+            tenant_id=tenant,
+            provisional_identity_id=provisional.provisional_identity_id,
+            expected_current_decision_id=provisional.current_decision_id,
+            principal=principal,
+        ),
+        "promote-plain-independent-evidence",
+    )
+    assert promoted.provisional_identity.status == ProvisionalIdentityStatus.PROMOTED
 
 
 @pytest.mark.postgres

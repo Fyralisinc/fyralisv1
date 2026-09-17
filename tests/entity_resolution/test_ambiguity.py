@@ -322,3 +322,33 @@ def test_oldest_age_threshold_dispatches_a_single_isolated_case() -> None:
     assert report.threshold_reached is True
     assert report.attempted == 1
     assert len(adjudicator.requests) == 1
+
+
+def test_authoritative_conflict_is_receipted_without_spending_an_llm_call() -> None:
+    store = _Store(
+        (
+            _case(
+                reasons=(AmbiguityReason.HARD_CONFLICT,),
+                has_hard_conflict=True,
+            ),
+        )
+    )
+    adjudicator = _Adjudicator()
+    service = AmbiguityResolutionService(
+        store,  # type: ignore[arg-type]
+        adjudicator,
+        AmbiguityDispatchPolicy(
+            policy_id="bounded-ambiguity",
+            policy_version="1",
+            minimum_pending_count=1,
+            maximum_oldest_age_seconds=300,
+            maximum_batch_size=10,
+        ),
+        clock=FrozenClock(_NOW),
+    )
+
+    report = service.dispatch_due(_TENANT, _PRINCIPAL)
+
+    assert report.attempted == 1
+    assert report.ambiguous == 1
+    assert adjudicator.requests == []

@@ -83,6 +83,18 @@ def ambiguity_attempt_id_for(
     )
 
 
+def ambiguity_effect_id_for(
+    tenant_id: str,
+    ambiguity_attempt_id: AmbiguityAttemptId,
+) -> str:
+    return "erae_" + _digest(
+        {
+            "ambiguity_attempt": str(ambiguity_attempt_id),
+            "tenant": tenant_id,
+        }
+    )[:32]
+
+
 def ambiguity_case_request_digest(request: RecordAmbiguityCaseRequest) -> str:
     return _digest(request.model_dump(mode="json"))
 
@@ -95,6 +107,7 @@ def ambiguity_context_digest(request: RecordAmbiguityCaseRequest) -> str:
             ),
             "candidate_search_complete": request.candidate_search_complete,
             "candidate_set_digest": request.candidate_set_digest,
+            "expected_current_binding_id": request.expected_current_binding_id,
             "has_hard_conflict": request.has_hard_conflict,
             "model_request": request.model_request.model_dump(mode="json"),
             "reasons": tuple(item.value for item in request.reasons),

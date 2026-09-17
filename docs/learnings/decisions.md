@@ -7188,8 +7188,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260903-256 — Promote through a durable ER-to-Object saga, not a second writer
 
-- Status: implemented and provider-free/PostgreSQL proven for M10; alias/identifier lifecycle,
-  runtime activation and production traffic remain unauthorized.
+- Status: implemented and provider-free/PostgreSQL proven for M10; its review-only rule for plain
+  independent names is superseded by DEC-20260917-261 promotion policy v2. Historical reviewed
+  operations remain readable; production traffic remains unauthorized.
 - Authority: a provisional may reach canonical state only through reviewed approval or one exact
   native reference whose frozen source-profile rule declares its namespace identity-bearing and
   single-identifier promotion eligible. Independent plain names are counted but remain review-only;
@@ -7279,8 +7280,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260917-261 — Replace active human review with contained hybrid ambiguity resolution
 
-- Status: accepted for implementation; provider-free mechanics, integration proof and production
-  activation remain distinct.
+- Status: implemented and PostgreSQL-proven for provider-free mechanics and active composition;
+  live-model quality, deployment and production activation remain distinct and unauthorized.
 - Active state: every current resolution presents only `resolved` or `ambiguous`. Exact,
   lexical, fuzzy and embedding techniques contribute versioned candidate evidence. Authoritative
   identifiers and conflicts remain outside weighted scoring.
@@ -7291,6 +7292,10 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   or promotes through one verified native identifier or qualified independent Evidence.
   `ObjectRegistry` remains the only canonical writer and provisionals remain invisible to
   canonical consumers.
+- Independent-Evidence promotion: policy v2 requires at least three distinct source-item roots
+  across at least two source instances, one stable Object kind and no conflicting verified native
+  identifiers. The threshold is a conservative safety policy, not a benchmark-derived quality
+  claim; changing it requires a versioned policy and new proof.
 - Review cleanup: active composition stops opening and recovering human-review cases. Historical
   review migrations, records, binding provenance and readers remain immutable audit evidence until
   a separate evidence-backed deletion gate proves they have no compatibility responsibility.

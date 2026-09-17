@@ -3,6 +3,8 @@ from typing import Protocol
 from fyralis.entity_resolution.types import (
     AmbiguityAttempt,
     AmbiguityCase,
+    AmbiguityEffect,
+    AmbiguityEffectResult,
     BindMentionObservationRequest,
     CandidateSet,
     CandidateSetId,
@@ -168,6 +170,27 @@ class AmbiguityStore(Protocol):
         validated_resolution: ValidatedLLMResolution,
         error_message: str | None,
     ) -> AmbiguityAttempt: ...
+
+    def pending_ambiguity_effects(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        limit: int,
+    ) -> tuple[tuple[AmbiguityCase, AmbiguityAttempt], ...]: ...
+
+    def record_ambiguity_effect(
+        self,
+        tenant_id: TenantId,
+        ambiguity_attempt_id: str,
+        result: AmbiguityEffectResult,
+    ) -> AmbiguityEffect: ...
+
+    def ambiguity_effect_for_case(
+        self,
+        tenant_id: TenantId,
+        ambiguity_case_id: str,
+        principal: PrincipalContext,
+    ) -> AmbiguityEffect | None: ...
 
 
 class CandidateSetWriter(Protocol):

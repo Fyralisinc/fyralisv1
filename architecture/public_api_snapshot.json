@@ -3059,6 +3059,19 @@
         "title": "Evidence Id",
         "type": "string"
       },
+      "expected_current_binding_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Current Binding Id"
+      },
       "has_hard_conflict": {
         "title": "Has Hard Conflict",
         "type": "boolean"
@@ -3452,6 +3465,202 @@
       "resolved",
       "ambiguous",
       "threshold_reached"
+    ]
+  },
+  "fyralis.entity_resolution.types.AmbiguityEffect": {
+    "$defs": {
+      "AmbiguityEffectKind": {
+        "enum": [
+          "canonical_binding",
+          "provisional_observation",
+          "provisional_formation",
+          "provisional_promotion",
+          "ambiguous"
+        ],
+        "title": "AmbiguityEffectKind",
+        "type": "string"
+      },
+      "AmbiguityEffectResult": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Binding Id"
+          },
+          "effect_kind": {
+            "$ref": "#/$defs/AmbiguityEffectKind"
+          },
+          "object_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Object Ids",
+            "type": "array"
+          },
+          "provisional_identity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Provisional Identity Id"
+          },
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/$defs/ResolutionState"
+          }
+        },
+        "required": [
+          "state",
+          "effect_kind",
+          "reason"
+        ],
+        "title": "AmbiguityEffectResult",
+        "type": "object"
+      },
+      "ResolutionState": {
+        "enum": [
+          "resolved",
+          "ambiguous"
+        ],
+        "title": "ResolutionState",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "ambiguity_attempt_id": {
+        "title": "Ambiguity Attempt Id",
+        "type": "string"
+      },
+      "ambiguity_case_id": {
+        "title": "Ambiguity Case Id",
+        "type": "string"
+      },
+      "ambiguity_effect_id": {
+        "minLength": 1,
+        "title": "Ambiguity Effect Id",
+        "type": "string"
+      },
+      "recorded_at": {
+        "format": "date-time",
+        "title": "Recorded At",
+        "type": "string"
+      },
+      "request_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Request Digest",
+        "type": "string"
+      },
+      "result": {
+        "$ref": "#/$defs/AmbiguityEffectResult"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "ambiguity_effect_id",
+      "tenant_id",
+      "ambiguity_attempt_id",
+      "ambiguity_case_id",
+      "request_digest",
+      "result",
+      "recorded_at"
+    ]
+  },
+  "fyralis.entity_resolution.types.AmbiguityEffectResult": {
+    "$defs": {
+      "AmbiguityEffectKind": {
+        "enum": [
+          "canonical_binding",
+          "provisional_observation",
+          "provisional_formation",
+          "provisional_promotion",
+          "ambiguous"
+        ],
+        "title": "AmbiguityEffectKind",
+        "type": "string"
+      },
+      "ResolutionState": {
+        "enum": [
+          "resolved",
+          "ambiguous"
+        ],
+        "title": "ResolutionState",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "binding_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Binding Id"
+      },
+      "effect_kind": {
+        "$ref": "#/$defs/AmbiguityEffectKind"
+      },
+      "object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Object Ids",
+        "type": "array"
+      },
+      "provisional_identity_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Provisional Identity Id"
+      },
+      "reason": {
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      },
+      "state": {
+        "$ref": "#/$defs/ResolutionState"
+      }
+    },
+    "required": [
+      "state",
+      "effect_kind",
+      "reason"
     ]
   },
   "fyralis.entity_resolution.types.BindMentionObservationRequest": {
@@ -6237,14 +6446,35 @@
           "unresolved",
           "rejected",
           "provisional_open",
-          "promoted"
+          "promoted",
+          "llm_resolved"
         ],
         "title": "EntityResolutionRuntimeDisposition",
+        "type": "string"
+      },
+      "ResolutionState": {
+        "enum": [
+          "resolved",
+          "ambiguous"
+        ],
+        "title": "ResolutionState",
         "type": "string"
       }
     },
     "additionalProperties": false,
     "properties": {
+      "ambiguity_case_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Case Id"
+      },
       "binding_id": {
         "anyOf": [
           {
@@ -6297,6 +6527,9 @@
         "default": null,
         "title": "Provisional Identity Id"
       },
+      "resolution_state": {
+        "$ref": "#/$defs/ResolutionState"
+      },
       "review_case_id": {
         "anyOf": [
           {
@@ -6324,6 +6557,7 @@
     },
     "required": [
       "observation_id",
+      "resolution_state",
       "disposition"
     ]
   },
@@ -6398,6 +6632,18 @@
       "EntityResolutionObservationOutcome": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "binding_id": {
             "anyOf": [
               {
@@ -6450,6 +6696,9 @@
             "default": null,
             "title": "Provisional Identity Id"
           },
+          "resolution_state": {
+            "$ref": "#/$defs/ResolutionState"
+          },
           "review_case_id": {
             "anyOf": [
               {
@@ -6477,6 +6726,7 @@
         },
         "required": [
           "observation_id",
+          "resolution_state",
           "disposition"
         ],
         "title": "EntityResolutionObservationOutcome",
@@ -6499,9 +6749,18 @@
           "unresolved",
           "rejected",
           "provisional_open",
-          "promoted"
+          "promoted",
+          "llm_resolved"
         ],
         "title": "EntityResolutionRuntimeDisposition",
+        "type": "string"
+      },
+      "ResolutionState": {
+        "enum": [
+          "resolved",
+          "ambiguous"
+        ],
+        "title": "ResolutionState",
         "type": "string"
       }
     },
@@ -6610,6 +6869,18 @@
       "EntityResolutionObservationOutcome": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "binding_id": {
             "anyOf": [
               {
@@ -6662,6 +6933,9 @@
             "default": null,
             "title": "Provisional Identity Id"
           },
+          "resolution_state": {
+            "$ref": "#/$defs/ResolutionState"
+          },
           "review_case_id": {
             "anyOf": [
               {
@@ -6689,6 +6963,7 @@
         },
         "required": [
           "observation_id",
+          "resolution_state",
           "disposition"
         ],
         "title": "EntityResolutionObservationOutcome",
@@ -6711,7 +6986,8 @@
           "unresolved",
           "rejected",
           "provisional_open",
-          "promoted"
+          "promoted",
+          "llm_resolved"
         ],
         "title": "EntityResolutionRuntimeDisposition",
         "type": "string"
@@ -6818,6 +7094,14 @@
         ],
         "title": "EntityResolutionRuntimeReceipt",
         "type": "object"
+      },
+      "ResolutionState": {
+        "enum": [
+          "resolved",
+          "ambiguous"
+        ],
+        "title": "ResolutionState",
+        "type": "string"
       }
     },
     "additionalProperties": false,
@@ -6851,6 +7135,11 @@
       "exact_links": {
         "minimum": 0,
         "title": "Exact Links",
+        "type": "integer"
+      },
+      "llm_resolutions": {
+        "minimum": 0,
+        "title": "Llm Resolutions",
         "type": "integer"
       },
       "open_provisionals": {
@@ -6906,6 +7195,7 @@
       "total_observations",
       "exact_links",
       "contextual_links",
+      "llm_resolutions",
       "pending_reviews",
       "unresolved",
       "rejected",
@@ -9290,6 +9580,15 @@
   },
   "fyralis.entity_resolution.types.PromotionEvidenceSummary": {
     "$defs": {
+      "PromotionAuthorizationBasis": {
+        "enum": [
+          "qualified_native_identifier",
+          "qualified_independent_evidence",
+          "reviewed"
+        ],
+        "title": "PromotionAuthorizationBasis",
+        "type": "string"
+      },
       "SourceReferenceInput": {
         "additionalProperties": false,
         "properties": {
@@ -9319,6 +9618,17 @@
     },
     "additionalProperties": false,
     "properties": {
+      "authorization_basis": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/PromotionAuthorizationBasis"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
       "evidence_ids": {
         "items": {
           "type": "string"
@@ -9347,6 +9657,12 @@
         "title": "Qualified For Automatic Promotion",
         "type": "boolean"
       },
+      "source_instance_count": {
+        "maximum": 64,
+        "minimum": 1,
+        "title": "Source Instance Count",
+        "type": "integer"
+      },
       "verified_source_references": {
         "default": [],
         "items": {
@@ -9361,6 +9677,7 @@
       "provisional_identity_id",
       "evidence_ids",
       "independent_source_item_count",
+      "source_instance_count",
       "qualified_for_automatic_promotion",
       "qualification_reason"
     ]
@@ -10564,6 +10881,25 @@
       "ProvisionalPromotionRule": {
         "additionalProperties": false,
         "properties": {
+          "independent_evidence_allowed": {
+            "default": true,
+            "title": "Independent Evidence Allowed",
+            "type": "boolean"
+          },
+          "minimum_independent_source_items": {
+            "default": 3,
+            "maximum": 64,
+            "minimum": 2,
+            "title": "Minimum Independent Source Items",
+            "type": "integer"
+          },
+          "minimum_source_instances": {
+            "default": 2,
+            "maximum": 64,
+            "minimum": 2,
+            "title": "Minimum Source Instances",
+            "type": "integer"
+          },
           "object_kind": {
             "$ref": "#/$defs/ObjectKind"
           },
@@ -10641,6 +10977,25 @@
     },
     "additionalProperties": false,
     "properties": {
+      "independent_evidence_allowed": {
+        "default": true,
+        "title": "Independent Evidence Allowed",
+        "type": "boolean"
+      },
+      "minimum_independent_source_items": {
+        "default": 3,
+        "maximum": 64,
+        "minimum": 2,
+        "title": "Minimum Independent Source Items",
+        "type": "integer"
+      },
+      "minimum_source_instances": {
+        "default": 2,
+        "maximum": 64,
+        "minimum": 2,
+        "title": "Minimum Source Instances",
+        "type": "integer"
+      },
       "object_kind": {
         "$ref": "#/$defs/ObjectKind"
       },
@@ -10673,6 +11028,7 @@
           "exact_approved_alias_matched",
           "exact_canonical_name_matched",
           "merge_representative_applied",
+          "llm_selected_object",
           "no_exact_match",
           "object_kind_conflict",
           "qualified_contextual_policy",
@@ -10744,7 +11100,8 @@
           "mixed_name_alias",
           "no_exact_match",
           "qualified_contextual",
-          "reviewed_contextual"
+          "reviewed_contextual",
+          "llm_adjudicated"
         ],
         "title": "BindingResolutionBasis",
         "type": "string"
@@ -10752,6 +11109,30 @@
       "EvidenceObjectBinding": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "binding_id": {
             "minLength": 1,
             "title": "Binding Id",
@@ -11285,6 +11666,7 @@
       "PromotionAuthorizationBasis": {
         "enum": [
           "qualified_native_identifier",
+          "qualified_independent_evidence",
           "reviewed"
         ],
         "title": "PromotionAuthorizationBasis",
@@ -11554,6 +11936,7 @@
           "exact_approved_alias_matched",
           "exact_canonical_name_matched",
           "merge_representative_applied",
+          "llm_selected_object",
           "no_exact_match",
           "object_kind_conflict",
           "qualified_contextual_policy",
@@ -11625,7 +12008,8 @@
           "mixed_name_alias",
           "no_exact_match",
           "qualified_contextual",
-          "reviewed_contextual"
+          "reviewed_contextual",
+          "llm_adjudicated"
         ],
         "title": "BindingResolutionBasis",
         "type": "string"
@@ -11633,6 +12017,30 @@
       "EvidenceObjectBinding": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "binding_id": {
             "minLength": 1,
             "title": "Binding Id",
@@ -12083,6 +12491,7 @@
       "PromotionAuthorizationBasis": {
         "enum": [
           "qualified_native_identifier",
+          "qualified_independent_evidence",
           "reviewed"
         ],
         "title": "PromotionAuthorizationBasis",
@@ -13052,6 +13461,19 @@
       "evidence_id": {
         "title": "Evidence Id",
         "type": "string"
+      },
+      "expected_current_binding_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Current Binding Id"
       },
       "has_hard_conflict": {
         "title": "Has Hard Conflict",
@@ -14557,6 +14979,7 @@
           "exact_approved_alias_matched",
           "exact_canonical_name_matched",
           "merge_representative_applied",
+          "llm_selected_object",
           "no_exact_match",
           "object_kind_conflict",
           "qualified_contextual_policy",
@@ -14628,7 +15051,8 @@
           "mixed_name_alias",
           "no_exact_match",
           "qualified_contextual",
-          "reviewed_contextual"
+          "reviewed_contextual",
+          "llm_adjudicated"
         ],
         "title": "BindingResolutionBasis",
         "type": "string"
@@ -14636,6 +15060,30 @@
       "EvidenceObjectBinding": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "binding_id": {
             "minLength": 1,
             "title": "Binding Id",
@@ -15223,6 +15671,7 @@
       "PromotionAuthorizationBasis": {
         "enum": [
           "qualified_native_identifier",
+          "qualified_independent_evidence",
           "reviewed"
         ],
         "title": "PromotionAuthorizationBasis",
@@ -15607,6 +16056,7 @@
           "exact_approved_alias_matched",
           "exact_canonical_name_matched",
           "merge_representative_applied",
+          "llm_selected_object",
           "no_exact_match",
           "object_kind_conflict",
           "qualified_contextual_policy",
@@ -15678,7 +16128,8 @@
           "mixed_name_alias",
           "no_exact_match",
           "qualified_contextual",
-          "reviewed_contextual"
+          "reviewed_contextual",
+          "llm_adjudicated"
         ],
         "title": "BindingResolutionBasis",
         "type": "string"
@@ -15686,6 +16137,30 @@
       "EvidenceObjectBinding": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "binding_id": {
             "minLength": 1,
             "title": "Binding Id",
@@ -16559,6 +17034,7 @@
           "exact_approved_alias_matched",
           "exact_canonical_name_matched",
           "merge_representative_applied",
+          "llm_selected_object",
           "no_exact_match",
           "object_kind_conflict",
           "qualified_contextual_policy",
@@ -16630,7 +17106,8 @@
           "mixed_name_alias",
           "no_exact_match",
           "qualified_contextual",
-          "reviewed_contextual"
+          "reviewed_contextual",
+          "llm_adjudicated"
         ],
         "title": "BindingResolutionBasis",
         "type": "string"
@@ -16638,6 +17115,30 @@
       "EvidenceObjectBinding": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "binding_id": {
             "minLength": 1,
             "title": "Binding Id",
@@ -17411,6 +17912,7 @@
           "exact_approved_alias_matched",
           "exact_canonical_name_matched",
           "merge_representative_applied",
+          "llm_selected_object",
           "no_exact_match",
           "object_kind_conflict",
           "qualified_contextual_policy",
@@ -17482,7 +17984,8 @@
           "mixed_name_alias",
           "no_exact_match",
           "qualified_contextual",
-          "reviewed_contextual"
+          "reviewed_contextual",
+          "llm_adjudicated"
         ],
         "title": "BindingResolutionBasis",
         "type": "string"
@@ -17490,6 +17993,30 @@
       "EvidenceObjectBinding": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "binding_id": {
             "minLength": 1,
             "title": "Binding Id",
@@ -31539,6 +32066,32 @@
       "BindingExplanationInput": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "candidate_set_digest": {
             "anyOf": [
               {
@@ -31793,6 +32346,18 @@
     },
     "additionalProperties": false,
     "properties": {
+      "adjudicated_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Adjudicated Object Id"
+      },
       "allowed_object_kinds": {
         "default": [],
         "items": {
@@ -31916,6 +32481,32 @@
   "fyralis.objects.types.BindingExplanationInput": {
     "additionalProperties": false,
     "properties": {
+      "ambiguity_attempt_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Attempt Id"
+      },
+      "ambiguity_case_id": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Case Id"
+      },
       "candidate_set_digest": {
         "anyOf": [
           {
@@ -32074,6 +32665,7 @@
           "exact_approved_alias_matched",
           "exact_canonical_name_matched",
           "merge_representative_applied",
+          "llm_selected_object",
           "no_exact_match",
           "object_kind_conflict",
           "qualified_contextual_policy",
@@ -32104,7 +32696,8 @@
           "mixed_name_alias",
           "no_exact_match",
           "qualified_contextual",
-          "reviewed_contextual"
+          "reviewed_contextual",
+          "llm_adjudicated"
         ],
         "title": "BindingResolutionBasis",
         "type": "string"
@@ -32112,6 +32705,30 @@
       "EvidenceObjectBinding": {
         "additionalProperties": false,
         "properties": {
+          "ambiguity_attempt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Attempt Id"
+          },
+          "ambiguity_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ambiguity Case Id"
+          },
           "binding_id": {
             "minLength": 1,
             "title": "Binding Id",
@@ -32493,6 +33110,7 @@
           "exact_approved_alias_matched",
           "exact_canonical_name_matched",
           "merge_representative_applied",
+          "llm_selected_object",
           "no_exact_match",
           "object_kind_conflict",
           "qualified_contextual_policy",
@@ -32514,7 +33132,8 @@
           "mixed_name_alias",
           "no_exact_match",
           "qualified_contextual",
-          "reviewed_contextual"
+          "reviewed_contextual",
+          "llm_adjudicated"
         ],
         "title": "BindingResolutionBasis",
         "type": "string"
@@ -32558,6 +33177,30 @@
     },
     "additionalProperties": false,
     "properties": {
+      "ambiguity_attempt_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Attempt Id"
+      },
+      "ambiguity_case_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ambiguity Case Id"
+      },
       "binding_id": {
         "minLength": 1,
         "title": "Binding Id",

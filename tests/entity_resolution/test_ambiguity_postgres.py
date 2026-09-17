@@ -8,6 +8,8 @@ from fyralis.entity_resolution import (
     DEFAULT_CONTEXTUAL_CALIBRATION,
     DEFAULT_CONTEXTUAL_POLICY,
     AmbiguityCandidateReference,
+    AmbiguityEffectKind,
+    AmbiguityEffectResult,
     AmbiguityReason,
     ContextualShadowService,
     EntityResolutionStore,
@@ -201,9 +203,27 @@ def test_ambiguity_store_freezes_context_and_suppresses_same_model_retry(
         None,
     )
     assert completed.validated_resolution == resolution
+    assert ambiguity_store.pending_ambiguity_effects(tenant, principal, 10) == (
+        (case, completed),
+    )
+    effect = ambiguity_store.record_ambiguity_effect(
+        tenant,
+        str(attempt.ambiguity_attempt_id),
+        AmbiguityEffectResult(
+            state=ResolutionState.RESOLVED,
+            effect_kind=AmbiguityEffectKind.CANONICAL_BINDING,
+            binding_id="binding-a",
+            object_ids=(registered.object.object_id,),
+            reason="test effect",
+        ),
+    )
+    assert ambiguity_store.ambiguity_effect_for_case(
+        tenant, str(case.ambiguity_case_id), principal
+    ) == effect
+    assert ambiguity_store.pending_ambiguity_effects(tenant, principal, 10) == ()
     assert ambiguity_store.pending_ambiguity_cases(
         tenant, principal, "d" * 64, 10
     ) == ()
     assert ambiguity_store.pending_ambiguity_cases(
         tenant, principal, "e" * 64, 10
-    ) == (case,)
+    ) == ()

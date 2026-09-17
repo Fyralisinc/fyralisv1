@@ -231,6 +231,7 @@ class BindingResolutionBasis(StrEnum):
     NO_EXACT_MATCH = "no_exact_match"
     QUALIFIED_CONTEXTUAL = "qualified_contextual"
     REVIEWED_CONTEXTUAL = "reviewed_contextual"
+    LLM_ADJUDICATED = "llm_adjudicated"
 
 
 class BindingDecisionReason(StrEnum):
@@ -238,6 +239,7 @@ class BindingDecisionReason(StrEnum):
     EXACT_APPROVED_ALIAS_MATCHED = "exact_approved_alias_matched"
     EXACT_CANONICAL_NAME_MATCHED = "exact_canonical_name_matched"
     MERGE_REPRESENTATIVE_APPLIED = "merge_representative_applied"
+    LLM_SELECTED_OBJECT = "llm_selected_object"
     NO_EXACT_MATCH = "no_exact_match"
     OBJECT_KIND_CONFLICT = "object_kind_conflict"
     QUALIFIED_CONTEXTUAL_POLICY = "qualified_contextual_policy"
@@ -264,6 +266,8 @@ class BindingExplanationInput(Contract):
     contextual_calibration_digest: Digest | None = None
     contextual_policy_digest: Digest | None = None
     contextual_qualification_digest: Digest | None = None
+    ambiguity_case_id: NonEmpty | None = None
+    ambiguity_attempt_id: NonEmpty | None = None
 
     @model_validator(mode="after")
     def complete_review_provenance(self) -> "BindingExplanationInput":
@@ -292,16 +296,31 @@ class BindingExplanationInput(Contract):
             and self.candidate_set_digest is None
         ):
             raise ValueError("qualified contextual explanation requires a candidate-set digest")
-        if any(value is not None for value in review_values) and any(
-            value is not None for value in contextual_values
+        ambiguity_values = (self.ambiguity_case_id, self.ambiguity_attempt_id)
+        if any(value is not None for value in ambiguity_values) and any(
+            value is None for value in ambiguity_values
         ):
-            raise ValueError("review and qualified contextual provenance are mutually exclusive")
+            raise ValueError("LLM-adjudicated explanation requires case and attempt provenance")
+        if (
+            any(value is not None for value in ambiguity_values)
+            and self.candidate_set_digest is None
+        ):
+            raise ValueError("LLM-adjudicated explanation requires a candidate-set digest")
+        provenance_groups = sum(
+            any(value is not None for value in group)
+            for group in (review_values, contextual_values, ambiguity_values)
+        )
+        if provenance_groups > 1:
+            raise ValueError("review, contextual and LLM provenance are mutually exclusive")
         if (
             self.candidate_set_digest is not None
-            and not any(value is not None for value in (*review_values, *contextual_values))
+            and not any(
+                value is not None
+                for value in (*review_values, *contextual_values, *ambiguity_values)
+            )
         ):
             raise ValueError(
-                "candidate-set provenance requires review or qualified contextual selection"
+                "candidate-set provenance requires review, contextual or LLM selection"
             )
         return self
 
@@ -337,6 +356,8 @@ class EvidenceObjectBinding(Contract):
     contextual_calibration_digest: str | None = None
     contextual_policy_digest: str | None = None
     contextual_qualification_digest: str | None = None
+    ambiguity_case_id: str | None = None
+    ambiguity_attempt_id: str | None = None
     decision_reason_codes: tuple[BindingDecisionReason, ...] = ()
 
     @model_validator(mode="after")
@@ -378,10 +399,16 @@ class EvidenceObjectBinding(Contract):
             self.contextual_policy_digest,
             self.contextual_qualification_digest,
         )
+        ambiguity_values = (self.ambiguity_case_id, self.ambiguity_attempt_id)
         if self.resolution_basis == BindingResolutionBasis.LEGACY_EXACT_UNKNOWN_BASIS:
             if any(
                 value is not None
-                for value in (*base_provenance, *review_values, *contextual_values)
+                for value in (
+                    *base_provenance,
+                    *review_values,
+                    *contextual_values,
+                    *ambiguity_values,
+                )
             ):
                 raise ValueError("legacy binding cannot carry partial explanation provenance")
             if self.matched_source_reference_id is not None or self.matched_alias_ids:
@@ -432,6 +459,13 @@ class EvidenceObjectBinding(Contract):
             raise ValueError(
                 "only qualified contextual bindings may carry qualification provenance"
             )
+        if self.resolution_basis == BindingResolutionBasis.LLM_ADJUDICATED:
+            if any(value is None for value in ambiguity_values):
+                raise ValueError("LLM-adjudicated binding requires case and attempt provenance")
+            if BindingDecisionReason.LLM_SELECTED_OBJECT not in self.decision_reason_codes:
+                raise ValueError("LLM-adjudicated binding requires its selection reason")
+        elif any(value is not None for value in ambiguity_values):
+            raise ValueError("only LLM-adjudicated bindings may carry ambiguity provenance")
         return self
 
     @property
@@ -534,6 +568,7 @@ class BindEvidenceRequest(Contract):
     source_reference: SourceReferenceInput | None = None
     reviewed_object_id: ObjectId | None = None
     qualified_contextual_object_id: ObjectId | None = None
+    adjudicated_object_id: ObjectId | None = None
     expected_current_binding_id: str | None = None
     expected_object_registry_version: Annotated[int, Field(ge=0)] | None = None
     expected_binding_watermark: Annotated[int, Field(ge=0)] | None = None
@@ -552,11 +587,15 @@ class BindEvidenceRequest(Contract):
             raise ValueError("binding allowed Object kinds must be stably ordered")
         if self.allowed_object_kinds and self.explanation is None:
             raise ValueError("binding kind constraints require ER explanation provenance")
-        if (
-            self.reviewed_object_id is not None
-            and self.qualified_contextual_object_id is not None
-        ):
-            raise ValueError("reviewed and qualified contextual selections are mutually exclusive")
+        if sum(
+            value is not None
+            for value in (
+                self.reviewed_object_id,
+                self.qualified_contextual_object_id,
+                self.adjudicated_object_id,
+            )
+        ) > 1:
+            raise ValueError("reviewed, contextual and LLM selections are mutually exclusive")
         if self.reviewed_object_id is not None:
             if self.source_reference is not None:
                 raise ValueError("reviewed binding cannot also claim a source reference")
@@ -599,6 +638,20 @@ class BindEvidenceRequest(Contract):
             or self.expected_binding_watermark is not None
         ):
             raise ValueError("frozen contextual cutoffs require a qualified Object selection")
+        if self.adjudicated_object_id is not None:
+            if self.source_reference is not None:
+                raise ValueError("LLM-adjudicated binding cannot claim a source reference")
+            if (
+                self.explanation is None
+                or self.explanation.candidate_set_digest is None
+                or self.explanation.ambiguity_case_id is None
+                or self.explanation.ambiguity_attempt_id is None
+            ):
+                raise ValueError(
+                    "LLM-adjudicated binding requires complete ambiguity provenance"
+                )
+        elif self.explanation is not None and self.explanation.ambiguity_case_id is not None:
+            raise ValueError("ambiguity provenance requires an LLM-adjudicated selection")
         return self
 
 

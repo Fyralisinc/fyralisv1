@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Callable
 from typing import Any, cast
@@ -17,6 +18,7 @@ from fyralis.entity_resolution.payload import (
     ambiguity_case_id_for,
     ambiguity_case_request_digest,
     ambiguity_context_digest,
+    ambiguity_effect_id_for,
 )
 from fyralis.entity_resolution.types import (
     AmbiguityAttempt,
@@ -25,6 +27,8 @@ from fyralis.entity_resolution.types import (
     AmbiguityCandidateReference,
     AmbiguityCase,
     AmbiguityCaseId,
+    AmbiguityEffect,
+    AmbiguityEffectResult,
     AmbiguityReason,
     CandidateSetId,
     ContextualShadowReceiptId,
@@ -107,11 +111,12 @@ class PostgresAmbiguityStore:
                     context_digest, evidence_id, observation_id, candidate_set_id,
                     candidate_set_digest, shadow_receipt_id, reasons,
                     candidate_search_complete, has_hard_conflict,
+                    expected_current_binding_id,
                     candidate_references_json, model_request_json,
                     principal_id, principal_compartments, access_policy_version, created_at
                 ) VALUES (
                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, %s, %s, %s, %s, %s
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s
                 )
                 """,
                 (
@@ -128,6 +133,7 @@ class PostgresAmbiguityStore:
                     [item.value for item in request.reasons],
                     request.candidate_search_complete,
                     request.has_hard_conflict,
+                    request.expected_current_binding_id,
                     Jsonb(
                         tuple(
                             item.model_dump(mode="json")
@@ -188,6 +194,20 @@ class PostgresAmbiguityStore:
                         AND attempt.ambiguity_case_id = ambiguity_case.ambiguity_case_id
                         AND attempt.context_digest = ambiguity_case.context_digest
                         AND attempt.model_digest = %s
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM entity_resolution.ambiguity_attempts AS resolved_attempt
+                      WHERE resolved_attempt.tenant_id = ambiguity_case.tenant_id
+                        AND resolved_attempt.ambiguity_case_id = ambiguity_case.ambiguity_case_id
+                        AND resolved_attempt.status = 'complete'
+                        AND resolved_attempt.validated_resolution_json->>'state' = 'resolved'
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM entity_resolution.ambiguity_effects AS effect
+                      WHERE effect.tenant_id = ambiguity_case.tenant_id
+                        AND effect.ambiguity_case_id = ambiguity_case.ambiguity_case_id
                   )
                 ORDER BY ambiguity_case.created_at, ambiguity_case.ambiguity_case_id
                 LIMIT %s
@@ -336,6 +356,157 @@ class PostgresAmbiguityStore:
                 raise RuntimeError("ambiguity attempt disappeared after completion")
             return _row_to_attempt(completed)
 
+    def pending_ambiguity_effects(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        limit: int,
+    ) -> tuple[tuple[AmbiguityCase, AmbiguityAttempt], ...]:
+        if principal.tenant_id != tenant_id:
+            return ()
+        if not 1 <= limit <= 100:
+            raise ValueError("pending ambiguity-effect limit must be between 1 and 100")
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT ambiguity_case.*, attempt.ambiguity_attempt_id,
+                       attempt.context_digest AS attempt_context_digest,
+                       attempt.model_id, attempt.model_version, attempt.model_digest,
+                       attempt.status AS attempt_status, attempt.output_json,
+                       attempt.validated_resolution_json, attempt.error_message,
+                       attempt.started_at, attempt.completed_at
+                FROM entity_resolution.ambiguity_attempts AS attempt
+                JOIN entity_resolution.ambiguity_cases AS ambiguity_case
+                  ON ambiguity_case.tenant_id = attempt.tenant_id
+                 AND ambiguity_case.ambiguity_case_id = attempt.ambiguity_case_id
+                JOIN evidence.items AS evidence_item
+                  ON evidence_item.tenant_id = ambiguity_case.tenant_id
+                 AND evidence_item.evidence_id = ambiguity_case.evidence_id
+                WHERE attempt.tenant_id = %s
+                  AND attempt.status = 'complete'
+                  AND attempt.validated_resolution_json->>'state' = 'resolved'
+                  AND evidence_item.access_compartments <@ %s::text[]
+                  AND NOT EXISTS (
+                      SELECT 1 FROM entity_resolution.ambiguity_effects AS effect
+                      WHERE effect.tenant_id = attempt.tenant_id
+                        AND effect.ambiguity_attempt_id = attempt.ambiguity_attempt_id
+                  )
+                ORDER BY attempt.completed_at, attempt.ambiguity_attempt_id
+                LIMIT %s
+                """,
+                (str(tenant_id), sorted(principal.compartments), limit),
+            )
+            rows = cursor.fetchall()
+        return tuple(
+            (
+                _row_to_case(row),
+                _row_to_attempt(
+                    {
+                        "ambiguity_attempt_id": row["ambiguity_attempt_id"],
+                        "tenant_id": row["tenant_id"],
+                        "ambiguity_case_id": row["ambiguity_case_id"],
+                        "context_digest": row["attempt_context_digest"],
+                        "model_id": row["model_id"],
+                        "model_version": row["model_version"],
+                        "model_digest": row["model_digest"],
+                        "status": row["attempt_status"],
+                        "output_json": row["output_json"],
+                        "validated_resolution_json": row["validated_resolution_json"],
+                        "error_message": row["error_message"],
+                        "started_at": row["started_at"],
+                        "completed_at": row["completed_at"],
+                    }
+                ),
+            )
+            for row in rows
+        )
+
+    def record_ambiguity_effect(
+        self,
+        tenant_id: TenantId,
+        ambiguity_attempt_id: str,
+        result: AmbiguityEffectResult,
+    ) -> AmbiguityEffect:
+        attempt_id = AmbiguityAttemptId(ambiguity_attempt_id)
+        effect_id = ambiguity_effect_id_for(str(tenant_id), attempt_id)
+        request_digest = hashlib.sha256(
+            json.dumps(
+                result.model_dump(mode="json"),
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()
+        recorded_at = self._clock.now()
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            _advisory_lock(cursor, f"er-ambiguity-effect:{tenant_id}:{attempt_id}")
+            existing = _effect_row_by_attempt(cursor, tenant_id, attempt_id)
+            if existing is not None:
+                effect = _row_to_effect(existing)
+                if effect.request_digest != request_digest:
+                    raise AmbiguityCommandConflict(
+                        "ambiguity effect replay changed its result"
+                    )
+                return effect
+            attempt_row = _attempt_row(cursor, tenant_id, attempt_id)
+            if attempt_row is None or attempt_row["status"] != "complete":
+                raise AmbiguityCommandConflict(
+                    "ambiguity effect requires a completed attempt"
+                )
+            cursor.execute(
+                """
+                INSERT INTO entity_resolution.ambiguity_effects (
+                    tenant_id, ambiguity_effect_id, ambiguity_attempt_id,
+                    ambiguity_case_id, request_digest, result_json, recorded_at
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    str(tenant_id),
+                    effect_id,
+                    ambiguity_attempt_id,
+                    attempt_row["ambiguity_case_id"],
+                    request_digest,
+                    Jsonb(result.model_dump(mode="json")),
+                    recorded_at,
+                ),
+            )
+            row = _effect_row_by_attempt(cursor, tenant_id, attempt_id)
+            if row is None:
+                raise RuntimeError("ambiguity effect disappeared after insert")
+            return _row_to_effect(row)
+
+    def ambiguity_effect_for_case(
+        self,
+        tenant_id: TenantId,
+        ambiguity_case_id: str,
+        principal: PrincipalContext,
+    ) -> AmbiguityEffect | None:
+        if principal.tenant_id != tenant_id:
+            return None
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT effect.*
+                FROM entity_resolution.ambiguity_effects AS effect
+                JOIN entity_resolution.ambiguity_cases AS ambiguity_case
+                  ON ambiguity_case.tenant_id = effect.tenant_id
+                 AND ambiguity_case.ambiguity_case_id = effect.ambiguity_case_id
+                JOIN evidence.items AS evidence_item
+                  ON evidence_item.tenant_id = ambiguity_case.tenant_id
+                 AND evidence_item.evidence_id = ambiguity_case.evidence_id
+                WHERE effect.tenant_id = %s AND effect.ambiguity_case_id = %s
+                  AND evidence_item.access_compartments <@ %s::text[]
+                ORDER BY effect.recorded_at DESC
+                LIMIT 1
+                """,
+                (str(tenant_id), ambiguity_case_id, sorted(principal.compartments)),
+            )
+            row = cursor.fetchone()
+        return None if row is None else _row_to_effect(row)
+
     @staticmethod
     def _validate_frozen_chain(cursor: Any, request: RecordAmbiguityCaseRequest) -> None:
         cursor.execute(
@@ -451,6 +622,7 @@ def _row_to_case(row: dict[str, Any]) -> AmbiguityCase:
         candidate_references=references,
         model_request=model_request,
         principal=principal,
+        expected_current_binding_id=row["expected_current_binding_id"],
     )
     if ambiguity_case_request_digest(request) != row["request_digest"]:
         raise RuntimeError("stored ambiguity case does not match its request digest")
@@ -476,6 +648,7 @@ def _row_to_case(row: dict[str, Any]) -> AmbiguityCase:
         principal_compartments=principal.compartments,
         access_policy_version=principal.policy_version,
         created_at=row["created_at"],
+        expected_current_binding_id=request.expected_current_binding_id,
     )
 
 
@@ -506,6 +679,33 @@ def _row_to_attempt(row: dict[str, Any]) -> AmbiguityAttempt:
         error_message=row["error_message"],
         started_at=row["started_at"],
         completed_at=row["completed_at"],
+    )
+
+
+def _effect_row_by_attempt(
+    cursor: Any,
+    tenant_id: TenantId,
+    attempt_id: AmbiguityAttemptId,
+) -> dict[str, Any] | None:
+    cursor.execute(
+        """
+        SELECT * FROM entity_resolution.ambiguity_effects
+        WHERE tenant_id = %s AND ambiguity_attempt_id = %s
+        """,
+        (str(tenant_id), str(attempt_id)),
+    )
+    return cast(dict[str, Any] | None, cursor.fetchone())
+
+
+def _row_to_effect(row: dict[str, Any]) -> AmbiguityEffect:
+    return AmbiguityEffect(
+        ambiguity_effect_id=row["ambiguity_effect_id"],
+        tenant_id=TenantId(row["tenant_id"]),
+        ambiguity_attempt_id=AmbiguityAttemptId(row["ambiguity_attempt_id"]),
+        ambiguity_case_id=AmbiguityCaseId(row["ambiguity_case_id"]),
+        request_digest=row["request_digest"],
+        result=AmbiguityEffectResult.model_validate_json(json.dumps(row["result_json"])),
+        recorded_at=row["recorded_at"],
     )
 
 

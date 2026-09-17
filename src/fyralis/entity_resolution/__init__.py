@@ -2,6 +2,7 @@ from fyralis.entity_resolution.ambiguity import (
     AmbiguityResolutionService,
     validate_llm_resolution,
 )
+from fyralis.entity_resolution.ambiguity_effects import AmbiguityEffectRouter
 from fyralis.entity_resolution.ambiguity_postgres import PostgresAmbiguityStore
 from fyralis.entity_resolution.api import (
     AmbiguityStore,
@@ -88,6 +89,7 @@ from fyralis.entity_resolution.payload import (
     ambiguity_case_id_for,
     ambiguity_case_request_digest,
     ambiguity_context_digest,
+    ambiguity_effect_id_for,
     candidate_set_content_digest,
     candidate_set_id_for,
     candidate_set_request_digest,
@@ -175,6 +177,9 @@ from fyralis.entity_resolution.types import (
     AmbiguityCaseId,
     AmbiguityDispatchPolicy,
     AmbiguityDispatchReport,
+    AmbiguityEffect,
+    AmbiguityEffectKind,
+    AmbiguityEffectResult,
     AmbiguityReason,
     BindMentionObservationRequest,
     CalibrationBucketObservation,
@@ -354,6 +359,10 @@ __all__ = [
     "AmbiguityCommandConflict",
     "AmbiguityDispatchPolicy",
     "AmbiguityDispatchReport",
+    "AmbiguityEffect",
+    "AmbiguityEffectKind",
+    "AmbiguityEffectResult",
+    "AmbiguityEffectRouter",
     "AmbiguityReason",
     "AmbiguityResolutionService",
     "AmbiguityStore",
@@ -567,6 +576,7 @@ __all__ = [
     "ambiguity_case_id_for",
     "ambiguity_case_request_digest",
     "ambiguity_context_digest",
+    "ambiguity_effect_id_for",
     "candidate_set_content_digest",
     "candidate_set_id_for",
     "candidate_set_request_digest",

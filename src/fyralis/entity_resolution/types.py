@@ -1153,6 +1153,7 @@ class ProvisionalResolutionKind(StrEnum):
 
 class PromotionAuthorizationBasis(StrEnum):
     QUALIFIED_NATIVE_IDENTIFIER = "qualified_native_identifier"
+    QUALIFIED_INDEPENDENT_EVIDENCE = "qualified_independent_evidence"
     REVIEWED = "reviewed"
 
 
@@ -1166,6 +1167,9 @@ class ProvisionalPromotionRule(Contract):
     object_kind: ObjectKind
     reviewed_promotion_allowed: bool
     single_verified_identifier_allowed: bool
+    independent_evidence_allowed: bool = True
+    minimum_independent_source_items: Annotated[int, Field(ge=2, le=64)] = 3
+    minimum_source_instances: Annotated[int, Field(ge=2, le=64)] = 2
 
 
 class ProvisionalPromotionPolicy(Contract):
@@ -1399,10 +1403,12 @@ class PromotionEvidenceSummary(Contract):
     provisional_identity_id: ProvisionalIdentityId
     evidence_ids: Annotated[tuple[EvidenceId, ...], Field(min_length=1, max_length=64)]
     independent_source_item_count: Annotated[int, Field(ge=1, le=64)]
+    source_instance_count: Annotated[int, Field(ge=1, le=64)]
     verified_source_references: Annotated[
         tuple[SourceReferenceInput, ...], Field(max_length=64)
     ] = ()
     qualified_for_automatic_promotion: bool
+    authorization_basis: PromotionAuthorizationBasis | None = None
     qualification_reason: NonEmpty
 
     @model_validator(mode="after")
@@ -1421,8 +1427,15 @@ class PromotionEvidenceSummary(Contract):
         )
         if tuple(sorted(set(reference_keys))) != reference_keys:
             raise ValueError("promotion source references must be unique and stably ordered")
-        if self.qualified_for_automatic_promotion and len(reference_keys) != 1:
-            raise ValueError("automatic promotion requires exactly one verified source reference")
+        if self.qualified_for_automatic_promotion != (self.authorization_basis is not None):
+            raise ValueError("automatic promotion qualification requires its authorization basis")
+        if (
+            self.authorization_basis == PromotionAuthorizationBasis.QUALIFIED_NATIVE_IDENTIFIER
+            and len(reference_keys) != 1
+        ):
+            raise ValueError("native promotion requires exactly one verified source reference")
+        if self.source_instance_count > self.independent_source_item_count:
+            raise ValueError("source-instance count cannot exceed independent source-item count")
         return self
 
 
@@ -1627,6 +1640,7 @@ class RecordAmbiguityCaseRequest(Contract):
     ] = ()
     model_request: LLMEntityResolutionRequest
     principal: PrincipalContext
+    expected_current_binding_id: NonEmpty | None = None
 
     @model_validator(mode="after")
     def valid_case(self) -> RecordAmbiguityCaseRequest:
@@ -1661,6 +1675,7 @@ class AmbiguityCase(Contract):
     principal_compartments: frozenset[str]
     access_policy_version: Annotated[int, Field(ge=1)]
     created_at: datetime
+    expected_current_binding_id: NonEmpty | None = None
 
     @field_serializer("principal_compartments", when_used="json")
     def serialize_case_compartments(
@@ -1722,6 +1737,46 @@ class AmbiguityDispatchReport(Contract):
     ambiguous: Annotated[int, Field(ge=0)]
     threshold_reached: bool
     attempts: tuple[AmbiguityAttempt, ...] = ()
+
+
+class AmbiguityEffectKind(StrEnum):
+    CANONICAL_BINDING = "canonical_binding"
+    PROVISIONAL_OBSERVATION = "provisional_observation"
+    PROVISIONAL_FORMATION = "provisional_formation"
+    PROVISIONAL_PROMOTION = "provisional_promotion"
+    AMBIGUOUS = "ambiguous"
+
+
+class AmbiguityEffectResult(Contract):
+    state: ResolutionState
+    effect_kind: AmbiguityEffectKind
+    binding_id: NonEmpty | None = None
+    object_ids: tuple[ObjectId, ...] = ()
+    provisional_identity_id: ProvisionalIdentityId | None = None
+    reason: NonEmpty
+
+    @model_validator(mode="after")
+    def valid_effect(self) -> AmbiguityEffectResult:
+        if self.state == ResolutionState.AMBIGUOUS:
+            if self.effect_kind != AmbiguityEffectKind.AMBIGUOUS:
+                raise ValueError("ambiguous effect must use the ambiguous effect kind")
+            if self.binding_id is not None or self.object_ids or self.provisional_identity_id:
+                raise ValueError("ambiguous effect cannot expose an identity mutation")
+        elif not self.object_ids and self.provisional_identity_id is None:
+            raise ValueError("resolved ambiguity effect requires an Object or provisional identity")
+        return self
+
+
+class AmbiguityEffect(Contract):
+    ambiguity_effect_id: NonEmpty
+    tenant_id: TenantId
+    ambiguity_attempt_id: AmbiguityAttemptId
+    ambiguity_case_id: AmbiguityCaseId
+    request_digest: Digest
+    result: AmbiguityEffectResult
+    recorded_at: datetime
+
+
 class EntityResolutionRuntimeActivation(StrEnum):
     EXACT_ONLY = "exact_only"
     QUALIFIED_CONTEXTUAL = "qualified_contextual"
@@ -1736,6 +1791,7 @@ class EntityResolutionRuntimeDisposition(StrEnum):
     REJECTED = "rejected"
     PROVISIONAL_OPEN = "provisional_open"
     PROMOTED = "promoted"
+    LLM_RESOLVED = "llm_resolved"
 
 
 class EntityResolutionRuntimeConfig(Contract):
@@ -1765,13 +1821,45 @@ class ProcessEvidenceResolutionRequest(Contract):
 
 class EntityResolutionObservationOutcome(Contract):
     observation_id: MentionObservationId
+    resolution_state: ResolutionState
     disposition: EntityResolutionRuntimeDisposition
     binding_id: NonEmpty | None = None
     object_ids: tuple[ObjectId, ...] = ()
     candidate_set_id: CandidateSetId | None = None
     shadow_receipt_id: ContextualShadowReceiptId | None = None
     review_case_id: ReviewCaseId | None = None
+    ambiguity_case_id: AmbiguityCaseId | None = None
     provisional_identity_id: ProvisionalIdentityId | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def derive_legacy_resolution_state(cls, data: object) -> object:
+        if isinstance(data, dict):
+            data = {
+                **data,
+                "object_ids": tuple(data.get("object_ids", ())),
+            }
+        if isinstance(data, dict) and "resolution_state" not in data:
+            disposition = data.get("disposition")
+            resolved = {
+                EntityResolutionRuntimeDisposition.EXACT_LINKED,
+                EntityResolutionRuntimeDisposition.CONTEXTUAL_LINKED,
+                EntityResolutionRuntimeDisposition.PROMOTED,
+                "exact_linked",
+                "contextual_linked",
+                "promoted",
+                EntityResolutionRuntimeDisposition.LLM_RESOLVED,
+                "llm_resolved",
+            }
+            data = {
+                **data,
+                "resolution_state": (
+                    ResolutionState.RESOLVED
+                    if disposition in resolved
+                    else ResolutionState.AMBIGUOUS
+                ),
+            }
+        return data
 
     @model_validator(mode="after")
     def outcome_shape(self) -> EntityResolutionObservationOutcome:
@@ -1779,6 +1867,7 @@ class EntityResolutionObservationOutcome(Contract):
             EntityResolutionRuntimeDisposition.EXACT_LINKED,
             EntityResolutionRuntimeDisposition.CONTEXTUAL_LINKED,
             EntityResolutionRuntimeDisposition.PROMOTED,
+            EntityResolutionRuntimeDisposition.LLM_RESOLVED,
         }
         if selecting and len(self.object_ids) != 1:
             raise ValueError("a linked ER runtime outcome requires one canonical Object")
@@ -1787,12 +1876,22 @@ class EntityResolutionObservationOutcome(Contract):
                 raise ValueError("a pending review outcome requires its review case")
         elif self.review_case_id is not None:
             raise ValueError("only pending review outcomes carry a review case")
-        provisional = self.disposition in {
+        if (
+            self.ambiguity_case_id is not None
+            and self.resolution_state != ResolutionState.AMBIGUOUS
+        ):
+            raise ValueError("only ambiguous runtime outcomes carry an ambiguity case")
+        requires_provisional = self.disposition in {
             EntityResolutionRuntimeDisposition.PROVISIONAL_OPEN,
             EntityResolutionRuntimeDisposition.PROMOTED,
         }
-        if provisional != (self.provisional_identity_id is not None):
+        permits_provisional = requires_provisional or (
+            self.disposition == EntityResolutionRuntimeDisposition.LLM_RESOLVED
+        )
+        if requires_provisional and self.provisional_identity_id is None:
             raise ValueError("provisional ER outcome and identity ID disagree")
+        if not permits_provisional and self.provisional_identity_id is not None:
+            raise ValueError("non-provisional ER outcome cannot carry an identity ID")
         return self
 
 
@@ -1843,6 +1942,7 @@ class EntityResolutionRuntimeTelemetry(Contract):
     total_observations: Annotated[int, Field(ge=0)]
     exact_links: Annotated[int, Field(ge=0)]
     contextual_links: Annotated[int, Field(ge=0)]
+    llm_resolutions: Annotated[int, Field(ge=0)]
     pending_reviews: Annotated[int, Field(ge=0)]
     unresolved: Annotated[int, Field(ge=0)]
     rejected: Annotated[int, Field(ge=0)]
@@ -1856,6 +1956,7 @@ class EntityResolutionRuntimeTelemetry(Contract):
         outcomes = (
             self.exact_links
             + self.contextual_links
+            + self.llm_resolutions
             + self.pending_reviews
             + self.unresolved
             + self.rejected

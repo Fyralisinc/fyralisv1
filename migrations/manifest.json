@@ -24,7 +24,8 @@
         "objects/007_binding_explanations.sql",
         "objects/008_reviewed_binding_provenance.sql",
         "objects/009_qualified_contextual_binding.sql",
-        "objects/010_identity_lifecycle.sql"
+        "objects/010_identity_lifecycle.sql",
+        "objects/011_llm_adjudicated_binding.sql"
       ]
     },
     {
@@ -39,7 +40,8 @@
         "entity_resolution/007_provisional_resolution.sql",
         "entity_resolution/008_identity_lifecycle.sql",
         "entity_resolution/009_runtime_jobs.sql",
-        "entity_resolution/010_ambiguity_adjudication.sql"
+        "entity_resolution/010_ambiguity_adjudication.sql",
+        "entity_resolution/011_automatic_resolution_effects.sql"
       ]
     },
     {

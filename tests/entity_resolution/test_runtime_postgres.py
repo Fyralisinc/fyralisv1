@@ -11,11 +11,15 @@ from psycopg import Connection
 from fyralis.app import compose_runtime
 from fyralis.app.companyyear_bundle import dump_postgres_database, export_tenant_state
 from fyralis.entity_resolution import (
+    AmbiguityDispatchPolicy,
     EntityResolutionRuntimeActivation,
     EntityResolutionRuntimeConfig,
     EntityResolutionRuntimeDisposition,
     EntityResolutionRuntimeFaultInjector,
     EvidenceNotAccessible,
+    LLMEntityResolutionCategory,
+    LLMEntityResolutionOutput,
+    LLMEntityResolutionRequest,
     ProcessEvidenceResolutionRequest,
     entity_resolution_runtime_job_id_for,
 )
@@ -48,6 +52,27 @@ class _FailOnceAt(EntityResolutionRuntimeFaultInjector):
         if point == self._point and not self._failed:
             self._failed = True
             raise _InjectedFailure(point)
+
+
+class _FirstCandidateAdjudicator:
+    model_id = "runtime-test-adjudicator"
+    model_version = "1"
+    model_digest = "d" * 64
+
+    def __init__(self) -> None:
+        self.requests: list[LLMEntityResolutionRequest] = []
+
+    def adjudicate(
+        self,
+        request: LLMEntityResolutionRequest,
+    ) -> LLMEntityResolutionOutput:
+        self.requests.append(request)
+        return LLMEntityResolutionOutput(
+            category=LLMEntityResolutionCategory.EXISTING_OBJECT,
+            selected_local_candidate_id=request.candidates[0].local_candidate_id,
+            possible_kinds=request.candidate_kinds,
+            rationale="The single local candidate matches the misspelled mention.",
+        )
 
 
 def _principal(
@@ -148,6 +173,83 @@ def test_exact_only_runtime_prepares_external_candidate_and_preserves_rollback(
             ),
             command_id="new-unexplained-runtime-bind",
         )
+
+
+@pytest.mark.postgres
+def test_runtime_uses_isolated_llm_without_creating_human_review(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tenant: TenantId,
+) -> None:
+    adjudicator = _FirstCandidateAdjudicator()
+    application = compose_runtime(
+        connection_factory,
+        ScriptedProvider(()),
+        clock=FrozenClock(instant),
+        entity_resolution_config=_config(EntityResolutionRuntimeActivation.EXACT_ONLY),
+        entity_resolution_adjudicator=adjudicator,
+        entity_resolution_ambiguity_policy=AmbiguityDispatchPolicy(
+            policy_id="immediate-test",
+            policy_version="1",
+            minimum_pending_count=1,
+            maximum_oldest_age_seconds=300,
+            maximum_batch_size=10,
+        ),
+    )
+    assert application.entity_resolution is not None
+    principal = _principal(tenant)
+    application.evidence.register_source(
+        source_descriptor(
+            tenant,
+            "runtime-llm-docs",
+            RevisionCapability.IMMUTABLE_EVENT,
+        ).model_copy(update={"source_type": "document"})
+    )
+    target = application.objects.register(
+        RegisterObjectRequest(
+            tenant_id=tenant,
+            kind=ObjectKind.PERSON,
+            canonical_name="Maya Chen",
+        ),
+        "runtime-llm-register-maya",
+    ).object
+    evidence = application.evidence.append(
+        candidate(
+            tenant,
+            "runtime-llm-docs",
+            "misspelled-name",
+            "1",
+            content="Maya Chan joined.",
+        ),
+        "runtime-llm-evidence",
+    ).evidence
+
+    result = application.entity_resolution.runtime.process(
+        ProcessEvidenceResolutionRequest(
+            tenant_id=tenant,
+            evidence_id=evidence.evidence_id,
+            principal=principal,
+        )
+    )
+
+    assert len(adjudicator.requests) == 1
+    assert adjudicator.requests[0].mention_text == "Maya Chan"
+    assert result.receipt.outcomes[0].resolution_state.value == "resolved"
+    assert result.receipt.outcomes[0].disposition == (
+        EntityResolutionRuntimeDisposition.LLM_RESOLVED
+    )
+    assert result.receipt.outcomes[0].object_ids == (target.object_id,)
+    with connection_factory() as connection:
+        counts = connection.execute(
+            """
+            SELECT
+                (SELECT count(*) FROM entity_resolution.review_cases),
+                (SELECT count(*) FROM entity_resolution.ambiguity_cases),
+                (SELECT count(*) FROM entity_resolution.ambiguity_attempts),
+                (SELECT count(*) FROM entity_resolution.ambiguity_effects)
+            """
+        ).fetchone()
+    assert counts == (0, 1, 1, 1)
 
 
 @pytest.mark.postgres

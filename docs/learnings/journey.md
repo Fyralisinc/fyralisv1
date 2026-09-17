@@ -11476,3 +11476,19 @@ Every typed model result passes deterministic kind, candidate-membership, author
 and hard-conflict checks and otherwise remains ambiguous. Four pure tests plus Ruff, strict mypy and
 the regenerated public-contract snapshot pass. The migration and PostgreSQL store/replay tests are
 collected but skip because local PostgreSQL is unavailable in this shell.
+
+The fourth chunk cuts active composition away from human review. Every new runtime observation now
+exposes `resolved` or `ambiguous`; detailed dispositions remain only for historical and operational
+explanation. Ambiguity scheduling remains count-or-age bounded, but prompts stay single-case.
+Validated existing-Object selections bind through a new ObjectRegistry-owned LLM provenance path,
+and durable ambiguity-effect receipts close the crash gap between model completion and canonical or
+provisional mutation. Same/new identity outputs use the existing provisional services and can
+promote only through the promotion saga.
+
+Promotion policy v2 preserves the verified-native-ID path and adds qualified independent Evidence:
+three distinct source items spanning two source instances, stable kind and no conflicting native
+identity. A disposable PostgreSQL 17/pgvector cluster exposed and verified fixes for runtime count
+balance and strict receipt JSON reload. The complete ER and migration suites, plus Object, app
+composition and workflow suites, pass against that database. Ruff, strict mypy over 154 source
+files and the regenerated public-contract snapshot also pass. Historical review tables, contracts,
+receipts and readers remain present, while no active composition path constructs or invokes them.
