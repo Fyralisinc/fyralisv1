@@ -70,7 +70,10 @@ dated journey entries are append-only and preserve what happened, including mist
   commit-side-correct PR file locators. GH-J12-local now proves every returned locator against the
   exact current code-generation inventory and can return access-checked, explicitly truncated code
   chunks from selected files while preserving excluded files as explicit inventory results. It
-  still creates no code node/edge, deployed route, model context or Think input.
+  still creates no code node/edge, deployed route, model context or Think input. GH-J13-local now
+  adds a content-free admission identity binding the exact custody and composition receipts, a
+  private crash-durable local active/revoked decision store, and admission checks around GH-J12
+  retrieval. It is not rollback-resistant production authorization and remains uncomposed.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15916,3 +15919,34 @@ explicit PostgreSQL skips because this environment has no configured test databa
 database cases are not claimed green. Changed-file Ruff lint/format, strict mypy over 216 source
 files, architecture, public-contract and release-input checks pass. The repository-wide Ruff-format
 baseline remains explicitly non-green at 77 pre-existing files.
+
+## 2026-09-17 — Completed GH-J13-local revocable pull-code admission
+
+Tests were written first and failed at import because exact-generation retrieval had no independent
+governance decision. The new content-free identity binds the custody receipt and full composition
+receipt to one Repository, pull, generation and commit. A private local store persists an exact
+active/revoked decision using canonical mode-0600 bytes, file locking, atomic fsync publication and
+expected-generation fencing. Reopen, idempotent same-state replay, revocation, stale-write, tamper,
+unsafe-permission and symlink cases are covered.
+
+The admitted query validates the exact active decision before GH-J12 and requires the identical
+decision afterward. Inactive, replaced or identity-substituted decisions block disclosure. GH-J12
+continues to own custody replay, current source/principal access and exact-generation code checks;
+the admission layer does not duplicate or weaken them.
+
+Lifecycle accounting:
+
+- Added: one admission module, one focused provider-free test module and the GH-J13 report.
+- Modified: GitHub plan, decision, TODO and current-position records.
+- Superseded: direct GH-J12 use as the proposed governed local entry point; GH-J12 remains the
+  lower-level retrieval implementation and test boundary.
+- Retired or deleted: nothing; no schema, migration, runtime role or historical evidence changed.
+- Preserved: all provider, custody, Evidence, graph, access, model, Think and deployment behavior.
+- Deferred: immutable rollback-resistant audit, transactional multi-host authorization, deployed
+  composition, model/Think use and broader work-to-code semantics remain TODO-20260916-087.
+
+The 268-test relevant GitHub connector/application and code-index suite has 240 passes and 28
+explicit PostgreSQL skips because no test database is configured; the skipped cases are not claimed
+green. Changed-file Ruff lint/format, strict mypy over 217 source files, architecture, public-
+contract and release-input checks pass. The mutable single-host store is explicitly not a production
+authorization claim, and the known repository-wide formatting baseline is not relabeled green.

@@ -1886,3 +1886,28 @@ or path substitution and authority drift fail closed. No migration is required b
 reads existing immutable generation inventory and chunks. This boundary adds no provider call,
 ingestion write, graph edge, symbol/review/call inference, model input, Think route, runtime
 composition, deployment setting or production claim.
+
+## 50. GH-J13 local revocable pull-code admission
+
+GH-J13-local is complete on 2026-09-17 as a disabled provider-free governance boundary over GH-J12.
+One deterministic admission identity binds tenant/source/installation generation, Repository and
+pull identities, the custody relationship/capture digests, the complete GH-J9 composition receipt
+digest, exact code generation and commit, and `github_pr_file_generation_exact` authority. Changing
+either source custody or code composition therefore creates a different admission rather than
+silently inheriting approval.
+
+The local decision store contains no source text, credentials, access compartments or model data.
+It requires caller-owned mode-0700 storage and canonical mode-0600 records, publishes updates with
+file locking, atomic replacement and file/directory fsync, and fences updates with an expected
+decision generation. Reopening the store preserves active or revoked state. Malformed, noncanonical,
+public-mode, substituted or stale-generation records fail closed.
+
+The admitted query requires the same exact active decision before and after GH-J12 performs its own
+custody replay, current GitHub/code authority checks, principal access check and exact-generation
+file read. Revocation, replacement or identity substitution during work prevents disclosure.
+
+This is a single-host local qualification store, not rollback-resistant audit history or a
+multi-host production authorization service. It remains absent from application composition and
+adds no migration, provider call, ingestion write, graph edge, code-analysis claim, model input,
+Think route, deployment setting or production activation. A production boundary must replace the
+mutable file with transactional governed admission/revocation and immutable audit evidence.

@@ -9061,3 +9061,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   inventing a symbol, review, call or causal edge. The result remains rebuildable retrieval data,
   not canonical Evidence or model context. Production immutable custody, governed composition,
   deployment, model use and Think activation remain separate gates.
+
+## DEC-20260917-302 — Admit the exact custody-to-generation join as a revocable unit
+
+- Status: accepted and implemented for the disabled GH-J13-local boundary only; no production
+  authorization service, deployed route, model/Think use or activation is approved.
+- Authority: on 2026-09-17 the project/change owner directed continued provider-free implementation
+  after GH-J12; no provider, production, model or Think authority was required.
+- Decision: derive one content-free admission identity from the exact GH-J11 custody receipt and
+  GH-J9 composition receipt. Persist a single-host active/revoked decision under caller-owned mode-
+  0700 storage with mode-0600 canonical records, atomic fsync publication, file locking and
+  optimistic decision-generation fencing. Require the same active decision before and after every
+  GH-J12 retrieval.
+- Reason: current source/principal checks answer who may read now, while an admission decision
+  separately answers whether this particular custody-to-generation join is approved for retrieval.
+  Conflating those authorities would make revocation or replacement ambiguous.
+- Consequences: local callers can explicitly admit and revoke one exact relationship without
+  changing canonical Evidence or the code graph. The mutable local file is crash-durable but cannot
+  defeat privileged rollback or provide multi-host transactions; production requires an immutable
+  audit history and transactional authorization authority before deployment.
