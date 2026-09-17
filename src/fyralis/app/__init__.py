@@ -40,6 +40,13 @@ from fyralis.app.goal_gaps import (
     GoalGapUnavailable,
     GoalWithGap,
 )
+from fyralis.app.goal_graph import (
+    GoalGraphAuthorizer,
+    GoalGraphDenied,
+    GoalGraphService,
+    GoalRelationWriteRequest,
+    GoalRouteWriteRequest,
+)
 from fyralis.app.goal_host import GoalApiHttpApp, GoalHostPolicy
 from fyralis.app.goal_next import GoalNextService
 from fyralis.app.goal_outcomes import (
@@ -78,9 +85,14 @@ __all__ = [
     "GoalGapWorkerAuthorizer",
     "GoalGapWorkerDenied",
     "GoalGapWorkerResult",
+    "GoalGraphAuthorizer",
+    "GoalGraphDenied",
+    "GoalGraphService",
     "GoalHostPolicy",
     "GoalNextService",
     "GoalOutcomeService",
+    "GoalRelationWriteRequest",
+    "GoalRouteWriteRequest",
     "GoalWithGap",
     "HumanGoalClarificationRequest",
     "IdentityIngestionResult",

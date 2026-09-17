@@ -62,6 +62,7 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
         provider,
         goal_declaration_authorizer=policy.declaration_authorizer,
         goal_gap_reader_authorizer=policy.product_goal_authorizer,
+        goal_graph_reader_authorizer=policy.product_goal_authorizer,
     )
     app = ProductGoalApiHttpApp(runtime, bearer_secret=SecretStr(TOKEN), policy=policy)
 

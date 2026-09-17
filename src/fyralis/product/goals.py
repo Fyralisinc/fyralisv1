@@ -14,12 +14,18 @@ from fyralis.app import (
     GoalApiHttpApp,
     GoalGapDenied,
     GoalGapRead,
+    GoalGraphService,
     GoalHostPolicy,
     RuntimeApplication,
 )
 from fyralis.foundation import Contract, ObjectId, PrincipalContext, RunId
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, RetrievalSnapshot
-from fyralis.semantic_loop import GoalStoreConflict, GoalVersion, PostgresGoalStore
+from fyralis.semantic_loop import (
+    GoalGraphSnapshot,
+    GoalStoreConflict,
+    GoalVersion,
+    PostgresGoalStore,
+)
 
 
 class ProductGoalSummary(Contract):
@@ -46,6 +52,7 @@ class ProductGoalFocus(Contract):
     goal: ProductGoalSummary
     gap: GoalGapRead
     history: tuple[ProductGoalSummary, ...]
+    graph: GoalGraphSnapshot
 
 
 GoalReadAuthorizer = Callable[[PrincipalContext, GoalVersion], bool]
@@ -64,12 +71,14 @@ class ProductGoalService:
         retrieval: PostgresRetrieval,
         goals: PostgresGoalStore,
         gaps: _GoalGaps,
+        graph: GoalGraphService,
         authorizer: GoalReadAuthorizer,
     ) -> None:
-        self._retrieval, self._goals, self._gaps, self._authorizer = (
+        self._retrieval, self._goals, self._gaps, self._graph, self._authorizer = (
             retrieval,
             goals,
             gaps,
+            graph,
             authorizer,
         )
 
@@ -131,6 +140,7 @@ class ProductGoalService:
                 goal=self._summary(current.goal),
                 gap=current.current_gap,
                 history=tuple(self._summary(item) for item in history),
+                graph=self._graph.read(principal, goal_id),
             )
         raise GoalStoreConflict("Goal changed while constructing its product Focus")
 
@@ -305,6 +315,7 @@ class ProductGoalApiHttpApp:
                 retrieval=runtime.retrieval,
                 goals=runtime.goals,
                 gaps=runtime.goal_gaps,
+                graph=runtime.goal_graphs,
                 authorizer=policy.product_goal_authorizer,
             ),
             authenticate=self._legacy.authenticate,

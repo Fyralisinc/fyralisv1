@@ -35,6 +35,7 @@ class GoalHostPolicy(Contract):
     outcome_observation_owner_object_ids: frozenset[ObjectId] = frozenset()
     next_owner_object_ids: frozenset[ObjectId] = frozenset()
     next_inquiry_owner_object_ids: frozenset[ObjectId] = frozenset()
+    graph_owner_object_ids: frozenset[ObjectId] = frozenset()
     product_goal_owner_object_ids: frozenset[ObjectId] = frozenset()
 
     @model_validator(mode="after")
@@ -111,6 +112,13 @@ class GoalHostPolicy(Contract):
             principal == self.principal
             and goal.tenant_id == principal.tenant_id
             and goal.owner_object_id in self.product_goal_owner_object_ids
+        )
+
+    def graph_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
+        return (
+            principal == self.principal
+            and goal.tenant_id == principal.tenant_id
+            and goal.owner_object_id in self.graph_owner_object_ids
         )
 
 

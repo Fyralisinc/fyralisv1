@@ -10,6 +10,7 @@ from fyralis.app.goal_clarifications import GoalClarificationService
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationService
 from fyralis.app.goal_gap_worker import GoalGapWorker, GoalGapWorkerAuthorizer
 from fyralis.app.goal_gaps import GoalGapAuthorizer, GoalGapService
+from fyralis.app.goal_graph import GoalGraphAuthorizer, GoalGraphService
 from fyralis.app.goal_next import GoalNextService
 from fyralis.app.goal_outcomes import GoalOutcomeService
 from fyralis.app.learning_worker import BackgroundLearningWorker
@@ -26,6 +27,7 @@ from fyralis.semantic_loop import (
     STATE_ONLY_PROTOCOL_VERSION,
     BeliefReconciliationModel,
     DeadlineModel,
+    PostgresGoalGraphStore,
     PostgresGoalStore,
     PostgresInvestigationStore,
     PostgresLearningStateWriter,
@@ -71,6 +73,7 @@ class RuntimeApplication:
     investigations: PostgresInvestigationStore
     object_states: PostgresObjectLocalStateStore
     goals: PostgresGoalStore
+    goal_graphs: GoalGraphService
     goal_declarations: GoalDeclarationService
     goal_clarifications: GoalClarificationService
     goal_gaps: GoalGapService
@@ -115,6 +118,8 @@ def compose_runtime(
     goal_declaration_authorizer: GoalDeclarationAuthorizer | None = None,
     goal_gap_authorizer: GoalGapAuthorizer | None = None,
     goal_gap_reader_authorizer: GoalGapAuthorizer | None = None,
+    goal_graph_authorizer: GoalGraphAuthorizer | None = None,
+    goal_graph_reader_authorizer: GoalGraphAuthorizer | None = None,
     goal_gap_config: SemanticExecutionConfig | None = None,
     goal_outcome_authorizer: GoalGapAuthorizer | None = None,
     goal_outcome_observation_authorizer: GoalDeclarationAuthorizer | None = None,
@@ -220,6 +225,7 @@ def compose_runtime(
         else retrieval
     )
     goals = PostgresGoalStore(connect, clock=clock)
+    graph = PostgresGoalGraphStore(connect)
     semantic_loop = SemanticLoop(
         selected_model,
         retrieval,
@@ -335,6 +341,13 @@ def compose_runtime(
             clock=clock,
         ),
         goal_gaps=goal_gaps,
+        goal_graphs=GoalGraphService(
+            retrieval=retrieval,
+            goals=goals,
+            graph=graph,
+            authorizer=goal_graph_authorizer,
+            reader_authorizer=goal_graph_reader_authorizer,
+        ),
         goal_clarifications=GoalClarificationService(
             connect,
             answering=answering,
