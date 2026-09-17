@@ -76,7 +76,7 @@ QUALIFIED_PROVISIONAL_FORMATION_POLICY = ProvisionalFormationPolicy(
 
 QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY = ProvisionalFormationPolicy(
     policy_id="provider-free-provisional-formation",
-    policy_version="2",
+    policy_version="3",
     qualification_digest=_QUALIFICATION_DIGEST,
     scorer_id="fyralis-interpretable-pair",
     scorer_version="2",
@@ -91,6 +91,15 @@ QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY = ProvisionalFormationPolicy(
         sorted(
             (
                 *QUALIFIED_PROVISIONAL_FORMATION_POLICY.rules,
+                ProvisionalFormationRule(
+                    source_profile_id="generic-document",
+                    object_kind=ObjectKind.PROJECT,
+                    allowed_extraction_methods=(ExtractionMethod.GENERIC,),
+                    name_validator_id="generic-entity-name-v1",
+                    minimum_name_characters=2,
+                    maximum_name_characters=120,
+                    maximum_candidate_probability_ppm=199_999,
+                ),
                 ProvisionalFormationRule(
                     source_profile_id="github-identity",
                     object_kind=ObjectKind.PERSON,
@@ -461,6 +470,12 @@ class ProvisionalIdentityService:
             raise ProvisionalFormationRejected("proposed name is outside the qualified length")
         if rule.name_validator_id == "native-identity-v1":
             return
+        if rule.name_validator_id == "generic-entity-name-v1":
+            if any(character.isalpha() for character in name):
+                return
+            raise ProvisionalFormationRejected(
+                "unknown free-form entity name must contain a letter"
+            )
         tokens = name.split()
         if (
             rule.name_validator_id != "english-person-name-v1"

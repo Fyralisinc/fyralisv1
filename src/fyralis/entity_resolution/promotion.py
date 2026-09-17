@@ -74,7 +74,7 @@ _PROMOTION_QUALIFICATION_DIGEST = (
 
 QUALIFIED_PROVISIONAL_PROMOTION_POLICY = ProvisionalPromotionPolicy(
     policy_id="zero-seed-provisional-promotion",
-    policy_version="2",
+    policy_version="3",
     qualification_digest=_PROMOTION_QUALIFICATION_DIGEST,
     rules=tuple(
         sorted(
@@ -82,6 +82,12 @@ QUALIFIED_PROVISIONAL_PROMOTION_POLICY = ProvisionalPromotionPolicy(
                 ProvisionalPromotionRule(
                     source_profile_id="generic-document",
                     object_kind=ObjectKind.PERSON,
+                    reviewed_promotion_allowed=True,
+                    single_verified_identifier_allowed=False,
+                ),
+                ProvisionalPromotionRule(
+                    source_profile_id="generic-document",
+                    object_kind=ObjectKind.PROJECT,
                     reviewed_promotion_allowed=True,
                     single_verified_identifier_allowed=False,
                 ),

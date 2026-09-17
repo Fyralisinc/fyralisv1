@@ -561,6 +561,70 @@ def test_zero_seed_runtime_contains_plain_name_and_records_no_mention(
 
 
 @pytest.mark.postgres
+def test_zero_seed_runtime_promotes_generic_project_after_independent_support(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tenant: TenantId,
+) -> None:
+    application = compose_runtime(
+        connection_factory,
+        ScriptedProvider(()),
+        clock=FrozenClock(instant),
+        entity_resolution_config=_config(
+            EntityResolutionRuntimeActivation.QUALIFIED_ZERO_SEED
+        ),
+    )
+    assert application.entity_resolution is not None
+    principal = _principal(tenant)
+    for source in ("project-docs-a", "project-docs-b"):
+        application.evidence.register_source(
+            source_descriptor(
+                tenant,
+                source,
+                RevisionCapability.IMMUTABLE_EVENT,
+            ).model_copy(update={"source_type": "document"})
+        )
+
+    outcomes = []
+    for index, source in enumerate(
+        ("project-docs-a", "project-docs-b", "project-docs-a"),
+        start=1,
+    ):
+        evidence = application.evidence.append(
+            candidate(
+                tenant,
+                source,
+                f"nova-{index}",
+                "1",
+                content="Nova Bridge is blocked.",
+            ),
+            f"append-nova-{index}",
+        ).evidence
+        outcomes.append(
+            application.entity_resolution.runtime.process(
+                ProcessEvidenceResolutionRequest(
+                    tenant_id=tenant,
+                    evidence_id=evidence.evidence_id,
+                    principal=principal,
+                )
+            ).receipt.outcomes[0]
+        )
+
+    assert [item.disposition for item in outcomes] == [
+        EntityResolutionRuntimeDisposition.PROVISIONAL_OPEN,
+        EntityResolutionRuntimeDisposition.PROVISIONAL_OPEN,
+        EntityResolutionRuntimeDisposition.PROMOTED,
+    ]
+    assert outcomes[0].provisional_identity_id == outcomes[1].provisional_identity_id
+    assert outcomes[1].provisional_identity_id == outcomes[2].provisional_identity_id
+    assert len(outcomes[2].object_ids) == 1
+    promoted = application.objects.get(tenant, outcomes[2].object_ids[0], principal)
+    assert promoted is not None
+    assert promoted.kind == ObjectKind.PROJECT
+    assert promoted.canonical_name == "Nova Bridge"
+
+
+@pytest.mark.postgres
 def test_runtime_terminalizes_conflicting_review_constraints_as_rejected(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
