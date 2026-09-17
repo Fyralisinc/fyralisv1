@@ -27,6 +27,7 @@ from fyralis.semantic_loop import (
     STATE_ONLY_PROTOCOL_VERSION,
     BeliefReconciliationModel,
     DeadlineModel,
+    PostgresAuthorityBindingStore,
     PostgresGoalGraphStore,
     PostgresGoalStore,
     PostgresInvestigationStore,
@@ -73,6 +74,7 @@ class RuntimeApplication:
     investigations: PostgresInvestigationStore
     object_states: PostgresObjectLocalStateStore
     goals: PostgresGoalStore
+    authority_bindings: PostgresAuthorityBindingStore
     goal_graphs: GoalGraphService
     goal_declarations: GoalDeclarationService
     goal_clarifications: GoalClarificationService
@@ -226,6 +228,7 @@ def compose_runtime(
     )
     goals = PostgresGoalStore(connect, clock=clock)
     graph = PostgresGoalGraphStore(connect)
+    authority_bindings = PostgresAuthorityBindingStore(connect)
     semantic_loop = SemanticLoop(
         selected_model,
         retrieval,
@@ -348,6 +351,7 @@ def compose_runtime(
             authorizer=goal_graph_authorizer,
             reader_authorizer=goal_graph_reader_authorizer,
         ),
+        authority_bindings=authority_bindings,
         goal_clarifications=GoalClarificationService(
             connect,
             answering=answering,
