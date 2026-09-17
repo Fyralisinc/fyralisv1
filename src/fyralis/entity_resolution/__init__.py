@@ -4,6 +4,7 @@ from fyralis.entity_resolution.api import (
     CandidateSetWriter,
     ContextualScorer,
     ContextualShadowStore,
+    EntityEmbeddingTransport,
     EntityReviewer,
     EvidenceMentionExtractor,
     ExplainableExactBinder,
@@ -22,6 +23,7 @@ from fyralis.entity_resolution.api import (
 from fyralis.entity_resolution.candidates import (
     CandidateGenerationService,
     generate_candidates,
+    generate_similarity_evidence,
 )
 from fyralis.entity_resolution.contextual import (
     DEFAULT_CALIBRATION_OBSERVATIONS,
@@ -353,6 +355,7 @@ __all__ = [
     "DecideAliasAssertionRequest",
     "DecideReviewCaseRequest",
     "DirectIdentityImpact",
+    "EntityEmbeddingTransport",
     "EntityResolutionError",
     "EntityResolutionObservationOutcome",
     "EntityResolutionRuntimeActivation",
@@ -526,6 +529,7 @@ __all__ = [
     "extraction_request_digest",
     "fit_isotonic_calibration",
     "generate_candidates",
+    "generate_similarity_evidence",
     "identity_constraint_id_for",
     "identity_lifecycle_request_digest",
     "identity_reconsideration_id_for",

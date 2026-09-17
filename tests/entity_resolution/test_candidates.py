@@ -8,6 +8,7 @@ from fyralis.entity_resolution import (
     MentionObservation,
     MentionObservationId,
     generate_candidates,
+    generate_similarity_evidence,
 )
 from fyralis.foundation import EvidenceId, ObjectId, SourceInstanceId, TenantId
 from fyralis.objects import (
@@ -202,3 +203,102 @@ def test_exact_ambiguity_beyond_top_k_is_explicitly_incomplete() -> None:
     assert tuple(item.code for item in conflicts) == (
         CandidateHardConflictCode.EXACT_CANDIDATE_OUTPUT_TRUNCATED,
     )
+
+
+def test_hybrid_similarity_adds_typed_lexical_and_fuzzy_candidates() -> None:
+    snapshot = _snapshot(
+        _item("repository", ObjectKind.SYSTEM, "Fyralis Backend"),
+        _item("person", ObjectKind.PERSON, "Fyralis Backend"),
+        _item("unrelated", ObjectKind.SYSTEM, "Payments Gateway"),
+    )
+
+    lexical = generate_similarity_evidence(
+        _observation("backend fyralis", ObjectKind.SYSTEM),
+        snapshot,
+    )
+    fuzzy = generate_similarity_evidence(
+        _observation("Fyralis Backemd", ObjectKind.SYSTEM),
+        snapshot,
+    )
+
+    assert tuple((item[0], item[1].generator_kind) for item in lexical) == (
+        (ObjectId("repository"), CandidateGeneratorKind.TOKEN_LEXICAL),
+    )
+    assert tuple((item[0], item[1].generator_kind) for item in fuzzy) == (
+        (ObjectId("repository"), CandidateGeneratorKind.FUZZY_STRING),
+    )
+
+
+def test_hybrid_fuzzy_matching_restrains_short_surfaces() -> None:
+    evidence = generate_similarity_evidence(
+        _observation("AI", ObjectKind.SYSTEM),
+        _snapshot(_item("aid", ObjectKind.SYSTEM, "A1")),
+    )
+
+    assert evidence == ()
+
+
+class _SemanticEmbeddingTransport:
+    model_id = "semantic-test"
+    model_digest = "c" * 64
+    dimensions = 2
+
+    def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]:
+        vectors = []
+        for text in texts:
+            if "authentication owner" in text or "Maya Chen" in text:
+                vectors.append((1.0, 0.0))
+            else:
+                vectors.append((0.0, 1.0))
+        return tuple(vectors)
+
+
+def test_embedding_similarity_recovers_nonlexical_candidate_with_stable_order() -> None:
+    observation = _observation("service custodian", ObjectKind.PERSON)
+    first = _snapshot(
+        _item("unrelated", ObjectKind.PERSON, "Jordan Lee"),
+        _item("maya", ObjectKind.PERSON, "Maya Chen"),
+    )
+    second = _snapshot(*reversed(first.objects))
+
+    def evidence(snapshot: ObjectIdentitySnapshot) -> tuple[
+        tuple[ObjectId, CandidateGeneratorKind, int], ...
+    ]:
+        generated = generate_similarity_evidence(
+            observation,
+            snapshot,
+            current_evidence_content="The authentication owner is the service custodian.",
+            embedding_transport=_SemanticEmbeddingTransport(),
+        )
+        return tuple(
+            (object_id, item.generator_kind, item.raw_score_ppm)
+            for object_id, item in generated
+            if item.generator_kind == CandidateGeneratorKind.EMBEDDING_SIMILARITY
+        )
+
+    assert evidence(first) == evidence(second) == (
+        (
+            ObjectId("maya"),
+            CandidateGeneratorKind.EMBEDDING_SIMILARITY,
+            1_000_000,
+        ),
+    )
+
+
+def test_similarity_evidence_joins_candidate_union_without_authority() -> None:
+    observation = _observation("Fyralis Backemd", ObjectKind.SYSTEM)
+    snapshot = _snapshot(_item("repository", ObjectKind.SYSTEM, "Fyralis Backend"))
+    supplemental = generate_similarity_evidence(observation, snapshot)
+
+    candidates, conflicts = generate_candidates(
+        observation,
+        snapshot,
+        generator_version="hybrid-candidates-v3",
+        supplemental_generator_evidence=supplemental,
+    )
+
+    assert conflicts == ()
+    assert tuple(item.object_id for item in candidates) == (ObjectId("repository"),)
+    assert tuple(
+        item.generator_kind for item in candidates[0].generator_evidence
+    ) == (CandidateGeneratorKind.FUZZY_STRING,)

@@ -255,6 +255,9 @@ class CandidateGeneratorKind(StrEnum):
     EXACT_SOURCE_REFERENCE = "exact_source_reference"
     EXACT_CANONICAL_NAME = "exact_canonical_name"
     EXACT_APPROVED_ALIAS = "exact_approved_alias"
+    TOKEN_LEXICAL = "token_lexical"
+    FUZZY_STRING = "fuzzy_string"
+    EMBEDDING_SIMILARITY = "embedding_similarity"
     INITIAL_SURNAME = "initial_surname"
     INITIALS_ABBREVIATION = "initials_abbreviation"
     REVIEWER_MUST_LINK = "reviewer_must_link"
@@ -1498,7 +1501,7 @@ class EntityResolutionRuntimeConfig(Contract):
     activation: EntityResolutionRuntimeActivation
     candidate_top_k: Annotated[int, Field(ge=1, le=100)] = 5
     object_scan_limit: Annotated[int, Field(ge=1, le=10_000)] = 512
-    candidate_generator_version: NonEmpty = "bounded-lexical-v2"
+    candidate_generator_version: NonEmpty = "hybrid-candidates-v3"
     exact_resolver_version: NonEmpty = "explainable-exact-v1"
     profile_selection_version: NonEmpty = "latest-explicit-or-generic-v1"
 

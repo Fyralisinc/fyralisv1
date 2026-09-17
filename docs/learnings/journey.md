@@ -11457,3 +11457,12 @@ The implementation is divided into five independently committed chunks covering 
 candidate generation, ambiguity/LLM persistence, runtime/promotion cutover and final integration
 proof. Historical review migrations and receipts remain audit evidence, `ObjectRegistry` remains
 the sole canonical writer, and no live-model, deployment or production claim is part of this work.
+
+The second chunk completes the deterministic candidate ensemble. Candidate generator v3 keeps the
+existing exact/typed core and adds token-Jaccard, bounded fuzzy string comparison and optional
+pinned embeddings over one frozen Object identity snapshot. Embedding inputs combine the local
+mention window with bounded visible prior Object contexts; output cardinality, dimensions and
+finite values are checked before exact cosine reranking. Every new technique emits only candidate
+evidence and retains stable model/configuration provenance. Fifty-two focused non-PostgreSQL tests,
+Ruff, strict mypy over all 151 source files and public-contract checks pass. Database-dependent
+candidate/context tests are collected but skip because this shell has no configured database URL.

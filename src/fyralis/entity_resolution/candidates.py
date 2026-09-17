@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from collections import defaultdict
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from typing import Any
 
 from fyralis.entity_resolution.api import (
     CandidateSetWriter,
+    EntityEmbeddingTransport,
     ExtractionReader,
     IdentityConstraintReader,
     IdentityDependencyWriter,
@@ -31,10 +34,14 @@ from fyralis.entity_resolution.types import (
     MentionObservation,
     RecordCandidateSetRequest,
 )
+from fyralis.evidence import EvidenceReader
+from fyralis.foundation import ObjectId
 from fyralis.objects import (
+    ObjectBindingContextSnapshotReader,
     ObjectIdentitySnapshot,
     ObjectIdentitySnapshotItem,
     ObjectIdentitySnapshotReader,
+    ObjectKind,
     normalize_alias,
 )
 
@@ -44,6 +51,9 @@ _GENERATOR_SCORES = {
     CandidateGeneratorKind.EXACT_SOURCE_REFERENCE: 1_000_000,
     CandidateGeneratorKind.EXACT_CANONICAL_NAME: 950_000,
     CandidateGeneratorKind.EXACT_APPROVED_ALIAS: 925_000,
+    CandidateGeneratorKind.TOKEN_LEXICAL: 600_000,
+    CandidateGeneratorKind.FUZZY_STRING: 550_000,
+    CandidateGeneratorKind.EMBEDDING_SIMILARITY: 500_000,
     CandidateGeneratorKind.INITIAL_SURNAME: 700_000,
     CandidateGeneratorKind.INITIALS_ABBREVIATION: 650_000,
     CandidateGeneratorKind.REVIEWER_MUST_LINK: 1_000_000,
@@ -57,6 +67,12 @@ _EXACT_GENERATORS = frozenset(
 )
 _TOKEN = re.compile(r"[\w]+", re.UNICODE)
 _SLACK_DISPLAY = re.compile(r"^<@[^>|]+\|(?P<label>[^>]+)>$")
+_FUZZY_MINIMUM_PPM = 820_000
+_LEXICAL_MINIMUM_PPM = 500_000
+_EMBEDDING_MINIMUM_PPM = 700_000
+_CONTEXT_RADIUS = 256
+_PROFILE_CONTEXT_LIMIT = 2
+_PROFILE_CONTEXT_CHARS = 512
 
 
 @dataclass(frozen=True)
@@ -77,6 +93,9 @@ class CandidateGenerationService:
         generator_version: str = _GENERATOR_VERSION,
         constraint_reader: IdentityConstraintReader | None = None,
         dependency_writer: IdentityDependencyWriter | None = None,
+        evidence_reader: EvidenceReader | None = None,
+        context_reader: ObjectBindingContextSnapshotReader | None = None,
+        embedding_transport: EntityEmbeddingTransport | None = None,
     ) -> None:
         if not generator_version.strip():
             raise ValueError("generator_version cannot be blank")
@@ -86,6 +105,11 @@ class CandidateGenerationService:
         self._generator_version = generator_version
         self._constraint_reader = constraint_reader
         self._dependency_writer = dependency_writer
+        self._evidence_reader = evidence_reader
+        self._context_reader = context_reader
+        self._embedding_transport = embedding_transport
+        if embedding_transport is not None and evidence_reader is None:
+            raise ValueError("embedding candidate generation requires an Evidence reader")
         scores = {
             key.value: value
             for key, value in sorted(_GENERATOR_SCORES.items(), key=lambda item: item[0].value)
@@ -97,6 +121,21 @@ class CandidateGenerationService:
             "normalizer_version": _NORMALIZER_VERSION,
             "ranking": "max-score/kind/object-id-v1",
         }
+        if generator_version.startswith("hybrid-candidates-"):
+            configuration["similarity"] = {
+                "embedding_minimum_ppm": _EMBEDDING_MINIMUM_PPM,
+                "fuzzy_minimum_ppm": _FUZZY_MINIMUM_PPM,
+                "lexical_minimum_ppm": _LEXICAL_MINIMUM_PPM,
+                "local_context_radius": _CONTEXT_RADIUS,
+                "profile_context_chars": _PROFILE_CONTEXT_CHARS,
+                "profile_context_limit": _PROFILE_CONTEXT_LIMIT,
+            }
+        if embedding_transport is not None:
+            configuration["embedding"] = {
+                "dimensions": embedding_transport.dimensions,
+                "model_digest": embedding_transport.model_digest,
+                "model_id": embedding_transport.model_id,
+            }
         if constraint_reader is not None:
             configuration["review_constraints"] = "observation-object-direct-v1"
         self._configuration_digest = _digest(configuration)
@@ -152,12 +191,20 @@ class CandidateGenerationService:
                 sorted({item.object_id for item in constraints}, key=str)
             ),
         )
+        supplemental: tuple[tuple[ObjectId, CandidateGeneratorEvidence], ...] = ()
+        if self._generator_version.startswith("hybrid-candidates-"):
+            supplemental = self._similarity_evidence(
+                observation,
+                snapshot,
+                request,
+            )
         candidates, conflicts = generate_candidates(
             observation,
             snapshot,
             top_k=request.top_k,
             generator_version=self._generator_version,
             constraints=constraints,
+            supplemental_generator_evidence=supplemental,
         )
         candidate_set = self._candidate_writer.record_candidate_set(
             RecordCandidateSetRequest(
@@ -182,6 +229,71 @@ class CandidateGenerationService:
             self._dependency_writer.record_candidate_dependencies(candidate_set, constraints)
         return candidate_set
 
+    def _similarity_evidence(
+        self,
+        observation: MentionObservation,
+        snapshot: ObjectIdentitySnapshot,
+        request: GenerateCandidatesRequest,
+    ) -> tuple[tuple[ObjectId, CandidateGeneratorEvidence], ...]:
+        current_content: str | None = None
+        context_by_object: dict[ObjectId, tuple[str, ...]] = {}
+        if self._evidence_reader is not None:
+            current = self._evidence_reader.get(
+                request.tenant_id,
+                observation.evidence_id,
+                request.principal,
+            )
+            if current is not None:
+                current_content = current.candidate.content
+        if self._embedding_transport is not None and current_content is None:
+            raise EvidenceNotAccessible(
+                "embedding candidate generation requires visible canonical Evidence"
+            )
+        if (
+            self._context_reader is not None
+            and self._evidence_reader is not None
+            and snapshot.objects
+        ):
+            object_ids = tuple(
+                sorted(
+                    {item.representative_object_id for item in snapshot.objects},
+                    key=str,
+                )
+            )
+            context = self._context_reader.binding_context_snapshot(
+                request.tenant_id,
+                object_ids,
+                snapshot.binding_cutoff,
+                _PROFILE_CONTEXT_LIMIT,
+                request.principal,
+            )
+            grouped: dict[ObjectId, list[str]] = defaultdict(list)
+            for item in context.items:
+                support = self._evidence_reader.get(
+                    request.tenant_id,
+                    item.evidence_id,
+                    request.principal,
+                )
+                if support is None or item.evidence_id == observation.evidence_id:
+                    continue
+                grouped[item.object_id].append(
+                    _local_context(support.candidate.content, item.mention.start, item.mention.end)[
+                        :_PROFILE_CONTEXT_CHARS
+                    ]
+                )
+            context_by_object = {
+                object_id: tuple(values[:_PROFILE_CONTEXT_LIMIT])
+                for object_id, values in grouped.items()
+            }
+        return generate_similarity_evidence(
+            observation,
+            snapshot,
+            current_evidence_content=current_content,
+            context_by_object=context_by_object,
+            embedding_transport=self._embedding_transport,
+            generator_version=self._generator_version,
+        )
+
     def _constraints(
         self, request: GenerateCandidatesRequest
     ) -> tuple[IdentityConstraint, ...]:
@@ -199,6 +311,9 @@ def generate_candidates(
     top_k: int = 5,
     generator_version: str = _GENERATOR_VERSION,
     constraints: tuple[IdentityConstraint, ...] = (),
+    supplemental_generator_evidence: tuple[
+        tuple[ObjectId, CandidateGeneratorEvidence], ...
+    ] = (),
 ) -> tuple[tuple[CandidateEvidence, ...], tuple[CandidateHardConflict, ...]]:
     """Pure exact/typed lexical candidate union over a frozen identity snapshot."""
 
@@ -278,6 +393,21 @@ def generate_candidates(
         if item.kind not in allowed_kinds or lexical_surface is None:
             continue
         matches.extend(_lexical_matches(item, lexical_surface, generator_version))
+
+    items_by_representative: dict[str, list[ObjectIdentitySnapshotItem]] = defaultdict(list)
+    for item in snapshot.objects:
+        items_by_representative[str(item.representative_object_id)].append(item)
+    for object_id, evidence in supplemental_generator_evidence:
+        representative_id = str(object_id)
+        items = items_by_representative.get(representative_id)
+        if not items:
+            raise ValueError("supplemental candidate evidence targets an absent Object")
+        matches.append(
+            _GeneratedMatch(
+                item=min(items, key=lambda item: str(item.object_id)),
+                generator=evidence,
+            )
+        )
 
     grouped: dict[str, list[_GeneratedMatch]] = defaultdict(list)
     for match in matches:
@@ -442,6 +572,218 @@ def _lexical_matches(
     return tuple(generated)
 
 
+def generate_similarity_evidence(
+    observation: MentionObservation,
+    snapshot: ObjectIdentitySnapshot,
+    *,
+    current_evidence_content: str | None = None,
+    context_by_object: dict[ObjectId, tuple[str, ...]] | None = None,
+    embedding_transport: EntityEmbeddingTransport | None = None,
+    generator_version: str = "hybrid-candidates-v3",
+) -> tuple[tuple[ObjectId, CandidateGeneratorEvidence], ...]:
+    """Build deterministic lexical, fuzzy and optional embedding evidence over one snapshot."""
+
+    if observation.tenant_id != snapshot.tenant_id:
+        raise ValueError("observation and Object identity snapshot tenant must match")
+    allowed_kinds = set(observation.candidate_kinds)
+    surface = _lexical_surface(observation.mention.text)
+    if surface is None:
+        return ()
+    representatives = _representative_profiles(snapshot, allowed_kinds)
+    generated: list[tuple[ObjectId, CandidateGeneratorEvidence]] = []
+    for object_id, _item, values in representatives:
+        lexical = max((_token_similarity_ppm(surface, value) for value in values), default=0)
+        if lexical >= _LEXICAL_MINIMUM_PPM:
+            generated.append(
+                (
+                    object_id,
+                    _generator_evidence(
+                        CandidateGeneratorKind.TOKEN_LEXICAL,
+                        generator_version,
+                        identity_ids=(str(object_id),),
+                        values=tuple(
+                            sorted(
+                                value
+                                for value in values
+                                if _token_similarity_ppm(surface, value) == lexical
+                            )
+                        ),
+                        raw_score_ppm=lexical,
+                    ),
+                )
+            )
+        fuzzy = max((_fuzzy_similarity_ppm(surface, value) for value in values), default=0)
+        if fuzzy >= _FUZZY_MINIMUM_PPM:
+            generated.append(
+                (
+                    object_id,
+                    _generator_evidence(
+                        CandidateGeneratorKind.FUZZY_STRING,
+                        generator_version,
+                        identity_ids=(str(object_id),),
+                        values=tuple(
+                            sorted(
+                                value
+                                for value in values
+                                if _fuzzy_similarity_ppm(surface, value) == fuzzy
+                            )
+                        ),
+                        raw_score_ppm=fuzzy,
+                    ),
+                )
+            )
+    if embedding_transport is not None:
+        query = (
+            surface
+            if current_evidence_content is None
+            else _local_context(
+                current_evidence_content,
+                observation.mention.start,
+                observation.mention.end,
+            )
+        )
+        profiles = tuple(
+            _embedding_profile(item, values, (context_by_object or {}).get(object_id, ()))
+            for object_id, item, values in representatives
+        )
+        vectors = embedding_transport.embed((query, *profiles))
+        _validate_embeddings(vectors, embedding_transport.dimensions, len(profiles) + 1)
+        query_vector = vectors[0]
+        embedding_version = (
+            f"embedding-v1:{embedding_transport.model_id}:"
+            f"{embedding_transport.model_digest}:{embedding_transport.dimensions}"
+        )
+        for (object_id, item, _values), vector in zip(
+            representatives,
+            vectors[1:],
+            strict=True,
+        ):
+            similarity = _cosine_similarity_ppm(query_vector, vector)
+            if similarity < _EMBEDDING_MINIMUM_PPM:
+                continue
+            generated.append(
+                (
+                    object_id,
+                    _generator_evidence(
+                        CandidateGeneratorKind.EMBEDDING_SIMILARITY,
+                        embedding_version,
+                        identity_ids=(str(object_id),),
+                        values=(item.canonical_name,),
+                        raw_score_ppm=similarity,
+                    ),
+                )
+            )
+    return tuple(
+        sorted(
+            generated,
+            key=lambda item: (
+                str(item[0]),
+                item[1].generator_kind.value,
+            ),
+        )
+    )
+
+
+def _representative_profiles(
+    snapshot: ObjectIdentitySnapshot,
+    allowed_kinds: set[ObjectKind],
+) -> tuple[tuple[ObjectId, ObjectIdentitySnapshotItem, tuple[str, ...]], ...]:
+    grouped: dict[ObjectId, list[ObjectIdentitySnapshotItem]] = defaultdict(list)
+    for item in snapshot.objects:
+        if item.kind in allowed_kinds:
+            grouped[item.representative_object_id].append(item)
+    profiles = []
+    for object_id, items in grouped.items():
+        representative = next(
+            (item for item in items if item.object_id == object_id),
+            min(items, key=lambda item: str(item.object_id)),
+        )
+        values = tuple(
+            sorted(
+                {
+                    item.canonical_name
+                    for item in items
+                }
+                | {
+                    alias.value
+                    for item in items
+                    for alias in item.aliases
+                }
+            )
+        )
+        profiles.append((object_id, representative, values))
+    return tuple(sorted(profiles, key=lambda item: str(item[0])))
+
+
+def _token_similarity_ppm(left: str, right: str) -> int:
+    left_tokens = set(_tokens(normalize_alias(left)))
+    right_tokens = set(_tokens(normalize_alias(right)))
+    union = left_tokens | right_tokens
+    if not union:
+        return 0
+    return len(left_tokens & right_tokens) * 1_000_000 // len(union)
+
+
+def _fuzzy_similarity_ppm(left: str, right: str) -> int:
+    normalized_left = normalize_alias(left)
+    normalized_right = normalize_alias(right)
+    if min(len(normalized_left), len(normalized_right)) < 4:
+        return 0
+    return round(
+        SequenceMatcher(None, normalized_left, normalized_right, autojunk=False).ratio()
+        * 1_000_000
+    )
+
+
+def _local_context(content: str, start: int, end: int) -> str:
+    lower = max(0, start - _CONTEXT_RADIUS)
+    upper = min(len(content), end + _CONTEXT_RADIUS)
+    return content[lower:upper]
+
+
+def _embedding_profile(
+    item: ObjectIdentitySnapshotItem,
+    identity_values: tuple[str, ...],
+    contexts: tuple[str, ...],
+) -> str:
+    fields = (
+        f"kind: {item.kind.value}",
+        f"name: {item.canonical_name}",
+        *(f"identity: {value}" for value in identity_values),
+        *(f"context: {value[:_PROFILE_CONTEXT_CHARS]}" for value in contexts),
+    )
+    return "\n".join(fields)
+
+
+def _validate_embeddings(
+    vectors: tuple[tuple[float, ...], ...],
+    dimensions: int,
+    expected_count: int,
+) -> None:
+    if dimensions < 1:
+        raise ValueError("embedding dimensions must be positive")
+    if len(vectors) != expected_count:
+        raise ValueError("embedding transport returned the wrong vector count")
+    if any(len(vector) != dimensions for vector in vectors):
+        raise ValueError("embedding transport returned the wrong dimensions")
+    if any(not math.isfinite(value) for vector in vectors for value in vector):
+        raise ValueError("embedding transport returned a non-finite value")
+
+
+def _cosine_similarity_ppm(
+    left: tuple[float, ...],
+    right: tuple[float, ...],
+) -> int:
+    left_norm = math.sqrt(sum(value * value for value in left))
+    right_norm = math.sqrt(sum(value * value for value in right))
+    if left_norm == 0 or right_norm == 0:
+        return 0
+    cosine = sum(a * b for a, b in zip(left, right, strict=True)) / (
+        left_norm * right_norm
+    )
+    return max(0, min(1_000_000, round(cosine * 1_000_000)))
+
+
 def _matching_source_reference_ids(
     observation: MentionObservation,
     item: ObjectIdentitySnapshotItem,
@@ -512,11 +854,14 @@ def _generator_evidence(
     identity_ids: tuple[str, ...],
     values: tuple[str, ...],
     supporting_evidence_ids: tuple[Any, ...] = (),
+    raw_score_ppm: int | None = None,
 ) -> CandidateGeneratorEvidence:
     return CandidateGeneratorEvidence(
         generator_kind=kind,
         generator_version=generator_version,
-        raw_score_ppm=_GENERATOR_SCORES[kind],
+        raw_score_ppm=(
+            _GENERATOR_SCORES[kind] if raw_score_ppm is None else raw_score_ppm
+        ),
         matched_identity_ids=tuple(sorted(set(identity_ids))),
         matched_values=tuple(sorted(set(values))),
         supporting_evidence_ids=tuple(sorted(set(supporting_evidence_ids), key=str)),

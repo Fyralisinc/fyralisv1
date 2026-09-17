@@ -91,6 +91,21 @@ class CandidateGenerator(Protocol):
     ) -> CandidateSet: ...
 
 
+class EntityEmbeddingTransport(Protocol):
+    """Pinned provider-neutral embeddings used only for ER candidate evidence."""
+
+    @property
+    def model_id(self) -> str: ...
+
+    @property
+    def model_digest(self) -> str: ...
+
+    @property
+    def dimensions(self) -> int: ...
+
+    def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]: ...
+
+
 class CandidateSetWriter(Protocol):
     def record_candidate_set(
         self,

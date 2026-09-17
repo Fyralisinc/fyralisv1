@@ -2716,6 +2716,9 @@
           "exact_source_reference",
           "exact_canonical_name",
           "exact_approved_alias",
+          "token_lexical",
+          "fuzzy_string",
+          "embedding_similarity",
           "initial_surname",
           "initials_abbreviation",
           "reviewer_must_link"
@@ -2844,6 +2847,9 @@
           "exact_source_reference",
           "exact_canonical_name",
           "exact_approved_alias",
+          "token_lexical",
+          "fuzzy_string",
+          "embedding_similarity",
           "initial_surname",
           "initials_abbreviation",
           "reviewer_must_link"
@@ -3074,6 +3080,9 @@
           "exact_source_reference",
           "exact_canonical_name",
           "exact_approved_alias",
+          "token_lexical",
+          "fuzzy_string",
+          "embedding_similarity",
           "initial_surname",
           "initials_abbreviation",
           "reviewer_must_link"
@@ -5424,7 +5433,7 @@
         "type": "string"
       },
       "candidate_generator_version": {
-        "default": "bounded-lexical-v2",
+        "default": "hybrid-candidates-v3",
         "minLength": 1,
         "title": "Candidate Generator Version",
         "type": "string"
@@ -11798,6 +11807,9 @@
           "exact_source_reference",
           "exact_canonical_name",
           "exact_approved_alias",
+          "token_lexical",
+          "fuzzy_string",
+          "embedding_similarity",
           "initial_surname",
           "initials_abbreviation",
           "reviewer_must_link"

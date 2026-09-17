@@ -50,6 +50,8 @@ Commit: `Document consolidated hybrid ER implementation`.
 
 ### C2 — Deterministic candidate ensemble
 
+Status: completed 2026-09-17 in the second implementation commit.
+
 Deliver:
 
 - typed lexical and bounded fuzzy generators using standard-library deterministic algorithms;
@@ -63,6 +65,13 @@ Deliver:
 No candidate score gains canonical authority. The first executable core scores the existing frozen
 Object identity snapshot in-process. A separately persisted vector projection is deliberately not
 added until a demonstrated scale requirement justifies a second ER index lifecycle.
+
+Closeout: candidate generator v3 now adds typed token-Jaccard, bounded SequenceMatcher fuzzy
+similarity and optional pinned embedding evidence. The service builds one bounded mention-context
+query plus Evidence-backed Object profiles from the frozen Registry/binding snapshot, validates
+vector count/dimensions/finiteness, recomputes exact cosine similarity and records the
+model/digest/dimensions in generator/configuration provenance. Exact identifiers and hard conflicts
+are unchanged; no migration, Object command or canonical effect was added.
 
 Commit: `Add deterministic fuzzy and embedding candidates`.
 
@@ -170,4 +179,3 @@ The work is complete only when:
 - focused tests, migration replay, Ruff and strict mypy pass;
 - unrelated user changes remain unmodified; and
 - the completed branch is pushed and a pull request is opened.
-

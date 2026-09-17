@@ -15,6 +15,7 @@ from fyralis.entity_resolution import (
     QUALIFIED_ZERO_SEED_PROVISIONAL_FORMATION_POLICY,
     CandidateGenerationService,
     ContextualShadowService,
+    EntityEmbeddingTransport,
     EntityResolutionRuntimeConfig,
     EntityResolutionRuntimeFaultInjector,
     EntityResolutionRuntimeService,
@@ -157,6 +158,7 @@ def compose_runtime(
     scientific_learning_model: ScientificLearningModel | None = None,
     belief_reconciliation_model: BeliefReconciliationModel | None = None,
     entity_resolution_config: EntityResolutionRuntimeConfig | None = None,
+    entity_resolution_embedding_transport: EntityEmbeddingTransport | None = None,
     entity_resolution_fault_injector: EntityResolutionRuntimeFaultInjector | None = None,
 ) -> RuntimeApplication:
     """Wire every implemented runtime component through its public contract.
@@ -211,6 +213,9 @@ def compose_runtime(
             generator_version=entity_resolution_config.candidate_generator_version,
             constraint_reader=lifecycle_store,
             dependency_writer=lifecycle_store,
+            evidence_reader=evidence,
+            context_reader=objects,
+            embedding_transport=entity_resolution_embedding_transport,
         )
         shadows = ContextualShadowService(
             er_store,
