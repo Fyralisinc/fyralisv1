@@ -56,6 +56,18 @@ class ProductGoalFocus(Contract):
     graph: GoalGraphSnapshot
 
 
+class ProductGoalReviewItem(Contract):
+    goal: ProductGoalSummary
+    gap: GoalGapRead
+
+
+class ProductGoalReviewQueue(Contract):
+    snapshot: RetrievalSnapshot
+    publication_sequence: int
+    items: tuple[ProductGoalReviewItem, ...]
+    next_cursor: str | None = None
+
+
 GoalReadAuthorizer = Callable[[PrincipalContext, GoalVersion], bool]
 
 
@@ -145,6 +157,37 @@ class ProductGoalService:
             )
         raise GoalStoreConflict("Goal changed while constructing its product Focus")
 
+    def review_queue(
+        self,
+        principal: PrincipalContext,
+        *,
+        owner_object_ids: frozenset[ObjectId],
+        cursor: str | None = None,
+        limit: int = 20,
+    ) -> ProductGoalReviewQueue:
+        index = self.index(
+            principal,
+            owner_object_ids=owner_object_ids,
+            cursor=cursor,
+            limit=limit,
+        )
+        items = []
+        for summary in index.goals:
+            current = self._gaps.get(principal, summary.goal_id)
+            if current.current_gap.freshness in {"unassessed", "stale", "unavailable"}:
+                items.append(
+                    ProductGoalReviewItem(
+                        goal=self._summary(current.goal),
+                        gap=current.current_gap,
+                    )
+                )
+        return ProductGoalReviewQueue(
+            snapshot=index.snapshot,
+            publication_sequence=index.publication_sequence,
+            items=tuple(items),
+            next_cursor=index.next_cursor,
+        )
+
     def _index_cursor(
         self, principal: PrincipalContext, cursor: str | None
     ) -> tuple[RetrievalSnapshot, int | None, str | None]:
@@ -229,6 +272,8 @@ class ProductGoalHttpApp:
         route: str | None
         if path == "/goals":
             route = "index"
+        elif path == "/company/review-queue":
+            route = "review_queue"
         elif path.startswith("/goals/") and path.endswith("/focus"):
             goal_id = path.removeprefix("/goals/").removesuffix("/focus")
             route = "focus" if bool(goal_id) and "/" not in goal_id else None
@@ -256,13 +301,21 @@ class ProductGoalHttpApp:
             query = parse_qs(
                 scope.get("query_string", b"").decode("utf-8"), strict_parsing=True
             )
-            allowed = {"cursor", "limit"} if route == "index" else set()
+            allowed = {"cursor", "limit"} if route in {"index", "review_queue"} else set()
             if set(query) - allowed or any(len(v) != 1 for v in query.values()):
                 raise ValueError("Unsupported query parameters")
-            result: ProductGoalIndex | ProductGoalFocus
+            result: ProductGoalIndex | ProductGoalFocus | ProductGoalReviewQueue
             if route == "index":
                 result = await asyncio.to_thread(
                     self._service.index,
+                    principal,
+                    owner_object_ids=self._owners,
+                    cursor=query.get("cursor", [None])[0],
+                    limit=int(query.get("limit", ["20"])[0]),
+                )
+            elif route == "review_queue":
+                result = await asyncio.to_thread(
+                    self._service.review_queue,
                     principal,
                     owner_object_ids=self._owners,
                     cursor=query.get("cursor", [None])[0],
@@ -336,6 +389,7 @@ class ProductGoalApiHttpApp:
         path = str(scope.get("path", ""))
         if scope["type"] == "http" and (
             (path == "/goals" and scope.get("method") == "GET")
+            or (path == "/company/review-queue" and scope.get("method") == "GET")
             or (path.startswith("/goals/") and path.endswith("/focus"))
         ):
             await self._product(scope, receive, send)

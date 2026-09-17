@@ -5,6 +5,8 @@ from fyralis.product.goals import (
     ProductGoalFocus,
     ProductGoalHttpApp,
     ProductGoalIndex,
+    ProductGoalReviewItem,
+    ProductGoalReviewQueue,
     ProductGoalService,
     ProductGoalSummary,
 )
@@ -14,6 +16,8 @@ __all__ = [
     "ProductGoalFocus",
     "ProductGoalHttpApp",
     "ProductGoalIndex",
+    "ProductGoalReviewItem",
+    "ProductGoalReviewQueue",
     "ProductGoalService",
     "ProductGoalSummary",
 ]

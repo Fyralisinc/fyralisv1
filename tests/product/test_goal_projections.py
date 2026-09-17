@@ -123,6 +123,14 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     assert atlas_summary["desired_state"] == "Atlas is live for enterprise customers."
     assert index["next_cursor"] is None
 
+    queue_status, queue = invoke(app, path="/company/review-queue")
+    assert queue_status == 200
+    assert {item["goal"]["goal_id"] for item in queue["items"]} == {
+        goal_id,
+        child["goal"]["goal_id"],
+    }
+    assert {item["gap"]["freshness"] for item in queue["items"]} == {"unassessed"}
+
     status, focus = invoke(app, path=f"/goals/{goal_id}/focus")
     assert status == 200
     assert focus["goal"]["goal_id"] == goal_id

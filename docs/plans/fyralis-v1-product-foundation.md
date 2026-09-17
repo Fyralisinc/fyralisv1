@@ -82,3 +82,11 @@ The provider-free host proof declares two Goals through the existing external Go
 their dependency through the new command, and reads it back through Focus. This does not introduce
 structured Gap fields: the approved Gap design keeps its versioned question/answer synthesis as
 the canonical current understanding.
+
+### Review queue — complete
+
+`GET /company/review-queue` is a bounded, authorization-filtered projection of active Goals whose
+current Gap is unassessed, stale, or unavailable. It is deliberately a mechanical review queue, not
+the future Attention engine: it does not rank importance, guess who must act, derive priority from
+job titles, create notifications, or call a model. It gives the UX an immediately usable, truthful
+work surface while semantic attention and authority-backed Waiting-on-You remain later work.
