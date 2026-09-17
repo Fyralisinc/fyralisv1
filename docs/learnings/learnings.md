@@ -6969,3 +6969,14 @@ counts, observed stream retries and reported tokens distinct; null usage is unkn
 A wrapper's no-retry policy does not disable provider-internal retries. Preserve the failed
 attempt and establish retry accounting before another campaign. Evidence:
 [capability adversarial report](../reports/capability-adversarial-20260916.md).
+
+
+### 2026-09-16 — Verify transport changes without changing the semantic experiment
+
+Four unchanged capability probes completed with per-process provider WebSockets disabled and
+HTTP/stream retries zero after a failed WebSocket attempt. Preserve the old failure, freeze prompts
+and expectations, and report this as a successful workaround rather than proof of network causality.
+Observed CLI input near 14,000 tokens exceeded an estimate from application prompt bytes; retain
+actual reported usage and resume only unrun cases when a budget stops execution. Never call a
+post-response token threshold an exact in-flight spend ceiling.
+Evidence: [capability follow-up](../reports/capability-adversarial-20260916.md).

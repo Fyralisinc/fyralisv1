@@ -1561,3 +1561,11 @@ a WebSocket reset. No semantic verdict or token usage was returned; three cases 
 The TODO remains open. Resolve transport reliability and internal retry accounting before another
 paid attempt; retain the separate native host-defect cancellation prerequisite for full-flow work.
 See [the preserved attempt](../reports/capability-adversarial-20260916.md).
+
+
+2026-09-16 capability qualification partial completion: all four frozen stateless live probes
+passed with manual semantic review using a per-process transport override. This resolves the
+immediate blocked probe attempt; it does not close native/source-to-answer qualification, the
+host-defect cancellation prerequisite, calibration, prose-baseline comparison or deployment.
+Four successful calls reported 52,278 input and 5,695 output tokens; prior failure usage is unknown.
+No global transport change was made. See [the report](../reports/capability-adversarial-20260916.md).

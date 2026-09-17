@@ -1,0 +1,22 @@
+{
+  "boundary": "Stateless supplied-State assay; no ingestion, Search, writes or QA.",
+  "config": {
+    "executable": "codex",
+    "model": "gpt-5.6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 90
+  },
+  "head": "03e7f6a52d346ab1ec416ec9fe0634987a14f0aa",
+  "limits": {
+    "calls": 2,
+    "input_bytes": 80000,
+    "reported_input_tokens": 32000
+  },
+  "live": true,
+  "prompt_version": "scientific-learning-prompt-v28",
+  "script_sha256": "7d1520b512b48bf134166967595594c62bd2cf7cd77903fcd42497cf9926fa88",
+  "transport_config": [
+    "model_provider=\"fyralis_qualification\"",
+    "model_providers.fyralis_qualification={name=\"OpenAI\", wire_api=\"responses\", requires_openai_auth=true, supports_websockets=false, request_max_retries=0, stream_max_retries=0}"
+  ]
+}

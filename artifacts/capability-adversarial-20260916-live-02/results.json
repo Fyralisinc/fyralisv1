@@ -1,0 +1,12 @@
+[
+  {
+    "admission_rejections": [],
+    "case": "claims_and_team_credit",
+    "passed": true
+  },
+  {
+    "admission_rejections": [],
+    "case": "one_event_multiple_reports",
+    "passed": true
+  }
+]

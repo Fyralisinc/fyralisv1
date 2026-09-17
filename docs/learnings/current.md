@@ -1,5 +1,12 @@
 # Current implementation context
 
+Updated 2026-09-16 (capability live probes): all four frozen stateless Learning cases passed on
+`gpt-5.6-sol` / medium after per-process transport overrides disabled WebSockets and HTTP/stream
+retries. Manual review confirmed attribution, event grouping, weak/high confidence and ability
+versus temporary availability/scope. Four calls reported 52,278 input and 5,695 output tokens;
+prior failed-attempt usage remains unknown. This is supplied-State reasoning proof, not live
+source-to-answer or deployment proof. See the [report](../reports/capability-adversarial-20260916.md).
+
 Updated 2026-09-16 (capability adversarial follow-up): five additional admission checks passed.
 A capped stateless live Learning attempt stopped on its first invocation after a WebSocket
 connection reset and the 90-second deadline. No model answer or token usage was returned; the

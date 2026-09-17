@@ -83,6 +83,16 @@ CASES = (
 )
 
 
+# Keep transport experiments local to this qualification; do not edit user config.
+# A named provider avoids relying on whether built-in provider defaults are overridable.
+TRANSPORT_CONFIG = (
+    'model_provider="fyralis_qualification"',
+    'model_providers.fyralis_qualification={name="OpenAI", wire_api="responses", '
+    "requires_openai_auth=true, supports_websockets=false, "
+    "request_max_retries=0, stream_max_retries=0}",
+)
+
+
 def request_for(case):
     history = LearningTrajectory(
         trajectory_id="history",
@@ -126,15 +136,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipts", required=True, type=Path)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--case", action="append", choices=[case["name"] for case in CASES])
     args = parser.parse_args()
+    cases = [case for case in CASES if not args.case or case["name"] in args.case]
     args.receipts.mkdir(parents=True, exist_ok=False)
 
     def save(name, value):
         (args.receipts / name).write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
 
-    requests = [request_for(case) for case in CASES]
+    requests = [request_for(case) for case in cases]
     config = CodexCliConfig(timeout_seconds=90)
-    save("frozen-cases.json", CASES)
+    save("frozen-cases.json", cases)
     save("requests.json", [request.model_dump(mode="json") for request in requests])
     save(
         "manifest.json",
@@ -143,15 +155,22 @@ def main():
             "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "prompt_version": SCIENTIFIC_LEARNING_PROMPT_VERSION,
             "config": asdict(config),
+            "transport_config": TRANSPORT_CONFIG,
             "live": args.live,
-            "limits": {"calls": 4, "input_bytes": 160000, "reported_input_tokens": 24000},
+            "limits": {
+                "calls": len(cases),
+                "input_bytes": 40000 * len(cases),
+                "reported_input_tokens": 16000 * len(cases),
+            },
             "boundary": "Stateless supplied-State assay; no ingestion, Search, writes or QA.",
         },
     )
     if not args.live:
-        print("Four requests validated and frozen; no model calls.")
+        print(f"{len(cases)} requests validated and frozen; no model calls.")
         return
-    budget = ConversationBudget(calls=4, input_bytes=160000, input_tokens=24000)
+    budget = ConversationBudget(
+        calls=len(cases), input_bytes=40000 * len(cases), input_tokens=16000 * len(cases)
+    )
 
     def event(value):
         budget.observe(value)
@@ -159,11 +178,15 @@ def main():
             stream.write(json.dumps(value, sort_keys=True) + "\n")
 
     def runner(command, prompt, workspace, timeout):
+        command = (*command[:-1], *(v for item in TRANSPORT_CONFIG for v in ("-c", item)), "-")
         schema = Path(command[command.index("--output-schema") + 1]).read_bytes()
         response = Path(command[command.index("--output-last-message") + 1])
         budget.begin_call(prompt, schema)
         ordinal = budget.snapshot()["physical_calls"]
-        save(f"call-{ordinal}-request.json", {"prompt": prompt, "schema": json.loads(schema)})
+        save(
+            f"call-{ordinal}-request.json",
+            {"prompt": prompt, "schema": json.loads(schema), "command": command},
+        )
         try:
             result = _run_process(command, prompt, workspace, timeout, diagnostic_sink=event)
             save(
@@ -180,7 +203,7 @@ def main():
     provider = CodexCliProvider(config, runner=runner)
     results = []
     try:
-        for case, request in zip(CASES, requests, strict=True):
+        for case, request in zip(cases, requests, strict=True):
             output = provider.test_learning_hypothesis(request)
             save(f"{case['name']}-output.json", output.model_dump(mode="json"))
             rating = output.proposal.capability if output.proposal else None

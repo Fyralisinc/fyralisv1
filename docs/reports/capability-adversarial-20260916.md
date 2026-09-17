@@ -68,3 +68,63 @@ Records: current position, journey and the existing qualification TODO updated. 
 decision changed, so decisions.md needs no entry. A reusable transport-accounting lesson was added
 to learnings.md. Removed now: nothing. Remaining: live qualification and operational adoption;
 there is no runtime compatibility path to clean up.
+
+## Transport follow-up — 2026-09-16
+
+The user authorized investigating the transport failure and another bounded attempt. Installed
+CLI: `0.147.0`. Official [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
+documents provider WebSocket support plus HTTP and stream retry limits. The prior receipt identifies
+a WebSocket reset; it does not identify a capability inference failure or prove the network's cause.
+
+Lifecycle: change only this qualification script to select a per-process named OpenAI provider
+with WebSockets disabled and HTTP/stream retries set to zero. Save exact command overrides in new
+receipts. Preserve model, reasoning, prompts, frozen cases, expectations and the four-invocation /
+90-second limits. No global/user config, production adapter, DB, schema or migration change;
+no runtime path is superseded and prior failed receipts remain immutable. This is a transport
+experiment, not yet evidence of a production repair.
+
+Attempt `live-02` completed the first two cases successfully. Manual review confirms the first
+response distinguished Alice's assertions/participation from Bo and Chen's implementation work,
+and explicitly preserved unknown ability rather than calling it weak. The second grouped all
+three reports of migration A into one event and declined a rating. Both returned investigations;
+this assay does not test whether those inquiries would publish successfully through the worker.
+No internal stream retry was observed in these two successful invocations. The models-cache
+warning still appeared, so its presence did not prevent these calls from completing.
+
+Reported input was 28,241 tokens, output 2,625, including 1,334 reasoning output tokens. The
+24,000-input-token check correctly refused a third invocation after the second completed.
+The threshold can overshoot during an in-flight call; it is not a hard charge ceiling.
+Based on observed per-call input near 14,000 tokens, the remaining two cases are selected explicitly
+in `live-03` with two invocations, 90 seconds each, 80,000 prompt/schema bytes and a 32,000 reported
+input-token stop-before-next-call threshold. No successful case is repeated. The script now accepts
+case selection and records budgets per selected case; it still stops on the first failed result.
+Its only other corrective edit was formatting. Executed script copies are saved with their manifests.
+Frozen cases and request objects match the original attempt exactly, and saved prompts exclude
+evaluator expectations. No capability prompt or scoring expectation was changed.
+
+### Follow-up verdict
+
+All four frozen probes passed across `live-02` and `live-03`, with no observed retry messages.
+The latter completed the two positive cases: weak/high for three independently observed failures
+despite adequate resources, and strong/high for repeated successful standard migrations despite
+temporary incident-response allocation. Manual review confirms that both limit their conclusions
+to the observed conditions. The success response explicitly refuses to infer cross-region failover
+ability, and neither counts the shared audit as an additional independent performance event.
+Both positive outputs also passed the existing pure reference/meaning admission checks.
+
+The four successful invocations reported **52,278 input tokens and 5,695 output tokens** (the latter
+includes 2,601 reasoning tokens), zero reported cached input. The original failed WebSocket attempt
+has unknown usage and is not included. Exact responses and a manual review summary are preserved
+in the new receipt directories. Targeted Ruff lint/format checks pass on the changed script;
+no large suite or repeated model case was run.
+
+The per-process alternate transport worked on these four calls. This is evidence of a usable
+qualification workaround, not proof that WebSockets caused every failure or that transient network
+problems are eliminated. No global transport defaults were changed. The cache warning was nonfatal
+on the first two successes and absent on the later two.
+
+Scope remains narrow: supplied synthetic State, one model/sample per case, existing stateless
+Learning prompt. No actual source ingestion/Search, native conversation, SQL publication,
+advisory QA, ordinal calibration study, prose-baseline comparison or deployment was exercised.
+The broader qualification TODO remains open. Current position, journey and the partial TODO were
+updated, with a transport lesson appended; no architectural decision or runtime cleanup changed.

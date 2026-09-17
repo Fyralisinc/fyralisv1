@@ -1,5 +1,10 @@
 # Implementation journey
 
+Current qualification position (2026-09-16, capability live probes): four frozen stateless
+Learning cases now pass, including manual attribution/scope review. Per-process HTTP transport
+with retries disabled completed all four; no production or global configuration changed.
+Source-to-answer, native-host cancellation, calibration and deployment remain unqualified.
+
 Current qualification position (2026-09-16, capability adversarial follow-up): five new admission
 checks pass; the first stateless live probe timed out after a network disconnect, before any
 semantic result or token report. The remaining cases were not attempted. Production is unchanged.
@@ -16613,3 +16618,20 @@ immutable diagnostics rather than rerunning. This neither confirms nor falsifies
 inference quality. No application code, schema, migration, database or running service changed.
 No cleanup path introduced; existing live/native and deployment gates remain open.
 Report: [capability adversarial qualification](../reports/capability-adversarial-20260916.md).
+
+
+## 2026-09-16 — Four live capability probes pass with bounded transport overrides
+
+Investigated the saved WebSocket reset and verified official transport/retry controls. The
+qualification script now uses a per-process named provider with WebSockets disabled and HTTP/
+stream retries zero, leaving the production adapter and global settings untouched. Two negative
+cases passed before the 24,000 reported-input threshold stopped the next invocation. Actual input
+was about 14,000 tokens per call, so only the two remaining frozen cases resumed with a two-call,
+32,000-input threshold. Both passed. Cases, requests, model and prompts were unchanged.
+
+Manual review confirmed no ability from assertions/team credit, no inflation from duplicate event
+reports, weak/high confidence for repeated failures, and strong/high confidence with temporary
+unavailability and explicit adjacent-domain limits. Four successful calls reported 52,278 input and
+5,695 output tokens; the previous failed call's usage remains unknown. No retry messages appeared.
+Only the qualification script and evidence/records changed. No runtime cleanup or DB migration.
+Report: [capability adversarial follow-up](../reports/capability-adversarial-20260916.md).
