@@ -80,3 +80,10 @@ def test_authority_write_is_versioned_and_requires_visible_goal_evidence_and_per
         binding=binding,
         expected_version=99,
     ) == first
+    assert store.active_for_goal(
+        tenant,
+        viewer,
+        context.snapshot,
+        goal_id="goal-atlas",
+        at=datetime(2026, 9, 17, tzinfo=UTC),
+    ) == (first,)

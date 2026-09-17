@@ -2,6 +2,7 @@
 
 import hashlib
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 from psycopg import Connection
@@ -12,7 +13,11 @@ from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import PrincipalContext, TenantId
 from fyralis.objects import ObjectKind, ObjectRegistry
 from fyralis.retrieval import RetrievalSnapshot
-from fyralis.semantic_loop.authority import AuthorityBinding, AuthorityBindingVersion
+from fyralis.semantic_loop.authority import (
+    AuthorityBinding,
+    AuthorityBindingVersion,
+    authority_is_active,
+)
 from fyralis.semantic_loop.goal_store import PostgresGoalStore
 
 
@@ -93,6 +98,39 @@ class PostgresAuthorityBindingStore:
             )
             return self._version(cursor, tenant_id, binding.binding_id, version)
 
+    def active_for_goal(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        *,
+        goal_id: str,
+        at: datetime,
+    ) -> tuple[AuthorityBindingVersion, ...]:
+        selected = self._goals.load(
+            tenant_id, principal, snapshot, goal_ids=(goal_id,), limit=1
+        )
+        if len(selected.goals) != 1:
+            raise AuthorityBindingConflict("Goal is absent or inaccessible")
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT DISTINCT ON (binding_id) record,version,created_at "
+                "FROM semantic_runs.authority_binding_versions WHERE tenant_id=%s "
+                "ORDER BY binding_id,version DESC",
+                (str(tenant_id),),
+            )
+            bindings = tuple(
+                self._record_version(row)
+                for row in cursor.fetchall()
+                if goal_id in row["record"]["target_goal_ids"]
+            )
+        return tuple(
+            binding
+            for binding in bindings
+            if authority_is_active(binding, at=at)
+            and self._references_visible(tenant_id, principal, snapshot, binding)
+        )
+
     def _validate_references(
         self,
         tenant_id: TenantId,
@@ -116,6 +154,28 @@ class PostgresAuthorityBindingStore:
         if subject is None or subject.kind != ObjectKind.PERSON:
             raise AuthorityBindingConflict("Authority subject must be a Person Object")
 
+    def _references_visible(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        binding: AuthorityBinding,
+    ) -> bool:
+        selected = self._goals.load(
+            tenant_id,
+            principal,
+            snapshot,
+            goal_ids=binding.target_goal_ids,
+            limit=len(binding.target_goal_ids),
+        )
+        if {item.goal_id for item in selected.goals} != set(binding.target_goal_ids):
+            return False
+        evidence = self._evidence.get_many(tenant_id, binding.basis_evidence_ids, principal)
+        if {item.evidence_id for item in evidence} != set(binding.basis_evidence_ids):
+            return False
+        subject = self._objects.get(tenant_id, binding.subject_object_id, principal)
+        return subject is not None and subject.kind == ObjectKind.PERSON
+
     @staticmethod
     def _current_version(cursor: Any, tenant_id: TenantId, binding_id: str) -> int:
         cursor.execute(
@@ -137,6 +197,10 @@ class PostgresAuthorityBindingStore:
         row = cursor.fetchone()
         if row is None:
             raise AuthorityBindingConflict("Authority command receipt is absent")
+        return PostgresAuthorityBindingStore._record_version(row)
+
+    @staticmethod
+    def _record_version(row: dict[str, Any]) -> AuthorityBindingVersion:
         record = dict(row["record"])
         record["target_goal_ids"] = tuple(record["target_goal_ids"])
         record["basis_evidence_ids"] = tuple(record["basis_evidence_ids"])
