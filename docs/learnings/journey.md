@@ -16567,3 +16567,36 @@ Lifecycle accounting:
   access checks, code-as-context boundary, single/multi-Repository composition and model gates.
 - Deferred: live model egress, PR-head context, the one Tree-sitter miss, natural tool selection,
   repeated quality measurement and production latency/indexing remain open.
+
+## 2026-09-17 — Completed GH-K8 one private required-code-context live batch
+
+The owner authorized exactly one live batch over the four private V1 Evidence items at commit
+`a20340c4d6bced681b869a20950f3a5fc494cd6f`, with required code context and at most five physical
+model calls. The original rehearsal database correctly had no pending work because scripted Think
+had already published its routes. A second freshly migrated disposable database recomposed the same
+qualified corpus and exact graph before freezing the live preflight.
+
+The live batch completed with one external model call, one code-search call, zero retries or
+failures and one State effect. Five exact-commit excerpts totaling 30,000 characters entered the
+turn. Four resulting State entries remained grounded in the four Evidence handles: two provider
+lifecycle facts and two attributed author reports. Code did not become canonical Evidence or an
+operation basis.
+
+The operational path passes, but retrieval quality remains open. Three excerpts overlapped in
+`semantic_loop/admission.py`, and the selected paths did not directly cover both pull requests'
+reported implementation areas. The run therefore establishes bounded execution and conservative
+State formation, not graph-assisted quality uplift. Exact content-free receipt identities and the
+audit are preserved in `docs/reports/github-v1-live-think-20260917.md`.
+
+Lifecycle accounting:
+
+- Added: one live-result report and two reusable operational/retrieval lessons.
+- Modified: the GitHub plan, runbook, current journey and TODO-087 status.
+- Superseded: the runbook implication that scripted rehearsal and live Think could sequentially use
+  one database.
+- Retired or deleted: no runtime, schema, migration, receipt or historical artifact.
+- Preserved: exact GitHub authority, four-Evidence corpus, commit/generation provenance, physical-
+  call ceiling, code-as-context-only policy, State admission and all production gates.
+- Deferred: Evidence-specific retrieval relevance, overlapping-chunk diversity, natural tool
+  selection, PR-head context, repeated quality measurement, precise Rust/Go relationships and
+  production operation.

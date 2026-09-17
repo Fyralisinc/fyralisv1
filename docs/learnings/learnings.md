@@ -6013,3 +6013,26 @@ Future guardrail: cap individual excerpts, allocate candidates across questions 
 remaining capacity, retain per-question coverage receipts and evaluate retrieval with questions
 grounded in the actual Evidence/commit scope. Prefer implementation paths when relevance otherwise
 ties, but do not hide missing matches or promote tests into governing source truth.
+
+## LRN-20260917-CODE-INDEX-36 — A zero-egress Think rehearsal still consumes its routes
+
+The GitHub provider-free scripted controller uses the real assimilation path. It makes no external
+model call and writes no State effect when the scripted model returns no change, but successful
+assimilation still publishes the selected route events. A later live command against the same
+database correctly finds no pending batch.
+
+Future guardrail: treat a scripted rehearsal as a state-changing execution, not a dry-run preview.
+Use separate freshly migrated and identically composed disposable databases for rehearsal and live
+arms, bind each run to its own preflight digest, and verify pending routes immediately before any
+external-model authorization. Never reset published routes merely to reuse an approval.
+
+## LRN-20260917-CODE-INDEX-37 — Required tool use proves plumbing, not retrieval relevance
+
+The first private required-code-context batch used the tool and stayed within every authority and
+character bound, yet three of five excerpts overlapped in one large file and the returned paths did
+not directly cover both Evidence claims. The model consequently produced safe Evidence-attributed
+State but no stronger code-verified conclusion.
+
+Future guardrail: evaluate exact path relevance, chunk diversity and Evidence-question coverage
+before spending model calls. A source-text-free use receipt proves that code entered the turn; it
+does not prove that the code was the right context or improved the result.

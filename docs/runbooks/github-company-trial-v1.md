@@ -139,10 +139,17 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py think-scri
 
 The scripted stage makes zero external model calls. Use it before considering a live run.
 
+The scripted stage is a real assimilation, not a nondestructive preview: it publishes the selected
+route events. Do not run the later live command against that same database and preflight. For a
+live run, provision a second empty migrated disposable database, repeat `compose` and
+`think-preflight` from the identical protected qualification and exact checkout, verify the new
+receipt digests and obtain approval for that new preflight's exact physical-call ceiling. Keep the
+scripted database and its receipts as the zero-egress rehearsal artifact.
+
 ## 5. Run bounded live Think only after separate approval
 
 Read `physical_call_ceiling` from the preflight receipt. After the company explicitly approves model
-egress for this corpus and the exact ceiling, run:
+egress for this corpus and the exact ceiling, run against the separately composed live database:
 
 ```bash
 COMPOSITION_SHA256="$(sha256sum '/absolute/protected/github-trial/composed/repository-composition-receipt.json' | cut -d' ' -f1)"

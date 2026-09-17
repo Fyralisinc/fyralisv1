@@ -2397,3 +2397,24 @@ Repository, commit and generation validation is unchanged.
 The correction is justified by the retained before/after proof, not hypothetical scale. It adds no
 schema, migration, dependency, embedding activation, code-as-Evidence route or model authorization.
 The qualified snapshot has one Tree-sitter-incomplete Python file and remains honestly partial.
+
+## 70. GH-K8 bounded private V1 live Think result
+
+The owner authorized one required-code-context live batch over the four qualified private V1
+Evidence items and exact commit, with a ceiling of five physical calls. A fresh isolated database
+recomposed the identical corpus because the provider-free rehearsal had correctly published every
+route in its own database. The live batch completed with one external model call, one code-search
+call, one State effect and no retry or failure. All four State entries remained supported by the
+authorized Evidence; code remained noncanonical context.
+
+The code tool returned five exact-commit excerpts under the 30,000-character ceiling, but three
+overlapped in one semantic-loop file and the returned paths did not directly cover both pull
+requests' reported implementation areas. GH-K8 therefore closes the one-batch operational gate,
+not the quality-uplift gate. The exact receipts, State audit and limitations are recorded in
+`docs/reports/github-v1-live-think-20260917.md`.
+
+Provider-free and live Think must use separate freshly composed disposable databases: scripted
+Think is real zero-egress assimilation and publishes its routes. Further model spend is not
+justified until provider-free retrieval improves Evidence-specific path relevance and overlapping
+chunk diversity. PR-head context, natural optional tool selection, repeated quality measurement,
+precise Rust/Go cross-file/call semantics and every production gate remain open.
