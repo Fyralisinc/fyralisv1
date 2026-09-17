@@ -1158,6 +1158,192 @@ class CodeIndexServiceV1:
             for row in rows
         )
 
+    def search_lexical_snapshot(
+        self,
+        query: str,
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        include_paths: tuple[str, ...],
+        exclude_paths: tuple[str, ...],
+        authority: CodeIndexAuthorityV1,
+        limit: int,
+    ) -> tuple[CodeSearchHitV1, ...]:
+        if not query.strip() or len(query) > 512 or not 1 <= limit <= 50:
+            raise ValueError("explicit code snapshot query and limit must be bounded")
+        for paths in (include_paths, exclude_paths):
+            if (
+                len(paths) > 3000
+                or paths != tuple(sorted(set(paths)))
+                or any(
+                    not path
+                    or path.startswith("/")
+                    or "\\" in path
+                    or any(part in {"", ".", ".."} for part in path.split("/"))
+                    for path in paths
+                )
+            ):
+                raise ValueError("explicit code snapshot paths must be bounded and canonical")
+        if set(include_paths).intersection(exclude_paths):
+            raise ValueError("explicit code snapshot path constraints cannot overlap")
+        authority = _validated_authority(authority)
+        if not authority.active or provider_repository_id not in authority.allowed_repository_ids:
+            raise PermissionError("explicit code snapshot is not authorized")
+        with self._connect() as connection:
+            snapshot = connection.execute(
+                """SELECT generation.identity->>'branch_role', overlay.changed_paths
+                   FROM retrieval.code_index_generations generation
+                   LEFT JOIN retrieval.code_pull_overlays overlay
+                     ON overlay.tenant_id=generation.tenant_id
+                    AND overlay.head_generation_id=generation.generation_id AND overlay.active
+                   WHERE generation.tenant_id=%s AND generation.source_instance_id=%s
+                     AND generation.connector_installation_id=%s
+                     AND generation.installation_generation=%s
+                     AND generation.provider_repository_id=%s
+                     AND generation.generation_id=%s AND generation.repository_commit_sha=%s
+                     AND (
+                       (generation.status='current'
+                        AND generation.identity->>'branch_role'='default'
+                        AND EXISTS (
+                          SELECT 1 FROM retrieval.code_repository_heads head
+                          WHERE head.tenant_id=generation.tenant_id
+                            AND head.source_instance_id=generation.source_instance_id
+                            AND head.provider_repository_id=generation.provider_repository_id
+                            AND head.current_generation_id=generation.generation_id
+                            AND head.connector_installation_id=%s
+                            AND head.installation_generation=%s AND head.visible))
+                       OR
+                       (generation.status='ready'
+                        AND generation.identity->>'branch_role'='pull_request_head_overlay'
+                        AND overlay.connector_installation_id=%s
+                        AND overlay.installation_generation=%s
+                        AND EXISTS (
+                          SELECT 1 FROM retrieval.code_repository_heads head
+                          WHERE head.tenant_id=overlay.tenant_id
+                            AND head.source_instance_id=overlay.source_instance_id
+                            AND head.provider_repository_id=overlay.provider_repository_id
+                            AND head.current_generation_id=overlay.base_generation_id
+                            AND head.connector_installation_id=%s
+                            AND head.installation_generation=%s AND head.visible)))""",
+                (
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    provider_repository_id,
+                    generation_id,
+                    repository_commit_sha,
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                ),
+            ).fetchone()
+            if snapshot is None:
+                raise PermissionError("explicit code snapshot is not authorized")
+            role = str(snapshot[0])
+            registered_paths = () if snapshot[1] is None else tuple(snapshot[1])
+            if role == "default":
+                if include_paths:
+                    raise PermissionError("default snapshot cannot use overlay include paths")
+                locked = connection.execute(
+                    """SELECT 1 FROM retrieval.code_repository_heads
+                       WHERE tenant_id=%s AND source_instance_id=%s
+                         AND provider_repository_id=%s AND current_generation_id=%s
+                         AND connector_installation_id=%s AND installation_generation=%s
+                         AND visible FOR SHARE""",
+                    (
+                        str(authority.tenant_id),
+                        str(authority.source_instance_id),
+                        provider_repository_id,
+                        generation_id,
+                        authority.connector_installation_id,
+                        authority.installation_generation,
+                    ),
+                ).fetchone()
+            elif (
+                not include_paths
+                or exclude_paths
+                or not set(include_paths).issubset(registered_paths)
+            ):
+                raise PermissionError("overlay snapshot paths exceed active registration")
+            else:
+                locked = connection.execute(
+                    """SELECT 1 FROM retrieval.code_pull_overlays
+                       WHERE tenant_id=%s AND source_instance_id=%s
+                         AND provider_repository_id=%s AND head_generation_id=%s
+                         AND connector_installation_id=%s AND installation_generation=%s
+                         AND active FOR SHARE""",
+                    (
+                        str(authority.tenant_id),
+                        str(authority.source_instance_id),
+                        provider_repository_id,
+                        generation_id,
+                        authority.connector_installation_id,
+                        authority.installation_generation,
+                    ),
+                ).fetchone()
+            if locked is None:
+                raise PermissionError("explicit code snapshot is not authorized")
+            rows = connection.execute(
+                """SELECT chunk.path, chunk.start_line, chunk.end_line,
+                          left(chunk.text, 20000), chunk.chunk_id
+                   FROM retrieval.code_chunks chunk
+                   WHERE chunk.tenant_id=%s AND chunk.generation_id=%s
+                     AND (%s::text[] = '{}'::text[] OR chunk.path=ANY(%s::text[]))
+                     AND NOT (chunk.path=ANY(%s::text[]))
+                     AND (setweight(
+                            to_tsvector('simple', translate(chunk.path, '/_.-', '    ')), 'A')
+                          || setweight(to_tsvector('simple', chunk.text), 'B'))
+                         @@ plainto_tsquery('simple', %s)
+                   ORDER BY (
+                     to_tsvector('simple', translate(chunk.path, '/_.-', '    '))
+                     @@ plainto_tsquery('simple', %s)
+                   ) DESC,
+                   CASE
+                     WHEN chunk.path LIKE 'src/%%' THEN 0
+                     WHEN chunk.path LIKE 'scripts/%%' THEN 1
+                     WHEN chunk.path LIKE 'tests/%%' THEN 2
+                     WHEN chunk.path LIKE 'benchmarks/%%' THEN 3
+                     ELSE 4
+                   END,
+                   ts_rank_cd(
+                     setweight(
+                       to_tsvector('simple', translate(chunk.path, '/_.-', '    ')), 'A')
+                       || setweight(to_tsvector('simple', chunk.text), 'B'),
+                     plainto_tsquery('simple', %s)
+                   ) DESC, chunk.path, chunk.start_line, chunk.chunk_id LIMIT %s""",
+                (
+                    str(authority.tenant_id),
+                    generation_id,
+                    list(include_paths),
+                    list(include_paths),
+                    list(exclude_paths),
+                    query,
+                    query,
+                    query,
+                    limit,
+                ),
+            ).fetchall()
+        return tuple(
+            CodeSearchHitV1(
+                hit_kind="chunk",
+                node_key=str(row[4]),
+                generation_id=generation_id,
+                provider_repository_id=provider_repository_id,
+                repository_commit_sha=repository_commit_sha,
+                path=str(row[0]),
+                start_line=int(row[1]),
+                end_line=int(row[2]),
+                qualified_name=None,
+                text=str(row[3]),
+            )
+            for row in rows
+        )
+
     def search_exact_symbol(
         self, query: str, *, authority: CodeIndexAuthorityV1, limit: int
     ) -> tuple[CodeSearchHitV1, ...]:

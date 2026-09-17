@@ -100,6 +100,7 @@ dated journey entries are append-only and preserve what happened, including mist
   GH-K12B1 adds their append-only PR/base/Evidence authority-binding schema with no active writer.
   GH-K12B2A adds its inactive strict registration/replay writer; explicit reads remain disabled.
   GH-K12B2B retires registration authority on PR closure, access narrowing or installation change.
+  GH-K12B3 completes inactive authority-checked PostgreSQL lexical effective reads.
   Further live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
@@ -16736,3 +16737,21 @@ The inactive registry now retires active rows when current authority is disabled
 Repository leaves scope, or a PR leaves the trusted open inventory. Historical rows and graphs are
 preserved. A disposable PostgreSQL retain-then-close proof passed. Explicit reads, MCP and model use
 remain deferred.
+
+## 2026-09-17 — Completed GH-K12B3 explicit lexical snapshot reads
+
+Tests first proved exact default and registered-head reads, then the full PostgreSQL-backed GH-K11
+effective view: the changed file comes only from the unmerged head while unchanged files remain
+from the base. Retirement, access narrowing, authority change during a read, default-head advance
+and generation substitution fail closed. Shared row locks close the registration/head race.
+
+Lifecycle accounting:
+
+- Added: inactive explicit-snapshot service method/authority adapter, real PostgreSQL integration
+  proof, DEC-325, report and lesson.
+- Modified: no active search or MCP consumer; documentation advances the lexical gate only.
+- Superseded, retired or deleted: nothing. V1 search and default-only queries are unchanged.
+- Schema/migration: unchanged.
+- Preserved: stored retired graphs/registrations, Evidence/State semantics and every provider,
+  model and production gate.
+- Deferred: exact-symbol/structural effective retrieval, V2 MCP composition and live qualification.

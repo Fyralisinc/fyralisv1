@@ -3,12 +3,20 @@ from datetime import datetime
 from pathlib import Path
 
 import psycopg
+import pytest
 from psycopg import Connection
 
+from fyralis.app.github_effective_overlay import GitHubEffectiveOverlaySearchV1
+from fyralis.app.github_explicit_snapshot_reader import GitHubPostgresSnapshotReaderV1
 from fyralis.app.github_overlay_registry import GitHubPullOverlayRegistryV1
-from fyralis.app.github_pull_overlay import GitHubPullCodeOverlayV1
+from fyralis.app.github_pull_overlay import (
+    GitHubCodeSnapshotSelectionV1,
+    GitHubPullCodeOverlayV1,
+    GitHubPullOverlaySelectionResultV1,
+)
 from fyralis.code_index import CodeIndexServiceV1
 from fyralis.foundation import EvidenceId, FrozenClock
+from fyralis.semantic_loop import InlineCodeSearchNeedV2, InlineCodeSearchRequestV2
 from tests.code_index.test_postgres_runtime import _authority, _identity, _repository
 
 
@@ -57,3 +65,179 @@ def test_registry_activates_and_replays_only_an_exact_ready_overlay(
         assert connection.execute(
             "SELECT active, count(*) FROM retrieval.code_pull_overlays GROUP BY active"
         ).fetchall() == [(False, 1)]
+
+
+def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    default_root = tmp_path / "default"
+    _repository(default_root)
+    head_root = tmp_path / "head"
+    (head_root / "src").mkdir(parents=True)
+    (head_root / "src" / "retry.py").write_text("def changed_marker():\n    return 2\n")
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    base = service.build(default_root, identity=_identity(), authority=_authority())
+    head = service.build(
+        head_root,
+        identity=_identity("b" * 40, branch_role="pull_request_head_overlay"),
+        authority=_authority(),
+    )
+    overlay = GitHubPullCodeOverlayV1(
+        tenant_id="tenant-synthetic",
+        source_instance_id="github:synthetic",
+        connector_installation_id="installation-synthetic",
+        installation_generation=3,
+        provider_repository_id=501,
+        pull_number=94,
+        provider_pull_request_id=94094,
+        evidence_ids=(EvidenceId("ev_pr_94"),),
+        base_commit_sha="a" * 40,
+        base_generation_id=base.generation_id,
+        head_commit_sha="b" * 40,
+        head_generation_id=head.generation_id,
+        relationship_digest="6" * 64,
+        capture_digest="7" * 64,
+        changed_paths=("src/retry.py",),
+    )
+    registry = GitHubPullOverlayRegistryV1(connection_factory, clock=FrozenClock(instant))
+    registry.register(overlay, authority=_authority())
+    reader = GitHubPostgresSnapshotReaderV1(service, authority_reader=_authority)
+
+    with pytest.raises(ValueError, match="canonical"):
+        reader.search_lexical_snapshot(
+            "obsolete_marker",
+            generation_id=base.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="a" * 40,
+            include_paths=(),
+            exclude_paths=("../secret.py",),
+            limit=5,
+        )
+    assert reader.search_lexical_snapshot(
+        "obsolete_marker",
+        generation_id=base.generation_id,
+        provider_repository_id=501,
+        repository_commit_sha="a" * 40,
+        include_paths=(),
+        exclude_paths=("src/retry.py",),
+        limit=5,
+    )
+    head_hits = reader.search_lexical_snapshot(
+        "changed_marker",
+        generation_id=head.generation_id,
+        provider_repository_id=501,
+        repository_commit_sha="b" * 40,
+        include_paths=("src/retry.py",),
+        exclude_paths=(),
+        limit=5,
+    )
+    assert {item.path for item in head_hits} == {"src/retry.py"}
+    request = InlineCodeSearchRequestV2(
+        needs=(InlineCodeSearchNeedV2(question="return", evidence_ids=(EvidenceId("ev_pr_94"),)),)
+    )
+    selections = GitHubPullOverlaySelectionResultV1(
+        selections=(
+            GitHubCodeSnapshotSelectionV1(
+                need_ordinal=1,
+                evidence_ids=(EvidenceId("ev_pr_94"),),
+                provider_repository_id=501,
+                repository_commit_sha="b" * 40,
+                code_generation_id=head.generation_id,
+                base_repository_commit_sha="a" * 40,
+                base_code_generation_id=base.generation_id,
+                snapshot_kind="pull_request_head_overlay",
+                pull_number=94,
+                unmerged=True,
+                changed_paths=("src/retry.py",),
+            ),
+        )
+    )
+    hits = (
+        GitHubEffectiveOverlaySearchV1(reader)
+        .search(request, selections, limit_per_need=20)
+        .needs[0]
+        .hits
+    )
+    assert any(
+        item.path == "src/retry.py" and item.repository_commit_sha == "b" * 40 for item in hits
+    )
+    assert not any(
+        item.path == "src/retry.py" and item.repository_commit_sha == "a" * 40 for item in hits
+    )
+    assert any(
+        item.path != "src/retry.py" and item.repository_commit_sha == "a" * 40 for item in hits
+    )
+    authorities = [_authority(), _authority(repositories=())]
+    changing = GitHubPostgresSnapshotReaderV1(service, authority_reader=lambda: authorities.pop(0))
+    with pytest.raises(PermissionError, match="changed"):
+        changing.search_lexical_snapshot(
+            "obsolete_marker",
+            generation_id=base.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="a" * 40,
+            include_paths=(),
+            exclude_paths=(),
+            limit=5,
+        )
+    next_root = tmp_path / "next-default"
+    _repository(next_root, changed=True)
+    current = service.build(next_root, identity=_identity("c" * 40), authority=_authority())
+    with pytest.raises(PermissionError, match="authorized"):
+        reader.search_lexical_snapshot(
+            "changed_marker",
+            generation_id=head.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="b" * 40,
+            include_paths=("src/retry.py",),
+            exclude_paths=(),
+            limit=5,
+        )
+    assert registry.reconcile(_authority(), open_pulls=()) == 1
+    with pytest.raises(PermissionError, match="authorized"):
+        reader.search_lexical_snapshot(
+            "changed_marker",
+            generation_id=head.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="b" * 40,
+            include_paths=("src/retry.py",),
+            exclude_paths=(),
+            limit=5,
+        )
+    narrowed = GitHubPostgresSnapshotReaderV1(
+        service, authority_reader=lambda: _authority(repositories=())
+    )
+    with pytest.raises(PermissionError, match="authorized"):
+        narrowed.search_lexical_snapshot(
+            "obsolete_marker",
+            generation_id=current.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="c" * 40,
+            include_paths=(),
+            exclude_paths=(),
+            limit=5,
+        )
+    replaced_installation = GitHubPostgresSnapshotReaderV1(
+        service, authority_reader=lambda: _authority(generation=4)
+    )
+    with pytest.raises(PermissionError, match="authorized"):
+        replaced_installation.search_lexical_snapshot(
+            "checkpoint",
+            generation_id=current.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="c" * 40,
+            include_paths=(),
+            exclude_paths=(),
+            limit=5,
+        )
+    with pytest.raises(PermissionError, match="authorized"):
+        reader.search_lexical_snapshot(
+            "obsolete_marker",
+            generation_id="gix_v1_" + "9" * 64,
+            provider_repository_id=501,
+            repository_commit_sha="a" * 40,
+            include_paths=(),
+            exclude_paths=(),
+            limit=5,
+        )

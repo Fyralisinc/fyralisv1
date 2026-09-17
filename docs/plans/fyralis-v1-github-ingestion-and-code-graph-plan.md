@@ -2495,3 +2495,15 @@ row binds installation, Repository/PR, base/head generations and commits, Eviden
 changed paths and custody digests. Both graph generations are protected by foreign keys; only one
 registration per PR may be active, while retired rows remain durable evidence. Writer and reader
 logic remain the next provider-free boundary.
+
+## 76. GH-K12B2/B3 registration lifecycle and explicit lexical reads
+
+The inactive registry now serializes exact registration/replay and retires active authority on PR
+closure, access narrowing, source disable or installation change. The explicit PostgreSQL reader
+serves only the visible current default or an active ready head whose exact retained base remains
+current. It enforces GH-K11 path-side semantics, holds shared authority-row locks during reads and
+rechecks injected authority afterward.
+
+Provider-free PostgreSQL proof now completes lexical `base - changed + head` retrieval without
+making unmerged code default truth. Exact-symbol/structural merging and V2 MCP activation remain
+separate gates; no model or provider path is activated by this section.

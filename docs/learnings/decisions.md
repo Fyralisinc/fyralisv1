@@ -9512,3 +9512,16 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   safer than a parallel graph schema, while branch role domain-separates otherwise equal commits.
 - Consequences: overlay graph data is durable and isolated from default retrieval. Registration,
   lifecycle retirement and explicit reads still require their own gate.
+
+## DEC-20260917-325 — Explicit PR reads require active registration and a still-current base
+
+- Status: accepted as an implementation consequence of DEC-322 through DEC-324 and implemented
+  provider-free in GH-K12B3; no runtime/model activation is implied.
+- Decision: authorize an explicit head read only while its registration is active, its ready graph
+  matches exact installation/Repository/commit identity, and its retained base is still the visible
+  current default. Lock the governing authority row during retrieval and re-read injected authority
+  before returning.
+- Reason: a closed PR, narrowed installation or advanced default invalidates the world represented
+  by an older overlay even when its immutable graph remains stored.
+- Consequences: historical graphs remain evidence but become unreadable immediately when authority
+  is absent. Effective lexical retrieval is now executable; symbol/structural and MCP gates remain.

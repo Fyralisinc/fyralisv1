@@ -6081,3 +6081,13 @@ default-query joins without a migration or duplicate persistence implementation.
 Future guardrail: use `ready` only for exact non-default snapshots, encode their role in canonical
 generation identity, and keep promotion conditional on `default`. A ready graph is not readable
 authority by itself; require separate current PR registration and explicit-snapshot authorization.
+
+## LRN-20260917-CODE-INDEX-42 — Immutable snapshots still need transactional read authority
+
+An overlay graph can remain byte-for-byte valid after its PR closes or its default base advances,
+but it no longer describes an authorized current comparison. Checking authority before a separate
+chunk query leaves a retirement race.
+
+Future guardrail: require an active registration and still-current exact base, hold a shared lock
+on the governing head/registration row for the query transaction, and re-read external authority
+before returning. Preserve old graphs for evidence; do not confuse retention with readability.
