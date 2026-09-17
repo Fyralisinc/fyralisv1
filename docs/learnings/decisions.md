@@ -9257,3 +9257,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   integration with GH-J21. System DNS still resolves the exact configured hostname; private-address
   denial, DNS-rebinding controls, selected-provider compatibility and deployment egress remain live
   environment gates. No endpoint or runtime composes this adapter.
+
+## DEC-20260917-312 — Admit decisions through one bearer-only content-free HTTP contract
+
+- Status: accepted and implemented for the provider-free GH-J23-local boundary only; no listener,
+  live identity provider, session, service account, deployed workload or activation is approved.
+- Authority: on 2026-09-17 the project/change owner directed continuation with the recommended
+  provider-free flow after GH-J22. No external identity, ingress or security approval is claimed.
+- Decision: define one disabled pure HTTP handler for an exact versioned admission identity and
+  GH-J18 command. Require one bounded Bearer header and strict bounded JSON, preserve GH-J20 as the
+  only caller-identity derivation, and return no decision content on success. Reject duplicate or
+  ambient request authority and map authentication, authorization, conflict and availability to
+  fixed non-cacheable content-free responses. Add no listener or deployment wiring.
+- Reason: passing a `PrincipalContext` from a future network adapter would move authentication
+  outside the reviewed chain, while returning governed records would disclose unnecessary tenant,
+  Repository and authority data. A pure handler proves the request/security contract without
+  prematurely choosing a framework, ingress or identity-provider session model.
+- Consequences: synthetic bearer input now reaches the complete governed PostgreSQL append through
+  one bounded request seam. TLS termination, client-IP trust, request-rate limits, browser/session
+  or service-account semantics, CSRF/CORS policy, provider claims and deployment remain one later
+  external composition gate rather than implied behavior.

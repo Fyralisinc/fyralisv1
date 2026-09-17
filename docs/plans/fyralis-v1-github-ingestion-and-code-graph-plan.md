@@ -2141,3 +2141,32 @@ and deployment must qualify the selected issuer plus network egress/DNS policy. 
 no IdP selection, real request, listener, session, service account, ingress, release role, workload,
 credential, GitHub access, code disclosure, model use or Think activation. The transport is not
 wired into a deployed composition and remains disabled by default.
+
+## 60. GH-J23 local authenticated decision request boundary
+
+GH-J23-local is complete on 2026-09-17 as a pure, disabled HTTP request handler around the existing
+GH-J20 authenticated decision service. It owns no socket, server, route registration, TLS
+termination or deployment configuration. Its one exact path accepts only POST with one bounded
+Bearer authorization header, exact JSON content type, optional matching decimal content length and
+no transfer/content encoding. Header count/bytes and request body are bounded before parsing;
+duplicate headers, duplicate JSON members, unknown fields and non-versioned nested identity or
+command contracts fail before the decision service is called.
+
+The request carries the existing exact admission identity and deterministic GH-J18 command. It
+cannot supply a tenant mapping, principal, authority snapshot or signing key. The bearer assertion
+passes unchanged into GH-J20, and only verified issuer/subject/organization identity can reach
+GH-J19/GH-J18 authority validation and the append-only PostgreSQL decision. Success returns 204
+with no decision, tenant, Repository or token content. Authentication, authorization, conflict and
+availability failures map to fixed content-free responses with no exception cause or detail.
+Every response is non-cacheable and carries restrictive content/security headers.
+
+Provider-free tests prove parsing and failure behavior without a listener. One disposable
+PostgreSQL test sends a synthetic signed bearer request through the handler, GH-J20 verification,
+current GH-J18 authority checks and the governed append, then reads the active decision back. The
+boundary is absent when disabled and is not added to the application composition root.
+
+This boundary does not choose an identity provider, issue tokens, create browser sessions, define
+service-account grants, terminate TLS, rate-limit network clients, open a listener, add ingress,
+release roles, secrets or workload credentials, or activate code retrieval. Those properties must
+be defined together with the actual provider and deployed edge; local request parsing is not a
+production endpoint claim.

@@ -94,7 +94,9 @@ dated journey entries are append-only and preserve what happened, including mist
   serialized fail-closed signing-key cache behind an injected transport. GH-J22-local supplies the
   still-disabled credential-free HTTPS adapter with verified TLS 1.2+, no ambient proxies or
   redirects, bounded reads and content-free failures, proved against a disposable local TLS server.
-  It has no live identity provider, listener, release role or workload;
+  GH-J23-local adds one still-disabled pure bearer HTTP request handler that sends only strict
+  identity/command contracts into that authenticated governed chain and returns content-free
+  outcomes. It has no live identity provider, network listener, release role or workload;
   GH-J14/GH-J15 are unchanged and retrieval is not activated.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
@@ -16276,3 +16278,34 @@ Lifecycle accounting:
 
 Validation and exact limitations are recorded in
 `docs/reports/github-pull-code-oidc-https-20260917.md`. No external system was touched.
+
+## 2026-09-17 — Completed GH-J23-local authenticated decision request boundary
+
+Tests were written first and failed at import because no HTTP request boundary existed. The new
+strict handler defaults disabled and exposes only one exact bearer-authenticated admission-decision
+path as an in-process function. It bounds and rejects ambiguous headers, encodings, content length,
+body size, duplicate JSON and unknown fields before calling GH-J20. Success is empty; all failure
+classes are fixed, content-free and non-cacheable.
+
+The first implementation run rejected every valid command because strict Python-object validation
+does not accept wire enum strings. The correction retains duplicate-free parsing, then uses strict
+JSON-mode contract validation rather than weakening the models. A disposable PostgreSQL proof sends
+one synthetic signed token through the handler, verified identity, current authority and governed
+append.
+
+Lifecycle accounting:
+
+- Added: one disabled app-private HTTP request/response boundary, focused parser/failure tests, one
+  database-backed vertical proof, one decision, one reusable strict-JSON lesson and the GH-J23
+  report.
+- Modified: only the GitHub plan and implementation-state/deferred-gate records.
+- Superseded: no active route; this supplies the previously absent proposed outer request seam.
+- Retired or deleted: nothing.
+- Preserved: OIDC verification/discovery/HTTPS behavior, governed command semantics, schemas,
+  release roles, Helm, GitHub acquisition/custody, Evidence, graph/search, model and Think.
+- Deferred: live provider facts, listener/TLS/ingress and network controls, browser session or
+  service-account choice, deployed credential/role lifecycle, immutable audit, production custody,
+  resource qualification and activation remain TODO-20260916-087.
+
+Validation and exact limitations are recorded in
+`docs/reports/github-pull-code-oidc-http-20260917.md`. No external system was touched.

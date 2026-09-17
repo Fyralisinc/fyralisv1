@@ -5918,3 +5918,14 @@ made the first focused run reject every default-context construction.
 Future guardrail: set the minimum version explicitly on contexts the application creates. Reject,
 rather than silently mutate, an injected context whose declared minimum is weaker. Keep trust-store
 injection test-only unless a separately governed production trust lifecycle requires it.
+
+## LRN-20260917-CODE-INDEX-28 — Strict Python validation is not strict JSON validation
+
+The first HTTP-handler run parsed duplicate-free JSON into Python values and then used Pydantic's
+strict Python validation. That correctly rejected enum coercion, but JSON has no enum value type,
+so valid wire strings were rejected before the decision service. Relaxing strictness would also
+have admitted unwanted Python coercions.
+
+Future guardrail: first parse JSON with a duplicate-member hook, then re-encode that already-checked
+value and use strict JSON-mode contract validation. This retains wire-format enum/string semantics,
+closed fields and strict numbers without sacrificing duplicate-key rejection.
