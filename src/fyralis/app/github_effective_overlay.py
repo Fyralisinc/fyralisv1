@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from collections.abc import Mapping, Sequence
 from typing import Annotated, Literal, Protocol
 
@@ -22,16 +23,41 @@ from fyralis.code_index import (
     CodeNodeReferenceV1,
     CodeSearchHitV1,
 )
-from fyralis.foundation import Contract, EvidenceId
+from fyralis.foundation import Contract, EvidenceId, HandleKind
+from fyralis.retrieval import make_run_handle
 from fyralis.semantic_loop import (
     InlineCodeSearchNeedV2,
     InlineCodeSearchRequestV2,
     InlineCodeSearchToolRequestV2,
+    SemanticTurnRequest,
 )
 
 PositiveInteger = Annotated[int, Field(ge=1)]
 NonNegativeInteger = Annotated[int, Field(ge=0)]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+_QUERY_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_.:]{2,}")
+_QUERY_STOPWORDS = frozenset(
+    {
+        "are",
+        "code",
+        "does",
+        "from",
+        "github",
+        "how",
+        "implemented",
+        "implementation",
+        "into",
+        "the",
+        "that",
+        "this",
+        "through",
+        "what",
+        "when",
+        "where",
+        "which",
+        "with",
+    }
+)
 
 
 class GitHubSnapshotSearchReaderV1(Protocol):
@@ -350,6 +376,44 @@ class GitHubEffectiveOverlaySearchV1:
         *,
         exact: bool,
     ) -> tuple[CodeSearchHitV1, ...]:
+        hits: dict[tuple[str, str], CodeSearchHitV1] = {}
+        for query in self._planned_queries(question, exact=exact):
+            for hit in self._search_query(query, selection, limit, exact=exact):
+                hits.setdefault((hit.generation_id, hit.node_key), hit)
+                if len(hits) == limit:
+                    return tuple(hits.values())
+        return tuple(hits.values())
+
+    @staticmethod
+    def _planned_queries(question: str, *, exact: bool) -> tuple[str, ...]:
+        words = []
+        seen = set()
+        for item in _QUERY_WORD.findall(question):
+            normalized = item.casefold()
+            if normalized in _QUERY_STOPWORDS or normalized in seen:
+                continue
+            seen.add(normalized)
+            words.append(item)
+            if len(words) == 6:
+                break
+        if not words:
+            return (question,)
+        if exact:
+            return tuple(words)
+        queries = [words[0]]
+        if len(words) > 1:
+            longest = sorted(words[1:], key=lambda item: (-len(item), item.casefold()))[0]
+            queries.extend((longest, " ".join(words[:2])))
+        return tuple(dict.fromkeys(queries))
+
+    def _search_query(
+        self,
+        query: str,
+        selection: GitHubCodeSnapshotSelectionV1,
+        limit: int,
+        *,
+        exact: bool,
+    ) -> tuple[CodeSearchHitV1, ...]:
         search = (
             self._reader.search_exact_symbol_chunks_snapshot
             if exact
@@ -358,7 +422,7 @@ class GitHubEffectiveOverlaySearchV1:
         if not selection.unmerged:
             hits = self._validated_hits(
                 search(
-                    question,
+                    query,
                     generation_id=selection.code_generation_id,
                     provider_repository_id=selection.provider_repository_id,
                     repository_commit_sha=selection.repository_commit_sha,
@@ -375,7 +439,7 @@ class GitHubEffectiveOverlaySearchV1:
         assert selection.base_repository_commit_sha is not None
         base_hits = self._validated_hits(
             search(
-                question,
+                query,
                 generation_id=selection.base_code_generation_id,
                 provider_repository_id=selection.provider_repository_id,
                 repository_commit_sha=selection.base_repository_commit_sha,
@@ -387,7 +451,7 @@ class GitHubEffectiveOverlaySearchV1:
         )
         head_hits = self._validated_hits(
             search(
-                question,
+                query,
                 generation_id=selection.code_generation_id,
                 provider_repository_id=selection.provider_repository_id,
                 repository_commit_sha=selection.repository_commit_sha,
@@ -684,6 +748,38 @@ class GitHubEffectiveCodeContextToolV2:
                 )
             )
         return self._context.search(InlineCodeSearchRequestV2(needs=tuple(needs)))
+
+
+def issued_evidence_ids_for_turn_v2(
+    request: SemanticTurnRequest,
+    known_evidence_ids: Sequence[EvidenceId],
+) -> dict[str, EvidenceId]:
+    """Resolve only Evidence handles visible in one exact frozen semantic turn."""
+
+    visible = set(request.model_evidence_handles)
+    visible.update(
+        handle
+        for state in request.object_local_states
+        for entry in state.entries
+        for handle in entry.supporting_evidence_handles
+    )
+    if not visible or any(handle.kind is not HandleKind.EVIDENCE for handle in visible):
+        raise PermissionError("V2 code context requires issued Evidence handles")
+    resolved: dict[str, EvidenceId] = {}
+    for evidence_id in set(known_evidence_ids):
+        handle = make_run_handle(
+            request.context.tenant_id,
+            request.context.snapshot,
+            HandleKind.EVIDENCE,
+            str(evidence_id),
+        )
+        if handle in visible:
+            if handle.token in resolved and resolved[handle.token] != evidence_id:
+                raise PermissionError("V2 code context Evidence handles collided")
+            resolved[handle.token] = evidence_id
+    if not resolved:
+        raise PermissionError("V2 code context has no issued GitHub Evidence handle")
+    return resolved
 
 
 def _digest(value: object) -> str:

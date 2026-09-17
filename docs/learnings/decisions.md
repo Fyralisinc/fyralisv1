@@ -9545,3 +9545,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   V1 remains a compatibility path owned by the GitHub code-context runtime until every active
   composition uses V2 and a provider-free plus authorized live regression proves equivalent
   default-branch behavior.
+
+## DEC-20260918-327 — Bind the V2 executor from each frozen turn, not process-global handles
+
+- Status: accepted as the smallest implementation consequence of DEC-326 and implemented
+  provider-free in GH-K15; no live model, Think activation or production claim is implied.
+- Decision: the provider may receive a trusted V2 executor factory that is invoked once for the
+  exact `SemanticTurnRequest`. GitHub composition recomputes opaque handles from canonical GitHub
+  Evidence plus the turn's frozen tenant/Retrieval snapshot and retains only handles actually
+  visible in that turn. Repository selection still comes from persisted source-primary commitments;
+  default snapshots come from exact composition receipts and PR overlays only from active durable
+  registrations. Natural-language code questions are reduced to bounded lexical and exact-symbol
+  query candidates before snapshot reads.
+- Reason: the model wire intentionally omits canonical Evidence IDs, while a process-global handle
+  map would weaken turn isolation. Real PostgreSQL proof also showed that literal whole-question
+  search could return no hit even when the requested symbol existed.
+- Consequences: company-trial V2 composition is usable without changing or exposing the semantic
+  request contract, mixed-source turns do not grant cross-source code authority, and invented
+  handles fail in the resolver. The provider still exposes only one code-tool version per session.
+  Live provider-schema acceptance, natural tool-use quality and final V1 deletion remain later
+  gates.

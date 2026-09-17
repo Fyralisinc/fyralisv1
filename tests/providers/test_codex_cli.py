@@ -342,12 +342,57 @@ def test_inline_provider_selects_only_evidence_scoped_v2_code_tool() -> None:
     assert "never invent a handle" in prompt
 
 
+def test_inline_provider_builds_v2_code_executor_from_the_exact_turn() -> None:
+    observed: dict[str, object] = {}
+    request = _inline_request()
+
+    def executor_factory(turn: SemanticTurnRequest):
+        observed["turn"] = turn
+        return lambda value: SimpleNamespace(
+            model_dump=lambda **_: {"needs": len(value.needs), "excerpts": []}
+        )
+
+    def tool_runner(command, prompt, workspace, timeout, environment):  # type: ignore[no-untyped-def]
+        del prompt, timeout, environment
+        observed["command"] = command
+        _output_path(command).write_text(
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            encoding="utf-8",
+        )
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    provider = CodexCliProvider(
+        CodexCliConfig(),
+        tool_runner=tool_runner,
+        code_search_v2_executor_factory=executor_factory,
+        require_code_search=False,
+    )
+
+    provider.deliberate_with_search(request, lambda _: pytest.fail("unused"))
+
+    assert observed["turn"] is request
+    command = observed["command"]
+    assert isinstance(command, tuple)
+    assert any(
+        "enabled_tools" in item and "search_code_v2" in item and '"search_code"' not in item
+        for item in command
+    )
+
+
 def test_inline_provider_rejects_competing_code_tool_versions() -> None:
     with pytest.raises(ValueError, match="mutually exclusive"):
         CodexCliProvider(
             CodexCliConfig(),
             code_search_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
             code_search_v2_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
+        )
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        CodexCliProvider(
+            CodexCliConfig(),
+            code_search_v2_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
+            code_search_v2_executor_factory=lambda _: (
+                lambda __: SimpleNamespace(model_dump=lambda **_: {})
+            ),
         )
 
 

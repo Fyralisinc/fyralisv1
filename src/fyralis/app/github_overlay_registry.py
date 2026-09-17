@@ -152,6 +152,58 @@ class GitHubPullOverlayRegistryV1:
             )
         return overlay
 
+    def active_overlays(
+        self, authority: CodeIndexAuthorityV1
+    ) -> tuple[GitHubPullCodeOverlayV1, ...]:
+        """Read only overlays that still match the exact current code authority."""
+
+        authority = CodeIndexAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+        if not authority.active:
+            return ()
+        with self._connect() as connection, connection.transaction():
+            connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            rows = connection.execute(
+                """SELECT tenant_id, source_instance_id, connector_installation_id,
+                          installation_generation, provider_repository_id, pull_number,
+                          provider_pull_request_id, evidence_ids, base_commit_sha,
+                          base_generation_id, head_commit_sha, head_generation_id,
+                          relationship_digest, capture_digest, changed_paths
+                   FROM retrieval.code_pull_overlays
+                   WHERE tenant_id=%s AND source_instance_id=%s
+                     AND connector_installation_id=%s AND installation_generation=%s
+                     AND provider_repository_id=ANY(%s::bigint[]) AND active
+                   ORDER BY provider_repository_id, pull_number""",
+                (
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    list(authority.allowed_repository_ids),
+                ),
+            ).fetchall()
+        return tuple(
+            GitHubPullCodeOverlayV1(
+                tenant_id=row[0],
+                source_instance_id=row[1],
+                connector_installation_id=row[2],
+                installation_generation=row[3],
+                provider_repository_id=row[4],
+                pull_number=row[5],
+                provider_pull_request_id=row[6],
+                evidence_ids=tuple(row[7]),
+                base_commit_sha=row[8],
+                base_generation_id=row[9],
+                head_commit_sha=row[10],
+                head_generation_id=row[11],
+                relationship_digest=row[12],
+                capture_digest=row[13],
+                changed_paths=tuple(row[14]),
+            )
+            for row in rows
+        )
+
     def reconcile(
         self,
         authority: CodeIndexAuthorityV1,

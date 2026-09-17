@@ -2552,3 +2552,27 @@ presented in the same model session or multiply the code-call budget.
 This is provider-free transport and context-composition proof. No model call, Think execution,
 GitHub request, production activation, schema, migration or dependency change occurred. Live
 provider-schema acceptance, natural tool use and measured quality remain separate explicit gates.
+
+## 80. GH-K15 provider-free company-trial V2 composition
+
+The GitHub company-trial code-enabled arm now injects a per-turn `search_code_v2` executor instead
+of the default-only V1 coordinator. Trusted local composition reads the imported Evidence-to-
+Repository commitments, active durable PR-overlay registrations and exact default composition
+receipts. For each frozen semantic turn it deterministically recomputes opaque handles from the
+turn's tenant and Retrieval snapshot, intersects them with handles actually visible in that turn,
+and exposes only that turn-local GitHub subset to the V2 resolver. Other-source Evidence may remain
+visible without gaining GitHub code authority; an unknown or invented handle still fails closed.
+
+The effective search now converts a natural-language question into at most three lexical queries
+and six exact-symbol candidates before applying the existing per-need result, excerpt and character
+budgets. This corrects a disposable-PostgreSQL failure where passing the whole question literally
+returned no real graph hit. Default and unmerged PR reads retain exact generation/path authority,
+active overlays are replayed only from the durable registry, and provider V1/V2 modes remain
+mutually exclusive.
+
+This boundary changes no schema, migration, dependency, source acquisition, canonical Evidence,
+Think semantics or deployment state. It makes the existing explicit company-trial command use the
+provider-free-qualified V2 composition; it does not run a model, activate Think, contact GitHub or
+claim live provider-schema/quality compatibility. The V1 implementation remains only as historical
+compatibility code pending the separately authorized live V2 gate and cleanup under
+TODO-20260917-088.

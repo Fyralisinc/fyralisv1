@@ -105,8 +105,10 @@ dated journey entries are append-only and preserve what happened, including mist
   GH-K13B adds inactive one-hop structural-neighbor hydration without crossing its exact base/head
   generation or changed-path side.
   GH-K14 composes that view into a provider-free, issued-Evidence-handle-scoped V2 MCP mode while
-  keeping V1 as a mutually exclusive temporary compatibility path. Further live-model use remains
-  gated.
+  keeping V1 as a mutually exclusive temporary compatibility path. GH-K15 moves the active
+  company-trial code arm to per-turn V2 composition, reads only active durable overlays and proves
+  natural-language retrieval against a real disposable PostgreSQL graph. Further live-model use
+  remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
@@ -16824,3 +16826,33 @@ Lifecycle accounting:
   gates and historical receipts.
 - Deferred: live provider-schema/quality qualification, V1 removal, production activation and
   richer Rust/Go semantics.
+
+## 2026-09-18 — Completed GH-K15 provider-free company-trial V2 composition
+
+Tests first required the provider to build a V2 executor from the exact semantic turn and required
+the company-trial graph to return code for a normal natural-language question. The initial
+disposable-PostgreSQL run exposed a real defect: V2 sent the entire question to lexical and exact-
+symbol search, so “Where is main implemented?” returned no excerpt from an indexed `main`
+function. A bounded deterministic query plan corrected that failure, and the repeated database gate
+passed default-graph retrieval plus active-overlay registration lifecycle.
+
+The code-enabled GitHub company-trial arm now reads trusted Evidence-to-Repository commitments,
+exact default composition receipts and active durable overlays, then creates one handle resolver per
+frozen turn. Canonical Evidence IDs remain internal; only actually visible GitHub handles enter the
+resolver, mixed-source handles grant no code authority, and invented handles fail closed. No model
+or GitHub request was made.
+
+Lifecycle accounting:
+
+- Added: per-turn V2 executor factories, trusted frozen-turn handle binding, active-overlay reads,
+  bounded natural-language query planning and focused/disposable-PostgreSQL regressions.
+- Modified: the GitHub company-trial code-enabled arm now injects `search_code_v2`; multi-Repository
+  receipts are projected into exact per-Repository default snapshots for the selector.
+- Superseded: the company-trial V1 executor injection.
+- Retired or deleted: no compatibility implementation yet. There is no active non-test V1 caller;
+  final surface deletion remains gated by the authorized live V2 check in TODO-20260917-088.
+- Schema/migration/dependency: unchanged.
+- Preserved: canonical Evidence and State semantics, existing Think batching, evidence-only control,
+  exact access/snapshot/path enforcement, historical receipts and disabled production composition.
+- Deferred: external provider-schema/model-quality qualification, V1 deletion, live PR acquisition,
+  Think activation and production deployment.

@@ -8,6 +8,13 @@ import pytest
 
 from fyralis.connectors import NormalizationOutputKindV1
 from fyralis.connectors.github import GitHubCollectionV1
+from fyralis.foundation import HandleKind, PrincipalContext, PrincipalId
+from fyralis.retrieval import ContextBundle, RetrievalSnapshot, make_run_handle
+from fyralis.semantic_loop import (
+    InlineCodeSearchToolNeedV2,
+    InlineCodeSearchToolRequestV2,
+    SemanticTurnRequest,
+)
 from scripts import run_github_company_trial
 from tests.connectors.test_github_normalization_adapter import normalized, outcome, page
 
@@ -393,6 +400,63 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
         == 0
     )
     composition = json.loads((output / "repository-composition-receipt.json").read_text())
+    evidence_repositories = run_github_company_trial._github_evidence_repository_ids(
+        run_github_company_trial._connect(postgres_database_url),
+        run_github_company_trial._combined_qualification([qualification]),
+    )
+    assert len(evidence_repositories) == composition["work_evidence_count"]
+    assert set(evidence_repositories.values()) == {501}
+    bundle = run_github_company_trial._combined_qualification([qualification])
+    composition_contract = run_github_company_trial.GitHubRepositoryCompositionReceiptV1(
+        **composition
+    )
+    factory = run_github_company_trial._v2_code_search_factory(
+        run_github_company_trial._connect(postgres_database_url),
+        bundle=bundle,
+        composition=composition_contract,
+        principal=PrincipalContext(
+            tenant_id=bundle.authority.installation.tenant_id,
+            principal_id=PrincipalId("provider-free-v2-proof"),
+            compartments=frozenset(
+                item
+                for access in bundle.authority.accepted_repository_access
+                for item in access.access.required_compartments
+            ),
+            policy_version=1,
+        ),
+    )
+    evidence_id = next(iter(evidence_repositories))
+    snapshot = RetrievalSnapshot.model_construct(
+        scope_id="scope-provider-free-v2",
+        access_scope_digest="a" * 64,
+    )
+    handle = make_run_handle(
+        bundle.authority.installation.tenant_id,
+        snapshot,
+        HandleKind.EVIDENCE,
+        str(evidence_id),
+    )
+    turn = SemanticTurnRequest.model_construct(
+        context=ContextBundle.model_construct(
+            tenant_id=bundle.authority.installation.tenant_id,
+            snapshot=snapshot,
+        ),
+        model_evidence_handles=(handle,),
+        object_local_states=(),
+    )
+    code_result = factory(turn)(
+        InlineCodeSearchToolRequestV2(
+            needs=(
+                InlineCodeSearchToolNeedV2(
+                    question="Where is main implemented?",
+                    evidence_handles=(handle.token,),
+                ),
+            )
+        )
+    )
+    assert code_result.repository_ids_searched == (501,)
+    assert code_result.excerpts
+    assert all(item.repository_commit_sha == commit for item in code_result.excerpts)
     preflight_value = json.loads(preflight.read_text())
     think = json.loads(scripted.read_text())
     assert composition["code_tree_sitter_complete"] is True
@@ -456,7 +520,31 @@ def test_two_repository_compose_preflight_and_scripted_think_share_one_authority
     assert composition["schema_version"] == "github-multi-repository-composition-v1"
     assert composition["repository_ids"] == [501, 902]
     assert [item["provider_repository_id"] for item in composition["repositories"]] == [501, 902]
-
+    combined = run_github_company_trial._combined_qualification(
+        [qualification_902, qualification_501]
+    )
+    parsed_composition = (
+        run_github_company_trial.GitHubMultiRepositoryCompositionReceiptV1.model_validate_json(
+            (output / "repository-composition-receipt.json").read_bytes(), strict=True
+        )
+    )
+    assert callable(
+        run_github_company_trial._v2_code_search_factory(
+            run_github_company_trial._connect(postgres_database_url),
+            bundle=combined,
+            composition=parsed_composition,
+            principal=PrincipalContext(
+                tenant_id=combined.authority.installation.tenant_id,
+                principal_id=PrincipalId("provider-free-multi-v2-proof"),
+                compartments=frozenset(
+                    item
+                    for access in combined.authority.accepted_repository_access
+                    for item in access.access.required_compartments
+                ),
+                policy_version=1,
+            ),
+        )
+    )
     preflight = output / "think-preflight-receipt.json"
     assert (
         run_github_company_trial.main(

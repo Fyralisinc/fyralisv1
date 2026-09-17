@@ -4,6 +4,7 @@ from fyralis.app.github_effective_overlay import (
     GitHubEffectiveCodeContextToolV2,
     GitHubEffectiveCodeContextV2,
     GitHubEffectiveOverlaySearchV1,
+    issued_evidence_ids_for_turn_v2,
 )
 from fyralis.code_index import (
     CodeEdgeAuthorityV1,
@@ -13,12 +14,14 @@ from fyralis.code_index import (
     CodeNodeReferenceV1,
     CodeSearchHitV1,
 )
-from fyralis.foundation import EvidenceId
+from fyralis.foundation import EvidenceId, HandleKind, RunHandle
+from fyralis.retrieval import ContextBundle, RetrievalSnapshot, make_run_handle
 from fyralis.semantic_loop import (
     InlineCodeSearchNeedV2,
     InlineCodeSearchRequestV2,
     InlineCodeSearchToolNeedV2,
     InlineCodeSearchToolRequestV2,
+    SemanticTurnRequest,
 )
 from tests.app.test_github_pull_overlay_selection import _overlay, _request, _selector
 
@@ -121,10 +124,10 @@ def test_default_selection_queries_only_the_exact_default_snapshot() -> None:
 
     result = GitHubEffectiveOverlaySearchV1(reader).search(request, selection, limit_per_need=8)
 
-    assert len(reader.calls) == 1
-    assert reader.calls[0]["generation_id"] == "gix_v1_" + "a" * 64
-    assert reader.calls[0]["include_paths"] == ()
-    assert reader.calls[0]["exclude_paths"] == ()
+    assert len(reader.calls) == 3
+    assert all(item["generation_id"] == "gix_v1_" + "a" * 64 for item in reader.calls)
+    assert all(item["include_paths"] == () for item in reader.calls)
+    assert all(item["exclude_paths"] == () for item in reader.calls)
     assert result.needs[0].snapshot_kind == "default_branch"
     assert result.needs[0].unmerged is False
     assert [item.path for item in result.needs[0].hits] == ["src/stable.py"]
@@ -137,12 +140,13 @@ def test_overlay_replaces_changed_paths_and_preserves_unchanged_base() -> None:
 
     result = GitHubEffectiveOverlaySearchV1(reader).search(request, selection, limit_per_need=8)
 
-    assert len(reader.calls) == 2
-    base, head = reader.calls
-    assert base["generation_id"] == "gix_v1_" + "a" * 64
-    assert base["exclude_paths"] == ("src/provider.py",)
-    assert head["generation_id"] == "gix_v1_" + "4" * 64
-    assert head["include_paths"] == ("src/provider.py",)
+    assert len(reader.calls) == 6
+    base = reader.calls[::2]
+    head = reader.calls[1::2]
+    assert all(item["generation_id"] == "gix_v1_" + "a" * 64 for item in base)
+    assert all(item["exclude_paths"] == ("src/provider.py",) for item in base)
+    assert all(item["generation_id"] == "gix_v1_" + "4" * 64 for item in head)
+    assert all(item["include_paths"] == ("src/provider.py",) for item in head)
     assert [item.path for item in result.needs[0].hits] == [
         "src/provider.py",
         "src/stable.py",
@@ -299,6 +303,38 @@ def test_v2_context_composes_evidence_selection_search_symbols_and_neighbors() -
     assert result.total_excerpt_characters == sum(len(item.text) for item in result.excerpts)
 
 
+def test_v2_context_plans_bounded_queries_from_natural_language() -> None:
+    class _NaturalLanguageReader(_Reader):
+        def search_lexical_snapshot(self, query, **arguments):
+            self.calls.append({"query": query, **arguments})
+            if query != "main":
+                return ()
+            return (
+                _hit(
+                    arguments["generation_id"],
+                    arguments["repository_commit_sha"],
+                    "src/main.rs",
+                    "a",
+                ),
+            )
+
+        def search_exact_symbol_chunks_snapshot(self, query, **arguments):
+            return self.search_lexical_snapshot(query, **arguments)
+
+    reader = _NaturalLanguageReader()
+    context = GitHubEffectiveCodeContextV2(
+        selector=_selector(),
+        search=GitHubEffectiveOverlaySearchV1(reader),
+    )
+
+    result = context.search(_request("Where is main implemented?", "ev_default"))
+
+    assert result.excerpts
+    queries = {str(item["query"]) for item in reader.calls if "query" in item}
+    assert "main" in queries
+    assert "Where is main implemented?" not in queries
+
+
 def test_v2_context_rechecks_selection_after_retrieval() -> None:
     request = _request("Where is MCP search implemented?", "ev_pr_94")
     initial = _selector(_overlay()).select(request)
@@ -362,3 +398,34 @@ def test_v2_tool_resolves_only_turn_issued_evidence_handles() -> None:
                 )
             )
         )
+
+
+def test_v2_turn_scope_binds_only_exact_visible_handles() -> None:
+    snapshot = RetrievalSnapshot.model_construct(
+        scope_id="scope-synthetic",
+        access_scope_digest="a" * 64,
+    )
+    visible_id = EvidenceId("ev_visible")
+    hidden_id = EvidenceId("ev_hidden")
+    visible = make_run_handle("tenant-synthetic", snapshot, HandleKind.EVIDENCE, str(visible_id))
+    turn = SemanticTurnRequest.model_construct(
+        context=ContextBundle.model_construct(
+            tenant_id="tenant-synthetic",
+            snapshot=snapshot,
+        ),
+        model_evidence_handles=(visible,),
+        object_local_states=(),
+    )
+
+    assert issued_evidence_ids_for_turn_v2(turn, (visible_id, hidden_id)) == {
+        visible.token: visible_id
+    }
+
+    invented = RunHandle(kind=HandleKind.EVIDENCE, token="h_invented")
+    mixed = turn.model_copy(update={"model_evidence_handles": (visible, invented)})
+    assert issued_evidence_ids_for_turn_v2(mixed, (visible_id, hidden_id)) == {
+        visible.token: visible_id
+    }
+    unresolvable = turn.model_copy(update={"model_evidence_handles": (invented,)})
+    with pytest.raises(PermissionError, match="no issued GitHub Evidence handle"):
+        issued_evidence_ids_for_turn_v2(unresolvable, (visible_id, hidden_id))

@@ -6122,3 +6122,15 @@ Future guardrail: accept only handle tokens already issued in the frozen turn, r
 trusted turn state before source selection, and keep canonical IDs out of model-visible results and
 content-free receipts. Never let question text or a model-supplied Repository/branch substitute for
 that resolution.
+
+## LRN-20260918-CODE-INDEX-46 — Fake readers can hide an unusable natural-language query boundary
+
+The V2 assembler passed provider-free contract tests because its fake reader returned a hit for any
+query. The first real PostgreSQL company-trial composition passed the whole question to lexical and
+exact-symbol search and returned no excerpt for “Where is main implemented?” even though `main`
+existed in the indexed commit.
+
+Future guardrail: prove model-facing retrieval with at least one real stored graph before activating
+it. Reduce natural language to a small deterministic query plan, keep every snapshot/path/result
+budget intact, and retain a test in which only the extracted identifier matches. Transport and
+authority tests do not by themselves prove that a normal question can retrieve code.

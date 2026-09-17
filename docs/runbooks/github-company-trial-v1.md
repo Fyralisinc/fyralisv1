@@ -9,10 +9,10 @@ code excerpts to the configured model provider.
 
 For a controlled A/B on two independently composed identical databases, add
 `--evidence-only-control` to one arm. The flag keeps the v52/v34 Evidence/Memory Think path but does
-not register `search_code`; all other live gates and composition inputs remain mandatory. Never run
+not register `search_code_v2`; all other live gates and composition inputs remain mandatory. Never run
 both arms sequentially against one database because the first arm consumes the pending batch.
 For a graph-value assay, add `--require-code-context` only to the code-enabled arm. That
-evaluation-only switch fails closed if the model finalizes without using `search_code`; it is
+evaluation-only switch fails closed if the model finalizes without using `search_code_v2`; it is
 mutually exclusive with the control flag. Default company operation keeps code Search optional.
 
 ## Prerequisites
@@ -175,13 +175,15 @@ company trial even when a receipt exists.
 
 The compose stage builds and aligns the exact-commit Level-1 structural graph. During the live
 State-only v52/v34 turn, the model receives its normal Evidence/State context first. It may call the
-private `search_code` tool at most twice per model session, with one to four bounded questions per
-call. Candidate queries are bounded, questions receive fair shared-budget coverage, and no excerpt
-can exceed 6,000 characters. Source and operator paths rank ahead of test/benchmark paths when
-otherwise relevant. Fyralis—not the model—selects the
-currently readable registered Repository and exact composition commit, searches lexical and exact
+private `search_code_v2` tool at most twice per model session. Each of its one to four bounded
+questions must cite opaque Evidence handles already visible in that frozen turn. Candidate queries
+are bounded, questions receive fair shared-budget coverage, and no excerpt can exceed 6,000
+characters. Source and operator paths rank ahead of test/benchmark paths when otherwise relevant.
+Fyralis—not the model—resolves the handles, selects the currently readable Repository and either its
+exact default composition or one active unmerged PR effective view, searches lexical and exact
 symbols, expands one hop through proven structural edges, and returns actual cited excerpts. The
-model cannot submit a tenant, Repository, branch, commit, path, SQL filter or result limit.
+model cannot submit a tenant, Repository, branch, pull request, commit, path, SQL filter or result
+limit.
 
 Every excerpt carries Repository ID, exact commit, graph generation, path, line range and digest.
 The journal contains two source-text-free records that join on result digest: exact excerpt
@@ -192,6 +194,8 @@ mutation, and existing State operations still require issued Evidence handles.
 The controlled command registers every supplied default-branch Repository composition and keeps
 every result tied to its own Repository, commit and generation. Search runs only across the subset
 readable by the Think principal. It does not infer relationships between Repositories.
-PR base/head custody remains the exact comparison path for branch-specific inspection. This
+Only a previously captured, indexed and actively registered PR overlay is eligible for unmerged
+base-minus-changed plus head-changed retrieval. PR base/head custody remains the exact comparison
+path for branch-specific inspection. This
 runbook must not be used to claim precise Rust/Go call graphs, automatic impact analysis, complete
 cross-file semantics or production readiness.

@@ -1,11 +1,15 @@
 """Provider-free selection of exact unmerged GitHub pull-request code overlays."""
 
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from typing import Annotated, Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from fyralis.app.github_repository_composition import GitHubRepositoryCompositionReceiptV1
+from fyralis.app.github_repository_composition import (
+    GitHubMultiRepositoryCompositionReceiptV1,
+    GitHubRepositoryCompositionReceiptV1,
+)
 from fyralis.code_index import CodeIndexAuthorityV1
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext, TenantId, can_read
 from fyralis.ingestion import TrustedGitHubAuthorityV1
@@ -15,6 +19,17 @@ PositiveInteger = Annotated[int, Field(ge=1)]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 CommitSha = Annotated[str, Field(pattern=r"^[a-f0-9]{40}$")]
 GenerationId = Annotated[str, Field(pattern=r"^gix_v1_[a-f0-9]{64}$")]
+
+
+@dataclass(frozen=True)
+class _DefaultCodeSnapshot:
+    tenant_id: TenantId
+    source_instance_id: str
+    connector_installation_id: str
+    installation_generation: int
+    provider_repository_id: int
+    repository_commit_sha: str
+    code_generation_id: str
 
 
 class GitHubPullCodeOverlayV1(Contract):
@@ -114,17 +129,46 @@ class GitHubPullOverlaySelectorV1:
         code_authority_reader: Callable[[], CodeIndexAuthorityV1],
         principal: PrincipalContext,
         evidence_repository_ids: Mapping[EvidenceId, int],
-        default_compositions: tuple[GitHubRepositoryCompositionReceiptV1, ...],
+        default_compositions: tuple[GitHubRepositoryCompositionReceiptV1, ...]
+        | GitHubMultiRepositoryCompositionReceiptV1,
         overlays: tuple[GitHubPullCodeOverlayV1, ...],
     ) -> None:
-        validated_defaults = tuple(
-            GitHubRepositoryCompositionReceiptV1.model_validate(
-                item.model_dump(mode="python"), strict=True
+        if isinstance(default_compositions, GitHubMultiRepositoryCompositionReceiptV1):
+            multi = GitHubMultiRepositoryCompositionReceiptV1.model_validate(
+                default_compositions.model_dump(mode="python"), strict=True
             )
-            for item in default_compositions
-        )
+            validated_defaults = tuple(
+                _DefaultCodeSnapshot(
+                    tenant_id=multi.tenant_id,
+                    source_instance_id=multi.source_instance_id,
+                    connector_installation_id=multi.connector_installation_id,
+                    installation_generation=multi.installation_generation,
+                    provider_repository_id=item.provider_repository_id,
+                    repository_commit_sha=item.repository_commit_sha,
+                    code_generation_id=item.code_generation_id,
+                )
+                for item in multi.repositories
+            )
+        else:
+            validated_defaults = tuple(
+                _DefaultCodeSnapshot(
+                    tenant_id=item.tenant_id,
+                    source_instance_id=item.source_instance_id,
+                    connector_installation_id=item.connector_installation_id,
+                    installation_generation=item.installation_generation,
+                    provider_repository_id=item.provider_repository_id,
+                    repository_commit_sha=item.repository_commit_sha,
+                    code_generation_id=item.code_generation_id,
+                )
+                for supplied in default_compositions
+                for item in (
+                    GitHubRepositoryCompositionReceiptV1.model_validate(
+                        supplied.model_dump(mode="python"), strict=True
+                    ),
+                )
+            )
         defaults = {item.provider_repository_id: item for item in validated_defaults}
-        if not defaults or len(defaults) != len(default_compositions):
+        if not defaults or len(defaults) != len(validated_defaults):
             raise ValueError("GitHub pull overlays require unique default snapshots")
         evidence_map = dict(evidence_repository_ids)
         if not evidence_map or any(

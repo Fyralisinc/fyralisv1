@@ -18,7 +18,15 @@ import psycopg
 from psycopg import Connection
 from pydantic import ValidationError
 
-from fyralis.app.github_code_context import GitHubCodeContextCoordinatorV1
+from fyralis.app.github_effective_overlay import (
+    GitHubEffectiveCodeContextToolV2,
+    GitHubEffectiveCodeContextV2,
+    GitHubEffectiveOverlaySearchV1,
+    issued_evidence_ids_for_turn_v2,
+)
+from fyralis.app.github_explicit_snapshot_reader import GitHubPostgresSnapshotReaderV1
+from fyralis.app.github_overlay_registry import GitHubPullOverlayRegistryV1
+from fyralis.app.github_pull_overlay import GitHubPullOverlaySelectorV1
 from fyralis.app.github_repository_composition import (
     GitHubMultiRepositoryCompositionReceiptV1,
     GitHubMultiRepositoryCompositionServiceV1,
@@ -53,6 +61,7 @@ from fyralis.connectors import NormalizationOutputKindV1, NormalizationOutputV1
 from fyralis.evidence import RevisionCapability, SourceDescriptor
 from fyralis.foundation import (
     AccessLabel,
+    EvidenceId,
     PrincipalContext,
     PrincipalId,
     SourceInstanceId,
@@ -70,7 +79,9 @@ from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    InlineCodeSearchExecutorV2,
     SemanticExecutionConfig,
+    SemanticTurnRequest,
 )
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -151,12 +162,12 @@ def build_parser() -> argparse.ArgumentParser:
     comparison.add_argument(
         "--evidence-only-control",
         action="store_true",
-        help="disable search_code for an otherwise identical controlled comparison arm",
+        help="disable search_code_v2 for an otherwise identical controlled comparison arm",
     )
     comparison.add_argument(
         "--require-code-context",
         action="store_true",
-        help="fail the code-enabled evaluation arm unless search_code is used at least once",
+        help="fail the code-enabled evaluation arm unless search_code_v2 is used at least once",
     )
     live.add_argument("--output", type=Path, required=True)
     live.add_argument("--batch-limit", type=int)
@@ -521,6 +532,85 @@ def _composition_receipt(
     return GitHubRepositoryCompositionReceiptV1.model_validate_json(raw, strict=True)
 
 
+def _github_evidence_repository_ids(
+    connection_factory: Callable[[], Connection[Any]],
+    bundle: GitHubCombinedQualificationV1,
+) -> dict[EvidenceId, int]:
+    installation = bundle.authority.installation
+    with connection_factory() as connection, connection.transaction():
+        connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        rows = connection.execute(
+            """SELECT item.evidence_id, work.captured_primary_reference
+               FROM evidence.items AS item
+               JOIN evidence.route_outbox AS route
+                 ON route.tenant_id=item.tenant_id AND route.evidence_id=item.evidence_id
+               JOIN ingestion.grounding_readiness_work AS work
+                 ON work.tenant_id=route.tenant_id AND work.route_event_id=route.event_id
+               WHERE item.tenant_id=%s AND item.source_instance_id=%s
+                 AND work.primary_object_claim->>'claim_kind'='source_grounded_primary_object'
+                 AND work.primary_object_claim->>'object_kind'='repository'
+                 AND work.primary_object_claim->>'reference_namespace'='github.repository.id'
+                 AND work.primary_object_claim->>'reference_value'=work.captured_primary_reference
+               ORDER BY item.evidence_sequence""",
+            (str(installation.tenant_id), str(installation.source_instance_id)),
+        ).fetchall()
+    result: dict[EvidenceId, int] = {}
+    for evidence_id_value, repository_value in rows:
+        evidence_id = EvidenceId(str(evidence_id_value))
+        repository_id = int(repository_value)
+        if repository_id not in bundle.authority.allowed_repository_ids:
+            raise PermissionError("GitHub Evidence references a Repository outside current access")
+        existing = result.get(evidence_id)
+        if existing is not None and existing != repository_id:
+            raise PermissionError("GitHub Evidence has conflicting Repository authority")
+        result[evidence_id] = repository_id
+    if not result:
+        raise ValueError("GitHub V2 code context requires imported Evidence")
+    return result
+
+
+def _v2_code_search_factory(
+    connection_factory: Callable[[], Connection[Any]],
+    *,
+    bundle: GitHubCombinedQualificationV1,
+    composition: GitHubRepositoryCompositionReceiptV1 | GitHubMultiRepositoryCompositionReceiptV1,
+    principal: PrincipalContext,
+) -> Callable[[SemanticTurnRequest], InlineCodeSearchExecutorV2]:
+    evidence_repository_ids = _github_evidence_repository_ids(connection_factory, bundle)
+    overlays = GitHubPullOverlayRegistryV1(connection_factory).active_overlays(
+        bundle.code_authority
+    )
+    selector = GitHubPullOverlaySelectorV1(
+        github_authority_reader=lambda: bundle.authority,
+        code_authority_reader=lambda: bundle.code_authority,
+        principal=principal,
+        evidence_repository_ids=evidence_repository_ids,
+        default_compositions=(composition,)
+        if isinstance(composition, GitHubRepositoryCompositionReceiptV1)
+        else composition,
+        overlays=overlays,
+    )
+    context = GitHubEffectiveCodeContextV2(
+        selector=selector,
+        search=GitHubEffectiveOverlaySearchV1(
+            GitHubPostgresSnapshotReaderV1(
+                CodeIndexServiceV1(connection_factory),
+                authority_reader=lambda: bundle.code_authority,
+            )
+        ),
+    )
+    known_evidence_ids = tuple(evidence_repository_ids)
+
+    def for_turn(request: SemanticTurnRequest) -> InlineCodeSearchExecutorV2:
+        issued = issued_evidence_ids_for_turn_v2(request, known_evidence_ids)
+        return GitHubEffectiveCodeContextToolV2(
+            context,
+            issued_evidence_ids=issued,
+        ).search
+
+    return for_turn
+
+
 def _compose(args: argparse.Namespace) -> None:
     input_bundles = tuple(
         load_qualification_bundle(_external(root, "GitHub qualification root"))
@@ -658,21 +748,15 @@ def _think_live(args: argparse.Namespace) -> None:
     if args.evidence_only_control:
         provider = CodexCliProvider(CodexCliConfig())
     else:
-        coordinator = GitHubCodeContextCoordinatorV1(
-            CodeIndexServiceV1(connection_factory),
-            github_authority_reader=lambda: bundle.authority,
-            code_authority_reader=lambda: bundle.code_authority,
-            compositions=(
-                composition
-                if isinstance(composition, GitHubMultiRepositoryCompositionReceiptV1)
-                else (composition,)
-            ),
+        code_search_factory = _v2_code_search_factory(
+            connection_factory,
+            bundle=bundle,
+            composition=composition,
             principal=principal,
-            receipt_sink=journal.append,
         )
         provider = CodexCliProvider(
             CodexCliConfig(),
-            code_search_executor=coordinator.search,
+            code_search_v2_executor_factory=code_search_factory,
             code_context_receipt_sink=journal.append,
             require_code_search=args.require_code_context,
         )
