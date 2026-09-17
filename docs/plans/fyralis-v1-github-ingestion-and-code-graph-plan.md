@@ -2112,3 +2112,32 @@ release role, GitHub access, code disclosure, model use or Think activation. A l
 HTTPS-adapter boundary must prove TLS, DNS/proxy/redirect and body-read behavior before live IdP
 qualification; live issuer/audience/organization/subject and rotation/outage facts remain external
 gates.
+
+## 59. GH-J22 local credential-free OIDC HTTPS transport
+
+GH-J22-local is complete on 2026-09-17 as the concrete provider-free network adapter for GH-J21.
+One strict configuration defaults disabled and contains no issuer, credential, proxy, certificate
+bypass or redirect option. The adapter performs only bounded GET requests for the exact HTTPS URLs
+that GH-J21 supplies. It sends a fixed JSON accept header, identity content encoding and a
+content-free user agent; it never sends authorization, cookies or source credentials.
+
+The default TLS context uses the operating-system trust store, certificate and hostname
+verification, and a TLS 1.2 minimum. Tests may inject a private trust context, but the adapter
+rejects it unless certificate and hostname verification are active and its declared minimum is at
+least TLS 1.2. Ambient HTTP proxy variables are ignored, redirects are rejected, timeout and body
+bounds are mandatory, declared oversized lengths fail before body reads, and unknown-length bodies
+are read only through the configured bound plus one byte. Every request failure crosses the
+boundary as one content-free error with no retained cause.
+
+A local disposable TLS server proves trusted-certificate success, untrusted-certificate and
+hostname-mismatch rejection, no-proxy behavior, no redirect follow, exact request headers, socket
+timeout and both declared and streamed body limits. That server also exercises the real transport
+through GH-J21 discovery and JWKS normalization. The test CA and signing keys are generated in a
+temporary directory and are not runtime configuration or production trust.
+
+The adapter uses the system resolver only for the exact trusted configured issuer/JWKS origin; it
+does not claim address pinning, private-address denial or DNS-rebinding resistance. A live provider
+and deployment must qualify the selected issuer plus network egress/DNS policy. This boundary adds
+no IdP selection, real request, listener, session, service account, ingress, release role, workload,
+credential, GitHub access, code disclosure, model use or Think activation. The transport is not
+wired into a deployed composition and remains disabled by default.

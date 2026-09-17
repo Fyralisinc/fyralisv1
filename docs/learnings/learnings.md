@@ -5907,3 +5907,14 @@ Future guardrail: use an unknown key only to request one serialized, globally ra
 never treat it as identity. Verify the complete token against the refreshed set, suppress repeated
 unknown-key and failure refreshes, and never serve an expired cache. Treat clock rollback as cache
 invalidation rather than extending a prior lifetime.
+
+## LRN-20260917-CODE-INDEX-27 — TLS defaults are not an explicit minimum-version contract
+
+The platform default client context enabled certificate and hostname verification but exposed its
+minimum version as `MINIMUM_SUPPORTED`; OpenSSL policy may currently reject old protocols without
+making that requirement visible in the context contract. Treating this value as proof of TLS 1.2
+made the first focused run reject every default-context construction.
+
+Future guardrail: set the minimum version explicitly on contexts the application creates. Reject,
+rather than silently mutate, an injected context whose declared minimum is weaker. Keep trust-store
+injection test-only unless a separately governed production trust lifecycle requires it.

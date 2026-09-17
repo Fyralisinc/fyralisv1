@@ -91,8 +91,10 @@ dated journey entries are append-only and preserve what happened, including mist
   principal to decision authority before writes. GH-J20-local now supplies that principal only
   after provider-free RS256 verification, fixed issuer/audience checks and an explicit verified
   organization-to-tenant mapping. GH-J21-local adds strict same-origin discovery/JWKS parsing and a
-  serialized fail-closed signing-key cache behind an injected transport. It remains disabled and
-  has no DNS/TLS adapter, live identity provider, listener, release role or workload;
+  serialized fail-closed signing-key cache behind an injected transport. GH-J22-local supplies the
+  still-disabled credential-free HTTPS adapter with verified TLS 1.2+, no ambient proxies or
+  redirects, bounded reads and content-free failures, proved against a disposable local TLS server.
+  It has no live identity provider, listener, release role or workload;
   GH-J14/GH-J15 are unchanged and retrieval is not activated.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
@@ -16242,3 +16244,35 @@ Lifecycle accounting:
 
 Validation and exact limitations are recorded in
 `docs/reports/github-pull-code-oidc-discovery-20260917.md`. No external system was touched.
+
+## 2026-09-17 — Completed GH-J22-local provider-free OIDC HTTPS transport
+
+Tests were written first and failed at import because GH-J21 exposed only an injected HTTP
+protocol. The new strict adapter defaults disabled and performs one credential-free bounded HTTPS
+GET using verified certificates/hostnames and TLS 1.2 or newer. It ignores environment proxies,
+rejects redirects, ambiguous URLs, insecure injected contexts and oversized declared or streamed
+bodies, and reports every failure without URL, body or cause disclosure. A disposable local TLS
+server proves the adapter through the real GH-J21 discovery/JWKS path.
+
+The first post-implementation focused run exposed that a default Python client context reports
+`MINIMUM_SUPPORTED` even when platform OpenSSL policy is stronger. The correction explicitly sets
+TLS 1.2 only on an internally created context and rejects weaker injected contexts rather than
+mutating them.
+
+Lifecycle accounting:
+
+- Added: one disabled OIDC HTTPS adapter/configuration, one local-TLS test module, one decision,
+  one reusable TLS lesson and the GH-J22 report.
+- Modified: the GitHub plan, current-position and deferred-gate records to distinguish concrete
+  transport proof from live provider/deployment qualification.
+- Superseded: only the absence of a concrete GH-J21 transport in provider-free tests; the injected
+  protocol and discovery core remain unchanged.
+- Retired or deleted: nothing; no active runtime used this transport protocol.
+- Preserved: identity claims, governed admission, schemas, release roles, Helm, GitHub acquisition,
+  custody, Evidence, graph/search, model and Think behavior.
+- Deferred: live IdP facts, DNS/egress policy, ingress/session/service-account design, workload
+  credentials/roles, immutable audit, production custody, resource qualification and activation
+  remain TODO-20260916-087.
+
+Validation and exact limitations are recorded in
+`docs/reports/github-pull-code-oidc-https-20260917.md`. No external system was touched.

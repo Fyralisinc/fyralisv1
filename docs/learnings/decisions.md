@@ -9237,3 +9237,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: provider-free tests prove deterministic caching, concurrency, rotation, outage,
   rollback and malformed-response behavior. DNS, TLS, proxy, redirect and streaming-body
   enforcement are not claimed until a concrete HTTPS adapter is separately qualified.
+
+## DEC-20260917-311 — Keep OIDC metadata transport credential-free and outside ambient proxies
+
+- Status: accepted and implemented for the provider-free GH-J22-local boundary only; no live
+  identity provider, listener, deployed workload or activation is approved.
+- Authority: on 2026-09-17 the project/change owner directed continuation with the recommended
+  provider-free flow after GH-J21. No external identity, network or security approval is claimed.
+- Decision: use one separate disabled stdlib HTTPS adapter for GH-J21 discovery and JWKS GETs. It
+  requires verified hostnames/certificates and TLS 1.2+, ignores environment proxies, follows no
+  redirects, sends no credentials/cookies, and enforces mandatory timeout and byte bounds before
+  returning the exact final URL, status, content type and body. Injected test trust must retain the
+  same verification posture. Collapse all failures to one content-free exception.
+- Reason: reusing a source connector client would couple identity metadata to provider credentials,
+  retries and wider response limits. Ambient proxies and redirects introduce authority not present
+  in the trusted issuer configuration, while unbounded reads can turn login attempts into a local
+  resource-exhaustion path.
+- Consequences: a disposable local TLS server now proves the concrete network behavior and its
+  integration with GH-J21. System DNS still resolves the exact configured hostname; private-address
+  denial, DNS-rebinding controls, selected-provider compatibility and deployment egress remain live
+  environment gates. No endpoint or runtime composes this adapter.
