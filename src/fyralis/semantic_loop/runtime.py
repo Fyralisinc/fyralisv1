@@ -3100,7 +3100,10 @@ def _compact_object_state_repair_turn(turn: SemanticTurnRequest) -> SemanticTurn
             ),
         }
     )
-    return SemanticTurnRequest.model_validate(compact.model_dump(mode="python"))
+    value = compact.model_dump(mode="python")
+    value["protocol_version"] = turn.protocol_version
+    value["provider_attempt_number"] = turn.provider_attempt_number
+    return SemanticTurnRequest.model_validate(value)
 
 
 def _repair_needed(

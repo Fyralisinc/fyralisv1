@@ -135,6 +135,7 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
                 item.canonical_name: item.handle for item in request.context.resolved_objects
             }
             if request.phase == SemanticPhase.SEMANTIC_REPAIR:
+                assert request.protocol_version == STATE_ONLY_PROTOCOL_VERSION
                 assert request.repair_scope is not None
                 assert request.repair_scope.original_ordinals == (1,)
                 assert len(request.repair_scope.frozen_siblings) == 18
@@ -165,7 +166,6 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
                             object=object_by_name["Atlas"],
                             add=(
                                 StateEntryAdd(
-
                                     lifecycle=ObjectLocalStateLifecycle.CONTINUOUS,
                                     epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
                                     dimension="delivery condition",
@@ -173,8 +173,7 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
                                         "The shared status source reports that Atlas is blocked."
                                     ),
                                     basis_evidence_handles=tuple(
-                                        item.handle
-                                        for item in request.context.visible_evidence
+                                        item.handle for item in request.context.visible_evidence
                                     ),
                                 ),
                             ),
@@ -190,7 +189,6 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
                     object=object_by_name[f"Sibling {ordinal}"],
                     add=(
                         StateEntryAdd(
-
                             dimension="execution status",
                             statement=f"Sibling {ordinal} is queued.",
                             basis_evidence_handles=(
@@ -207,7 +205,6 @@ def test_same_source_synthesis_repair_sees_only_its_authority_and_commits_atomic
                         object=object_by_name["Atlas"],
                         add=(
                             StateEntryAdd(
-
                                 epistemic_form=StateEntryEpistemicForm.QUALIFIED_SYNTHESIS,
                                 dimension="delivery condition",
                                 statement="Atlas appears blocked across the available reports.",

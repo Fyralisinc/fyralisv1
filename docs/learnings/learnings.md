@@ -5968,3 +5968,15 @@ Future guardrail: keep model-controlled code retrieval limited to bounded questi
 from trusted Evidence/Object relationships and registered immutable snapshots, narrow before every
 query, and recheck authority after hydration. Treat source and comments as untrusted data, record
 provenance separately from text, and require canonical Evidence for every State operation.
+
+## LRN-20260917-CODE-INDEX-32 — Excluded contract identity must be restored during reconstruction
+
+`SemanticTurnRequest.protocol_version` and `provider_attempt_number` are intentionally excluded from
+the provider-visible serialized payload. Revalidating a compact repair from that payload silently
+restored defaults, changing v34 into the legacy protocol between attempts and making an otherwise
+capable provider appear unsupported.
+
+Future guardrail: whenever an internal contract is reconstructed from a provider projection,
+explicitly restore excluded control-plane identity before validation. Test the value across normal,
+protocol-correction and semantic-repair turns; a payload digest boundary is not a complete internal
+identity boundary.

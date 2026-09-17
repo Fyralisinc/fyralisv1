@@ -159,6 +159,7 @@ def test_cli_requires_explicit_live_model_acknowledgments() -> None:
             "b" * 64,
             "--code-context-journal",
             "/tmp/code-context.jsonl",
+            "--evidence-only-control",
             "--output",
             "/tmp/live.json",
             "--acknowledge-physical-call-ceiling",
@@ -168,6 +169,7 @@ def test_cli_requires_explicit_live_model_acknowledgments() -> None:
 
     assert args.acknowledge_external_model_data_egress is False
     assert args.acknowledge_physical_call_ceiling == 12
+    assert args.evidence_only_control is True
 
 
 def test_code_context_journal_is_private_and_append_only(tmp_path: Path) -> None:

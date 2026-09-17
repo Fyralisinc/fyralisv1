@@ -79,7 +79,8 @@ dated journey entries are append-only and preserve what happened, including mist
   registered Repository/commit/generation and principal access select the scope; lexical and exact
   symbol candidates plus bounded structural neighbors return actual cited source. Code remains
   noncanonical and cannot independently justify State. Provider-free Rust/Go and PostgreSQL gates
-  pass; no live quality ablation has run. GH-J13–J16 and
+  pass. GH-K3's first sanitized A/B produced no code-tool call and no admitted State because GitHub
+  Evidence lacks governed signal types, so graph-assisted quality remains unproved. GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
   was neither required for the company-data GitHub test nor justified by a shared SaaS control
@@ -16432,3 +16433,31 @@ Lifecycle accounting:
 - Deferred: a live Evidence-only versus Evidence-plus-code quality comparison, multi-Repository
   operator composition, stronger Rust/Go cross-file/call semantics and production transport remain
   TODO-20260916-087 or the governing production plan.
+
+## 2026-09-17 — GH-K3 A/B found no graph uplift and two readiness blockers
+
+An equal-input sanitized comparison composed five GitHub Evidence records and the same exact
+three-file synthetic code snapshot into separate PostgreSQL databases. The Evidence-only arm used
+the existing v51/v34 Memory path; the candidate additionally registered trusted `search_code`.
+`gpt-5.6-sol` medium consumed exactly six physical calls across failed-path diagnosis and the final
+bounded replay. No private or customer data was used.
+
+The candidate never called the code tool, so the model received zero excerpts. Both arms proposed
+similar checkpoint/retry/review State, but every proposal was rejected because the GitHub Evidence
+had no governed signal type; no State persisted. The comparison is therefore inconclusive rather
+than positive or negative. During the run, compact State-repair reconstruction was found to drop
+excluded protocol/provider-attempt identity and revert v34 to its default. The runtime now preserves
+those fields, and the existing PostgreSQL repair projection test freezes the correction.
+
+Lifecycle accounting:
+
+- Added: an explicit Evidence-only control switch, one regression assertion, the GH-K3 report and
+  result records.
+- Modified: compact repair reconstruction preserves internal protocol/provider attempt identity.
+- Superseded: the untested assumption that exposing `search_code` was sufficient to measure graph
+  value.
+- Retired or deleted: no runtime path.
+- Preserved: Evidence admission, signal-type fail-closed policy, code-as-context boundary, call
+  ceilings, tenant/Repository authority and all production gates.
+- Deferred: defining GitHub signal semantics is an owner-approved model-layer decision; a new A/B
+  must require actual code retrieval before claiming quality value.

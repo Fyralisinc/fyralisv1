@@ -2296,3 +2296,22 @@ path. No external model call was made, so measured live Evidence-only versus Evi
 quality remains an explicit company-data/model-egress gate. Precise Rust/Go calls, complete
 cross-file semantics, fork heads, multi-Repository operator composition and production transport
 remain unclaimed.
+
+## 65. GH-K3 first live code-context comparison result
+
+The first sanitized A/B ran on 2026-09-17 with identical five-record GitHub batches, exact synthetic
+code commit, Level-1 graph and `gpt-5.6-sol` medium settings in separate databases. The control
+omitted `search_code`; the candidate registered the GH-K2 coordinator. Six externally billed calls
+were the hard and actual total across diagnostics and replay.
+
+The candidate made zero code-tool calls and received zero excerpts. Both lanes proposed materially
+similar State and both persisted zero entries because all proposals lacked a governed GitHub signal
+type. The run therefore provides no code-quality uplift result. It also found and corrected loss of
+the excluded protocol/provider-attempt fields during compact State repair. The exact observations
+and limitations are recorded in
+`docs/reports/github-think-code-context-ablation-20260917.md`.
+
+GH-K3 does not authorize inferred GitHub signal semantics. A later model-layer decision must define
+epistemic ceilings for GitHub record classes before another A/B. That rerun must freeze genuinely
+code-dependent cases and require actual code-tool receipts; ordinary wording variance without tool
+use is not graph value.

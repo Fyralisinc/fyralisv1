@@ -6,6 +6,11 @@ production deployment qualification. The commands never write to GitHub. Live Th
 explicitly acknowledged step because it sends selected Evidence and any model-requested bounded
 code excerpts to the configured model provider.
 
+For a controlled A/B on two independently composed identical databases, add
+`--evidence-only-control` to one arm. The flag keeps the v51/v34 Evidence/Memory Think path but does
+not register `search_code`; all other live gates and composition inputs remain mandatory. Never run
+both arms sequentially against one database because the first arm consumes the pending batch.
+
 ## Prerequisites
 
 1. Create and install a GitHub App using

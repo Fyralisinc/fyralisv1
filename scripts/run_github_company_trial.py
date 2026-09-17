@@ -134,6 +134,11 @@ def build_parser() -> argparse.ArgumentParser:
     live.add_argument("--composition-receipt", type=Path, required=True)
     live.add_argument("--composition-receipt-sha256", required=True)
     live.add_argument("--code-context-journal", type=Path, required=True)
+    live.add_argument(
+        "--evidence-only-control",
+        action="store_true",
+        help="disable search_code for an otherwise identical controlled comparison arm",
+    )
     live.add_argument("--output", type=Path, required=True)
     live.add_argument("--batch-limit", type=int)
     live.add_argument("--acknowledge-external-model-data-egress", action="store_true")
@@ -533,19 +538,22 @@ def _think_live(args: argparse.Namespace) -> None:
         ),
         policy_version=1,
     )
-    coordinator = GitHubCodeContextCoordinatorV1(
-        CodeIndexServiceV1(connection_factory),
-        github_authority_reader=lambda: bundle.authority,
-        code_authority_reader=lambda: bundle.code_authority,
-        compositions=(composition,),
-        principal=principal,
-        receipt_sink=journal.append,
-    )
-    provider = CodexCliProvider(
-        CodexCliConfig(),
-        code_search_executor=coordinator.search,
-        code_context_receipt_sink=journal.append,
-    )
+    if args.evidence_only_control:
+        provider = CodexCliProvider(CodexCliConfig())
+    else:
+        coordinator = GitHubCodeContextCoordinatorV1(
+            CodeIndexServiceV1(connection_factory),
+            github_authority_reader=lambda: bundle.authority,
+            code_authority_reader=lambda: bundle.code_authority,
+            compositions=(composition,),
+            principal=principal,
+            receipt_sink=journal.append,
+        )
+        provider = CodexCliProvider(
+            CodexCliConfig(),
+            code_search_executor=coordinator.search,
+            code_context_receipt_sink=journal.append,
+        )
     receipt = TrialLiveThinkControllerV1(
         connection_factory,
         config=provider.config,
