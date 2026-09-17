@@ -55,7 +55,8 @@
         "retrieval/002_evidence_embeddings.sql",
         "retrieval/003_code_index.sql",
         "retrieval/004_code_embeddings.sql",
-        "retrieval/005_code_references.sql"
+        "retrieval/005_code_references.sql",
+        "retrieval/006_code_pull_overlays.sql"
       ]
     },
     {

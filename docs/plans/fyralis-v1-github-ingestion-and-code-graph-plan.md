@@ -2487,3 +2487,11 @@ Default GitHub composition rejects overlay identities and ready receipts. Ordina
 joins the sole visible Repository head and therefore cannot see an overlay. The next boundary must
 durably bind a ready generation to its PR/base/Evidence/changed-path authority and add explicit-
 snapshot reads before GH-K11 can use PostgreSQL. No V2 MCP or model path is activated here.
+
+## 75. GH-K12B1 append-only overlay registration schema
+
+The retrieval schema now retains exact PR authority bindings separately from Repository heads. One
+row binds installation, Repository/PR, base/head generations and commits, Evidence handles,
+changed paths and custody digests. Both graph generations are protected by foreign keys; only one
+registration per PR may be active, while retired rows remain durable evidence. Writer and reader
+logic remain the next provider-free boundary.

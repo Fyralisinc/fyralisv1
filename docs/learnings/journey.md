@@ -97,6 +97,7 @@ dated journey entries are append-only and preserve what happened, including mist
   GH-K11 now proves the inactive effective lexical view—base minus changed paths plus exact head
   changed paths—without misusing the sole-current-generation persistence contract. GH-K12A now
   persists overlay graphs as isolated ready generations while default promotion remains unchanged.
+  GH-K12B1 adds their append-only PR/base/Evidence authority-binding schema with no active writer.
   Further live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
@@ -16707,3 +16708,14 @@ Lifecycle accounting:
   and model gates.
 - Deferred: PR registration/lifecycle, explicit snapshot reads, effective exact-symbol/structural
   merging, V2 activation and live proof.
+
+## 2026-09-17 — Completed GH-K12B1 overlay registration schema
+
+An append-only retrieval migration now binds exact PR authority to retained base and ready head
+graphs without changing Repository heads. Foreign keys prevent graph deletion, one active-row index
+prevents competing worlds for a PR, and retirement preserves history. The 60-migration bundle and
+hash lock passed clean application and idempotent replay on disposable pinned PostgreSQL.
+
+No source/runtime contract was superseded or deleted. No writer, reader, provider/model path or
+production activation was added. Registration validation, lifecycle transitions and explicit reads
+remain GH-K12B2.
