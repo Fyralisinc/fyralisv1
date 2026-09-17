@@ -1,10 +1,17 @@
 """Provider-free effective search over default code plus one exact PR overlay."""
 
-from collections.abc import Sequence
+import hashlib
+import json
+from collections.abc import Mapping, Sequence
 from typing import Annotated, Literal, Protocol
 
 from pydantic import Field, model_validator
 
+from fyralis.app.github_code_context import (
+    GitHubCodeExcerptV1,
+    GitHubCodeRelationshipV1,
+    RetrievalRoute,
+)
 from fyralis.app.github_pull_overlay import (
     GitHubCodeSnapshotSelectionV1,
     GitHubPullOverlaySelectionResultV1,
@@ -15,10 +22,16 @@ from fyralis.code_index import (
     CodeNodeReferenceV1,
     CodeSearchHitV1,
 )
-from fyralis.foundation import Contract
-from fyralis.semantic_loop import InlineCodeSearchRequestV2
+from fyralis.foundation import Contract, EvidenceId
+from fyralis.semantic_loop import (
+    InlineCodeSearchNeedV2,
+    InlineCodeSearchRequestV2,
+    InlineCodeSearchToolRequestV2,
+)
 
 PositiveInteger = Annotated[int, Field(ge=1)]
+NonNegativeInteger = Annotated[int, Field(ge=0)]
+Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
 
 class GitHubSnapshotSearchReaderV1(Protocol):
@@ -73,6 +86,10 @@ class GitHubSnapshotSearchReaderV1(Protocol):
     ) -> Sequence[CodeSearchHitV1]: ...
 
 
+class GitHubOverlaySelectorV2(Protocol):
+    def select(self, request: InlineCodeSearchRequestV2) -> GitHubPullOverlaySelectionResultV1: ...
+
+
 class GitHubEffectiveCodeNeedResultV1(Contract):
     need_ordinal: PositiveInteger
     snapshot_kind: Literal["default_branch", "pull_request_head_overlay"]
@@ -111,6 +128,49 @@ class GitHubEffectiveStructuralExpansionV1(Contract):
         overlay = self.snapshot_kind == "pull_request_head_overlay"
         if overlay != self.unmerged or overlay != (self.pull_number is not None):
             raise ValueError("effective structural result snapshot label is inconsistent")
+        return self
+
+
+class GitHubEffectiveCodeNeedV2(Contract):
+    need_ordinal: PositiveInteger
+    question: Annotated[str, Field(min_length=1, max_length=512)]
+    evidence_count: PositiveInteger
+    snapshot_kind: Literal["default_branch", "pull_request_head_overlay"]
+    pull_number: PositiveInteger | None
+    unmerged: bool
+    excerpt_count: NonNegativeInteger
+    truncated: bool
+    unavailable_reason: Literal["no_match", "budget_exhausted"] | None
+
+    @model_validator(mode="after")
+    def labels_and_availability_are_coherent(self) -> "GitHubEffectiveCodeNeedV2":
+        overlay = self.snapshot_kind == "pull_request_head_overlay"
+        if overlay != self.unmerged or overlay != (self.pull_number is not None):
+            raise ValueError("effective code need snapshot label is inconsistent")
+        if self.excerpt_count and self.unavailable_reason is not None:
+            raise ValueError("matched effective code need cannot be unavailable")
+        if not self.excerpt_count and self.unavailable_reason is None:
+            raise ValueError("empty effective code need requires an unavailable reason")
+        return self
+
+
+class GitHubEffectiveCodeContextResultV2(Contract):
+    schema_version: Literal["github-effective-code-context-v2"] = "github-effective-code-context-v2"
+    repository_ids_searched: Annotated[tuple[PositiveInteger, ...], Field(min_length=1)]
+    needs: Annotated[tuple[GitHubEffectiveCodeNeedV2, ...], Field(min_length=1, max_length=4)]
+    excerpts: tuple[GitHubCodeExcerptV1, ...]
+    total_excerpt_characters: NonNegativeInteger
+    request_digest: Sha256Hex
+    result_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def result_is_canonical(self) -> "GitHubEffectiveCodeContextResultV2":
+        if self.repository_ids_searched != tuple(sorted(set(self.repository_ids_searched))):
+            raise ValueError("searched Repository IDs must be unique and sorted")
+        if tuple(item.need_ordinal for item in self.needs) != tuple(range(1, len(self.needs) + 1)):
+            raise ValueError("effective code needs must be contiguous")
+        if self.total_excerpt_characters != sum(len(item.text) for item in self.excerpts):
+            raise ValueError("effective code-context character accounting does not balance")
         return self
 
 
@@ -379,3 +439,260 @@ class GitHubEffectiveOverlaySearchV1:
                 or not path_is_valid
             ):
                 raise PermissionError("code snapshot provenance does not match selection")
+
+
+class GitHubEffectiveCodeContextV2:
+    """Assemble model-visible code context from Evidence-selected effective snapshots."""
+
+    def __init__(
+        self,
+        *,
+        selector: GitHubOverlaySelectorV2,
+        search: GitHubEffectiveOverlaySearchV1,
+        maximum_excerpts: int = 12,
+        maximum_excerpt_characters: int = 30_000,
+    ) -> None:
+        if not 1 <= maximum_excerpts <= 24 or not 1 <= maximum_excerpt_characters <= 60_000:
+            raise ValueError("effective code-context limits must be bounded")
+        self._selector = selector
+        self._search = search
+        self._maximum_excerpts = maximum_excerpts
+        self._maximum_excerpt_characters = maximum_excerpt_characters
+
+    def search(self, request: InlineCodeSearchRequestV2) -> GitHubEffectiveCodeContextResultV2:
+        request = InlineCodeSearchRequestV2.model_validate(
+            request.model_dump(mode="python"), strict=True
+        )
+        selections = self._selector.select(request)
+        lexical = self._search.search(request, selections, limit_per_need=12)
+        exact = self._search.search_exact_symbols(request, selections, limit_per_need=8)
+        hits: dict[tuple[str, str], CodeSearchHitV1] = {}
+        routes: dict[tuple[str, str], set[RetrievalRoute]] = {}
+        ordinals: dict[tuple[str, str], set[int]] = {}
+        relationships: dict[
+            tuple[str, str], dict[tuple[str, str, str, str], GitHubCodeRelationshipV1]
+        ] = {}
+        ordered: dict[int, list[tuple[str, str]]] = {
+            ordinal: [] for ordinal in range(1, len(request.needs) + 1)
+        }
+
+        def add(ordinal: int, route: RetrievalRoute, hit: CodeSearchHitV1) -> None:
+            key = (hit.generation_id, hit.node_key)
+            hits.setdefault(key, hit)
+            routes.setdefault(key, set()).add(route)
+            ordinals.setdefault(key, set()).add(ordinal)
+            if key not in ordered[ordinal]:
+                ordered[ordinal].append(key)
+
+        for ordinal, (lexical_need, exact_need, selection) in enumerate(
+            zip(lexical.needs, exact.needs, selections.selections, strict=True), 1
+        ):
+            for hit in lexical_need.hits:
+                add(ordinal, "lexical", hit)
+            for hit in exact_need.hits:
+                add(ordinal, "exact_symbol", hit)
+            seeds = tuple(
+                dict.fromkeys(
+                    (item.generation_id, item.node_key)
+                    for item in (*lexical_need.hits, *exact_need.hits)
+                )
+            )[:8]
+            for key in seeds:
+                expansion = self._search.expand_structural(
+                    hits[key], selection, edge_limit=6, hit_limit=6
+                )
+                seed_node = CodeNodeReferenceV1(
+                    node_kind=CodeNodeKindV1.CHUNK,
+                    node_key=hits[key].node_key,
+                )
+                for edge in expansion.edges:
+                    if edge.source == seed_node:
+                        related = edge.target
+                        direction: Literal["outgoing", "incoming"] = "outgoing"
+                    else:
+                        related = edge.source
+                        direction = "incoming"
+                    if related is None or related.node_kind is not CodeNodeKindV1.CHUNK:
+                        continue
+                    self._add_relationship(relationships, key, edge, direction, related)
+                    related_key = (edge.generation_id, related.node_key)
+                    reverse: Literal["outgoing", "incoming"] = (
+                        "incoming" if direction == "outgoing" else "outgoing"
+                    )
+                    self._add_relationship(
+                        relationships,
+                        related_key,
+                        edge,
+                        reverse,
+                        seed_node,
+                    )
+                for hit in expansion.hits:
+                    add(ordinal, "structural_graph", hit)
+
+        if self._selector.select(request) != selections:
+            raise PermissionError("GitHub overlay selection changed during retrieval")
+
+        selection_order: list[tuple[str, str]] = []
+        for depth in range(max((len(items) for items in ordered.values()), default=0)):
+            for ordinal in ordered:
+                if depth < len(ordered[ordinal]) and ordered[ordinal][depth] not in selection_order:
+                    selection_order.append(ordered[ordinal][depth])
+        excerpts: list[GitHubCodeExcerptV1] = []
+        returned: set[tuple[str, str]] = set()
+        used_characters = 0
+        for key in selection_order:
+            if len(excerpts) >= self._maximum_excerpts:
+                break
+            hit = hits[key]
+            if hit.text is None or any(
+                item.provider_repository_id == hit.provider_repository_id
+                and item.code_generation_id == hit.generation_id
+                and item.path == hit.path
+                and item.start_line <= hit.end_line
+                and hit.start_line <= item.end_line
+                for item in excerpts
+            ):
+                continue
+            remaining = self._maximum_excerpt_characters - used_characters
+            if remaining <= 0:
+                break
+            text = hit.text[: min(6_000, remaining)]
+            if not text:
+                continue
+            excerpts.append(
+                GitHubCodeExcerptV1(
+                    provider_repository_id=hit.provider_repository_id,
+                    repository_commit_sha=hit.repository_commit_sha,
+                    code_generation_id=hit.generation_id,
+                    path=hit.path,
+                    start_line=hit.start_line,
+                    end_line=hit.end_line,
+                    content_digest=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                    text=text,
+                    matched_question_ordinals=tuple(sorted(ordinals[key])),
+                    retrieval_routes=tuple(sorted(routes[key])),
+                    relationships=tuple(
+                        value for _, value in sorted(relationships.get(key, {}).items())
+                    ),
+                    truncated=len(text) < len(hit.text),
+                )
+            )
+            returned.add(key)
+            used_characters += len(text)
+
+        needs = tuple(
+            GitHubEffectiveCodeNeedV2(
+                need_ordinal=ordinal,
+                question=need.question,
+                evidence_count=len(need.evidence_ids),
+                snapshot_kind=selection.snapshot_kind,
+                pull_number=selection.pull_number,
+                unmerged=selection.unmerged,
+                excerpt_count=sum(ordinal in item.matched_question_ordinals for item in excerpts),
+                truncated=bool(set(ordered[ordinal]) - returned),
+                unavailable_reason=(
+                    "no_match"
+                    if not ordered[ordinal]
+                    else (
+                        "budget_exhausted"
+                        if not any(ordinal in item.matched_question_ordinals for item in excerpts)
+                        else None
+                    )
+                ),
+            )
+            for ordinal, (need, selection) in enumerate(
+                zip(request.needs, selections.selections, strict=True), 1
+            )
+        )
+        repository_ids = tuple(
+            sorted({item.provider_repository_id for item in selections.selections})
+        )
+        request_digest = _digest(request.model_dump(mode="json"))
+        result_body = {
+            "repository_ids_searched": repository_ids,
+            "needs": [item.model_dump(mode="json") for item in needs],
+            "excerpts": [item.model_dump(mode="json") for item in excerpts],
+        }
+        return GitHubEffectiveCodeContextResultV2(
+            repository_ids_searched=repository_ids,
+            needs=needs,
+            excerpts=tuple(excerpts),
+            total_excerpt_characters=used_characters,
+            request_digest=request_digest,
+            result_digest=_digest(result_body),
+        )
+
+    @staticmethod
+    def _add_relationship(
+        values: dict[tuple[str, str], dict[tuple[str, str, str, str], GitHubCodeRelationshipV1]],
+        key: tuple[str, str],
+        edge: CodeEdgeV1,
+        direction: Literal["outgoing", "incoming"],
+        related: CodeNodeReferenceV1,
+    ) -> None:
+        identity = (
+            edge.relationship.value,
+            edge.authority.value,
+            direction,
+            related.node_key,
+        )
+        values.setdefault(key, {})[identity] = GitHubCodeRelationshipV1(
+            relationship=edge.relationship.value,
+            authority=edge.authority.value,
+            direction=direction,
+            related_node_kind=related.node_kind.value,
+            related_node_key=related.node_key,
+            unresolved_target_locator=None,
+        )
+
+
+class GitHubEffectiveCodeContextToolV2:
+    """Resolve model-visible turn handles before trusted effective-view selection."""
+
+    def __init__(
+        self,
+        context: GitHubEffectiveCodeContextV2,
+        *,
+        issued_evidence_ids: Mapping[str, EvidenceId],
+    ) -> None:
+        issued = dict(issued_evidence_ids)
+        if not issued or any(not token.strip() for token in issued):
+            raise ValueError("effective code tool requires issued Evidence handles")
+        if len(issued.values()) != len(set(issued.values())):
+            raise ValueError("effective code tool Evidence handles must be one-to-one")
+        self._context = context
+        self._issued_evidence_ids = issued
+
+    def search(self, request: InlineCodeSearchToolRequestV2) -> GitHubEffectiveCodeContextResultV2:
+        request = InlineCodeSearchToolRequestV2.model_validate(
+            request.model_dump(mode="python"), strict=True
+        )
+        needs = []
+        for need in request.needs:
+            try:
+                evidence_ids = tuple(
+                    self._issued_evidence_ids[token] for token in need.evidence_handles
+                )
+            except KeyError as error:
+                raise PermissionError(
+                    "code question cited Evidence handle not issued to this turn"
+                ) from error
+            needs.append(
+                InlineCodeSearchNeedV2(
+                    question=need.question,
+                    evidence_ids=evidence_ids,
+                )
+            )
+        return self._context.search(InlineCodeSearchRequestV2(needs=tuple(needs)))
+
+
+def _digest(value: object) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            value,
+            allow_nan=False,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()

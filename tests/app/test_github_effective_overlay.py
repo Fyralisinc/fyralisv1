@@ -1,6 +1,10 @@
 import pytest
 
-from fyralis.app.github_effective_overlay import GitHubEffectiveOverlaySearchV1
+from fyralis.app.github_effective_overlay import (
+    GitHubEffectiveCodeContextToolV2,
+    GitHubEffectiveCodeContextV2,
+    GitHubEffectiveOverlaySearchV1,
+)
 from fyralis.code_index import (
     CodeEdgeAuthorityV1,
     CodeEdgeRelationshipV1,
@@ -10,7 +14,12 @@ from fyralis.code_index import (
     CodeSearchHitV1,
 )
 from fyralis.foundation import EvidenceId
-from fyralis.semantic_loop import InlineCodeSearchNeedV2, InlineCodeSearchRequestV2
+from fyralis.semantic_loop import (
+    InlineCodeSearchNeedV2,
+    InlineCodeSearchRequestV2,
+    InlineCodeSearchToolNeedV2,
+    InlineCodeSearchToolRequestV2,
+)
 from tests.app.test_github_pull_overlay_selection import _overlay, _request, _selector
 
 
@@ -92,7 +101,17 @@ class _Reader:
         if self.violate == "neighbor_wrong_path":
             path = "src/stable.py" if arguments["include_paths"] else "src/provider.py"
         marker = "d" if self.violate == "unrelated_hydration" else "c"
-        return (_hit(arguments["generation_id"], arguments["repository_commit_sha"], path, marker),)
+        return (
+            _hit(
+                arguments["generation_id"], arguments["repository_commit_sha"], path, marker
+            ).model_copy(
+                update={
+                    "start_line": 4,
+                    "end_line": 5,
+                    "text": f"def {marker}_neighbor():\n    return True",
+                }
+            ),
+        )
 
 
 def test_default_selection_queries_only_the_exact_default_snapshot() -> None:
@@ -255,4 +274,91 @@ def test_structural_expansion_rejects_forged_seed() -> None:
     with pytest.raises(PermissionError, match="seed"):
         GitHubEffectiveOverlaySearchV1(_Reader()).expand_structural(
             forged, selection, edge_limit=6, hit_limit=4
+        )
+
+
+def test_v2_context_composes_evidence_selection_search_symbols_and_neighbors() -> None:
+    request = _request("Where is MCP search implemented?", "ev_pr_94")
+    reader = _Reader()
+    context = GitHubEffectiveCodeContextV2(
+        selector=_selector(_overlay()),
+        search=GitHubEffectiveOverlaySearchV1(reader),
+        maximum_excerpts=8,
+        maximum_excerpt_characters=20_000,
+    )
+
+    result = context.search(request)
+
+    assert result.schema_version == "github-effective-code-context-v2"
+    assert result.needs[0].evidence_count == 1
+    assert result.needs[0].snapshot_kind == "pull_request_head_overlay"
+    assert result.needs[0].unmerged is True
+    assert {item.path for item in result.excerpts} == {"src/provider.py", "src/stable.py"}
+    assert any("structural_graph" in item.retrieval_routes for item in result.excerpts)
+    assert any(item.relationships for item in result.excerpts)
+    assert result.total_excerpt_characters == sum(len(item.text) for item in result.excerpts)
+
+
+def test_v2_context_rechecks_selection_after_retrieval() -> None:
+    request = _request("Where is MCP search implemented?", "ev_pr_94")
+    initial = _selector(_overlay()).select(request)
+
+    class _ChangingSelector:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def select(self, value):
+            self.calls += 1
+            if self.calls == 1:
+                return initial
+            return initial.model_copy(
+                update={
+                    "selections": (
+                        initial.selections[0].model_copy(
+                            update={"repository_commit_sha": "5" * 40}
+                        ),
+                    )
+                }
+            )
+
+    with pytest.raises(PermissionError, match="changed during retrieval"):
+        GitHubEffectiveCodeContextV2(
+            selector=_ChangingSelector(),  # type: ignore[arg-type]
+            search=GitHubEffectiveOverlaySearchV1(_Reader()),
+        ).search(request)
+
+
+def test_v2_tool_resolves_only_turn_issued_evidence_handles() -> None:
+    context = GitHubEffectiveCodeContextV2(
+        selector=_selector(_overlay()),
+        search=GitHubEffectiveOverlaySearchV1(_Reader()),
+    )
+    tool = GitHubEffectiveCodeContextToolV2(
+        context,
+        issued_evidence_ids={"e_pr": EvidenceId("ev_pr_94")},
+    )
+
+    result = tool.search(
+        InlineCodeSearchToolRequestV2(
+            needs=(
+                InlineCodeSearchToolNeedV2(
+                    question="Where is MCP search implemented?",
+                    evidence_handles=("e_pr",),
+                ),
+            )
+        )
+    )
+
+    assert result.needs[0].evidence_count == 1
+    assert "ev_pr_94" not in result.model_dump_json()
+    with pytest.raises(PermissionError, match="not issued"):
+        tool.search(
+            InlineCodeSearchToolRequestV2(
+                needs=(
+                    InlineCodeSearchToolNeedV2(
+                        question="Where is MCP search implemented?",
+                        evidence_handles=("invented",),
+                    ),
+                )
+            )
         )

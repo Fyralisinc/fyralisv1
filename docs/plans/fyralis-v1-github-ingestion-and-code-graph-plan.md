@@ -2533,3 +2533,22 @@ disposable PostgreSQL proofs cover head neighbors, unchanged-base neighbors, sta
 forged node denial. This completes the inactive lexical, exact-symbol and one-hop structural
 effective-view core. V2 MCP composition, model visibility, live PR qualification and production
 activation remain separate gates.
+
+## 79. GH-K14 provider-free V2 MCP composition
+
+The private loopback MCP now supports a mutually exclusive `search_code_v2` mode. Its model-visible
+input contains one to four questions, each scoped by opaque Evidence handle tokens already issued
+in the frozen Think turn. A turn-local trusted resolver maps those handles to canonical Evidence
+IDs; unknown or invented handles fail before Repository or snapshot selection. Canonical IDs are
+not returned to the model or written into content-free use receipts.
+
+The V2 context assembler reuses the trusted selector and effective reader to combine bounded
+lexical, exact-symbol and one-hop structural candidates. It interleaves needs under the existing
+excerpt/character ceilings, removes overlapping spans, labels every need as default or explicitly
+unmerged PR context and reselects after retrieval so authority or overlay changes fail closed. V1
+`search_code` remains available only when a legacy V1 executor is injected; V1 and V2 cannot be
+presented in the same model session or multiply the code-call budget.
+
+This is provider-free transport and context-composition proof. No model call, Think execution,
+GitHub request, production activation, schema, migration or dependency change occurred. Live
+provider-schema acceptance, natural tool use and measured quality remain separate explicit gates.

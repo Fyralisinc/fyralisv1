@@ -6,7 +6,10 @@ import psycopg
 import pytest
 from psycopg import Connection
 
-from fyralis.app.github_effective_overlay import GitHubEffectiveOverlaySearchV1
+from fyralis.app.github_effective_overlay import (
+    GitHubEffectiveCodeContextV2,
+    GitHubEffectiveOverlaySearchV1,
+)
 from fyralis.app.github_explicit_snapshot_reader import GitHubPostgresSnapshotReaderV1
 from fyralis.app.github_overlay_registry import GitHubPullOverlayRegistryV1
 from fyralis.app.github_pull_overlay import (
@@ -171,6 +174,21 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     )
     assert any(
         item.path != "src/retry.py" and item.repository_commit_sha == "a" * 40 for item in hits
+    )
+    effective_context = GitHubEffectiveCodeContextV2(
+        selector=type(
+            "StaticSelector",
+            (),
+            {"select": lambda _self, _request: selections},
+        )(),
+        search=GitHubEffectiveOverlaySearchV1(reader),
+    ).search(request)
+    assert effective_context.needs[0].unmerged is True
+    assert any(item.repository_commit_sha == "b" * 40 for item in effective_context.excerpts)
+    assert any(item.repository_commit_sha == "a" * 40 for item in effective_context.excerpts)
+    assert not any(
+        item.path == "src/retry.py" and item.repository_commit_sha == "a" * 40
+        for item in effective_context.excerpts
     )
     exact_request = InlineCodeSearchRequestV2(
         needs=(

@@ -10,7 +10,7 @@ from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
-from fyralis.semantic_loop import InlineSearchQuestions
+from fyralis.semantic_loop import InlineCodeSearchToolRequestV2, InlineSearchQuestions
 
 
 def _code_callback(calls: list[object]):
@@ -224,6 +224,97 @@ def test_private_mcp_exposes_optional_code_search_with_strict_question_only_inpu
         "code_excerpt_characters": 0,
     }
     assert "checkpoint recovery" not in json.dumps(receipts).casefold()
+
+
+def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None:
+    requests: list[InlineCodeSearchToolRequestV2] = []
+    receipts: list[dict[str, object]] = []
+
+    def execute(value: InlineCodeSearchToolRequestV2) -> object:
+        requests.append(value)
+        return SimpleNamespace(
+            model_dump=lambda **_: {
+                "schema_version": "github-effective-code-context-v2",
+                "repository_ids_searched": [501],
+                "excerpts": [],
+            }
+        )
+
+    with CodexSearchMcpServer(
+        _callback([]),  # type: ignore[arg-type]
+        execute_code_search_v2=execute,  # type: ignore[arg-type]
+        code_receipt_sink=receipts.append,
+    ) as server:
+
+        async def invoke() -> None:
+            async with (
+                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+                streamable_http_client(server.url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                tools = await session.list_tools()
+                assert [item.name for item in tools.tools] == [
+                    "search_memory",
+                    "search_code_v2",
+                ]
+                result = await session.call_tool(
+                    "search_code_v2",
+                    {
+                        "needs": [
+                            {
+                                "question": "What changed in retry handling?",
+                                "evidence_handles": ["ev-pr-94"],
+                            }
+                        ]
+                    },
+                )
+                assert not result.is_error
+                assert (
+                    await session.call_tool(
+                        "search_code_v2",
+                        {
+                            "needs": [
+                                {
+                                    "question": "unsafe nested scope",
+                                    "evidence_handles": ["ev-pr-94"],
+                                    "commit": "0" * 40,
+                                }
+                            ]
+                        },
+                    )
+                ).is_error
+                assert (
+                    await session.call_tool(
+                        "search_code_v2",
+                        {
+                            "needs": [
+                                {
+                                    "question": "unsafe",
+                                    "evidence_handles": ["ev-pr-94"],
+                                }
+                            ],
+                            "repository_id": 999,
+                        },
+                    )
+                ).is_error
+
+        asyncio.run(invoke())
+
+    assert len(requests) == 1
+    assert requests[0].needs[0].question == "What changed in retry handling?"
+    assert requests[0].needs[0].evidence_handles == ("ev-pr-94",)
+    assert receipts[0]["schema_version"] == "github-code-context-use-v2"
+    assert "ev-pr-94" not in json.dumps(receipts)
+
+
+def test_private_mcp_rejects_competing_v1_and_v2_code_executors() -> None:
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        CodexSearchMcpServer(
+            _callback([]),  # type: ignore[arg-type]
+            execute_code_search=_code_callback([]),  # type: ignore[arg-type]
+            execute_code_search_v2=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
+        )
 
 
 def test_code_search_fails_when_its_use_receipt_cannot_be_recorded() -> None:

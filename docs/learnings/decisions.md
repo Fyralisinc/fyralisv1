@@ -9525,3 +9525,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   by an older overlay even when its immutable graph remains stored.
 - Consequences: historical graphs remain evidence but become unreadable immediately when authority
   is absent. Effective lexical retrieval is now executable; symbol/structural and MCP gates remain.
+
+## DEC-20260917-326 — Resolve opaque Evidence handles before exposing PR-aware code context
+
+- Status: accepted by the project/change owner and implemented provider-free in GH-K14; no live
+  model, Think or production activation is approved.
+- Authority: after GH-K13B, the owner explicitly continued with the recommended fail-closed V2 MCP
+  composition while retaining temporary V1 compatibility.
+- Decision: expose a separate `search_code_v2` tool whose model-controlled scope consists only of
+  questions and opaque Evidence handle tokens issued in the same frozen turn. Resolve handles to
+  canonical Evidence IDs through a trusted turn-local mapping before the existing selector runs.
+  Never accept Repository, branch, PR, commit, generation or path from the model. Present either V1
+  or V2 in a session, never both, and share the existing code-call budget.
+- Reason: the semantic prompt exposes run-local handles, not database Evidence IDs. Asking the model
+  for canonical IDs would make the approved selector unusable; accepting source identity directly
+  would make model text an authority boundary.
+- Consequences: provider-free MCP can now reach default or explicitly unmerged effective views
+  through lexical, exact-symbol and structural context. Canonical Evidence IDs remain internal.
+  V1 remains a compatibility path owned by the GitHub code-context runtime until every active
+  composition uses V2 and a provider-free plus authorized live regression proves equivalent
+  default-branch behavior.

@@ -6111,3 +6111,14 @@ Future guardrail: derive generation and path constraints from a previously valid
 the seed exists in that exact authorized side, constrain related nodes before returning edges, and
 accept hydrated chunks only when their IDs are among those related nodes. Recheck current authority
 around each read; never use generic current-head graph expansion for an unmerged overlay.
+
+## LRN-20260917-CODE-INDEX-45 — Model-visible Evidence handles are not canonical Evidence IDs
+
+The PR selector correctly requires trusted Evidence identity, but the semantic prompt deliberately
+reveals only opaque run-local handles. A tool schema asking the model for database IDs would be
+unusable in honest operation and tempt callers to expose internal authority identifiers.
+
+Future guardrail: accept only handle tokens already issued in the frozen turn, resolve them through
+trusted turn state before source selection, and keep canonical IDs out of model-visible results and
+content-free receipts. Never let question text or a model-supplied Repository/branch substitute for
+that resolution.

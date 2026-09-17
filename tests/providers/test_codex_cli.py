@@ -308,6 +308,49 @@ def test_inline_provider_enables_code_search_only_when_trusted_executor_is_injec
     assert "You must call search_code at least once" in required
 
 
+def test_inline_provider_selects_only_evidence_scoped_v2_code_tool() -> None:
+    observed: dict[str, object] = {}
+
+    def tool_runner(command, prompt, workspace, timeout, environment):  # type: ignore[no-untyped-def]
+        del timeout, environment
+        observed.update(command=command, prompt=prompt)
+        _output_path(command).write_text(
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            encoding="utf-8",
+        )
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    provider = CodexCliProvider(
+        CodexCliConfig(),
+        tool_runner=tool_runner,
+        code_search_v2_executor=lambda value: SimpleNamespace(
+            model_dump=lambda **_: {"needs": len(value.needs), "excerpts": []}
+        ),
+    )
+    provider.deliberate_with_search(_inline_request(), lambda _: pytest.fail("unused"))
+
+    command = observed["command"]
+    prompt = observed["prompt"]
+    assert isinstance(command, tuple)
+    assert isinstance(prompt, str)
+    assert any(
+        "enabled_tools" in item and "search_code_v2" in item and '"search_code"' not in item
+        for item in command
+    )
+    assert "`search_code_v2` returns non-canonical implementation context" in prompt
+    assert "include the smallest relevant set of Evidence handle tokens" in prompt
+    assert "never invent a handle" in prompt
+
+
+def test_inline_provider_rejects_competing_code_tool_versions() -> None:
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        CodexCliProvider(
+            CodexCliConfig(),
+            code_search_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
+            code_search_v2_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
+        )
+
+
 def test_required_code_search_fails_closed_when_model_skips_tool() -> None:
     def tool_runner(command, prompt, workspace, timeout, environment):  # type: ignore[no-untyped-def]
         del prompt, timeout, environment

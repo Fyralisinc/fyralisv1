@@ -31698,7 +31698,7 @@
     "$defs": {
       "InlineCodeSearchNeedV2": {
         "additionalProperties": false,
-        "description": "One code question scoped by Evidence handles issued in the same frozen turn.",
+        "description": "Trusted internal need after issued handles resolve to canonical Evidence identity.",
         "properties": {
           "evidence_ids": {
             "items": {
@@ -31738,6 +31738,86 @@
       "schema_version": {
         "const": "inline-code-search-v2",
         "default": "inline-code-search-v2",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "needs"
+    ]
+  },
+  "fyralis.semantic_loop.api.InlineCodeSearchToolNeedV2": {
+    "additionalProperties": false,
+    "properties": {
+      "evidence_handles": {
+        "items": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+          "type": "string"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Evidence Handles",
+        "type": "array"
+      },
+      "question": {
+        "maxLength": 512,
+        "minLength": 1,
+        "title": "Question",
+        "type": "string"
+      }
+    },
+    "required": [
+      "question",
+      "evidence_handles"
+    ]
+  },
+  "fyralis.semantic_loop.api.InlineCodeSearchToolRequestV2": {
+    "$defs": {
+      "InlineCodeSearchToolNeedV2": {
+        "additionalProperties": false,
+        "description": "Model-visible code need scoped by opaque Evidence handles from this turn.",
+        "properties": {
+          "evidence_handles": {
+            "items": {
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Evidence Handles",
+            "type": "array"
+          },
+          "question": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "evidence_handles"
+        ],
+        "title": "InlineCodeSearchToolNeedV2",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "needs": {
+        "items": {
+          "$ref": "#/$defs/InlineCodeSearchToolNeedV2"
+        },
+        "maxItems": 4,
+        "minItems": 1,
+        "title": "Needs",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": "inline-code-search-tool-v2",
+        "default": "inline-code-search-tool-v2",
         "title": "Schema Version",
         "type": "string"
       }

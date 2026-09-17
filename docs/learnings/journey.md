@@ -104,7 +104,9 @@ dated journey entries are append-only and preserve what happened, including mist
   GH-K13A adds inactive exact-symbol discovery and same-generation chunk hydration to that view.
   GH-K13B adds inactive one-hop structural-neighbor hydration without crossing its exact base/head
   generation or changed-path side.
-  Further live-model use remains gated.
+  GH-K14 composes that view into a provider-free, issued-Evidence-handle-scoped V2 MCP mode while
+  keeping V1 as a mutually exclusive temporary compatibility path. Further live-model use remains
+  gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
@@ -16795,3 +16797,30 @@ Lifecycle accounting:
   provider/model/production gate.
 - Deferred: V2 MCP composition review, live PR qualification, natural retrieval-quality
   measurement and production activation.
+
+## 2026-09-17 — Completed GH-K14 provider-free V2 MCP composition
+
+Tests first specified the V2 nested MCP schema, strict unknown-field rejection, mutual exclusion
+from V1 and provider command/prompt selection. Review then caught that the model sees run-local
+Evidence handles rather than canonical IDs; the final seam resolves opaque handles through a
+trusted turn-local map before the existing Evidence-to-PR selector. Canonical IDs are absent from
+the returned context and use receipt.
+
+The provider-free assembler combines effective lexical, exact-symbol and structural candidates,
+interleaves needs under existing budgets, labels unmerged context and reselects after retrieval. A
+disposable PostgreSQL proof returned changed-file head plus unchanged base context without leaking
+the replaced base file.
+
+Lifecycle accounting:
+
+- Added: V2 model-wire contracts, handle resolver, effective context assembler, mutually exclusive
+  MCP/provider V2 mode, content-free V2 receipt and focused/PostgreSQL regressions.
+- Modified: prompt and Codex MCP configuration select the injected code-tool version; V1 behavior
+  remains unchanged when its legacy executor is injected.
+- Superseded: V1 is no longer the recommended GitHub code-context interface.
+- Retired or deleted: nothing. V1 cleanup is owned by TODO-20260917-088.
+- Schema/migration/dependency: unchanged.
+- Preserved: canonical Evidence/State authority, existing Think batching, provider/model/production
+  gates and historical receipts.
+- Deferred: live provider-schema/quality qualification, V1 removal, production activation and
+  richer Rust/Go semantics.
