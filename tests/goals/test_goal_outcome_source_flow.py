@@ -37,7 +37,10 @@ class SourceOutcomeModel(SourceIdentityGoalModel):
         self, request, sources, execute_search, apply_batch, lookup_batch, current_turn, **kwargs
     ):
         initial = reconciliation_request(request, identity_pending=True)
-        if "October 30 Atlas" not in initial.model_dump_json():
+        if not any(
+            marker in initial.model_dump_json()
+            for marker in ("outcome audit", "October 30 Atlas", "Atlas audit correction")
+        ):
             return super().reconcile_identity_batch(
                 request, sources, execute_search, apply_batch, lookup_batch, current_turn, **kwargs
             )

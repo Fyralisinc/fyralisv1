@@ -42,12 +42,23 @@ class OutcomeModel:
         sources = [e for r in request.search_results for e in r.results.visible_evidence]
         sources.sort(key=lambda item: "audit correction" not in item.content)
         source = next(
-            (e for e in sources if "October 30 Atlas" in e.content),
+            (
+                e
+                for e in sources
+                if any(
+                    marker in e.content
+                    for marker in (
+                        "October 30 Atlas",
+                        "October 30 Project Atlas",
+                        "Atlas audit correction",
+                    )
+                )
+            ),
             next((e for e in sources if "Atlas enterprise review" in e.content), sources[0]),
         )
         next_item = outcome = gap = None
         if request.goal_outcome_context is not None:
-            missing = "no completion record is available" in source.content
+            missing = "no completion record is available" in source.content.lower()
             failed = "vendor access outage" in source.content
             outcome = GoalOutcomeAnswer(
                 execution_outcome="unknown" if missing else "failed" if failed else "completed",

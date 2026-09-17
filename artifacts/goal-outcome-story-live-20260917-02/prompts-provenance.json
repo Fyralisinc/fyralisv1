@@ -1,0 +1,6 @@
+{
+  "candidate_sha256": "334c7c00cd4f3bca8395a3d46263e841763e27bbb57b602c409a8ea2332dcbde",
+  "main_sha256": "6f4fd3e43f4c45ce3ed5c3449e1b6bea2a4a56b2f356c294145cf90d4424e73d",
+  "matches_main": false,
+  "note": "Candidate includes implemented Goal/capability/outcome contracts beyond main. Frozen candidate is the qualification target."
+}

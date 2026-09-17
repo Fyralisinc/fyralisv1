@@ -7031,3 +7031,11 @@ entitlement-generation advance should not erase all prior experience; skipping c
 input authorization would be equally wrong. The outcome path now tests both unrelated change and
 revocation of an uncited input. A publication transaction must not call a second connection that
 waits on its own held advisory lock. Reuse the existing fence and perform prerequisite reads first.
+
+### 2026-09-17 — Qualification clocks must match worker lease semantics
+
+A future frozen scenario clock made a live-wall-clock identity worker's lease already expired to
+its store. Keep synthetic phases coherently historical when exercising the real worker; do not
+weaken production lease fencing to accommodate a fixture. Preserve failed fixture receipts.
+Scripted mechanics cannot prove model classification: the live Next mislabeled an inquiry as a
+Goal despite valid structure, so semantic review remains a separate merge gate.

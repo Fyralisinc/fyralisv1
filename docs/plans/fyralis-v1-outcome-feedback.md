@@ -483,3 +483,37 @@ Measured live cost is reported, with no invented incremental percentage or savin
 screen used a different fixture and cannot supply a matched control. No new cost-only campaign was
 run. Automatic evaluation, semantic experience indexing and business execution remain outside the
 approved first delivery; no preparation for them leaked into runtime.
+
+## Authorized final canary — 2026-09-17
+
+User approved the proposed source-to-feedback follow-up. Fresh bounded allowance: 16 physical calls,
+240,000 reported input-token threshold before starting another call, 1.6 MB measured input allowance,
+90 seconds per invocation. One in-flight response may cross the reported-token threshold; the call
+cap is hard. Do not start a second live campaign automatically. Preserve batch capacity 20, phase
+isolation, failures and all receipts. Synthetic one-story batches are underfilled; this is not a
+width-20 throughput or five-batch Learning qualification.
+
+Lifecycle: add one production-service story harness and one bounded runner; modify the existing
+source fixture helper to accept coherent original text and reuse scripted fixture models. No new
+runtime path, contract, schema, migration, configuration or scheduler is planned. Supersede no
+historical artifact. Preserve the existing core runner/proofs, unrelated edits and all company DBs.
+Qualify candidate bytes, record deviations from local main, and merge only after semantic review
+passes. Prepare company-migration instructions; applying to the company DB is not part of this run.
+
+### Final canary continuation
+
+User approved raising the input-token threshold to 500,000 while retaining the 16-call limit.
+The first live attempt stopped after five calls (159,486 input tokens): Next mislabeled a factual
+inquiry as a Goal. No acceptance occurred. Preserve that receipt. The smallest evidenced repair
+updates active Next guidance/schema descriptions to v6; no data schema or migration changes.
+All active prompt-version producers and qualification consumers move together; v5 receipts remain
+immutable historical evidence. Add same-local-database resume to avoid repeating ingestion and Gap.
+The prospective/post-action observation distinction is guidance, not a hardcoded lexical classifier.
+An 18-call extension was requested but remains unapproved at this point.
+
+Continuation closeout: source/Gap replay used no calls. Call seven returned HTTP 503; call eight
+lost its response stream. Stop further retries. Six of eight attempted calls reported 175,886
+input / 6,950 output tokens; missing failed-call usage is unknown. The requested extension was
+updated to 20 calls after the 503 but remains unanswered. Hard cap stays 16. Final v6 semantics
+and live observation-to-correction remain unqualified. Scripted final mechanics pass. No merge
+or company migration; migration instructions are prepared. See the final canary report.

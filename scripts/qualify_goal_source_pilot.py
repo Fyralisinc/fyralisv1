@@ -43,7 +43,7 @@ def pilot_config():
     )
 
 
-def stage_source(app):
+def stage_source(app, *, content=PILOT_SOURCE, source_created_at=datetime(2026, 9, 16, tzinfo=UTC)):
     tenant = TenantId("goal-source-pilot")
     source = SourceInstanceId("synthetic-ceo-decisions")
     viewer = PrincipalContext(
@@ -69,10 +69,10 @@ def stage_source(app):
         item_key="atlas-launch-decision",
         revision_key="1",
         kind=EvidenceKind.MESSAGE,
-        text=PILOT_SOURCE,
+        text=content,
         author="rook-ceo",
         locator="synthetic://rook/decisions/atlas-launch",
-        source_created_at=datetime(2026, 9, 16, tzinfo=UTC),
+        source_created_at=source_created_at,
         attributes=(("native_signal_type", "architecture_decisions.adr.decision"),),
     )
     candidate = normalize_synthetic(raw)

@@ -1,5 +1,13 @@
 # Current implementation context
 
+Updated 2026-09-17 (final Outcome canary): scripted source-to-correction/replay mechanics pass.
+Live source/State/Goal and Gap/Search pass, but Next mislabeled a factual inquiry as a Goal.
+The narrow v6 guidance repair is unqualified live: two continuations failed at provider transport
+(503, then disconnected stream). Eight attempted calls, six usage reports: 175,886 input /
+6,950 output, with failed-call usage unknown. The user approved 500,000 input; hard cap remains 16.
+No merge or company migration; disposable DBs and failures preserved. See
+[canary report](../reports/goal-outcome-story-20260917.md) and migration preparation runbook.
+
 Updated 2026-09-17 (Outcome Feedback): `codex/outcome-feedback` implements prospective expectations
 on accepted Action/Goal Next, on-demand three-layer assessment, immutable revisions, attributed
 observation/correction APIs and bounded feedback in Gap/Next. Focused provider-free source/State,

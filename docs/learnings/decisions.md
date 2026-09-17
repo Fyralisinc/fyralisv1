@@ -9431,3 +9431,14 @@ Read Goal context before acquiring those locks: a second connection to the Goal 
 its publication lock caused a self-wait in development. Recheck grants under the fence, compare the
 expected assessment head and retain out-of-date completions as history. Invalidation makes older
 Next proposals unacceptable without inventing source Evidence or updating capability directly.
+
+### 2026-09-17 — Next inquiry classification and prospective work
+
+The final source canary proposed establishing whether a rollout happened as a new Goal while
+claiming to reuse an existing inquiry. This failed semantic review before acceptance. Active
+Next v6 guidance and branch descriptions distinguish factual discovery from independently
+tracked operating outcomes. Future outcome measurements do not automatically block already
+selected feasible prospective work. No lexical classifier, new schema, or new authority is added.
+Historical v5 requests and failed outputs remain unchanged; the corrected proposal uses a new
+command against the same original source and Gap. Focused transport tests cannot prove this
+semantic distinction; the saved live response must pass review before merge.

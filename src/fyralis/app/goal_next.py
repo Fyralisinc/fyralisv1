@@ -491,7 +491,7 @@ class GoalNextService:
             config=self._config.model_copy(
                 update={
                     "goal_gap": False,
-                    "prompt_version": self._config.prompt_version + ":goal-next-v5",
+                    "prompt_version": self._config.prompt_version + ":goal-next-v6",
                     "max_search_rounds": 1,
                 }
             ),
