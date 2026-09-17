@@ -1,5 +1,7 @@
 """Real Gap/QA/Search/release integration without operational Next persistence."""
 
+from datetime import UTC, datetime
+
 import pytest
 
 from fyralis.answering import PostgresGoalGapStore, QuestionNotAnswered
@@ -11,6 +13,7 @@ from fyralis.answering.goal_next_types import (
 from fyralis.app import compose_runtime
 from fyralis.app.goal_gaps import GoalGapService
 from fyralis.app.goal_next import GoalNextService
+from fyralis.foundation import FrozenClock
 from fyralis.semantic_loop import (
     AnswerCall,
     AnswerSegment,
@@ -139,7 +142,10 @@ def test_read_only_next_after_gap_uses_search_and_replays(next_core, connection_
         expected_goal_version_id=goal.version_id,
         expected_gap_assessment_id=assessed.assessment_id,
     )
+    service._clock = FrozenClock(datetime(2026, 7, 16, 12, tzinfo=UTC))
     frozen = service.prepare(reader, goal.goal_id, command)
+    assert frozen.question.question.startswith("As of 2026-07-16T12:00:00+00:00,")
+    service._clock._instant = datetime(2026, 7, 17, 12, tzinfo=UTC)
     before = len(model.requests)
     result = service.compute(reader, frozen)
     assert result.released.answer.goal_next.recommendation.type == "question"

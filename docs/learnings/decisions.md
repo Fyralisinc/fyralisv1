@@ -9442,3 +9442,11 @@ selected feasible prospective work. No lexical classifier, new schema, or new au
 Historical v5 requests and failed outputs remain unchanged; the corrected proposal uses a new
 command against the same original source and Gap. Focused transport tests cannot prove this
 semantic distinction; the saved live response must pass review before merge.
+
+### 2026-09-17 — Freeze Next assessment time
+
+The historical source canary used “tomorrow,” but the production Next question omitted its
+assessment time. Unlike Gap, it left the temporal anchor implicit. Next v7 embeds the existing
+application clock time in the question before freezing the receipt. Replay retains that question
+even after the clock advances. No new context field or clock abstraction. A focused regression
+passes; the live retry hit model capacity, so semantic improvement remains unproven.

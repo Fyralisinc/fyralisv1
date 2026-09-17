@@ -98,7 +98,7 @@ def test_typed_next_round_trip_and_context_projection(kind):
     assert call.outcome().goal_next == call.goal_next
     assert "goal_next" in _call_schema(turn, SemanticToolName.ANSWER)["required"]
     prompt = CodexCliProvider(CodexCliConfig()).render_prompt(turn)
-    assert "goal-next-v6" in prompt and '"gap_assessment_id":"ga1"' in prompt
+    assert "goal-next-v7" in prompt and '"gap_assessment_id":"ga1"' in prompt
     assert '"goal_id":"g2"' in prompt
 
 
@@ -131,7 +131,7 @@ def test_no_next_not_missing_output_and_ordinary_qa_unchanged():
         _parse_transport_response(request(), json.dumps(value).encode())
     turn = gap_request(enabled=False)
     assert "goal_next" not in _call_schema(turn, SemanticToolName.ANSWER)["properties"]
-    assert "goal-next-v6" not in CodexCliProvider(CodexCliConfig()).render_prompt(turn)
+    assert "goal-next-v7" not in CodexCliProvider(CodexCliConfig()).render_prompt(turn)
     assert _parse_transport_response(turn, json.dumps(value).encode()).calls[0].goal_next is None
 
 

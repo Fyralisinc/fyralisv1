@@ -437,7 +437,8 @@ class GoalNextService:
             )[:32]
         )
         question = (
-            "What is the single next useful commitment for this Goal, given its current Gap? "
+            f"As of {self._clock.now().isoformat()}, what is the single next useful commitment "
+            "for this Goal, given its current Gap? "
             "Consider relevant existing work, inquiries and Goals before proposing anything new. "
             "Find grounded capability, availability, access and authority relevant to that step. "
             "Return a Question, an Action recommendation or a Goal proposal with a cited rationale."
@@ -491,7 +492,7 @@ class GoalNextService:
             config=self._config.model_copy(
                 update={
                     "goal_gap": False,
-                    "prompt_version": self._config.prompt_version + ":goal-next-v6",
+                    "prompt_version": self._config.prompt_version + ":goal-next-v7",
                     "max_search_rounds": 1,
                 }
             ),

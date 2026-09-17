@@ -66,3 +66,24 @@ Existing outcome follow-on TODOs remain unchanged because no new subsystem was d
 
 Company migration instructions are prepared in
 [the runbook](../runbooks/outcome-feedback-migration.md); application remains unperformed.
+
+## Further authorized continuation — 2026-09-17
+
+On “continue,” resumed from live-03 into live-04 with the same 16-call / 500,000-input limits.
+Calls nine/ten returned; Next proposed inquiry reuse as Action and omitted both expectation and
+exemption. Admission rejected it as `protocol_correction_exhausted`; no acceptance occurred.
+Both supplied schema and prompt allowed Questions, so no missing Question branch was found.
+
+Saved-request inspection found no assessment time in the Next question, while this fixture's
+selected work is scheduled for the following day. The production question now includes the
+application clock time and freezes it with the original request; active Next profile is v7.
+This repairs an evidenced temporal-context omission; it does not prove that omission alone
+caused the model's wrong classification. Eleven focused provider/replay tests pass, including
+a clock advance after preparation. No additional abstraction, schema or migration was added.
+
+The v7 retry in live-05 was rejected with “Selected model is at capacity.” We stopped without
+changing model or retrying again. Cumulative **11 attempted calls; eight usage reports; 208,237
+input, 78,464 cached input, 8,171 output**. Calls 7, 8 and 11 returned no usage. Merge remains
+blocked; no company DB changes. Resume from live-05 to preserve cumulative accounting and
+reuse source/Gap. The original 16-call cap still applies; requested extensions are unapproved.
+New adjudication: `artifacts/goal-outcome-story-review-20260917-02/review.json`.

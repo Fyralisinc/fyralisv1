@@ -517,3 +517,17 @@ input / 6,950 output tokens; missing failed-call usage is unknown. The requested
 updated to 20 calls after the 503 but remains unanswered. Hard cap stays 16. Final v6 semantics
 and live observation-to-correction remain unqualified. Scripted final mechanics pass. No merge
 or company migration; migration instructions are prepared. See the final canary report.
+
+### Authorized continuation and time context — 2026-09-17
+
+User requested continuation; retain 16 calls and 500,000 input. Calls nine/ten returned, but
+Next mislabeled inquiry reuse as Action and omitted both expectation and exemption; admission
+rejected it. Inspection confirmed the Next question omitted its assessment time, unlike Gap.
+Small repair: freeze the application clock time in the existing question, version active Next
+profile v7, and extend the existing replay check with a frozen-clock assertion. No new fields,
+schema, migration, configuration or abstraction. Historical v6 receipts remain immutable.
+Time context is an observed omission, not proof that it alone caused every classification error.
+
+Time-context repair: 11 focused checks pass. Its first live call (campaign call 11) was rejected
+for selected-model capacity; no usage returned. Stop retries, retain final source/receipts, and
+leave merge gated. Current totals: 208,237 reported input / 8,171 output; three missing call reports.

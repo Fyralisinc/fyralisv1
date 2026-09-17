@@ -1,5 +1,12 @@
 # Implementation journey
 
+Updated 2026-09-17 (Outcome continuation): live Next again mislabeled inquiry reuse as Action
+and was rejected before acceptance. Saved-request inspection found missing Next assessment time;
+v7 now freezes the application clock in its question, with 11 focused checks passing. Its live
+retry hit selected-model capacity. Totals: 11 attempted calls, eight usage reports, 208,237 input /
+8,171 output. Final Next-to-correction remains unqualified; no merge/company migration. See
+[continuation evidence](../reports/goal-outcome-story-20260917.md).
+
 Updated 2026-09-17 (final Outcome canary): scripted source-to-correction/replay mechanics pass.
 Live source/State/Goal and Gap/Search pass, but Next mislabeled a factual inquiry as a Goal.
 The narrow v6 guidance repair is unqualified live: two continuations failed at provider transport
