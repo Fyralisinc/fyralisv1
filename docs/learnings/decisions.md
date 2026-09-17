@@ -9217,3 +9217,23 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   signature, algorithm, key, claim, time and tenant-mapping failures. Selecting and qualifying the
   live provider, claim vocabulary, discovery/JWKS lifecycle, ingress/session boundary, service
   accounts, deployed credentials/roles, immutable audit and production custody remain later gates.
+
+## DEC-20260917-310 — Refresh unknown OIDC keys once without serving stale keys
+
+- Status: accepted and implemented for the provider-free GH-J21-local boundary only; no production
+  HTTP transport, live identity provider, listener, deployed workload or activation is approved.
+- Authority: on 2026-09-17 the project/change owner directed continuation after GH-J20 under the
+  standing local/provider-free rule. No external identity or security owner approval is claimed.
+- Decision: resolve exact same-origin HTTPS discovery and JWKS responses through an injected bounded
+  transport. Cache normalized RS256 signing keys for a fixed local lifetime. Permit one globally
+  rate-limited refresh when a token names an unknown `kid`, serialize all refreshes, reject expired
+  cache during outage, and rate-limit failed refreshes. Treat the token key ID only as untrusted
+  routing input, require the key source and verifier issuer to match exactly, and require GH-J20 to
+  verify the complete token afterward.
+- Reason: refusing unknown keys until ordinary cache expiry breaks legitimate IdP rotation, while
+  fetching for every attacker-selected key creates a provider-amplification path. Serving stale
+  keys during an outage weakens revocation and rotation semantics. One serialized bounded refresh
+  plus fail-closed expiry addresses all three without a background worker or persistent cache.
+- Consequences: provider-free tests prove deterministic caching, concurrency, rotation, outage,
+  rollback and malformed-response behavior. DNS, TLS, proxy, redirect and streaming-body
+  enforcement are not claimed until a concrete HTTPS adapter is separately qualified.

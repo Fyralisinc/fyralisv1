@@ -5894,3 +5894,16 @@ Future guardrail: bind a verified external organization ID through an explicit o
 tenant allowlist, and derive the internal principal from the exact verified issuer plus stable
 subject. Keep authentication separate from current action/resource authority and test both checks
 in one real persistence path before composing a network endpoint.
+
+## LRN-20260917-CODE-INDEX-26 — Unknown signing keys are both rotation and amplification signals
+
+A valid identity provider may rotate to a new key before a local cache expires, so rejecting every
+unknown token `kid` until normal expiry creates an avoidable authentication outage. Conversely,
+refreshing discovery for every unknown key lets an unauthenticated caller turn arbitrary header
+values into outbound traffic. Returning an expired key when refresh fails would then conceal
+revocation or rotation during the exact outage where current authority cannot be established.
+
+Future guardrail: use an unknown key only to request one serialized, globally rate-limited refresh;
+never treat it as identity. Verify the complete token against the refreshed set, suppress repeated
+unknown-key and failure refreshes, and never serve an expired cache. Treat clock rollback as cache
+invalidation rather than extending a prior lifetime.

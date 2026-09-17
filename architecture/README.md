@@ -38,6 +38,8 @@ GH-J20 keeps OIDC authentication in the `app` composition layer. Its provider-fr
 an injected strict key set and maps a verified external organization to an internal tenant before
 calling the governed admission service. It adds no core dependency edge, network listener, OIDC
 discovery transport, provider selection, deployed identity, release role or runtime activation.
+GH-J21 adds only a provider-neutral discovery/cache core beside it, still with an injected transport
+and no DNS/TLS implementation or network activation.
 
 PR 1A through PR 1C add no core dependency edge. The `app` package owns the installed
 inspection/migration/role CLI, the closed role catalog, strict environment settings, and the

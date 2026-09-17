@@ -263,18 +263,26 @@ def test_oidc_boundary_injects_only_verified_principal_into_governed_decision(
         expected_decision_generation=0,
         reason=GitHubPullCodeAdmissionReasonV1.INITIAL_APPROVAL,
     )
+    requested_key_ids: list[str] = []
+
+    def read_jwks(required_kid: str) -> OidcJwksV1:
+        requested_key_ids.append(required_kid)
+        return jwks
+
     service = GitHubPullCodeOidcDecisionServiceV1(
         GitHubPullCodeGovernedDecisionServiceV1(
             connection_factory,
             authority_reader=lambda: decision_authority,
         ),
         configuration=oidc,
-        jwks_reader=lambda: jwks,
+        jwks_issuer=ISSUER,
+        jwks_reader=read_jwks,
         clock=FrozenClock(datetime.fromtimestamp(NOW, tz=UTC)),
     )
 
     admitted = service.decide(identity, command, bearer_token=token)
     assert admitted.authority.principal_id == principal.principal_id
+    assert requested_key_ids == ["synthetic-key-1"]
 
     with pytest.raises(OidcAuthenticationError, match="authentication failed"):
         service.decide(
@@ -315,7 +323,8 @@ def test_oidc_boundary_sanitizes_jwks_reader_failure(tmp_path: Path) -> None:
             authority_reader=lambda: decision_authority,
         ),
         configuration=oidc,
-        jwks_reader=unavailable_jwks,
+        jwks_issuer=ISSUER,
+        jwks_reader=lambda _required_kid: unavailable_jwks(),
         clock=FrozenClock(datetime.fromtimestamp(NOW, tz=UTC)),
     )
 
@@ -323,6 +332,32 @@ def test_oidc_boundary_sanitizes_jwks_reader_failure(tmp_path: Path) -> None:
         service.decide(identity, command, bearer_token="synthetic.invalid.token")
     assert "provider URL" not in str(captured.value)
     assert captured.value.__cause__ is None
+
+
+def test_oidc_boundary_rejects_key_reader_from_different_issuer() -> None:
+    oidc = GitHubPullCodeOidcConfigV1(
+        enabled=True,
+        issuer=ISSUER,
+        audience=AUDIENCE,
+        tenant_bindings=(
+            GitHubPullCodeOidcTenantBindingV1(
+                organization_id="org_synthetic_atlas",
+                tenant_id=TenantId("tenant-synthetic"),
+            ),
+        ),
+    )
+
+    with pytest.raises(ValueError, match="issuer"):
+        GitHubPullCodeOidcDecisionServiceV1(
+            GitHubPullCodeGovernedDecisionServiceV1(
+                _Bomb(),
+                authority_reader=_Bomb(),
+            ),
+            configuration=oidc,
+            jwks_issuer="https://other-issuer.invalid/",
+            jwks_reader=_Bomb(),
+            clock=FrozenClock(datetime.fromtimestamp(NOW, tz=UTC)),
+        )
 
 
 def test_postgres_composition_queries_and_observes_governed_revocation(

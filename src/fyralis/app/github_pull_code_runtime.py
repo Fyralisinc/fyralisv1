@@ -28,6 +28,7 @@ from fyralis.app.github_pull_code_identity import (
     OidcAuthenticationError,
     OidcJwksV1,
     authenticate_github_pull_code_caller_v1,
+    oidc_token_key_id_v1,
 )
 from fyralis.app.github_pull_file_query import (
     GitHubPullFileCodeQueryResultV1,
@@ -380,7 +381,8 @@ class GitHubPullCodeOidcDecisionServiceV1:
         decisions: GitHubPullCodeGovernedDecisionServiceV1,
         *,
         configuration: GitHubPullCodeOidcConfigV1,
-        jwks_reader: Callable[[], OidcJwksV1],
+        jwks_issuer: str | None,
+        jwks_reader: Callable[[str], OidcJwksV1],
         clock: Clock,
     ) -> None:
         if type(decisions) is not GitHubPullCodeGovernedDecisionServiceV1:
@@ -395,6 +397,8 @@ class GitHubPullCodeOidcDecisionServiceV1:
         self._configuration = GitHubPullCodeOidcConfigV1.model_validate(
             configuration.model_dump(mode="python"), strict=True
         )
+        if jwks_issuer != self._configuration.issuer:
+            raise ValueError("OIDC verifier and signing-key issuer must match")
         self._jwks_reader = jwks_reader
         self._clock = clock
 
@@ -406,7 +410,8 @@ class GitHubPullCodeOidcDecisionServiceV1:
         bearer_token: str,
     ) -> GitHubPullCodeAdmissionGovernedRecordV1:
         try:
-            jwks = self._jwks_reader()
+            required_kid = oidc_token_key_id_v1(bearer_token)
+            jwks = self._jwks_reader(required_kid)
             instant = self._clock.now()
             if instant.tzinfo is None or instant.utcoffset() is None:
                 raise ValueError("clock instant")

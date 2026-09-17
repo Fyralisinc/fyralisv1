@@ -90,9 +90,10 @@ dated journey entries are append-only and preserve what happened, including mist
   history the only backend of a new disabled PostgreSQL composition and matches a trusted caller
   principal to decision authority before writes. GH-J20-local now supplies that principal only
   after provider-free RS256 verification, fixed issuer/audience checks and an explicit verified
-  organization-to-tenant mapping. It remains disabled and has no live identity provider,
-  discovery/JWKS transport, listener, release role or workload; GH-J14/GH-J15 are unchanged and
-  retrieval is not activated.
+  organization-to-tenant mapping. GH-J21-local adds strict same-origin discovery/JWKS parsing and a
+  serialized fail-closed signing-key cache behind an injected transport. It remains disabled and
+  has no DNS/TLS adapter, live identity provider, listener, release role or workload;
+  GH-J14/GH-J15 are unchanged and retrieval is not activated.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -16208,3 +16209,36 @@ Lifecycle accounting:
 
 Validation and exact limitations are recorded in
 `docs/reports/github-pull-code-oidc-identity-20260917.md`. No external system was touched.
+
+## 2026-09-17 — Completed GH-J21-local provider-free OIDC discovery and key lifecycle
+
+Tests were written first and failed because no discovery component existed. The new strict
+disabled configuration and injected transport resolve bounded duplicate-free discovery and JWKS
+JSON. Discovery must preserve the exact URL, issuer and HTTPS origin. Only explicit RSA signing
+keys using RS256 enter the immutable verifier key set; unrelated provider metadata and certificate
+decoration do not become authority.
+
+The process-local cache serializes refreshes, serves only an unexpired requested key and never uses
+stale keys during outage. One missing key can trigger one immediate rotation refresh, followed by a
+global suppression interval for unknown-key or failed-refresh amplification. The token key ID is
+used only to route candidate-key acquisition; GH-J20 still verifies the signature and complete
+claims. Review added a clock-rollback regression after finding that invalidation needed to clear
+the prior refresh timestamp for failure backoff to remain effective.
+
+Lifecycle accounting:
+
+- Added: strict discovery configuration/HTTP response contracts, the injected transport protocol,
+  one synchronized bounded JWKS provider, provider-free fixtures/tests and the GH-J21 report.
+- Modified: GH-J20's wrapper now passes the strictly parsed but untrusted token key ID to its key
+  reader before unchanged complete-token verification.
+- Superseded: the zero-argument static JWKS reader as the proposed outer key source. Static key sets
+  remain a test seam through a key-ID-aware injected reader; no deployed caller existed.
+- Retired or deleted: nothing; all decisions, admissions, migrations and evidence remain preserved.
+- Preserved: schemas, release roles, Helm, GitHub acquisition/custody, Evidence, graph/search,
+  access, model and Think behavior.
+- Deferred: a concrete HTTPS adapter, live IdP and claim qualification, ingress/session/service
+  accounts, workload credentials/roles, immutable audit, production custody, resource qualification
+  and activation remain TODO-20260916-087.
+
+Validation and exact limitations are recorded in
+`docs/reports/github-pull-code-oidc-discovery-20260917.md`. No external system was touched.

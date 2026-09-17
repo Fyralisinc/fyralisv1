@@ -134,15 +134,8 @@ def authenticate_github_pull_code_caller_v1(
             raise ValueError("clock")
 
         header, unverified_claims = _strict_jwt_json(token)
-        if set(header) not in ({"alg", "kid"}, {"alg", "kid", "typ"}):
-            raise ValueError("header")
-        if (
-            header["alg"] != "RS256"
-            or header.get("typ", "JWT") != "JWT"
-            or type(header["kid"]) is not str
-        ):
-            raise ValueError("header")
-        selected = [key for key in jwks.keys if key.kid == header["kid"]]
+        required_kid = _validated_header_key_id(header)
+        selected = [key for key in jwks.keys if key.kid == required_kid]
         if len(selected) != 1:
             raise ValueError("key")
         public_key = cast(RSAPublicKey, RSAAlgorithm.from_jwk(selected[0].model_dump_json()))
@@ -199,6 +192,18 @@ def authenticate_github_pull_code_caller_v1(
         raise OidcAuthenticationError("OIDC caller authentication failed") from None
 
 
+def oidc_token_key_id_v1(token: str) -> str:
+    """Return an untrusted routing key ID; authentication must still verify the complete token."""
+
+    try:
+        if type(token) is not str or not token or len(token.encode("utf-8")) > _MAX_TOKEN_BYTES_V1:
+            raise ValueError("token")
+        header, _ = _strict_jwt_json(token)
+        return _validated_header_key_id(header)
+    except Exception:
+        raise OidcAuthenticationError("OIDC caller authentication failed") from None
+
+
 def _validated_configuration(
     configuration: GitHubPullCodeOidcConfigV1,
 ) -> GitHubPullCodeOidcConfigV1:
@@ -222,6 +227,21 @@ def _strict_jwt_json(token: str) -> tuple[dict[str, Any], dict[str, Any]]:
     header = _decode_json_object(parts[0])
     claims = _decode_json_object(parts[1])
     return header, claims
+
+
+def _validated_header_key_id(header: dict[str, Any]) -> str:
+    if set(header) not in ({"alg", "kid"}, {"alg", "kid", "typ"}):
+        raise ValueError("header")
+    key_id = header["kid"]
+    if (
+        header["alg"] != "RS256"
+        or header.get("typ", "JWT") != "JWT"
+        or type(key_id) is not str
+        or not key_id
+        or len(key_id) > 256
+    ):
+        raise ValueError("header")
+    return key_id
 
 
 def _decode_json_object(segment: str) -> dict[str, Any]:

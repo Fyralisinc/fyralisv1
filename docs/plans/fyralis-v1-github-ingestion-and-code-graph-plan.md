@@ -2070,12 +2070,12 @@ tenant and other mutable claims never become authority.
 
 The provider-free verifier accepts only bounded RS256 compact JWTs with an exact safe header,
 selects one unique injected RSA signing key by `kid`, verifies signature/issuer/audience and
-requires bounded `iat`/`exp` plus bounded `nbf` when present against an injected trusted clock. Duplicate JSON members,
-algorithm confusion, embedded key URLs, stale/future/overlong tokens, unknown keys, malformed key
-sets and unmapped organizations fail closed with one content-free error. Benign extra provider
-claims do not affect identity. The authenticated wrapper then supplies only the resulting
-`PrincipalContext` to GH-J19, which still requires exact tenant/principal equality with current
-GH-J18 authority before the under-lock governed write.
+requires bounded `iat`/`exp` plus bounded `nbf` when present against an injected trusted clock.
+Duplicate JSON members, algorithm confusion, embedded key URLs, stale/future/overlong tokens,
+unknown keys, malformed key sets and unmapped organizations fail closed with one content-free
+error. Benign extra provider claims do not affect identity. The authenticated wrapper then
+supplies only the resulting `PrincipalContext` to GH-J19, which still requires exact
+tenant/principal equality with current GH-J18 authority before the under-lock governed write.
 
 This is provider-free verification, not a live identity-provider or network-edge qualification.
 It adds no discovery/JWKS HTTP client, cache, session, listener, route, service-account flow, Auth0
@@ -2083,3 +2083,32 @@ or Clerk selection, release role, Helm workload, secret, GitHub call, code discl
 Think activation. Before deployment, the selected identity provider and exact organization/audience
 claims, key discovery/rotation/failure behavior, external ingress/session boundary, credential and
 role lifecycle, immutable audit, production custody and security review remain required.
+
+## 58. GH-J21 provider-free discovery and signing-key lifecycle
+
+GH-J21-local is complete on 2026-09-17 as the provider-neutral discovery/JWKS core immediately
+outside GH-J20 verification. Its strict configuration defaults disabled, contains no secret and
+fixes one HTTPS issuer, bounded timeout, cache lifetime and unknown-key refresh interval. An
+injected transport receives only the exact discovery or JWKS URL plus response/time bounds; this
+boundary deliberately supplies no production network adapter.
+
+Discovery requires HTTP 200, exact final URL, JSON content type, bounded duplicate-free JSON and an
+exact issuer match. The discovered JWKS URI must be HTTPS, credential/query/fragment-free and on
+the issuer's exact origin. The normalizer accepts only bounded RSA signing keys explicitly marked
+`sig`/`RS256`, ignores certificate decoration and unrelated encryption/key types, and rejects an
+empty usable set, malformed eligible key or duplicate key ID.
+
+One process-local lock prevents refresh stampedes. A fresh cache serves only the requested current
+key. A missing `kid` may force one immediate refresh for legitimate rotation, after which one
+global interval suppresses attacker-selected key-fetch amplification. Expired keys are never
+served during outage; fetch failures have the same bounded retry delay. Clock rollback discards the
+cache before refresh. The untrusted token `kid` routes key selection only: GH-J20 still reparses and
+cryptographically verifies the complete token before constructing a principal, and composition
+requires the key reader's declared issuer to equal the verifier issuer exactly.
+
+This boundary adds no DNS/TLS client, redirect implementation, proxy behavior, discovery persistence,
+cross-origin key allowlist, provider selection, real request, listener/session, workload, secret,
+release role, GitHub access, code disclosure, model use or Think activation. A later provider-free
+HTTPS-adapter boundary must prove TLS, DNS/proxy/redirect and body-read behavior before live IdP
+qualification; live issuer/audience/organization/subject and rotation/outage facts remain external
+gates.
