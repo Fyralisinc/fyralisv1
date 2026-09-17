@@ -6,6 +6,7 @@ from typing import Any
 from psycopg import Connection
 
 from fyralis.answering import PostgresGoalGapStore, QuestionAnsweringService
+from fyralis.app.authority_bindings import AuthorityBindingAuthorizer, AuthorityBindingService
 from fyralis.app.goal_clarifications import GoalClarificationService
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationService
 from fyralis.app.goal_gap_worker import GoalGapWorker, GoalGapWorkerAuthorizer
@@ -75,6 +76,7 @@ class RuntimeApplication:
     object_states: PostgresObjectLocalStateStore
     goals: PostgresGoalStore
     authority_bindings: PostgresAuthorityBindingStore
+    authority_binding_service: AuthorityBindingService
     goal_graphs: GoalGraphService
     goal_declarations: GoalDeclarationService
     goal_clarifications: GoalClarificationService
@@ -122,6 +124,7 @@ def compose_runtime(
     goal_gap_reader_authorizer: GoalGapAuthorizer | None = None,
     goal_graph_authorizer: GoalGraphAuthorizer | None = None,
     goal_graph_reader_authorizer: GoalGraphAuthorizer | None = None,
+    authority_binding_authorizer: AuthorityBindingAuthorizer | None = None,
     goal_gap_config: SemanticExecutionConfig | None = None,
     goal_outcome_authorizer: GoalGapAuthorizer | None = None,
     goal_outcome_observation_authorizer: GoalDeclarationAuthorizer | None = None,
@@ -352,6 +355,12 @@ def compose_runtime(
             reader_authorizer=goal_graph_reader_authorizer,
         ),
         authority_bindings=authority_bindings,
+        authority_binding_service=AuthorityBindingService(
+            retrieval=retrieval,
+            goals=goals,
+            store=authority_bindings,
+            authorizer=authority_binding_authorizer,
+        ),
         goal_clarifications=GoalClarificationService(
             connect,
             answering=answering,

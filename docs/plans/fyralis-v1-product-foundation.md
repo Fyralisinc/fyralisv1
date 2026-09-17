@@ -45,9 +45,10 @@ historical receipts and migrations permanently.
 
 ## Next authorized slice
 
-Define and prove structured Gap conditions, sparse Goal relationships, and Routes with one shared
-Goal example before adding persistence. These are core semantic extensions; Attention, notifications,
-scenarios, delegation, and command interpretation remain product work after that core gate.
+Define and prove sparse Goal relationships and Routes with one shared Goal example before adding
+persistence. Gap remains a versioned natural-language question/answer synthesis; it has no fixed
+structured-condition schema. Attention, notifications, scenarios, delegation, and command
+interpretation remain product work after that core gate.
 
 ### Goal graph core gate — complete
 
@@ -106,3 +107,13 @@ visible Evidence that supports the authority. It is never inferred from a title.
 proof rejects missing Goal/Evidence/Person references and proves idempotent replay. Waiting-on-You,
 delegation, notification recipients, and decision commits may consume this authority, but none is
 created merely by storing a binding.
+
+### External authority command — complete
+
+The product host now accepts authenticated `PUT /goals/{goal}/authority/{binding}` declarations.
+The path Goal must appear in the binding and the path binding identifier must exactly match it. The
+server derives the principal from the bearer credential and requires separately configured authority
+edit scope for every named Goal; the request cannot grant itself permission. The store then verifies
+the target Goals, supporting Evidence, and canonical Person subject through the existing
+access-scoped stores before writing a versioned, idempotent record. This adds no inferred authority,
+no Waiting-on-You item, notification, decision, or delegation behavior.

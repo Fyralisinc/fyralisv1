@@ -1,3 +1,10 @@
+from fyralis.app.authority_binding_http import AuthorityBindingHttpApp
+from fyralis.app.authority_bindings import (
+    AuthorityBindingAuthorizer,
+    AuthorityBindingDenied,
+    AuthorityBindingService,
+    AuthorityBindingWriteRequest,
+)
 from fyralis.app.compose import (
     RuntimeApplication,
     compose_runtime,
@@ -57,6 +64,11 @@ from fyralis.app.identity_ingestion import IdentityIngestionResult, SourceIdenti
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 
 __all__ = [
+    "AuthorityBindingAuthorizer",
+    "AuthorityBindingDenied",
+    "AuthorityBindingHttpApp",
+    "AuthorityBindingService",
+    "AuthorityBindingWriteRequest",
     "CreateGoalRequest",
     "GapInquiryAdmission",
     "GapSupportingQuestion",

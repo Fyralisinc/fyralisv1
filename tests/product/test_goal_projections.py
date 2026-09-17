@@ -56,6 +56,7 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
         actor_object_id=actor.object_id,
         declaration_owner_object_ids=frozenset({owner.object_id}),
         graph_owner_object_ids=frozenset({owner.object_id}),
+        authority_binding_owner_object_ids=frozenset({owner.object_id}),
         product_goal_owner_object_ids=frozenset({owner.object_id}),
     )
     runtime = compose_runtime(
@@ -65,6 +66,7 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
         goal_gap_reader_authorizer=policy.product_goal_authorizer,
         goal_graph_reader_authorizer=policy.product_goal_authorizer,
         goal_graph_authorizer=policy.graph_authorizer,
+        authority_binding_authorizer=policy.authority_binding_authorizer,
     )
     app = ProductGoalApiHttpApp(runtime, bearer_secret=SecretStr(TOKEN), policy=policy)
 
@@ -131,6 +133,26 @@ def test_product_host_lists_and_focuses_explicitly_declared_goals(connection_fac
     )
     assert route_status == 200
     assert route["version"] == 1
+
+    authority_status, authority = invoke(
+        app,
+        path=f"/goals/{goal_id}/authority/atlas-approval",
+        method="PUT",
+        body={
+            "command_id": "authorize-alex",
+            "expected_version": 0,
+            "binding": {
+                "binding_id": "atlas-approval",
+                "subject_object_id": str(actor.object_id),
+                "scope": "approval",
+                "target_goal_ids": [goal_id],
+                "rationale": "Alex is the recorded approver.",
+                "basis_evidence_ids": [created["evidence_id"]],
+            },
+        },
+    )
+    assert authority_status == 200
+    assert authority["version"] == 1
 
     status, index = invoke(app, path="/goals")
     assert status == 200
@@ -208,4 +230,23 @@ def test_product_goal_index_requires_explicit_server_scope(connection_factory):
     )
     assert graph_status == 403
     assert graph_body == {"error": "goal_graph_denied"}
+    authority_status, authority_body = invoke(
+        app,
+        path="/goals/goal-one/authority/forged-approval",
+        method="PUT",
+        body={
+            "command_id": "forged-authority-write",
+            "expected_version": 0,
+            "binding": {
+                "binding_id": "forged-approval",
+                "subject_object_id": "forged-person",
+                "scope": "approval",
+                "target_goal_ids": ["goal-one"],
+                "rationale": "This host has no authority grant.",
+                "basis_evidence_ids": ["forged-evidence"],
+            },
+        },
+    )
+    assert authority_status == 403
+    assert authority_body == {"error": "authority_binding_denied"}
     assert not provider.requests

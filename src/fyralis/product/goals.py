@@ -11,6 +11,7 @@ from uuid import uuid4
 from pydantic import SecretStr
 
 from fyralis.app import (
+    AuthorityBindingHttpApp,
     GoalApiHttpApp,
     GoalGapDenied,
     GoalGapRead,
@@ -440,6 +441,10 @@ class ProductGoalApiHttpApp:
             runtime.goal_graphs,
             authenticate=self._legacy.authenticate,
         )
+        self._authority = AuthorityBindingHttpApp(
+            runtime.authority_binding_service,
+            authenticate=self._legacy.authenticate,
+        )
 
     async def __call__(
         self,
@@ -460,5 +465,8 @@ class ProductGoalApiHttpApp:
             path_parts = str(scope.get("path", "")).split("/")
             if len(path_parts) == 5 and path_parts[3] in {"relations", "routes"}:
                 await self._graph(scope, receive, send)
+                return
+            if len(path_parts) == 5 and path_parts[3] == "authority":
+                await self._authority(scope, receive, send)
                 return
         await self._legacy(scope, receive, send)
