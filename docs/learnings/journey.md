@@ -11443,3 +11443,17 @@ The complete 1,259-test repository collection was also allowed to finish. It pas
 117 older evaluation/script tests failed on absent checked-out `artifacts/evaluation` corpora,
 preserved live receipts or frozen preflight bytes. None belongs to ER, Object identity, migrations,
 application composition or workflows. Those historical inputs were not reconstructed or weakened.
+
+## 2026-09-17 — Consolidated hybrid ER replacement begins
+
+The accepted successor to M12 removes human review from active ER composition and contracts the
+current decision surface to resolved or ambiguous. Exact identifiers retain priority while typed
+lexical, fuzzy and pinned embedding similarity join the deterministic candidate ensemble.
+Persistent ambiguous cases may be scheduled in batches, but each LLM call receives only one
+mention and its bounded local candidates; every response remains nonauthoritative until a
+deterministic post-model gate validates the frozen Evidence and identity chain.
+
+The implementation is divided into five independently committed chunks covering architecture,
+candidate generation, ambiguity/LLM persistence, runtime/promotion cutover and final integration
+proof. Historical review migrations and receipts remain audit evidence, `ObjectRegistry` remains
+the sole canonical writer, and no live-model, deployment or production claim is part of this work.

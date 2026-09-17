@@ -7276,3 +7276,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Cross-source coactivity is not an identity bridge. Slack, Jira and GitHub native IDs stay distinct
   unless trusted Evidence connects them; verified native identities may promote, generic person
   names may reuse contained provisionals and unsupported project-name similarity stays unresolved.
+
+## DEC-20260917-261 — Replace active human review with contained hybrid ambiguity resolution
+
+- Status: accepted for implementation; provider-free mechanics, integration proof and production
+  activation remain distinct.
+- Active state: every current resolution presents only `resolved` or `ambiguous`. Exact,
+  lexical, fuzzy and embedding techniques contribute versioned candidate evidence. Authoritative
+  identifiers and conflicts remain outside weighted scoring.
+- Model boundary: an ambiguity dispatcher releases one case per LLM request. A scheduling batch
+  never becomes shared semantic context. Model output is nonauthoritative and must pass the same
+  access, span, kind, candidate, conflict, cutoff and predecessor checks as deterministic output.
+- Lifecycle: a resolved effect selects an existing Object, observes/forms a provisional identity,
+  or promotes through one verified native identifier or qualified independent Evidence.
+  `ObjectRegistry` remains the only canonical writer and provisionals remain invisible to
+  canonical consumers.
+- Review cleanup: active composition stops opening and recovering human-review cases. Historical
+  review migrations, records, binding provenance and readers remain immutable audit evidence until
+  a separate evidence-backed deletion gate proves they have no compatibility responsibility.
+- Derived similarity: the first executable fuzzy/embedding core operates over the existing bounded
+  identity snapshot with a pinned embedding transport and exact cosine reranking. A second durable
+  ER vector-index lifecycle is not introduced before a concrete scale failure requires it.
+- Evidence: `docs/plans/fyralis-v1-consolidated-hybrid-er-implementation-plan.md` and
+  `docs/architecture/fyralis-consolidated-er-flow.drawio`.

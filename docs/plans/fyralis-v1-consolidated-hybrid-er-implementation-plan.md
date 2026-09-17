@@ -1,0 +1,173 @@
+# Fyralis v1 consolidated hybrid entity-resolution implementation plan
+
+## Status and objective
+
+- Status: accepted implementation plan, started 2026-09-17.
+- Parent implementation: M0-M12 in
+  `docs/plans/fyralis-v1-zero-seed-entity-resolution-implementation-plan.md`.
+- Architecture: `docs/architecture/fyralis-consolidated-er-flow.drawio`.
+- Objective: replace the active human-review branch with a two-state
+  `resolved | ambiguous` flow, add deterministic lexical/fuzzy/embedding candidate evidence,
+  persist isolated LLM ambiguity decisions, and permit the two automatic provisional-promotion
+  paths selected by the user.
+- Evaluation boundary: this change adds executable component and integration proof, but no new
+  benchmark corpus, live-model quality claim, deployment or production activation.
+
+## Non-negotiable boundaries
+
+1. Canonical Evidence is persisted before extraction or resolution.
+2. Native source identifiers outrank every lexical, fuzzy, embedding or LLM signal.
+3. Authoritative conflicts are vetoes, never negative weights.
+4. Lexical, fuzzy and embedding techniques produce candidate evidence; none writes an Object.
+5. Each LLM request contains exactly one ambiguous mention and its bounded local candidates.
+   Batching controls scheduling only; unrelated cases never share prompt context.
+6. Every LLM output passes deterministic schema, access, span, candidate-membership, kind,
+   conflict, cutoff and expected-predecessor checks before any effect.
+7. Active resolution exposes only `RESOLVED` and `AMBIGUOUS`. Detailed reason/effect codes remain
+   internal and historical records remain readable.
+8. A provisional identity remains outside canonical consumers until promotion.
+9. Promotion has exactly two automatic paths:
+   - path 1: one verified, profile-authorized native identifier with no conflict;
+   - path 2: qualified independent Evidence with stable kind, required source-item/source diversity
+     and no conflict.
+10. `ObjectRegistry` remains the sole canonical Object and binding writer.
+11. Unchanged ambiguous context is not repeatedly sent to the LLM; new Evidence or a versioned
+    policy/model change is required.
+12. No database transaction spans extraction, embedding transport or an LLM call.
+
+## Human-sized implementation chunks
+
+### C1 — Architecture and replacement contract
+
+Deliver:
+
+- consolidated and detailed Draw.io diagrams;
+- this implementation plan;
+- explicit lifecycle and cleanup ownership;
+- a material decision record.
+
+Commit: `Document consolidated hybrid ER implementation`.
+
+### C2 — Deterministic candidate ensemble
+
+Deliver:
+
+- typed lexical and bounded fuzzy generators using standard-library deterministic algorithms;
+- an injected provider-neutral embedding transport;
+- bounded mention-context and Evidence-backed identity-profile construction;
+- exact cosine re-scoring and stable top-K union with existing exact/provisional candidates;
+- generator/model/input digests and raw similarity provenance;
+- pure tests for order stability, homonyms, short-token restraint, authoritative precedence and
+  embedding-only recall.
+
+No candidate score gains canonical authority. The first executable core scores the existing frozen
+Object identity snapshot in-process. A separately persisted vector projection is deliberately not
+added until a demonstrated scale requirement justifies a second ER index lifecycle.
+
+Commit: `Add deterministic fuzzy and embedding candidates`.
+
+### C3 — Durable ambiguity and isolated LLM adjudication
+
+Deliver:
+
+- `ResolutionState = resolved | ambiguous` and stable ambiguity reason contracts;
+- one durable ambiguity case per mention/candidate snapshot;
+- count-or-age dispatch eligibility;
+- a single-case LLM adjudicator port and strict typed categories:
+  `existing_object | same_provisional | new_identity | ambiguous | conflict`;
+- immutable attempt/output receipts;
+- a deterministic post-LLM validator;
+- replay, unchanged-context suppression, access and case-isolation tests.
+
+The dispatcher may release several calls in one run, but invokes the adjudicator once per case.
+
+Commit: `Add isolated LLM ambiguity adjudication`.
+
+### C4 — Runtime cutover and automatic promotion
+
+Deliver:
+
+- active runtime maps every observation to only `RESOLVED` or `AMBIGUOUS`;
+- deterministic success and valid LLM outcomes share one resolved-effect router;
+- existing Object selection binds through `ObjectRegistry`;
+- same/new provisional outcomes observe or form contained identities;
+- ambiguous outcomes enqueue cases and never open human review;
+- promotion path 2 admits qualified independent Evidence as well as path 1 verified native identity;
+- active composition no longer constructs, exposes or recovers `ReviewService`;
+- historical review contracts, tables, rows and readers remain preserved for audit;
+- PostgreSQL replay, crash-gap, access, promotion and no-review-production tests.
+
+Commit: `Cut ER runtime to two-state automatic resolution`.
+
+### C5 — Integration, cleanup and closeout
+
+Deliver:
+
+- global producer/consumer audit for review and superseded runtime dispositions;
+- migration replay and public-contract updates;
+- focused ER/Object/app/workflow tests, Ruff and strict mypy;
+- current-position, journey, decision, learning and TODO updates where materially required;
+- exact inventory of active removal versus historical compatibility retention.
+
+Commit: `Close consolidated hybrid ER integration`.
+
+## Significant-change lifecycle
+
+### Added
+
+- lexical/fuzzy/embedding candidate evidence and provider-neutral embedding port;
+- two-state active resolution contract;
+- durable ambiguity, LLM attempt and validated decision records;
+- isolated LLM dispatcher/adjudicator port;
+- automatic independent-Evidence promotion authorization.
+
+### Modified
+
+- candidate generation, scoring and provenance;
+- ER runtime orchestration, telemetry and composition;
+- provisional formation/observation/promotion routing;
+- Object binding provenance only where a validated LLM selection reaches an existing Object;
+- migrations, public contracts, tests and architecture documentation.
+
+### Superseded in active runtime
+
+- `REVIEW_PENDING` as an active runtime outcome;
+- automatic creation and recovery of review cases;
+- reviewer-owned promotion as a current resolution dependency;
+- exact/initials-only candidate generation as the complete deterministic candidate ensemble.
+
+### Retired from composition
+
+- `ReviewService` construction and exposure in `EntityResolutionApplication`;
+- pending-review recovery during Evidence processing.
+
+### Deleted
+
+- No historical migration, review row, receipt, binding provenance or compatibility reader.
+- Review implementation code is deleted only if the final producer/consumer audit proves it has no
+  historical read/replay responsibility. Otherwise it remains uncomposed and explicitly legacy.
+
+### Deliberately preserved
+
+- external `EvidenceCandidate`, canonical Evidence and source-profile contracts;
+- all M0-M12 migrations, frozen artifacts, receipts and binding history;
+- exact identifier precedence, kind/access/temporal gates and expected-predecessor safety;
+- provisional containment and append-only resolution history;
+- `ObjectRegistry` as sole canonical writer;
+- CompanyYear compatibility path under TODO-20260903-069;
+- production inactivity.
+
+## Completion gate
+
+The work is complete only when:
+
+- each chunk is committed independently;
+- active composition has no human-review producer or recovery path;
+- the deterministic ensemble includes exact, lexical, fuzzy and embedding evidence;
+- ambiguous cases are durable, isolated and LLM outputs are deterministically validated;
+- both promotion paths pass focused PostgreSQL proof;
+- historical review data remains readable;
+- focused tests, migration replay, Ruff and strict mypy pass;
+- unrelated user changes remain unmodified; and
+- the completed branch is pushed and a pull request is opened.
+
