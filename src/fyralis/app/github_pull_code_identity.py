@@ -55,17 +55,7 @@ class GitHubPullCodeOidcConfigV1(Contract):
     def issuer_is_origin_like_https_url(cls, value: str | None) -> str | None:
         if value is None:
             return value
-        parsed = urlsplit(value)
-        if (
-            parsed.scheme != "https"
-            or not parsed.hostname
-            or parsed.username is not None
-            or parsed.password is not None
-            or parsed.query
-            or parsed.fragment
-        ):
-            raise ValueError("OIDC issuer must be an https URL without credentials or query")
-        return value
+        return _validated_oidc_issuer_url_v1(value)
 
     @model_validator(mode="after")
     def enabled_configuration_is_complete_and_unambiguous(self) -> "GitHubPullCodeOidcConfigV1":
@@ -204,6 +194,21 @@ def oidc_token_key_id_v1(token: str) -> str:
         raise OidcAuthenticationError("OIDC caller authentication failed") from None
 
 
+def oidc_token_untrusted_issuer_v1(token: str) -> str:
+    """Return an allowlist-routing hint; the selected verifier must authenticate the token."""
+
+    try:
+        if type(token) is not str or not token or len(token.encode("utf-8")) > _MAX_TOKEN_BYTES_V1:
+            raise ValueError("token")
+        _, claims = _strict_jwt_json(token)
+        issuer = claims.get("iss")
+        if type(issuer) is not str:
+            raise ValueError("issuer")
+        return _validated_oidc_issuer_url_v1(issuer)
+    except Exception:
+        raise OidcAuthenticationError("OIDC caller authentication failed") from None
+
+
 def _validated_configuration(
     configuration: GitHubPullCodeOidcConfigV1,
 ) -> GitHubPullCodeOidcConfigV1:
@@ -212,6 +217,29 @@ def _validated_configuration(
     return GitHubPullCodeOidcConfigV1.model_validate(
         configuration.model_dump(mode="python"), strict=True
     )
+
+
+def _validated_oidc_issuer_url_v1(value: str) -> str:
+    parsed = urlsplit(value)
+    try:
+        _ = parsed.port
+    except ValueError as error:
+        raise ValueError("OIDC issuer port is invalid") from error
+    if (
+        not value
+        or len(value) > 1024
+        or value != value.strip()
+        or any(ord(character) < 32 or ord(character) == 127 for character in value)
+        or "\\" in value
+        or parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError("OIDC issuer must be an https URL without credentials or query")
+    return value
 
 
 def _validated_jwks(jwks: OidcJwksV1) -> OidcJwksV1:

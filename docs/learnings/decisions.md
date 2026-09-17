@@ -9277,3 +9277,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   one bounded request seam. TLS termination, client-IP trust, request-rate limits, browser/session
   or service-account semantics, CSRF/CORS policy, provider claims and deployment remain one later
   external composition gate rather than implied behavior.
+
+## DEC-20260917-313 — Route multi-company tokens only to exact preconfigured issuers
+
+- Status: accepted and implemented for the provider-free GH-J24-local boundary only; no identity
+  broker/provider, login flow, persistent tenant registry, listener, workload or activation is
+  approved.
+- Authority: on 2026-09-17 the project/change owner confirmed Fyralis has no current IdP and must
+  support multiple companies with different identity systems, then directed continuation with the
+  recommended approach. No external identity or security approval is claimed.
+- Decision: add one disabled federation registry containing exact enabled GH-J20 configurations
+  and an exactly matching service set. Use the token's bounded duplicate-free `iss` only to select
+  an already-constructed exact issuer service; never derive a URL, tenant, audience or fallback
+  from it. Require the selected service to perform unchanged complete token verification. Retain
+  `org_id` as the only current organization contract rather than making claim names configurable.
+- Reason: a single fixed issuer cannot serve a multi-company SaaS, but treating an unsigned issuer
+  or provider-shaped tenant claim as authority creates SSRF and cross-tenant substitution. Generic
+  configurable claim names would hide provider semantics that have not been qualified.
+- Consequences: multiple exact issuers and tenants can share one request boundary without trusting
+  a tenant/provider header or weakening verification. A future identity broker must normalize a
+  stable `org_id`, or each direct provider needs an explicit reviewed organization profile.
+  Provider onboarding, registry persistence/revocation, login/session behavior and deployment
+  remain external gates.

@@ -2170,3 +2170,34 @@ service-account grants, terminate TLS, rate-limit network clients, open a listen
 release roles, secrets or workload credentials, or activate code retrieval. Those properties must
 be defined together with the actual provider and deployed edge; local request parsing is not a
 production endpoint claim.
+
+## 61. GH-J24 local multi-company issuer federation
+
+GH-J24-local is complete on 2026-09-17 as the disabled provider-neutral routing layer required by
+Fyralis's multi-company product shape. One strict federation configuration contains up to 1,000
+exact enabled GH-J20 issuer configurations. Each retains its own HTTPS issuer, audience and
+organization-to-internal-tenant allowlist. Issuers must be unique; the bound decision-service set
+must match the configured set exactly, with no default or fallback service. One tenant may be
+deliberately reachable through more than one distinct issuer, while identity remains derived from
+the exact verified issuer plus subject.
+
+The router parses a bounded duplicate-free JWT only far enough to read `iss`. That value is
+explicitly untrusted and may select only a preconstructed in-memory service for an exact allowlisted
+issuer. It cannot create configuration, initiate discovery, choose a tenant, change an audience or
+construct a provider URL. The selected GH-J20 service must still obtain its configured keys and
+verify the complete signature, issuer, audience, time, subject and organization before current
+GH-J18 authority can be evaluated. A token declaring issuer A but signed by issuer B therefore
+reaches A's verifier and fails; it is never retried against B.
+
+The existing GH-J23 handler accepts this federated service without a tenant/provider request
+header. Provider-free tests prove independent tenant routing, cross-issuer key-substitution
+rejection, duplicate/malformed/unregistered issuer rejection, disabled behavior and exact service
+inventory. No network or database change is needed for the router itself.
+
+GH-J20 currently requires the verified claim name `org_id`. Supporting different upstream company
+identity systems therefore requires either a later selected federation broker that issues the
+Fyralis claim contract or separately qualified provider profiles that establish an immutable
+organization identifier. Email domain, display name and arbitrary configurable claim names must
+not silently become tenant authority. This boundary does not select such a broker/provider, add
+login/PKCE/session behavior, persist tenant configuration, fetch keys, open a listener, add a
+workload or activate retrieval.

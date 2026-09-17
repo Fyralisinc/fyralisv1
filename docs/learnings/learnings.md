@@ -5929,3 +5929,14 @@ have admitted unwanted Python coercions.
 Future guardrail: first parse JSON with a duplicate-member hook, then re-encode that already-checked
 value and use strict JSON-mode contract validation. This retains wire-format enum/string semantics,
 closed fields and strict numbers without sacrificing duplicate-key rejection.
+
+## LRN-20260917-CODE-INDEX-29 — Unverified issuer is routing input, never federation authority
+
+Multi-issuer JWT verification must inspect `iss` before it knows which key set can authenticate the
+token. That unavoidable first read is attacker-controlled. Using it to create discovery URLs,
+tenant mappings or provider clients would turn authentication into SSRF or cross-tenant authority.
+
+Future guardrail: parse the routing claim with the same token/JSON bounds, match it exactly against
+an immutable configured issuer set, and run complete verification in only that selected issuer's
+service. Never try other issuers after signature failure. Keep provider-specific organization claim
+semantics explicit; similar-looking email/domain/name claims are not interchangeable tenant IDs.

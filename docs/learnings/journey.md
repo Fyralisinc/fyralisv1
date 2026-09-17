@@ -96,7 +96,9 @@ dated journey entries are append-only and preserve what happened, including mist
   redirects, bounded reads and content-free failures, proved against a disposable local TLS server.
   GH-J23-local adds one still-disabled pure bearer HTTP request handler that sends only strict
   identity/command contracts into that authenticated governed chain and returns content-free
-  outcomes. It has no live identity provider, network listener, release role or workload;
+  outcomes. GH-J24-local adds a disabled exact-issuer federation registry so different companies
+  may use separately configured OIDC issuers without trusting token-selected URLs, providers or
+  tenants. It has no live identity broker/provider, network listener, release role or workload;
   GH-J14/GH-J15 are unchanged and retrieval is not activated.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
@@ -16309,3 +16311,37 @@ Lifecycle accounting:
 
 Validation and exact limitations are recorded in
 `docs/reports/github-pull-code-oidc-http-20260917.md`. No external system was touched.
+
+## 2026-09-17 — Completed GH-J24-local multi-company issuer federation
+
+The project/change owner clarified that Fyralis has no current identity provider and must serve
+companies using different identity systems. Tests were written first and failed because no
+federation router or bounded untrusted-issuer extractor existed. The new strict disabled registry
+requires exact enabled GH-J20 configurations and an exactly matching issuer-service set. A bounded
+duplicate-free unverified `iss` can only select one existing service; that service still verifies
+the complete token and there is no fallback.
+
+Provider-free tests prove two issuer/audience/organization configurations route to separate tenants,
+the existing HTTP handler needs no tenant/provider header, cross-issuer key substitution fails,
+and malformed, duplicate or unregistered issuers cause no service call. Review kept `org_id` fixed:
+support for upstream providers with different claims requires an identity broker that normalizes
+the Fyralis contract or a separately qualified explicit provider profile.
+
+Lifecycle accounting:
+
+- Added: one disabled federation configuration/router, one bounded issuer-routing helper, focused
+  multi-issuer/security tests, one decision, one reusable federation lesson and the GH-J24 report.
+- Modified: GH-J20's issuer validator is reused by the untrusted routing helper; its verification
+  and principal semantics are unchanged. The GitHub plan and state/deferred records describe the
+  multi-company boundary.
+- Superseded: the single-issuer service only as the proposed outer deployment shape; each instance
+  remains the exact verifier behind federation and all existing callers remain compatible.
+- Retired or deleted: nothing; no active/deployed identity route existed.
+- Preserved: GH-J23 request behavior, discovery/HTTPS, governed commands/database, schemas, release
+  roles, Helm, GitHub acquisition/custody, Evidence, graph/search, model and Think.
+- Deferred: broker/direct-provider choice and organization-claim qualification, tenant-registry
+  persistence/revocation, login/session flow, listener/ingress/network controls, workload
+  credentials/roles, immutable audit, production custody and activation remain TODO-20260916-087.
+
+Validation and exact limitations are recorded in
+`docs/reports/github-pull-code-oidc-federation-20260917.md`. No external system was touched.
