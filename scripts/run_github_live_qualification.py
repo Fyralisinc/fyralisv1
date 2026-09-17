@@ -274,7 +274,7 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         producer_versions=ProducerVersionsV1(
             connector_version="github-live-v1",
             parser_version="github-rest-v1",
-            normalizer_version="github-work-v1",
+            normalizer_version="github-work-v2",
         ),
         normalized_at=now,
     )
@@ -294,8 +294,9 @@ def _run(args: argparse.Namespace) -> dict[str, object]:
         payload = envelope.root.payload
         if not isinstance(payload, EvidenceSnapshotPayloadV1):
             raise ValueError("GitHub normalizer produced a non-Evidence snapshot")
-        prefix = payload.source_item_key.split("/", 1)[0]
-        resource_counts[_RESOURCE_KIND_BY_SOURCE_PREFIX[prefix]] += 1
+        source_item_parts = payload.source_item_key.split("/")
+        if len(source_item_parts) == 2:
+            resource_counts[_RESOURCE_KIND_BY_SOURCE_PREFIX[source_item_parts[0]]] += 1
         normalized_digests.append(digest)
     stored = {path.stem for path in normalized_root.glob("*.json")}
     if stored != set(normalized_digests):

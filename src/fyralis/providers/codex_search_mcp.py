@@ -128,6 +128,7 @@ class CodexSearchMcpServer:
         self._execution_lock = Lock()
         self._call_ordinal = 0
         self._code_call_count = 0
+        self._completed_code_call_count = 0
         self._maximum_code_searches = maximum_code_searches
         self._socket: socket.socket | None = None
         self._server: Server | None = None
@@ -252,6 +253,7 @@ class CodexSearchMcpServer:
                             **summary,
                         )
                         self._emit_code_receipt(ordinal, summary)
+                        self._completed_code_call_count += 1
                         return payload
                     except (FyralisError, ValueError, RuntimeError, OSError) as error:
                         code = getattr(error, "code", None)
@@ -274,6 +276,10 @@ class CodexSearchMcpServer:
         if self._socket is None:
             raise RuntimeError("MCP server has not started")
         return int(self._socket.getsockname()[1])
+
+    @property
+    def code_call_count(self) -> int:
+        return self._completed_code_call_count
 
     @property
     def url(self) -> str:

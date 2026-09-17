@@ -2333,8 +2333,30 @@ types from the validated relationship and source-item shape after rejecting sour
 candidates. No schema, migration, dependency, production transport or Think activation is added.
 
 The contract intentionally changes canonical bytes for newly adapted authored Evidence because the
-trusted signal type is part of its attributes. There is no dual-read compatibility path: pre-GH-K4
+trusted signal type is part of its attributes. This contract is explicitly `github-work-v2`; there
+is no dual-read compatibility path: pre-GH-K4
 local trial databases are disposable and must be rebuilt, while historical receipts remain
 unchanged evidence. A subsequent GH-K5 comparison must use fresh isolated databases, equal inputs
 and budgets, a genuinely code-dependent case, and actual code-tool receipts before claiming graph
 value.
+
+## 67. GH-K5 measured code-context execution
+
+GH-K5 bumps the GitHub company lane to State-only prompt v52 and keeps protocol v34. Optional mode
+now tells the model to use code Search when material GitHub Evidence leaves an implementation claim
+unresolved. A separate mutually exclusive evaluation switch, `--require-code-context`, makes an
+A/B candidate fail closed if it finalizes without calling `search_code`; default operation remains
+optional.
+
+Two optional sanitized pairs completed but still made zero code calls. The retained required-context
+candidate made one search, received seven exact-commit excerpts spanning `src/retry.py` and
+`src/checkpoint.py`, completed in one provider call and persisted six Evidence-grounded entries.
+The equal Evidence-only control completed in one call and persisted two attributed entries. The
+candidate preserved the code-as-context boundary: it recorded provider facts and reports but left
+the implementation assessment unresolved rather than using code as canonical operation basis.
+
+This is a positive end-to-end operational proof and preliminary quality signal, not a general graph
+uplift result. Natural optional tool uptake remains unproved, as do repetition, company data,
+multi-Repository selection, precise call/impact semantics and production operation. Exact results
+and receipt digests are in
+`docs/reports/github-think-code-context-ablation-20260917-v2.md`.

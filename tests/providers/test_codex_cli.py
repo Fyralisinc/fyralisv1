@@ -294,6 +294,45 @@ def test_inline_provider_enables_code_search_only_when_trusted_executor_is_injec
     assert any("enabled_tools" in item and "search_code" in item for item in command)
     assert "`search_code` returns non-canonical implementation context" in prompt
     assert "cannot independently justify a State mutation" in prompt
+    assert (
+        "If material GitHub Evidence makes an implementation claim" in prompt
+        and "search_code before finalizing that claim" in prompt
+    )
+    required = CodexCliProvider(
+        CodexCliConfig(),
+        code_search_executor=lambda value: SimpleNamespace(
+            model_dump=lambda **_: {"questions": list(value.questions), "excerpts": []}
+        ),
+        require_code_search=True,
+    ).render_prompt(_inline_request())
+    assert "You must call search_code at least once" in required
+
+
+def test_required_code_search_fails_closed_when_model_skips_tool() -> None:
+    def tool_runner(command, prompt, workspace, timeout, environment):  # type: ignore[no-untyped-def]
+        del prompt, timeout, environment
+        _output_path(command).write_text(
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            encoding="utf-8",
+        )
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    provider = CodexCliProvider(
+        CodexCliConfig(),
+        tool_runner=tool_runner,
+        code_search_executor=lambda value: SimpleNamespace(
+            model_dump=lambda **_: {"questions": list(value.questions), "excerpts": []}
+        ),
+        require_code_search=True,
+    )
+
+    with pytest.raises(CodexCliProtocolError, match="required code Search"):
+        provider.deliberate_with_search(_inline_request(), lambda _: pytest.fail("unused"))
+
+
+def test_required_code_search_needs_trusted_executor() -> None:
+    with pytest.raises(ValueError, match="injected code Search executor"):
+        CodexCliProvider(CodexCliConfig(), require_code_search=True)
 
 
 def test_inline_provider_model_can_request_code_and_receive_exact_context() -> None:
@@ -353,6 +392,7 @@ def test_inline_provider_model_can_request_code_and_receive_exact_context() -> N
         CodexCliConfig(),
         tool_runner=tool_runner,
         code_search_executor=execute_code,
+        require_code_search=True,
     )
 
     response = provider.deliberate_with_search(_inline_request(), lambda _: pytest.fail("unused"))

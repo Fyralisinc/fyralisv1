@@ -318,7 +318,7 @@ class GitHubTrialImporterV1:
             self._connect,
             ledger,
             clock=self._clock.now,
-            accepted_normalizer_version="github-work-v1",
+            accepted_normalizer_version="github-work-v2",
             source_grounding_policy_version="github-repository-v1",
         )
         corpus = hashlib.sha256()

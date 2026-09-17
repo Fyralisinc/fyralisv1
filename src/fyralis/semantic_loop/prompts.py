@@ -19,7 +19,7 @@ PROMPT_VERSION = "semantic-state-backed-answering-v47"
 PROTOCOL_VERSION = "capability-calls-v20"
 STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v50"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v33"
-INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v51"
+INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v52"
 INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v34"
 
 

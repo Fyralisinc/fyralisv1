@@ -80,7 +80,7 @@ def versions() -> ProducerVersionsV1:
     return ProducerVersionsV1(
         connector_version="github-provider-free-v1",
         parser_version="github-rest-v1",
-        normalizer_version="github-work-v1",
+        normalizer_version="github-work-v2",
     )
 
 

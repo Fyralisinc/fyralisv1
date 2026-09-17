@@ -162,7 +162,7 @@ def test_live_runner_seals_raw_and_normalized_artifacts_without_model_or_databas
         "tree_count": 20,
         "tree_truncated": False,
     }
-    assert receipt["normalized_count"] == 5
+    assert receipt["normalized_count"] == 8
     assert receipt["resource_counts"] == {
         "issue": 1,
         "issue_comment": 1,
@@ -174,7 +174,7 @@ def test_live_runner_seals_raw_and_normalized_artifacts_without_model_or_databas
     assert receipt["history"]["qualification"] == (
         "all open work plus approved closed window and complete selected threads"
     )
-    assert len(tuple((output / "normalized").glob("*.json"))) == 5
+    assert len(tuple((output / "normalized").glob("*.json"))) == 8
     assert (output / "capture" / "manifest.json").is_file()
     assert "credential_logged=false" in capsys.readouterr().out
 

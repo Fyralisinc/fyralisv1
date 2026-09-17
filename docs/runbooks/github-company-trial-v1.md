@@ -7,9 +7,12 @@ explicitly acknowledged step because it sends selected Evidence and any model-re
 code excerpts to the configured model provider.
 
 For a controlled A/B on two independently composed identical databases, add
-`--evidence-only-control` to one arm. The flag keeps the v51/v34 Evidence/Memory Think path but does
+`--evidence-only-control` to one arm. The flag keeps the v52/v34 Evidence/Memory Think path but does
 not register `search_code`; all other live gates and composition inputs remain mandatory. Never run
 both arms sequentially against one database because the first arm consumes the pending batch.
+For a graph-value assay, add `--require-code-context` only to the code-enabled arm. That
+evaluation-only switch fails closed if the model finalizes without using `search_code`; it is
+mutually exclusive with the control flag. Default company operation keeps code Search optional.
 
 ## Prerequisites
 
@@ -142,7 +145,7 @@ company trial even when a receipt exists.
 ## Current graph boundary
 
 The compose stage builds and aligns the exact-commit Level-1 structural graph. During the live
-State-only v51/v34 turn, the model receives its normal Evidence/State context first. It may call the
+State-only v52/v34 turn, the model receives its normal Evidence/State context first. It may call the
 private `search_code` tool at most twice per model session, with one to four bounded questions per
 call. Fyralis—not the model—selects the
 currently readable registered Repository and exact composition commit, searches lexical and exact

@@ -9390,3 +9390,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   pre-GH-K4 disposable trial databases must be rebuilt rather than dual-read or silently rewritten;
   historical receipts remain evidence. No schema, migration, runtime dependency, production
   transport, code-as-Evidence path or admission weakening is introduced.
+
+## DEC-20260917-318 — Separate optional code use from a required-context evaluation gate
+
+- Status: accepted and implemented for GH-K5 sanitized evaluation only; default and production code
+  Search remain optional and unactivated.
+- Authority: on 2026-09-17 the project/change owner directed completion of the GitHub flow and an
+  explicit comparison report after approving the code-as-context model boundary.
+- Decision: bump the State-only Search prompt to v52 and tell code-enabled sessions to search when
+  material GitHub Evidence leaves an implementation claim unresolved. Add a mutually exclusive
+  `--require-code-context` evaluation switch that fails the provider session if it finalizes without
+  at least one `search_code` call. Keep the default optional; keep the Evidence-only control without
+  the tool. Also identify the split GitHub normalized contract as `github-work-v2` and admit only
+  that version in the current company importer.
+- Reason: two equal sanitized comparisons showed that tool availability and ordinary guidance did
+  not cause tool use. A comparison with no code receipt measures only model variance. The explicit
+  evaluation gate proves the complete retrieval path and its effect while making the intervention
+  visible instead of pretending it is natural model behavior.
+- Consequences: the retained candidate produced one exact-commit search, seven cited excerpts and
+  one clean finalization while State remained Evidence-grounded. The result is conditional and
+  preliminary; it does not prove default tool-selection quality or general model uplift. Historical
+  V1 qualifications/receipts remain evidence, but current V2 trials require fresh disposable
+  databases. No code becomes Evidence, no admission rule is relaxed, and no production activation
+  is added.

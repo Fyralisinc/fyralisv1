@@ -170,6 +170,34 @@ def test_cli_requires_explicit_live_model_acknowledgments() -> None:
     assert args.acknowledge_external_model_data_egress is False
     assert args.acknowledge_physical_call_ceiling == 12
     assert args.evidence_only_control is True
+    assert args.require_code_context is False
+
+    required = parser.parse_args(
+        [
+            "think-live-codex",
+            "--qualification-root",
+            "/tmp/qualification",
+            "--database-url-env",
+            "FYRALIS_TEST_DATABASE_URL",
+            "--preflight-receipt",
+            "/tmp/preflight.json",
+            "--preflight-receipt-sha256",
+            "a" * 64,
+            "--composition-receipt",
+            "/tmp/composition.json",
+            "--composition-receipt-sha256",
+            "b" * 64,
+            "--code-context-journal",
+            "/tmp/code-context.jsonl",
+            "--require-code-context",
+            "--output",
+            "/tmp/live.json",
+            "--acknowledge-physical-call-ceiling",
+            "12",
+        ]
+    )
+    assert required.require_code_context is True
+    assert required.evidence_only_control is False
 
 
 def test_code_context_journal_is_private_and_append_only(tmp_path: Path) -> None:
@@ -278,7 +306,7 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
     assert composition["work_ready_routes"] == composition["work_evidence_count"]
     assert (
         preflight_value["controls"]["semantic_config"]["prompt_version"]
-        == "semantic-object-state-only-v51"
+        == "semantic-object-state-only-v52"
     )
     assert (
         preflight_value["controls"]["semantic_config"]["protocol_version"] == "capability-calls-v34"

@@ -82,7 +82,9 @@ dated journey entries are append-only and preserve what happened, including mist
   pass. GH-K3's first sanitized A/B produced no code-tool call and no admitted State. GH-K4 now
   separates human-authored GitHub records from narrow provider lifecycle/disposition projections,
   assigns eight trusted catalog signal types, and preserves code as noncanonical context. The
-  sanitized rerun remains the next gate, so graph-assisted quality is still unproved. GH-J13–J16 and
+  GH-K5 sanitized rerun now proves one required-context code call through seven exact-commit
+  excerpts and Evidence-grounded State. This is a positive operational result and preliminary
+  quality signal; natural optional tool uptake and general uplift remain unproved. GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
   was neither required for the company-data GitHub test nor justified by a shared SaaS control
@@ -16486,3 +16488,32 @@ Lifecycle accounting:
   production gates.
 - Deferred: GH-K5 must run a fresh equal-budget, code-dependent sanitized comparison and obtain
   actual code-tool receipts before any graph-quality claim.
+
+## 2026-09-17 — Completed GH-K5 sanitized graph-assisted Think comparison
+
+The first fresh signal-enabled pair completed with admitted State but again made no code call. A
+second sanitized corpus made the unresolved implementation question explicit; optional mode still
+skipped the tool. The retained candidate therefore used a new evaluation-only required-context
+switch. It called `search_code` once, received seven exact-commit excerpts from the two relevant
+files and completed without repair. The equal control persisted two attributed reports; the
+candidate persisted six entries covering those ideas, all three provider facts, the attributed PR
+claim and a deliberately unresolved implementation assessment. Code never became operation basis.
+
+The required path is an operational pass and preliminary quality signal, not proof that default
+model discretion or repeated company-data runs improve. Five external sanitized calls were used
+across the failed optional attempts and retained candidate. Full results and receipt digests are in
+`docs/reports/github-think-code-context-ablation-20260917-v2.md`.
+
+Lifecycle accounting:
+
+- Added: prompt-v52 code-use guidance, the evaluation-only required-context gate, tests and the v2
+  comparison report.
+- Modified: the current GitHub normalizer/import contract is explicitly `github-work-v2`; the
+  operator runbook documents optional versus required comparison behavior.
+- Superseded: v51 for new inline-Search State-only runs and GitHub work-normalizer V1 for new company
+  trial imports.
+- Retired or deleted: no historical receipt or artifact; failed optional attempts are preserved.
+- Preserved: default optional code Search, Evidence-only control, code-as-context authority,
+  canonical admission, source access, batching, schemas, other sources and every production gate.
+- Deferred: natural tool selection, repeated/blinded model uplift, company data, multi-Repository
+  composition and stronger Rust/Go cross-file/call semantics remain open.

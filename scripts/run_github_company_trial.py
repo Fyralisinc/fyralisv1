@@ -134,10 +134,16 @@ def build_parser() -> argparse.ArgumentParser:
     live.add_argument("--composition-receipt", type=Path, required=True)
     live.add_argument("--composition-receipt-sha256", required=True)
     live.add_argument("--code-context-journal", type=Path, required=True)
-    live.add_argument(
+    comparison = live.add_mutually_exclusive_group()
+    comparison.add_argument(
         "--evidence-only-control",
         action="store_true",
         help="disable search_code for an otherwise identical controlled comparison arm",
+    )
+    comparison.add_argument(
+        "--require-code-context",
+        action="store_true",
+        help="fail the code-enabled evaluation arm unless search_code is used at least once",
     )
     live.add_argument("--output", type=Path, required=True)
     live.add_argument("--batch-limit", type=int)
@@ -553,6 +559,7 @@ def _think_live(args: argparse.Namespace) -> None:
             CodexCliConfig(),
             code_search_executor=coordinator.search,
             code_context_receipt_sink=journal.append,
+            require_code_search=args.require_code_context,
         )
     receipt = TrialLiveThinkControllerV1(
         connection_factory,

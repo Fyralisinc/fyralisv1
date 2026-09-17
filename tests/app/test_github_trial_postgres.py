@@ -125,7 +125,7 @@ def test_github_coordinator_stores_evidence_behind_grounding_readiness(
         connection_factory,
         ledger,
         clock=lambda: instant,
-        accepted_normalizer_version="github-work-v1",
+        accepted_normalizer_version="github-work-v2",
         source_grounding_policy_version="github-repository-v1",
     ).coordinate_github_v1(
         NormalizedDeliveryV1(
@@ -163,16 +163,16 @@ def test_github_import_exactly_grounds_repository_and_source_scoped_actors(
         authority=trusted(),
         active_descriptor=descriptor(),
         receipt_path=receipt_path,
-        limits=TrialImportLimitsV1(assimilation_batch_size=5),
+        limits=TrialImportLimitsV1(assimilation_batch_size=8),
     )
 
-    assert receipt.evidence_count == 5
+    assert receipt.evidence_count == 8
     assert receipt.object_count == 4
-    assert receipt.repository_binding_count == 5
+    assert receipt.repository_binding_count == 8
     assert receipt.actor_binding_count == 5
-    assert receipt.binding_count == 10
-    assert receipt.ready_routes == 5
-    assert _route_counts(postgres_database_url) == (5, 5, 0)
+    assert receipt.binding_count == 13
+    assert receipt.ready_routes == 8
+    assert _route_counts(postgres_database_url) == (8, 8, 0)
     assert "Café retry policy" not in receipt_path.read_text(encoding="utf-8")
     with psycopg.connect(postgres_database_url) as connection:
         references = connection.execute(
@@ -198,7 +198,7 @@ def test_github_import_exactly_grounds_repository_and_source_scoped_actors(
         authority=trusted(),
         active_descriptor=descriptor(),
         receipt_path=receipt_path,
-        limits=TrialImportLimitsV1(assimilation_batch_size=5),
+        limits=TrialImportLimitsV1(assimilation_batch_size=8),
     )
     assert replay == receipt
 
@@ -215,17 +215,17 @@ def test_access_narrowing_parks_ready_routes_and_blocks_preflight(
         authority=trusted(),
         active_descriptor=descriptor(),
         receipt_path=receipt_path,
-        limits=TrialImportLimitsV1(assimilation_batch_size=5),
+        limits=TrialImportLimitsV1(assimilation_batch_size=8),
     )
     narrowed = trusted().model_copy(update={"accepted_repository_access": ()})
     GitHubTrialGrounderV1(connection_factory, clock=FrozenClock(instant)).run(narrowed)
 
-    assert _route_counts(postgres_database_url) == (5, 0, 5)
+    assert _route_counts(postgres_database_url) == (8, 0, 8)
     with pytest.raises(TrialSourceImportError, match="current GitHub access"):
         TrialThinkPlannerV1(connection_factory).freeze(
             receipt_path,
             _sha256(receipt_path),
-            TrialThinkControlsV1(assimilation_batch_size=5),
+            TrialThinkControlsV1(assimilation_batch_size=8),
             tmp_path / "preflight.json",
             github_authority=narrowed,
         )
@@ -237,7 +237,7 @@ def test_access_narrowing_parks_ready_routes_and_blocks_preflight(
         TrialThinkPlannerV1(connection_factory).freeze(
             receipt_path,
             _sha256(receipt_path),
-            TrialThinkControlsV1(assimilation_batch_size=5),
+            TrialThinkControlsV1(assimilation_batch_size=8),
             tmp_path / "allowlist-blocked-preflight.json",
             github_authority=allowlist_narrowed,
         )
@@ -254,12 +254,12 @@ def test_installation_generation_change_parks_previously_ready_routes(
         authority=trusted(),
         active_descriptor=descriptor(),
         receipt_path=tmp_path / "import.json",
-        limits=TrialImportLimitsV1(assimilation_batch_size=5),
+        limits=TrialImportLimitsV1(assimilation_batch_size=8),
     )
 
     GitHubTrialGrounderV1(connection_factory, clock=FrozenClock(instant)).run(trusted(generation=8))
 
-    assert _route_counts(postgres_database_url) == (5, 0, 5)
+    assert _route_counts(postgres_database_url) == (8, 0, 8)
 
 
 def test_github_provider_free_think_uses_current_access_and_exact_objects(
@@ -275,13 +275,13 @@ def test_github_provider_free_think_uses_current_access_and_exact_objects(
         authority=trusted(),
         active_descriptor=descriptor(),
         receipt_path=receipt_path,
-        limits=TrialImportLimitsV1(assimilation_batch_size=5),
+        limits=TrialImportLimitsV1(assimilation_batch_size=8),
     )
     preflight_path = tmp_path / "preflight.json"
     plan = TrialThinkPlannerV1(connection_factory).freeze(
         receipt_path,
         _sha256(receipt_path),
-        TrialThinkControlsV1(assimilation_batch_size=5),
+        TrialThinkControlsV1(assimilation_batch_size=8),
         preflight_path,
         github_authority=trusted(),
     )
@@ -307,12 +307,12 @@ def test_github_provider_free_think_uses_current_access_and_exact_objects(
     assert result.model_calls_external == 0
     assert result.state_effect_count == 0
     assert len(requests) == 1
-    assert len(requests[0].context.visible_evidence) == 5
+    assert len(requests[0].context.visible_evidence) == 8
     assert {item.kind for item in requests[0].context.resolved_objects} == {
         ObjectKind.REPOSITORY,
         ObjectKind.PERSON,
     }
-    assert _route_counts(postgres_database_url) == (0, 5, 0)
+    assert _route_counts(postgres_database_url) == (0, 8, 0)
 
     narrowed = trusted().model_copy(update={"accepted_repository_access": ()})
     with pytest.raises(TrialSourceImportError, match="current GitHub access"):
@@ -336,13 +336,13 @@ def test_github_live_think_requires_current_access_and_uses_v3_compartments(
         authority=trusted(),
         active_descriptor=descriptor(),
         receipt_path=import_path,
-        limits=TrialImportLimitsV1(assimilation_batch_size=5),
+        limits=TrialImportLimitsV1(assimilation_batch_size=8),
     )
     preflight_path = tmp_path / "preflight-live.json"
     plan = TrialThinkPlannerV1(connection_factory).freeze(
         import_path,
         _sha256(import_path),
-        TrialThinkControlsV1(assimilation_batch_size=5),
+        TrialThinkControlsV1(assimilation_batch_size=8),
         preflight_path,
         github_authority=trusted(),
     )
@@ -379,4 +379,4 @@ def test_github_live_think_requires_current_access_and_uses_v3_compartments(
 
     assert receipt.completed_batches == 1
     assert len(model.requests) == 1
-    assert len(model.requests[0].context.visible_evidence) == 5
+    assert len(model.requests[0].context.visible_evidence) == 8

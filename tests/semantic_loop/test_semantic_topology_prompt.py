@@ -104,7 +104,7 @@ def test_state_only_contract_versions_advance_for_lifecycle_neutral_direct_state
     assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v33"
 
 
-def test_v51_preserves_state_purpose_and_uses_in_session_search_guidance() -> None:
+def test_v52_preserves_state_purpose_and_uses_in_session_search_guidance() -> None:
     config = SemanticExecutionConfig(
         prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
         protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
@@ -116,7 +116,7 @@ def test_v51_preserves_state_purpose_and_uses_in_session_search_guidance() -> No
         allowed_tools=(SemanticToolName.SEARCH_MEMORY, SemanticToolName.UPDATE_OBJECT_STATE),
     )
 
-    assert INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v51"
+    assert INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v52"
     assert INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v34"
     assert prompt.startswith("Maintain Fyralis's current Object State")
     assert "call the private `search_memory` tool" in prompt

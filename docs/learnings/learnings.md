@@ -5980,3 +5980,15 @@ Future guardrail: whenever an internal contract is reconstructed from a provider
 explicitly restore excluded control-plane identity before validation. Test the value across normal,
 protocol-correction and semantic-repair turns; a payload digest boundary is not a complete internal
 identity boundary.
+
+## LRN-20260917-CODE-INDEX-33 — Tool availability is not tool-use evidence
+
+Two sanitized code-enabled GitHub batches completed without calling `search_code`, including one
+whose Evidence explicitly named an unresolved implementation question. Prompt availability and
+ordinary guidance therefore do not prove that the graph influenced a model result.
+
+Future guardrail: require an actual source-text-free tool receipt before attributing any comparison
+result to code context. When measuring conditional value, make forced tool use an explicit
+evaluation-only intervention and fail closed if it is skipped. Report that result separately from
+natural/default tool-selection quality; never turn one forced stochastic pair into a production
+uplift claim.
