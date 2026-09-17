@@ -82,6 +82,9 @@ from fyralis.entity_resolution.lifecycle import (
     IdentityLifecycleService,
     PostgresIdentityLifecycleStore,
 )
+from fyralis.entity_resolution.openai_adjudicator import (
+    OpenAIResponsesEntityResolutionAdjudicator,
+)
 from fyralis.entity_resolution.payload import (
     alias_assertion_decision_id_for,
     alias_assertion_id_for,
@@ -473,6 +476,7 @@ __all__ = [
     "NativeIdentitySyntax",
     "ObserveProvisionalIdentityRequest",
     "ObserveSourceIdentifierRequest",
+    "OpenAIResponsesEntityResolutionAdjudicator",
     "OpenReviewCaseRequest",
     "PostgresAmbiguityStore",
     "PostgresEntityResolutionRuntimeStore",
