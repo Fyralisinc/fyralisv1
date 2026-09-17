@@ -1,0 +1,4 @@
+{
+  "message": "Codex CLI exceeded the 90s deadline",
+  "type": "CodexCliTimeout"
+}

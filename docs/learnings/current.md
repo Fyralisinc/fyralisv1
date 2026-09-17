@@ -1,5 +1,11 @@
 # Current implementation context
 
+Updated 2026-09-16 (capability adversarial follow-up): five additional admission checks passed.
+A capped stateless live Learning attempt stopped on its first invocation after a WebSocket
+connection reset and the 90-second deadline. No model answer or token usage was returned; the
+four-case semantic qualification remains inconclusive. No database/runtime changes or retry
+campaign. See the [follow-up report](../reports/capability-adversarial-20260916.md).
+
 Updated 2026-09-16 (localized capability branch): `codex/localized-capability-state` adds optional
 Learning-owned strength/confidence to existing State, with versioned history and normal discovery/
 QA. A focused 33-test provider-free selection passed, including source ingestion, five-batch

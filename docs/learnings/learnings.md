@@ -6959,3 +6959,13 @@ through the real worker. Test the changed behavior through each handoff, preserv
 priority and evidence authority. Version bumps also require the matching SQL version constraint
 and default runtime configuration; focused checks caught both omissions before any paid run.
 Proof: [localized capability report](../reports/localized-capability-state-20260916.md).
+
+
+### 2026-09-16 — A CLI invocation limit is not a transport-attempt or token ceiling
+
+The capped capability probe made one CLI invocation, but Codex retried a disconnected stream
+internally before the deadline. No completed turn meant no reported token usage. Keep invocation
+counts, observed stream retries and reported tokens distinct; null usage is unknown, never zero.
+A wrapper's no-retry policy does not disable provider-internal retries. Preserve the failed
+attempt and establish retry accounting before another campaign. Evidence:
+[capability adversarial report](../reports/capability-adversarial-20260916.md).

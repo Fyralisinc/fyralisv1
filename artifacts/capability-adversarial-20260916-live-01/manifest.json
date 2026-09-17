@@ -1,0 +1,18 @@
+{
+  "boundary": "Stateless supplied-State assay; no ingestion, Search, writes or QA.",
+  "config": {
+    "executable": "codex",
+    "model": "gpt-5.6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 90
+  },
+  "head": "35a843bec4e7a67f51a79ec3e3a53a7670752f71",
+  "limits": {
+    "calls": 4,
+    "input_bytes": 160000,
+    "reported_input_tokens": 24000
+  },
+  "live": true,
+  "prompt_version": "scientific-learning-prompt-v28",
+  "script_sha256": "0fa341467c2e1b392443de3f130d87e706cdac532d03ea7ed0a42eec89feec07"
+}

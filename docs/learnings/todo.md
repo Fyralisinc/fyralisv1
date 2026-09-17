@@ -1553,3 +1553,11 @@ machinery preemptively. Close this item only with candidate-specific live/source
 spending receipts; scripted model outputs and earlier Goal qualification do not satisfy it.
 No feature compatibility shim or temporary worker remains for cleanup. See the
 [implementation report](../reports/localized-capability-state-20260916.md).
+
+
+2026-09-16 follow-up to capability qualification: the user's “go” authorized a small adversarial
+check. Five admission regressions pass, but the first supplied-State live probe timed out after
+a WebSocket reset. No semantic verdict or token usage was returned; three cases remain unrun.
+The TODO remains open. Resolve transport reliability and internal retry accounting before another
+paid attempt; retain the separate native host-defect cancellation prerequisite for full-flow work.
+See [the preserved attempt](../reports/capability-adversarial-20260916.md).

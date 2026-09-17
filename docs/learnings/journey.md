@@ -1,5 +1,10 @@
 # Implementation journey
 
+Current qualification position (2026-09-16, capability adversarial follow-up): five new admission
+checks pass; the first stateless live probe timed out after a network disconnect, before any
+semantic result or token report. The remaining cases were not attempted. Production is unchanged.
+See the [follow-up report](../reports/capability-adversarial-20260916.md).
+
 Current position (2026-09-16, internal Goal pilot): local main includes the backend and authenticated
 host. On actual Fyralis project records, initial source ingestion, explicit API Goal creation, actual
 Search and the reviewed first gap worked. Follow-up stopped at an untyped built-in human Evidence
@@ -16596,3 +16601,15 @@ four-question bound. One nullable-column migration also admits Learning v20. No 
 were rewritten; no company DB, live model or large suite was used. No new capability subsystem or
 cleanup shim remains. Live semantic qualification and its host-defect fail-fast prerequisite remain
 explicitly pending, along with broader scale and operational adoption.
+
+
+## 2026-09-16 — Capability adversarial follow-up stopped at transport boundary
+
+Added five focused admission regressions and four frozen semantic probes, using the existing
+stateless Learning prompt/provider. All five regressions and request validation passed. The first
+live call received no final response: a WebSocket reset preceded the 90-second timeout. One CLI
+invocation included an internal stream retry; token usage is unknown. Stopped immediately with
+immutable diagnostics rather than rerunning. This neither confirms nor falsifies capability
+inference quality. No application code, schema, migration, database or running service changed.
+No cleanup path introduced; existing live/native and deployment gates remain open.
+Report: [capability adversarial qualification](../reports/capability-adversarial-20260916.md).
