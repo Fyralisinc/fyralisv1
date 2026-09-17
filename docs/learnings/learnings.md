@@ -6991,3 +6991,14 @@ Fixtures must establish subject identity in original source material, while pres
 and discovery. A passing scripted lifecycle is not attribution proof. Keep early phase gates so a
 missing capability stops before unrelated downstream spending.
 Evidence: [full-flow attempt](../reports/capability-full-flow-20260916.md).
+
+
+### 2026-09-16 — A batch limit does not isolate future Evidence
+
+Importing positive and contrary observations together under FrozenClock assigns equal route times;
+the planner's event-ID tie-breaker can put corrections in the first batches. Even ordering those
+batches would leave all corrections searchable. To prove a before/after response, keep later Evidence
+out of the database until the earlier answer/replay checkpoint, then use a separate source import
+and plan. Assert phase membership before spending tokens. The old scripted model concealed this
+because it supplied the expected revision regardless of the actual first-phase contents.
+Evidence: [capability phase audit](../reports/capability-full-flow-20260916.md).

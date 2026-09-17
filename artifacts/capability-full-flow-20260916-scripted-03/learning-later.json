@@ -1,0 +1,234 @@
+{
+  "fallback_owner_object_id": null,
+  "frontier": {
+    "completed_at": "2026-09-16T12:00:00Z",
+    "dismissed_entry_version_ids": [],
+    "disposition": "queued",
+    "from_learning_sequence": 10,
+    "learning_run_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58",
+    "provider_calls": 1,
+    "replayed": false,
+    "seed_ids": [
+      "background-learning-61d9c3d3be177117a0f030b6d01d8d58:seed:1:83d58b4d0e1c"
+    ],
+    "subject_opportunities": [
+      {
+        "disposition": "no_question_proposed",
+        "meaning": "Discovery receipt; does not prove semantic completeness.",
+        "source_entry_version_ids": [
+          "olstev_9aaac46349c24d2fb842bd4021991b67",
+          "olstev_449f7959ab9342b77bf88d0f7a74775d",
+          "olstev_e075ca8ce20206b05372d7b2b658fd95",
+          "olstev_d828d72aa31accdc911b456d7100f81e",
+          "olstev_3c380b26a6ab3d2818d91c09ad1470c6",
+          "olstev_52d15af66c97ec9cac02320a3c59f5e7",
+          "olstev_fe2cb72bd53e6190a797cccaa4df89f3",
+          "olstev_5ffcde4817e5f9e053a0ce5d0331a397",
+          "olstev_00c3394b883d4b9e055e2c3472353f4f",
+          "olstev_c5c7d7c8b467afbba60bda53b575d5eb"
+        ],
+        "subject_object_id": "obj_49098836283836a673de3fe50baa8ef3"
+      }
+    ],
+    "tenant_id": "tenant-caf\u00e9",
+    "through_learning_sequence": 21
+  },
+  "job_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58",
+  "learning_run_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58",
+  "learning_scope": "background-learning-v1",
+  "observed_through_sequence": 21,
+  "passes": [
+    {
+      "from_learning_sequence": 10,
+      "frontier": {
+        "completed_at": "2026-09-16T12:00:00Z",
+        "dismissed_entry_version_ids": [],
+        "disposition": "queued",
+        "from_learning_sequence": 10,
+        "learning_run_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58",
+        "provider_calls": 1,
+        "replayed": false,
+        "seed_ids": [
+          "background-learning-61d9c3d3be177117a0f030b6d01d8d58:seed:1:83d58b4d0e1c"
+        ],
+        "subject_opportunities": [
+          {
+            "disposition": "no_question_proposed",
+            "meaning": "Discovery receipt; does not prove semantic completeness.",
+            "source_entry_version_ids": [
+              "olstev_9aaac46349c24d2fb842bd4021991b67",
+              "olstev_449f7959ab9342b77bf88d0f7a74775d",
+              "olstev_e075ca8ce20206b05372d7b2b658fd95",
+              "olstev_d828d72aa31accdc911b456d7100f81e",
+              "olstev_3c380b26a6ab3d2818d91c09ad1470c6",
+              "olstev_52d15af66c97ec9cac02320a3c59f5e7",
+              "olstev_fe2cb72bd53e6190a797cccaa4df89f3",
+              "olstev_5ffcde4817e5f9e053a0ce5d0331a397",
+              "olstev_00c3394b883d4b9e055e2c3472353f4f",
+              "olstev_c5c7d7c8b467afbba60bda53b575d5eb"
+            ],
+            "subject_object_id": "obj_49098836283836a673de3fe50baa8ef3"
+          }
+        ],
+        "tenant_id": "tenant-caf\u00e9",
+        "through_learning_sequence": 21
+      },
+      "learning_run_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58",
+      "seed_outcomes": [
+        {
+          "admission_receipt": {
+            "assessed_grounding_case_count": 2,
+            "basis_entry_version_ids": [
+              "olstev_00c3394b883d4b9e055e2c3472353f4f",
+              "olstev_1cf479d85410b294f9d566f861671133",
+              "olstev_3c380b26a6ab3d2818d91c09ad1470c6",
+              "olstev_449f7959ab9342b77bf88d0f7a74775d",
+              "olstev_52d15af66c97ec9cac02320a3c59f5e7",
+              "olstev_5ffcde4817e5f9e053a0ce5d0331a397",
+              "olstev_9aaac46349c24d2fb842bd4021991b67",
+              "olstev_c5c7d7c8b467afbba60bda53b575d5eb",
+              "olstev_d828d72aa31accdc911b456d7100f81e",
+              "olstev_e075ca8ce20206b05372d7b2b658fd95",
+              "olstev_fe2cb72bd53e6190a797cccaa4df89f3"
+            ],
+            "basis_trajectory_ids": [
+              "case:obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "candidate_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58:seed:1:83d58b4d0e1c:write:candidate",
+            "context_digest": "b5a6aea89ec6dfa0823eeafd20cdc3e9a67617e1d75aadef05747786c922e9cb",
+            "disposition": "candidate",
+            "found_counterexample_trajectory_ids": [
+              "case:obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "natural_owner_id": "obj_613f683ff5ddb68e4dc04b460e2bee68",
+            "proposal_digest": "e78c6d64d7db557865fd4b7aacd6e3b358312de2959ae59058b45a527e31bd1e",
+            "receipt_digest": "7323e8a1649b6bf4f49a5b79b99872abc2151b0b7b08c8ef4b6baa94d8763500",
+            "rejection_reasons": [],
+            "reviewed_counterexample_trajectory_ids": [
+              "case:obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "reviewed_falsification_test_trajectory_ids": [
+              "case:obj_613f683ff5ddb68e4dc04b460e2bee68"
+            ],
+            "shadow_learning_version": "shadow-learning-v5",
+            "would_write": false
+          },
+          "completed_at": "2026-09-16T12:00:00Z",
+          "disposition": "learned_belief",
+          "investigation_ids": [],
+          "provider_calls": 2,
+          "reason": "Two distinct release notices were delivered; current availability is separate.",
+          "replayed": false,
+          "search_count": 1,
+          "seed_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58:seed:1:83d58b4d0e1c",
+          "state_write": {
+            "admission_receipt_digest": "7323e8a1649b6bf4f49a5b79b99872abc2151b0b7b08c8ef4b6baa94d8763500",
+            "completed_at": "2026-09-16T12:00:00Z",
+            "learning_invocation_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58:seed:1:83d58b4d0e1c:write",
+            "object_state_receipt": {
+              "supports": [],
+              "updates": [
+                {
+                  "effect_digest": "2065a4ce0a774debc447510e97572ff07586c54c62fffef740f41af62c5b9945",
+                  "object_id": "obj_613f683ff5ddb68e4dc04b460e2bee68",
+                  "state_version": 12
+                }
+              ]
+            },
+            "replayed": false,
+            "tenant_id": "tenant-caf\u00e9"
+          },
+          "tenant_id": "tenant-caf\u00e9"
+        }
+      ],
+      "through_learning_sequence": 21
+    }
+  ],
+  "processed_through_sequence": 21,
+  "seed_outcomes": [
+    {
+      "admission_receipt": {
+        "assessed_grounding_case_count": 2,
+        "basis_entry_version_ids": [
+          "olstev_00c3394b883d4b9e055e2c3472353f4f",
+          "olstev_1cf479d85410b294f9d566f861671133",
+          "olstev_3c380b26a6ab3d2818d91c09ad1470c6",
+          "olstev_449f7959ab9342b77bf88d0f7a74775d",
+          "olstev_52d15af66c97ec9cac02320a3c59f5e7",
+          "olstev_5ffcde4817e5f9e053a0ce5d0331a397",
+          "olstev_9aaac46349c24d2fb842bd4021991b67",
+          "olstev_c5c7d7c8b467afbba60bda53b575d5eb",
+          "olstev_d828d72aa31accdc911b456d7100f81e",
+          "olstev_e075ca8ce20206b05372d7b2b658fd95",
+          "olstev_fe2cb72bd53e6190a797cccaa4df89f3"
+        ],
+        "basis_trajectory_ids": [
+          "case:obj_613f683ff5ddb68e4dc04b460e2bee68"
+        ],
+        "candidate_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58:seed:1:83d58b4d0e1c:write:candidate",
+        "context_digest": "b5a6aea89ec6dfa0823eeafd20cdc3e9a67617e1d75aadef05747786c922e9cb",
+        "disposition": "candidate",
+        "found_counterexample_trajectory_ids": [
+          "case:obj_613f683ff5ddb68e4dc04b460e2bee68"
+        ],
+        "natural_owner_id": "obj_613f683ff5ddb68e4dc04b460e2bee68",
+        "proposal_digest": "e78c6d64d7db557865fd4b7aacd6e3b358312de2959ae59058b45a527e31bd1e",
+        "receipt_digest": "7323e8a1649b6bf4f49a5b79b99872abc2151b0b7b08c8ef4b6baa94d8763500",
+        "rejection_reasons": [],
+        "reviewed_counterexample_trajectory_ids": [
+          "case:obj_613f683ff5ddb68e4dc04b460e2bee68"
+        ],
+        "reviewed_falsification_test_trajectory_ids": [
+          "case:obj_613f683ff5ddb68e4dc04b460e2bee68"
+        ],
+        "shadow_learning_version": "shadow-learning-v5",
+        "would_write": false
+      },
+      "completed_at": "2026-09-16T12:00:00Z",
+      "disposition": "learned_belief",
+      "investigation_ids": [],
+      "provider_calls": 2,
+      "reason": "Two distinct release notices were delivered; current availability is separate.",
+      "replayed": false,
+      "search_count": 1,
+      "seed_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58:seed:1:83d58b4d0e1c",
+      "state_write": {
+        "admission_receipt_digest": "7323e8a1649b6bf4f49a5b79b99872abc2151b0b7b08c8ef4b6baa94d8763500",
+        "completed_at": "2026-09-16T12:00:00Z",
+        "learning_invocation_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58:seed:1:83d58b4d0e1c:write",
+        "object_state_receipt": {
+          "supports": [],
+          "updates": [
+            {
+              "effect_digest": "2065a4ce0a774debc447510e97572ff07586c54c62fffef740f41af62c5b9945",
+              "object_id": "obj_613f683ff5ddb68e4dc04b460e2bee68",
+              "state_version": 12
+            }
+          ]
+        },
+        "replayed": false,
+        "tenant_id": "tenant-caf\u00e9"
+      },
+      "tenant_id": "tenant-caf\u00e9"
+    }
+  ],
+  "snapshot": {
+    "access_policy_version": 1,
+    "access_scope_digest": "e141d2f9397ba114e3abfb462e76513c6230da6890771b6af75773eaa74ecb8f",
+    "binding_cutoff_sequence": 41,
+    "candidate_backend": null,
+    "candidate_backend_omission": null,
+    "compiler_version": "deterministic-query-v3",
+    "document_catalog_version": 0,
+    "document_entitlement_version": 0,
+    "evidence_cutoff_sequence": 21,
+    "frozen_at": "2026-09-16T17:45:00+05:45",
+    "fusion_version": "integer-rrf-v4",
+    "object_cutoff_version": 3,
+    "program_version": "retrieval-algebra-v3",
+    "scope_id": "background-learning-61d9c3d3be177117a0f030b6d01d8d58",
+    "semantic_cutoff_version": 0
+  },
+  "status": "completed",
+  "through_batch_count": 10
+}

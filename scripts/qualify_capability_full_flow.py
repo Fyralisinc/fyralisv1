@@ -14,11 +14,11 @@ from psycopg.conninfo import make_conninfo
 
 from fyralis.answering import QuestionRequest
 from fyralis.app import compose_runtime
-from fyralis.app.company_sources import import_company_sources
 from fyralis.app.goal_declarations import CreateGoalRequest, GoalDeclarationGrant
 from fyralis.app.source_trial import (
     TrialImportLimitsV1,
     TrialLiveThinkControllerV1,
+    TrialSourceImporterV1,
     TrialThinkControlsV1,
     TrialThinkPlannerV1,
 )
@@ -115,7 +115,9 @@ def main():
             "reported_input_token_threshold": 200000,
             "timeout_seconds": 90,
             "transport_config": TRANSPORT_CONFIG,
-            "boundary": "Synthetic sources in one frozen capture, processed in two stages.",
+            "boundary": (
+                "Two synthetic captures; correction is imported only after initial advisory replay."
+            ),
         },
     )
     with psycopg.connect(admin_dsn, autocommit=True) as admin:
@@ -155,20 +157,38 @@ def main():
             )
         )
     save("sources.json", [o.model_dump(mode="json") for o in observations])
-    spool = _spool(root / "source", tuple(observations))
-    imported_path, plan_path = root / "import.json", root / "plan.json"
-    imported = import_company_sources(
-        connect,
-        (spool,),
-        imported_path,
-        limits=TrialImportLimitsV1(assimilation_batch_size=2),
-        clock=clock,
-    )
-    plan = TrialThinkPlannerV1(connect).freeze(
-        imported_path,
-        sha(imported_path),
-        TrialThinkControlsV1(assimilation_batch_size=2, rendered_prompt_character_limit=100_000),
-        plan_path,
+
+    def import_phase(name, records):
+        spool = _spool(root / name, tuple(records))
+        imported_path, plan_path = root / f"{name}-import.json", root / f"{name}-plan.json"
+        imported = TrialSourceImporterV1(connect, clock=clock).run(
+            (spool,), imported_path, limits=TrialImportLimitsV1(assimilation_batch_size=2)
+        )
+        plan = TrialThinkPlannerV1(connect).freeze(
+            imported_path,
+            sha(imported_path),
+            TrialThinkControlsV1(
+                assimilation_batch_size=2, rendered_prompt_character_limit=100_000
+            ),
+            plan_path,
+        )
+        assert imported.evidence_count == plan.evidence_count == 10
+        assert len(plan.batches) == 5
+        return imported, plan_path, plan
+
+    imported, plan_path, plan = import_phase("initial", observations[:10])
+    with connect() as conn:
+        contents = conn.execute(
+            "SELECT content FROM evidence.items WHERE tenant_id=%s", (str(imported.tenant_id),)
+        ).fetchall()
+    assert len(contents) == 10 and not any("Delivery audit " in row[0] for row in contents)
+    save(
+        "phase-isolation-initial.json",
+        {
+            "evidence_count": len(contents),
+            "correction_evidence_present": False,
+            "planned_batches": len(plan.batches),
+        },
     )
     controller = TrialLiveThinkControllerV1(connect, clock=clock, model=model)
     stage = "initial_ingestion"
@@ -247,6 +267,22 @@ def main():
         assert app.answering.ask(question).replayed
         assert budget.snapshot()["physical_calls"] == before
         stage = "contrary_ingestion"
+        later_import, plan_path, plan = import_phase("correction", observations[10:])
+        assert later_import.tenant_id == imported.tenant_id
+        with connect() as conn:
+            contents = conn.execute(
+                "SELECT content FROM evidence.items WHERE tenant_id=%s", (str(imported.tenant_id),)
+            ).fetchall()
+        corrections = sum("Delivery audit " in row[0] for row in contents)
+        assert corrections == 10
+        save(
+            "phase-isolation-correction.json",
+            {
+                "correction_evidence_count": corrections,
+                "initial_advisory_replayed_before_import": True,
+                "planned_batches": len(plan.batches),
+            },
+        )
         controller.run(
             plan_path,
             sha(plan_path),

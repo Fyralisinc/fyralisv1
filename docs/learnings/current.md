@@ -1,5 +1,13 @@
 # Current implementation context
 
+Updated 2026-09-16 (capability phase isolation): the identity-corrected live run produced observed
+State, but its first frontier already included corrections because all records shared a frozen
+import time and planner ordering used event IDs. Stopped during invocation seven; six completed
+calls reported 110,512 input / 4,246 output tokens, with interrupted-call usage unknown. The harness
+and advisory regression now import corrections only after initial advisory/replay; both pass
+provider-free. This supersedes the old fixture's before/after proof claim. Live rerun remains open.
+See [report](../reports/capability-full-flow-20260916.md).
+
 Updated 2026-09-16 (capability full-flow attempt): classified missing-Evidence-metadata failures
 now terminate native provider processes before returning repair feedback. All 59 focused tests
 pass, plus two scripted full-flow controls. The live run stopped at initial Learning: ambiguous

@@ -1,5 +1,10 @@
 # Implementation journey
 
+Current qualification position (2026-09-16, phase isolation): the identity-corrected live run
+published observations but exposed correction records in its initial frontier. It was stopped.
+Two separate source imports now enforce phase isolation and pass the scripted harness and advisory
+regression. No additional live run, runtime change, merge or deployment.
+
 Current qualification position (2026-09-16, capability full flow): fail-fast native metadata
 handling and 59 focused checks pass. The bounded live attempt stopped before capability publication
 because the synthetic subject identity was ambiguous. The clarified source passes scripted controls
@@ -16657,3 +16662,19 @@ before Goal/advisory/reassessment. Eight calls reported 178,902 input and 3,831 
 A later manual stop request found the process already exited. Preserve this failure and database.
 The source now explicitly establishes the identity relationship; no second live campaign was run.
 No merge/deployment. Report: [full-flow attempt](../reports/capability-full-flow-20260916.md).
+
+
+## 2026-09-16 — Corrected identity works; temporal qualification fixture repaired
+
+Reran the identity-corrected source on committed runtime b0f8a452. Five batches published observed
+State, but Learning discovery revealed later corrections in the initial frontier. Audit found five
+corrections in the first ten triggers: FrozenClock made route creation times equal, and the normal
+planner used event-ID order. All corrections were already searchable because the fixture imported
+them together. This was a mistaken qualification assumption, not a planner regression.
+
+Interrupted invocation seven and verified child process cleanup. Six completed calls report
+110,512 input / 4,246 output tokens; the interrupted call's consumption is unknown. Preserve that
+attempt, its database and phase audit. Replaced the one-capture split with separate existing-source
+imports: first ten records, initial advisory/replay, then ten corrections. Scripted harness and
+updated advisory regression pass with explicit phase-isolation assertions. No further paid attempt,
+runtime change or deployment. See [report](../reports/capability-full-flow-20260916.md).

@@ -1578,3 +1578,12 @@ published and the downstream stages were not reached. The clarified fixture pass
 scripted harness but requires a new bounded live run. Preserve the failed database and receipts.
 Reassessment, live advisory/replay, merge and deployment remain open. No budget increase or second
 live attempt was made. See [the report](../reports/capability-full-flow-20260916.md).
+
+
+2026-09-16 capability live follow-up: identity-corrected source produced observations, but the
+single-capture fixture mixed corrections into the first phase. Interrupted before capability
+publication. Two phase-separated imports now pass the scripted harness and advisory regression;
+the earlier single-capture before/after claim is superseded. A new bounded live run of this corrected
+fixture, followed by advisory/reassessment/replay qualification, remains open. Prior failed databases
+and receipts are preserved; no runtime cleanup or additional paid campaign was introduced.
+See [phase-isolation report](../reports/capability-full-flow-20260916.md).

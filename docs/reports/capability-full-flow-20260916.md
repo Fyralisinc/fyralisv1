@@ -76,3 +76,50 @@ readiness claim. Removed now: the ordinary repair path for the classified metada
 old native runner callback shape. Preserved: model-correctable feedback and historical artifacts.
 No temporary runtime cleanup is left. Current position, journey, decisions, learnings and TODO
 records are updated for this outcome.
+
+## Identity-corrected live rerun — 2026-09-16
+
+Authorized by the user's “go”, `capability-full-flow-20260916-live-02` used committed runtime
+`b0f8a452`, the corrected identity statement, a fresh local database, and unchanged 24-invocation /
+200,000 reported-input / 90-second-per-invocation limits. Five initial batches completed and
+published observed State, resolving the earlier identity blocker. The discovery response then
+exposed a second qualification-fixture defect: its first frontier already contained audit corrections.
+
+Database audit confirms five of the first ten trigger records were corrections. All twenty records
+had been imported before processing, with identical route creation times from FrozenClock. The
+planner correctly orders by `route.created_at, route.event_id`, so event-ID order interleaved positive
+and correction records. Source-array order was never a phase guarantee. Moreover, all twenty
+records were already available to Evidence Search. This invalidates a positive-only initial phase
+and the earlier single-capture fixture's claim to prove newly arriving contrary evidence. It does
+not invalidate storage/version/admission checks or the four independent stateless semantic probes.
+
+The qualification process was interrupted during the first hypothesis call; existing transport
+cleanup terminated the child process. All seven recorded provider PIDs were subsequently absent.
+Six completed invocations report **110,512 input and 4,246 output tokens**, including 2,023 reasoning
+output tokens, zero cached input. The seventh invocation was interrupted without usage; its
+consumption is unknown and excluded from the reported totals. `manual-stop.json`, `phase-audit.json`,
+the discovery response, database name, exact script and diagnostics preserve the result. Initial
+capability publication, Goal/advisory, reassessment and replay were not reached live.
+
+### Phase-isolation repair
+
+Lifecycle: modify only the qualification script and existing advisory regression test. Replace the
+single imported capture / assumed batch split with two separately sealed source captures. Use the
+existing single-source importer, which audits newly supplied pending Evidence, and a fresh plan for
+each phase. The company bootstrap importer remains unchanged; its all-pending guard is not disabled.
+No runtime, contract, schema, migration, deployment or global-configuration change. Preserve all
+prior failed receipts and databases; no temporary compatibility path.
+
+Only ten positive/availability records enter the database before the first five batches. Assert ten
+Evidence items, no correction text, and five planned batches before any model call. Import the ten
+corrections only after the first advisory is released and replayed, then verify ten correction items
+and another five-batch plan. The new scripted harness passes every gate, with phase-isolation
+receipts in `capability-full-flow-20260916-scripted-03`. The updated existing advisory regression
+also passes, including confidence revision/history, fresh answer, replay and uncited-input access
+revocation. Targeted lint and formatting pass. No broad suite was run.
+
+The phase-separated fixture is provider-free qualified only. No second paid campaign was launched
+within this attempt. Live qualification, merge and deployment remain pending. Records updated:
+current position, journey, reusable lesson and the qualification TODO. No architectural decision
+changed; decisions.md requires no new entry. Removed now: the fixture's single-capture phase
+assumption. Preserved: historical receipts and the unchanged runtime planner/importer behavior.

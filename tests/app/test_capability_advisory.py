@@ -5,11 +5,11 @@ import pytest
 from fyralis.answering import QuestionRequest
 from fyralis.answering.errors import QuestionAnsweringError
 from fyralis.app import compose_runtime
-from fyralis.app.company_sources import import_company_sources
 from fyralis.app.goal_declarations import CreateGoalRequest, GoalDeclarationGrant
 from fyralis.app.source_trial import (
     TrialImportLimitsV1,
     TrialLiveThinkControllerV1,
+    TrialSourceImporterV1,
     TrialThinkControlsV1,
     TrialThinkPlannerV1,
 )
@@ -213,15 +213,17 @@ def test_sources_learning_goal_advisory_and_replay(
                 update={"payload": observation.payload.model_copy(update={"text": text})}
             )
         )
-    spool = _spool(tmp_path / "source", tuple(observations))
+    spool = _spool(tmp_path / "source", tuple(observations[:10]))
     imported_path = tmp_path / "import.json"
-    imported = import_company_sources(
-        connection_factory,
+    imported = TrialSourceImporterV1(connection_factory, clock=clock).run(
         (spool,),
         imported_path,
         limits=TrialImportLimitsV1(assimilation_batch_size=2),
-        clock=clock,
     )
+    with connection_factory() as connection:
+        contents = connection.execute("SELECT content FROM evidence.items").fetchall()
+    assert len(contents) == 10
+    assert not any("Delivery audit" in row[0] for row in contents)
     plan_path = tmp_path / "plan.json"
     plan = TrialThinkPlannerV1(connection_factory).freeze(
         imported_path,
@@ -303,7 +305,22 @@ def test_sources_learning_goal_advisory_and_replay(
     assert replay.replayed and len(model.requests) == calls
     app.answering.reauthorize(principal, released)
 
-    # Resume the remaining five batches from the same frozen source capture.
+    # Introduce contrary Evidence only after the initial capability/advisory/replay.
+    later_spool = _spool(tmp_path / "later-source", tuple(observations[10:]))
+    later_import_path = tmp_path / "later-import.json"
+    TrialSourceImporterV1(connection_factory, clock=clock).run(
+        (later_spool,),
+        later_import_path,
+        limits=TrialImportLimitsV1(assimilation_batch_size=2),
+    )
+    plan_path = tmp_path / "later-plan.json"
+    plan = TrialThinkPlannerV1(connection_factory).freeze(
+        later_import_path,
+        sha(later_import_path),
+        TrialThinkControlsV1(assimilation_batch_size=2, rendered_prompt_character_limit=100_000),
+        plan_path,
+    )
+    assert plan.evidence_count == 10 and len(plan.batches) == 5
     controller.run(
         plan_path,
         sha(plan_path),
