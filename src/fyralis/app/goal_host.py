@@ -44,6 +44,7 @@ class GoalHostPolicy(Contract):
             self.declaration_owner_object_ids
             or self.clarification_owner_object_ids
             or self.outcome_observation_owner_object_ids
+            or self.graph_owner_object_ids
         ) and self.actor_object_id is None:
             raise ValueError("Human write permission requires a trusted actor Person Object ID")
         return self

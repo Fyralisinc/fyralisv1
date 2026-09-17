@@ -105,7 +105,12 @@ def test_policy_defaults_are_denied_and_immutable():
 
 
 @pytest.mark.parametrize(
-    "field", ["declaration_owner_object_ids", "clarification_owner_object_ids"]
+    "field",
+    [
+        "declaration_owner_object_ids",
+        "clarification_owner_object_ids",
+        "graph_owner_object_ids",
+    ],
 )
 def test_human_permission_requires_explicit_actor(field):
     with pytest.raises(ValidationError, match="trusted actor"):
