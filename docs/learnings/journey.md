@@ -98,6 +98,7 @@ dated journey entries are append-only and preserve what happened, including mist
   changed paths—without misusing the sole-current-generation persistence contract. GH-K12A now
   persists overlay graphs as isolated ready generations while default promotion remains unchanged.
   GH-K12B1 adds their append-only PR/base/Evidence authority-binding schema with no active writer.
+  GH-K12B2A adds its inactive strict registration/replay writer; explicit reads remain disabled.
   Further live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
@@ -16719,3 +16720,11 @@ hash lock passed clean application and idempotent replay on disposable pinned Po
 No source/runtime contract was superseded or deleted. No writer, reader, provider/model path or
 production activation was added. Registration validation, lifecycle transitions and explicit reads
 remain GH-K12B2.
+
+## 2026-09-17 — Completed GH-K12B2A strict overlay registration writer
+
+The inactive writer now serializes each PR registration, proves the exact current default base and
+ready overlay generation against current installation/Repository authority, and rejects head files
+outside the trusted changed-path manifest. Exact replay is idempotent and replacement retires old
+authority without deleting evidence. A real disposable PostgreSQL test passed. No active reader,
+MCP, provider or model path changed; explicit reads and lifecycle reconciliation remain deferred.
