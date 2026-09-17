@@ -6,6 +6,7 @@ condition is true in the company world.
 """
 
 from collections import defaultdict
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
@@ -53,6 +54,21 @@ class GoalRoute(Contract):
 
 class GoalGraphError(ValueError):
     pass
+
+
+class GoalRelationVersion(GoalRelation):
+    version: Annotated[int, Field(ge=1)]
+    created_at: datetime
+
+
+class GoalRouteVersion(GoalRoute):
+    version: Annotated[int, Field(ge=1)]
+    created_at: datetime
+
+
+class GoalGraphSnapshot(Contract):
+    relations: tuple[GoalRelationVersion, ...] = ()
+    routes: tuple[GoalRouteVersion, ...] = ()
 
 
 def validate_goal_graph(

@@ -56,6 +56,16 @@ relationships form one sparse DAG; an active Route contributes its requirement e
 relationships and alternative/rejected/superseded Routes do not alter current structure. A Route is
 planning context only and cannot establish company State, capability, completion, or evidence.
 
-The next change may add append-only relationship and Route persistence with explicit user commands,
-current-read authorization, historical reads, and one product Focus projection. It must preserve
-`goal_child_origins` as acceptance provenance rather than repurposing it as a general graph.
+### Durable graph store — complete
+
+Migration 052 adds immutable versions for relations and Routes, plus a principal-scoped idempotency
+journal. The store checks every named Goal through the existing access-scoped Goal reader, pages
+large Route requirement lists at its established 32-Goal bound, returns only graph endpoints the
+reader can see, and revalidates the complete active DAG inside the write transaction. It does not
+repurpose `goal_child_origins`, mutate Goal State, call a model, create a worker, or derive Gap
+meaning yet.
+
+Focused PostgreSQL proof covers clean/replay migration application, current graph reads, exact
+idempotent replay, optimistic-version conflict, and cycle rejection at the persistence boundary.
+The store retains old graph versions as audit history; a historical graph reader and product command
+transport are the next explicitly authorized slice.

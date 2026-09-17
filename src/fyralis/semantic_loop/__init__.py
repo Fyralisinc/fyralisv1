@@ -61,9 +61,16 @@ from fyralis.semantic_loop.goal_gap import (
 )
 from fyralis.semantic_loop.goal_graph import (
     GoalGraphError,
+    GoalGraphSnapshot,
     GoalRelation,
+    GoalRelationVersion,
     GoalRoute,
+    GoalRouteVersion,
     validate_goal_graph,
+)
+from fyralis.semantic_loop.goal_graph_store import (
+    GoalGraphConflict,
+    PostgresGoalGraphStore,
 )
 from fyralis.semantic_loop.goal_outcomes import (
     GoalExpectationDraft,
@@ -261,7 +268,9 @@ __all__ = [
     "GoalGapAnswerDetails",
     "GoalGapInquiryProposal",
     "GoalGapRejection",
+    "GoalGraphConflict",
     "GoalGraphError",
+    "GoalGraphSnapshot",
     "GoalHandle",
     "GoalLookupCall",
     "GoalLookupReceipt",
@@ -272,7 +281,9 @@ __all__ = [
     "GoalReceipt",
     "GoalRejection",
     "GoalRelation",
+    "GoalRelationVersion",
     "GoalRoute",
+    "GoalRouteVersion",
     "GoalSnapshot",
     "GoalStoreConflict",
     "GoalUpdateCall",
@@ -336,6 +347,7 @@ __all__ = [
     "ObjectLocalStateRecord",
     "ObjectLocalStateRevisionSupportMode",
     "PayloadRenderer",
+    "PostgresGoalGraphStore",
     "PostgresGoalStore",
     "PostgresInvestigationStore",
     "PostgresLearningStateWriter",

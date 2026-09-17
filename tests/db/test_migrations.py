@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 91
+        assert count is not None and count[0] == 94
         assert connection.execute(
             "SELECT to_regclass('semantic_runs.learning_conversations')"
         ).fetchone() == ("semantic_runs.learning_conversations",)
@@ -69,6 +69,13 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
             "SELECT to_regclass('retrieval.state_text_embeddings'), "
             "to_regclass('retrieval.state_discovery_results')"
         ).fetchone() == ("retrieval.state_text_embeddings", "retrieval.state_discovery_results")
+        assert connection.execute(
+            "SELECT to_regclass('semantic_runs.goal_relation_versions'), "
+            "to_regclass('semantic_runs.goal_route_versions')"
+        ).fetchone() == (
+            "semantic_runs.goal_relation_versions",
+            "semantic_runs.goal_route_versions",
+        )
         investigation_question = connection.execute(
             """
             SELECT pg_get_constraintdef(oid)
