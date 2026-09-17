@@ -1,0 +1,40 @@
+{
+  "status": "live_incomplete",
+  "next_semantic_review": "passed: scheduled Action, conditional expectation, no false nonoccurrence",
+  "acceptance": "passed without model calls",
+  "outcome_semantic_review": "three layers correctly assessed from original audit, with attribution and coverage warning; does not prove successful State ingestion",
+  "ingestion": "failed_terminal / semantic_repair_exhausted; root issue object_state_ambiguous_time",
+  "canary_bug": "Acknowledged failed batch was mistakenly treated as successful; now require complete status.",
+  "repair": "New human reports carry publication time; timestamp stable on retry; legacy null receipts preserved.",
+  "provider_free": "Strengthened source revision test and complete scripted story pass; timestamp replay tests cover clock advance and legacy null.",
+  "manual_recovery": "Exact settled State review replay passed, but subsequent normal State admission failed; no canonical State publication.",
+  "attempted_calls": 21,
+  "reported_turns": 14,
+  "input_tokens": 303706,
+  "cached_input_tokens": 78464,
+  "output_tokens": 11882,
+  "calls_without_usage": [
+    7,
+    8,
+    11,
+    14,
+    15,
+    16,
+    21
+  ],
+  "approved_limits": {
+    "calls": 24,
+    "reported_input_tokens": 500000
+  },
+  "requested_limits_pending": {
+    "calls": 32,
+    "reported_input_tokens": 750000
+  },
+  "merged": false,
+  "company_database_changed": false,
+  "source_sha256": {
+    "src/fyralis/app/human_goal_evidence.py": "5c12a46375c6261f319568c4435b966331dda34c8eaadfb3493da92b2fd19ae5",
+    "fyralis_evaluation/goals/outcome_story.py": "01233d91839cd956d5c4f00d05ce31138a813d9703425844a6606fd23d573a05",
+    "scripts/qualify_goal_outcome_story.py": "9608921ba29505f02161f38d35113b5167760b2b89c7e0718549dea2b6646f49"
+  }
+}

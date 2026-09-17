@@ -34,7 +34,7 @@ def main():
             value = value.model_dump(mode="json")
         (root / name).write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
 
-    budget = ConversationBudget(calls=16, input_bytes=1_600_000, input_tokens=500_000)
+    budget = ConversationBudget(calls=24, input_bytes=1_600_000, input_tokens=500_000)
     if args.resume_from is not None:
         budget.usage = ConversationUsage(
             **json.loads((args.resume_from / "usage.json").read_text())
@@ -84,7 +84,7 @@ def main():
             save("usage.json", budget.snapshot())
 
     model = CodexCliProvider(
-        CodexCliConfig(timeout_seconds=90),
+        CodexCliConfig(timeout_seconds=180),
         runner=runner,
         tool_runner=runner,
         mcp_event_sink=event,
@@ -150,7 +150,8 @@ def main():
         "manifest.json",
         {
             "head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-            "max_calls": 16,
+            "max_calls": 24,
+            "timeout_seconds": 180,
             "input_token_threshold": 500000,
             "resume_from": str(args.resume_from.resolve()) if args.resume_from else None,
             "batch_size": 20,
@@ -215,6 +216,27 @@ def main():
     with connect() as conn:
         apply_migrations(conn)
     save("database.json", {"database": database, "preserved": True})
+    checkpoints = {}
+    parent = args.resume_from
+    while parent is not None:
+        if json.loads((parent / "database.json").read_text())["database"] != database:
+            raise ValueError("Checkpoint belongs to another database")
+        for name in (
+            "draft",
+            "accepted",
+            "observation",
+            "injected-crash",
+            "assessment",
+            "feedback-gap",
+            "feedback-next",
+            "correction",
+            "revised-assessment",
+        ):
+            path = parent / (name + ".json")
+            if name not in checkpoints and path.exists():
+                checkpoints[name] = json.loads(path.read_text())
+        previous = json.loads((parent / "manifest.json").read_text()).get("resume_from")
+        parent = Path(previous) if previous else None
     try:
         result = run_story(
             connect,
@@ -222,6 +244,7 @@ def main():
             lambda name, value: save(name + ".json", value),
             calls=calls,
             next_command_id=(root.name + ":next") if args.resume_from else "initial-next",
+            checkpoints=checkpoints,
         )
         save("checks.json", result)
     except Exception as error:

@@ -1,0 +1,9 @@
+{
+  "source": "artifacts/goal-outcome-story-live-20260917-07/events.jsonl",
+  "source_sha256": "54f092543ce5c6216009765fd05eb4933aa6626f6453f0cc0232a72de258ce0d",
+  "semantic_run_id": "assimilation-batch:426d2ab07321772a36f0d7c223119adf:1",
+  "draft_digest": "c0faec8a215c7bc891bda9e0396e819688d5105d7c7cab3ee5717c4661efe160",
+  "exact_review_replay": true,
+  "model_calls": 0,
+  "boundary": "Manual finalization of settled live review after terminal timeout"
+}

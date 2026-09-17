@@ -136,6 +136,7 @@ def test_reply_is_original_pending_source_and_idempotent_not_goal_change(
     assert not result.replayed
     evidence = app.evidence.get(reader.tenant_id, result.evidence_id, reader)
     assert evidence.candidate.content == request.response_text
+    assert evidence.candidate.source_created_at is not None
     assert (
         dict(evidence.candidate.attributes)["response_kind"]
         == "factual_clarification_not_goal_revision"

@@ -1,0 +1,123 @@
+{
+  "acknowledged": true,
+  "batch": {
+    "batch_id": "7b2bf0e1faf18c70e31b3e820dfce6c7",
+    "completed_at": "2026-08-31T17:45:00+05:45",
+    "created_at": "2026-08-31T17:45:00+05:45",
+    "current_attempt": {
+      "attempt_number": 1,
+      "error_code": null,
+      "finished_at": "2026-08-31T17:45:00+05:45",
+      "outcome": {
+        "abstain": null,
+        "answer": null,
+        "answer_citations": [],
+        "answer_search_coverage": null,
+        "disposition": "completed_with_writes",
+        "error_code": null,
+        "investigation_receipt": null,
+        "memory_commit": null,
+        "mode": "assimilate",
+        "no_change": null,
+        "object_state_receipt": {
+          "supports": [],
+          "updates": [
+            {
+              "effect_digest": "290a1e6553f53f9c0a3eaf2fc1622b22dd70b5e123710703ec600251dfcb21f6",
+              "object_id": "obj_2262423c2ee52720d0f88ab19e9db05d",
+              "state_version": 3
+            }
+          ]
+        },
+        "protocol_corrections": 0,
+        "rejected_noncanonical_calls": [],
+        "repairs": 0,
+        "replayed": false,
+        "searches": 0,
+        "semantic_calls": 1,
+        "semantic_repairs": 0,
+        "semantic_run_id": "assimilation-batch:f75e924808190c88485408d286f00c84:1",
+        "tenant_id": "goal-source-pilot",
+        "trigger_accounting": [
+          {
+            "disposition": "contributed",
+            "evidence_id": "ev_d52e6954039dc35e204f7581dcab6965"
+          }
+        ]
+      },
+      "retrieval_snapshot": {
+        "access_policy_version": 1,
+        "access_scope_digest": "75751313f829b84140045de0b3ab721b5475828c0b1e39e88ee3a7cde4dd2997",
+        "binding_cutoff_sequence": 4,
+        "candidate_backend": null,
+        "candidate_backend_omission": null,
+        "compiler_version": "deterministic-query-v3",
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "evidence_cutoff_sequence": 3,
+        "frozen_at": "2026-08-31T17:45:00+05:45",
+        "fusion_version": "integer-rrf-v4",
+        "object_cutoff_version": 4,
+        "program_version": "retrieval-algebra-v3",
+        "scope_id": "assimilation-batch:f75e924808190c88485408d286f00c84:1",
+        "semantic_cutoff_version": 0
+      },
+      "semantic_run_id": "assimilation-batch:f75e924808190c88485408d286f00c84:1",
+      "started_at": "2026-08-31T17:45:00+05:45",
+      "status": "complete"
+    },
+    "last_error_code": null,
+    "members": [
+      {
+        "event_id": "route_fa50c02b2246e57da8a9ecec51152dfc",
+        "evidence_id": "ev_d52e6954039dc35e204f7581dcab6965",
+        "ordinal": 1,
+        "routed_at": "2026-08-31T17:45:00+05:45"
+      }
+    ],
+    "policy_id": "shared-identity-batch-v1",
+    "status": "complete",
+    "target_size": 1,
+    "tenant_id": "goal-source-pilot",
+    "terminal_outcome": {
+      "abstain": null,
+      "answer": null,
+      "answer_citations": [],
+      "answer_search_coverage": null,
+      "disposition": "completed_with_writes",
+      "error_code": null,
+      "investigation_receipt": null,
+      "memory_commit": null,
+      "mode": "assimilate",
+      "no_change": null,
+      "object_state_receipt": {
+        "supports": [],
+        "updates": [
+          {
+            "effect_digest": "290a1e6553f53f9c0a3eaf2fc1622b22dd70b5e123710703ec600251dfcb21f6",
+            "object_id": "obj_2262423c2ee52720d0f88ab19e9db05d",
+            "state_version": 3
+          }
+        ]
+      },
+      "protocol_corrections": 0,
+      "rejected_noncanonical_calls": [],
+      "repairs": 0,
+      "replayed": false,
+      "searches": 0,
+      "semantic_calls": 1,
+      "semantic_repairs": 0,
+      "semantic_run_id": "assimilation-batch:f75e924808190c88485408d286f00c84:1",
+      "tenant_id": "goal-source-pilot",
+      "trigger_accounting": [
+        {
+          "disposition": "contributed",
+          "evidence_id": "ev_d52e6954039dc35e204f7581dcab6965"
+        }
+      ]
+    },
+    "updated_at": "2026-08-31T17:45:00+05:45",
+    "workflow_id": "assimilation-batch:7b2bf0e1faf18c70e31b3e820dfce6c7"
+  },
+  "replayed": true
+}

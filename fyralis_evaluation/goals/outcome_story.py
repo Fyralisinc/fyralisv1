@@ -44,7 +44,8 @@ CORRECTION = (
 )
 
 
-def run_story(connect, model, save, *, calls, next_command_id="initial-next"):
+def run_story(connect, model, save, *, calls, next_command_id="initial-next", checkpoints=None):
+    checkpoints = checkpoints or {}
     clock = FrozenClock(datetime(2026, 7, 16, 12, tzinfo=UTC))
     policy = None
     app = compose_runtime(
@@ -98,18 +99,21 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next"):
         assert status in {200, 201, 202}, (status, response)
         return response
 
-    gap = app.goal_gaps.refresh(viewer, goal.goal_id, "baseline-gap")
-    save("baseline-gap", app.goal_gaps.get(viewer, goal.goal_id))
-    command = GoalNextResolveRequest(
-        command_id=next_command_id,
-        expected_goal_version_id=gap.goal_version_id,
-        expected_gap_assessment_id=gap.assessment_id,
-    )
-    draft = http(
-        f"/goals/{goal.goal_id}/next/resolve",
-        method="POST",
-        payload=command.model_dump(mode="json"),
-    )
+    if "accepted" in checkpoints:
+        draft = checkpoints["draft"]
+    else:
+        gap = app.goal_gaps.refresh(viewer, goal.goal_id, "baseline-gap")
+        save("baseline-gap", app.goal_gaps.get(viewer, goal.goal_id))
+        command = GoalNextResolveRequest(
+            command_id=next_command_id,
+            expected_goal_version_id=gap.goal_version_id,
+            expected_gap_assessment_id=gap.assessment_id,
+        )
+        draft = http(
+            f"/goals/{goal.goal_id}/next/resolve",
+            method="POST",
+            payload=command.model_dump(mode="json"),
+        )
     save("draft", draft)
     assert (
         draft["status"] == "completed"
@@ -118,11 +122,11 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next"):
     before = calls()
     acceptance = GoalNextAcceptRequest(
         command_id="accept-rollout",
-        expected_goal_version_id=gap.goal_version_id,
-        expected_gap_assessment_id=gap.assessment_id,
+        expected_goal_version_id=draft["goal_version_id"],
+        expected_gap_assessment_id=draft["gap_assessment_id"],
         proposal_digest=draft["proposal_digest"],
     )
-    accepted = http(
+    accepted = checkpoints.get("accepted") or http(
         f"/goals/{goal.goal_id}/next/runs/{draft['run_id']}/accept",
         method="POST",
         payload=acceptance.model_dump(mode="json"),
@@ -133,7 +137,7 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next"):
     frozen = http(path)["expectation"]
     assert calls() == before
     clock._instant = datetime(2026, 8, 30, 12, tzinfo=UTC)
-    report = http(
+    report = checkpoints.get("observation") or http(
         path + "/observations",
         method="POST",
         payload={
@@ -144,7 +148,7 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next"):
     )
     save("observation", report)
     assert calls() == before
-    crashes = []
+    crashes = ["after_state_commit"] if "injected-crash" in checkpoints else []
 
     def fault(point):
         if point == "after_state_commit" and not crashes:
@@ -161,24 +165,31 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next"):
     before_recovery = calls()
     recovered = run_source(app, connect, model, viewer, (report["evidence_id"],), fault=fault)
     save("observation-ingestion-recovered", recovered)
-    assert recovered.acknowledged and calls() == before_recovery
+    assert recovered.acknowledged and recovered.batch.status == "complete", recovered
+    assert calls() == before_recovery
     evaluate = {"command_id": "evaluate-outcome", "expected_assessment_id": None}
-    assessed = http(path + "/evaluate", method="POST", payload=evaluate)
+    assessed = checkpoints.get("assessment") or http(
+        path + "/evaluate", method="POST", payload=evaluate
+    )
     save("assessment", assessed)
     assert assessed["status"] == "completed", assessed
     details = assessed["answer"]["goal_outcome"]
     assert details["execution_outcome"] == "completed", details
     assert details["immediate_effect"]["status"] == "supported", details
     assert details["parent_effect"]["status"] == "not_supported", details
-    gap = app.goal_gaps.refresh(viewer, goal.goal_id, "feedback-gap")
-    save("feedback-gap", app.goal_gaps.get(viewer, goal.goal_id))
-    following = http(
+    if "feedback-gap" in checkpoints:
+        gap_view = checkpoints["feedback-gap"]
+    else:
+        app.goal_gaps.refresh(viewer, goal.goal_id, next_command_id + ":feedback-gap")
+        gap_view = app.goal_gaps.get(viewer, goal.goal_id).model_dump(mode="json")
+    save("feedback-gap", gap_view)
+    following = checkpoints.get("feedback-next") or http(
         f"/goals/{goal.goal_id}/next/resolve",
         method="POST",
         payload={
             "command_id": "feedback-next",
-            "expected_goal_version_id": gap.goal_version_id,
-            "expected_gap_assessment_id": gap.assessment_id,
+            "expected_goal_version_id": gap_view["current_gap"]["goal_version_id"],
+            "expected_gap_assessment_id": gap_view["current_gap"]["assessment_id"],
         },
     )
     save("feedback-next", following)
@@ -190,7 +201,7 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next"):
     assert http(path + "/evaluate", method="POST", payload=evaluate)["replayed"]
     assert calls() == before
     clock._instant = datetime(2026, 8, 31, 12, tzinfo=UTC)
-    correction = http(
+    correction = checkpoints.get("correction") or http(
         path + "/observations",
         method="POST",
         payload={
@@ -204,12 +215,14 @@ def run_story(connect, model, save, *, calls, next_command_id="initial-next"):
     assert calls() == before
     corrected = run_source(app, connect, model, viewer, (correction["evidence_id"],))
     save("correction-ingestion", corrected)
-    assert corrected.acknowledged
+    assert corrected.acknowledged and corrected.batch.status == "complete", corrected
     revision_command = {
         "command_id": "review-correction",
         "expected_assessment_id": assessed["assessment_id"],
     }
-    revised = http(path + "/evaluate", method="POST", payload=revision_command)
+    revised = checkpoints.get("revised-assessment") or http(
+        path + "/evaluate", method="POST", payload=revision_command
+    )
     save("revised-assessment", revised)
     assert revised["status"] == "completed", revised
     assert revised["answer"]["goal_outcome"]["execution_outcome"] == "unknown"

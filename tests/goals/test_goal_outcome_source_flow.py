@@ -91,7 +91,13 @@ class SourceOutcomeModel(SourceIdentityGoalModel):
             if e.handle in turn.trigger_evidence_handles
         )
         prior = next(
-            (b for b in atlas_context.beliefs if b.topic == "What was the rollout outcome?"), None
+            (
+                b
+                for b in atlas_context.beliefs
+                if b.topic
+                in {"What was the rollout outcome?", "What is the current launch readiness?"}
+            ),
+            None,
         )
         return BeliefReconciliationOutput(
             objects=(
@@ -99,8 +105,8 @@ class SourceOutcomeModel(SourceIdentityGoalModel):
                     object=atlas,
                     beliefs=(
                         ReconciledBelief(
-                            belief=prior.belief if correction and prior else None,
-                            topic=None if correction and prior else "What was the rollout outcome?",
+                            belief=prior.belief if prior else None,
+                            topic=None if prior else "What was the rollout outcome?",
                             statement=(
                                 "The reporter withdrew the measurements and says "
                                 "rollout completion is unknown."

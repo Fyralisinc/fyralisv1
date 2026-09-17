@@ -126,7 +126,10 @@ def test_expectation_failure_rolls_back_acceptance(outcomes, connection_factory,
         )
 
 
-def test_external_observation_correction_and_authorization(outcomes, connection_factory):
+@pytest.mark.parametrize("legacy", [False, True])
+def test_external_observation_correction_and_authorization(
+    outcomes, connection_factory, monkeypatch, legacy
+):
     from fyralis.answering.goal_outcome_types import (
         GoalOutcomeDenied,
         GoalOutcomeObservationRequest,
@@ -153,13 +156,33 @@ def test_external_observation_correction_and_authorization(outcomes, connection_
     app.goal_outcomes._observation_authorizer = lambda p, o: GoalDeclarationGrant(
         actor_object_id=actor.object_id
     )
+    from datetime import UTC, datetime, timedelta
+
+    from fyralis.foundation import FrozenClock
+
+    clock = FrozenClock(datetime(2026, 9, 17, 12, tzinfo=UTC))
+    app.goal_outcomes._clock = clock
     api = GoalGapHttpApp(app.goal_gaps, authenticate=lambda _: reader, outcomes=app.goal_outcomes)
     path = f"/goals/{goal.goal_id}/expectations/{eid}"
     before = len(model.requests)
-    status, _, report = invoke(
-        api, path=path + "/observations", method="POST", payload=command.model_dump(mode="json")
-    )
+    from fyralis.app import human_goal_evidence
+
+    candidate_type = human_goal_evidence.EvidenceCandidate
+    with monkeypatch.context() as patch:
+        if legacy:
+            patch.setattr(
+                human_goal_evidence,
+                "EvidenceCandidate",
+                lambda **kwargs: candidate_type(**{**kwargs, "source_created_at": None}),
+            )
+        status, _, report = invoke(
+            api, path=path + "/observations", method="POST", payload=command.model_dump(mode="json")
+        )
     assert status == 201, report
+    original = app.evidence.get(reader.tenant_id, report["evidence_id"], reader)
+    assert original.candidate.source_created_at == (None if legacy else clock.now())
+    clock._instant += timedelta(days=1)
+
     status, _, replay = invoke(
         api, path=path + "/observations", method="POST", payload=command.model_dump(mode="json")
     )

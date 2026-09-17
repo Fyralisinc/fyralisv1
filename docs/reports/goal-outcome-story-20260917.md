@@ -87,3 +87,58 @@ input, 78,464 cached input, 8,171 output**. Calls 7, 8 and 11 returned no usage.
 blocked; no company DB changes. Resume from live-05 to preserve cumulative accounting and
 reuse source/Gap. The original 16-call cap still applies; requested extensions are unapproved.
 New adjudication: `artifacts/goal-outcome-story-review-20260917-02/review.json`.
+
+## Retry, recovered review and real ingestion defect — 2026-09-17
+
+**Current verdict: Next passes live; complete live source-to-feedback flow still fails its gate.**
+The user approved 24 calls with the 500,000-input threshold. Live-06 returned a valid v7 Action:
+carry out the selected authorized rollout tomorrow, with conditional parent benefit and the
+20-opportunity observation horizon. It preserved the distinction between recorded absence and
+nonoccurrence. Acceptance froze that expectation without a model call.
+
+Outcome ingestion calls 14/15 exceeded 90 seconds, and call 16 exceeded an announced 180-second
+qualification deadline. The native review had 15–23 affected-answer comparisons. One attempt
+(live-07) had already settled all 15 reviews before terminal timeout. The one-off artifact adapter
+replayed its exact packets and digest through StateReviewSession with zero model calls; it is
+operator recovery, not a production retry path. Normal admission then used call 17 for repair.
+
+**Correction to intermediate progress:** State publication did not succeed. The saved batch
+was acknowledged but `failed_terminal` / `semantic_repair_exhausted`, with no object_state_receipt.
+The harness had only asserted acknowledgement, which is also valid for terminal failures. The
+run was interrupted at call 21 when this was detected. The draft review's settlement and injected
+`after_state_commit` callback did not establish a successful State write.
+
+Root cause: append_goal_report omitted source_created_at. Existing State had dated support;
+revision using only the human report failed object_state_ambiguous_time. The repair prompt did
+not repair that missing source metadata and could not legitimately invent it. The human-report
+helper now stamps new authored reports with server-known publication time, preserving original
+timestamps on replay under the ledger command lock. Legacy nulls remain null; historical Evidence
+is never rewritten. This is report publication time, not inferred business-event time.
+
+The fixture now revises dated existing State rather than only adding a new answer, and the
+canary requires complete ingestion status. Ten initial focused checks passed, plus an added
+legacy-null replay case. The strengthened complete scripted story passes (15 simulated calls).
+Changed-file lint/format, targeted typing, architecture and contract checks pass. No broad suite.
+
+Outcome evaluation in live-09 still correctly read original audit Evidence: reported execution
+completed, immediate effect supported (24 to 6 days), parent benefit not supported (18 percent
+conversion unchanged), no invented alternative cause or universal causal conclusion. It explicitly
+warned that semantic processing was incomplete. Preserve this as original-Evidence assessment
+proof, not successful State ingestion or completed feedback/correction proof.
+
+Cumulative: **21 attempts, 14 usage reports, 303,706 input / 78,464 cached input / 11,882 output**.
+Calls 7, 8, 11, 14, 15, 16 and interrupted 21 have no usage; actual consumption is higher than
+reported. Three authorized calls remain. Completing with a new timestamped report needs roughly
+ten calls; requested 32 total / 750,000 reported input remains pending. No further calls running.
+
+Resume must explicitly submit a fresh timestamped report with current assessment-head pins and
+new command IDs, retaining the original failed report and all previous assessments. Do not blindly
+rerun the old report: exact replay deliberately preserves its missing timestamp. Checkpoint reuse
+can retain accepted Next and original ingestion. Final correction history must include the prior
+assessment as well as the new evaluation/revision; do not force a two-entry count by deleting it.
+
+Evidence: live-06 through live-09; scripted-05 (zero-call complete lineage replay) and scripted-06
+(stronger fresh full flow); recovery-01 (manual adapter/receipt); review-03 (new adjudication).
+No merge, deployment or company DB migration. The recovery adapter is retained only as an artifact;
+no production recovery subsystem or compatibility flag was added. Existing outcome follow-on
+TODOs remain unchanged. Current/journey, decisions, learnings and plan document these findings.

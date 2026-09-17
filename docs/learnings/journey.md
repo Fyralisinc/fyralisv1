@@ -1,5 +1,14 @@
 # Implementation journey
 
+Updated 2026-09-17 (Next passes; report timestamp repair): live v7 returned the correct scheduled
+Action and prospective expectation; acceptance passed. Later source ingestion failed because
+human reports lacked source publication timestamps. Fixed new reports and stable/legacy replay;
+strengthened the canary to reject acknowledged failed batches. Focused checks and the stronger
+scripted complete flow pass. Original-Evidence outcome assessment passed with incomplete-State
+warning, but live feedback/correction remains incomplete. 21 attempts, 303,706 reported input /
+11,882 output; seven attempts have unknown usage. No merge/company migration. See
+[updated canary report](../reports/goal-outcome-story-20260917.md).
+
 Updated 2026-09-17 (Outcome continuation): live Next again mislabeled inquiry reuse as Action
 and was rejected before acceptance. Saved-request inspection found missing Next assessment time;
 v7 now freezes the application clock in its question, with 11 focused checks passing. Its live

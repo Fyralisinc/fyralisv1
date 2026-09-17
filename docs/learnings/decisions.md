@@ -9450,3 +9450,18 @@ assessment time. Unlike Gap, it left the temporal anchor implicit. Next v7 embed
 application clock time in the question before freezing the receipt. Replay retains that question
 even after the clock advances. No new context field or clock abstraction. A focused regression
 passes; the live retry hit model capacity, so semantic improvement remains unproven.
+
+### 2026-09-17 — Human-report publication time and honest ingestion gates
+
+Human Goal observations/clarifications are authored in this application. Record that known source
+publication time on new Evidence; do not infer the business event time from it. Replays reuse the
+original timestamp under the ledger's command lock, including null timestamps on legacy receipts.
+No historical backfill or migration. The missing timestamp caused object_state_ambiguous_time
+when a live outcome report tried to revise dated State; this was an application defect, not a
+model classification or provider availability failure.
+
+Canary admission must require a complete batch, not merely acknowledged delivery: failed batches
+are also acknowledged to prevent endless redelivery. Earlier progress statements that State
+publication succeeded were corrected after inspecting failed_terminal/semantic_repair_exhausted.
+A settled native review replay is not itself proof of canonical State publication. Preserve
+failed receipts and make this distinction explicit in the final proof report.

@@ -7039,3 +7039,10 @@ its store. Keep synthetic phases coherently historical when exercising the real 
 weaken production lease fencing to accommodate a fixture. Preserve failed fixture receipts.
 Scripted mechanics cannot prove model classification: the live Next mislabeled an inquiry as a
 Goal despite valid structure, so semantic review remains a separate merge gate.
+
+### 2026-09-17 — Receipt acknowledgement is not successful State publication
+
+Source outbox acknowledgement includes terminal failures. Qualification must inspect batch status
+and the relevant canonical receipt, not infer success from delivery acknowledgement or a reviewed
+model draft. Also check source publication timestamps on application-authored human reports:
+recorded_at alone does not satisfy State admission's source-time ordering for revisions.

@@ -531,3 +531,34 @@ Time context is an observed omission, not proof that it alone caused every class
 Time-context repair: 11 focused checks pass. Its first live call (campaign call 11) was rejected
 for selected-model capacity; no usage returned. Stop retries, retain final source/receipts, and
 leave merge gated. Current totals: 208,237 reported input / 8,171 output; three missing call reports.
+
+### Next passed; 24-call continuation approved — 2026-09-17
+
+On the user's next retry, v7 returned the scheduled rollout as Action with a conditional parent
+expectation, explicit prospective horizon and no false nonoccurrence claim. Accepted without a
+model call. User explicitly approved 24 total physical calls, retaining the 500,000 reported-input
+threshold. Call 14 then timed out during attributed outcome ingestion; identity prefix is durable
+but no final State result is saved. Resume via the existing shared-session recovery path.
+The qualification harness now loads successful stage checkpoints from its preserved same-database
+lineage so accepted work is not regenerated. A completed scripted lineage replay passed with zero
+model calls. No production runtime/schema changes are required by this harness extension.
+
+Calls 14 and 15 reached native State staging but exceeded the runner's 90-second deadline without
+a final result or usage report. Increase this qualification runner's per-call deadline to 180
+seconds, announced before retry; provider-aware composition derives the corresponding lease.
+Keep approved 24-call and 500,000-input limits. No production defaults change.
+
+### Timestamp repair and proof-check correction — 2026-09-17
+
+Recovered a settled saved native review by exact packet/digest replay through existing validators;
+this was explicit operator recovery, not uninterrupted execution. Normal State admission then
+failed with object_state_ambiguous_time: human reports lacked source_created_at and could not
+revise dated State. The harness incorrectly accepted an acknowledged failed batch. Stopped the
+run after detecting that receipt, despite a valid original-Evidence outcome answer. No merge.
+
+Modify the shared human-report append helper to record authored-report publication time, reusing
+its original timestamp on retries (including legacy null values). Use the ledger's existing
+command lock; no new abstraction, migration or policy. Both outcome and clarification consumers
+use this helper. Strengthen the source fixture to revise existing dated State and the canary to
+require a complete batch. Add clock-advance replay coverage. Preserve all failed originals;
+never backfill their timestamps or silently relabel these receipts as passing ingestion.
