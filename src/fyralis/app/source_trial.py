@@ -1789,16 +1789,29 @@ class TrialLiveThinkControllerV1:
         data_egress_acknowledged: bool,
         acknowledged_physical_call_ceiling: int,
         batch_limit: int | None = None,
+        github_authority: TrustedGitHubAuthorityV1 | None = None,
     ) -> TrialLiveThinkReceiptV2:
         if not data_egress_acknowledged:
             raise TrialSourceImportError("external model data egress was not acknowledged")
-        plan = TrialThinkPreflightV2.model_validate_json(
-            _exact_receipt_bytes(
-                preflight_receipt_path,
-                preflight_receipt_digest,
-                "Think preflight receipt",
-            )
+        preflight_bytes = _exact_receipt_bytes(
+            preflight_receipt_path,
+            preflight_receipt_digest,
+            "Think preflight receipt",
         )
+        value = json.loads(preflight_bytes)
+        if not isinstance(value, dict):
+            raise TrialSourceImportError("Think preflight receipt must be a JSON object")
+        if value.get("schema_version") == "trial-think-preflight-v3":
+            github_plan = TrialThinkPreflightV3.model_validate_json(preflight_bytes)
+            if (
+                github_authority is None
+                or _github_access_authority_digest(github_authority, github_plan.repository_ids)
+                != github_plan.access_authority_digest
+            ):
+                raise TrialSourceImportError("live Think current GitHub access does not match")
+            plan: TrialThinkPreflightV2 | TrialThinkPreflightV3 = github_plan
+        else:
+            plan = TrialThinkPreflightV2.model_validate_json(preflight_bytes)
         pending_batches = _pending_think_batches(self._connect, plan)
         if not pending_batches:
             raise TrialSourceImportError("live Think preflight has no pending batch")
@@ -1823,6 +1836,11 @@ class TrialLiveThinkControllerV1:
         principal = PrincipalContext(
             tenant_id=plan.tenant_id,
             principal_id=PrincipalId("source-trial-live-think"),
+            compartments=(
+                frozenset(plan.principal_compartments)
+                if isinstance(plan, TrialThinkPreflightV3)
+                else frozenset()
+            ),
             policy_version=1,
         )
         results = application.assimilation.run_once(

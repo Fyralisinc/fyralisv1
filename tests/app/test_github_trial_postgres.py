@@ -10,6 +10,7 @@ from psycopg import Connection
 from fyralis.app import source_trial
 from fyralis.app.source_trial import (
     TrialImportLimitsV1,
+    TrialLiveThinkControllerV1,
     TrialScriptedThinkControllerV1,
     TrialSourceImportError,
     TrialThinkControlsV1,
@@ -25,6 +26,7 @@ from fyralis.ingestion import (
     NormalizedDeliveryV1,
 )
 from fyralis.objects import ObjectKind
+from fyralis.providers import CodexCliConfig
 from fyralis.semantic_loop import NoChangeCall, SemanticTurnRequest, SemanticTurnResponse
 from tests.connectors.test_github_normalization_adapter import (
     descriptor,
@@ -76,6 +78,15 @@ def _route_counts(database_url: str) -> tuple[int, int, int]:
         ).fetchone()
     assert row is not None
     return int(row[0]), int(row[1]), int(row[2])
+
+
+class _RecordingNoChangeModel:
+    def __init__(self) -> None:
+        self.requests: list[SemanticTurnRequest] = []
+
+    def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse:
+        self.requests.append(request)
+        return SemanticTurnResponse(calls=(NoChangeCall(reason="provider-free live GitHub proof"),))
 
 
 def test_repository_object_kind_is_persistable(
@@ -312,3 +323,60 @@ def test_github_provider_free_think_uses_current_access_and_exact_objects(
             batch_limit=1,
             github_authority=narrowed,
         )
+
+
+def test_github_live_think_requires_current_access_and_uses_v3_compartments(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    import_path = tmp_path / "import-live.json"
+    GitHubTrialImporterV1(connection_factory, clock=FrozenClock(instant)).run(
+        _outputs(tmp_path / "capture-live"),
+        authority=trusted(),
+        active_descriptor=descriptor(),
+        receipt_path=import_path,
+        limits=TrialImportLimitsV1(assimilation_batch_size=5),
+    )
+    preflight_path = tmp_path / "preflight-live.json"
+    plan = TrialThinkPlannerV1(connection_factory).freeze(
+        import_path,
+        _sha256(import_path),
+        TrialThinkControlsV1(assimilation_batch_size=5),
+        preflight_path,
+        github_authority=trusted(),
+    )
+    model = _RecordingNoChangeModel()
+    controller = TrialLiveThinkControllerV1(
+        connection_factory,
+        config=CodexCliConfig(model="gpt-test-codex", reasoning_effort="medium"),
+        model=model,
+        clock=FrozenClock(instant),
+    )
+
+    narrowed = trusted().model_copy(update={"accepted_repository_access": ()})
+    with pytest.raises(TrialSourceImportError, match="current GitHub access"):
+        controller.run(
+            preflight_path,
+            _sha256(preflight_path),
+            tmp_path / "blocked-live.json",
+            data_egress_acknowledged=True,
+            acknowledged_physical_call_ceiling=plan.physical_call_ceiling,
+            batch_limit=1,
+            github_authority=narrowed,
+        )
+    assert model.requests == []
+
+    receipt = controller.run(
+        preflight_path,
+        _sha256(preflight_path),
+        tmp_path / "live.json",
+        data_egress_acknowledged=True,
+        acknowledged_physical_call_ceiling=plan.physical_call_ceiling,
+        batch_limit=1,
+        github_authority=trusted(),
+    )
+
+    assert receipt.completed_batches == 1
+    assert len(model.requests) == 1
+    assert len(model.requests[0].context.visible_evidence) == 5

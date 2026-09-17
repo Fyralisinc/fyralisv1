@@ -9323,3 +9323,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   unauthorized retrieval, while the company test can focus on observable GitHub behavior. A future
   BYOC production boundary may add customer-IAM integration, audit persistence or content-free
   fleet telemetry only from a concrete deployment requirement and with an explicit cleanup plan.
+
+## DEC-20260917-315 — Use an exact clean checkout for the company-test code snapshot
+
+- Status: accepted and implemented for GH-K1 company testing only; it is not production custody.
+- Authority: on 2026-09-17 the project/change owner made completion of actual-company GitHub
+  ingestion, graph and Think testing the current priority while deferring production hardening.
+- Decision: reuse the existing read-only GitHub App qualification for work acquisition and require
+  the tester to supply an external clean Git checkout at the exact complete default-branch commit
+  named by that qualification. Reject a different checkout root or HEAD and any modified or
+  untracked file before import or graph construction. Do not add a second blob/archive downloader.
+- Reason: the tester already has approved Repository access, while a new App-token archive custody
+  path would add redirect, secret, large-object and snapshot-lifecycle behavior unrelated to proving
+  the model flow. Git commit identity plus a clean tree gives the current graph builder exact bytes
+  with the smallest test-only seam.
+- Consequences: one command can compose work Evidence and the Level-1 graph, followed by existing
+  Think preflight and scripted/live lanes. The checkout owner must delete the local clone and trial
+  database under the company's test policy. Production must replace this seam with immutable,
+  versioned custody acquired and reconciled under installation authority.

@@ -70,7 +70,11 @@ dated journey entries are append-only and preserve what happened, including mist
   commit-side-correct PR file locators. GH-J12-local now proves every returned locator against the
   exact current code-generation inventory and can return access-checked, explicitly truncated code
   chunks from selected files while preserving excluded files as explicit inventory results. It
-  still creates no code node/edge, deployed route, model context or Think input. GH-J13–J16 and
+  still creates no code node/edge, deployed route, model context or Think input. GH-K1 now supplies
+  the missing company-test command: it validates the sealed qualification, requires a clean
+  external checkout at the exact GitHub commit, composes work Evidence plus the Level-1 graph, and
+  exposes the existing Think preflight/scripted/live stages with model egress still explicit.
+  Graph context is not yet automatically supplied to Think. GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
   was neither required for the company-data GitHub test nor justified by a shared SaaS control
@@ -16355,3 +16359,34 @@ Lifecycle accounting:
 - Deferred: production identity, admission/audit persistence and telemetry remain valid future BYOC
   design subjects only when a concrete deployment boundary requires them. They cannot pre-empt the
   end-to-end GitHub company-test path again.
+
+## 2026-09-17 — Completed GH-K1 company-test composition
+
+Tests first established the missing operator contract: reconstruct one exact authority from a
+protected GitHub qualification, reject extra or digest-changed normalized payloads, and reject a
+wrong, modified or untracked checkout. The new command composes the existing GitHub Evidence and
+Level-1 graph services, then exposes the existing Think preflight, scripted no-egress and explicitly
+acknowledged live lanes. It does not introduce another connector, graph builder or Think runtime.
+
+The provider-free unit path passes. An initial plain PostgreSQL 16 container failed migration
+correctly because it lacked pgvector. The approved disposable pgvector/PostgreSQL 16 environment
+then exposed one real wiring defect: scripted Think did not pass current GitHub authority, and the
+live controller accepted only V2 rather than access-bound V3 preflights. The correction reloads the
+same protected qualification for both commands, verifies the V3 access digest, and uses its frozen
+Repository compartments. The complete PostgreSQL subset now passes 44/44, including compose through
+one scripted Think batch and a provider-free live-controller proof with zero external calls.
+
+Lifecycle accounting:
+
+- Added: one company-trial command, its unit/command integration tests, one operator runbook and one
+  decision.
+- Modified: the GitHub plan, current position and deferred gate now name graph-assisted Think as the
+  next product boundary.
+- Superseded: manual assembly of live qualification, repository composition and generic Think
+  commands for a GitHub trial.
+- Retired or deleted: nothing in this boundary.
+- Preserved: GitHub App live capture, normalized/Evidence semantics, exact grounding, code-index
+  schema, downstream batching, State-only Think, model-egress gates and production deferrals.
+- Deferred: the test operator owns and deletes the temporary clean checkout. Production immutable
+  snapshot custody replaces it only after digest/determinism/access proof. Automatic graph context
+  in Think, stronger Rust/Go cross-file relationships and all production transports remain open.

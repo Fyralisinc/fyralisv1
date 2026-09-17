@@ -2236,3 +2236,30 @@ the code graph to mutate State directly.
 Production S3/Kafka delivery, webhook exposure, generalized IdP integration, customer-IAM binding,
 fleet telemetry, production admission/audit persistence and deployment hardening remain later BYOC
 work. None may pre-empt completion and measurement of this GitHub company-test path.
+
+## 63. GH-K1 company-test composition implementation record
+
+GH-K1 adds the missing operator boundary between the bounded live qualification and the previously
+proved repository composition/Think components. A protected qualification bundle reconstructs one
+exact trusted Repository authority, validates every normalized payload and command assertion, and
+rejects missing, changed or extra artifacts. The code side accepts only an external clean Git
+checkout whose root and HEAD equal the complete default-branch commit reported by GitHub; modified
+and untracked files fail before database work.
+
+The `compose` command runs the existing guarded GitHub importer and multi-language Level-1 graph
+builder under that one authority and emits the existing content-free work and composition receipts.
+Separate `think-preflight`, zero-egress `think-scripted` and explicitly acknowledged
+`think-live-codex` commands reuse the existing State-only Think path. No command automatically calls
+a model, and the live command retains both data-egress and exact physical-call-ceiling gates. Both
+execution commands reload the protected qualification, verify the access-bound V3 preflight against
+current GitHub authority and run with the frozen Repository compartments. A disposable
+pgvector/PostgreSQL 16 proof passes the complete compose/preflight/scripted path and a zero-external-
+call live-controller V3 proof.
+
+The external clean checkout is temporary company-test custody, owned by the test operator. It is
+removed from the supported architecture when production immutable/versioned code snapshot custody
+can prove exact commit parity and repeat the graph deterministically. GH-K1 adds no GitHub write,
+webhook, S3/Kafka, identity platform, deployment activation, new dependency, code-to-Evidence
+conversion or automatic graph-to-Think context. The remaining GH-K2 boundary is measured,
+provenance-preserving graph context for Think and improved Rust/Go cross-file quality where the
+company test demonstrates value.
