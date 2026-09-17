@@ -51,7 +51,9 @@ def test_registry_activates_and_replays_only_an_exact_ready_overlay(
 
     assert registry.register(overlay, authority=_authority()) == overlay
     assert registry.register(overlay, authority=_authority()) == overlay
+    assert registry.reconcile(_authority(), open_pulls=((501, 94),)) == 0
+    assert registry.reconcile(_authority(), open_pulls=()) == 1
     with psycopg.connect(postgres_database_url) as connection:
         assert connection.execute(
             "SELECT active, count(*) FROM retrieval.code_pull_overlays GROUP BY active"
-        ).fetchall() == [(True, 1)]
+        ).fetchall() == [(False, 1)]

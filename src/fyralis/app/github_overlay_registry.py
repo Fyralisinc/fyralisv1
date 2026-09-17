@@ -151,3 +151,45 @@ class GitHubPullOverlayRegistryV1:
                 ),
             )
         return overlay
+
+    def reconcile(
+        self,
+        authority: CodeIndexAuthorityV1,
+        *,
+        open_pulls: tuple[tuple[int, int], ...],
+    ) -> int:
+        authority = CodeIndexAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+        if open_pulls != tuple(sorted(set(open_pulls))) or any(
+            type(repository) is not int or repository < 1 or type(pull) is not int or pull < 1
+            for repository, pull in open_pulls
+        ):
+            raise ValueError("open GitHub pull inventory must be unique, sorted and positive")
+        allowed_open = {pair for pair in open_pulls if pair[0] in authority.allowed_repository_ids}
+        now = self._clock.now()
+        with self._connect() as connection, connection.transaction():
+            rows = connection.execute(
+                """SELECT head_generation_id, connector_installation_id,
+                          installation_generation, provider_repository_id, pull_number
+                   FROM retrieval.code_pull_overlays
+                   WHERE tenant_id=%s AND source_instance_id=%s AND active
+                   FOR UPDATE""",
+                (str(authority.tenant_id), str(authority.source_instance_id)),
+            ).fetchall()
+            retire = [
+                str(row[0])
+                for row in rows
+                if not authority.active
+                or str(row[1]) != authority.connector_installation_id
+                or int(row[2]) != authority.installation_generation
+                or (int(row[3]), int(row[4])) not in allowed_open
+            ]
+            if retire:
+                connection.execute(
+                    """UPDATE retrieval.code_pull_overlays
+                       SET active=false, retired_at=%s
+                       WHERE tenant_id=%s AND head_generation_id=ANY(%s::text[]) AND active""",
+                    (now, str(authority.tenant_id), retire),
+                )
+        return len(retire)
