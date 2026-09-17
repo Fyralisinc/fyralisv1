@@ -7,10 +7,11 @@ import os
 import stat
 import tempfile
 from collections.abc import Callable
+from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from fyralis.app.github_pull_file_query import (
     GitHubPullFileCodeQueryResultV1,
@@ -24,7 +25,13 @@ from fyralis.connectors import (
     GitHubPullCodeContextCustodyReceiptV1,
     TrialFileCustody,
 )
-from fyralis.foundation import Contract, PrincipalContext, SourceInstanceId, TenantId
+from fyralis.foundation import (
+    Contract,
+    PrincipalContext,
+    PrincipalId,
+    SourceInstanceId,
+    TenantId,
+)
 from fyralis.ingestion import TrustedGitHubAuthorityV1
 
 if TYPE_CHECKING:
@@ -33,17 +40,93 @@ if TYPE_CHECKING:
 PositiveInteger = Annotated[int, Field(ge=1)]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 AdmissionId = Annotated[str, Field(pattern=r"^gpca_v1_[a-f0-9]{64}$")]
+AdmissionCommandId = Annotated[str, Field(pattern=r"^gpcc_v1_[a-f0-9]{64}$")]
 GenerationId = Annotated[str, Field(pattern=r"^gix_v1_[a-f0-9]{64}$")]
 CommitSha = Annotated[str, Field(pattern=r"^[a-f0-9]{40}$")]
 NonBlank = Annotated[str, Field(min_length=1, max_length=1024)]
+NonNegativeInteger = Annotated[int, Field(ge=0)]
 
 _ADMISSION_ID_DOMAIN_V1 = b"fyralis-github-pull-code-admission-v1\x00"
+_ADMISSION_COMMAND_ID_DOMAIN_V1 = b"fyralis-github-pull-code-admission-command-v1\x00"
 _MAX_DECISION_BYTES_V1 = 1_000_000
 ConnectionFactory = Callable[[], "Connection[Any]"]
 
 
 class GitHubPullCodeAdmissionConflict(RuntimeError):
     pass
+
+
+class GitHubPullCodeAdmissionActionV1(StrEnum):
+    ADMIT = "admit"
+    REVOKE = "revoke"
+
+
+class GitHubPullCodeAdmissionPermissionV1(StrEnum):
+    ADMIT = "admit"
+    REVOKE = "revoke"
+
+
+class GitHubPullCodeAdmissionReasonV1(StrEnum):
+    INITIAL_APPROVAL = "initial_approval"
+    SECURITY_REVOCATION = "security_revocation"
+    ACCESS_REVOCATION = "access_revocation"
+    ARTIFACT_REPLACEMENT = "artifact_replacement"
+    OPERATOR_CORRECTION = "operator_correction"
+
+
+class GitHubPullCodeDecisionAuthorityV1(Contract):
+    """Trusted actor scope loaded by the caller, never constructed from a command."""
+
+    schema_version: Literal["github-pull-code-decision-authority-v1"] = (
+        "github-pull-code-decision-authority-v1"
+    )
+    active: bool
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    principal_id: PrincipalId
+    authority_generation: PositiveInteger
+    allowed_repository_ids: Annotated[tuple[PositiveInteger, ...], Field(min_length=1)]
+    permissions: Annotated[tuple[GitHubPullCodeAdmissionPermissionV1, ...], Field(min_length=1)]
+
+    @field_validator("tenant_id", "source_instance_id", "principal_id")
+    @classmethod
+    def identities_are_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("GitHub pull-code decision authority identity cannot be blank")
+        return value
+
+    @field_validator("allowed_repository_ids", "permissions", mode="before")
+    @classmethod
+    def sets_are_unique_and_sorted(cls, value: object) -> object:
+        if isinstance(value, (list, tuple)):
+            if len(value) != len(set(value)):
+                raise ValueError("GitHub pull-code decision authority values must be unique")
+            return tuple(sorted(value))
+        return value
+
+
+class GitHubPullCodeAdmissionCommandV1(Contract):
+    schema_version: Literal["github-pull-code-admission-command-v1"] = (
+        "github-pull-code-admission-command-v1"
+    )
+    command_id: AdmissionCommandId
+    tenant_id: TenantId
+    admission_id: AdmissionId
+    actor_principal_id: PrincipalId
+    authority_generation: PositiveInteger
+    authority_digest: Sha256Hex
+    expected_decision_generation: NonNegativeInteger
+    action: GitHubPullCodeAdmissionActionV1
+    reason: GitHubPullCodeAdmissionReasonV1
+
+    @field_validator("tenant_id", "actor_principal_id")
+    @classmethod
+    def identities_are_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("GitHub pull-code command identity cannot be blank")
+        return value
 
 
 class GitHubPullCodeAdmissionIdentityV1(Contract):
@@ -84,6 +167,41 @@ class GitHubPullCodeAdmissionDecisionV1(Contract):
         return self
 
 
+class GitHubPullCodeAdmissionGovernedRecordV1(Contract):
+    schema_version: Literal["github-pull-code-admission-governed-record-v1"] = (
+        "github-pull-code-admission-governed-record-v1"
+    )
+    command: GitHubPullCodeAdmissionCommandV1
+    authority: GitHubPullCodeDecisionAuthorityV1
+    decision: GitHubPullCodeAdmissionDecisionV1
+
+    @model_validator(mode="after")
+    def command_authority_and_decision_match(self) -> "GitHubPullCodeAdmissionGovernedRecordV1":
+        expected_active = self.command.action is GitHubPullCodeAdmissionActionV1.ADMIT
+        if (
+            self.command.tenant_id != self.decision.identity.tenant_id
+            or self.command.admission_id != self.decision.admission_id
+            or self.command.expected_decision_generation + 1 != self.decision.decision_generation
+            or self.decision.active is not expected_active
+            or self.command.actor_principal_id != self.authority.principal_id
+            or self.command.authority_generation != self.authority.authority_generation
+            or self.command.authority_digest
+            != hashlib.sha256(_canonical_bytes(self.authority)).hexdigest()
+            or self.authority.tenant_id != self.decision.identity.tenant_id
+            or self.authority.source_instance_id != self.decision.identity.source_instance_id
+            or self.authority.connector_installation_id
+            != self.decision.identity.connector_installation_id
+            or self.authority.installation_generation
+            != self.decision.identity.installation_generation
+            or self.decision.identity.repository_id not in self.authority.allowed_repository_ids
+            or GitHubPullCodeAdmissionPermissionV1(self.command.action.value)
+            not in self.authority.permissions
+            or not self.authority.active
+        ):
+            raise ValueError("GitHub pull-code governed record fields do not match")
+        return self
+
+
 def canonical_github_pull_code_admission_identity_bytes_v1(
     identity: GitHubPullCodeAdmissionIdentityV1,
 ) -> bytes:
@@ -101,6 +219,56 @@ def derive_github_pull_code_admission_id_v1(
             + canonical_github_pull_code_admission_identity_bytes_v1(identity)
         ).hexdigest()
     )
+
+
+def derive_github_pull_code_admission_command_v1(
+    identity: GitHubPullCodeAdmissionIdentityV1,
+    *,
+    authority: GitHubPullCodeDecisionAuthorityV1,
+    action: GitHubPullCodeAdmissionActionV1,
+    expected_decision_generation: int,
+    reason: GitHubPullCodeAdmissionReasonV1,
+) -> GitHubPullCodeAdmissionCommandV1:
+    identity = _validated_identity(identity)
+    authority = _validated_decision_authority(authority)
+    if type(action) is not GitHubPullCodeAdmissionActionV1:
+        raise TypeError("GitHub pull-code command requires an exact action")
+    if type(reason) is not GitHubPullCodeAdmissionReasonV1:
+        raise TypeError("GitHub pull-code command requires an exact reason")
+    if type(expected_decision_generation) is not int or expected_decision_generation < 0:
+        raise ValueError("expected admission decision generation must be non-negative")
+    if action is GitHubPullCodeAdmissionActionV1.ADMIT and reason not in {
+        GitHubPullCodeAdmissionReasonV1.INITIAL_APPROVAL,
+        GitHubPullCodeAdmissionReasonV1.ARTIFACT_REPLACEMENT,
+        GitHubPullCodeAdmissionReasonV1.OPERATOR_CORRECTION,
+    }:
+        raise ValueError("GitHub pull-code admission reason does not permit admission")
+    if action is GitHubPullCodeAdmissionActionV1.REVOKE and reason not in {
+        GitHubPullCodeAdmissionReasonV1.SECURITY_REVOCATION,
+        GitHubPullCodeAdmissionReasonV1.ACCESS_REVOCATION,
+        GitHubPullCodeAdmissionReasonV1.ARTIFACT_REPLACEMENT,
+        GitHubPullCodeAdmissionReasonV1.OPERATOR_CORRECTION,
+    }:
+        raise ValueError("GitHub pull-code admission reason does not permit revocation")
+    _authorize_decision(identity, authority=authority, action=action)
+    values: dict[str, Any] = {
+        "schema_version": "github-pull-code-admission-command-v1",
+        "tenant_id": str(identity.tenant_id),
+        "admission_id": derive_github_pull_code_admission_id_v1(identity),
+        "actor_principal_id": str(authority.principal_id),
+        "authority_generation": authority.authority_generation,
+        "authority_digest": hashlib.sha256(_canonical_bytes(authority)).hexdigest(),
+        "expected_decision_generation": expected_decision_generation,
+        "action": action,
+        "reason": reason,
+    }
+    command_id = (
+        "gpcc_v1_"
+        + hashlib.sha256(
+            _ADMISSION_COMMAND_ID_DOMAIN_V1 + _canonical_mapping_bytes(values)
+        ).hexdigest()
+    )
+    return GitHubPullCodeAdmissionCommandV1(command_id=command_id, **values)
 
 
 def github_pull_code_admission_identity_v1(
@@ -360,6 +528,137 @@ class PostgresGitHubPullCodeAdmissionStoreV1:
         return decision
 
 
+class PostgresGovernedGitHubPullCodeAdmissionStoreV1:
+    """Append-only trusted-actor admission history; deliberately uncomposed."""
+
+    def __init__(self, connect: ConnectionFactory) -> None:
+        if not callable(connect):
+            raise TypeError("GitHub pull-code governance connection factory must be callable")
+        self._connect = connect
+
+    def read(
+        self, identity: GitHubPullCodeAdmissionIdentityV1
+    ) -> GitHubPullCodeAdmissionGovernedRecordV1:
+        history = self.history(identity)
+        if not history:
+            raise GitHubPullCodeAdmissionConflict("admission decision is missing")
+        return history[-1]
+
+    def history(
+        self, identity: GitHubPullCodeAdmissionIdentityV1
+    ) -> tuple[GitHubPullCodeAdmissionGovernedRecordV1, ...]:
+        identity = _validated_identity(identity)
+        admission_id = derive_github_pull_code_admission_id_v1(identity)
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT decision_generation, active, decision_json, decision_digest,
+                       command_id, governance_json, governance_digest
+                FROM connector_runtime.github_pull_code_admission_decisions
+                WHERE tenant_id = %s AND admission_id = %s
+                ORDER BY decision_generation
+                """,
+                (str(identity.tenant_id), admission_id),
+            ).fetchall()
+        return _postgres_governed_history(rows, expected_identity=identity)
+
+    def decide(
+        self,
+        identity: GitHubPullCodeAdmissionIdentityV1,
+        command: GitHubPullCodeAdmissionCommandV1,
+        *,
+        authority_reader: Callable[[], GitHubPullCodeDecisionAuthorityV1],
+    ) -> GitHubPullCodeAdmissionGovernedRecordV1:
+        identity = _validated_identity(identity)
+        if not callable(authority_reader):
+            raise TypeError("GitHub pull-code governance authority reader must be callable")
+        initial_authority = _validated_decision_authority(authority_reader())
+        command = _validated_admission_command(
+            command, identity=identity, authority=initial_authority
+        )
+        admission_id = derive_github_pull_code_admission_id_v1(identity)
+        with self._connect() as connection, connection.transaction():
+            connection.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                (f"{identity.tenant_id}:{admission_id}",),
+            )
+            current_authority = _validated_decision_authority(authority_reader())
+            if current_authority != initial_authority:
+                raise PermissionError("GitHub pull-code decision authority changed during command")
+            _validated_admission_command(command, identity=identity, authority=current_authority)
+            rows = connection.execute(
+                """
+                SELECT decision_generation, active, decision_json, decision_digest,
+                       command_id, governance_json, governance_digest
+                FROM connector_runtime.github_pull_code_admission_decisions
+                WHERE tenant_id = %s AND admission_id = %s
+                ORDER BY decision_generation
+                """,
+                (str(identity.tenant_id), admission_id),
+            ).fetchall()
+            history = _postgres_governed_history(rows, expected_identity=identity)
+            for position, existing in enumerate(history):
+                if existing.command.command_id == command.command_id:
+                    if existing.command != command or existing.authority != current_authority:
+                        raise GitHubPullCodeAdmissionConflict(
+                            "admission command ID collides with different governance"
+                        )
+                    if position != len(history) - 1:
+                        raise GitHubPullCodeAdmissionConflict(
+                            "admission command was superseded by a later decision"
+                        )
+                    return existing
+            current = None if not history else history[-1]
+            current_generation = 0 if current is None else current.decision.decision_generation
+            if current_generation != command.expected_decision_generation:
+                raise GitHubPullCodeAdmissionConflict(
+                    "admission decision generation does not match current state"
+                )
+            active = command.action is GitHubPullCodeAdmissionActionV1.ADMIT
+            if current is None and not active:
+                raise GitHubPullCodeAdmissionConflict(
+                    "admission cannot be revoked before an admission exists"
+                )
+            if current is not None and current.decision.active is active:
+                raise GitHubPullCodeAdmissionConflict(
+                    "a new admission command must change the current state"
+                )
+            decision = GitHubPullCodeAdmissionDecisionV1(
+                admission_id=admission_id,
+                decision_generation=current_generation + 1,
+                active=active,
+                identity=identity,
+            )
+            record = GitHubPullCodeAdmissionGovernedRecordV1(
+                command=command,
+                authority=current_authority,
+                decision=decision,
+            )
+            decision_raw = _canonical_bytes(decision)
+            governance_raw = _canonical_bytes(record)
+            connection.execute(
+                """
+                INSERT INTO connector_runtime.github_pull_code_admission_decisions (
+                    tenant_id, admission_id, decision_generation, active,
+                    decision_json, decision_digest, command_id,
+                    governance_json, governance_digest
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    str(identity.tenant_id),
+                    admission_id,
+                    decision.decision_generation,
+                    decision.active,
+                    decision_raw,
+                    hashlib.sha256(decision_raw).hexdigest(),
+                    command.command_id,
+                    governance_raw,
+                    hashlib.sha256(governance_raw).hexdigest(),
+                ),
+            )
+        return record
+
+
 def _postgres_history(
     rows: list[tuple[object, ...]],
     *,
@@ -410,6 +709,120 @@ def _postgres_decision(
     return decision
 
 
+def _postgres_governed_history(
+    rows: list[tuple[object, ...]],
+    *,
+    expected_identity: GitHubPullCodeAdmissionIdentityV1,
+) -> tuple[GitHubPullCodeAdmissionGovernedRecordV1, ...]:
+    records = tuple(
+        _postgres_governed_record(row, expected_identity=expected_identity) for row in rows
+    )
+    if any(
+        record.decision.decision_generation != expected_generation
+        for expected_generation, record in enumerate(records, start=1)
+    ):
+        raise GitHubPullCodeAdmissionConflict(
+            "admission decision database generation sequence is invalid"
+        )
+    return records
+
+
+def _postgres_governed_record(
+    row: tuple[object, ...],
+    *,
+    expected_identity: GitHubPullCodeAdmissionIdentityV1,
+) -> GitHubPullCodeAdmissionGovernedRecordV1:
+    if len(row) != 7:
+        raise GitHubPullCodeAdmissionConflict("admission governance database integrity failed")
+    decision = _postgres_decision(row[:4], expected_identity=expected_identity)
+    command_id, stored, digest = row[4:]
+    raw = bytes(stored) if isinstance(stored, (bytes, bytearray, memoryview)) else b""
+    if (
+        type(command_id) is not str
+        or type(digest) is not str
+        or len(raw) > _MAX_DECISION_BYTES_V1
+        or hashlib.sha256(raw).hexdigest() != digest
+    ):
+        raise GitHubPullCodeAdmissionConflict("admission governance database integrity failed")
+    try:
+        record = GitHubPullCodeAdmissionGovernedRecordV1.model_validate_json(raw, strict=True)
+    except ValueError as error:
+        raise GitHubPullCodeAdmissionConflict(
+            "admission governance database integrity failed"
+        ) from error
+    if (
+        raw != _canonical_bytes(record)
+        or record.command.command_id != command_id
+        or record.decision != decision
+        or record.decision.identity != expected_identity
+    ):
+        raise GitHubPullCodeAdmissionConflict("admission governance database integrity failed")
+    try:
+        _validated_admission_command(
+            record.command, identity=expected_identity, authority=record.authority
+        )
+    except (TypeError, ValueError, PermissionError) as error:
+        raise GitHubPullCodeAdmissionConflict(
+            "admission governance database integrity failed"
+        ) from error
+    return record
+
+
+def _validated_decision_authority(
+    value: GitHubPullCodeDecisionAuthorityV1,
+) -> GitHubPullCodeDecisionAuthorityV1:
+    if type(value) is not GitHubPullCodeDecisionAuthorityV1:
+        raise TypeError("GitHub pull-code decision requires exact trusted authority")
+    return GitHubPullCodeDecisionAuthorityV1.model_validate(
+        value.model_dump(mode="python"), strict=True
+    )
+
+
+def _authorize_decision(
+    identity: GitHubPullCodeAdmissionIdentityV1,
+    *,
+    authority: GitHubPullCodeDecisionAuthorityV1,
+    action: GitHubPullCodeAdmissionActionV1,
+) -> None:
+    permission = GitHubPullCodeAdmissionPermissionV1(action.value)
+    if not authority.active:
+        raise PermissionError("GitHub pull-code decision authority is inactive")
+    if (
+        authority.tenant_id != identity.tenant_id
+        or authority.source_instance_id != identity.source_instance_id
+        or authority.connector_installation_id != identity.connector_installation_id
+        or authority.installation_generation != identity.installation_generation
+        or identity.repository_id not in authority.allowed_repository_ids
+        or permission not in authority.permissions
+    ):
+        raise PermissionError("GitHub pull-code decision is outside current authority")
+
+
+def _validated_admission_command(
+    value: GitHubPullCodeAdmissionCommandV1,
+    *,
+    identity: GitHubPullCodeAdmissionIdentityV1,
+    authority: GitHubPullCodeDecisionAuthorityV1,
+) -> GitHubPullCodeAdmissionCommandV1:
+    if type(value) is not GitHubPullCodeAdmissionCommandV1:
+        raise TypeError("GitHub pull-code decision requires an exact command")
+    command = GitHubPullCodeAdmissionCommandV1.model_validate(
+        value.model_dump(mode="python"), strict=True
+    )
+    expected = derive_github_pull_code_admission_command_v1(
+        identity,
+        authority=authority,
+        action=command.action,
+        expected_decision_generation=command.expected_decision_generation,
+        reason=command.reason,
+    )
+    if command != expected:
+        raise GitHubPullCodeAdmissionConflict(
+            "admission command does not match trusted authority and identity"
+        )
+    return command
+
+
 def query_admitted_github_pull_file_code_v1(
     custody: TrialFileCustody,
     *,
@@ -451,6 +864,16 @@ def query_admitted_github_pull_file_code_v1(
 def _canonical_bytes(value: Contract) -> bytes:
     return json.dumps(
         value.model_dump(mode="json"),
+        allow_nan=False,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+
+
+def _canonical_mapping_bytes(value: dict[str, Any]) -> bytes:
+    return json.dumps(
+        value,
         allow_nan=False,
         ensure_ascii=False,
         separators=(",", ":"),

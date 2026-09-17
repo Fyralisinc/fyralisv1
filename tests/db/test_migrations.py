@@ -61,7 +61,7 @@ def test_migrations_apply_cleanly_and_replay(postgres_database_url: str) -> None
         count = connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations"
         ).fetchone()
-        assert count is not None and count[0] == 57
+        assert count is not None and count[0] == 61
         search_replay_columns = connection.execute(
             """
             SELECT column_name, is_nullable

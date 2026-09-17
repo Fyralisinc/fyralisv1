@@ -9154,3 +9154,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: database policy and backup/restore now cover the complete current schema, existing
   embedding behavior remains available, and application roles cannot disclose code. A dedicated
   authenticated code-index role remains a later composition requirement, not latent permission.
+
+## DEC-20260917-307 — Bind admission transitions to an exact trusted authority snapshot
+
+- Status: accepted and implemented for the uncomposed GH-J18-local PostgreSQL boundary only; no
+  caller authentication, deployed writer, pull-code route, model/Think use or activation is
+  approved.
+- Authority: on 2026-09-17 the project/change owner directed continued local/provider-free work
+  after GH-J17; disposable local PostgreSQL and synthetic data were already authorized.
+- Decision: derive each admission command from its exact admission ID, trusted actor, complete
+  authority-snapshot digest and generation, expected decision generation, admit/revoke action and
+  one bounded reason. Check active tenant/source/installation/Repository/action authority before
+  the transaction and the identical snapshot again under the exact-admission lock. Persist the
+  canonical command, authority snapshot and resulting decision together in append-only history.
+  Keep this as a separate governed store and leave all existing composition unchanged.
+- Reason: actor and generation alone cannot detect a malformed authority service that changes scope
+  without advancing its generation, while caller-provided audit text can leak data or create an
+  unbounded policy vocabulary. A complete authority digest plus bounded reasons makes the exact
+  decision provenance deterministic and independently verifiable.
+- Consequences: local PostgreSQL can now prove who, under exactly which supplied authority, caused
+  each transition and can reject drift, substitution, collisions, stale writers and legacy
+  ungoverned history. The authority reader is trusted input, not an authentication mechanism;
+  database administrators can still rewrite storage, and no runtime principal can call this store.

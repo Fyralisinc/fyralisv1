@@ -5857,3 +5857,15 @@ Future guardrail: inventory every migrated object before release, prefer exact t
 unrelated workloads sharing a schema, and grant no principal to an uncomposed subsystem. Run real
 role application and fresh backup/restore after any schema-object kind is added; keep the recovery
 schema set derived against the fail-closed release inventory and explicitly review new TOC kinds.
+
+## LRN-20260917-CODE-INDEX-23 — Authority generation is not the complete authority identity
+
+Recording an actor and authority generation explains who approved a transition only if the
+authority source always increments that generation for every scope change. A defective or partially
+migrated authority source could narrow or broaden Repository/action scope without doing so, making
+an old command appear current.
+
+Future guardrail: bind security-sensitive commands to canonical bytes of the complete authority
+snapshot as well as its generation, and re-read the identical snapshot after serialization but
+before persistence. Keep reasons bounded and content-free. Describe the reader as trusted authority
+input until an actual authenticated caller boundary and immutable external audit are qualified.

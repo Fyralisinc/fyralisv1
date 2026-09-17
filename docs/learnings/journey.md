@@ -83,7 +83,11 @@ dated journey entries are append-only and preserve what happened, including mist
   history validation. It has no authenticated decision writer and does not yet replace the local
   path. GH-J17-local now inventories every existing code-index table without granting application
   access, narrows assimilation/reconciliation to exact legacy embedding tables and passes real
-  database-role plus fresh backup/restore qualification.
+  database-role plus fresh backup/restore qualification. GH-J18-local adds a separate uncomposed
+  governed writer: deterministic commands bind the exact trusted actor, authority generation and
+  authority snapshot, bounded reason and transition; authority is checked again under the database
+  lock and the canonical governance record is append-only. It does not authenticate callers,
+  replace GH-J14/GH-J15 composition, grant a runtime role or activate retrieval.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -16097,3 +16101,37 @@ subset has 24 passes and that one historical skip. Validation and limitations ar
 `docs/reports/github-code-database-policy-recovery-20260917.md`. Architecture, public-contract,
 release-input, changed-file lint/format, strict mypy over 218 source files and diff checks pass.
 Repository-wide formatting remains non-green at 77 pre-existing files.
+
+## 2026-09-17 — Completed GH-J18-local governed admission commands
+
+Tests were written first and failed at import because GH-J16 decisions carried no trusted actor,
+authority generation or bounded reason. The new deterministic command binds the exact admission,
+actor, complete authority-snapshot digest, expected decision generation, admit/revoke action and
+reason. A separate governed PostgreSQL store checks active tenant/source/installation/Repository
+scope and action permission before opening the transaction, checks the identical authority again
+under the exact-admission advisory lock, and appends one canonical governance record with the
+decision. An exact retry of the current command returns its original record; a superseded command,
+stale or same-state transition, pre-admission revoke, command substitution, authority drift and
+legacy ungoverned histories fail closed.
+
+Lifecycle accounting:
+
+- Added: strict authority/command/governed-record contracts, one uncomposed governed store, one
+  forward governance migration, focused real-PostgreSQL tests and the GH-J18 report.
+- Modified: the migration manifest/hash lock/digest/count fixtures and the GitHub
+  plan/decision/TODO/current-position/learning records.
+- Superseded: no runtime path. GH-J18 is the proposed writer for a later explicit database-backed
+  composition; GH-J13–J15 and the GH-J16 ungoverned repository remain unchanged.
+- Retired or deleted: nothing; historical migrations, local decisions and ungoverned rows remain
+  evidence. Governed reads deliberately reject a history containing those legacy rows.
+- Preserved: provider, credentials, custody, Evidence, graph/search, access, model, Think, Helm and
+  every deployed role/runtime behavior.
+- Deferred: caller authentication, one explicit database-backed composition, an exact workload
+  role, external immutable audit and production custody remain TODO-20260916-087.
+
+Validation and exact limitations are recorded in
+`docs/reports/github-pull-code-admission-governance-20260917.md`. The first broad run was correctly
+non-green on three stale migration-count fixtures; those fixtures were updated and the corrected
+run has 529 passes and 31 explicit environment skips. The exact pinned PostgreSQL role/recovery
+subset has six passes and one preserved historical skip. No external system, provider, model or
+production runtime was used.

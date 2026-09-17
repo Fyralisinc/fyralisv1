@@ -2005,3 +2005,29 @@ TOC entries are now accepted, and the existing `ingestion` schema is included in
 schema set. Fresh restore, role reapplication and state/schema receipts pass. This changes no
 GitHub/provider behavior, source data, code-index runtime, model context, Think route, Helm wiring
 or production activation.
+
+## 55. GH-J18 governed admission command and authority provenance
+
+GH-J18-local is complete on 2026-09-17 as an uncomposed trusted-authority writer for the GH-J16
+history. A deterministic command binds the exact admission ID, actor principal, full canonical
+authority-snapshot digest and generation, expected decision generation, admit/revoke action and one
+bounded reason. The authority snapshot binds tenant, source instance, installation and generation,
+Repository allowlist and action permissions. Free-form reasons are deliberately excluded.
+
+The governed store checks current active authority before beginning the database operation and then
+requires the identical snapshot again after acquiring the exact tenant/admission transaction lock.
+It validates every canonical decision and governance record in the contiguous history before
+appending. Exact replay of the current command is idempotent; a superseded command, command
+substitution, stale generation, a second same-state command, revocation before admission,
+authority narrowing/change and any legacy ungoverned row fail closed. The forward migration
+preserves old rows as historical evidence by
+allowing all governance fields to be null together, while the governed reader refuses to treat
+such a history as governed.
+
+This contract identifies a principal asserted by a trusted authority reader; it does not
+authenticate a network caller or create that authority service. It remains absent from GH-J14,
+GH-J15, Helm and all deployed roles. The existing local file store and ungoverned GH-J16 repository
+are unchanged. A later boundary must authenticate the writer, select this as the single composed
+backend, define its least-privilege role, qualify external immutable audit and replace trial custody
+before private or production use. No GitHub request, code disclosure, model context or Think route
+is added here.
