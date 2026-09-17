@@ -118,7 +118,8 @@
         "semantic_runs/050_goal_next_receipts.sql",
         "semantic_runs/051_goal_outcomes.sql",
         "semantic_runs/052_goal_graph.sql",
-        "semantic_runs/053_authority_bindings.sql"
+        "semantic_runs/053_authority_bindings.sql",
+        "semantic_runs/054_decisions.sql"
       ]
     },
     {

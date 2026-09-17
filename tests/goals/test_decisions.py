@@ -3,13 +3,17 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from pydantic import ValidationError
 
+from fyralis.foundation import RunId
 from fyralis.semantic_loop import AuthorityBinding
+from fyralis.semantic_loop.decision_store import DecisionConflict, PostgresDecisionStore
 from fyralis.semantic_loop.decisions import (
     Decision,
     DecisionOption,
     decision_scope,
     waiting_on_user,
 )
+
+pytest_plugins = ("tests.goals.test_goal_store",)
 
 
 def binding(**changes):
@@ -83,3 +87,47 @@ def test_decision_contract_rejects_unbounded_or_ambiguous_choice_receipts():
 def test_only_choice_authority_scopes_can_back_decision_requests():
     assert decision_scope("approval") == "approval"
     assert decision_scope("goal_route_edit") is None
+
+
+def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
+    scenario, connection_factory
+):
+    tenant, viewer, sources, context, goals, run, op, _, _, _ = scenario
+    run("decision-goal")
+    goals.apply(
+        tenant,
+        RunId("decision-goal"),
+        viewer,
+        (op(goal_id="atlas"),),
+        expected_publication_sequence=0,
+    )
+    store = PostgresDecisionStore(connection_factory)
+    value = decision(
+        related_goal_ids=("atlas",), basis_evidence_ids=(sources[0].evidence_id,)
+    )
+    first = store.write(
+        tenant,
+        viewer,
+        context.snapshot,
+        command_id="ask-maya",
+        decision=value,
+        expected_version=0,
+    )
+    assert first.version == 1
+    assert store.write(
+        tenant,
+        viewer,
+        context.snapshot,
+        command_id="ask-maya",
+        decision=value,
+        expected_version=99,
+    ) == first
+    with pytest.raises(DecisionConflict, match="version changed"):
+        store.write(
+            tenant,
+            viewer,
+            context.snapshot,
+            command_id="changed",
+            decision=value,
+            expected_version=0,
+        )

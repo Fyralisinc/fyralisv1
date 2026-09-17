@@ -51,11 +51,13 @@ from fyralis.semantic_loop.citations import (
     escape_reserved_citations,
     strip_citations,
 )
+from fyralis.semantic_loop.decision_store import DecisionConflict, PostgresDecisionStore
 from fyralis.semantic_loop.decisions import (
     Decision,
     DecisionOption,
     DecisionScope,
     DecisionStatus,
+    DecisionVersion,
     WaitingOnUserItem,
     decision_scope,
     waiting_on_user,
@@ -373,6 +375,7 @@ __all__ = [
     "ObjectLocalStateRevisionSupportMode",
     "PayloadRenderer",
     "PostgresAuthorityBindingStore",
+    "PostgresDecisionStore",
     "PostgresGoalGraphStore",
     "PostgresGoalStore",
     "PostgresInvestigationStore",
@@ -533,9 +536,11 @@ from fyralis.semantic_loop.state_change_review import StateChangeReview
 
 __all__ += [
     "Decision",
+    "DecisionConflict",
     "DecisionOption",
     "DecisionScope",
     "DecisionStatus",
+    "DecisionVersion",
     "GoalNextAction",
     "GoalNextAnswer",
     "GoalNextContext",

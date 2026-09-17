@@ -129,3 +129,11 @@ notifications cannot create it. The core deliberately has no persistence or comm
 commit must atomically store the selected option and resolve the derived item with any separately
 authorized State or Goal/Route changes. It must not introduce a generic task queue or pretend a
 status edit is a business decision.
+
+### Durable Decision store — complete
+
+Migration 054 adds immutable Decision versions and a principal-scoped idempotency journal. The store
+checks every referenced Goal and supporting Evidence through the existing access-scoped readers,
+then enforces optimistic versioning and exact replay. It stores no State, Route, Gap, Attention, or
+notification effect, and it does not expose a command until the application can select and recheck
+the named active authority binding before writing or committing a Decision.

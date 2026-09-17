@@ -54,6 +54,11 @@ class Decision(Contract):
         return self
 
 
+class DecisionVersion(Decision):
+    version: Annotated[int, Field(ge=1)]
+    created_at: datetime
+
+
 class WaitingOnUserItem(Contract):
     """Derived only from an unresolved decision with active, matching authority."""
 
@@ -112,6 +117,7 @@ __all__ = [
     "DecisionOption",
     "DecisionScope",
     "DecisionStatus",
+    "DecisionVersion",
     "WaitingOnUserItem",
     "decision_scope",
     "waiting_on_user",
