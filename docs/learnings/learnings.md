@@ -4701,3 +4701,14 @@ Future guardrail: require connectors to emit an explicitly profile-authorized te
 as a verified corporate email or HR/project identifier. Normalize that reference consistently,
 prefer it over an overlapping local observation, and retain deterministic kind/access/provenance
 checks. When no verified bridge exists, separation is the correct outcome.
+
+## LRN-20260917-319 — Verified identity authority must precede similarity review
+
+A new verified tenant reference may share words with an existing Object name. Letting that weak
+lexical candidate force review prevents the authoritative reference from creating its own identity,
+while attaching the reference to the lexical candidate would create an unsafe merge.
+
+Future guardrail: after exact-reference lookup misses, allow a connector-verified tenant identifier
+to form and promote independently of weak similarity candidates. Never use lexical, fuzzy,
+embedding or model similarity to transfer the verified reference to an existing Object; subsequent
+evidence with the same reference must resolve through exact binding.

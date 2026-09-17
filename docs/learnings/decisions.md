@@ -7307,14 +7307,17 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 
 ## DEC-20260917-262 — Bridge applications only through connector-verified tenant identity
 
-- Status: implemented and provider-free/PostgreSQL proven; the Codex-authenticated adapter is
-  implemented but no live model qualification or production activation has occurred.
+- Status: implemented, PostgreSQL-proven and live-model qualified with two isolated ambiguity
+  calls; deployment and production activation have not occurred.
 - Identity authority: Slack, Jira and GitHub may emit `verified_email` or
   `verified_project_id` annotations only when the connector has verified that account-to-tenant
   mapping. Extraction normalizes those namespaces into the tenant-scoped
   `__tenant_identity__` source instance. An overlapping app-local ID is suppressed so one mention
   cannot create both a local and bridged canonical identity. Names, coactivity, embeddings and an
   LLM decision are not cross-app bridge authority.
+- Authority ordering: a new connector-verified tenant reference forms and promotes its own Object
+  even when lexical similarity produces a review candidate. Similarity cannot absorb a verified
+  identifier; a later occurrence of that same verified reference resolves exactly.
 - Generic projects: formation/promotion policy v3 permits stable single-kind project mentions from
   documents and Slack to reuse a provisional identity. Promotion still requires three independent
   source-item roots across two source instances. Multi-kind mentions remain ambiguous.

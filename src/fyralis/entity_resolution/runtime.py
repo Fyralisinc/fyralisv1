@@ -22,7 +22,11 @@ from fyralis.entity_resolution.errors import (
     ProvisionalFormationRejected,
 )
 from fyralis.entity_resolution.exact_binding import ExactBindingService
-from fyralis.entity_resolution.extraction import MentionExtractionService
+from fyralis.entity_resolution.extraction import (
+    TENANT_IDENTITY_SOURCE_INSTANCE,
+    TENANT_SCOPED_IDENTITY_NAMESPACES,
+    MentionExtractionService,
+)
 from fyralis.entity_resolution.payload import ambiguity_case_id_for
 from fyralis.entity_resolution.profiles import SourceIdentityProfileCatalog
 from fyralis.entity_resolution.promotion import ProvisionalPromotionService
@@ -586,7 +590,10 @@ class EntityResolutionRuntimeService:
         if (
             self._config.activation
             == EntityResolutionRuntimeActivation.QUALIFIED_ZERO_SEED
-            and decision.disposition == ShadowResolutionDisposition.UNRESOLVED
+            and (
+                decision.disposition == ShadowResolutionDisposition.UNRESOLVED
+                or _has_verified_tenant_identity(observation)
+            )
         ):
             provisional = self._resolve_provisional(request, observation, shadow, prefix)
             if provisional is not None:
@@ -641,7 +648,6 @@ class EntityResolutionRuntimeService:
             decision,
             prefix,
         )
-
     def _resolve_ambiguity(
         self,
         request: ProcessEvidenceResolutionRequest,
@@ -838,6 +844,15 @@ class EntityResolutionRuntimeService:
     def _hit(self, point: str) -> None:
         if self._fault_injector is not None:
             self._fault_injector.hit(point)
+
+
+def _has_verified_tenant_identity(observation: MentionObservation) -> bool:
+    reference = observation.native_reference
+    return bool(
+        reference is not None
+        and reference.source_instance_id == TENANT_IDENTITY_SOURCE_INSTANCE
+        and reference.namespace in TENANT_SCOPED_IDENTITY_NAMESPACES
+    )
 
 
 def _binding_outcome(

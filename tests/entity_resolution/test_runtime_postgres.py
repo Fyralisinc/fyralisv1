@@ -23,7 +23,7 @@ from fyralis.entity_resolution import (
     ProcessEvidenceResolutionRequest,
     entity_resolution_runtime_job_id_for,
 )
-from fyralis.evidence import RevisionCapability
+from fyralis.evidence import EvidenceCandidate, RevisionCapability
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId, TenantId
 from fyralis.objects import (
     BindEvidenceRequest,
@@ -487,6 +487,94 @@ def test_zero_seed_runtime_resolves_verified_identity_across_apps(
     )
     assert resolved is not None
     assert (resolved.object_id,) == outcomes[0].object_ids
+
+
+@pytest.mark.postgres
+def test_verified_project_identity_outranks_weak_lexical_candidate(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tenant: TenantId,
+) -> None:
+    application = compose_runtime(
+        connection_factory,
+        ScriptedProvider(()),
+        clock=FrozenClock(instant),
+        entity_resolution_config=_config(
+            EntityResolutionRuntimeActivation.QUALIFIED_ZERO_SEED
+        ),
+    )
+    assert application.entity_resolution is not None
+    principal = _principal(tenant)
+    for source, source_type in (("company-jira", "jira"), ("company-github", "github")):
+        application.evidence.register_source(
+            source_descriptor(
+                tenant,
+                source,
+                RevisionCapability.IMMUTABLE_EVENT,
+            ).model_copy(update={"source_type": source_type})
+        )
+    lexical_candidate = application.objects.register(
+        RegisterObjectRequest(
+            tenant_id=tenant,
+            kind=ObjectKind.PROJECT,
+            canonical_name="Atlas",
+        ),
+        "register-unverified-atlas",
+    ).object
+
+    def annotated(
+        source: str,
+        item: str,
+        content: str,
+        surface: str,
+    ) -> EvidenceCandidate:
+        annotation = json.dumps(
+            [
+                {
+                    "namespace": "verified_project_id",
+                    "value": "acme/project-atlas",
+                    "surface": surface,
+                    "start": 0,
+                    "end": len(surface),
+                }
+            ],
+            separators=(",", ":"),
+        )
+        return candidate(tenant, source, item, "1", content=content).model_copy(
+            update={"attributes": (("identity_annotations.v1", annotation),)}
+        )
+
+    outcomes = []
+    for index, evidence_candidate in enumerate(
+        (
+            annotated("company-jira", "issue-1", "ATLAS-900 is ready.", "ATLAS-900"),
+            annotated(
+                "company-github",
+                "repository-1",
+                "acme/atlas released.",
+                "acme/atlas",
+            ),
+        ),
+        start=1,
+    ):
+        evidence = application.evidence.append(
+            evidence_candidate,
+            f"verified-project-append-{index}",
+        ).evidence
+        outcomes.append(
+            application.entity_resolution.runtime.process(
+                ProcessEvidenceResolutionRequest(
+                    tenant_id=tenant,
+                    evidence_id=evidence.evidence_id,
+                    principal=principal,
+                )
+            ).receipt.outcomes[0]
+        )
+
+    assert outcomes[0].disposition == EntityResolutionRuntimeDisposition.PROMOTED
+    assert outcomes[1].disposition == EntityResolutionRuntimeDisposition.EXACT_LINKED
+    assert outcomes[0].object_ids == outcomes[1].object_ids
+    assert outcomes[0].object_ids != (lexical_candidate.object_id,)
 
 
 @pytest.mark.postgres

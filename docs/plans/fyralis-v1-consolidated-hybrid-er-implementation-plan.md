@@ -237,6 +237,8 @@ The smallest replacement lifecycle is:
   `verified_project_id` annotations and normalize them into a tenant-scoped source reference;
 - prefer that trusted reference over an overlapping app-local observation, while preserving every
   earlier profile version and persisted extraction receipt;
+- allow an unmapped connector-verified tenant reference to form/promote its own identity even when
+  lexical similarity finds an existing Object; never attach that reference through similarity;
 - add generic-project formation/promotion policy v3 for documents and generic project mentions in
   Slack, retaining the same three-source-item/two-source-instance gate;
 - add a Codex-login-authenticated adjudicator, locked to `gpt-5.6-luna`, using one isolated case and

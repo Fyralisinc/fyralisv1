@@ -18,6 +18,10 @@ from fyralis.entity_resolution.errors import (
     ProvisionalFormationRejected,
     ProvisionalTransitionConflict,
 )
+from fyralis.entity_resolution.extraction import (
+    TENANT_IDENTITY_SOURCE_INSTANCE,
+    TENANT_SCOPED_IDENTITY_NAMESPACES,
+)
 from fyralis.entity_resolution.payload import provisional_formation_policy_digest
 from fyralis.entity_resolution.qualified_contextual import QUALIFIED_CONTEXTUAL_ACTIVATION
 from fyralis.entity_resolution.types import (
@@ -244,7 +248,11 @@ class ProvisionalIdentityService:
             )
         if shadow.exact_decision.disposition != ShadowResolutionDisposition.UNRESOLVED:
             raise ProvisionalFormationRejected("an exact candidate prevents provisional formation")
-        if shadow.contextual_decision.disposition != ShadowResolutionDisposition.UNRESOLVED:
+        if (
+            shadow.contextual_decision.disposition
+            != ShadowResolutionDisposition.UNRESOLVED
+            and not _has_verified_tenant_identity(observation)
+        ):
             raise ProvisionalFormationRejected(
                 "review, rejection or contextual-link outcomes cannot form a provisional"
             )
@@ -494,6 +502,15 @@ class ProvisionalIdentityService:
             raise ProvisionalFormationRejected(
                 "unknown free-form phrase is not a qualified provisional person name"
             )
+
+
+def _has_verified_tenant_identity(observation: MentionObservation) -> bool:
+    reference = observation.native_reference
+    return bool(
+        reference is not None
+        and reference.source_instance_id == TENANT_IDENTITY_SOURCE_INSTANCE
+        and reference.namespace in TENANT_SCOPED_IDENTITY_NAMESPACES
+    )
 
 
 def _proposed_name(

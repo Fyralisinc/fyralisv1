@@ -137,8 +137,8 @@ dated journey entries are append-only and preserve what happened, including mist
   passes. A post-simulation amendment now resolves connector-verified tenant email/project IDs
   across applications, admits qualified generic project provisionals from documents and Slack,
   freezes scenario-quality v2, and provides an isolated Codex-authenticated `gpt-5.6-luna`
-  adjudicator without API-key configuration.
-  Paid live-model quality, deployment and production remain inactive.
+  adjudicator without API-key configuration. Two live ambiguity calls retained ambiguity and
+  passed deterministic validation; deployment and production remain inactive.
 - Current State-backed question position: active dimensioned State is now a bounded read model for
   present-tense questions. Question turns receive at most four authorized Objects/eight active
   entries, can answer directly with each entry's complete opaque Evidence support, and otherwise
@@ -11540,7 +11540,18 @@ provisional leaks.
 
 The earlier API-key transport has been superseded by a Codex CLI adjudicator locked to
 `gpt-5.6-luna`. It uses the local Codex/ChatGPT login, low reasoning, strict structured output and
-one isolated case per ephemeral read-only call; tools and web search are disabled. No external
-model call, deployment or production traffic occurred in this closeout.
-`todo.md` required no status change: the requested live qualification is the immediate next gate,
-while production remains deferred under TODO-20260809-012.
+one isolated case per ephemeral read-only call; tools and web search are disabled.
+
+A fresh PostgreSQL 17/pgvector run processed the frozen 19-visible-event company scenario. The
+count threshold released two isolated `Vega` cases; Luna returned `ambiguous` for each, and both
+deterministic validation receipts retained ambiguity. The run persisted 11 canonical Objects, 14
+provisionals, 11 promotions and no LLM-resolved link. The database remains available for direct
+inspection.
+
+The same run exposed an authority-ordering gap: a weak lexical `Atlas` candidate could force review
+before an unmapped verified project ID formed. Verified tenant references now bypass that weak
+similarity review, but do not bind to its candidate. A regression test and live Jira/GitHub `Orion`
+run prove first-occurrence promotion, second-occurrence exact linking, one shared Object and no
+attachment to the pre-existing lexical Object. No schema, migration, compatibility path,
+deployment or production traffic changed. `todo.md` required no status change; production remains
+deferred under TODO-20260809-012.
