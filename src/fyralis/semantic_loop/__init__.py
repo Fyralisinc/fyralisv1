@@ -17,6 +17,13 @@ from fyralis.semantic_loop.api import (
     PromptRenderer,
     SemanticModel,
 )
+from fyralis.semantic_loop.authority import (
+    AuthorityBinding,
+    AuthorityBindingVersion,
+    AuthorityScope,
+    AuthorityStatus,
+    authority_is_active,
+)
 from fyralis.semantic_loop.belief_reconciliation import (
     BeliefReconciliationModel,
     BeliefReconciliationOutput,
@@ -250,6 +257,10 @@ __all__ = [
     "AnswerOutcome",
     "AnswerSearchCoverage",
     "AnswerSegment",
+    "AuthorityBinding",
+    "AuthorityBindingVersion",
+    "AuthorityScope",
+    "AuthorityStatus",
     "BeliefReconciliationModel",
     "BeliefReconciliationOutput",
     "BeliefReconciliationRequest",
@@ -421,6 +432,7 @@ __all__ = [
     "admit_goal_declaration",
     "adopt_reviewed_goal_duplicates",
     "apply_reference_repair",
+    "authority_is_active",
     "citation_tokens",
     "compact_search_results",
     "compile_reconciliation",
