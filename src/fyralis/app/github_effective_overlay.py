@@ -31,6 +31,18 @@ class GitHubSnapshotSearchReaderV1(Protocol):
         limit: int,
     ) -> Sequence[CodeSearchHitV1]: ...
 
+    def search_exact_symbol_chunks_snapshot(
+        self,
+        query: str,
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        include_paths: tuple[str, ...],
+        exclude_paths: tuple[str, ...],
+        limit: int,
+    ) -> Sequence[CodeSearchHitV1]: ...
+
 
 class GitHubEffectiveCodeNeedResultV1(Contract):
     need_ordinal: PositiveInteger
@@ -67,6 +79,25 @@ class GitHubEffectiveOverlaySearchV1:
         *,
         limit_per_need: int,
     ) -> GitHubEffectiveOverlaySearchResultV1:
+        return self._search(request, selections, limit_per_need=limit_per_need, exact=False)
+
+    def search_exact_symbols(
+        self,
+        request: InlineCodeSearchRequestV2,
+        selections: GitHubPullOverlaySelectionResultV1,
+        *,
+        limit_per_need: int,
+    ) -> GitHubEffectiveOverlaySearchResultV1:
+        return self._search(request, selections, limit_per_need=limit_per_need, exact=True)
+
+    def _search(
+        self,
+        request: InlineCodeSearchRequestV2,
+        selections: GitHubPullOverlaySelectionResultV1,
+        *,
+        limit_per_need: int,
+        exact: bool,
+    ) -> GitHubEffectiveOverlaySearchResultV1:
         if not 1 <= limit_per_need <= 50:
             raise ValueError("effective code-search limit must be bounded")
         request = InlineCodeSearchRequestV2.model_validate(
@@ -83,7 +114,7 @@ class GitHubEffectiveOverlaySearchV1:
         ):
             if selection.need_ordinal != ordinal or selection.evidence_ids != need.evidence_ids:
                 raise PermissionError("code request does not match trusted snapshot selections")
-            hits = self._search_need(need.question, selection, limit_per_need)
+            hits = self._search_need(need.question, selection, limit_per_need, exact=exact)
             results.append(
                 GitHubEffectiveCodeNeedResultV1(
                     need_ordinal=ordinal,
@@ -96,11 +127,21 @@ class GitHubEffectiveOverlaySearchV1:
         return GitHubEffectiveOverlaySearchResultV1(needs=tuple(results))
 
     def _search_need(
-        self, question: str, selection: GitHubCodeSnapshotSelectionV1, limit: int
+        self,
+        question: str,
+        selection: GitHubCodeSnapshotSelectionV1,
+        limit: int,
+        *,
+        exact: bool,
     ) -> tuple[CodeSearchHitV1, ...]:
+        search = (
+            self._reader.search_exact_symbol_chunks_snapshot
+            if exact
+            else self._reader.search_lexical_snapshot
+        )
         if not selection.unmerged:
             hits = self._validated_hits(
-                self._reader.search_lexical_snapshot(
+                search(
                     question,
                     generation_id=selection.code_generation_id,
                     provider_repository_id=selection.provider_repository_id,
@@ -117,7 +158,7 @@ class GitHubEffectiveOverlaySearchV1:
         assert selection.base_code_generation_id is not None
         assert selection.base_repository_commit_sha is not None
         base_hits = self._validated_hits(
-            self._reader.search_lexical_snapshot(
+            search(
                 question,
                 generation_id=selection.base_code_generation_id,
                 provider_repository_id=selection.provider_repository_id,
@@ -129,7 +170,7 @@ class GitHubEffectiveOverlaySearchV1:
             limit=limit,
         )
         head_hits = self._validated_hits(
-            self._reader.search_lexical_snapshot(
+            search(
                 question,
                 generation_id=selection.code_generation_id,
                 provider_repository_id=selection.provider_repository_id,

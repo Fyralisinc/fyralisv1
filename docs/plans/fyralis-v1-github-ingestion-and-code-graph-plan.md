@@ -2507,3 +2507,13 @@ rechecks injected authority afterward.
 Provider-free PostgreSQL proof now completes lexical `base - changed + head` retrieval without
 making unmerged code default truth. Exact-symbol/structural merging and V2 MCP activation remain
 separate gates; no model or provider path is activated by this section.
+
+## 77. GH-K13A effective exact-symbol hydration
+
+Exact symbol matching now executes separately against the authorized base and registered head, with
+the same changed-path exclusions/inclusions as lexical search. Matching symbols are hydrated to
+overlapping chunks inside their own exact generation before results are merged head-first. This
+prevents a replaced file's old symbol from leaking while retaining unchanged base symbols.
+
+Structural-neighbor traversal remains the next provider-free gate. No V2 MCP, model or provider
+composition is activated.

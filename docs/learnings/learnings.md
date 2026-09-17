@@ -6091,3 +6091,12 @@ chunk query leaves a retirement race.
 Future guardrail: require an active registration and still-current exact base, hold a shared lock
 on the governing head/registration row for the query transaction, and re-read external authority
 before returning. Preserve old graphs for evidence; do not confuse retention with readability.
+
+## LRN-20260917-CODE-INDEX-43 — Hydrate symbols before crossing snapshot boundaries
+
+An exact symbol identifier is generation-scoped. Discovering a symbol in one snapshot and hydrating
+it through a generic current-head path can silently return another version of the file.
+
+Future guardrail: apply effective-view path constraints during symbol discovery and hydrate only
+overlapping chunks from the same tenant, generation and path in the same authorized transaction.
+Merge hydrated chunks afterward; never carry a symbol ID across base/head generations.

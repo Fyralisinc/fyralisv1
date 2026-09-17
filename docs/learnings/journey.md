@@ -101,6 +101,7 @@ dated journey entries are append-only and preserve what happened, including mist
   GH-K12B2A adds its inactive strict registration/replay writer; explicit reads remain disabled.
   GH-K12B2B retires registration authority on PR closure, access narrowing or installation change.
   GH-K12B3 completes inactive authority-checked PostgreSQL lexical effective reads.
+  GH-K13A adds inactive exact-symbol discovery and same-generation chunk hydration to that view.
   Further live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
@@ -16755,3 +16756,20 @@ Lifecycle accounting:
 - Preserved: stored retired graphs/registrations, Evidence/State semantics and every provider,
   model and production gate.
 - Deferred: exact-symbol/structural effective retrieval, V2 MCP composition and live qualification.
+
+## 2026-09-17 — Completed GH-K13A effective exact-symbol hydration
+
+Tests first extended the effective reader contract, then a real PostgreSQL proof showed PR-added
+symbols hydrate only from head chunks, unchanged symbols hydrate from base chunks and symbols
+removed by a replaced file do not leak. Exact generation/path authority and stale-base retirement
+rules are shared with lexical reads.
+
+Lifecycle accounting:
+
+- Added: explicit exact-symbol-to-chunk query, authority adapter method, effective merge method,
+  provider-free and real PostgreSQL regressions, report and lesson.
+- Modified: the common explicit-snapshot authorization seam now serves lexical and exact-symbol
+  reads without changing the active default-only APIs.
+- Superseded, retired or deleted: nothing; schema and migrations are unchanged.
+- Preserved: active V1 MCP, Evidence/State semantics and all provider/model/production gates.
+- Deferred: structural-neighbor effective retrieval, V2 MCP composition and live qualification.

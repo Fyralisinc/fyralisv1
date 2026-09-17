@@ -169,6 +169,55 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     assert any(
         item.path != "src/retry.py" and item.repository_commit_sha == "a" * 40 for item in hits
     )
+    exact_request = InlineCodeSearchRequestV2(
+        needs=(
+            InlineCodeSearchNeedV2(
+                question="changed_marker", evidence_ids=(EvidenceId("ev_pr_94"),)
+            ),
+        )
+    )
+    exact_hits = (
+        GitHubEffectiveOverlaySearchV1(reader)
+        .search_exact_symbols(exact_request, selections, limit_per_need=10)
+        .needs[0]
+        .hits
+    )
+    assert exact_hits
+    assert all(
+        item.path == "src/retry.py" and item.repository_commit_sha == "b" * 40
+        for item in exact_hits
+    )
+    base_symbol_request = InlineCodeSearchRequestV2(
+        needs=(
+            InlineCodeSearchNeedV2(
+                question="stable_helper", evidence_ids=(EvidenceId("ev_pr_94"),)
+            ),
+        )
+    )
+    base_symbol_hits = (
+        GitHubEffectiveOverlaySearchV1(reader)
+        .search_exact_symbols(base_symbol_request, selections, limit_per_need=10)
+        .needs[0]
+        .hits
+    )
+    assert base_symbol_hits
+    assert all(
+        item.path == "src/stable.py" and item.repository_commit_sha == "a" * 40
+        for item in base_symbol_hits
+    )
+    removed_symbol_request = InlineCodeSearchRequestV2(
+        needs=(
+            InlineCodeSearchNeedV2(
+                question="RateLimiter.resume", evidence_ids=(EvidenceId("ev_pr_94"),)
+            ),
+        )
+    )
+    assert (
+        not GitHubEffectiveOverlaySearchV1(reader)
+        .search_exact_symbols(removed_symbol_request, selections, limit_per_need=10)
+        .needs[0]
+        .hits
+    )
     authorities = [_authority(), _authority(repositories=())]
     changing = GitHubPostgresSnapshotReaderV1(service, authority_reader=lambda: authorities.pop(0))
     with pytest.raises(PermissionError, match="changed"):
@@ -186,6 +235,16 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     current = service.build(next_root, identity=_identity("c" * 40), authority=_authority())
     with pytest.raises(PermissionError, match="authorized"):
         reader.search_lexical_snapshot(
+            "changed_marker",
+            generation_id=head.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="b" * 40,
+            include_paths=("src/retry.py",),
+            exclude_paths=(),
+            limit=5,
+        )
+    with pytest.raises(PermissionError, match="authorized"):
+        reader.search_exact_symbol_chunks_snapshot(
             "changed_marker",
             generation_id=head.generation_id,
             provider_repository_id=501,

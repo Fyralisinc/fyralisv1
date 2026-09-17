@@ -48,6 +48,9 @@ class _Reader:
             path = exclude[0]
         return (_hit(generation, commit, path, "a"),)
 
+    def search_exact_symbol_chunks_snapshot(self, query, **arguments):
+        return self.search_lexical_snapshot(query, **arguments)
+
 
 def test_default_selection_queries_only_the_exact_default_snapshot() -> None:
     request = _request("Where is retry handled?", "ev_default")
@@ -84,6 +87,22 @@ def test_overlay_replaces_changed_paths_and_preserves_unchanged_base() -> None:
     ]
     assert result.needs[0].unmerged is True
     assert result.needs[0].pull_number == 94
+
+
+def test_exact_symbol_chunks_use_the_same_effective_overlay_boundaries() -> None:
+    request = _request("ProviderClient.fetch", "ev_pr_94")
+    selection = _selector(_overlay()).select(request)
+    reader = _Reader()
+
+    result = GitHubEffectiveOverlaySearchV1(reader).search_exact_symbols(
+        request, selection, limit_per_need=8
+    )
+
+    assert len(reader.calls) == 2
+    assert [item.path for item in result.needs[0].hits] == [
+        "src/provider.py",
+        "src/stable.py",
+    ]
 
 
 def test_overlay_deletion_removes_the_changed_path_without_hiding_unchanged_base() -> None:
