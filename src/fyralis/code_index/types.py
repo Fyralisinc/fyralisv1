@@ -491,6 +491,51 @@ class CodeSearchHitV1(Contract):
         return self
 
 
+class CodeFileContextV1(Contract):
+    generation_id: GenerationId
+    provider_repository_id: PositiveInteger
+    repository_commit_sha: CommitSha
+    path: NonBlank
+    blob_digest: Sha256Hex
+    language: NonBlank | None
+    byte_size: NonNegativeInteger
+    excluded: bool
+    exclusion_reason: NonBlank | None
+    available_chunk_count: NonNegativeInteger
+    chunks: tuple[CodeSearchHitV1, ...]
+    chunks_truncated: bool
+
+    @field_validator("path")
+    @classmethod
+    def path_is_repository_relative(cls, value: str) -> str:
+        return _validate_repository_relative_path(value)
+
+    @model_validator(mode="after")
+    def inventory_and_chunks_are_coherent(self) -> "CodeFileContextV1":
+        if self.excluded != (self.exclusion_reason is not None):
+            raise ValueError("excluded code file and exclusion reason must agree")
+        if self.excluded and (self.available_chunk_count != 0 or self.chunks):
+            raise ValueError("excluded code file cannot expose chunks")
+        if len(self.chunks) > self.available_chunk_count:
+            raise ValueError("returned code chunks exceed the available count")
+        if self.chunks_truncated != (len(self.chunks) < self.available_chunk_count):
+            raise ValueError("code file chunk truncation flag does not match counts")
+        keys: list[tuple[int, int, str]] = []
+        for chunk in self.chunks:
+            if (
+                chunk.hit_kind != "chunk"
+                or chunk.generation_id != self.generation_id
+                or chunk.provider_repository_id != self.provider_repository_id
+                or chunk.repository_commit_sha != self.repository_commit_sha
+                or chunk.path != self.path
+            ):
+                raise ValueError("code file chunk identity does not match its inventory row")
+            keys.append((chunk.start_line, chunk.end_line, chunk.node_key))
+        if keys != sorted(keys) or len(keys) != len(set(keys)):
+            raise ValueError("code file chunks must be unique and ordered")
+        return self
+
+
 class CodeRepositoryDependencyV1(Contract):
     source_generation_id: GenerationId
     source_provider_repository_id: PositiveInteger

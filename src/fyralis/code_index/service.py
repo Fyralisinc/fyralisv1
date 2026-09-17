@@ -47,6 +47,7 @@ from fyralis.code_index.types import (
     CodeEdgeAuthorityV1,
     CodeEdgeRelationshipV1,
     CodeEdgeV1,
+    CodeFileContextV1,
     CodeIndexAuthorityV1,
     CodeIndexBuildReceiptV1,
     CodeIndexGenerationIdentityV1,
@@ -920,6 +921,153 @@ class CodeIndexServiceV1:
                     str(authority.source_instance_id),
                 ),
             )
+
+    def read_file_contexts(
+        self,
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        paths: tuple[str, ...],
+        authority: CodeIndexAuthorityV1,
+        per_file_chunk_limit: int,
+        total_chunk_limit: int,
+    ) -> tuple[CodeFileContextV1, ...]:
+        if (
+            not 1 <= len(paths) <= 100
+            or tuple(sorted(paths)) != paths
+            or len(paths) != len(set(paths))
+            or not 1 <= per_file_chunk_limit <= 10
+            or not 1 <= total_chunk_limit <= 100
+        ):
+            raise ValueError("code file retrieval paths and limits must be bounded")
+        authority = _validated_authority(authority)
+        if not authority.active:
+            raise PermissionError("code file retrieval requires the exact current generation")
+        with self._connect() as connection:
+            authorized = connection.execute(
+                """
+                SELECT generation.generation_id
+                FROM retrieval.code_repository_heads AS head
+                JOIN retrieval.code_index_generations AS generation
+                  ON generation.tenant_id = head.tenant_id
+                 AND generation.generation_id = head.current_generation_id
+                WHERE head.tenant_id = %s AND head.source_instance_id = %s
+                  AND head.visible
+                  AND head.connector_installation_id = %s
+                  AND head.installation_generation = %s
+                  AND head.provider_repository_id = %s
+                  AND head.provider_repository_id = ANY(%s::bigint[])
+                  AND head.current_generation_id = %s
+                  AND generation.repository_commit_sha = %s
+                  AND generation.status = 'current'
+                """,
+                (
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    provider_repository_id,
+                    list(authority.allowed_repository_ids),
+                    generation_id,
+                    repository_commit_sha,
+                ),
+            ).fetchone()
+            if authorized is None:
+                raise PermissionError("code file retrieval requires the exact current generation")
+            file_rows = connection.execute(
+                """
+                SELECT file.path, file.blob_digest, file.language, file.byte_size,
+                       file.excluded, file.exclusion_reason, count(chunk.chunk_id)
+                FROM retrieval.code_generation_files AS file
+                LEFT JOIN retrieval.code_chunks AS chunk
+                  ON chunk.tenant_id = file.tenant_id
+                 AND chunk.generation_id = file.generation_id
+                 AND chunk.path = file.path
+                WHERE file.tenant_id = %s AND file.generation_id = %s
+                  AND file.path = ANY(%s::text[])
+                GROUP BY file.path, file.blob_digest, file.language, file.byte_size,
+                         file.excluded, file.exclusion_reason
+                ORDER BY file.path
+                """,
+                (str(authority.tenant_id), generation_id, list(paths)),
+            ).fetchall()
+            actual_paths = tuple(str(row[0]) for row in file_rows)
+            if actual_paths != paths:
+                missing = sorted(set(paths) - set(actual_paths))
+                raise CodeIndexIntegrityError(
+                    "exact code generation is missing requested paths: " + ", ".join(missing)
+                )
+            chunk_rows = connection.execute(
+                """
+                WITH ranked AS (
+                    SELECT chunk.path, chunk.chunk_id, chunk.start_line, chunk.end_line,
+                           left(chunk.text, 20000) AS text,
+                           row_number() OVER (
+                               PARTITION BY chunk.path
+                               ORDER BY chunk.start_line, chunk.end_line, chunk.chunk_id
+                           ) AS position
+                    FROM retrieval.code_chunks AS chunk
+                    WHERE chunk.tenant_id = %s AND chunk.generation_id = %s
+                      AND chunk.path = ANY(%s::text[])
+                )
+                SELECT path, chunk_id, start_line, end_line, text
+                FROM ranked
+                WHERE position <= %s
+                ORDER BY path, start_line, end_line, chunk_id
+                LIMIT %s
+                """,
+                (
+                    str(authority.tenant_id),
+                    generation_id,
+                    list(paths),
+                    per_file_chunk_limit,
+                    total_chunk_limit,
+                ),
+            ).fetchall()
+
+        hits_by_path: dict[str, list[CodeSearchHitV1]] = {path: [] for path in paths}
+        for row in chunk_rows:
+            path = str(row[0])
+            hits_by_path[path].append(
+                CodeSearchHitV1(
+                    hit_kind="chunk",
+                    node_key=str(row[1]),
+                    generation_id=generation_id,
+                    provider_repository_id=provider_repository_id,
+                    repository_commit_sha=repository_commit_sha,
+                    path=path,
+                    start_line=int(row[2]),
+                    end_line=int(row[3]),
+                    qualified_name=None,
+                    text=str(row[4]),
+                )
+            )
+        contexts = []
+        for row in file_rows:
+            path = str(row[0])
+            excluded = bool(row[4])
+            if excluded and int(row[6]) != 0:
+                raise CodeIndexIntegrityError("excluded code file unexpectedly contains chunks")
+            chunks = tuple(hits_by_path[path])
+            available = 0 if excluded else int(row[6])
+            contexts.append(
+                CodeFileContextV1(
+                    generation_id=generation_id,
+                    provider_repository_id=provider_repository_id,
+                    repository_commit_sha=repository_commit_sha,
+                    path=path,
+                    blob_digest=str(row[1]),
+                    language=None if row[2] is None else str(row[2]),
+                    byte_size=int(row[3]),
+                    excluded=excluded,
+                    exclusion_reason=None if row[5] is None else str(row[5]),
+                    available_chunk_count=available,
+                    chunks=chunks,
+                    chunks_truncated=len(chunks) < available,
+                )
+            )
+        return tuple(contexts)
 
     def search_lexical(
         self, query: str, *, authority: CodeIndexAuthorityV1, limit: int

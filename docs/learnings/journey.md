@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-16
+- Last updated: 2026-09-17
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -67,7 +67,10 @@ dated journey entries are append-only and preserve what happened, including mist
   changed-file manifest. Raw responses remain separate and only in memory; no durable custody,
   graph edge, retrieval authority or Think path exists yet. GH-J11-local now seals and replays those
   exact responses with durable local custody and exposes an uncomposed, access-checked query for
-  commit-side-correct PR file locators. It still creates no code node/edge or Think context.
+  commit-side-correct PR file locators. GH-J12-local now proves every returned locator against the
+  exact current code-generation inventory and can return access-checked, explicitly truncated code
+  chunks from selected files while preserving excluded files as explicit inventory results. It
+  still creates no code node/edge, deployed route, model context or Think input.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15880,3 +15883,36 @@ composition and code-index suite; 27 PostgreSQL-dependent cases were explicitly 
 passes. Ruff lint, changed-file formatting, strict mypy over 216 source files, architecture, public-
 contract and release-input checks pass. The repository-wide Ruff formatting baseline remains
 explicitly non-green at 77 pre-existing files; the broader pytest baseline was not relabeled green.
+
+## 2026-09-17 — Completed GH-J12-local exact-generation PR code retrieval
+
+Tests were written first and failed at import because GH-J11 ended with exact file locators but no
+contract that could prove or retrieve them from the named code generation. The new code-index read
+requires the current access-visible head to match tenant, source, installation, generation,
+Repository and commit. It then requires every requested path in generation inventory. Excluded files
+remain explicit; selected files return deterministic bounded chunks and independently computed
+available counts so a global cap cannot masquerade as an empty file.
+
+The uncomposed application join reuses GH-J11 custody and commit-side projection, checks current
+GitHub/code authority and principal Repository access around the code-store read, and rejects
+missing/substituted results or mid-query authority changes. It creates no relationship row, graph
+edge, model context, Think route, provider call, migration or deployed runtime.
+
+Lifecycle accounting:
+
+- Added: one public code-file context, one exact-generation store read, one application query,
+  provider-free positive/rejection tests, one PostgreSQL integration test and the GH-J12 report.
+- Modified: the code-index public snapshot and GitHub plan/decision/TODO/learning/journey records.
+- Superseded: GH-J11 locators as the final executable step before code retrieval; they remain the
+  provider-grounded input to the exact-generation join.
+- Retired or deleted: nothing; no schema, migration, runtime role or historical evidence changed.
+- Preserved: canonical GitHub work Evidence, existing graph/search semantics, analyzers,
+  Slack/Notion/Jira, State/Think and every provider/deployment control.
+- Deferred: production custody/composition, model/Think use and broader semantic work-to-code links
+  remain TODO-20260916-087.
+
+The 260-test relevant GitHub connector/application and code-index suite has 232 passes and 28
+explicit PostgreSQL skips because this environment has no configured test database; the skipped
+database cases are not claimed green. Changed-file Ruff lint/format, strict mypy over 216 source
+files, architecture, public-contract and release-input checks pass. The repository-wide Ruff-format
+baseline remains explicitly non-green at 77 pre-existing files.

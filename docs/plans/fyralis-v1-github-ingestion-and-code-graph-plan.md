@@ -1865,3 +1865,24 @@ symbol/review/call relationship, Evidence, model context or Think route. The cur
 local mode-hardened trial store, not production immutable storage. A later boundary may join these
 locators to exact code-generation file inventory and expose bounded retrieval, but only after proving
 the file exists in that generation and preserving the same access checks.
+
+## 49. GH-J12 local exact-generation PR code retrieval
+
+GH-J12-local is complete on 2026-09-17 as a disabled read-only join over GH-J11 and the existing
+code-index store. The application query first obtains commit-side-correct custody-backed paths, then
+requires the current code head to match the GH-J9 generation ID, Repository ID and commit SHA. Every
+requested path must have exactly one inventory row. A missing path is an integrity failure rather
+than an empty search result.
+
+Excluded inventory files remain visible as excluded metadata with their reason and no chunks.
+Selected files may return deterministic chunks ordered by path and source span. Retrieval is capped
+at 100 files, ten chunks per file, 100 chunks total and 20,000 characters per chunk. Per-file total
+availability is counted independently from returned rows, so both per-file and global truncation are
+explicit even when the global cap prevents a later file from returning any chunk.
+
+Current GitHub installation/Repository authority, code authority and principal compartment access
+are checked before the code-store read and again before disclosure. Generation, Repository, commit
+or path substitution and authority drift fail closed. No migration is required because the join
+reads existing immutable generation inventory and chunks. This boundary adds no provider call,
+ingestion write, graph edge, symbol/review/call inference, model input, Think route, runtime
+composition, deployment setting or production claim.

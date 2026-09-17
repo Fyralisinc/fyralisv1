@@ -2,12 +2,12 @@
 
 from collections.abc import Callable
 from enum import StrEnum
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Protocol
 
 from pydantic import Field, field_validator
 
 from fyralis.app.github_repository_composition import GitHubRepositoryCompositionReceiptV1
-from fyralis.code_index import CodeIndexAuthorityV1
+from fyralis.code_index import CodeFileContextV1, CodeIndexAuthorityV1
 from fyralis.connectors import (
     GitHubInstallationAuthorityV1,
     GitHubPullCodeContextCustodyReceiptV1,
@@ -67,6 +67,39 @@ class GitHubPullFileQueryResultV1(Contract):
             raise ValueError("GitHub pull file query paths must be unique")
         if paths != sorted(paths):
             raise ValueError("GitHub pull file query paths must be sorted")
+        return value
+
+
+class GitHubPullFileCodeReaderV1(Protocol):
+    def read_file_contexts(
+        self,
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        paths: tuple[str, ...],
+        authority: CodeIndexAuthorityV1,
+        per_file_chunk_limit: int,
+        total_chunk_limit: int,
+    ) -> tuple[CodeFileContextV1, ...]: ...
+
+
+class GitHubPullFileCodeQueryResultV1(Contract):
+    schema_version: Literal["github-pull-file-code-query-v1"] = "github-pull-file-code-query-v1"
+    retrieval_authority: Literal["github_pr_file_generation_exact"] = (
+        "github_pr_file_generation_exact"
+    )
+    file_query: GitHubPullFileQueryResultV1
+    code_files: tuple[CodeFileContextV1, ...]
+
+    @field_validator("code_files")
+    @classmethod
+    def code_files_are_unique_and_sorted(
+        cls, value: tuple[CodeFileContextV1, ...]
+    ) -> tuple[CodeFileContextV1, ...]:
+        paths = [item.path for item in value]
+        if paths != sorted(paths) or len(paths) != len(set(paths)):
+            raise ValueError("GitHub pull code files must be unique and sorted")
         return value
 
 
@@ -251,3 +284,90 @@ def query_github_pull_files_v1(
         commit_side=side,
         files=tuple(links),
     )
+
+
+def query_github_pull_file_code_v1(
+    custody: TrialFileCustody,
+    *,
+    receipt: GitHubPullCodeContextCustodyReceiptV1,
+    acquisition_authority: GitHubInstallationAuthorityV1,
+    github_authority_reader: Callable[[], TrustedGitHubAuthorityV1],
+    code_authority_reader: Callable[[], CodeIndexAuthorityV1],
+    composition_receipt: GitHubRepositoryCompositionReceiptV1,
+    principal: PrincipalContext,
+    code_file_reader: GitHubPullFileCodeReaderV1,
+    per_file_chunk_limit: int,
+    total_chunk_limit: int,
+) -> GitHubPullFileCodeQueryResultV1:
+    """Resolve exact PR paths against one current code generation with bounded chunks."""
+    if not 1 <= per_file_chunk_limit <= 10 or not 1 <= total_chunk_limit <= 100:
+        raise ValueError("GitHub pull code chunk limits must be bounded")
+    file_query = query_github_pull_files_v1(
+        custody,
+        receipt=receipt,
+        acquisition_authority=acquisition_authority,
+        github_authority_reader=github_authority_reader,
+        code_authority_reader=code_authority_reader,
+        composition_receipt=composition_receipt,
+        principal=principal,
+    )
+    paths = tuple(item.path for item in file_query.files)
+    if not paths or len(paths) > 100:
+        raise GitHubPullFileQueryError("GitHub pull code file count must be bounded")
+    retrieval_github = github_authority_reader()
+    retrieval_code = code_authority_reader()
+    _validate_current_authorities(
+        acquisition_authority,
+        retrieval_github,
+        retrieval_code,
+        repository_id=file_query.repository_id,
+        principal=principal,
+    )
+    returned_code_files = code_file_reader.read_file_contexts(
+        generation_id=file_query.code_generation_id,
+        provider_repository_id=file_query.repository_id,
+        repository_commit_sha=file_query.repository_commit_sha,
+        paths=paths,
+        authority=retrieval_code,
+        per_file_chunk_limit=per_file_chunk_limit,
+        total_chunk_limit=total_chunk_limit,
+    )
+    try:
+        if type(returned_code_files) is not tuple or any(
+            type(item) is not CodeFileContextV1 for item in returned_code_files
+        ):
+            raise TypeError("code file reader returned an unexpected contract")
+        code_files = tuple(
+            CodeFileContextV1.model_validate(item.model_dump(mode="python"), strict=True)
+            for item in returned_code_files
+        )
+    except (AttributeError, TypeError, ValueError) as error:
+        raise GitHubPullFileQueryError(
+            "GitHub pull code results do not match the exact file inventory"
+        ) from error
+    expected_identity = (
+        file_query.code_generation_id,
+        file_query.repository_id,
+        file_query.repository_commit_sha,
+    )
+    if tuple(item.path for item in code_files) != paths or any(
+        (item.generation_id, item.provider_repository_id, item.repository_commit_sha)
+        != expected_identity
+        for item in code_files
+    ):
+        raise GitHubPullFileQueryError(
+            "GitHub pull code results do not match the exact file inventory"
+        )
+
+    current_github = github_authority_reader()
+    current_code = code_authority_reader()
+    if current_github != retrieval_github or current_code != retrieval_code:
+        raise PermissionError("GitHub pull authority changed during code retrieval")
+    _validate_current_authorities(
+        acquisition_authority,
+        current_github,
+        current_code,
+        repository_id=file_query.repository_id,
+        principal=principal,
+    )
+    return GitHubPullFileCodeQueryResultV1(file_query=file_query, code_files=code_files)

@@ -1334,6 +1334,194 @@
       "producer_version"
     ]
   },
+  "fyralis.code_index.types.CodeFileContextV1": {
+    "$defs": {
+      "CodeSearchHitV1": {
+        "additionalProperties": false,
+        "properties": {
+          "end_line": {
+            "minimum": 1,
+            "title": "End Line",
+            "type": "integer"
+          },
+          "generation_id": {
+            "pattern": "^gix_v1_[a-f0-9]{64}$",
+            "title": "Generation Id",
+            "type": "string"
+          },
+          "hit_kind": {
+            "enum": [
+              "chunk",
+              "symbol"
+            ],
+            "title": "Hit Kind",
+            "type": "string"
+          },
+          "node_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Node Key",
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Path",
+            "type": "string"
+          },
+          "provider_repository_id": {
+            "minimum": 1,
+            "title": "Provider Repository Id",
+            "type": "integer"
+          },
+          "qualified_name": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualified Name"
+          },
+          "repository_commit_sha": {
+            "pattern": "^[a-f0-9]{40}$",
+            "title": "Repository Commit Sha",
+            "type": "string"
+          },
+          "start_line": {
+            "minimum": 1,
+            "title": "Start Line",
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "hit_kind",
+          "node_key",
+          "generation_id",
+          "provider_repository_id",
+          "repository_commit_sha",
+          "path",
+          "start_line",
+          "end_line",
+          "qualified_name",
+          "text"
+        ],
+        "title": "CodeSearchHitV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "available_chunk_count": {
+        "minimum": 0,
+        "title": "Available Chunk Count",
+        "type": "integer"
+      },
+      "blob_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Blob Digest",
+        "type": "string"
+      },
+      "byte_size": {
+        "minimum": 0,
+        "title": "Byte Size",
+        "type": "integer"
+      },
+      "chunks": {
+        "items": {
+          "$ref": "#/$defs/CodeSearchHitV1"
+        },
+        "title": "Chunks",
+        "type": "array"
+      },
+      "chunks_truncated": {
+        "title": "Chunks Truncated",
+        "type": "boolean"
+      },
+      "excluded": {
+        "title": "Excluded",
+        "type": "boolean"
+      },
+      "exclusion_reason": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Exclusion Reason"
+      },
+      "generation_id": {
+        "pattern": "^gix_v1_[a-f0-9]{64}$",
+        "title": "Generation Id",
+        "type": "string"
+      },
+      "language": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Language"
+      },
+      "path": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Path",
+        "type": "string"
+      },
+      "provider_repository_id": {
+        "minimum": 1,
+        "title": "Provider Repository Id",
+        "type": "integer"
+      },
+      "repository_commit_sha": {
+        "pattern": "^[a-f0-9]{40}$",
+        "title": "Repository Commit Sha",
+        "type": "string"
+      }
+    },
+    "required": [
+      "generation_id",
+      "provider_repository_id",
+      "repository_commit_sha",
+      "path",
+      "blob_digest",
+      "language",
+      "byte_size",
+      "excluded",
+      "exclusion_reason",
+      "available_chunk_count",
+      "chunks",
+      "chunks_truncated"
+    ]
+  },
   "fyralis.code_index.types.CodeFileV1": {
     "additionalProperties": false,
     "properties": {

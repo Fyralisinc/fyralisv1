@@ -9042,3 +9042,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: callers can retrieve exact PR-changed-file locators for an aligned generation, but
   not code nodes or content. Production still requires immutable/versioned custody, durable governed
   composition/admission and a proven file-in-generation join before code retrieval or model use.
+
+## DEC-20260917-301 — Prove PR file locators through exact-generation inventory before retrieval
+
+- Status: accepted and implemented for the disabled GH-J12-local query boundary only; no deployed
+  route, model/Think use, persistent relationship or production activation is approved.
+- Authority: on 2026-09-17 the project/change owner directed continued implementation after the
+  GH-J11 local file-link query; no provider, production, model or Think authority was required.
+- Decision: resolve every GH-J11 path against the named Repository, exact current generation and
+  exact commit before returning code. Preserve excluded files as explicit inventory results. For
+  selected files, return only deterministic bounded chunks with independent available counts and an
+  exact truncation flag. Recheck GitHub authority, code authority and principal access before and
+  after the code-store read; reject missing paths, identity substitution and authority drift.
+- Reason: a provider-grounded changed-file locator does not prove that the corresponding exact-
+  commit file was selected into the code index. Returning code before that join could mix commits or
+  hide incomplete indexing, while persisting a second relationship is unnecessary for this query.
+- Consequences: an uncomposed caller can retrieve bounded exact-generation code for PR files without
+  inventing a symbol, review, call or causal edge. The result remains rebuildable retrieval data,
+  not canonical Evidence or model context. Production immutable custody, governed composition,
+  deployment, model use and Think activation remain separate gates.

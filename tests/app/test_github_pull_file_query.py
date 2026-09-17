@@ -7,10 +7,11 @@ import pytest
 from fyralis.app.github_pull_file_query import (
     GitHubPullFileCommitSideV1,
     GitHubPullFileQueryError,
+    query_github_pull_file_code_v1,
     query_github_pull_files_v1,
 )
 from fyralis.app.github_repository_composition import GitHubRepositoryCompositionReceiptV1
-from fyralis.code_index import CodeIndexAuthorityV1
+from fyralis.code_index import CodeFileContextV1, CodeIndexAuthorityV1, CodeSearchHitV1
 from fyralis.connectors.github import (
     GitHubPullCodeContextInspectionV1,
     normalize_github_pull_code_context_responses_v1,
@@ -243,3 +244,171 @@ def test_query_rejects_code_authority_generation_or_repository_narrowing(tmp_pat
                 composition_receipt=_composition("a" * 40),
                 principal=_principal(),
             )
+
+
+class _FileReader:
+    def __init__(self, *, mutate: str | None = None) -> None:
+        self.mutate = mutate
+        self.calls: list[dict[str, object]] = []
+
+    def read_file_contexts(
+        self,
+        *,
+        generation_id: str,
+        provider_repository_id: int,
+        repository_commit_sha: str,
+        paths: tuple[str, ...],
+        authority: CodeIndexAuthorityV1,
+        per_file_chunk_limit: int,
+        total_chunk_limit: int,
+    ) -> tuple[CodeFileContextV1, ...]:
+        self.calls.append(
+            {
+                "generation_id": generation_id,
+                "repository_id": provider_repository_id,
+                "commit": repository_commit_sha,
+                "paths": paths,
+                "authority": authority,
+                "per_file_chunk_limit": per_file_chunk_limit,
+                "total_chunk_limit": total_chunk_limit,
+            }
+        )
+        contexts = []
+        for index, path in enumerate(paths):
+            excluded = path.endswith(".md")
+            chunks = (
+                ()
+                if excluded
+                else (
+                    CodeSearchHitV1(
+                        hit_kind="chunk",
+                        node_key=f"chunk_v1_{index:064x}",
+                        generation_id=generation_id,
+                        provider_repository_id=provider_repository_id,
+                        repository_commit_sha=repository_commit_sha,
+                        path=path,
+                        start_line=1,
+                        end_line=2,
+                        qualified_name=None,
+                        text=f"source for {path}",
+                    ),
+                )
+            )
+            contexts.append(
+                CodeFileContextV1(
+                    generation_id=generation_id,
+                    provider_repository_id=provider_repository_id,
+                    repository_commit_sha=repository_commit_sha,
+                    path=path,
+                    blob_digest=f"{index + 1:064x}",
+                    language=None if excluded else "go",
+                    byte_size=100,
+                    excluded=excluded,
+                    exclusion_reason="unsupported_extension" if excluded else None,
+                    available_chunk_count=len(chunks),
+                    chunks=chunks,
+                    chunks_truncated=False,
+                )
+            )
+        if self.mutate == "missing":
+            contexts.pop()
+        elif self.mutate == "generation":
+            contexts[0] = contexts[0].model_copy(update={"generation_id": f"gix_v1_{'9' * 64}"})
+        elif self.mutate == "unrequested":
+            contexts[0] = contexts[0].model_copy(update={"path": "src/unrequested.go"})
+        elif self.mutate == "chunk_path":
+            context = contexts[1]
+            contexts[1] = context.model_copy(
+                update={
+                    "chunks": (context.chunks[0].model_copy(update={"path": "src/substituted.go"}),)
+                }
+            )
+        return tuple(contexts)
+
+
+def _query_code(tmp_path: Path, reader: _FileReader, **changes: object):
+    custody, receipt = _sealed(tmp_path, include_additions=True)
+    arguments: dict[str, object] = {
+        "receipt": receipt,
+        "acquisition_authority": authority(),
+        "github_authority_reader": trusted,
+        "code_authority_reader": _code_authority,
+        "composition_receipt": _composition("a" * 40),
+        "principal": _principal(),
+        "code_file_reader": reader,
+        "per_file_chunk_limit": 2,
+        "total_chunk_limit": 4,
+    }
+    arguments.update(changes)
+    return query_github_pull_file_code_v1(custody, **arguments)
+
+
+def test_code_query_proves_every_locator_in_exact_generation_and_preserves_exclusions(
+    tmp_path: Path,
+) -> None:
+    reader = _FileReader()
+
+    result = _query_code(tmp_path, reader)
+
+    assert result.retrieval_authority == "github_pr_file_generation_exact"
+    assert [item.path for item in result.code_files] == [
+        "docs/obsolete.md",
+        "src/café_policy.go",
+        "src/old_name.go",
+    ]
+    assert result.code_files[0].excluded is True
+    assert result.code_files[0].chunks == ()
+    assert all(
+        item.generation_id == result.file_query.code_generation_id
+        and item.repository_commit_sha == result.file_query.repository_commit_sha
+        for item in result.code_files
+    )
+    assert reader.calls == [
+        {
+            "generation_id": f"gix_v1_{'4' * 64}",
+            "repository_id": 501,
+            "commit": "a" * 40,
+            "paths": ("docs/obsolete.md", "src/café_policy.go", "src/old_name.go"),
+            "authority": _code_authority(),
+            "per_file_chunk_limit": 2,
+            "total_chunk_limit": 4,
+        }
+    ]
+
+
+@pytest.mark.parametrize("mutation", ["missing", "generation", "unrequested", "chunk_path"])
+def test_code_query_rejects_incomplete_or_substituted_generation_results(
+    tmp_path: Path, mutation: str
+) -> None:
+    with pytest.raises(GitHubPullFileQueryError, match="exact file inventory"):
+        _query_code(tmp_path, _FileReader(mutate=mutation))
+
+
+def test_code_query_fails_closed_when_authority_changes_during_file_read(tmp_path: Path) -> None:
+    current = _code_authority()
+    revoked = _code_authority(active=False)
+    calls = 0
+
+    def code_reader() -> CodeIndexAuthorityV1:
+        nonlocal calls
+        calls += 1
+        return current if calls < 4 else revoked
+
+    with pytest.raises(PermissionError, match="changed during code retrieval"):
+        _query_code(tmp_path, _FileReader(), code_authority_reader=code_reader)
+
+
+@pytest.mark.parametrize(
+    ("per_file", "total"),
+    [(0, 4), (11, 4), (2, 0), (2, 101)],
+)
+def test_code_query_rejects_unbounded_chunk_limits(
+    tmp_path: Path, per_file: int, total: int
+) -> None:
+    with pytest.raises(ValueError, match="bounded"):
+        _query_code(
+            tmp_path,
+            _FileReader(),
+            per_file_chunk_limit=per_file,
+            total_chunk_limit=total,
+        )

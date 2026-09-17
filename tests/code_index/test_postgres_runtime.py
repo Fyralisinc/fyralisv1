@@ -394,6 +394,56 @@ def test_lexical_search_bounds_returned_source_text(
     assert all(item.text is not None and len(item.text) <= 20_000 for item in hits)
 
 
+def test_read_file_contexts_uses_exact_current_generation_and_reports_excluded_files(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    instant: datetime,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repository"
+    _repository(root)
+    service = CodeIndexServiceV1(connection_factory, clock=FrozenClock(instant))
+    receipt = service.build(root, identity=_identity(), authority=_authority())
+
+    contexts = service.read_file_contexts(
+        generation_id=receipt.generation_id,
+        provider_repository_id=501,
+        repository_commit_sha="a" * 40,
+        paths=("README.md", "src/retry.py"),
+        authority=_authority(),
+        per_file_chunk_limit=1,
+        total_chunk_limit=1,
+    )
+
+    assert [item.path for item in contexts] == ["README.md", "src/retry.py"]
+    assert contexts[0].excluded is True
+    assert contexts[0].chunks == ()
+    assert contexts[1].available_chunk_count >= 1
+    assert len(contexts[1].chunks) == 1
+    assert contexts[1].chunks_truncated == (contexts[1].available_chunk_count > 1)
+    assert contexts[1].chunks[0].repository_commit_sha == "a" * 40
+
+    with pytest.raises(PermissionError, match="exact current generation"):
+        service.read_file_contexts(
+            generation_id=receipt.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="a" * 40,
+            paths=("src/retry.py",),
+            authority=_authority(active=False),
+            per_file_chunk_limit=1,
+            total_chunk_limit=1,
+        )
+    with pytest.raises(CodeIndexIntegrityError, match="missing requested paths"):
+        service.read_file_contexts(
+            generation_id=receipt.generation_id,
+            provider_repository_id=501,
+            repository_commit_sha="a" * 40,
+            paths=("src/missing.py",),
+            authority=_authority(),
+            per_file_chunk_limit=1,
+            total_chunk_limit=1,
+        )
+
+
 def test_parse_failure_records_partial_coverage_without_publishing_complete_claim(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,

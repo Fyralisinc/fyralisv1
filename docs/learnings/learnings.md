@@ -5824,3 +5824,13 @@ Future guardrail: bind work-to-file queries to one exact code-generation commit 
 base or authorized same-Repository head. Omit files absent on that side and use the previous path for
 base-side renames. Keep the result a file locator until the selected code generation independently
 proves that path exists and current principal/source access still permits disclosure.
+
+## LRN-20260917-CODE-INDEX-20 — Bounded retrieval must preserve total availability
+
+A per-file chunk cap plus a global result cap can omit every chunk from a later file. Inferring that
+file's available count from only returned rows would incorrectly report that it had no indexed code,
+conflating truncation with absence.
+
+Future guardrail: derive inventory and total per-file availability independently of the bounded
+payload query. Return explicit exclusion and truncation state, and fail if any requested exact-
+generation path is absent rather than silently treating an incomplete join as an empty result.
