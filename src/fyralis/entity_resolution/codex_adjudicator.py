@@ -50,7 +50,9 @@ class CodexLunaEntityResolutionAdjudicator:
         self._executable = executable or _find_codex_executable()
         self._timeout_seconds = timeout_seconds
         self._runner = runner or _run_process
-        self._schema = LLMEntityResolutionOutput.model_json_schema(mode="validation")
+        self._schema = _strict_schema(
+            LLMEntityResolutionOutput.model_json_schema(mode="validation")
+        )
         self._model_digest = _digest(
             {
                 "auth": "codex-login",
@@ -206,3 +208,18 @@ def _run_process(
 def _digest(value: object) -> str:
     encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest()
+
+
+def _strict_schema(value: object) -> object:
+    """Make Pydantic's schema legal for the strict Codex output contract."""
+
+    if isinstance(value, list):
+        return [_strict_schema(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    strict = {key: _strict_schema(item) for key, item in value.items()}
+    properties = strict.get("properties")
+    if strict.get("type") == "object" and isinstance(properties, dict):
+        strict["additionalProperties"] = False
+        strict["required"] = list(properties)
+    return strict

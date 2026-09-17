@@ -53,6 +53,10 @@ def test_codex_adjudicator_locks_luna_and_parses_structured_output() -> None:
         commands.append(command)
         prompts.append(prompt)
         assert timeout_seconds == 120.0
+        schema_index = command.index("--output-schema") + 1
+        schema = json.loads(Path(command[schema_index]).read_text(encoding="utf-8"))
+        assert schema["required"] == list(schema["properties"])
+        assert schema["additionalProperties"] is False
         response_index = command.index("--output-last-message") + 1
         Path(command[response_index]).write_text(output.model_dump_json(), encoding="utf-8")
         return subprocess.CompletedProcess(command, 0, "", "")
