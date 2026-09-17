@@ -8,7 +8,7 @@ import stat
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from pydantic import Field, model_validator
 
@@ -27,6 +27,9 @@ from fyralis.connectors import (
 from fyralis.foundation import Contract, PrincipalContext, SourceInstanceId, TenantId
 from fyralis.ingestion import TrustedGitHubAuthorityV1
 
+if TYPE_CHECKING:
+    from psycopg import Connection
+
 PositiveInteger = Annotated[int, Field(ge=1)]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 AdmissionId = Annotated[str, Field(pattern=r"^gpca_v1_[a-f0-9]{64}$")]
@@ -36,6 +39,7 @@ NonBlank = Annotated[str, Field(min_length=1, max_length=1024)]
 
 _ADMISSION_ID_DOMAIN_V1 = b"fyralis-github-pull-code-admission-v1\x00"
 _MAX_DECISION_BYTES_V1 = 1_000_000
+ConnectionFactory = Callable[[], "Connection[Any]"]
 
 
 class GitHubPullCodeAdmissionConflict(RuntimeError):
@@ -247,6 +251,163 @@ class LocalGitHubPullCodeAdmissionStoreV1:
         finally:
             if os.path.exists(temporary):
                 os.unlink(temporary)
+
+
+class PostgresGitHubPullCodeAdmissionStoreV1:
+    """Transactional append-only admission history; not a production activation."""
+
+    def __init__(self, connect: ConnectionFactory) -> None:
+        if not callable(connect):
+            raise TypeError("GitHub pull code admission connection factory must be callable")
+        self._connect = connect
+
+    def read(
+        self, identity: GitHubPullCodeAdmissionIdentityV1
+    ) -> GitHubPullCodeAdmissionDecisionV1:
+        identity = _validated_identity(identity)
+        admission_id = derive_github_pull_code_admission_id_v1(identity)
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT decision_generation, active, decision_json, decision_digest
+                FROM connector_runtime.github_pull_code_admission_decisions
+                WHERE tenant_id = %s AND admission_id = %s
+                ORDER BY decision_generation
+                """,
+                (str(identity.tenant_id), admission_id),
+            ).fetchall()
+        history = _postgres_history(rows, expected_identity=identity)
+        if not history:
+            raise GitHubPullCodeAdmissionConflict("admission decision is missing")
+        return history[-1]
+
+    def history(
+        self, identity: GitHubPullCodeAdmissionIdentityV1
+    ) -> tuple[GitHubPullCodeAdmissionDecisionV1, ...]:
+        identity = _validated_identity(identity)
+        admission_id = derive_github_pull_code_admission_id_v1(identity)
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT decision_generation, active, decision_json, decision_digest
+                FROM connector_runtime.github_pull_code_admission_decisions
+                WHERE tenant_id = %s AND admission_id = %s
+                ORDER BY decision_generation
+                """,
+                (str(identity.tenant_id), admission_id),
+            ).fetchall()
+        return _postgres_history(rows, expected_identity=identity)
+
+    def decide(
+        self,
+        identity: GitHubPullCodeAdmissionIdentityV1,
+        *,
+        active: bool,
+        expected_decision_generation: int,
+    ) -> GitHubPullCodeAdmissionDecisionV1:
+        identity = _validated_identity(identity)
+        if type(active) is not bool:
+            raise TypeError("GitHub pull code admission active state must be a boolean")
+        if type(expected_decision_generation) is not int or expected_decision_generation < 0:
+            raise ValueError("expected admission decision generation must be non-negative")
+        admission_id = derive_github_pull_code_admission_id_v1(identity)
+        with self._connect() as connection, connection.transaction():
+            connection.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                (f"{identity.tenant_id}:{admission_id}",),
+            )
+            rows = connection.execute(
+                """
+                SELECT decision_generation, active, decision_json, decision_digest
+                FROM connector_runtime.github_pull_code_admission_decisions
+                WHERE tenant_id = %s AND admission_id = %s
+                ORDER BY decision_generation
+                """,
+                (str(identity.tenant_id), admission_id),
+            ).fetchall()
+            history = _postgres_history(rows, expected_identity=identity)
+            current = None if not history else history[-1]
+            current_generation = 0 if current is None else current.decision_generation
+            if current_generation != expected_decision_generation:
+                raise GitHubPullCodeAdmissionConflict(
+                    "admission decision generation does not match current state"
+                )
+            if current is not None and current.active is active:
+                return current
+            decision = GitHubPullCodeAdmissionDecisionV1(
+                admission_id=admission_id,
+                decision_generation=current_generation + 1,
+                active=active,
+                identity=identity,
+            )
+            raw = _canonical_bytes(decision)
+            connection.execute(
+                """
+                INSERT INTO connector_runtime.github_pull_code_admission_decisions (
+                    tenant_id, admission_id, decision_generation, active,
+                    decision_json, decision_digest
+                ) VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    str(identity.tenant_id),
+                    admission_id,
+                    decision.decision_generation,
+                    decision.active,
+                    raw,
+                    hashlib.sha256(raw).hexdigest(),
+                ),
+            )
+        return decision
+
+
+def _postgres_history(
+    rows: list[tuple[object, ...]],
+    *,
+    expected_identity: GitHubPullCodeAdmissionIdentityV1,
+) -> tuple[GitHubPullCodeAdmissionDecisionV1, ...]:
+    decisions = tuple(_postgres_decision(row, expected_identity=expected_identity) for row in rows)
+    if any(
+        decision.decision_generation != expected_generation
+        for expected_generation, decision in enumerate(decisions, start=1)
+    ):
+        raise GitHubPullCodeAdmissionConflict(
+            "admission decision database generation sequence is invalid"
+        )
+    return decisions
+
+
+def _postgres_decision(
+    row: tuple[object, ...],
+    *,
+    expected_identity: GitHubPullCodeAdmissionIdentityV1,
+) -> GitHubPullCodeAdmissionDecisionV1:
+    if len(row) != 4:
+        raise GitHubPullCodeAdmissionConflict("admission decision database integrity failed")
+    generation, active, stored, digest = row
+    raw = bytes(stored) if isinstance(stored, (bytes, bytearray, memoryview)) else b""
+    if (
+        type(generation) is not int
+        or type(active) is not bool
+        or type(digest) is not str
+        or len(raw) > _MAX_DECISION_BYTES_V1
+        or hashlib.sha256(raw).hexdigest() != digest
+    ):
+        raise GitHubPullCodeAdmissionConflict("admission decision database integrity failed")
+    try:
+        decision = GitHubPullCodeAdmissionDecisionV1.model_validate_json(raw, strict=True)
+    except ValueError as error:
+        raise GitHubPullCodeAdmissionConflict(
+            "admission decision database integrity failed"
+        ) from error
+    if (
+        raw != _canonical_bytes(decision)
+        or decision.identity != expected_identity
+        or decision.admission_id != derive_github_pull_code_admission_id_v1(expected_identity)
+        or decision.decision_generation != generation
+        or decision.active is not active
+    ):
+        raise GitHubPullCodeAdmissionConflict("admission decision database integrity failed")
+    return decision
 
 
 def query_admitted_github_pull_file_code_v1(

@@ -53,6 +53,11 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     assert policy["principals"]["assimilation"]["search_path"] == ["pg_catalog"]
     assert policy["functions"] == [
         {
+            "schema": "connector_runtime",
+            "name": "reject_github_pull_code_admission_mutation",
+            "arguments": "",
+        },
+        {
             "schema": "evidence",
             "name": "current_document_evidence_visible",
             "arguments": (

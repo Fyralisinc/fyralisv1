@@ -19,7 +19,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "63d28a82a2f36f6d3989abe70c51d28c5a729af93f60fbefb9d915b7c993efd2"
+_EXPECTED_POLICY_DIGEST = "43aa58fe00a86e2c377ecb258eba5d0c24072d291ce7311bb72030b4d97e1e58"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -138,8 +138,11 @@ def load_database_access_policy(path: Path | None = None) -> dict[str, Any]:
         item = _object(raw_function, context="database function")
         if set(item) != {"schema", "name", "arguments"}:
             raise ValueError("database function fields are not exact")
-        if item["schema"] not in schemas or any(
-            not isinstance(item[field], str) or not item[field] for field in ("name", "arguments")
+        if (
+            item["schema"] not in schemas
+            or not isinstance(item["name"], str)
+            or not item["name"]
+            or not isinstance(item["arguments"], str)
         ):
             raise ValueError("database function is outside the specified inventory")
         function_inventory.append((item["schema"], item["name"], item["arguments"]))

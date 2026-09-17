@@ -1957,3 +1957,28 @@ current GitHub authorization, code-index availability, authenticated caller iden
 custody, rollback resistance, multi-host consistency or query execution. Those checks remain in
 the runtime query path or in later production boundaries; the preflight is not wired into a
 listener, worker, release configuration, model context or Think route.
+
+## 53. GH-J16 transactional append-only admission history
+
+GH-J16-local is complete on 2026-09-17 as the first transactional persistence primitive for the
+exact pull-code admission decision. A new `connector_runtime` migration stores canonical decision
+bytes and their SHA-256 digest under tenant, admission ID and monotonically increasing decision
+generation. Rows are append-only: a database trigger rejects application-level update and delete.
+The PostgreSQL repository serializes decisions by exact tenant/admission identity with a
+transaction-scoped advisory lock, enforces optimistic expected-generation fencing and treats a
+same-state retry at the current generation as idempotent.
+
+Every read validates the complete ordered history rather than trusting only the newest row. It
+recomputes each digest, parses the strict closed decision contract, checks canonical bytes and all
+redundant tenant/admission/generation/active fields, requires one unchanged exact identity and
+rejects sequence gaps. Missing, substituted, malformed, stale or discontinuous state therefore
+fails closed. Real disposable PostgreSQL tests cover concurrent revocation, tenant separation,
+mutation rejection, substitution and generation gaps.
+
+This boundary deliberately does not replace the GH-J13 local file store or alter GH-J14/GH-J15
+composition. The database repository is an uncomposed core until the next gate defines an
+authenticated decision writer and explicit database-backed configuration without leaving two
+accidental runtime paths. It adds no GitHub call, credential, provider/current-authority read,
+code disclosure, model context, Think route, listener, worker or production activation. Database
+administrative privilege can still disable triggers or rewrite storage; release-qualified roles,
+backup/recovery and an external immutable audit sink remain production gates.

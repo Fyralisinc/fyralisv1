@@ -78,7 +78,10 @@ dated journey entries are append-only and preserve what happened, including mist
   health. GH-J15-local adds a private canonical-input operator preflight that validates this static
   artifact chain without current-authority, provider, credential, code or model reads and can gate
   automation on admitted state. Neither boundary is rollback-resistant production authorization or
-  part of deployed composition.
+  part of deployed composition. GH-J16-local adds an uncomposed PostgreSQL append-only admission
+  history with transactional writer serialization, optimistic generation fencing and complete
+  history validation. It has no authenticated decision writer and does not yet replace the local
+  path.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -16014,3 +16017,43 @@ PostgreSQL skips because no local test database is configured; the skipped cases
 green. Architecture, public-contract, release-input, changed-file Ruff lint/format, strict mypy
 over 218 source files and diff checks pass. The repository-wide Ruff-format baseline remains
 explicitly non-green at 77 pre-existing files.
+
+## 2026-09-17 — Completed GH-J16-local transactional admission history core
+
+Tests were written first and failed at import because only the GH-J13 single-host file store
+existed. The new PostgreSQL repository persists canonical decision bytes and digests as append-only
+tenant/admission/generation rows, serializes exact-identity writers with a transaction advisory
+lock, retains optimistic generation fencing and validates the entire contiguous history before
+returning current state. Real disposable PostgreSQL tests cover idempotent replay, revocation,
+concurrent stale writers, tenant isolation, update/delete rejection, substitution, missing state
+and generation gaps.
+
+The first real database execution found that a NUL byte, while useful for application hash-domain
+separation, is invalid in PostgreSQL text parameters. The lock key now uses a printable deterministic
+encoding of already validated components, and the exact bind is covered by the concurrency test.
+
+Lifecycle accounting:
+
+- Added: one forward `connector_runtime` migration, one PostgreSQL admission repository, focused
+  database tests, one reusable learning and the GH-J16 report.
+- Modified: migration manifest/hash lock/digest fixtures, release migration-count snapshots and the
+  GitHub plan/decision/TODO/current-position records.
+- Superseded: nothing in runtime; the new store is deliberately uncomposed until its writer and
+  composition boundary are defined.
+- Retired or deleted: nothing; all historical migrations and existing admission evidence remain.
+- Preserved: the GH-J13 local file store, GH-J14 runtime, GH-J15 preflight and all provider,
+  credential, custody, Evidence, graph, access, model, Think and deployment behavior.
+- Deferred: authenticated decision actor/reason, one explicit database-backed composition path,
+  production role/recovery/external-audit qualification and immutable production custody remain
+  TODO-20260916-087.
+
+Validation and exact limitations are recorded in
+`docs/reports/github-pull-code-postgres-admission-20260917.md`. No production activation or
+external system was touched. Six focused cases pass on disposable PostgreSQL. The broader relevant
+run has 386 passes and 31 environment-dependent skips. Architecture, public-contract,
+release-input, changed-file lint/format, strict mypy over 218 source files and diff checks pass.
+The explicitly enabled database-role/recovery suite remains non-green at 4 passes, 6 failures and
+1 skip because ten pre-existing `retrieval.code_*` tables are absent from the release access-policy
+inventory; this boundary adds its own table/function to that inventory but does not claim or hide
+the older release-policy failure. Repository-wide formatting remains non-green at 77 pre-existing
+files.

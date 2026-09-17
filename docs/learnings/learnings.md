@@ -5834,3 +5834,13 @@ conflating truncation with absence.
 Future guardrail: derive inventory and total per-file availability independently of the bounded
 payload query. Return explicit exclusion and truncation state, and fail if any requested exact-
 generation path is absent rather than silently treating an incomplete join as an empty result.
+
+## LRN-20260917-CODE-INDEX-21 — Binary domain separators are not PostgreSQL text lock keys
+
+The first real PostgreSQL execution of the admission repository failed before locking because its
+otherwise unambiguous advisory-lock input used a NUL separator. PostgreSQL text values cannot
+contain NUL, even though the same byte is useful in in-memory hash-domain separation.
+
+Future guardrail: keep binary domain separation inside byte-oriented application hashing. For
+database text lock keys, use a printable deterministic encoding of already validated components
+and exercise the exact bind through real PostgreSQL before claiming concurrency qualification.

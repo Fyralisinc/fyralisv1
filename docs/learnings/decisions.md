@@ -9117,3 +9117,22 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: local automation can fail closed before attempting retrieval, but this diagnostic
   says nothing about current provider authorization, code-store health, authenticated callers or
   production operation. It creates no artifact, listener, deployed route, model input or Think use.
+
+## DEC-20260917-305 — Preserve pull-code admission as a complete append-only decision sequence
+
+- Status: accepted and implemented for the uncomposed GH-J16-local PostgreSQL boundary only; no
+  deployed writer, production authorization or runtime activation is approved.
+- Authority: on 2026-09-17 the project/change owner directed continued provider-free implementation
+  after GH-J15; disposable local PostgreSQL and synthetic data were already authorized.
+- Decision: store canonical decision bytes plus a digest as append-only rows keyed by tenant,
+  deterministic admission ID and decision generation. Serialize writers with a transaction-scoped
+  exact-identity lock, retain optimistic expected-generation fencing, and validate the entire
+  contiguous history on every read. Keep the existing file store and composition unchanged until
+  a later authenticated-writer/composition gate explicitly replaces them.
+- Reason: a mutable current row cannot prove revocation history, while composing a new backend
+  before its transaction and integrity semantics are proven would create competing architectures.
+  Decision histories are short enough that complete validation is safer than trusting a head row.
+- Consequences: the database repository preserves application-visible admit/revoke history and
+  detects stale concurrency, gaps, substitution and mutation. It does not identify who authorized
+  a decision, defeat privileged database tampering, provide an external audit sink, or qualify
+  deployed roles/recovery. Those remain required before this can replace the local path.
