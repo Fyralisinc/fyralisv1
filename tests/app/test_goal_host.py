@@ -57,7 +57,11 @@ class Services:
 def host():
     services = Services()
     runtime = SimpleNamespace(
-        goal_declarations=services, goal_gaps=services, goal_clarifications=services, goal_next=None
+        goal_declarations=services,
+        goal_gaps=services,
+        goal_clarifications=services,
+        goal_next=None,
+        goal_outcomes=None,
     )
     policy = GoalHostPolicy(principal=PRINCIPAL)
     return GoalApiHttpApp(runtime, bearer_secret=SecretStr(TOKEN), policy=policy), services

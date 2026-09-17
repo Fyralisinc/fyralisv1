@@ -11,6 +11,7 @@ from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclara
 from fyralis.app.goal_gap_worker import GoalGapWorker, GoalGapWorkerAuthorizer
 from fyralis.app.goal_gaps import GoalGapAuthorizer, GoalGapService
 from fyralis.app.goal_next import GoalNextService
+from fyralis.app.goal_outcomes import GoalOutcomeService
 from fyralis.app.learning_worker import BackgroundLearningWorker
 from fyralis.connectors import PostgresDocumentCheckpoints
 from fyralis.evidence import EvidenceLedger
@@ -73,6 +74,7 @@ class RuntimeApplication:
     goal_declarations: GoalDeclarationService
     goal_clarifications: GoalClarificationService
     goal_gaps: GoalGapService
+    goal_outcomes: GoalOutcomeService
     goal_next: GoalNextService
     goal_gap_worker: GoalGapWorker
     normal_write_capabilities: frozenset[RunCapability]
@@ -113,6 +115,8 @@ def compose_runtime(
     goal_declaration_authorizer: GoalDeclarationAuthorizer | None = None,
     goal_gap_authorizer: GoalGapAuthorizer | None = None,
     goal_gap_config: SemanticExecutionConfig | None = None,
+    goal_outcome_authorizer: GoalGapAuthorizer | None = None,
+    goal_outcome_observation_authorizer: GoalDeclarationAuthorizer | None = None,
     goal_next_authorizer: GoalGapAuthorizer | None = None,
     goal_next_inquiry_authorizer: GoalGapAuthorizer | None = None,
     goal_clarification_authorizer: GoalDeclarationAuthorizer | None = None,
@@ -305,6 +309,16 @@ def compose_runtime(
         connect, authorizer=goal_declaration_authorizer, clock=clock
     )
     return RuntimeApplication(
+        goal_outcomes=GoalOutcomeService(
+            connect,
+            answering=answering,
+            retrieval=retrieval,
+            gaps=goal_gaps,
+            config=goal_gap_config or config,
+            authorizer=goal_outcome_authorizer,
+            observation_authorizer=goal_outcome_observation_authorizer,
+            clock=clock,
+        ),
         goal_next=GoalNextService(
             connect,
             answering=answering,

@@ -92,6 +92,7 @@ from fyralis.semantic_loop.goal_lookup import (
 )
 from fyralis.semantic_loop.goal_next import GoalNextAction
 from fyralis.semantic_loop.goal_next_admission import validate_goal_next
+from fyralis.semantic_loop.goal_outcomes import validate_goal_outcome
 from fyralis.semantic_loop.goal_store import PostgresGoalStore
 from fyralis.semantic_loop.goals import (
     GoalDisposition,
@@ -1452,6 +1453,8 @@ class SemanticLoop:
         turn = SemanticTurnRequest(
             allow_goal_gap=request.config.goal_gap,
             goal_next_context=request.goal_next_context,
+            goal_outcome_context=request.goal_outcome_context,
+            goal_feedback_context=request.goal_feedback_context,
             goals=goals,
             goal_lookup_results=tuple(
                 goal_lookup_result(r, request, state.exposure) for r in state.goal_lookups
@@ -2358,6 +2361,7 @@ class SemanticLoop:
             answer = validate_goal_gap(calls[0].outcome(), turn)
             try:
                 validate_goal_next(answer.goal_next, turn)
+                validate_goal_outcome(answer.goal_outcome, turn)
             except ValueError as error:
                 raise _repair_needed(calls, (1,), str(error), repair_tools) from error
             state_evidence_by_handle = _question_state_evidence_by_handle(request, state)
@@ -2373,6 +2377,13 @@ class SemanticLoop:
             ):
                 raise _repair_needed(
                     calls, (1,), "goal_next_basis_not_cited_in_answer", repair_tools
+                )
+            if (
+                answer.goal_outcome is not None
+                and not set(answer.goal_outcome.evidence_handles) <= cited
+            ):
+                raise _repair_needed(
+                    calls, (1,), "goal_outcome_basis_not_cited_in_answer", repair_tools
                 )
             if not cited <= issued:
                 raise _repair_needed(
@@ -2457,12 +2468,20 @@ class SemanticLoop:
         self,
         request: SemanticRunRequest,
         inputs: QuestionInputClosure,
+        *,
+        historical: bool = False,
     ) -> None:
         """Recheck every prior input without executing a model or choosing new results."""
         if request.mode != RunMode.QUESTION or inputs.exposure.snapshot != request.context.snapshot:
             raise SemanticRunConflict("question input receipt snapshot mismatch")
+        resolver = self._exposure_resolver.expose
+        if historical:
+            historical_resolver = getattr(self._exposure_resolver, "expose_historical", None)
+            if historical_resolver is None:
+                raise SemanticRunConflict("historical input authorization unavailable")
+            resolver = historical_resolver
         for context in inputs.contexts:
-            current = self._exposure_resolver.expose(request.tenant_id, request.principal, context)
+            current = resolver(request.tenant_id, request.principal, context)
             expected_evidence = {item.handle: item for item in inputs.exposure.evidence}
             expected_objects = {item.handle: item for item in inputs.exposure.objects}
             expected_propositions = {item.handle: item for item in inputs.exposure.propositions}

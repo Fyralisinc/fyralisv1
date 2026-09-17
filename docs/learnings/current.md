@@ -1,5 +1,14 @@
 # Current implementation context
 
+Updated 2026-09-17 (Outcome Feedback): `codex/outcome-feedback` implements prospective expectations
+on accepted Action/Goal Next, on-demand three-layer assessment, immutable revisions, attributed
+observation/correction APIs and bounded feedback in Gap/Next. Focused provider-free source/State,
+Search, HTTP, history, privacy, concurrency and recovery checks pass. The selected live core gate
+passed after removing duplicate narrative from outcome release: 12 calls, 167,797 input / 8,489
+output tokens; final structured results replayed with zero extra calls. This is not a live final
+source-to-feedback or production qualification. Batch 20 and five-batch Learning are preserved.
+No merge/deployment/company-DB migration. See [delivery and proof](../reports/goal-outcome-feedback-20260917.md).
+
 Updated 2026-09-16 (Goal → Gap → Next backend): `codex/goal-gap-next` adds authenticated,
 on-demand typed recommendations, durable replay, factual inquiry handoff and authorized child
 Goal acceptance with atomic origin metadata. Focused provider-free mechanics pass. Live semantic

@@ -6,6 +6,7 @@ from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract, HandleKind, RunHandle
 from fyralis.semantic_loop.goal_gap import GoalGapInquiryProposal
+from fyralis.semantic_loop.goal_outcomes import GoalExpectationDraft
 
 Text = Annotated[str, Field(min_length=1, max_length=2000)]
 References = Annotated[tuple[str, ...], Field(max_length=32)]
@@ -36,6 +37,8 @@ class GoalNextQuestion(GoalGapInquiryProposal):
 
 
 class GoalNextAction(Contract):
+    expectation: GoalExpectationDraft | None = Field(default=None, exclude_if=lambda v: v is None)
+    no_expectation_reason: Text | None = Field(default=None, exclude_if=lambda v: v is None)
     type: Literal["action"] = "action"
     statement: Text
     intended_effect: Text
@@ -49,6 +52,8 @@ class GoalNextAction(Contract):
 
 
 class GoalNextGoal(Contract):
+    expectation: GoalExpectationDraft | None = Field(default=None, exclude_if=lambda v: v is None)
+    no_expectation_reason: Text | None = Field(default=None, exclude_if=lambda v: v is None)
     type: Literal["goal"] = "goal"
     desired_state: Text
     rationale: Text
@@ -71,6 +76,12 @@ class GoalNextAnswer(Contract):
         if (self.status == "ready") != (self.recommendation is not None):
             raise ValueError("Only a ready Next has a recommendation")
         item = self.recommendation
+        if (
+            isinstance(item, (GoalNextAction, GoalNextGoal))
+            and item.expectation is not None
+            and item.no_expectation_reason is not None
+        ):
+            raise ValueError("Expectation and exemption are mutually exclusive")
         if item is not None:
             if len(set(item.basis_evidence)) != len(item.basis_evidence) or any(
                 h.kind != HandleKind.EVIDENCE for h in item.basis_evidence

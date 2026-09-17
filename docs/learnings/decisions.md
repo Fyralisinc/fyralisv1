@@ -9398,3 +9398,36 @@ durable pending flag and explicit replay rather than another worker.
 The default-denied backend is implemented; semantic qualification remains open after factual review
 of the narrow live screen. See [the report](../reports/goal-gap-next-20260916.md). No runtime profile
 other than the explicit Next purpose gains these fields/instructions or changes its history limit.
+
+
+### 2026-09-17 — Outcome answers render one structured assessment
+
+The initial outcome live screen produced correct three-layer fields but duplicated them in free
+prose that overstated an earlier absence of a completion record. Outcome release now renders its
+structured layer summaries, observation limits and review disposition, with admitted original
+Evidence handles; it does not publish the separately generated paraphrase. Ordinary QA/Gap/Next
+rendering is unchanged. Original raw outputs and their failed narrative remain immutable; final
+release is qualified by replay of the same model-produced fields through the actual release path.
+This removes duplicate narrative authority rather than rewriting a factual assertion with a lexical
+filter. Structured judgments still require semantic review, not merely schema validation.
+
+### 2026-09-17 — Historical outcome authority and bounded reuse
+
+Outcome expectations/assessments are scoped derived receipts linked to accepted Next; original
+Evidence remains canonical authority. Reuse retains a flat deduplicated full input closure,
+including uncited inputs, rather than recursively embedding prior released answers. Current read
+permission is mandatory for every dependency. At most four Goal/accepted-child episodes are shown;
+coverage is explicitly incomplete, with no automatic cross-Goal semantic index.
+
+Observed integration failure: adding an unrelated document entitlement invalidated the old baseline
+snapshot globally. Historical mapping reconstruction now tolerates that generation advancing, then
+reauthorizes the original canonical Evidence and Objects today. Ordinary inference/replay snapshot
+validation remains strict. The revocation regression proves this is not a stale-ACL allowance.
+Currentness and access are separate; a historical assessment remains attributable to its old Goal
+version and prospective hypothesis.
+
+Outcome publication reuses source/Goal/State fences and the same feedback lock as Next acceptance.
+Read Goal context before acquiring those locks: a second connection to the Goal store while holding
+its publication lock caused a self-wait in development. Recheck grants under the fence, compare the
+expected assessment head and retain out-of-date completions as history. Invalidation makes older
+Next proposals unacceptable without inventing source Evidence or updating capability directly.

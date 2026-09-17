@@ -19,6 +19,12 @@ def validate_goal_next(details: GoalNextAnswer | None, turn: SemanticTurnRequest
     item = details.recommendation
     if item is None:
         return
+    if (
+        isinstance(item, (GoalNextAction, GoalNextGoal))
+        and item.expectation is None
+        and item.no_expectation_reason is None
+    ):
+        raise ValueError("goal_next_expectation_or_exemption_required")
     objects = {o.handle for o in turn.context.resolved_objects}
     objects.update(s.object_handle for s in turn.object_local_states)
     objects.update(o.handle for r in turn.search_results for o in r.results.resolved_objects)

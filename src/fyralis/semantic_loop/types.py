@@ -31,6 +31,11 @@ from fyralis.retrieval import (
 from fyralis.semantic_loop.goal_gap import GoalGapAnswerDetails, GoalGapRejection
 from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt
 from fyralis.semantic_loop.goal_next import GoalNextAnswer, GoalNextContext
+from fyralis.semantic_loop.goal_outcomes import (
+    GoalFeedbackContext,
+    GoalOutcomeAnswer,
+    GoalOutcomeContext,
+)
 from fyralis.semantic_loop.goals import (
     GoalContext,
     GoalLookupCall,
@@ -394,6 +399,7 @@ class AnswerSegment(Contract):
 
 
 class AnswerOutcome(Contract):
+    goal_outcome: GoalOutcomeAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_next: GoalNextAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     segments: Annotated[tuple[AnswerSegment, ...], Field(min_length=1)]
     coverage_statement: NonEmpty
@@ -420,6 +426,7 @@ class AbstainCall(Contract):
 
 
 class AnswerCall(Contract):
+    goal_outcome: GoalOutcomeAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_next: GoalNextAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     tool: Literal["answer"] = "answer"
     segments: Annotated[tuple[AnswerSegment, ...], Field(min_length=1)]
@@ -434,6 +441,7 @@ class AnswerCall(Contract):
             segments=self.segments,
             coverage_statement=self.coverage_statement,
             goal_next=self.goal_next,
+            goal_outcome=self.goal_outcome,
             goal_gap=self.goal_gap,
             goal_gap_rejection=self.goal_gap_rejection,
         )
@@ -832,6 +840,12 @@ class SemanticSignalType(Contract):
 
 
 class SemanticTurnRequest(Contract):
+    goal_outcome_context: GoalOutcomeContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    goal_feedback_context: GoalFeedbackContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     allow_goal_gap: bool = Field(default=False, exclude_if=lambda v: not v)
     protocol_version: NonEmpty = Field(default="capability-calls-v38", exclude=True)
@@ -1390,6 +1404,12 @@ class PriorSearch(Contract):
 
 
 class SemanticRunRequest(Contract):
+    goal_outcome_context: GoalOutcomeContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    goal_feedback_context: GoalFeedbackContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     tenant_id: TenantId
     semantic_run_id: RunId
@@ -1411,6 +1431,12 @@ class SemanticRunRequest(Contract):
 
     @model_validator(mode="after")
     def valid_run(self) -> "SemanticRunRequest":
+        if self.goal_outcome_context is not None and (
+            self.mode != RunMode.QUESTION
+            or self.goal_next_context is not None
+            or self.config.goal_gap
+        ):
+            raise ValueError("Outcome evaluation requires exclusive read-only Question mode")
         if self.goal_next_context is not None and (
             self.mode != RunMode.QUESTION or self.config.goal_gap
         ):

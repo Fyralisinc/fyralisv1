@@ -23,7 +23,7 @@ from fyralis.objects import (
     anchor_identity_output,
     validate_identity_output,
 )
-from fyralis.providers import goal_gap_wire, goal_next_wire, goal_wire
+from fyralis.providers import goal_gap_wire, goal_next_wire, goal_outcome_wire, goal_wire
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.codex_transport import (
     CodexCliConfig,
@@ -1807,6 +1807,8 @@ regenerate frozen siblings.
         )
         + (goal_gap_wire.GUIDANCE if request.allow_goal_gap else "")
         + (goal_next_wire.GUIDANCE if request.goal_next_context is not None else "")
+        + (goal_outcome_wire.GUIDANCE if request.goal_outcome_context is not None else "")
+        + (goal_outcome_wire.FEEDBACK_GUIDANCE if request.goal_feedback_context is not None else "")
         + "\nSEMANTIC_TURN_REQUEST_JSON_BEGIN\n"
         + json.dumps(
             _provider_payload(request),
@@ -2345,6 +2347,10 @@ def _provider_payload(request: SemanticTurnRequest) -> dict[str, object]:
         ),
         "remaining_search_rounds": payload["remaining_search_rounds"],
     }
+    if request.goal_outcome_context is not None:
+        result["goal_outcome_context"] = request.goal_outcome_context.model_dump(mode="json")
+    if request.goal_feedback_context is not None:
+        result["goal_feedback_context"] = request.goal_feedback_context.model_dump(mode="json")
     if request.goal_next_context is not None:
         result["goal_next_context"] = request.goal_next_context.model_dump(mode="json")
     if (
@@ -3700,6 +3706,10 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
                 sorted(item.token for item in request.model_evidence_handles),
                 object_tokens,
             )
+        if request.goal_outcome_context is not None:
+            properties["goal_outcome"] = goal_outcome_wire.schema(
+                sorted(item.token for item in request.model_evidence_handles)
+            )
         if request.allow_goal_gap:
             properties["goal_gap"] = goal_gap_wire.schema(
                 sorted(item.token for item in request.model_evidence_handles),
@@ -4290,6 +4300,15 @@ def _parse_transport_call(
                 objects=_handle_map(request, HandleKind.OBJECT),
             ),
             goal_gap=gap,
+            goal_outcome=goal_outcome_wire.parse(
+                request,
+                raw.get("goal_outcome"),
+                {
+                    token: handle
+                    for token, handle in evidence.items()
+                    if handle in request.model_evidence_handles
+                },
+            ),
             goal_gap_rejection=gap_rejection,
         )
     raise ValueError("unsupported semantic tool")

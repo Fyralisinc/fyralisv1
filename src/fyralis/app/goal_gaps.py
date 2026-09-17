@@ -22,6 +22,7 @@ from fyralis.answering import (
     QuestionReleaseReceipt,
     QuestionRequest,
 )
+from fyralis.app.goal_feedback import load_feedback
 from fyralis.app.goal_gap_inquiries import (
     GapInquiryAdmission,
     GapSupportingQuestion,
@@ -204,7 +205,12 @@ class GoalGapService:
                     return self._status(self._store.fail(principal, lease, code="goal_changed"))
                 self._authorize(principal, goal)
                 assessed_at = self._clock.now()
+                feedback, feedback_inputs = load_feedback(
+                    self._connect, self._answering, principal, goal.goal_id
+                )
                 request = QuestionRequest(
+                    goal_feedback_context=feedback if feedback.episodes else None,
+                    goal_feedback_inputs=feedback_inputs,
                     tenant_id=principal.tenant_id,
                     question_run_id=run_id,
                     principal=principal,

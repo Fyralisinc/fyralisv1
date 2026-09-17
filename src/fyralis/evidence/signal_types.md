@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v9`
+Catalog-Version: `signal-types-v10`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -356,3 +356,14 @@ An immutable authenticated human factual reply recorded by the built-in v1 Goal 
 tied to an assessment, question and Goal version. It records the responder's exact claim, not
 independently verified truth. Preserve its attribution and uncertainty. This factual response cannot
 declare, revise, close or reopen Goal intent; those acts require their separate authorized channel.
+
+
+## `human_goal_outcome.event.content`
+
+Epistemic-Ceiling: `attributed_report`
+
+An immutable authenticated human observation or correction about work and its effects, tied to a
+prospective Goal expectation. Preserve the original wording, author, event timing and correction
+reference. It is an attributed claim, not verified execution, causal proof, a machine capability
+rating or revised Goal intent. A correction supersedes the referenced claim only as supported by
+its source authority and evidence; it does not erase historical reports or force an assessment.

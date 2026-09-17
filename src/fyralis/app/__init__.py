@@ -42,6 +42,9 @@ from fyralis.app.goal_gaps import (
 )
 from fyralis.app.goal_host import GoalApiHttpApp, GoalHostPolicy
 from fyralis.app.goal_next import GoalNextService
+from fyralis.app.goal_outcomes import (
+    GoalOutcomeService,
+)
 from fyralis.app.identity_ingestion import IdentityIngestionResult, SourceIdentityIngestor
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 
@@ -77,6 +80,7 @@ __all__ = [
     "GoalGapWorkerResult",
     "GoalHostPolicy",
     "GoalNextService",
+    "GoalOutcomeService",
     "GoalWithGap",
     "HumanGoalClarificationRequest",
     "IdentityIngestionResult",

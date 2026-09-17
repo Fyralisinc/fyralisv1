@@ -7018,3 +7018,16 @@ quality gate has passed or expanding around a narrow result. The later prompt co
 its own bounded live proof; do not attribute v3 receipts to v4. This campaign's six-call allowance
 was exhausted, so no corrective paid rerun was made. See the
 [report](../reports/goal-gap-next-20260916.md) and its immutable evidence links.
+
+### 2026-09-17 — One assessment narrative and durable historical authority
+
+The outcome live screen returned sound structured observation limits but overstated them in a
+second free-form narrative. Render the one admitted assessment instead of maintaining two public
+versions of its meaning. Keep original raw failures and prove the final projection through actual
+release replay; type acceptance alone remains insufficient semantic evidence.
+
+A historical receipt must preserve original mappings while checking present access. An unrelated
+entitlement-generation advance should not erase all prior experience; skipping current canonical
+input authorization would be equally wrong. The outcome path now tests both unrelated change and
+revocation of an uncited input. A publication transaction must not call a second connection that
+waits on its own held advisory lock. Reuse the existing fence and perform prerequisite reads first.

@@ -46,6 +46,8 @@ class GoalNextAcceptRequest(GoalNextResolveRequest):
 
 
 class GoalNextAcceptance(Contract):
+    expectation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    no_expectation_reason: str | None = Field(default=None, exclude_if=lambda v: v is None)
     command_id: str
     status: Literal[
         "inquiry", "goal", "reused_goal", "owner_choice", "recommendation_only", "rejected"

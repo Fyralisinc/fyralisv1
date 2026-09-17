@@ -12,6 +12,7 @@ from psycopg.types.json import Jsonb
 from fyralis.answering import (
     FrozenGoalNext,
     GapWatch,
+    GoalExpectation,
     GoalNextAcceptance,
     GoalNextAcceptRequest,
     GoalNextConflict,
@@ -19,14 +20,17 @@ from fyralis.answering import (
     GoalNextNotReady,
     GoalNextResolveRequest,
     GoalNextRun,
+    GoalOutcomeConflict,
     PostgresGoalGapStore,
     PostgresGoalNextStore,
+    PostgresGoalOutcomeStore,
     QuestionAnsweringError,
     QuestionAnsweringService,
     QuestionRequest,
     ReleasedGoalNext,
 )
 from fyralis.app.goal_declarations import CreateGoalRequest, GoalDeclarationService
+from fyralis.app.goal_feedback import load_feedback, lock_feedback
 from fyralis.app.goal_gap_inquiries import admit_inquiry_proposals
 from fyralis.app.goal_gaps import GoalGapAuthorizer, GoalGapService
 from fyralis.app.goal_next_acceptance import (
@@ -44,10 +48,12 @@ from fyralis.retrieval import (
     make_run_handle,
 )
 from fyralis.semantic_loop import (
+    GoalNextAction,
     GoalNextContext,
     GoalNextGoal,
     GoalNextGoalCandidate,
     GoalNextQuestion,
+    GoalOutcomeContext,
     PostgresGoalStore,
     SemanticExecutionConfig,
     goal_digest,
@@ -210,6 +216,11 @@ class GoalNextService:
         try:
             with self._connect() as connection, connection.transaction():
                 connection.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+                try:
+                    lock_feedback(connection, principal, goal_id)
+                except GoalOutcomeConflict as error:
+                    raise GoalNextConflict(str(error)) from error
+                self.check_feedback(principal, frozen)
                 fence_next(connection, principal, result)
                 saved = connection.execute(
                     "SELECT acceptance FROM semantic_runs.goal_next_runs "
@@ -315,6 +326,45 @@ class GoalNextService:
                         or not self._inquiry_authorizer(principal, goal)
                     ):
                         raise GoalNextDenied("Inquiry admission permission changed")
+                    if isinstance(item, (GoalNextAction, GoalNextGoal)):
+                        if item.expectation is None and item.no_expectation_reason is None:
+                            raise GoalNextConflict(
+                                "Legacy proposal requires re-resolution for an expectation"
+                            )
+                        if item.expectation is not None:
+                            now = self._clock.now()
+                            eid = (
+                                "goal-expectation:"
+                                + goal_digest([str(principal.tenant_id), run_id])[:32]
+                            )
+                            expectation = GoalExpectation(
+                                expectation_id=eid,
+                                goal_id=goal_id,
+                                next_run_id=run_id,
+                                acceptance_command_id=request.command_id,
+                                proposal_digest=request.proposal_digest,
+                                accepted_at=now,
+                                context=GoalOutcomeContext(
+                                    expectation_id=eid,
+                                    parent_goal_version_id=frozen.gap.goal_version_id,
+                                    basis_gap_assessment_id=frozen.gap.assessment_id,
+                                    chosen_next=item.statement
+                                    if isinstance(item, GoalNextAction)
+                                    else item.desired_state,
+                                    immediate_effect=item.intended_effect
+                                    if isinstance(item, GoalNextAction)
+                                    else item.desired_state,
+                                    expectation=item.expectation,
+                                    predicted_at=result.released.answer.snapshot.frozen_at.isoformat(),
+                                    accepted_at=now.isoformat(),
+                                ),
+                            )
+                            PostgresGoalOutcomeStore.create(connection, principal, expectation)
+                            accepted = accepted.model_copy(update={"expectation_id": eid})
+                        else:
+                            accepted = accepted.model_copy(
+                                update={"no_expectation_reason": item.no_expectation_reason}
+                            )
                     pending = accepted.status in {"inquiry", "goal"}
                     connection.execute(
                         "UPDATE semantic_runs.goal_next_runs SET acceptance=%s,followup_pending=%s "
@@ -424,7 +474,12 @@ class GoalNextService:
             ),
             related_goals_complete=catalog.complete,
         )
+        feedback, feedback_inputs = load_feedback(
+            self._connect, self._answering, principal, goal_id
+        )
         request = QuestionRequest(
+            goal_feedback_context=feedback if feedback.episodes else None,
+            goal_feedback_inputs=feedback_inputs,
             tenant_id=principal.tenant_id,
             principal=principal,
             question_run_id=run_id,
@@ -436,7 +491,7 @@ class GoalNextService:
             config=self._config.model_copy(
                 update={
                     "goal_gap": False,
-                    "prompt_version": self._config.prompt_version + ":goal-next-v4",
+                    "prompt_version": self._config.prompt_version + ":goal-next-v5",
                     "max_search_rounds": 1,
                 }
             ),
@@ -488,7 +543,9 @@ class GoalNextService:
                 g.version_id for g in frozen.related_goals
             }:
                 raise GoalNextDenied("Related Goal input is no longer authorized")
+        self._answering.reauthorize_feedback(frozen.question)
         if current:
+            self.check_feedback(principal, frozen)
             view = self._gaps.get(principal, frozen.gap.goal_id)
             if (
                 view.goal.status != "active"
@@ -509,6 +566,12 @@ class GoalNextService:
                     ).fetchall()
                     if {r[0] for r in heads} != {g.version_id for g in frozen.related_goals}:
                         raise GoalNextConflict("Related Goal changed")
+
+    def check_feedback(self, principal: PrincipalContext, frozen: FrozenGoalNext) -> None:
+        feedback, _ = load_feedback(self._connect, self._answering, principal, frozen.gap.goal_id)
+        current = feedback if feedback.episodes else None
+        if current != frozen.question.goal_feedback_context:
+            raise GoalNextConflict("Goal feedback changed; resolve again")
 
     def check_state_versions(self, principal: PrincipalContext, versions: tuple[str, ...]) -> None:
         if not versions:

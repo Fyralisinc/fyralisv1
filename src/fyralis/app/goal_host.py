@@ -31,13 +31,17 @@ class GoalHostPolicy(Contract):
     declaration_owner_object_ids: frozenset[ObjectId] = frozenset()
     clarification_owner_object_ids: frozenset[ObjectId] = frozenset()
     refresh_owner_object_ids: frozenset[ObjectId] = frozenset()
+    outcome_owner_object_ids: frozenset[ObjectId] = frozenset()
+    outcome_observation_owner_object_ids: frozenset[ObjectId] = frozenset()
     next_owner_object_ids: frozenset[ObjectId] = frozenset()
     next_inquiry_owner_object_ids: frozenset[ObjectId] = frozenset()
 
     @model_validator(mode="after")
     def attributed_writes(self) -> "GoalHostPolicy":
         if (
-            self.declaration_owner_object_ids or self.clarification_owner_object_ids
+            self.declaration_owner_object_ids
+            or self.clarification_owner_object_ids
+            or self.outcome_observation_owner_object_ids
         ) and self.actor_object_id is None:
             raise ValueError("Human write permission requires a trusted actor Person Object ID")
         return self
@@ -71,6 +75,18 @@ class GoalHostPolicy(Contract):
             and goal.tenant_id == self.principal.tenant_id
             and goal.owner_object_id in self.refresh_owner_object_ids
         )
+
+    def outcome_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
+        return (
+            principal == self.principal
+            and goal.tenant_id == principal.tenant_id
+            and goal.owner_object_id in self.outcome_owner_object_ids
+        )
+
+    def outcome_observation_authorizer(
+        self, principal: PrincipalContext, owner: ObjectId
+    ) -> GoalDeclarationGrant | None:
+        return self._grant(principal, owner, self.outcome_observation_owner_object_ids)
 
     def next_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
         return (
@@ -121,6 +137,7 @@ class GoalApiHttpApp:
             clarifications=runtime.goal_clarifications,
             declarations=runtime.goal_declarations,
             next_service=runtime.goal_next,
+            outcomes=runtime.goal_outcomes,
         )
 
     def _authenticate(self, headers: Mapping[str, str]) -> PrincipalContext | None:

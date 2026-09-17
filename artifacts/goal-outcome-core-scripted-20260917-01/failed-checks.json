@@ -1,0 +1,38 @@
+{
+  "result": {
+    "concurrent_changes": "Preserve the recorded constraints and uncertainty.",
+    "disposition": "settle",
+    "disposition_reason": "The source establishes the limits of this evaluation.",
+    "execution_basis": [
+      {
+        "kind": "evidence",
+        "token": "h_d81db73a4042af5ab5a39ecd"
+      }
+    ],
+    "execution_outcome": "failed",
+    "execution_summary": "Reported execution outcome.",
+    "immediate_effect": {
+      "basis_evidence": [
+        {
+          "kind": "evidence",
+          "token": "h_d81db73a4042af5ab5a39ecd"
+        }
+      ],
+      "status": "not_supported",
+      "summary": "The source reports the measured immediate outcome."
+    },
+    "observation_sufficiency": "The record describes coverage.",
+    "parent_effect": {
+      "basis_evidence": [
+        {
+          "kind": "evidence",
+          "token": "h_d81db73a4042af5ab5a39ecd"
+        }
+      ],
+      "status": "inconclusive",
+      "summary": "The strategic effect is untested."
+    }
+  },
+  "semantic_review": "pending",
+  "type_checks": "passed"
+}

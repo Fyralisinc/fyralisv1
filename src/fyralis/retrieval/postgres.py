@@ -1048,6 +1048,22 @@ class PostgresRetrieval:
         context: ContextBundle,
     ) -> CanonicalExposure:
         """Resolve issued handles for trusted runtime code, never for the model."""
+        return self._expose(tenant_id, principal, context, historical=False)
+
+    def expose_historical(
+        self, tenant_id: TenantId, principal: PrincipalContext, context: ContextBundle
+    ) -> CanonicalExposure:
+        """Recover frozen mappings; caller must reauthorize every canonical input today."""
+        return self._expose(tenant_id, principal, context, historical=True)
+
+    def _expose(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        context: ContextBundle,
+        *,
+        historical: bool,
+    ) -> CanonicalExposure:
 
         _same_tenant(tenant_id, principal)
         if context.tenant_id != tenant_id:
@@ -1058,7 +1074,9 @@ class PostgresRetrieval:
             connection.cursor(row_factory=dict_row) as cursor,
         ):
             _read_only_repeatable(cursor)
-            _validate_snapshot(cursor, tenant_id, principal, context.snapshot)
+            _validate_snapshot(
+                cursor, tenant_id, principal, context.snapshot, historical=historical
+            )
             evidence_ids = _resolve_context_handles(
                 cursor,
                 tenant_id,
@@ -2279,6 +2297,8 @@ def _validate_snapshot(
     tenant_id: TenantId,
     principal: PrincipalContext,
     snapshot: RetrievalSnapshot,
+    *,
+    historical: bool = False,
 ) -> None:
     if principal.policy_version != snapshot.access_policy_version:
         raise RetrievalStaleSnapshot("access policy version changed after bootstrap")
@@ -2306,7 +2326,10 @@ def _validate_snapshot(
         for requested_item, available_item in zip(requested, available, strict=True)
     ):
         raise RetrievalStaleSnapshot("requested canonical snapshot is not available")
-    if snapshot.document_entitlement_version != current.document_entitlement_version:
+    if (
+        not historical
+        and snapshot.document_entitlement_version != current.document_entitlement_version
+    ):
         raise RetrievalStaleSnapshot("document entitlement version changed after bootstrap")
 
 

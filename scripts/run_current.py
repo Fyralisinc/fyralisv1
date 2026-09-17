@@ -56,6 +56,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-gap-refreshes", type=int, default=1)
     parser.add_argument("--goal-actor-object-id")
     parser.add_argument("--declare-goal-owner-object-id", action="append", default=[])
+    parser.add_argument("--outcome-owner-object-id", action="append", default=[])
+    parser.add_argument("--outcome-observation-owner-object-id", action="append", default=[])
     parser.add_argument("--next-owner-object-id", action="append", default=[])
     parser.add_argument("--next-inquiry-owner-object-id", action="append", default=[])
     parser.add_argument("--clarify-goal-owner-object-id", action="append", default=[])
@@ -212,6 +214,10 @@ def main(argv: list[str] | None = None) -> int:
                 ObjectId(x) for x in args.clarify_goal_owner_object_id
             ),
             refresh_owner_object_ids=frozenset(ObjectId(x) for x in args.gap_owner_object_id),
+            outcome_owner_object_ids=frozenset(ObjectId(x) for x in args.outcome_owner_object_id),
+            outcome_observation_owner_object_ids=frozenset(
+                ObjectId(x) for x in args.outcome_observation_owner_object_id
+            ),
             next_owner_object_ids=frozenset(ObjectId(x) for x in args.next_owner_object_id),
             next_inquiry_owner_object_ids=frozenset(
                 ObjectId(x) for x in args.next_inquiry_owner_object_id
@@ -225,6 +231,10 @@ def main(argv: list[str] | None = None) -> int:
         provider,
         identity_model=provider,
         goal_gap_authorizer=goal_policy.gap_authorizer if goal_policy else None,
+        goal_outcome_authorizer=goal_policy.outcome_authorizer if goal_policy else None,
+        goal_outcome_observation_authorizer=goal_policy.outcome_observation_authorizer
+        if goal_policy
+        else None,
         goal_next_authorizer=goal_policy.next_authorizer if goal_policy else None,
         goal_next_inquiry_authorizer=goal_policy.next_inquiry_authorizer if goal_policy else None,
         goal_gap_worker_authorizer=goal_policy.worker_authorizer if goal_policy else None,

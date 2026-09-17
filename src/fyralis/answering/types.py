@@ -13,16 +13,28 @@ from fyralis.foundation import (
 )
 from fyralis.retrieval import BootstrapRequest, ReconciliationCoverageInput, RetrievalSnapshot
 from fyralis.semantic_loop import (
+    GoalFeedbackContext,
     GoalGapAnswerDetails,
     GoalGapRejection,
     GoalNextAnswer,
     GoalNextContext,
+    GoalOutcomeAnswer,
+    GoalOutcomeContext,
     GoalVersion,
     QuestionInputClosure,
     SemanticExecutionConfig,
 )
 
 NonEmpty = Annotated[str, Field(min_length=1)]
+
+
+class GoalFeedbackInput(Contract):
+    """Flat authorization dependencies of derived goal context, never model-issued facts."""
+
+    principal: PrincipalContext
+    inputs: QuestionInputClosure
+    evidence_ids: tuple[EvidenceId, ...]
+    object_ids: tuple[ObjectId, ...]
 
 
 class QuestionRequest(Contract):
@@ -32,6 +44,15 @@ class QuestionRequest(Contract):
     unpinned context is rejected by the semantic journal rather than silently refreshed.
     """
 
+    goal_feedback_inputs: Annotated[tuple[GoalFeedbackInput, ...], Field(max_length=128)] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
+    goal_outcome_context: GoalOutcomeContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    goal_feedback_context: GoalFeedbackContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     tenant_id: TenantId
     question_run_id: RunId
@@ -50,6 +71,10 @@ class QuestionRequest(Contract):
 
     @model_validator(mode="after")
     def coherent_request(self) -> "QuestionRequest":
+        if self.goal_outcome_context is not None and (
+            self.goal_next_context is not None or self.config.goal_gap
+        ):
+            raise ValueError("Outcome evaluation is separate from Next and Gap synthesis")
         if self.goal_next_context is not None and (self.goal_id is None or self.config.goal_gap):
             raise ValueError("Next requires a selected Goal and cannot synthesize its Gap")
         if self.goal_publication_sequence is not None and self.goal_id is None:
@@ -87,6 +112,7 @@ class ReleasedAnswerSegment(Contract):
 
 
 class GroundedAnswer(Contract):
+    goal_outcome: GoalOutcomeAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_next: GoalNextAnswer | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_gap: GoalGapAnswerDetails | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_gap_rejection: GoalGapRejection | None = Field(
@@ -134,6 +160,11 @@ class QuestionReleaseReceipt(Contract):
             sorted(
                 set(self.inputs.evidence_ids)
                 | {
+                    e
+                    for dependency in self.request.goal_feedback_inputs
+                    for e in dependency.evidence_ids
+                }
+                | {
                     evidence
                     for goal in self.goal_history
                     for evidence in goal.supporting_evidence_ids
@@ -144,7 +175,18 @@ class QuestionReleaseReceipt(Contract):
 
     @property
     def object_ids(self) -> tuple[ObjectId, ...]:
-        return tuple(sorted(set(self.inputs.object_ids) | set(self.goal_names), key=str))
+        return tuple(
+            sorted(
+                set(self.inputs.object_ids)
+                | set(self.goal_names)
+                | {
+                    o
+                    for dependency in self.request.goal_feedback_inputs
+                    for o in dependency.object_ids
+                },
+                key=str,
+            )
+        )
 
     @property
     def state_entry_ids(self) -> tuple[str, ...]:
@@ -152,7 +194,16 @@ class QuestionReleaseReceipt(Contract):
 
     @property
     def investigation_ids(self) -> tuple[str, ...]:
-        return tuple(item.investigation_id for item in self.inputs.inquiries)
+        return tuple(
+            sorted(
+                {item.investigation_id for item in self.inputs.inquiries}
+                | {
+                    item.investigation_id
+                    for dependency in self.request.goal_feedback_inputs
+                    for item in dependency.inputs.inquiries
+                }
+            )
+        )
 
 
 class ReleasedQuestionAnswer(Contract):

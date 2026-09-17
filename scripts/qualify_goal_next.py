@@ -253,7 +253,7 @@ def main():
                 reader,
                 goal.goal_id,
                 GoalNextResolveRequest(
-                    command_id="next-canary:goal-next-v4",
+                    command_id="next-canary:goal-next-v5",
                     expected_goal_version_id=status.goal_version_id,
                     expected_gap_assessment_id=status.assessment_id,
                 ),

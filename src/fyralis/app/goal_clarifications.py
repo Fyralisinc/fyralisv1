@@ -10,29 +10,17 @@ from pydantic import Field, model_validator
 from fyralis.answering import PostgresGoalGapStore, QuestionAnsweringService
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationGrant
 from fyralis.app.goal_gap_inquiries import read_inquiry_admission
+from fyralis.app.human_goal_evidence import append_goal_report
 from fyralis.evidence import (
-    EvidenceCandidate,
     EvidenceCommandConflict,
-    EvidenceKind,
-    EvidenceLedger,
-    RevisionCapability,
-    SourceDescriptor,
 )
 from fyralis.foundation import (
-    AccessLabel,
     Clock,
     Contract,
     EvidenceId,
     PrincipalContext,
     RunId,
-    SourceInstanceId,
     SystemClock,
-)
-from fyralis.objects import (
-    AddSourceReferenceRequest,
-    ObjectKind,
-    ObjectRegistry,
-    SourceReferenceInput,
 )
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval
 from fyralis.semantic_loop import PostgresGoalStore, goal_digest
@@ -184,89 +172,22 @@ class GoalClarificationService:
                     raise GoalClarificationConflict(
                         "Clarification requires the current active Goal version"
                     )
-                objects = ObjectRegistry(connect, EvidenceLedger(connect), clock=self._clock)
-                actor = objects.get(principal.tenant_id, grant.actor_object_id, principal)
-                if actor is None or actor.kind != ObjectKind.PERSON:
-                    raise GoalClarificationDenied("Clarification requires an authenticated Person")
-                if connection.execute(
-                    "SELECT 1 FROM unnest(%s::text[]) AS selected(object_id) "
-                    "WHERE NOT objects.identity_visible(%s,selected.object_id,'',%s) LIMIT 1",
-                    (
-                        list({*assessment.released.receipt.object_ids, actor.object_id}),
-                        str(principal.tenant_id),
-                        sorted(principal.compartments),
-                    ),
-                ).fetchone():
-                    raise GoalClarificationDenied(
-                        "Named-document identity access cannot be preserved"
-                    )
-                snapshot = assessment.released.answer.snapshot
-                # A normal Evidence AccessLabel cannot encode named-document grants. Check
-                # representability under the same groups without a named-principal exception.
-                if connection.execute(
-                    "SELECT 1 FROM unnest(%s::text[]) AS source(evidence_id) WHERE NOT ("
-                    "evidence.document_evidence_visible_at(%s,source.evidence_id,'',%s,%s,%s) AND "
-                    "evidence.current_document_evidence_visible(%s,source.evidence_id,'',%s)) "
-                    "LIMIT 1",
-                    (
-                        list(assessment.released.receipt.evidence_ids),
-                        str(principal.tenant_id),
-                        sorted(principal.compartments),
-                        snapshot.document_catalog_version,
-                        snapshot.document_entitlement_version,
-                        str(principal.tenant_id),
-                        sorted(principal.compartments),
-                    ),
-                ).fetchone():
-                    raise GoalClarificationDenied(
-                        "Named-document access cannot be preserved by a clarification source"
-                    )
-                source = SourceInstanceId("fyralis:human-goal-clarifications:v1")
-                ledger = EvidenceLedger(connect, clock=self._clock)
-                ledger.register_source(
-                    SourceDescriptor(
-                        tenant_id=principal.tenant_id,
-                        source_instance_id=source,
-                        descriptor_version=1,
-                        source_type="human_goal_clarification",
-                        semantic_role="human factual response",
-                        authority_notes=(
-                            "Authenticated human response; a source claim, "
-                            "not verified truth or revised intent."
-                        ),
-                        freshness_notes="Immutable reply tied to one assessment and Goal version.",
-                        revision_capability=RevisionCapability.IMMUTABLE_EVENT,
-                    )
-                )
-                objects.add_source_reference(
-                    AddSourceReferenceRequest(
-                        tenant_id=principal.tenant_id,
-                        object_id=actor.object_id,
-                        source_reference=SourceReferenceInput(
-                            source_instance_id=source,
-                            namespace="author",
-                            value="person-object:" + str(actor.object_id),
-                        ),
-                    ),
-                    command + ":author",
-                )
-                candidate = EvidenceCandidate(
-                    tenant_id=principal.tenant_id,
-                    source_instance_id=source,
-                    source_item_key=command,
-                    revision_key="response-v1",
-                    kind=EvidenceKind.EVENT,
-                    content=request.response_text,
-                    author_locator="person-object:" + str(actor.object_id),
-                    source_locator="fyralis://goal-clarifications/" + command,
-                    access=AccessLabel(
-                        tenant_id=principal.tenant_id,
-                        required_compartments=principal.compartments | grant.required_compartments,
-                    ),
+                appended = append_goal_report(
+                    connect,
+                    connection,
+                    principal,
+                    grant,
+                    clock=self._clock,
+                    kind="clarification",
+                    command=command,
+                    text=request.response_text,
+                    evidence_ids=assessment.released.receipt.evidence_ids,
+                    object_ids=assessment.released.receipt.object_ids,
+                    snapshot=assessment.released.answer.snapshot,
                     attributes=(
                         ("clarification_request_digest", goal_digest(request)),
                         ("authenticated_principal_id", str(principal.principal_id)),
-                        ("actor_object_id", str(actor.object_id)),
+                        ("actor_object_id", str(grant.actor_object_id)),
                         ("goal_id", goal.goal_id),
                         ("goal_version_id", request.goal_version_id),
                         ("assessment_id", request.assessment_id),
@@ -274,7 +195,6 @@ class GoalClarificationService:
                         ("response_kind", "factual_clarification_not_goal_revision"),
                     ),
                 )
-                appended = ledger.append_for_identity(candidate, command)
                 if self._grant(principal, goal.owner_object_id) != grant:
                     raise GoalClarificationDenied("Clarification permission changed")
                 return GoalClarificationReceipt(
@@ -287,3 +207,6 @@ class GoalClarificationService:
                 )
         except EvidenceCommandConflict as error:
             raise GoalClarificationConflict("Clarification command payload changed") from error
+
+        except PermissionError as error:
+            raise GoalClarificationDenied(str(error)) from error

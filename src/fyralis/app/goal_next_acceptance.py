@@ -34,9 +34,9 @@ def check_next_changes(
         *({"kind": "goal", "key": g.goal_id} for g in result.frozen.related_goals),
         {"kind": "goal", "key": result.frozen.gap.goal_id},
         *(
-            {"kind": "investigation", "key": read.investigation_id}
+            {"kind": "investigation", "key": investigation_id}
             for receipt in receipts
-            for read in receipt.inputs.inquiries
+            for investigation_id in receipt.investigation_ids
         ),
     ]
     sources = connection.execute(
@@ -66,11 +66,10 @@ def check_next_changes(
             raise GoalNextConflict("Next input changed; resolve again")
 
 
-def fence_next(
+def lock_next_inputs(
     connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext
 ) -> None:
     """Caller starts a serializable transaction. No inference or external calls inside it."""
-    frozen = result.frozen
     _, objects = next_inputs(result)
     # Reuse existing publisher fences. Try-locks avoid introducing a competing lock order
     # with source/identity writers; a busy dependency returns a retryable conflict.
@@ -85,6 +84,14 @@ def fence_next(
         ).fetchone()
         if row is None or not row[0]:
             raise GoalNextConflict("Next dependency is being updated; retry acceptance")
+
+
+def fence_next(
+    connection: Connection[Any], principal: PrincipalContext, result: ReleasedGoalNext
+) -> None:
+    """Fence the publishers, then require the exact current Goal and Gap."""
+    lock_next_inputs(connection, principal, result)
+    frozen = result.frozen
     row = connection.execute(
         "SELECT v.version_id,v.record->>'status' FROM semantic_runs.goal_entries e "
         "JOIN semantic_runs.goal_versions v ON v.tenant_id=e.tenant_id "

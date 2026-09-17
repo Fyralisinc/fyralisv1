@@ -245,7 +245,7 @@ def test_goal_acceptance_is_atomic_and_owner_authorized(next_core, connection_fa
         GoalDeclarationService,
     )
     from fyralis.objects import ObjectKind
-    from fyralis.semantic_loop import GoalNextGoal
+    from fyralis.semantic_loop import GoalExpectationDraft, GoalNextGoal
     from tests.retrieval.conftest import register_object
 
     app, model, reader, goal, _gap, service = next_core
@@ -255,6 +255,10 @@ def test_goal_acceptance_is_atomic_and_owner_authorized(next_core, connection_fa
     model.recommendation = lambda request, source, proposal: GoalNextAnswer(
         status="ready",
         recommendation=GoalNextGoal(
+            expectation=GoalExpectationDraft(
+                parent_effect="Reliable certificate delivery supports the parent launch.",
+                observation_basis="Compare certificate availability and launch readiness.",
+            ),
             desired_state="Establish reliable certificate delivery.",
             rationale="The prerequisite needs independently tracked ownership.",
             owner_handle=next(
@@ -298,6 +302,7 @@ def test_goal_acceptance_is_atomic_and_owner_authorized(next_core, connection_fa
         lambda *a: (_ for _ in ()).throw(RuntimeError("refresh unavailable")),
     )
     result = service.accept(reader, goal.goal_id, first.run_id, acceptance)
+    assert result.acceptance.expectation_id
     assert result.acceptance.status == "goal", result
     assert result.followup_pending
     monkeypatch.setattr(service._gaps, "request_refresh", refresh)
@@ -337,6 +342,7 @@ def test_nonexecuting_outputs_do_not_create_destinations(next_core, connection_f
         return GoalNextAnswer(
             status="ready",
             recommendation=GoalNextAction(
+                no_expectation_reason="This fixture isolates recommendation acceptance mechanics.",
                 statement="Submit the completed application.",
                 intended_effect="Obtain certificate.",
                 rationale="The prepared route is available.",
@@ -629,7 +635,7 @@ def test_existing_goal_reuse_has_no_new_origin_or_declaration(next_core, connect
         GoalDeclarationService,
     )
     from fyralis.objects import ObjectKind
-    from fyralis.semantic_loop import GoalNextGoal
+    from fyralis.semantic_loop import GoalExpectationDraft, GoalNextGoal
     from tests.retrieval.conftest import register_object
 
     app, model, reader, goal, _gap, service = next_core
@@ -654,6 +660,10 @@ def test_existing_goal_reuse_has_no_new_origin_or_declaration(next_core, connect
         return GoalNextAnswer(
             status="ready",
             recommendation=GoalNextGoal(
+                expectation=GoalExpectationDraft(
+                    parent_effect="Reliable certificate delivery supports the parent launch.",
+                    observation_basis="Compare certificate availability and launch readiness.",
+                ),
                 desired_state=existing.goal.desired_state,
                 rationale="An existing pursuit addresses the prerequisite.",
                 owner_handle=next(
@@ -670,6 +680,7 @@ def test_existing_goal_reuse_has_no_new_origin_or_declaration(next_core, connect
     model.recommendation = reuse
     first, command = resolve_next(next_core)
     result = service.accept(reader, goal.goal_id, first.run_id, accept_request(first, command))
+    assert result.acceptance.expectation_id
     assert result.acceptance.status == "reused_goal"
     assert result.acceptance.destination_id == existing.goal.goal_id
     with connection_factory() as conn:

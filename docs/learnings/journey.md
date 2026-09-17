@@ -1,5 +1,12 @@
 # Implementation journey
 
+Current position (2026-09-17, Outcome Feedback): the on-demand backend is implemented on
+`codex/outcome-feedback`: prospective acceptance, three-layer assessment, original human reports,
+revision history, bounded feedback, guarded HTTP and no-call recovery. Scripted source-to-feedback
+mechanics pass; the live core proof remains confined to its three prepared stories and subsequent
+Gap/Next. Twelve calls used 167,797 input / 8,489 output tokens. No production change. See
+[the implementation report](../reports/goal-outcome-feedback-20260917.md).
+
 Current position (2026-09-16, Goal → Gap → Next): backend mechanics are implemented on
 `codex/goal-gap-next`; focused integration covers HTTP, durable replay, guarded inquiry/Goal
 acceptance, privacy and recovery. Live quality is not qualified: a correct Question classification
@@ -16724,3 +16731,26 @@ missing distinction and remains live-unverified. Operational work proceeded afte
 classification gate; G1 semantic quality stays open. Original failed receipts are preserved alongside
 a separate review. The [report](../reports/goal-gap-next-20260916.md) records delivery, cleanup,
 configuration and the remaining qualification boundary. Existing user edits/artifacts are preserved.
+
+### 2026-09-17 — Outcome Feedback implementation
+
+Started from `93c34ecd` on `codex/outcome-feedback`, preserving unrelated working changes. Defined
+and proved the core before adding persistence. A bounded live screen exposed duplicate prose that
+overstated absence; the public outcome now renders its admitted structured fields. Replayed the
+same three saved results through final release without another model call; original failed prose
+is preserved. Only then added migration 051 and the application/API paths.
+
+Accepted Next freezes the prospective expectation atomically. On-demand assessment uses ordinary
+Search, immutable revisions, current-head promotion and retryable normal Gap follow-up. Feedback
+retains flat original authority dependencies; permission revocation hides even uncited influences.
+An unrelated entitlement generation no longer invalidates historical mappings, while current
+original-input authorization remains mandatory and ordinary Retrieval stays strict.
+
+Provider-free integration covers original source discovery, identity/State, accepted expectation,
+attributed observations, assessment/Gap/Next, interrupted source/application recovery, concurrent
+completion, replay, history and API. Failures found during integration included a Next exception
+mismatch and a cross-connection publication self-wait; both were repaired and their targeted tests
+rerun. No new capability writer, scheduler, executor or cross-Goal index was introduced. Batch 20
+and five-batch Learning remain unchanged. Active Next v4 generation and duplicated clarification
+custody were replaced; historical contracts/migrations/receipts remain. Full proof and cleanup
+accounting: [report](../reports/goal-outcome-feedback-20260917.md).

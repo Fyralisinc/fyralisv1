@@ -16,6 +16,10 @@ from fyralis.answering import (
     GoalNextDenied,
     GoalNextNotReady,
     GoalNextResolveRequest,
+    GoalOutcomeConflict,
+    GoalOutcomeDenied,
+    GoalOutcomeEvaluateRequest,
+    GoalOutcomeObservationRequest,
 )
 from fyralis.app.goal_clarifications import (
     GoalClarificationConflict,
@@ -36,6 +40,7 @@ from fyralis.app.goal_gaps import (
     GoalGapUnavailable,
 )
 from fyralis.app.goal_next import GoalNextService
+from fyralis.app.goal_outcomes import GoalOutcomeService
 from fyralis.foundation import PrincipalContext
 
 
@@ -54,9 +59,11 @@ class GoalGapHttpApp:
         clarifications: GoalClarificationService | None = None,
         declarations: GoalDeclarationService | None = None,
         next_service: GoalNextService | None = None,
+        outcomes: GoalOutcomeService | None = None,
     ) -> None:
         self._service = service
         self._next = next_service
+        self._outcomes = outcomes
         self._authenticate = authenticate
         self._clarifications, self._declarations = clarifications, declarations
 
@@ -98,13 +105,38 @@ class GoalGapHttpApp:
             if tail == ["gap", "clarifications"]
             else None
         )
+        if tail and tail[0] == "expectations":
+            route = (
+                "outcome_list"
+                if len(tail) == 1
+                else "outcome_read"
+                if len(tail) == 2
+                else "outcome_evaluate"
+                if len(tail) == 3 and tail[2] == "evaluate"
+                else "outcome_history"
+                if len(tail) == 3 and tail[2] == "assessments"
+                else "outcome_observe"
+                if len(tail) == 3 and tail[2] == "observations"
+                else "outcome_run"
+                if len(tail) == 4 and tail[2] == "evaluations"
+                else None
+            )
         if route is None:
             await self._send(send, 404, {"error": "not_found"})
             return
         expected = (
             "POST"
             if route
-            in {"refresh", "resume", "clarification", "revise", "next_resolve", "next_accept"}
+            in {
+                "refresh",
+                "resume",
+                "clarification",
+                "revise",
+                "next_resolve",
+                "next_accept",
+                "outcome_evaluate",
+                "outcome_observe",
+            }
             else "GET"
         )
         if scope.get("method") != expected:
@@ -148,12 +180,18 @@ class GoalGapHttpApp:
             query = parse_qs(scope.get("query_string", b"").decode("utf-8"), strict_parsing=True)
             if set(query) - {"cursor", "limit"} or any(len(v) != 1 for v in query.values()):
                 raise ValueError("Unsupported query parameters")
-            if route != "history" and query:
+            if route not in {"history", "outcome_list", "outcome_history"} and query:
                 raise ValueError("This route accepts no query parameters")
             code, result = await asyncio.to_thread(
                 self._dispatch, route, principal, parts[1], tail, bytes(body), query
             )
-        except (GoalGapDenied, GoalClarificationDenied, GoalDeclarationDenied, GoalNextDenied):
+        except (
+            GoalGapDenied,
+            GoalClarificationDenied,
+            GoalDeclarationDenied,
+            GoalNextDenied,
+            GoalOutcomeDenied,
+        ):
             code, result = 403, {"error": "goal_gap_denied"}
         except (
             GoalNextConflict,
@@ -162,6 +200,7 @@ class GoalGapHttpApp:
             GoalGapLeaseLost,
             GoalClarificationConflict,
             GoalDeclarationConflict,
+            GoalOutcomeConflict,
         ):
             code, result = 409, {"error": "goal_gap_conflict"}
         except (ValidationError, ValueError, UnicodeError):
@@ -179,6 +218,47 @@ class GoalGapHttpApp:
         body: bytes,
         query: dict[str, list[str]],
     ) -> tuple[int, dict[str, Any]]:
+        if route.startswith("outcome_"):
+            if self._outcomes is None:
+                return 503, {"error": "goal_outcome_unavailable"}
+            if route == "outcome_list":
+                return 200, self._outcomes.list(
+                    principal,
+                    goal_id,
+                    cursor=query.get("cursor", [""])[0],
+                    limit=int(query.get("limit", ["20"])[0]),
+                )
+            eid = tail[1]
+            if route == "outcome_read":
+                return 200, self._outcomes.read(principal, goal_id, eid).model_dump(mode="json")
+            if route == "outcome_history":
+                return 200, self._outcomes.history(
+                    principal,
+                    goal_id,
+                    eid,
+                    cursor=query.get("cursor", [""])[0],
+                    limit=int(query.get("limit", ["20"])[0]),
+                )
+            if route == "outcome_observe":
+                observed = self._outcomes.observe(
+                    principal, goal_id, eid, GoalOutcomeObservationRequest.model_validate_json(body)
+                )
+                return (200 if observed["replayed"] else 201), observed
+            outcome_value = (
+                self._outcomes.evaluate(
+                    principal, goal_id, eid, GoalOutcomeEvaluateRequest.model_validate_json(body)
+                )
+                if route == "outcome_evaluate"
+                else self._outcomes.read_evaluation(principal, goal_id, eid, tail[3])
+            )
+            code = (
+                202
+                if outcome_value.status in {"pending", "running"}
+                else 500
+                if outcome_value.status in {"failed", "indeterminate"}
+                else 200
+            )
+            return code, outcome_value.model_dump(mode="json")
         if route.startswith("next_"):
             if self._next is None:
                 return 503, {"error": "goal_next_unavailable"}

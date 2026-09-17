@@ -115,7 +115,8 @@
         "semantic_runs/047_goal_gap_change_delivery.sql",
         "semantic_runs/048_goal_gap_inquiries.sql",
         "semantic_runs/049_capability_state.sql",
-        "semantic_runs/050_goal_next_receipts.sql"
+        "semantic_runs/050_goal_next_receipts.sql",
+        "semantic_runs/051_goal_outcomes.sql"
       ]
     },
     {

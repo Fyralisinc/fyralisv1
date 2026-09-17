@@ -1,0 +1,32 @@
+{
+  "candidate": {
+    "access": {
+      "required_compartments": [],
+      "tenant_id": "gap-core-outcome-deployment"
+    },
+    "attributes": [
+      [
+        "revision",
+        "r1"
+      ]
+    ],
+    "author_locator": "synthetic:user",
+    "content": "October 30 Atlas enterprise outcome audit: Operations completed the approved self-service rollout September 17. Deployment fell from 24 to 6 days. All 100 subsequent qualified opportunities under the unchanged policy reached an outcome: 18 converted, the same 18 percent as the prior completed cohort. Audit checked pricing and customer mix and found no material changes. The agreed 20-opportunity review horizon has passed. The observed conversion benefit has not materialized; this is directional evidence, not proof deployment can never matter. Pricing and other causes have not been investigated. No alternative causal diagnosis is established.",
+    "kind": "ticket",
+    "predecessor_revision_key": null,
+    "revision_key": "r1",
+    "revision_order": null,
+    "source_created_at": null,
+    "source_instance_id": "gap-original",
+    "source_item_key": "main",
+    "source_locator": "synthetic://gap-original/main/r1",
+    "source_updated_at": null,
+    "tenant_id": "gap-core-outcome-deployment"
+  },
+  "evidence_id": "ev_96b6b49fcf68666c8a29501bd78036e0",
+  "evidence_sequence": 3,
+  "historical_no_semantic_route": false,
+  "recorded_at": "2026-09-16T12:00:00Z",
+  "source_descriptor_version": 1,
+  "stable_payload_digest": "b07f529af25bf073f88fc054c10fa7f29b42373f2c88e51115680c19f8e1db53"
+}

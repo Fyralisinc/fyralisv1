@@ -1593,3 +1593,13 @@ Learning capability publication, explicit Goal, cited Evidence-Search advisory a
 Correction import followed replay; one correction batch passed before the unchanged input-token
 threshold blocked the next call. Correction reassessment and updated advisory/replay remain open.
 No runtime change or broader qualification claim. See [report](../reports/capability-full-flow-20260916.md).
+
+
+### 2026-09-16 — Outcome Feedback follow-ons
+
+The approved on-demand outcome plan leaves automatic outcome evaluation and cross-Goal semantic
+experience indexing for demonstrated need after G6. Owner: Outcome Feedback implementation.
+Resume automatic evaluation only after measured missed/delayed outcomes, bounded routing and
+semantic/cost qualification; resume similarity indexing after a case that existing Goal/child
+relationships cannot recover. No temporary worker, flag or index is introduced for these items.
+See [plan](../plans/fyralis-v1-outcome-feedback.md).

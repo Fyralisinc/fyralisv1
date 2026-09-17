@@ -80,6 +80,7 @@ class QuestionAnsweringService:
         *,
         with_receipt: bool,
     ) -> GroundedAnswer | ReleasedQuestionAnswer:
+        self.reauthorize_feedback(request)
         coverage = self._coverage(request)
         bootstrap = BootstrapRequest(
             mode=BootstrapMode.ANSWER,
@@ -185,6 +186,8 @@ class QuestionAnsweringService:
                 principal=request.principal,
                 mode=RunMode.QUESTION,
                 goal_next_context=request.goal_next_context,
+                goal_outcome_context=request.goal_outcome_context,
+                goal_feedback_context=request.goal_feedback_context,
                 capabilities=frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
                 context=context,
                 config=request.config,
@@ -231,6 +234,7 @@ class QuestionAnsweringService:
                 != goal_processing_warnings
             ):
                 raise QuestionCoverageChanged("Selected Goal processing changed before release")
+        self.reauthorize_feedback(request)
         answer = _release(request, context, outcome, self._document_catalog, self._evidence_reader)
         if selected_goal is not None:
             answer = answer.model_copy(
@@ -297,6 +301,40 @@ class QuestionAnsweringService:
         self.reauthorize(request.principal, released)
         return released
 
+    def reauthorize_feedback(self, request: QuestionRequest) -> None:
+        """Preserve every original dependency of supplied historical judgments."""
+        for dependency in request.goal_feedback_inputs:
+            if dependency.principal != request.principal:
+                raise QuestionNotAnswered("Feedback belongs to another scope")
+            inputs = dependency.inputs
+            verifier = getattr(self._semantic_runner, "reauthorize_question_inputs", None)
+            if verifier is None or not inputs.contexts:
+                raise QuestionNotAnswered("Feedback authorization unavailable")
+            verifier(
+                SemanticRunRequest(
+                    tenant_id=request.tenant_id,
+                    semantic_run_id=inputs.exposure.snapshot.scope_id,
+                    principal=request.principal,
+                    mode=RunMode.QUESTION,
+                    capabilities=frozenset({RunCapability.SEARCH, RunCapability.ANSWER}),
+                    context=inputs.contexts[0],
+                    config=request.config,
+                ),
+                inputs,
+                historical=True,
+            )
+            visible = self._evidence_reader.get_many(
+                request.tenant_id, dependency.evidence_ids, request.principal
+            )
+            if {e.evidence_id for e in visible} != set(dependency.evidence_ids):
+                raise QuestionNotAnswered("Feedback original Evidence is inaccessible")
+            if dependency.object_ids and self._object_reader is None:
+                raise QuestionNotAnswered("Feedback Object authorization unavailable")
+            for oid in dependency.object_ids:
+                assert self._object_reader is not None
+                if self._object_reader.get(request.tenant_id, oid, request.principal) is None:
+                    raise QuestionNotAnswered("Feedback Object is inaccessible")
+
     def reauthorize(
         self,
         principal: PrincipalContext,
@@ -307,6 +345,7 @@ class QuestionAnsweringService:
         """Authorize a complete saved answer input closure; never invoke the provider."""
         receipt, answer = released.receipt, released.answer
         request = receipt.request
+        self.reauthorize_feedback(request)
         if (
             receipt.version != 1
             or principal != request.principal
@@ -493,7 +532,44 @@ def _release(
     )
     context_evidence = {item.handle: item for item in context.visible_evidence}
     segments: list[ReleasedAnswerSegment] = []
-    for segment in outcome.answer.segments:
+    source_segments = outcome.answer.segments
+    details = outcome.answer.goal_outcome
+    if details is not None:
+        # One assessment owns the public narrative. Do not release a second, independently
+        # generated paraphrase that can contradict the structured observation limits.
+        from fyralis.semantic_loop import AnswerSegment
+
+        source_segments = tuple(
+            AnswerSegment(text=text, factual=bool(basis), citation_handles=basis)
+            for text, basis in (
+                (
+                    f"Execution ({details.execution_outcome}): {details.execution_summary}",
+                    details.execution_basis,
+                ),
+                (
+                    f"Immediate effect ({details.immediate_effect.status}): "
+                    f"{details.immediate_effect.summary}",
+                    details.immediate_effect.basis_evidence,
+                ),
+                (
+                    f"Parent effect ({details.parent_effect.status}): "
+                    f"{details.parent_effect.summary}",
+                    details.parent_effect.basis_evidence,
+                ),
+                (
+                    "Observation limits: "
+                    + details.observation_sufficiency
+                    + " "
+                    + details.concurrent_changes,
+                    details.evidence_handles,
+                ),
+                (
+                    "Review: " + details.disposition + ". " + details.disposition_reason,
+                    details.evidence_handles,
+                ),
+            )
+        )
+    for segment in source_segments:
         try:
             citations = tuple(
                 _released_citation(
@@ -531,6 +607,7 @@ def _release(
     )
     return GroundedAnswer(
         goal_next=outcome.answer.goal_next,
+        goal_outcome=outcome.answer.goal_outcome,
         goal_gap=outcome.answer.goal_gap,
         goal_gap_rejection=outcome.answer.goal_gap_rejection,
         tenant_id=request.tenant_id,
