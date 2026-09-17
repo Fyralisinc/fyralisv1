@@ -153,6 +153,12 @@ def test_cli_requires_explicit_live_model_acknowledgments() -> None:
             "/tmp/preflight.json",
             "--preflight-receipt-sha256",
             "a" * 64,
+            "--composition-receipt",
+            "/tmp/composition.json",
+            "--composition-receipt-sha256",
+            "b" * 64,
+            "--code-context-journal",
+            "/tmp/code-context.jsonl",
             "--output",
             "/tmp/live.json",
             "--acknowledge-physical-call-ceiling",
@@ -162,6 +168,30 @@ def test_cli_requires_explicit_live_model_acknowledgments() -> None:
 
     assert args.acknowledge_external_model_data_egress is False
     assert args.acknowledge_physical_call_ceiling == 12
+
+
+def test_code_context_journal_is_private_and_append_only(tmp_path: Path) -> None:
+    path = tmp_path / "private" / "code-context.jsonl"
+    journal = run_github_company_trial._PrivateJsonlJournal(path)
+
+    journal.append({"schema_version": "receipt-v1", "result_digest": "a" * 64})
+    journal.append({"schema_version": "use-v1", "result_digest": "a" * 64})
+
+    assert path.stat().st_mode & 0o777 == 0o600
+    assert path.parent.stat().st_mode & 0o777 == 0o700
+    assert [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] == [
+        {"result_digest": "a" * 64, "schema_version": "receipt-v1"},
+        {"result_digest": "a" * 64, "schema_version": "use-v1"},
+    ]
+
+
+def test_composition_receipt_requires_exact_external_digest(tmp_path: Path) -> None:
+    path = tmp_path / "composition.json"
+    path.write_text("{}", encoding="utf-8")
+    path.chmod(0o600)
+
+    with pytest.raises(ValueError, match="digest does not match"):
+        run_github_company_trial._composition_receipt(path, "0" * 64)
 
 
 def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
@@ -240,8 +270,16 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
         == 0
     )
     composition = json.loads((output / "repository-composition-receipt.json").read_text())
+    preflight_value = json.loads(preflight.read_text())
     think = json.loads(scripted.read_text())
     assert composition["code_tree_sitter_complete"] is True
     assert composition["work_ready_routes"] == composition["work_evidence_count"]
+    assert (
+        preflight_value["controls"]["semantic_config"]["prompt_version"]
+        == "semantic-object-state-only-v51"
+    )
+    assert (
+        preflight_value["controls"]["semantic_config"]["protocol_version"] == "capability-calls-v34"
+    )
     assert think["completed_batches"] == 1
     assert think["physical_calls"] == 1

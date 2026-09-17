@@ -2263,3 +2263,36 @@ webhook, S3/Kafka, identity platform, deployment activation, new dependency, cod
 conversion or automatic graph-to-Think context. The remaining GH-K2 boundary is measured,
 provenance-preserving graph context for Think and improved Rust/Go cross-file quality where the
 company test demonstrates value.
+
+## 64. GH-K2 contextual code retrieval implementation record
+
+GH-K2 completes the controlled one-Repository GitHub model path without making code canonical
+Evidence. GitHub preflight now selects the existing State-only v51/v34 in-session-search protocol.
+The same private loopback MCP session exposes `search_code` only when a trusted code executor has
+been injected; all other callers retain only their existing Memory Search behavior. The model may
+make at most two code searches per provider session, provide one to four bounded questions per
+search, and supply no authority or query controls.
+
+The app coordinator intersects current GitHub installation authority, current code-index authority,
+registered Repository composition receipts and the Think principal's compartments. It narrows the
+reader before searching and rechecks both authorities after retrieval. Lexical candidates and exact
+symbols are hydrated into actual source chunks; one hop of exact structural graph neighbors may add
+related chunks. Every returned excerpt is bound to one registered Repository ID, exact commit,
+graph generation, path, line range and content digest. A stale or unregistered generation, an
+inaccessible Repository or a mid-query authority change fails closed. Several registered
+compositions are supported by the coordinator, while the current operator command deliberately
+registers the one Repository proven by GH-K1.
+
+Code comments and source are explicitly untrusted model input. The provider prompt states that
+code can guide interpretation but cannot independently justify State mutation; existing operation
+admission still requires issued Evidence handles. The source-text-free journal separates excerpt
+provenance from semantic-run/tool-call linkage and joins them by the exact result digest. It records
+neither source text nor model search questions.
+
+Provider-free tests exercise the actual MCP request, strict argument rejection, current access,
+multi-Repository narrowing, exact snapshot mismatch, authority recheck, symbol and graph hydration,
+Rust/Go cited-path cases, prompt guardrails and the complete PostgreSQL compose/preflight/scripted
+path. No external model call was made, so measured live Evidence-only versus Evidence-plus-code
+quality remains an explicit company-data/model-egress gate. Precise Rust/Go calls, complete
+cross-file semantics, fork heads, multi-Repository operator composition and production transport
+remain unclaimed.

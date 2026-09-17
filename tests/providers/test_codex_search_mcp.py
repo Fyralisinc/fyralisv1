@@ -13,6 +13,20 @@ from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.semantic_loop import InlineSearchQuestions
 
 
+def _code_callback(calls: list[object]):
+    def execute(value: object) -> object:
+        calls.append(value)
+        return SimpleNamespace(
+            model_dump=lambda **_: {
+                "schema_version": "github-code-context-result-v1",
+                "repository_ids_searched": [501],
+                "excerpts": [],
+            }
+        )
+
+    return execute
+
+
 def _callback(calls: list[InlineSearchQuestions]):
     def execute(value: InlineSearchQuestions) -> object:
         calls.append(value)
@@ -154,3 +168,85 @@ def test_private_mcp_debug_result_sink_is_disabled_by_default() -> None:
     with CodexSearchMcpServer(_callback(calls)) as server:  # type: ignore[arg-type]
         asyncio.run(_exercise(server))
     assert len(calls) == 2
+
+
+def test_private_mcp_exposes_optional_code_search_with_strict_question_only_input() -> None:
+    memory_calls: list[InlineSearchQuestions] = []
+    code_calls: list[object] = []
+    receipts: list[dict[str, object]] = []
+    with CodexSearchMcpServer(
+        _callback(memory_calls),  # type: ignore[arg-type]
+        execute_code_search=_code_callback(code_calls),  # type: ignore[arg-type]
+        code_receipt_sink=receipts.append,
+        event_context={"semantic_run_id": "run-1"},
+    ) as server:
+
+        async def invoke() -> None:
+            async with (
+                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+                streamable_http_client(server.url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                tools = await session.list_tools()
+                assert [item.name for item in tools.tools] == ["search_memory", "search_code"]
+                result = await session.call_tool(
+                    "search_code", {"questions": ["Where is checkpoint recovery implemented?"]}
+                )
+                assert not result.is_error
+                rejected = await session.call_tool(
+                    "search_code",
+                    {"questions": ["unsafe"], "repository_id": 999},
+                )
+                assert rejected.is_error
+                second = await session.call_tool(
+                    "search_code", {"questions": ["Which tests cover checkpoint recovery?"]}
+                )
+                exhausted = await session.call_tool(
+                    "search_code", {"questions": ["Which callers use checkpoint recovery?"]}
+                )
+                assert not second.is_error
+                assert exhausted.is_error
+
+        asyncio.run(invoke())
+
+    assert len(code_calls) == 2
+    assert len(receipts) == 2
+    assert receipts[0] == {
+        "schema_version": "github-code-context-use-v1",
+        "mcp_session_id": receipts[0]["mcp_session_id"],
+        "tool_call_ordinal": 1,
+        "semantic_run_id": "run-1",
+        "code_request_digest": None,
+        "code_result_digest": receipts[0]["code_result_digest"],
+        "code_excerpt_count": 0,
+        "code_repository_count": 1,
+        "code_excerpt_characters": 0,
+    }
+    assert "checkpoint recovery" not in json.dumps(receipts).casefold()
+
+
+def test_code_search_fails_when_its_use_receipt_cannot_be_recorded() -> None:
+    def fail_receipt(_: dict[str, object]) -> None:
+        raise OSError("private filesystem detail")
+
+    with CodexSearchMcpServer(
+        _callback([]),  # type: ignore[arg-type]
+        execute_code_search=_code_callback([]),  # type: ignore[arg-type]
+        code_receipt_sink=fail_receipt,
+    ) as server:
+
+        async def invoke() -> None:
+            async with (
+                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+                streamable_http_client(server.url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                result = await session.call_tool(
+                    "search_code", {"questions": ["Where is checkpoint recovery?"]}
+                )
+                assert result.is_error
+                assert "private filesystem detail" not in str(result.content)
+
+        asyncio.run(invoke())

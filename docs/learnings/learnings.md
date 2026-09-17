@@ -5955,3 +5955,16 @@ infrastructure, write down who deploys the component, where customer data lives,
 which concrete current flow it protects. If that flow is not executable or authorized, do not add
 the subsystem as preparation. Prefer existing narrow source/currentness checks until a named BYOC
 runtime requires more.
+
+## LRN-20260917-CODE-INDEX-31 — A model question is not code authority
+
+A useful code tool must let the model describe missing implementation context without letting it
+choose the tenant, Repository, branch, commit, filesystem path, SQL filter or result size. Exact
+Repository/commit/generation registrations and current principal access can safely turn the same
+natural-language question into cited source excerpts; accepting those controls from the model would
+make prompt content an authorization mechanism.
+
+Future guardrail: keep model-controlled code retrieval limited to bounded questions. Infer scope
+from trusted Evidence/Object relationships and registered immutable snapshots, narrow before every
+query, and recheck authority after hydration. Treat source and comments as untrusted data, record
+provenance separately from text, and require canonical Evidence for every State operation.

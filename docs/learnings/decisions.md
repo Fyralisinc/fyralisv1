@@ -9341,3 +9341,27 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   Think preflight and scripted/live lanes. The checkout owner must delete the local clone and trial
   database under the company's test policy. Production must replace this seam with immutable,
   versioned custody acquired and reconciled under installation authority.
+
+## DEC-20260917-316 — Admit code only as exact contextual input to GitHub Think
+
+- Status: accepted and implemented for the GH-K2 controlled company-test boundary; live model
+  quality, production operation and code-only State authority are not approved.
+- Authority: on 2026-09-17 the project/change owner directed completion of the GitHub flow after
+  reviewing the Evidence-versus-code retrieval boundary and explicitly excluded later production
+  work.
+- Decision: expose one optional private `search_code` tool beside the existing in-session Memory
+  Search only for the GitHub company lane. Permit at most two calls per provider session and let the
+  model express one to four bounded implementation questions per call,
+  while trusted code chooses readable registered Repositories and exact commits/generations.
+  Return actual source excerpts with path/line/digest provenance and bounded exact structural
+  neighbors. Treat all code as untrusted noncanonical context. It may guide interpretation but may
+  not independently authorize a State mutation; existing issued Evidence remains required.
+- Reason: indexing without model retrieval provides no Think value, while making every code chunk
+  Evidence would trigger excessive churn, cost and incorrect durable company facts. Reusing the
+  private in-session tool boundary supplies context only when requested and leaves canonical
+  admission unchanged.
+- Consequences: the controlled one-Repository operator can now run work Evidence and graph-aware
+  Think against the same exact commit. The coordinator already keeps multiple registered
+  Repository snapshots separate, but the operator, PR branch comparison, live quality ablation and
+  precise Rust/Go cross-file/call coverage remain separately measured boundaries. No production
+  transport, webhook, deployment or code-to-State route is added.

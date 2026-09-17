@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Annotated, Protocol
+from typing import Annotated, Any, Protocol
 
 from pydantic import Field, model_validator
 
@@ -45,6 +45,31 @@ class InlineSearchResult(Contract):
 
 
 InlineSearchExecutor = Callable[[InlineSearchQuestions], InlineSearchResult]
+
+
+class InlineCodeSearchQuestions(Contract):
+    """The bounded model-controlled input for noncanonical code context."""
+
+    questions: Annotated[
+        tuple[Annotated[str, Field(min_length=1, max_length=512)], ...],
+        Field(min_length=1, max_length=4),
+    ]
+
+    @model_validator(mode="after")
+    def bounded_unique_questions(self) -> "InlineCodeSearchQuestions":
+        normalized = tuple(" ".join(item.casefold().split()) for item in self.questions)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("code-context questions must be unique after normalization")
+        if sum(len(item) for item in self.questions) > 2_048:
+            raise ValueError("code-context question character budget exceeded")
+        return self
+
+
+class InlineCodeSearchResult(Protocol):
+    def model_dump(self, *, mode: str) -> dict[str, Any]: ...
+
+
+InlineCodeSearchExecutor = Callable[[InlineCodeSearchQuestions], InlineCodeSearchResult]
 
 
 class InlineSearchCapableModel(Protocol):

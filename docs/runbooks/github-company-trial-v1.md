@@ -3,7 +3,8 @@
 This runbook connects one explicitly approved GitHub Cloud Repository to the existing Fyralis
 Evidence, grounding, Level-1 code-graph and Think paths. It is a controlled company-data test, not
 production deployment qualification. The commands never write to GitHub. Live Think is a separate,
-explicitly acknowledged step because it sends selected Evidence to the configured model provider.
+explicitly acknowledged step because it sends selected Evidence and any model-requested bounded
+code excerpts to the configured model provider.
 
 ## Prerequisites
 
@@ -114,11 +115,16 @@ Read `physical_call_ceiling` from the preflight receipt. After the company expli
 egress for this corpus and the exact ceiling, run:
 
 ```bash
+COMPOSITION_SHA256="$(sha256sum '/absolute/protected/github-trial/composed/repository-composition-receipt.json' | cut -d' ' -f1)"
+
 PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py think-live-codex \
   --qualification-root '/absolute/protected/github-trial/qualification' \
   --database-url-env FYRALIS_GITHUB_TRIAL_DATABASE_URL \
   --preflight-receipt '/absolute/protected/github-trial/composed/think-preflight-receipt.json' \
   --preflight-receipt-sha256 "$PREFLIGHT_SHA256" \
+  --composition-receipt '/absolute/protected/github-trial/composed/repository-composition-receipt.json' \
+  --composition-receipt-sha256 "$COMPOSITION_SHA256" \
+  --code-context-journal '/absolute/protected/github-trial/composed/code-context-receipts.jsonl' \
   --output '/absolute/protected/github-trial/composed/think-live-receipt.json' \
   --batch-limit 1 \
   --acknowledge-external-model-data-egress \
@@ -130,8 +136,23 @@ company trial even when a receipt exists.
 
 ## Current graph boundary
 
-The compose stage builds and aligns the exact-commit Level-1 structural graph. Think currently uses
-the GitHub work Evidence; it does not automatically place arbitrary code chunks into the model
-prompt. Graph-assisted model context remains the next measured boundary and must retain exact commit,
-path, line and access provenance. This runbook must not be used to claim precise Rust/Go call graphs,
-automatic impact analysis or production readiness.
+The compose stage builds and aligns the exact-commit Level-1 structural graph. During the live
+State-only v51/v34 turn, the model receives its normal Evidence/State context first. It may call the
+private `search_code` tool at most twice per model session, with one to four bounded questions per
+call. Fyralis—not the model—selects the
+currently readable registered Repository and exact composition commit, searches lexical and exact
+symbols, expands one hop through proven structural edges, and returns actual cited excerpts. The
+model cannot submit a tenant, Repository, branch, commit, path, SQL filter or result limit.
+
+Every excerpt carries Repository ID, exact commit, graph generation, path, line range and digest.
+The journal contains two source-text-free records that join on result digest: exact excerpt
+provenance and the semantic-run/tool-call linkage. It contains neither search questions nor source
+text. Code remains noncanonical interpretation context; it cannot independently justify a State
+mutation, and existing State operations still require issued Evidence handles.
+
+The controlled command registers one default-branch Repository composition. The retrieval core can
+accept several separately qualified compositions and keeps every result tied to its own Repository,
+commit and generation, but multi-Repository operator composition is not claimed by this runbook.
+PR base/head custody remains the exact comparison path for branch-specific inspection. This
+runbook must not be used to claim precise Rust/Go call graphs, automatic impact analysis, complete
+cross-file semantics or production readiness.

@@ -8,6 +8,7 @@ import json
 import os
 import re
 import subprocess
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,8 +18,10 @@ import psycopg
 from psycopg import Connection
 from pydantic import ValidationError
 
+from fyralis.app.github_code_context import GitHubCodeContextCoordinatorV1
 from fyralis.app.github_repository_composition import (
     GitHubRepositoryCompositionError,
+    GitHubRepositoryCompositionReceiptV1,
     GitHubRepositoryCompositionServiceV1,
 )
 from fyralis.app.source_trial import (
@@ -45,7 +48,13 @@ from fyralis.code_index import (
 )
 from fyralis.connectors import NormalizationOutputKindV1, NormalizationOutputV1
 from fyralis.evidence import RevisionCapability, SourceDescriptor
-from fyralis.foundation import AccessLabel, SourceInstanceId, TenantId
+from fyralis.foundation import (
+    AccessLabel,
+    PrincipalContext,
+    PrincipalId,
+    SourceInstanceId,
+    TenantId,
+)
 from fyralis.ingestion import (
     AdaptedEvidenceCommandV1,
     TrustedGitHubAuthorityV1,
@@ -53,6 +62,12 @@ from fyralis.ingestion import (
     TrustedSourceAuthorityV1,
     adapt_github_snapshot_v1,
     deserialize_normalized_envelope,
+)
+from fyralis.providers import CodexCliConfig, CodexCliProvider
+from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+    SemanticExecutionConfig,
 )
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -116,6 +131,9 @@ def build_parser() -> argparse.ArgumentParser:
     live.add_argument("--database-url-env", required=True)
     live.add_argument("--preflight-receipt", type=Path, required=True)
     live.add_argument("--preflight-receipt-sha256", required=True)
+    live.add_argument("--composition-receipt", type=Path, required=True)
+    live.add_argument("--composition-receipt-sha256", required=True)
+    live.add_argument("--code-context-journal", type=Path, required=True)
     live.add_argument("--output", type=Path, required=True)
     live.add_argument("--batch-limit", type=int)
     live.add_argument("--acknowledge-external-model-data-egress", action="store_true")
@@ -370,6 +388,56 @@ def _connect(database_url: str) -> Callable[[], Connection[Any]]:
     return lambda: psycopg.connect(database_url)
 
 
+class _PrivateJsonlJournal:
+    def __init__(self, path: Path) -> None:
+        self._path = path
+        self._lock = threading.Lock()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.parent.chmod(0o700)
+        if path.exists() and (path.is_symlink() or path.stat().st_mode & 0o077):
+            raise ValueError("GitHub code-context journal has unsafe permissions")
+
+    def append(self, value: object) -> None:
+        payload = value.model_dump(mode="json") if hasattr(value, "model_dump") else value
+        line = (
+            json.dumps(
+                payload,
+                allow_nan=False,
+                ensure_ascii=False,
+                separators=(",", ":"),
+                sort_keys=True,
+            ).encode("utf-8")
+            + b"\n"
+        )
+        if len(line) > 256 * 1024:
+            raise ValueError("GitHub code-context receipt exceeds its size bound")
+        flags = os.O_APPEND | os.O_CREAT | os.O_WRONLY
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        with self._lock:
+            descriptor = os.open(self._path, flags, 0o600)
+            try:
+                view = memoryview(line)
+                while view:
+                    written = os.write(descriptor, view)
+                    if written <= 0:
+                        raise OSError("GitHub code-context journal write made no progress")
+                    view = view[written:]
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+
+
+def _composition_receipt(path: Path, expected_digest: str) -> GitHubRepositoryCompositionReceiptV1:
+    raw = _private_file(path, "GitHub composition receipt")
+    if (
+        _SHA256.fullmatch(expected_digest) is None
+        or hashlib.sha256(raw).hexdigest() != expected_digest
+    ):
+        raise ValueError("GitHub composition receipt digest does not match")
+    return GitHubRepositoryCompositionReceiptV1.model_validate_json(raw, strict=True)
+
+
 def _compose(args: argparse.Namespace) -> None:
     qualification_root = _external(args.qualification_root, "GitHub qualification root")
     repository_root = _external(args.repository_root, "GitHub repository root")
@@ -415,6 +483,10 @@ def _think_preflight(args: argparse.Namespace) -> None:
         TrialThinkControlsV1(
             assimilation_batch_size=args.batch_size,
             rendered_prompt_character_limit=args.prompt_character_limit,
+            semantic_config=SemanticExecutionConfig(
+                prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+            ),
         ),
         output,
         github_authority=bundle.authority,
@@ -443,7 +515,42 @@ def _think_live(args: argparse.Namespace) -> None:
     bundle = load_qualification_bundle(
         _external(args.qualification_root, "GitHub qualification root")
     )
-    receipt = TrialLiveThinkControllerV1(_connect(_database_url(args.database_url_env))).run(
+    connection_factory = _connect(_database_url(args.database_url_env))
+    composition = _composition_receipt(
+        _external(args.composition_receipt, "GitHub composition receipt"),
+        args.composition_receipt_sha256,
+    )
+    journal = _PrivateJsonlJournal(
+        _external(args.code_context_journal, "GitHub code-context journal")
+    )
+    principal = PrincipalContext(
+        tenant_id=bundle.authority.installation.tenant_id,
+        principal_id=PrincipalId("source-trial-live-think"),
+        compartments=frozenset(
+            item
+            for access in bundle.authority.accepted_repository_access
+            for item in access.access.required_compartments
+        ),
+        policy_version=1,
+    )
+    coordinator = GitHubCodeContextCoordinatorV1(
+        CodeIndexServiceV1(connection_factory),
+        github_authority_reader=lambda: bundle.authority,
+        code_authority_reader=lambda: bundle.code_authority,
+        compositions=(composition,),
+        principal=principal,
+        receipt_sink=journal.append,
+    )
+    provider = CodexCliProvider(
+        CodexCliConfig(),
+        code_search_executor=coordinator.search,
+        code_context_receipt_sink=journal.append,
+    )
+    receipt = TrialLiveThinkControllerV1(
+        connection_factory,
+        config=provider.config,
+        model=provider,
+    ).run(
         _external(args.preflight_receipt, "GitHub Think preflight receipt"),
         args.preflight_receipt_sha256,
         _external(args.output, "GitHub live Think receipt"),

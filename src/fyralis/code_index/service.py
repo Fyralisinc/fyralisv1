@@ -1195,6 +1195,290 @@ class CodeIndexServiceV1:
             for row in rows
         )
 
+    def hydrate_symbols(
+        self,
+        symbols: tuple[CodeSearchHitV1, ...],
+        *,
+        authority: CodeIndexAuthorityV1,
+        per_symbol_chunk_limit: int,
+        total_chunk_limit: int,
+    ) -> tuple[CodeSearchHitV1, ...]:
+        """Return actual overlapping source chunks for exact current symbol hits."""
+        if (
+            not 1 <= len(symbols) <= 24
+            or not 1 <= per_symbol_chunk_limit <= 4
+            or not 1 <= total_chunk_limit <= 48
+        ):
+            raise ValueError("code symbol hydration inputs and limits must be bounded")
+        if any(type(item) is not CodeSearchHitV1 or item.hit_kind != "symbol" for item in symbols):
+            raise TypeError("code symbol hydration requires exact symbol hits")
+        keys = tuple((item.generation_id, item.node_key) for item in symbols)
+        if len(keys) != len(set(keys)):
+            raise ValueError("code symbol hydration inputs must be unique")
+        authority = _validated_authority(authority)
+        if not authority.active:
+            return ()
+        symbol_ids = [item.node_key for item in symbols]
+        with self._connect() as connection:
+            authorized_rows = connection.execute(
+                """
+                SELECT symbol.symbol_id, generation.generation_id,
+                       generation.provider_repository_id, generation.repository_commit_sha
+                FROM retrieval.code_repository_heads AS head
+                JOIN retrieval.code_index_generations AS generation
+                  ON generation.tenant_id = head.tenant_id
+                 AND generation.generation_id = head.current_generation_id
+                JOIN retrieval.code_symbols AS symbol
+                  ON symbol.tenant_id = generation.tenant_id
+                 AND symbol.generation_id = generation.generation_id
+                WHERE head.tenant_id = %s AND head.source_instance_id = %s
+                  AND head.visible
+                  AND head.connector_installation_id = %s
+                  AND head.installation_generation = %s
+                  AND head.provider_repository_id = ANY(%s::bigint[])
+                  AND generation.status = 'current'
+                  AND symbol.symbol_id = ANY(%s::text[])
+                ORDER BY symbol.symbol_id
+                """,
+                (
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    list(authority.allowed_repository_ids),
+                    symbol_ids,
+                ),
+            ).fetchall()
+            authorized = {
+                (str(row[1]), str(row[0])): (int(row[2]), str(row[3])) for row in authorized_rows
+            }
+            expected = {
+                (item.generation_id, item.node_key): (
+                    item.provider_repository_id,
+                    item.repository_commit_sha,
+                )
+                for item in symbols
+            }
+            if authorized != expected:
+                raise PermissionError(
+                    "code symbols are not in exact current authorized generations"
+                )
+            rows = connection.execute(
+                """
+                WITH ranked AS (
+                    SELECT generation.generation_id,
+                           generation.provider_repository_id,
+                           generation.repository_commit_sha,
+                           chunk.path, chunk.start_line, chunk.end_line,
+                           left(chunk.text, 20000) AS text, chunk.chunk_id,
+                           symbol.symbol_id,
+                           row_number() OVER (
+                               PARTITION BY symbol.symbol_id
+                               ORDER BY chunk.start_line, chunk.end_line, chunk.chunk_id
+                           ) AS position
+                    FROM retrieval.code_repository_heads AS head
+                    JOIN retrieval.code_index_generations AS generation
+                      ON generation.tenant_id = head.tenant_id
+                     AND generation.generation_id = head.current_generation_id
+                    JOIN retrieval.code_symbols AS symbol
+                      ON symbol.tenant_id = generation.tenant_id
+                     AND symbol.generation_id = generation.generation_id
+                    JOIN retrieval.code_chunks AS chunk
+                      ON chunk.tenant_id = symbol.tenant_id
+                     AND chunk.generation_id = symbol.generation_id
+                     AND chunk.path = symbol.path
+                     AND chunk.start_line <= symbol.end_line
+                     AND chunk.end_line >= symbol.start_line
+                    WHERE head.tenant_id = %s AND head.source_instance_id = %s
+                      AND head.visible
+                      AND head.connector_installation_id = %s
+                      AND head.installation_generation = %s
+                      AND head.provider_repository_id = ANY(%s::bigint[])
+                      AND generation.status = 'current'
+                      AND symbol.symbol_id = ANY(%s::text[])
+                )
+                SELECT generation_id, provider_repository_id, repository_commit_sha,
+                       path, start_line, end_line, text, chunk_id, symbol_id
+                FROM ranked
+                WHERE position <= %s
+                ORDER BY symbol_id, path, start_line, chunk_id
+                LIMIT %s
+                """,
+                (
+                    str(authority.tenant_id),
+                    str(authority.source_instance_id),
+                    authority.connector_installation_id,
+                    authority.installation_generation,
+                    list(authority.allowed_repository_ids),
+                    symbol_ids,
+                    per_symbol_chunk_limit,
+                    total_chunk_limit,
+                ),
+            ).fetchall()
+        unique: dict[tuple[str, str], CodeSearchHitV1] = {}
+        for row in rows:
+            hit = CodeSearchHitV1(
+                hit_kind="chunk",
+                node_key=str(row[7]),
+                generation_id=str(row[0]),
+                provider_repository_id=int(row[1]),
+                repository_commit_sha=str(row[2]),
+                path=str(row[3]),
+                start_line=int(row[4]),
+                end_line=int(row[5]),
+                qualified_name=None,
+                text=str(row[6]),
+            )
+            unique.setdefault((hit.generation_id, hit.node_key), hit)
+        return tuple(unique.values())
+
+    def hydrate_nodes(
+        self,
+        nodes: tuple[CodeNodeReferenceV1, ...],
+        *,
+        authority: CodeIndexAuthorityV1,
+        limit: int,
+    ) -> tuple[CodeSearchHitV1, ...]:
+        """Hydrate exact current chunk/symbol graph nodes into actual source chunks."""
+        if not 1 <= len(nodes) <= 24 or not 1 <= limit <= 24:
+            raise ValueError("code node hydration inputs and limit must be bounded")
+        if any(type(item) is not CodeNodeReferenceV1 for item in nodes):
+            raise TypeError("code node hydration requires exact node references")
+        nodes = tuple(
+            CodeNodeReferenceV1.model_validate(item.model_dump(mode="python"), strict=True)
+            for item in nodes
+        )
+        keys = tuple((item.node_kind.value, item.node_key) for item in nodes)
+        if len(keys) != len(set(keys)) or any(
+            item.node_kind not in {CodeNodeKindV1.CHUNK, CodeNodeKindV1.SYMBOL} for item in nodes
+        ):
+            raise ValueError("code node hydration requires unique chunk or symbol nodes")
+        authority = _validated_authority(authority)
+        if not authority.active:
+            return ()
+        chunk_ids = [item.node_key for item in nodes if item.node_kind is CodeNodeKindV1.CHUNK]
+        symbol_ids = [item.node_key for item in nodes if item.node_kind is CodeNodeKindV1.SYMBOL]
+        chunk_hits: list[CodeSearchHitV1] = []
+        symbol_hits: list[CodeSearchHitV1] = []
+        with self._connect() as connection:
+            if chunk_ids:
+                rows = connection.execute(
+                    """
+                    SELECT generation.generation_id, generation.provider_repository_id,
+                           generation.repository_commit_sha, chunk.path,
+                           chunk.start_line, chunk.end_line, left(chunk.text, 20000),
+                           chunk.chunk_id
+                    FROM retrieval.code_repository_heads AS head
+                    JOIN retrieval.code_index_generations AS generation
+                      ON generation.tenant_id = head.tenant_id
+                     AND generation.generation_id = head.current_generation_id
+                    JOIN retrieval.code_chunks AS chunk
+                      ON chunk.tenant_id = generation.tenant_id
+                     AND chunk.generation_id = generation.generation_id
+                    WHERE head.tenant_id = %s AND head.source_instance_id = %s
+                      AND head.visible
+                      AND head.connector_installation_id = %s
+                      AND head.installation_generation = %s
+                      AND head.provider_repository_id = ANY(%s::bigint[])
+                      AND generation.status = 'current'
+                      AND chunk.chunk_id = ANY(%s::text[])
+                    ORDER BY chunk.path, chunk.start_line, chunk.chunk_id
+                    """,
+                    (
+                        str(authority.tenant_id),
+                        str(authority.source_instance_id),
+                        authority.connector_installation_id,
+                        authority.installation_generation,
+                        list(authority.allowed_repository_ids),
+                        chunk_ids,
+                    ),
+                ).fetchall()
+                chunk_hits = [
+                    CodeSearchHitV1(
+                        hit_kind="chunk",
+                        node_key=str(row[7]),
+                        generation_id=str(row[0]),
+                        provider_repository_id=int(row[1]),
+                        repository_commit_sha=str(row[2]),
+                        path=str(row[3]),
+                        start_line=int(row[4]),
+                        end_line=int(row[5]),
+                        qualified_name=None,
+                        text=str(row[6]),
+                    )
+                    for row in rows
+                ]
+            if symbol_ids:
+                rows = connection.execute(
+                    """
+                    SELECT generation.generation_id, generation.provider_repository_id,
+                           generation.repository_commit_sha, symbol.path,
+                           symbol.start_line, symbol.end_line, symbol.qualified_name,
+                           symbol.symbol_id
+                    FROM retrieval.code_repository_heads AS head
+                    JOIN retrieval.code_index_generations AS generation
+                      ON generation.tenant_id = head.tenant_id
+                     AND generation.generation_id = head.current_generation_id
+                    JOIN retrieval.code_symbols AS symbol
+                      ON symbol.tenant_id = generation.tenant_id
+                     AND symbol.generation_id = generation.generation_id
+                    WHERE head.tenant_id = %s AND head.source_instance_id = %s
+                      AND head.visible
+                      AND head.connector_installation_id = %s
+                      AND head.installation_generation = %s
+                      AND head.provider_repository_id = ANY(%s::bigint[])
+                      AND generation.status = 'current'
+                      AND symbol.symbol_id = ANY(%s::text[])
+                    ORDER BY symbol.path, symbol.start_line, symbol.symbol_id
+                    """,
+                    (
+                        str(authority.tenant_id),
+                        str(authority.source_instance_id),
+                        authority.connector_installation_id,
+                        authority.installation_generation,
+                        list(authority.allowed_repository_ids),
+                        symbol_ids,
+                    ),
+                ).fetchall()
+                symbol_hits = [
+                    CodeSearchHitV1(
+                        hit_kind="symbol",
+                        node_key=str(row[7]),
+                        generation_id=str(row[0]),
+                        provider_repository_id=int(row[1]),
+                        repository_commit_sha=str(row[2]),
+                        path=str(row[3]),
+                        start_line=int(row[4]),
+                        end_line=int(row[5]),
+                        qualified_name=str(row[6]),
+                        text=None,
+                    )
+                    for row in rows
+                ]
+        found = {(CodeNodeKindV1.CHUNK.value, item.node_key) for item in chunk_hits} | {
+            (CodeNodeKindV1.SYMBOL.value, item.node_key) for item in symbol_hits
+        }
+        if found != set(keys):
+            raise PermissionError(
+                "code graph nodes are not in exact current authorized generations"
+            )
+        hydrated_symbols = (
+            self.hydrate_symbols(
+                tuple(symbol_hits),
+                authority=authority,
+                per_symbol_chunk_limit=2,
+                total_chunk_limit=limit,
+            )
+            if symbol_hits
+            else ()
+        )
+        unique: dict[tuple[str, str], CodeSearchHitV1] = {}
+        for item in (*chunk_hits, *hydrated_symbols):
+            unique.setdefault((item.generation_id, item.node_key), item)
+            if len(unique) >= limit:
+                break
+        return tuple(unique.values())
+
     def search_semantic(
         self,
         query: str,

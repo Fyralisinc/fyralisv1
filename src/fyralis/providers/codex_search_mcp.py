@@ -21,7 +21,12 @@ from pydantic import Field
 from uvicorn import Config, Server
 
 from fyralis.foundation import FyralisError
-from fyralis.semantic_loop import InlineSearchExecutor, InlineSearchQuestions
+from fyralis.semantic_loop import (
+    InlineCodeSearchExecutor,
+    InlineCodeSearchQuestions,
+    InlineSearchExecutor,
+    InlineSearchQuestions,
+)
 
 _HOST = "127.0.0.1"
 McpEventSink = Callable[[dict[str, object]], None]
@@ -41,10 +46,12 @@ class _StrictSearchArguments(Extension):
         ctx: ServerRequestContext[Any, Any],
         call_next: CallNext,
     ) -> HandlerResult:
-        if params.name == "search_memory" and set(params.arguments or {}) != {"questions"}:
-            self._rejected("search_memory_invalid_arguments")
+        if params.name in {"search_memory", "search_code"} and set(params.arguments or {}) != {
+            "questions"
+        }:
+            self._rejected(f"{params.name}_invalid_arguments")
             return CallToolResult(
-                content=[TextContent(type="text", text="search_memory_invalid_arguments")],
+                content=[TextContent(type="text", text=f"{params.name}_invalid_arguments")],
                 is_error=True,
             )
         return await call_next(ctx)
@@ -100,19 +107,28 @@ class CodexSearchMcpServer:
         self,
         execute_search: InlineSearchExecutor,
         *,
+        execute_code_search: InlineCodeSearchExecutor | None = None,
         event_sink: McpEventSink | None = None,
         tool_result_sink: McpEventSink | None = None,
+        code_receipt_sink: McpEventSink | None = None,
         event_context: dict[str, object] | None = None,
+        maximum_code_searches: int = 2,
     ) -> None:
+        if not 1 <= maximum_code_searches <= 4:
+            raise ValueError("code Search call limit must be bounded")
         self.token = secrets.token_urlsafe(32)
         self.token_environment_variable = f"FYRALIS_MCP_TOKEN_{secrets.token_hex(8).upper()}"
         self.session_id = f"mcp_{secrets.token_hex(12)}"
         self._execute_search = execute_search
+        self._execute_code_search = execute_code_search
         self._event_sink = event_sink
         self._tool_result_sink = tool_result_sink
+        self._code_receipt_sink = code_receipt_sink
         self._event_context = dict(event_context or {})
         self._execution_lock = Lock()
         self._call_ordinal = 0
+        self._code_call_count = 0
+        self._maximum_code_searches = maximum_code_searches
         self._socket: socket.socket | None = None
         self._server: Server | None = None
         self._thread: Thread | None = None
@@ -182,6 +198,76 @@ class CodexSearchMcpServer:
                         error_code=safe_code[:160],
                     )
                     raise ToolError(safe_code[:160]) from None
+
+        if self._execute_code_search is not None:
+
+            @self._mcp.tool(
+                name="search_code",
+                description=(
+                    "Search exact authorized repository snapshots using one to four focused "
+                    "implementation questions. Repository, commit, access, and limits are fixed "
+                    "by Fyralis. Results are supporting context, not canonical Evidence."
+                ),
+                structured_output=True,
+            )
+            def search_code(
+                questions: Annotated[
+                    tuple[Annotated[str, Field(min_length=1, max_length=512)], ...],
+                    Field(min_length=1, max_length=4),
+                ],
+            ) -> dict[str, object]:
+                with self._execution_lock:
+                    self._call_ordinal += 1
+                    ordinal = self._call_ordinal
+                    started = time.monotonic()
+                    normalized = tuple(" ".join(item.split()) for item in questions)
+                    if self._code_call_count >= self._maximum_code_searches:
+                        self._emit(
+                            "code_tool_call_rejected",
+                            tool_call_ordinal=ordinal,
+                            error_code="search_code_budget_exhausted",
+                        )
+                        raise ToolError("search_code_budget_exhausted")
+                    self._code_call_count += 1
+                    self._emit(
+                        "code_tool_call_started",
+                        tool_call_ordinal=ordinal,
+                        questions=normalized,
+                    )
+                    try:
+                        assert self._execute_code_search is not None
+                        value = InlineCodeSearchQuestions(questions=questions)
+                        result = self._execute_code_search(value)
+                        payload = result.model_dump(mode="json")
+                        if not isinstance(payload, dict):
+                            raise ValueError("code search returned an invalid result")
+                        summary = _code_result_summary(payload)
+                        self._emit(
+                            "code_tool_call_completed",
+                            tool_call_ordinal=ordinal,
+                            questions=normalized,
+                            elapsed_milliseconds=max(
+                                0, round((time.monotonic() - started) * 1_000)
+                            ),
+                            **summary,
+                        )
+                        self._emit_code_receipt(ordinal, summary)
+                        return payload
+                    except (FyralisError, ValueError, RuntimeError, OSError) as error:
+                        code = getattr(error, "code", None)
+                        safe_code = (
+                            code if isinstance(code, str) and code else "search_code_rejected"
+                        )
+                        self._emit(
+                            "code_tool_call_rejected",
+                            tool_call_ordinal=ordinal,
+                            questions=normalized,
+                            elapsed_milliseconds=max(
+                                0, round((time.monotonic() - started) * 1_000)
+                            ),
+                            error_code=safe_code[:160],
+                        )
+                        raise ToolError(safe_code[:160]) from None
 
     @property
     def port(self) -> int:
@@ -275,6 +361,18 @@ class CodexSearchMcpServer:
             with suppress(Exception):
                 self._tool_result_sink(value)
 
+    def _emit_code_receipt(self, ordinal: int, summary: dict[str, object]) -> None:
+        if self._code_receipt_sink is None:
+            return
+        value = {
+            "schema_version": "github-code-context-use-v1",
+            "mcp_session_id": self.session_id,
+            "tool_call_ordinal": ordinal,
+            **self._event_context,
+            **summary,
+        }
+        self._code_receipt_sink(value)
+
 
 def _shutdown_reason(exc_type: object) -> str:
     name = getattr(exc_type, "__name__", "provider_failure")
@@ -336,6 +434,18 @@ def _result_summary(payload: dict[str, object]) -> dict[str, object]:
         "search_result_digest": payload.get("result_digest"),
         "tool_result_digest": payload.get("tool_result_digest") or _digest(payload),
         "coverage": coverage,
+    }
+
+
+def _code_result_summary(payload: dict[str, object]) -> dict[str, object]:
+    excerpts = payload.get("excerpts")
+    repositories = payload.get("repository_ids_searched")
+    return {
+        "code_request_digest": payload.get("request_digest"),
+        "code_result_digest": payload.get("result_digest") or _digest(payload),
+        "code_excerpt_count": len(excerpts) if isinstance(excerpts, list) else 0,
+        "code_repository_count": len(repositories) if isinstance(repositories, list) else 0,
+        "code_excerpt_characters": payload.get("total_excerpt_characters", 0),
     }
 
 

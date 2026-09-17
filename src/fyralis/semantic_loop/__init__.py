@@ -7,6 +7,9 @@ from fyralis.semantic_loop.admission import (
     TrustedAdmission,
 )
 from fyralis.semantic_loop.api import (
+    InlineCodeSearchExecutor,
+    InlineCodeSearchQuestions,
+    InlineCodeSearchResult,
     InlineSearchCapableModel,
     InlineSearchExecutor,
     InlineSearchQuestions,
@@ -231,6 +234,9 @@ __all__ = [
     "GroundingAdmissionError",
     "HandleAdmissionError",
     "HistoricalObjectStateContext",
+    "InlineCodeSearchExecutor",
+    "InlineCodeSearchQuestions",
+    "InlineCodeSearchResult",
     "InlineSearchCapableModel",
     "InlineSearchExecutor",
     "InlineSearchQuestions",

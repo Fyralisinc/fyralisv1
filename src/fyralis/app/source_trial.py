@@ -57,6 +57,8 @@ from fyralis.objects import (
 )
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     STATE_ONLY_PROMPT_VERSION,
     STATE_ONLY_PROTOCOL_VERSION,
     NoChangeCall,
@@ -1063,11 +1065,18 @@ class TrialThinkControlsV1(Contract):
 
     @model_validator(mode="after")
     def uses_existing_state_only_contract(self) -> "TrialThinkControlsV1":
-        if (
-            self.semantic_config.prompt_version != STATE_ONLY_PROMPT_VERSION
-            or self.semantic_config.protocol_version != STATE_ONLY_PROTOCOL_VERSION
-        ):
-            raise ValueError("trial Think must use the existing State-only prompt and protocol")
+        pair = (
+            self.semantic_config.prompt_version,
+            self.semantic_config.protocol_version,
+        )
+        if pair not in {
+            (STATE_ONLY_PROMPT_VERSION, STATE_ONLY_PROTOCOL_VERSION),
+            (
+                INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+            ),
+        }:
+            raise ValueError("trial Think must use an existing State-only prompt and protocol")
         return self
 
 
@@ -1583,6 +1592,13 @@ class _ProviderFreeNoChangeModel:
         return SemanticTurnResponse(
             calls=(NoChangeCall(reason="provider-free trial drain records no State change"),)
         )
+
+    def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
+        return request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+
+    def deliberate_with_search(self, request, execute_search):  # type: ignore[no-untyped-def]
+        del execute_search
+        return self.deliberate(request)
 
 
 def _pending_think_batches(

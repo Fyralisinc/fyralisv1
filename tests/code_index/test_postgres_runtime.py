@@ -233,6 +233,16 @@ def test_build_promote_search_rebuild_and_incremental_blob_reuse(
     exact = service.search_exact_symbol("RateLimiter.resume", authority=_authority(), limit=5)
     assert len(exact) == 1
     assert exact[0].qualified_name == "src.retry.RateLimiter.resume"
+    hydrated = service.hydrate_symbols(
+        exact,
+        authority=_authority(),
+        per_symbol_chunk_limit=2,
+        total_chunk_limit=4,
+    )
+    assert hydrated
+    assert hydrated[0].hit_kind == "chunk"
+    assert "def resume" in (hydrated[0].text or "")
+    assert hydrated[0].repository_commit_sha == "a" * 40
     assert service.search_exact_symbol("%", authority=_authority(), limit=5) == ()
     assert service.search_exact_symbol("_", authority=_authority(), limit=5) == ()
     with pytest.raises(ValueError, match="bounded"):

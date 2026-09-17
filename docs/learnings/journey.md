@@ -74,7 +74,12 @@ dated journey entries are append-only and preserve what happened, including mist
   the missing company-test command: it validates the sealed qualification, requires a clean
   external checkout at the exact GitHub commit, composes work Evidence plus the Level-1 graph, and
   exposes the existing Think preflight/scripted/live stages with model egress still explicit.
-  Graph context is not yet automatically supplied to Think. GH-J13–J16 and
+  GH-K2 now adds optional model-requested code context to that live lane: the existing private
+  in-session MCP exposes `search_code` only with an injected trusted executor; current authority,
+  registered Repository/commit/generation and principal access select the scope; lexical and exact
+  symbol candidates plus bounded structural neighbors return actual cited source. Code remains
+  noncanonical and cannot independently justify State. Provider-free Rust/Go and PostgreSQL gates
+  pass; no live quality ablation has run. GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
   was neither required for the company-data GitHub test nor justified by a shared SaaS control
@@ -16390,3 +16395,40 @@ Lifecycle accounting:
 - Deferred: the test operator owns and deletes the temporary clean checkout. Production immutable
   snapshot custody replaces it only after digest/determinism/access proof. Automatic graph context
   in Think, stronger Rust/Go cross-file relationships and all production transports remain open.
+
+## 2026-09-17 — Completed GH-K2 provider-free contextual code path
+
+Tests first froze the missing boundary between the existing State-only in-session Search protocol
+and the exact-commit code index. The provider now exposes `search_code` only when a trusted executor
+is injected, with at most two calls per provider session. The model controls only one to four
+questions per call; tenant, Repository, commit, generation,
+paths and budgets remain trusted. The coordinator intersects current GitHub/code authorities,
+registered composition receipts and principal access before narrowing every query, then repeats the
+authority check after retrieval.
+
+Lexical and exact-symbol candidates are hydrated into actual code, and exact structural edges can
+add one bounded hop of related chunks. Results carry Repository, commit, generation, path, lines and
+content digest. The model prompt treats source/comments as untrusted noncanonical context and keeps
+issued Evidence as the only basis for State operations. Two source-text-free journal records join
+exact excerpt provenance to the semantic run by result digest without retaining search questions.
+
+Disposable pgvector/PostgreSQL tests pass actual Rust/Go/Python builds, symbol/neighbor hydration,
+access narrowing, exact-snapshot mismatch, the compose/preflight/scripted command path and immutable
+Rust/Go cited-path cases. The real MCP client also receives source excerpts during one simulated
+provider session. No external model call or provider write occurred.
+
+Lifecycle accounting:
+
+- Added: the bounded code-context contracts/coordinator, exact symbol/node hydration, optional MCP
+  tool, source-text-free context journal, immutable Rust/Go evaluation cases, focused tests and
+  DEC-316.
+- Modified: GitHub preflight uses the existing v51/v34 State-only search protocol; the provider and
+  trial no-change adapter support that existing protocol; the company command/runbook supply the
+  exact composition and journal inputs.
+- Superseded: GH-K1's work-Evidence-only live Think behavior for this GitHub command.
+- Retired or deleted: nothing; callers without an injected code executor retain prior behavior.
+- Preserved: canonical Evidence/State semantics, downstream batching, GitHub read-only authority,
+  graph schemas, other source trials, production gates and all historical artifacts.
+- Deferred: a live Evidence-only versus Evidence-plus-code quality comparison, multi-Repository
+  operator composition, stronger Rust/Go cross-file/call semantics and production transport remain
+  TODO-20260916-087 or the governing production plan.
