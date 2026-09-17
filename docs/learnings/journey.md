@@ -75,7 +75,10 @@ dated journey entries are append-only and preserve what happened, including mist
   private crash-durable local active/revoked decision store, and admission checks around GH-J12
   retrieval. GH-J14-local now composes that gate behind an explicitly disabled local service with
   strict private-artifact startup checks and content-free disabled/admitted/revoked/unavailable
-  health. It is not rollback-resistant production authorization and is not in deployed composition.
+  health. GH-J15-local adds a private canonical-input operator preflight that validates this static
+  artifact chain without current-authority, provider, credential, code or model reads and can gate
+  automation on admitted state. Neither boundary is rollback-resistant production authorization or
+  part of deployed composition.
   Work artifacts will enter the existing normalized/Evidence/grounding/Think path, while exact-
   commit code remains a separately versioned, rebuildable retrieval graph. GH-A adds strict public
   authority/work-record and code-graph contracts, deterministic generation identity, sanitized
@@ -15982,3 +15985,32 @@ explicit PostgreSQL skips because no test database is configured; the skipped ca
 green. Changed-file Ruff lint/format, strict mypy over 218 source files, architecture, public-
 contract and release-input checks pass. The runtime is absent from deployed composition, and the
 known repository-wide formatting baseline is not relabeled green.
+
+## 2026-09-17 — Completed GH-J15-local artifact-only operator preflight
+
+Tests were written first and failed at import because the GH-J14 runtime had no operator entry
+point. The new command reads only absolute, caller-owned mode-0600 canonical configuration and
+acquisition-authority snapshots, then reuses GH-J14 startup validation with dependencies that raise
+if current authority or code is touched. It prints only canonical bounded health and offers a
+separate nonzero `--require-admitted` gate. Malformed, noncanonical, broad-permission, missing or
+inconsistent artifacts fail with one constant message and no artifact data.
+
+Lifecycle accounting:
+
+- Added: one provider-free preflight command, one focused test module and the GH-J15 report.
+- Modified: GitHub plan, decision, TODO and current-position records.
+- Superseded: no runtime path; manual artifact inspection is no longer the proposed local preflight.
+- Retired or deleted: nothing; no schema, migration, runtime role or historical evidence changed.
+- Preserved: GH-J14 query semantics and every provider, credential, custody, Evidence, graph,
+  access, model, Think and release behavior.
+- Deferred: current-provider/code-store readiness, authenticated deployed routing, production
+  custody/authorization, model/Think use and broader work-to-code semantics remain
+  TODO-20260916-087.
+
+Validation and known limitations are recorded in
+`docs/reports/github-pull-code-preflight-20260917.md`. The command is absent from deployed
+composition and cannot activate retrieval. The relevant suite has 268 passes and 28 explicit
+PostgreSQL skips because no local test database is configured; the skipped cases are not claimed
+green. Architecture, public-contract, release-input, changed-file Ruff lint/format, strict mypy
+over 218 source files and diff checks pass. The repository-wide Ruff-format baseline remains
+explicitly non-green at 77 pre-existing files.

@@ -9099,3 +9099,21 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   state and execute only the governed query path. This is not deployed wiring or production health;
   rollback-resistant authorization, authenticated caller boundaries and operational release
   qualification remain required.
+
+## DEC-20260917-304 — Keep local pull-code preflight artifact-only and content-free
+
+- Status: accepted and implemented for the GH-J15-local diagnostic boundary only; no deployed
+  health endpoint, provider qualification, production readiness or activation is approved.
+- Authority: on 2026-09-17 the project/change owner directed continued provider-free implementation
+  after GH-J14; no provider, production, model or Think authority was required.
+- Decision: load strict canonical private runtime and acquisition-authority artifacts, compose the
+  existing GH-J14 service with deliberately unavailable live/code dependencies, and emit only its
+  bounded health contract. Provide an explicit `--require-admitted` automation gate while keeping
+  ordinary inspection able to distinguish disabled and revoked state. Sanitize every artifact or
+  validation failure to one constant diagnostic.
+- Reason: operators need to prove that the local sealed-custody/composition/admission chain can be
+  assembled without accidentally turning a startup check into a credential, provider, code or
+  model read. Reusing GH-J14 avoids a second interpretation of artifact validity.
+- Consequences: local automation can fail closed before attempting retrieval, but this diagnostic
+  says nothing about current provider authorization, code-store health, authenticated callers or
+  production operation. It creates no artifact, listener, deployed route, model input or Think use.

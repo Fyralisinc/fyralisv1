@@ -1936,3 +1936,24 @@ exact-generation bounded read.
 The service is not added to the deployed composition root, CLI, HTTP, worker or release settings.
 It creates no listener, provider call, migration, canonical write, graph edge, model input or Think
 route and makes no production readiness claim.
+
+## 52. GH-J15 local artifact-only operator preflight
+
+GH-J15-local is complete on 2026-09-17 as a content-free operator check for the disabled GH-J14
+composition. The command accepts only an absolute, caller-owned mode-0600 canonical runtime
+configuration and an equally private canonical acquisition-authority snapshot. It then exercises
+the complete local startup validation from sealed PR custody through the exact composition and
+admission decision while injecting unavailable current-authority and code readers. A successful
+preflight therefore cannot contact GitHub, resolve credentials, read code, or query a model.
+
+Output is exactly the bounded GH-J14 health contract. Normal inspection reports disabled,
+admitted or revoked state; `--require-admitted` additionally returns a nonzero status unless the
+validated decision is active. Invalid configuration, authority, custody, composition or admission
+state fails with one constant error and emits no path, identity, digest, commit, Repository, secret
+reference or source content. The command creates no artifacts and has no activation option.
+
+This remains a provider-free local diagnostic rather than deployed readiness. It does not verify
+current GitHub authorization, code-index availability, authenticated caller identity, production
+custody, rollback resistance, multi-host consistency or query execution. Those checks remain in
+the runtime query path or in later production boundaries; the preflight is not wired into a
+listener, worker, release configuration, model context or Think route.
