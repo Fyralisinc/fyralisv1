@@ -240,7 +240,7 @@ class CodexCliProvider:
         execute_search: InlineSearchExecutor,
     ) -> SemanticTurnResponse:
         if not self.supports_inline_search(request):
-            raise ValueError("inline Search requires capability-calls-v34")
+            raise ValueError("inline Search requires capability-calls-v35")
         context = {
             **self._mcp_event_context,
             "semantic_run_id": str(request.context.snapshot.scope_id),
@@ -724,6 +724,15 @@ def _prompt(
     )
     inline_search = request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
     if inline_search and code_search_tool is not None:
+        coverage_guidance = (
+            "After using a tool, return to every trigger Evidence before finalizing; tool context "
+            "supplements rather than replaces the batch. Copy "
+            "`required_evidence_coverage_handles` exactly into the final "
+            "`considered_evidence_handles` field after review. "
+            if request.phase != SemanticPhase.SEMANTIC_REPAIR
+            else "This bounded semantic repair replaces only rejected calls; preserve its frozen "
+            "scope and do not regenerate accepted siblings. "
+        )
         required_guidance = (
             "This evaluation requires code context: You must call "
             f"{code_search_tool} at least once "
@@ -749,7 +758,7 @@ def _prompt(
             f"{code_search_tool} before finalizing that "
             "claim. Do not search for provider lifecycle, review disposition, or prose-only facts. "
             "Do not use files, commands, browsing, or other private "
-            "external context. " + evidence_guidance + required_guidance + "\n"
+            "external context. " + coverage_guidance + evidence_guidance + required_guidance + "\n"
         )
     elif inline_search:
         tool_guidance = (
@@ -1365,6 +1374,10 @@ def _provider_payload(request: SemanticTurnRequest) -> dict[str, object]:
             "remaining_rounds": payload["remaining_search_rounds"],
             "max_questions_per_call": payload["max_questions_per_search"],
         }
+        if request.phase != SemanticPhase.SEMANTIC_REPAIR:
+            result["required_evidence_coverage_handles"] = list(
+                _required_evidence_coverage_tokens(request)
+            )
     signal_types = payload.get("signal_types")
     if isinstance(signal_types, list) and signal_types:
         result["signal_type_catalog"] = {
@@ -2175,10 +2188,17 @@ def _strict_output_schema(request: SemanticTurnRequest) -> dict[str, object]:
             and tool == SemanticToolName.SEARCH_MEMORY
         )
     ]
+    coverage = (
+        _required_evidence_coverage_tokens(request)
+        if request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+        and request.phase != SemanticPhase.SEMANTIC_REPAIR
+        else None
+    )
     return _response_schema(
         variants,
         min_items=0 if request.phase == SemanticPhase.SEMANTIC_REPAIR else 1,
         max_items=32,
+        evidence_coverage_tokens=coverage,
     )
 
 
@@ -2619,6 +2639,7 @@ def _response_schema(
     *,
     min_items: int,
     max_items: int,
+    evidence_coverage_tokens: tuple[str, ...] | None = None,
 ) -> dict[str, object]:
     calls: dict[str, object] = {
         "type": "array",
@@ -2626,11 +2647,23 @@ def _response_schema(
         "minItems": min_items,
         "maxItems": max_items,
     }
+    properties: dict[str, object] = {"calls": calls}
+    required = ["calls"]
+    if evidence_coverage_tokens is not None:
+        if not evidence_coverage_tokens:
+            raise ValueError("inline coverage requires trigger Evidence")
+        properties["considered_evidence_handles"] = {
+            "type": "array",
+            "items": {"type": "string", "enum": list(evidence_coverage_tokens)},
+            "minItems": len(evidence_coverage_tokens),
+            "maxItems": len(evidence_coverage_tokens),
+        }
+        required.append("considered_evidence_handles")
     return {
         "type": "object",
         "additionalProperties": False,
-        "properties": {"calls": calls},
-        "required": ["calls"],
+        "properties": properties,
+        "required": required,
     }
 
 
@@ -3178,8 +3211,24 @@ def _parse_transport_response(
     response_bytes: bytes,
 ) -> SemanticTurnResponse:
     value = json.loads(response_bytes)
-    if not isinstance(value, dict) or set(value) != {"calls"}:
+    coverage_required = (
+        request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+        and request.phase != SemanticPhase.SEMANTIC_REPAIR
+    )
+    expected_fields = {"calls", "considered_evidence_handles"} if coverage_required else {"calls"}
+    if not isinstance(value, dict) or set(value) != expected_fields:
+        if coverage_required:
+            raise SemanticModelProtocolError(("evidence_coverage_incomplete",))
         raise ValueError("response must contain only calls")
+    if coverage_required:
+        coverage = value.get("considered_evidence_handles")
+        expected_coverage = _required_evidence_coverage_tokens(request)
+        if (
+            not isinstance(coverage, list)
+            or any(not isinstance(item, str) for item in coverage)
+            or tuple(coverage) != expected_coverage
+        ):
+            raise SemanticModelProtocolError(("evidence_coverage_incomplete",))
     raw_calls = value["calls"]
     if not isinstance(raw_calls, list):
         raise TypeError("calls must be an array")
@@ -3202,6 +3251,14 @@ def _parse_transport_response(
             raise ValueError("semantic tool is not allowed for this turn")
         calls.append(_parse_transport_call(request, tool, raw))
     return SemanticTurnResponse(calls=tuple(calls))
+
+
+def _required_evidence_coverage_tokens(request: SemanticTurnRequest) -> tuple[str, ...]:
+    trigger_tokens = tuple(sorted(item.token for item in request.context.trigger.evidence_handles))
+    issued_tokens = {item.token for item in request.model_evidence_handles}
+    if not trigger_tokens or not set(trigger_tokens) <= issued_tokens:
+        raise ValueError("trigger Evidence coverage is outside the model-visible authority")
+    return trigger_tokens
 
 
 def _parse_transport_call(

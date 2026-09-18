@@ -19,8 +19,8 @@ PROMPT_VERSION = "semantic-state-backed-answering-v47"
 PROTOCOL_VERSION = "capability-calls-v20"
 STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v50"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v33"
-INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v52"
-INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v34"
+INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v53"
+INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v35"
 
 
 class _HandledRecord(Protocol):
@@ -369,7 +369,14 @@ _INLINE_SEARCH = (
     "`search_memory` tool with focused semantic questions. Review the returned grounded Evidence, "
     "call it again only while a material gap remains and the Search budget allows, then return "
     "the final semantic result. Never return Search as the final result. Do not Search for meaning "
-    "already visible, inactive rules, generic confirmation, or mere absence.\n"
+    "already visible, inactive rules, generic confirmation, or mere absence. After any Search, "
+    "return to every trigger Evidence record before finalizing. Retrieved context supplements the "
+    "batch; it never replaces review of another trigger. Except during bounded semantic repair, "
+    "in every complete response copy "
+    "`required_evidence_coverage_handles` exactly into `considered_evidence_handles` after "
+    "reviewing each one. Coverage acknowledges review; it does not require a State mutation for "
+    "immaterial, "
+    "redundant, or already-represented Evidence.\n"
 )
 
 _HISTORICAL_STATE = (
@@ -552,6 +559,12 @@ def _repair_guidance(code: str) -> str:
             "established by current trigger Evidence; never ADD. Never omit its owning call or "
             "repeat an "
             "unauthorized operation. Preserve valid frozen siblings exactly."
+        )
+    if code == "evidence_coverage_incomplete":
+        return (
+            "Return one complete corrected response. Review every trigger Evidence listed in "
+            "required_evidence_coverage_handles, preserve all material batch facts after any "
+            "Search, and copy that exact canonical list into considered_evidence_handles."
         )
     if code == "object_state_affected_target_existing_only":
         return (

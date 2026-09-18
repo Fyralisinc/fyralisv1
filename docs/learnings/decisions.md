@@ -9699,3 +9699,29 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   exact base fallback remains available after a complete cross-route head miss. No wire, schema,
   migration, dependency, Evidence or State contract changes. The failed GH-K27 artifacts remain
   evidence, and any validation with a model needs new explicit authority.
+
+## DEC-20260918-335 — Require exact trigger-Evidence coverage on complete inline-search responses
+
+- Status: accepted by the project/change owner and implemented provider-free in GH-K30. No model
+  execution, production activation, batching change or State-admission change is authorized or
+  implied.
+- Context: GH-K29 proved that exact PR-head context improved one implementation claim, but the
+  candidate omitted the other five trigger Evidence records after using code Search. Retrieval
+  precision alone cannot prove that a complete Think response returned to the rest of its frozen
+  batch.
+- Decision: version the inline State-only prompt and wire protocol to v53/v35. For every complete
+  investigation, finalization or protocol-correction response, issue the canonical sorted opaque
+  trigger Evidence handles as `required_evidence_coverage_handles` and require the response to copy
+  that exact list as `considered_evidence_handles`. Missing, duplicate, reordered or invented
+  handles fail with `evidence_coverage_incomplete` and enter the existing bounded protocol-
+  correction path. Exempt semantic-repair responses because they replace only explicitly invalid
+  calls while valid siblings remain frozen. Treat coverage as an acknowledgement of review, not a
+  requirement to write one State entry per Evidence item.
+- Reason: this is the smallest machine-checkable boundary that preserves the existing single-turn
+  batching and State semantics while preventing tool use from silently narrowing the declared
+  response scope. Opaque handles disclose no new canonical identity or provider authority.
+- Consequences: v52/v34 are superseded for current inline execution; historical receipts remain
+  immutable evidence. The normal response wire changes only for v35. There is no persistence,
+  schema, migration, dependency, ingestion, retrieval-ranking or model-call change. Whether this
+  acknowledgement improves live output quality remains a separate explicitly authorized model
+  qualification.

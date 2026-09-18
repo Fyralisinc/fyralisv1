@@ -517,10 +517,10 @@ def test_compose_preflight_and_scripted_think_run_as_one_operator_path(
     assert composition["work_ready_routes"] == composition["work_evidence_count"]
     assert (
         preflight_value["controls"]["semantic_config"]["prompt_version"]
-        == "semantic-object-state-only-v52"
+        == "semantic-object-state-only-v53"
     )
     assert (
-        preflight_value["controls"]["semantic_config"]["protocol_version"] == "capability-calls-v34"
+        preflight_value["controls"]["semantic_config"]["protocol_version"] == "capability-calls-v35"
     )
     assert think["completed_batches"] == 1
     assert think["physical_calls"] == 1

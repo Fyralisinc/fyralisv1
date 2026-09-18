@@ -6218,3 +6218,15 @@ and preservation of other material batch facts. Do not infer overall Think uplif
 code-grounded entry or from eligibility alone. Treat any requirement to preserve all material
 non-code facts during an investigation as an explicit model/prompt scheduling decision, not another
 retrieval-ranking tweak.
+
+## LRN-20260918-CODE-INDEX-54 — Tool-assisted batch coverage belongs on the composed response boundary
+
+The model can use a precise code tool correctly and still omit unrelated trigger Evidence from the
+same frozen turn. Search-result relevance and batch completeness are separate properties, so
+improving ranking does not establish complete consideration.
+
+Future guardrail: issue the exact opaque trigger set at the final response boundary and require an
+exact acknowledgement after tool use. Validate it after every retrieval route has converged and on
+protocol corrections, not inside one search tool. Do not equate acknowledgement with one mutation
+per signal: immaterial, redundant or already-represented Evidence may correctly produce no State
+write. Keep partial semantic repairs exempt because their valid siblings are frozen elsewhere.

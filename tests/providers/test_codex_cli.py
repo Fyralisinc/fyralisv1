@@ -65,10 +65,13 @@ from fyralis.semantic_loop import (
     ObjectLocalStateContext,
     ObjectLocalStateEntryContext,
     ObjectLocalStateEntryHandle,
+    ProtocolIssue,
     RunCapability,
     RunMode,
+    SemanticIssue,
     SemanticModelProtocolError,
     SemanticPhase,
+    SemanticRepairScope,
     SemanticSignalType,
     SemanticToolName,
     SemanticTurnRequest,
@@ -195,19 +198,172 @@ def _inline_request() -> SemanticTurnRequest:
     )
 
 
-def test_v34_schema_and_parser_forbid_terminal_search() -> None:
+def test_v35_schema_requires_exact_trigger_coverage_and_forbids_terminal_search() -> None:
     request = _inline_request()
     schema = _strict_output_schema(request)
     assert "search_memory" not in json.dumps(schema)
+    assert schema["required"] == ["calls", "considered_evidence_handles"]
+    coverage = schema["properties"]["considered_evidence_handles"]
+    assert coverage == {
+        "type": "array",
+        "items": {"type": "string", "enum": ["e1"]},
+        "minItems": 1,
+        "maxItems": 1,
+    }
     with pytest.raises(ValueError, match="not allowed"):
         _parse_transport_response(
             request,
-            b'{"calls":[{"tool":"search_memory","questions":["missing fact"]}]}',
+            b'{"calls":[{"tool":"search_memory","questions":["missing fact"]}],'
+            b'"considered_evidence_handles":["e1"]}',
         )
 
 
-def test_v34_structurally_accepts_dynamic_evidence_but_parser_keeps_it_untrusted() -> None:
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"calls": [{"tool": "no_change", "reason": "reviewed"}]},
+        {
+            "calls": [{"tool": "no_change", "reason": "reviewed"}],
+            "considered_evidence_handles": [],
+        },
+        {
+            "calls": [{"tool": "no_change", "reason": "reviewed"}],
+            "considered_evidence_handles": ["e1", "e1"],
+        },
+        {
+            "calls": [{"tool": "no_change", "reason": "reviewed"}],
+            "considered_evidence_handles": ["invented"],
+        },
+    ],
+)
+def test_v35_parser_rejects_missing_duplicate_or_invented_trigger_coverage(
+    payload: dict[str, object],
+) -> None:
+    with pytest.raises(SemanticModelProtocolError, match="evidence_coverage_incomplete"):
+        _parse_transport_response(_inline_request(), json.dumps(payload).encode())
+
+
+def test_v35_parser_accepts_complete_trigger_coverage() -> None:
+    response = _parse_transport_response(
+        _inline_request(),
+        b'{"calls":[{"tool":"no_change","reason":"reviewed"}],'
+        b'"considered_evidence_handles":["e1"]}',
+    )
+
+    assert isinstance(response.calls[0], NoChangeCall)
+
+
+def test_v35_rejects_trigger_coverage_outside_model_visible_authority() -> None:
+    request = _inline_request().model_copy(update={"model_evidence_handles": ()})
+
+    with pytest.raises(ValueError, match="outside the model-visible authority"):
+        _strict_output_schema(request)
+    with pytest.raises(ValueError, match="outside the model-visible authority"):
+        CodexCliProvider(CodexCliConfig()).render_payload(request)
+
+
+def test_v35_protocol_correction_still_requires_complete_trigger_coverage() -> None:
+    request = _inline_request().model_copy(
+        update={
+            "phase": SemanticPhase.PROTOCOL_CORRECTION,
+            "protocol_issues": (ProtocolIssue(code="evidence_coverage_incomplete"),),
+        }
+    )
+
+    with pytest.raises(SemanticModelProtocolError, match="evidence_coverage_incomplete"):
+        _parse_transport_response(
+            request,
+            b'{"calls":[{"tool":"no_change","reason":"reviewed"}]}',
+        )
+
+    response = _parse_transport_response(
+        request,
+        b'{"calls":[{"tool":"no_change","reason":"reviewed"}],'
+        b'"considered_evidence_handles":["e1"]}',
+    )
+    assert isinstance(response.calls[0], NoChangeCall)
+
+
+def test_v35_partial_semantic_repair_is_exempt_from_full_batch_coverage() -> None:
+    invalid = NoChangeCall(reason="needs bounded correction")
+    request = _inline_request().model_copy(
+        update={
+            "phase": SemanticPhase.SEMANTIC_REPAIR,
+            "capabilities": frozenset({RunCapability.OBJECT_STATE}),
+            "allowed_tools": (SemanticToolName.NO_CHANGE,),
+            "remaining_search_rounds": 0,
+            "repair_scope": SemanticRepairScope(
+                original_ordinals=(1,),
+                invalid_calls=(invalid,),
+                issues=(SemanticIssue(code="synthetic_repair"),),
+                allowed_replacement_tools=(SemanticToolName.NO_CHANGE,),
+            ),
+        }
+    )
+
+    schema = _strict_output_schema(request)
+    assert schema["required"] == ["calls"]
+    assert "considered_evidence_handles" not in schema["properties"]
+    assert "required_evidence_coverage_handles" not in CodexCliProvider(
+        CodexCliConfig()
+    ).render_payload(request)
+    rendered = CodexCliProvider(
+        CodexCliConfig(),
+        code_search_v2_executor=lambda value: SimpleNamespace(
+            model_dump=lambda **_: {"needs": len(value.needs), "excerpts": []}
+        ),
+    ).render_prompt(request)
+    assert "bounded semantic repair replaces only rejected calls" in rendered
+    assert "Copy `required_evidence_coverage_handles` exactly" not in rendered
+    response = _parse_transport_response(
+        request,
+        b'{"calls":[{"tool":"no_change","reason":"bounded correction"}]}',
+    )
+    assert isinstance(response.calls[0], NoChangeCall)
+
+
+def test_v35_parser_requires_canonical_coverage_order_for_plural_triggers() -> None:
     request = _inline_request()
+    second = RunHandle(kind=HandleKind.EVIDENCE, token="e2")
+    source = request.context.visible_evidence[0]
+    context = request.context.model_copy(
+        update={
+            "trigger": request.context.trigger.model_copy(
+                update={"evidence_handles": (second, *request.context.trigger.evidence_handles)}
+            ),
+            "visible_evidence": (
+                *request.context.visible_evidence,
+                source.model_copy(update={"handle": second, "source_locator": "synthetic://e2"}),
+            ),
+        }
+    )
+    plural = request.model_copy(
+        update={
+            "context": context,
+            "model_evidence_handles": (second, *request.model_evidence_handles),
+        }
+    )
+
+    with pytest.raises(SemanticModelProtocolError, match="evidence_coverage_incomplete"):
+        _parse_transport_response(
+            plural,
+            b'{"calls":[{"tool":"no_change","reason":"reviewed"}],'
+            b'"considered_evidence_handles":["e2","e1"]}',
+        )
+
+    response = _parse_transport_response(
+        plural,
+        b'{"calls":[{"tool":"no_change","reason":"reviewed"}],'
+        b'"considered_evidence_handles":["e1","e2"]}',
+    )
+    assert isinstance(response.calls[0], NoChangeCall)
+
+
+def test_v35_structurally_accepts_dynamic_evidence_but_parser_keeps_it_untrusted() -> None:
+    request = _inline_request()
+    assert CodexCliProvider(CodexCliConfig()).render_payload(request)[
+        "required_evidence_coverage_handles"
+    ] == ["e1"]
     discovered = "h_0123456789abcdef01234567"
     call = _parse_transport_call(
         request,
@@ -238,7 +394,8 @@ def test_inline_provider_uses_invocation_local_private_mcp_without_leaking_token
         del workspace, timeout
         observed.update(command=command, prompt=prompt, environment=environment)
         _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
+            '"considered_evidence_handles":["e1"]}',
             encoding="utf-8",
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -274,7 +431,8 @@ def test_inline_provider_selects_only_evidence_scoped_v2_code_tool() -> None:
         del timeout, environment
         observed.update(command=command, prompt=prompt)
         _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
+            '"considered_evidence_handles":["e1"]}',
             encoding="utf-8",
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -315,7 +473,8 @@ def test_inline_provider_builds_v2_code_executor_from_the_exact_turn() -> None:
         del prompt, timeout, environment
         observed["command"] = command
         _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
+            '"considered_evidence_handles":["e1"]}',
             encoding="utf-8",
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -353,7 +512,8 @@ def test_required_code_search_fails_closed_when_model_skips_tool() -> None:
     def tool_runner(command, prompt, workspace, timeout, environment):  # type: ignore[no-untyped-def]
         del prompt, timeout, environment
         _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
+            '"considered_evidence_handles":["e1"]}',
             encoding="utf-8",
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -446,7 +606,8 @@ def test_inline_provider_model_can_request_code_and_receive_exact_context() -> N
         )
         asyncio.run(request_code(url, next(iter(environment.values()))))
         _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
+            '"considered_evidence_handles":["e1"]}',
             encoding="utf-8",
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -503,7 +664,8 @@ def test_inline_provider_keeps_one_private_server_alive_for_repeated_search_call
         url = url_setting.split("=", 1)[1].strip('"')
         asyncio.run(call_twice(url, next(iter(environment.values()))))
         _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}],'
+            '"considered_evidence_handles":["e1"]}',
             encoding="utf-8",
         )
         return subprocess.CompletedProcess(command, 0, stdout="", stderr="")

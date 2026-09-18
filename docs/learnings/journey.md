@@ -17235,3 +17235,33 @@ Lifecycle accounting:
 - Schema/migration/dependency/configuration: unchanged.
 - Deferred: owner decision on code-investigation versus broad batch coverage before any model-layer
   semantic change; any further model run requires new explicit authority.
+
+## 2026-09-18 — Completed GH-K30 provider-free trigger-Evidence coverage
+
+After reviewing GH-K29's targeted improvement and batch omission, the owner selected the smallest
+single-turn correction. Tests first established a versioned v53/v35 wire contract: complete inline
+responses receive the canonical frozen trigger handle list and must return it exactly after review.
+Missing, duplicate, reordered and invented acknowledgements fail into the existing bounded
+protocol-correction path; correction responses remain subject to the same rule. Partial semantic
+repair is explicitly exempt because valid sibling calls are already frozen.
+
+The acknowledgement does not require one State entry per trigger and changes no materiality,
+admission or batching rule. Focused provider, prompt and company-trial tests pass. A broader
+semantic/provider/architecture run is explicitly non-green on two pre-existing repository-state
+failures: a missing preserved company-year artifact and a stale `signal-types-v5` expectation
+against the current v6 catalog. No failure involved the v35 contract, and no model call ran.
+
+Lifecycle accounting:
+
+- Added: exact trigger-coverage schema/parser checks, correction and semantic-repair tests, decision,
+  plan record, reusable lesson and closeout report.
+- Modified: current inline prompt and protocol versions plus provider payload/output wire.
+- Superseded: v52/v34 as the current inline execution contract; historical receipts and artifacts
+  remain unchanged.
+- Retired or deleted: no runtime path, persistence contract or historical evidence.
+- Preserved: single-turn Think batching, Search selection, State admission, semantic repair,
+  canonical Evidence, GitHub custody/graphs and every production/model gate.
+- Schema/migration/dependency/configuration: no database schema, migration, runtime dependency or
+  deployed configuration change.
+- Deferred: any live quality comparison requires fresh explicit model-egress and call authority;
+  unrelated baseline failures retain their existing ownership.

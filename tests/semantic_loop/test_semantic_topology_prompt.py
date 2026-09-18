@@ -104,7 +104,7 @@ def test_state_only_contract_versions_advance_for_lifecycle_neutral_direct_state
     assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v33"
 
 
-def test_v52_preserves_state_purpose_and_uses_in_session_search_guidance() -> None:
+def test_v53_preserves_state_purpose_search_and_complete_trigger_coverage() -> None:
     config = SemanticExecutionConfig(
         prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
         protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
@@ -116,12 +116,15 @@ def test_v52_preserves_state_purpose_and_uses_in_session_search_guidance() -> No
         allowed_tools=(SemanticToolName.SEARCH_MEMORY, SemanticToolName.UPDATE_OBJECT_STATE),
     )
 
-    assert INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v52"
-    assert INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v34"
+    assert INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION == "semantic-object-state-only-v53"
+    assert INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v35"
     assert prompt.startswith("Maintain Fyralis's current Object State")
     assert "call the private `search_memory` tool" in prompt
     assert "Review the returned grounded Evidence" in prompt
     assert "Never return Search as the final result" in prompt
+    assert "return to every trigger Evidence" in prompt
+    assert "considered_evidence_handles" in prompt
+    assert "Except during bounded semantic repair" in prompt
     assert "emit only `search_memory`" not in prompt
 
 
@@ -325,6 +328,16 @@ def test_multi_call_repair_guidance_preserves_each_precise_diagnostic() -> None:
 
     assert "call_8: The proposed language contains unresolved reference span(s): Its" in prompt
     assert "call_16: Choose only issued Object handles in focus_objects" in prompt
+
+
+def test_evidence_coverage_correction_requires_complete_trigger_review() -> None:
+    prompt = trusted_instructions(
+        RunMode.ASSIMILATE,
+        "evidence_coverage_incomplete",
+    )
+
+    assert "Review every trigger Evidence" in prompt
+    assert "copy that exact canonical list into considered_evidence_handles" in prompt
 
 
 def test_state_revision_repair_preserves_predecessor_meaning_by_switching_to_extend() -> None:

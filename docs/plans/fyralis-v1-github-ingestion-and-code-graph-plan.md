@@ -2864,3 +2864,23 @@ Therefore GH-K29 proves that exact code context can improve a selected implement
 does not prove overall Think-quality uplift for a mixed six-Evidence batch. Any change intended to
 preserve broad batch coverage while investigating code is a model-layer semantic or scheduling
 decision and remains owner-gated. Production activation and further model runs remain unauthorized.
+
+## 95. GH-K30 provider-free trigger-Evidence coverage contract
+
+The owner selected a wire-level coverage acknowledgement instead of splitting batches or changing
+State semantics. The current inline State-only prompt/protocol advances from v52/v34 to v53/v35.
+Every complete investigation, finalization and protocol-correction response receives the canonical
+sorted frozen trigger handles in `required_evidence_coverage_handles` and must return that exact
+list in `considered_evidence_handles` after reviewing the batch. Missing, duplicate, reordered or
+invented entries fail closed through the existing bounded protocol-correction path.
+
+This field proves only that the response claims to have considered every issued trigger. It neither
+requires one State write per Evidence record nor changes materiality, admission, batching,
+retrieval, routing or persistence. Semantic repair remains exempt because it is a partial response
+whose accepted siblings are already frozen. The response schema restricts members and cardinality;
+the trusted parser additionally enforces uniqueness and canonical order.
+
+GH-K30 is provider-free. It adds no model call, source read, database change, migration, dependency,
+production route or activation. Historical v52/v34 artifacts remain evidence. A later live
+comparison may measure whether the contract improves whole-batch output, but only under fresh
+explicit model-egress and call-budget authority.
