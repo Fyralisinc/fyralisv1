@@ -6230,3 +6230,17 @@ exact acknowledgement after tool use. Validate it after every retrieval route ha
 protocol corrections, not inside one search tool. Do not equate acknowledgement with one mutation
 per signal: immaterial, redundant or already-represented Evidence may correctly produce no State
 write. Keep partial semantic repairs exempt because their valid siblings are frozen elsewhere.
+
+## LRN-20260918-CODE-INDEX-55 — Parser breadth and graph authority are separate responsibilities
+
+A generic code splitter can provide broad maintained language support without becoming the owner of
+Repository truth. CocoIndex's language detection and recursive splitting address blob parsing, while
+Fyralis still needs exact GitHub snapshots, immutable generation membership, atomic promotion, PR
+overlays, access checks and retrieval provenance. Using the dependency's incremental engine as the
+publication authority would conflate those responsibilities and weaken exact-commit semantics.
+
+Future guardrail: integrate parser frameworks through a source-independent, exact-versioned
+blob-analysis contract. Never accept tenant, Repository, commit or access facts from the parser.
+Qualify determinism, Unicode spans, fallback behavior and required language breadth before runtime
+composition, then delete the losing generic path after parity and scale gates rather than retaining
+two accidental architectures.

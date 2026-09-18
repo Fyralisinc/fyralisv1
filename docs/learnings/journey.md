@@ -6,6 +6,11 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-18
+- The CocoIndex migration is at CX-0 only. A versioned source-independent blob/chunk contract and
+  immutable eight-language/fallback qualification corpus pass against exact-pinned CocoIndex
+  `1.0.23` with usage tracking disabled. CocoIndex remains a development-only qualification
+  dependency; the existing owned extractor is still the sole runtime path, and no generation,
+  retrieval, persistence, GitHub, model or production composition changed.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17265,3 +17270,34 @@ Lifecycle accounting:
   deployed configuration change.
 - Deferred: any live quality comparison requires fresh explicit model-egress and call authority;
   unrelated baseline failures retain their existing ownership.
+
+## 2026-09-18 — CX-0 generic code-chunk contract and CocoIndex qualification complete
+
+The project/change owner corrected the long-run language-support boundary and approved CocoIndex
+Core as the proposed generic splitting dependency while retaining Fyralis graph authority. Tests
+first introduced a strict `CodeBlobAnalysisV1`/`ExtractedCodeChunkV1` contract. It binds complete
+blob digest and byte size, exact Unicode character and UTF-8 byte spans, line/column positions,
+content-addressed chunk identity, extraction capability, extractor version and policy digest. The
+contract deliberately carries no tenant, Repository, commit, access, generation, Evidence or Think
+authority.
+
+Exact-pinned CocoIndex `1.0.23` is present only in the development dependency group for this
+qualification. Anonymous usage tracking is disabled before import. An immutable corpus covering
+Python, Rust, Go, TypeScript, Java, Solidity, HCL and unknown-language fallback proves deterministic
+replay, expected detection/capability, exact source reconstruction and preservation of required
+implementation fragments. Runtime source does not import CocoIndex, and the owned extractor remains
+the only active path.
+
+Lifecycle accounting:
+
+- Added: public blob/chunk contracts, canonical serialization/source validation, a cross-language
+  fixture, dependency qualification tests, public-contract snapshot entries and CX records.
+- Modified: development dependencies and documentation only outside the new public contracts.
+- Superseded: the assumption that the three-language owned extractor is the long-run generic
+  strategy; it is not yet superseded as the active runtime implementation.
+- Retired or deleted: nothing in CX-0.
+- Preserved: exact GitHub snapshots, current graph generations, PR overlays, access, retrieval,
+  Evidence/State/Think behavior, migrations, production configuration and historical artifacts.
+- Schema/migration/configuration: unchanged; CocoIndex is not in a runtime extra or deployed image.
+- Deferred: CX-1 networkless adapter, CX-2 composition/parity, CX-3 representative scale/retrieval
+  qualification, deletion of the losing generic path, and every provider/model/production gate.

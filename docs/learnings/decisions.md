@@ -9725,3 +9725,26 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   schema, migration, dependency, ingestion, retrieval-ranking or model-call change. Whether this
   acknowledgement improves live output quality remains a separate explicitly authorized model
   qualification.
+
+## DEC-20260918-336 — Use CocoIndex Core for generic splitting, not Fyralis authority
+
+- Status: accepted by the project/change owner; CX-0 contract and provider-free qualification
+  implemented. Runtime composition remains unauthorized until the later CX gates pass.
+- Context: Fyralis must support companies with heterogeneous and presently unknown language
+  portfolios. Maintaining an owned language grammar and splitter matrix as the generic product
+  path would make language breadth a permanent Fyralis responsibility. CocoIndex Core already
+  supplies maintained filename-based language detection and Tree-sitter-backed recursive splitting,
+  but its component update and local-state model does not establish Fyralis's exact-commit,
+  tenant/access or atomic-generation authority.
+- Decision: use exact-pinned Apache-2.0 CocoIndex Core as the proposed generic language-detection
+  and code-splitting primitive behind a narrow blob-analysis contract. Fyralis continues to own
+  GitHub acquisition, exact snapshots, immutable generation staging and promotion, PR overlays,
+  graph identity, retrieval authorization and Think composition. Do not adopt CocoIndex Code or
+  Code Plus, and do not use the CocoIndex incremental engine as Fyralis's generation control plane.
+- Reason: this assigns generic parser breadth to a maintained open-source dependency without
+  weakening Fyralis's source, snapshot, access or publication guarantees.
+- Consequences: CX-0 pins CocoIndex only for development qualification. The current owned extractor
+  remains the sole runtime path until a networkless adapter, parity composition and scale/retrieval
+  gates pass. The losing generic path must then be deleted; language-specific enrichment survives
+  only when measured value and an explicit capability label justify it. No model call, schema,
+  migration, provider access or production activation is authorized by this decision.

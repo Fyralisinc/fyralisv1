@@ -1140,6 +1140,163 @@
       "evidence_id"
     ]
   },
+  "fyralis.code_index.types.CodeBlobAnalysisV1": {
+    "$defs": {
+      "CodeChunkExtractionModeV1": {
+        "enum": [
+          "syntax_aware",
+          "separator_fallback"
+        ],
+        "title": "CodeChunkExtractionModeV1",
+        "type": "string"
+      },
+      "ExtractedCodeChunkV1": {
+        "additionalProperties": false,
+        "properties": {
+          "chunk_id": {
+            "pattern": "^xchunk_v1_[a-f0-9]{64}$",
+            "title": "Chunk Id",
+            "type": "string"
+          },
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "end_byte_offset": {
+            "minimum": 1,
+            "title": "End Byte Offset",
+            "type": "integer"
+          },
+          "end_char_offset": {
+            "minimum": 1,
+            "title": "End Char Offset",
+            "type": "integer"
+          },
+          "end_column": {
+            "minimum": 1,
+            "title": "End Column",
+            "type": "integer"
+          },
+          "end_line": {
+            "minimum": 1,
+            "title": "End Line",
+            "type": "integer"
+          },
+          "start_byte_offset": {
+            "minimum": 0,
+            "title": "Start Byte Offset",
+            "type": "integer"
+          },
+          "start_char_offset": {
+            "minimum": 0,
+            "title": "Start Char Offset",
+            "type": "integer"
+          },
+          "start_column": {
+            "minimum": 1,
+            "title": "Start Column",
+            "type": "integer"
+          },
+          "start_line": {
+            "minimum": 1,
+            "title": "Start Line",
+            "type": "integer"
+          },
+          "text": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunk_id",
+          "start_line",
+          "start_column",
+          "end_line",
+          "end_column",
+          "start_char_offset",
+          "end_char_offset",
+          "start_byte_offset",
+          "end_byte_offset",
+          "content_digest",
+          "text"
+        ],
+        "title": "ExtractedCodeChunkV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "blob_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Blob Digest",
+        "type": "string"
+      },
+      "chunking_policy_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Chunking Policy Digest",
+        "type": "string"
+      },
+      "chunks": {
+        "items": {
+          "$ref": "#/$defs/ExtractedCodeChunkV1"
+        },
+        "title": "Chunks",
+        "type": "array"
+      },
+      "detected_language": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Detected Language"
+      },
+      "extraction_mode": {
+        "$ref": "#/$defs/CodeChunkExtractionModeV1"
+      },
+      "extractor_id": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Extractor Id",
+        "type": "string"
+      },
+      "extractor_version": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Extractor Version",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "code-blob-analysis-v1",
+        "default": "code-blob-analysis-v1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "source_byte_size": {
+        "minimum": 0,
+        "title": "Source Byte Size",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "blob_digest",
+      "source_byte_size",
+      "detected_language",
+      "extraction_mode",
+      "extractor_id",
+      "extractor_version",
+      "chunking_policy_digest",
+      "chunks"
+    ]
+  },
   "fyralis.code_index.types.CodeChunkV1": {
     "additionalProperties": false,
     "properties": {
@@ -2646,6 +2803,80 @@
       "language",
       "qualified_name",
       "symbol_kind"
+    ]
+  },
+  "fyralis.code_index.types.ExtractedCodeChunkV1": {
+    "additionalProperties": false,
+    "properties": {
+      "chunk_id": {
+        "pattern": "^xchunk_v1_[a-f0-9]{64}$",
+        "title": "Chunk Id",
+        "type": "string"
+      },
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "end_byte_offset": {
+        "minimum": 1,
+        "title": "End Byte Offset",
+        "type": "integer"
+      },
+      "end_char_offset": {
+        "minimum": 1,
+        "title": "End Char Offset",
+        "type": "integer"
+      },
+      "end_column": {
+        "minimum": 1,
+        "title": "End Column",
+        "type": "integer"
+      },
+      "end_line": {
+        "minimum": 1,
+        "title": "End Line",
+        "type": "integer"
+      },
+      "start_byte_offset": {
+        "minimum": 0,
+        "title": "Start Byte Offset",
+        "type": "integer"
+      },
+      "start_char_offset": {
+        "minimum": 0,
+        "title": "Start Char Offset",
+        "type": "integer"
+      },
+      "start_column": {
+        "minimum": 1,
+        "title": "Start Column",
+        "type": "integer"
+      },
+      "start_line": {
+        "minimum": 1,
+        "title": "Start Line",
+        "type": "integer"
+      },
+      "text": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "chunk_id",
+      "start_line",
+      "start_column",
+      "end_line",
+      "end_column",
+      "start_char_offset",
+      "end_char_offset",
+      "start_byte_offset",
+      "end_byte_offset",
+      "content_digest",
+      "text"
     ]
   },
   "fyralis.connectors.document_runtime.DocumentCheckpoint": {

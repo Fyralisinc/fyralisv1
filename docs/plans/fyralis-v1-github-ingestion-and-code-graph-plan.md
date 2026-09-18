@@ -2884,3 +2884,37 @@ GH-K30 is provider-free. It adds no model call, source read, database change, mi
 production route or activation. Historical v52/v34 artifacts remain evidence. A later live
 comparison may measure whether the contract improves whole-batch output, but only under fresh
 explicit model-egress and call-budget authority.
+
+## 96. CX-0 generic code-chunk contract and CocoIndex qualification
+
+The project/change owner corrected the product boundary on 2026-09-18: Fyralis must support
+companies with heterogeneous and presently unknown language portfolios, so the three-language
+owned extractor cannot remain the generic product strategy. The replacement keeps Fyralis's exact
+GitHub snapshot, immutable generation, atomic promotion, PR overlay, graph, access, retrieval and
+Think boundaries. It evaluates Apache-2.0 CocoIndex Core only as the maintained language detection
+and generic splitting primitive; it does not adopt the open-source developer CLI or commercially
+licensed Code Plus service, and it does not delegate Fyralis generation publication to CocoIndex's
+incremental engine.
+
+CX-0 freezes `CodeBlobAnalysisV1` and `ExtractedCodeChunkV1` as source-independent, blob-scoped
+outputs. The contract binds UTF-8 byte and Python-character spans, one-based line/column positions,
+content and policy digests, deterministic source ordering, exact extractor identity and an explicit
+`syntax_aware` or `separator_fallback` capability. It deliberately contains no tenant, Repository,
+commit, access, Evidence, graph-generation or model authority; later composition supplies those
+trusted facts. Source validation proves every stored span reconstructs exact Unicode text and the
+analysis matches the complete source digest and byte size.
+
+The immutable qualification corpus covers Python, Rust, Go, TypeScript, Java, Solidity, HCL and an
+unknown-language fallback. CocoIndex `1.0.23` is exact-pinned in the development group only, with
+anonymous usage tracking disabled before import. Deterministic replay, language detection, exact
+positions, source reconstruction and required implementation fragments pass. This is dependency
+and extraction-contract evidence, not a runtime adapter, storage migration, generic-path cutover,
+large-repository result or production claim.
+
+CX-1 may move the exact dependency from development qualification to a code-index optional runtime
+extra only after adding the networkless production adapter and the same gates. The current owned
+extractor remains the sole runtime path until CX-2 composition and parity pass. It is a temporary
+comparison path owned by the GitHub extraction migration: after CX-3 scale/retrieval qualification,
+the losing generic path must be deleted. Language-specific symbol enrichment may survive only when
+its measured retrieval value and capability label are explicit; otherwise its code and direct
+grammar dependency are removed. Historical receipts and reports remain evidence.

@@ -14,6 +14,7 @@ Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 CommitSha = Annotated[str, Field(pattern=r"^[a-f0-9]{40}$")]
 GenerationId = Annotated[str, Field(pattern=r"^gix_v1_[a-f0-9]{64}$")]
 ChunkId = Annotated[str, Field(pattern=r"^chunk_v1_[a-f0-9]{64}$")]
+ExtractedChunkId = Annotated[str, Field(pattern=r"^xchunk_v1_[a-f0-9]{64}$")]
 SymbolId = Annotated[str, Field(pattern=r"^symbol_v1_[a-f0-9]{64}$")]
 EdgeId = Annotated[str, Field(pattern=r"^edge_v1_[a-f0-9]{64}$")]
 ReferenceId = Annotated[str, Field(pattern=r"^reference_v1_[a-f0-9]{64}$")]
@@ -61,6 +62,11 @@ class CodeNodeKindV1(StrEnum):
     WORKFLOW = "workflow"
 
 
+class CodeChunkExtractionModeV1(StrEnum):
+    SYNTAX_AWARE = "syntax_aware"
+    SEPARATOR_FALLBACK = "separator_fallback"
+
+
 class CodeNodeReferenceV1(Contract):
     node_kind: CodeNodeKindV1
     node_key: NonBlank
@@ -94,6 +100,170 @@ def _validate_repository_relative_path(value: str) -> str:
     ):
         raise ValueError("code path must be a normalized repository-relative path")
     return value
+
+
+_EXTRACTED_CHUNK_ID_DOMAIN_V1 = b"fyralis-extracted-code-chunk-v1\x00"
+
+
+def derive_extracted_code_chunk_id_v1(
+    *,
+    blob_digest: str,
+    chunking_policy_digest: str,
+    start_byte_offset: int,
+    end_byte_offset: int,
+    content_digest: str,
+) -> str:
+    digests = (blob_digest, chunking_policy_digest, content_digest)
+    if any(re.fullmatch(r"[a-f0-9]{64}", value) is None for value in digests):
+        raise ValueError("extracted code chunk ID requires lowercase SHA-256 digests")
+    if start_byte_offset < 0 or end_byte_offset <= start_byte_offset:
+        raise ValueError("extracted code chunk ID requires an ordered non-empty byte span")
+    identity = json.dumps(
+        {
+            "blob_digest": blob_digest,
+            "chunking_policy_digest": chunking_policy_digest,
+            "content_digest": content_digest,
+            "end_byte_offset": end_byte_offset,
+            "start_byte_offset": start_byte_offset,
+        },
+        allow_nan=False,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+    digest = hashlib.sha256(_EXTRACTED_CHUNK_ID_DOMAIN_V1 + identity).hexdigest()
+    return f"xchunk_v1_{digest}"
+
+
+class ExtractedCodeChunkV1(Contract):
+    chunk_id: ExtractedChunkId
+    start_line: PositiveInteger
+    start_column: PositiveInteger
+    end_line: PositiveInteger
+    end_column: PositiveInteger
+    start_char_offset: NonNegativeInteger
+    end_char_offset: PositiveInteger
+    start_byte_offset: NonNegativeInteger
+    end_byte_offset: PositiveInteger
+    content_digest: Sha256Hex
+    text: NonBlank
+
+    @model_validator(mode="after")
+    def span_digest_and_id_are_coherent(self) -> "ExtractedCodeChunkV1":
+        if self.end_char_offset <= self.start_char_offset:
+            raise ValueError("extracted code chunk character span must be non-empty and ordered")
+        if self.end_byte_offset <= self.start_byte_offset:
+            raise ValueError("extracted code chunk byte span must be non-empty and ordered")
+        if (self.end_line, self.end_column) <= (self.start_line, self.start_column):
+            raise ValueError("extracted code chunk source position must be non-empty and ordered")
+        if self.end_char_offset - self.start_char_offset != len(self.text):
+            raise ValueError("extracted code chunk character span does not match its text")
+        encoded = self.text.encode("utf-8")
+        if self.end_byte_offset - self.start_byte_offset != len(encoded):
+            raise ValueError("extracted code chunk byte span does not match its UTF-8 text")
+        if hashlib.sha256(encoded).hexdigest() != self.content_digest:
+            raise ValueError("extracted code chunk content digest does not match its text")
+        return self
+
+
+class CodeBlobAnalysisV1(Contract):
+    schema_version: Literal["code-blob-analysis-v1"] = "code-blob-analysis-v1"
+    blob_digest: Sha256Hex
+    source_byte_size: NonNegativeInteger
+    detected_language: NonBlank | None
+    extraction_mode: CodeChunkExtractionModeV1
+    extractor_id: NonBlank
+    extractor_version: NonBlank
+    chunking_policy_digest: Sha256Hex
+    chunks: tuple[ExtractedCodeChunkV1, ...]
+
+    @field_validator("detected_language")
+    @classmethod
+    def detected_language_is_canonical(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if re.fullmatch(r"[a-z][a-z0-9_+.-]*", value) is None:
+            raise ValueError("detected code language must be a canonical lowercase identifier")
+        return value
+
+    @model_validator(mode="after")
+    def extraction_capability_and_chunks_are_coherent(self) -> "CodeBlobAnalysisV1":
+        if (
+            self.extraction_mode is CodeChunkExtractionModeV1.SYNTAX_AWARE
+            and self.detected_language is None
+        ):
+            raise ValueError("syntax-aware extraction requires a detected language")
+        keys = [
+            (chunk.start_char_offset, chunk.end_char_offset, chunk.chunk_id)
+            for chunk in self.chunks
+        ]
+        if keys != sorted(keys):
+            raise ValueError("extracted code chunks must be in deterministic source order")
+        if len({chunk.chunk_id for chunk in self.chunks}) != len(self.chunks):
+            raise ValueError("extracted code chunk IDs must be unique")
+        for chunk in self.chunks:
+            expected = derive_extracted_code_chunk_id_v1(
+                blob_digest=self.blob_digest,
+                chunking_policy_digest=self.chunking_policy_digest,
+                start_byte_offset=chunk.start_byte_offset,
+                end_byte_offset=chunk.end_byte_offset,
+                content_digest=chunk.content_digest,
+            )
+            if chunk.chunk_id != expected:
+                raise ValueError("extracted code chunk ID does not match its analysis identity")
+        return self
+
+
+def canonical_code_blob_analysis_bytes_v1(analysis: CodeBlobAnalysisV1) -> bytes:
+    if type(analysis) is not CodeBlobAnalysisV1:
+        raise TypeError("analysis serializer requires exact CodeBlobAnalysisV1")
+    validated = CodeBlobAnalysisV1.model_validate(analysis.model_dump(mode="python"), strict=True)
+    return json.dumps(
+        validated.model_dump(mode="json"),
+        allow_nan=False,
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+
+
+def _line_and_column_at_char_offset(source: str, offset: int) -> tuple[int, int]:
+    prefix = source[:offset]
+    last_newline = prefix.rfind("\n")
+    return prefix.count("\n") + 1, offset - last_newline
+
+
+def validate_code_blob_analysis_source_v1(
+    analysis: CodeBlobAnalysisV1,
+    source: str,
+) -> None:
+    if type(analysis) is not CodeBlobAnalysisV1:
+        raise TypeError("source validation requires exact CodeBlobAnalysisV1")
+    if type(source) is not str:
+        raise TypeError("code blob source must be exact str")
+    validated = CodeBlobAnalysisV1.model_validate(analysis.model_dump(mode="python"), strict=True)
+    source_bytes = source.encode("utf-8")
+    if hashlib.sha256(source_bytes).hexdigest() != validated.blob_digest:
+        raise ValueError("code blob analysis source digest does not match")
+    if len(source_bytes) != validated.source_byte_size:
+        raise ValueError("code blob analysis source byte size does not match")
+    for chunk in validated.chunks:
+        if source[chunk.start_char_offset : chunk.end_char_offset] != chunk.text:
+            raise ValueError("extracted code chunk source text does not match character span")
+        if source_bytes[chunk.start_byte_offset : chunk.end_byte_offset] != chunk.text.encode(
+            "utf-8"
+        ):
+            raise ValueError("extracted code chunk source text does not match byte span")
+        if _line_and_column_at_char_offset(source, chunk.start_char_offset) != (
+            chunk.start_line,
+            chunk.start_column,
+        ):
+            raise ValueError("extracted code chunk start position does not match source")
+        if _line_and_column_at_char_offset(source, chunk.end_char_offset) != (
+            chunk.end_line,
+            chunk.end_column,
+        ):
+            raise ValueError("extracted code chunk end position does not match source")
 
 
 class CodeIndexGenerationIdentityV1(Contract):

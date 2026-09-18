@@ -51,6 +51,8 @@ from fyralis.code_index.tree_sitter import (
     StructuralAnalysisV1,
 )
 from fyralis.code_index.types import (
+    CodeBlobAnalysisV1,
+    CodeChunkExtractionModeV1,
     CodeChunkV1,
     CodeEdgeAuthorityV1,
     CodeEdgeRelationshipV1,
@@ -70,8 +72,12 @@ from fyralis.code_index.types import (
     CodeRepositoryMappingV1,
     CodeSearchHitV1,
     CodeSymbolV1,
+    ExtractedCodeChunkV1,
+    canonical_code_blob_analysis_bytes_v1,
     canonical_code_index_generation_identity_bytes_v1,
     derive_code_index_generation_id_v1,
+    derive_extracted_code_chunk_id_v1,
+    validate_code_blob_analysis_source_v1,
 )
 
 __all__ = [
@@ -98,6 +104,8 @@ __all__ = [
     "SCIP_PYTHON_INDEXER_MATRIX_DIGEST_V1",
     "SCIP_PYTHON_NPM_TARBALL_SHA256_V1",
     "SCIP_PYTHON_VERSION_V1",
+    "CodeBlobAnalysisV1",
+    "CodeChunkExtractionModeV1",
     "CodeChunkV1",
     "CodeEdgeAuthorityV1",
     "CodeEdgeRelationshipV1",
@@ -122,6 +130,7 @@ __all__ = [
     "CodeSearchHitV1",
     "CodeSymbolV1",
     "DeclaredDependencyV1",
+    "ExtractedCodeChunkV1",
     "GoStructuralAnalyzerV1",
     "ManifestDependencyAnalysisV1",
     "PinnedJinaCodeEmbedderV1",
@@ -131,12 +140,15 @@ __all__ = [
     "ScipPythonImportV1",
     "StructuralAnalysisV1",
     "analyze_manifest_dependencies_v1",
+    "canonical_code_blob_analysis_bytes_v1",
     "canonical_code_embedding_input_bytes_v1",
     "canonical_code_index_generation_identity_bytes_v1",
     "derive_code_embedding_input_digest_v1",
     "derive_code_index_generation_id_v1",
     "derive_dependency_resolver_policy_digest_v1",
+    "derive_extracted_code_chunk_id_v1",
     "import_scip_python_json_v1",
     "inventory_repository_v1",
     "select_code_path_v1",
+    "validate_code_blob_analysis_source_v1",
 ]

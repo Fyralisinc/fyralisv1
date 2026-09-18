@@ -37,6 +37,7 @@ build = [
   "hatchling==1.32.0",
 ]
 dev = [
+  "cocoindex==1.0.23",
   "hypothesis>=6.130,<7",
   "mypy>=1.15,<2",
   "pytest>=8.3,<9",

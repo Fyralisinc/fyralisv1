@@ -14,6 +14,7 @@ from fyralis.answering import (
     ReleasedCitation,
 )
 from fyralis.code_index import (
+    CodeBlobAnalysisV1,
     CodeChunkV1,
     CodeEdgeV1,
     CodeFileV1,
@@ -22,6 +23,7 @@ from fyralis.code_index import (
     CodeIndexGenerationV1,
     CodeNodeReferenceV1,
     CodeSymbolV1,
+    ExtractedCodeChunkV1,
 )
 from fyralis.connectors import (
     DocumentCheckpoint,
@@ -218,6 +220,8 @@ EXPLICIT_PUBLIC_MODELS: tuple[type[BaseModel], ...] = (
     GitHubPrimaryRepositoryClaimV1,
     GitHubSecretReferenceV1,
     GitHubWorkRecordV1,
+    CodeBlobAnalysisV1,
+    ExtractedCodeChunkV1,
     CodeIndexGenerationIdentityV1,
     CodeIndexGenerationV1,
     CodeNodeReferenceV1,
