@@ -17087,3 +17087,29 @@ Lifecycle accounting:
   generation 2 is isolated local trial authority and the disposable database remains local.
 - Deferred: preflight freezing, paired control/candidate model execution, semantic adjudication,
   the unrelated default `codex_cli.py` parse failure, production custody/transport and activation.
+
+## 2026-09-18 — Completed GH-K24 overlay export and preflight freeze
+
+Reviewing the next comparison command exposed a missing handoff: exact composition registered the
+overlay durably but emitted only a content-free receipt, while the qualified comparison planner
+requires a digest-pinned private `GitHubPullCodeOverlayV1` containing the authorized Evidence ID.
+Tests first made the operator output explicit. Composition now reads back exactly one matching
+active overlay under current authority and atomically writes it with private permissions; ambiguous
+or missing registration fails closed and replay is byte-idempotent.
+
+The live PR #3 replay exported the 1,114-byte overlay contract at mode `0600` with SHA-256
+`e2189f262e2cf86c082362045bb3ecc300224ee5c7e83eca5f6ad7aeda6b2bad`. The one-batch V3 preflight
+freezes six Evidence items and 7,440 mandatory-context characters under a five-call per-arm maximum.
+No route was consumed and no model call occurred.
+
+Lifecycle accounting:
+
+- Added: one required private overlay-output argument, exact active-registration export, CLI test,
+  frozen preflight artifact and closeout report.
+- Modified: operator/runbook handoff from composition to the paired-comparison planner.
+- Superseded, retired or deleted: nothing.
+- Preserved: content-free composition receipt, durable registry, canonical Evidence, frozen routes,
+  source custody, prior artifacts and every model/production gate.
+- Schema/migration/dependency/configuration: unchanged; the export is an operator artifact only.
+- Deferred: comparison-plan preparation, two model arms, semantic adjudication, default-graph parser
+  cleanup, production custody/transport and activation.

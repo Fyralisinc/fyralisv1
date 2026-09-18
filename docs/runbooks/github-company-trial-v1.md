@@ -222,7 +222,8 @@ PYTHONPATH=src:. .venv/bin/python scripts/run_github_company_trial.py compose-pr
   --composition-receipt '/absolute/protected/github-trial/composed/repository-composition-receipt.json' \
   --composition-receipt-sha256 '<exact-sha256>' \
   --database-url-env FYRALIS_GITHUB_TRIAL_DATABASE_URL \
-  --output '/absolute/protected/github-trial/pull/overlay-composition-receipt.json'
+  --output '/absolute/protected/github-trial/pull/overlay-composition-receipt.json' \
+  --overlay-output '/absolute/protected/github-trial/pull/github-pull-code-overlay.json'
 ```
 
 The command resolves the authored PR Evidence and current open provider-lifecycle Evidence from the
@@ -230,6 +231,9 @@ canonical database; it has no Evidence-ID, lifecycle, changed-path, Repository, 
 override. It builds only provider-listed nonremoved head files as a ready graph and registers the
 effective base-minus-changed plus head-changed view.
 Its success receipt contains no source or code and reports zero model calls and Think runs.
+The separate overlay output is private authority material containing canonical Evidence IDs; keep
+it mode `0600`, digest-pin it for comparison preparation and never publish it as a content-free
+receipt.
 GitHub's Issues and Pull Requests API row IDs may differ for one PR; composition joins them only by
 the exact trusted Repository/PR locator and then revalidates native signal type, pull number,
 source-primary Repository commitment, readiness and open lifecycle.

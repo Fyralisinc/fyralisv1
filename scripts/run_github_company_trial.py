@@ -48,6 +48,7 @@ from fyralis.app.source_trial import (
     TrialSourceImportError,
     TrialThinkControlsV1,
     TrialThinkPlannerV1,
+    _atomic_receipt,
 )
 from fyralis.app.source_trial_github import GitHubTrialImporterV1
 from fyralis.code_index import (
@@ -156,6 +157,7 @@ def build_parser() -> argparse.ArgumentParser:
     overlay.add_argument("--composition-receipt-sha256", required=True)
     overlay.add_argument("--database-url-env", required=True)
     overlay.add_argument("--output", type=Path, required=True)
+    overlay.add_argument("--overlay-output", type=Path, required=True)
 
     preflight = commands.add_parser(
         "think-preflight", help="freeze the exact ready GitHub Evidence batches"
@@ -759,9 +761,10 @@ def _compose_pr_overlay(args: argparse.Namespace) -> None:
     if composition.provider_repository_id != bundle.repository_id:
         raise ValueError("GitHub PR overlay qualification and composition differ")
     connection_factory = _connect(_database_url(args.database_url_env))
+    registry = GitHubPullOverlayRegistryV1(connection_factory)
     result = GitHubPullOverlayCompositionServiceV1(
         index_builder=CodeIndexServiceV1(connection_factory),
-        overlay_registry=GitHubPullOverlayRegistryV1(connection_factory),
+        overlay_registry=registry,
         evidence_resolver=PostgresGitHubPullEvidenceResolverV1(connection_factory),
         checkout_verifier=LocalGitExactCheckoutVerifierV1(),
     ).run(
@@ -775,6 +778,19 @@ def _compose_pr_overlay(args: argparse.Namespace) -> None:
         base_checkout_root=_external(args.base_repository_root, "GitHub base checkout"),
         head_checkout_root=_external(args.head_repository_root, "GitHub head checkout"),
         receipt_path=_external(args.output, "GitHub pull overlay receipt"),
+    )
+    matches = tuple(
+        overlay
+        for overlay in registry.active_overlays(bundle.code_authority)
+        if overlay.provider_repository_id == result.provider_repository_id
+        and overlay.pull_number == result.pull_number
+        and overlay.head_generation_id == result.head_generation_id
+    )
+    if len(matches) != 1:
+        raise ValueError("GitHub pull overlay registration cannot be exported exactly")
+    _atomic_receipt(
+        _external(args.overlay_output, "GitHub pull overlay contract"),
+        matches[0],
     )
     print(
         "GitHub PR overlay composed: "

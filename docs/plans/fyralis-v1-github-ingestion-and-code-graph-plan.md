@@ -2729,3 +2729,23 @@ authorize the paired model comparison, semantic quality judgment, production tra
 activation. The default graph parsed 615 of 616 selected files; the existing
 `src/fyralis/providers/codex_cli.py` parse failure remains an explicit completeness limitation and
 prevents a whole-default-graph completeness claim, but it does not intersect either PR #3 path.
+
+## 89. GH-K24 digest-pinnable overlay export and frozen preflight
+
+The operator composition boundary now exports the exact registered `GitHubPullCodeOverlayV1` to a
+separate private immutable file in addition to its content-free composition receipt. Export reads
+back the active overlay under the same current code authority and requires exactly one matching
+Repository, pull number and head generation. A missing or ambiguous registration fails rather than
+creating a comparison artifact. Exact replay is byte-idempotent and the file is mode `0600`.
+
+This closes the artifact mismatch between GH-K21 composition and the GH-K20 comparison planner,
+which requires the overlay's issued Evidence identity to prove that the frozen batch can authorize
+that PR. The private overlay is not a public receipt and must remain protected because it contains
+canonical Evidence IDs.
+
+For PR #3, the exported overlay digest is
+`e2189f262e2cf86c082362045bb3ecc300224ee5c7e83eca5f6ad7aeda6b2bad`. A V3 Think preflight was
+frozen over all six ready Evidence items as one batch with 7,440 mandatory-context characters and a
+five-physical-call per-arm ceiling. Preflight and export made zero model calls and consumed no
+route. Preparing or executing the paired comparison remains blocked on explicit approval of model,
+reasoning effort, external content egress and the aggregate physical-call ceiling.

@@ -231,12 +231,15 @@ def test_pr_overlay_cli_requires_sealed_inputs_and_separate_exact_checkouts() ->
             "FYRALIS_TEST_DATABASE_URL",
             "--output",
             "/tmp/overlay.json",
+            "--overlay-output",
+            "/tmp/overlay-contract.json",
         ]
     )
 
     assert args.command == "compose-pr-overlay"
     assert args.base_repository_root == Path("/tmp/base")
     assert args.head_repository_root == Path("/tmp/head")
+    assert args.overlay_output == Path("/tmp/overlay-contract.json")
     assert not hasattr(args, "acknowledge_external_model_data_egress")
 
 
