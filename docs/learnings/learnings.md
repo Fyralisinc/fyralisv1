@@ -6320,3 +6320,18 @@ specific symbols and relationships as labeled optional enrichment unless a separ
 them mandatory. Version the analysis-cache policy whenever this interpretation changes, and prove
 the corrected semantics on both a synthetic disagreement and a real exact snapshot. Continue to
 report diagnostic availability separately; zero extraction failures is not a syntax-clean claim.
+
+## LRN-20260918-CODE-INDEX-62 — Freeze every snapshot class a retrieval comparison may use
+
+A paired exact-PR experiment froze only the PR-head Repository, commit and generation, but the live
+candidate legitimately requested that PR head plus default-branch context for other Evidence in the
+same batch. Runtime retrieval preserved exact provenance for both snapshot classes; the experiment
+still failed eligibility because its immutable plan had no trusted default commit/generation
+against which the additional excerpts could be verified.
+
+Future guardrail: define the experimental authority from the complete possible tool request, not
+only the claim of primary interest. If mixed default/overlay context is allowed, freeze every
+Repository/commit/generation tuple before execution and preserve which excerpts satisfied each
+need. Never relax an all-head verifier after observing a mixed result. Operational success and a
+correct target claim may be reported separately, but neither repairs controlled-comparison
+eligibility nor isolates the extractor as the cause of quality change.

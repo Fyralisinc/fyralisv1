@@ -3103,3 +3103,34 @@ This boundary does not make enrichment mandatory, change generic chunk selection
 ranking, add a migration or contact a provider/model. A failed enrichment file remains generically
 searchable but lacks that analyzer's exact symbols and structural relationships. Production SLOs,
 customer-scale coverage and decisions about broader symbol extraction remain separate gates.
+
+## 104. CX-8 post-CocoIndex live Think qualification
+
+The project/change owner authorized one paired post-CocoIndex PR #3 comparison using
+`gpt-5.6-sol` at medium reasoning, external egress of the frozen six private V1 Evidence items and
+bounded PR #3 code excerpts, with five physical calls per arm and ten aggregate. Both arms completed
+the identical batch in one clean physical call, consuming two calls total. The control made no code
+call. The candidate made one `search_code_v2` call with three needs and received 12 unique excerpts
+totaling 17,058 characters.
+
+The exact PR #3 need correctly selected both changed files from the unmerged head commit and
+generation with no base fallback. Two other needs selected exact default-branch code and reached
+their explicit ten-excerpt truncation bounds. This is operational evidence that the selected
+CocoIndex graph and existing PR-overlay graph can serve one live multi-need Think turn.
+
+The frozen exact-PR V1 verifier rejected the pair because its plan authorizes only the PR head while
+the observed tool call also used default-branch snapshots. The verifier remains unchanged: its plan
+does not bind a trusted default commit/generation, so accepting mixed excerpts after execution would
+weaken the experiment. No eligibility receipt or CocoIndex-caused quality-uplift claim exists.
+
+Read-only adjudication finds that the candidate's retry statement exactly matches the PR-head source
+and tests. It also records detailed attributed PR #1 and PR #2 statements and produces six State
+entries, improving broad topical output over the earlier one-entry candidate. It nevertheless omits
+the three explicit open-PR lifecycle facts retained by the control. Trigger-handle acknowledgement
+therefore worked as specified—review coverage, not one-State-entry-per-Evidence preservation.
+
+No source, runtime, schema, migration, dependency, configuration or production route changes in
+CX-8. The paired-run authority is closed; its eight unused ceiling calls do not carry forward. Any
+future controlled mixed-snapshot comparison requires a new plan version that freezes every allowed
+snapshot and preserves per-need excerpt provenance before execution, plus fresh explicit
+model-egress authority.

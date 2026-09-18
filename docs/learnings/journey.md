@@ -6,7 +6,7 @@ dated journey entries are append-only and preserve what happened, including mist
 ## Current implementation position
 
 - Last updated: 2026-09-18
-- The CocoIndex migration is at CX-7. The exact-pinned networkless adapter has an opt-in
+- The CocoIndex migration is at CX-8. The exact-pinned networkless adapter has an opt-in
   generation-service profile covering 38 built-in syntax-aware languages, with generic chunks and
   graph edges plus retained Python/Rust/Go symbol enrichment. Disposable PostgreSQL and the exact
   retained Alpen tree now prove staging, promotion, replay, graph integrity, 885/926-file coverage
@@ -22,8 +22,12 @@ dated journey entries are append-only and preserve what happened, including mist
   generic extraction failed. The six-Evidence downstream preflight and one scripted Think batch
   complete with zero external model calls. Additive receipt telemetry now shows the retained
   snapshot completed optional Python/Rust/Go symbol enrichment for 615 of 616 eligible files while
-  keeping the one remaining file generically searchable. This remains local evidence, not current
-  provider, live-model, deployment or production qualification.
+  keeping the one remaining file generically searchable. One authorized post-CocoIndex live pair
+  then completed in one model call per arm. The candidate retrieved the exact PR #3 head and stated
+  its retry defaults correctly, but also used two default-branch needs outside the frozen exact-PR
+  plan; the strict verifier rejected the pair and no eligibility or overall uplift claim exists.
+  This remains retained-snapshot evidence, not current provider, deployment or production
+  qualification.
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -17582,3 +17586,42 @@ Lifecycle accounting:
   activated.
 - Deferred: broader-language symbols, customer-scale enrichment thresholds, live provider/model
   qualification, production SLO/recovery and deployment.
+
+## 2026-09-18 — CX-8 post-CocoIndex live pair completed but was not eligible
+
+The project/change owner explicitly authorized one paired post-CocoIndex PR #3 comparison using
+`gpt-5.6-sol` at medium reasoning, the frozen six private V1 Evidence items and bounded code
+excerpts, with five physical calls per arm and ten aggregate. Fresh disposable control and candidate
+databases began from identical imports, bindings, routes and the same active exact PR #3 overlay.
+Each arm completed its one batch in one clean physical call, consuming two calls total with no retry
+or protocol repair. The authorization is closed.
+
+The candidate made one code call containing three needs. The PR #3 need returned the exact two
+changed files from the unmerged head with no truncation or base fallback. Two other needs returned
+default-branch excerpts and reached their ten-excerpt bounds. In total the journal recorded 12
+unique excerpts and 17,058 code characters. The frozen V1 exact-PR plan authorizes only the head
+commit/generation, so the verifier failed safely with `comparison candidate did not use the exact
+PR overlay`. It was deliberately not weakened after seeing the run; no eligibility receipt exists.
+
+Read-only adjudication found that the candidate's retry statement exactly matches the head source
+and tests: three default attempts, delays of two and four seconds before attempts two and three, a
+configurable exponential delay capped at ten seconds and no retry after the final failure. It also
+produced six detailed PR-scope entries rather than the earlier candidate's one entry. The control
+retained all three explicit open-PR lifecycle facts; the candidate omitted them and used only the
+three descriptive Evidence records as State bases. The coverage acknowledgement therefore behaved
+as designed but did not guarantee one material State entry per trigger.
+
+Provider-free graph integrity and application gates remain those already passed in CX-7. This
+boundary changed documentation only and made no provider request beyond the authorized model
+egress, source/runtime/schema/migration/dependency/configuration change or production activation.
+
+Lifecycle accounting:
+
+- Added: one retained failed-verification evidence set outside Git and one content-free CX-8 report.
+- Modified: governing plan, current position, TODO status and learning record.
+- Superseded, retired or deleted: nothing; the strict V1 verifier and earlier eligible/failed pairs
+  remain unchanged evidence.
+- Preserved: exact snapshot/overlay/access authority, Evidence-only State grounding, immutable
+  receipts and every production gate.
+- Deferred: a pre-authorized mixed-snapshot comparison contract, fresh current-provider lifecycle
+  qualification, customer-scale SLO/recovery, broader symbols, deployment and production activation.
