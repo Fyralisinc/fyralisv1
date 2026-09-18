@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import urllib.error
 import urllib.request
@@ -229,6 +230,7 @@ def test_private_mcp_exposes_optional_code_search_with_strict_question_only_inpu
 def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None:
     requests: list[InlineCodeSearchToolRequestV2] = []
     receipts: list[dict[str, object]] = []
+    source_text = "private source must not enter the receipt"
 
     def execute(value: InlineCodeSearchToolRequestV2) -> object:
         requests.append(value)
@@ -236,7 +238,25 @@ def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None
             model_dump=lambda **_: {
                 "schema_version": "github-effective-code-context-v2",
                 "repository_ids_searched": [501],
-                "excerpts": [],
+                "excerpts": [
+                    {
+                        "provider_repository_id": 501,
+                        "repository_commit_sha": "a" * 40,
+                        "code_generation_id": "gix_v1_" + "b" * 64,
+                        "path": "src/retry.py",
+                        "start_line": 10,
+                        "end_line": 18,
+                        "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
+                        "text": source_text,
+                        "matched_question_ordinals": [1],
+                        "retrieval_routes": ["lexical"],
+                        "relationships": [],
+                        "truncated": False,
+                    }
+                ],
+                "total_excerpt_characters": len(source_text),
+                "request_digest": "d" * 64,
+                "result_digest": "e" * 64,
             }
         )
 
@@ -244,6 +264,7 @@ def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None
         _callback([]),  # type: ignore[arg-type]
         execute_code_search_v2=execute,  # type: ignore[arg-type]
         code_receipt_sink=receipts.append,
+        event_context={"semantic_run_id": "run-2", "provider_attempt_number": 3},
     ) as server:
 
         async def invoke() -> None:
@@ -304,8 +325,93 @@ def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None
     assert len(requests) == 1
     assert requests[0].needs[0].question == "What changed in retry handling?"
     assert requests[0].needs[0].evidence_handles == ("ev-pr-94",)
-    assert receipts[0]["schema_version"] == "github-code-context-use-v2"
-    assert "ev-pr-94" not in json.dumps(receipts)
+    assert receipts == [
+        {
+            "schema_version": "github-code-context-use-v3",
+            "code_tool_version": "search_code_v2",
+            "mcp_session_id": receipts[0]["mcp_session_id"],
+            "tool_call_ordinal": 1,
+            "semantic_run_id": "run-2",
+            "provider_attempt_number": 3,
+            "code_request_digest": "d" * 64,
+            "code_result_digest": "e" * 64,
+            "code_excerpt_count": 1,
+            "code_repository_count": 1,
+            "code_excerpt_characters": len(source_text),
+            "code_excerpts": [
+                {
+                    "provider_repository_id": 501,
+                    "repository_commit_sha": "a" * 40,
+                    "code_generation_id": "gix_v1_" + "b" * 64,
+                    "path": "src/retry.py",
+                    "start_line": 10,
+                    "end_line": 18,
+                    "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
+                }
+            ],
+        }
+    ]
+    rendered = json.dumps(receipts)
+    assert "ev-pr-94" not in rendered
+    assert source_text not in rendered
+
+
+def test_v2_code_search_rejects_malformed_excerpt_provenance_before_receipt() -> None:
+    receipts: list[dict[str, object]] = []
+    source_text = "private source"
+
+    def execute(_: InlineCodeSearchToolRequestV2) -> object:
+        return SimpleNamespace(
+            model_dump=lambda **_: {
+                "schema_version": "github-effective-code-context-v2",
+                "repository_ids_searched": [501],
+                "excerpts": [
+                    {
+                        "provider_repository_id": 501,
+                        "repository_commit_sha": "not-a-commit",
+                        "code_generation_id": "gix_v1_" + "b" * 64,
+                        "path": "src/retry.py",
+                        "start_line": 10,
+                        "end_line": 18,
+                        "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
+                        "text": source_text,
+                    }
+                ],
+                "total_excerpt_characters": len(source_text),
+                "request_digest": "d" * 64,
+                "result_digest": "e" * 64,
+            }
+        )
+
+    with CodexSearchMcpServer(
+        _callback([]),  # type: ignore[arg-type]
+        execute_code_search_v2=execute,  # type: ignore[arg-type]
+        code_receipt_sink=receipts.append,
+    ) as server:
+
+        async def invoke() -> None:
+            async with (
+                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+                streamable_http_client(server.url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                result = await session.call_tool(
+                    "search_code_v2",
+                    {
+                        "needs": [
+                            {
+                                "question": "What changed?",
+                                "evidence_handles": ["ev-pr-94"],
+                            }
+                        ]
+                    },
+                )
+                assert result.is_error
+
+        asyncio.run(invoke())
+
+    assert receipts == []
 
 
 def test_private_mcp_rejects_competing_v1_and_v2_code_executors() -> None:

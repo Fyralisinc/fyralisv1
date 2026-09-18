@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import socket
 import time
@@ -31,6 +32,9 @@ from fyralis.semantic_loop import (
 )
 
 _HOST = "127.0.0.1"
+_SHA256 = re.compile(r"^[a-f0-9]{64}$")
+_COMMIT_SHA = re.compile(r"^[a-f0-9]{40}$")
+_GENERATION_ID = re.compile(r"^gix_v1_[a-f0-9]{64}$")
 McpEventSink = Callable[[dict[str, object]], None]
 
 
@@ -300,6 +304,9 @@ class CodexSearchMcpServer:
                 if not isinstance(payload, dict):
                     raise ValueError("code search returned an invalid result")
                 summary = _code_result_summary(payload)
+                receipt_summary = dict(summary)
+                if tool_name == "search_code_v2":
+                    receipt_summary["code_excerpts"] = _code_excerpt_provenance(payload)
                 self._emit(
                     "code_tool_call_completed",
                     tool_call_ordinal=ordinal,
@@ -308,7 +315,7 @@ class CodexSearchMcpServer:
                     elapsed_milliseconds=max(0, round((time.monotonic() - started) * 1_000)),
                     **summary,
                 )
-                self._emit_code_receipt(ordinal, summary, tool_name=tool_name)
+                self._emit_code_receipt(ordinal, receipt_summary, tool_name=tool_name)
                 self._completed_code_call_count += 1
                 return payload
             except (FyralisError, ValueError, RuntimeError, OSError) as error:
@@ -427,10 +434,11 @@ class CodexSearchMcpServer:
             return
         value = {
             "schema_version": (
-                "github-code-context-use-v2"
+                "github-code-context-use-v3"
                 if tool_name == "search_code_v2"
                 else "github-code-context-use-v1"
             ),
+            **({"code_tool_version": "search_code_v2"} if tool_name == "search_code_v2" else {}),
             "mcp_session_id": self.session_id,
             "tool_call_ordinal": ordinal,
             **self._event_context,
@@ -512,6 +520,86 @@ def _code_result_summary(payload: dict[str, object]) -> dict[str, object]:
         "code_repository_count": len(repositories) if isinstance(repositories, list) else 0,
         "code_excerpt_characters": payload.get("total_excerpt_characters", 0),
     }
+
+
+def _code_excerpt_provenance(payload: dict[str, object]) -> list[dict[str, object]]:
+    repositories = payload.get("repository_ids_searched")
+    excerpts = payload.get("excerpts")
+    request_digest = payload.get("request_digest")
+    result_digest = payload.get("result_digest")
+    total_characters = payload.get("total_excerpt_characters")
+    if (
+        payload.get("schema_version") != "github-effective-code-context-v2"
+        or not isinstance(repositories, list)
+        or not repositories
+        or not isinstance(excerpts, list)
+        or not isinstance(request_digest, str)
+        or _SHA256.fullmatch(request_digest) is None
+        or not isinstance(result_digest, str)
+        or _SHA256.fullmatch(result_digest) is None
+        or type(total_characters) is not int
+        or total_characters < 0
+    ):
+        raise ValueError("V2 code context is missing provenance")
+    repository_ids = set()
+    for value in repositories:
+        if type(value) is not int or value < 1:
+            raise ValueError("V2 code context Repository provenance is invalid")
+        repository_ids.add(value)
+    if len(repository_ids) != len(repositories) or repositories != sorted(repository_ids):
+        raise ValueError("V2 code context Repository provenance is duplicated")
+
+    provenance: list[dict[str, object]] = []
+    observed_characters = 0
+    for value in excerpts:
+        if not isinstance(value, dict):
+            raise ValueError("V2 code excerpt provenance is invalid")
+        repository_id = value.get("provider_repository_id")
+        commit_sha = value.get("repository_commit_sha")
+        generation_id = value.get("code_generation_id")
+        path = value.get("path")
+        start_line = value.get("start_line")
+        end_line = value.get("end_line")
+        content_digest = value.get("content_digest")
+        text = value.get("text")
+        if type(repository_id) is not int or repository_id not in repository_ids:
+            raise ValueError("V2 code excerpt Repository provenance is invalid")
+        if not isinstance(commit_sha, str) or _COMMIT_SHA.fullmatch(commit_sha) is None:
+            raise ValueError("V2 code excerpt commit provenance is invalid")
+        if not isinstance(generation_id, str) or _GENERATION_ID.fullmatch(generation_id) is None:
+            raise ValueError("V2 code excerpt generation provenance is invalid")
+        if not isinstance(path, str) or not path or len(path) > 4_096:
+            raise ValueError("V2 code excerpt path provenance is invalid")
+        if (
+            type(start_line) is not int
+            or type(end_line) is not int
+            or start_line < 1
+            or end_line < start_line
+        ):
+            raise ValueError("V2 code excerpt line provenance is invalid")
+        if not isinstance(content_digest, str) or _SHA256.fullmatch(content_digest) is None:
+            raise ValueError("V2 code excerpt digest provenance is invalid")
+        if (
+            not isinstance(text, str)
+            or not text
+            or hashlib.sha256(text.encode("utf-8")).hexdigest() != content_digest
+        ):
+            raise ValueError("V2 code excerpt content provenance is invalid")
+        observed_characters += len(text)
+        provenance.append(
+            {
+                "provider_repository_id": repository_id,
+                "repository_commit_sha": commit_sha,
+                "code_generation_id": generation_id,
+                "path": path,
+                "start_line": start_line,
+                "end_line": end_line,
+                "content_digest": content_digest,
+            }
+        )
+    if observed_characters != total_characters:
+        raise ValueError("V2 code excerpt character provenance is invalid")
+    return provenance
 
 
 def _digest(value: object) -> str:

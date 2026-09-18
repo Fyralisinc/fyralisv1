@@ -9567,3 +9567,19 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   The live provider accepted and used the V2 schema, but the run did not prove quality uplift.
   Final V1 deletion remains blocked on restoring source-free per-excerpt provenance parity in the
   durable V2 journal.
+
+## DEC-20260918-328 — Bind V2 excerpt provenance atomically to the tool-use receipt
+
+- Status: accepted as the smallest corrective consequence of the GH-K16 audit and implemented
+  provider-free in GH-K17; no additional model egress or production activation is implied.
+- Decision: replace new V2 aggregate use records with one `github-code-context-use-v3` record per
+  successful call. Bind semantic run, provider attempt and tool ordinal to request/result digests
+  and each excerpt's Repository, exact commit, graph generation, path, line range and content
+  digest. Exclude questions, Evidence handles and source text. Validate the complete provenance
+  before appending the one record; preserve historical V2 records without rewriting them.
+- Reason: a separate provenance record could leave a partial journal if either append failed, while
+  the aggregate V2 record could not reconstruct exact model context. One source-free record makes
+  the success boundary atomic at the existing protected append sink.
+- Consequences: future V2 calls regain V1's per-excerpt audit value without persisting source code
+  or changing retrieval. The receipt's V3 is independent from the model-facing V2 tool version.
+  V1 implementation removal remains a separate producer/consumer cleanup boundary.

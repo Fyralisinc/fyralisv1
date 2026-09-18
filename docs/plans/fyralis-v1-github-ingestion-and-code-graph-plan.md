@@ -2592,3 +2592,17 @@ and request/result digests but lacks V1's source-free per-excerpt Repository/com
 line/digest provenance. V1 retirement remains blocked until that audit parity is restored and
 proved. The exact receipt inventory and claim boundary are recorded in
 `docs/reports/github-v2-live-think-20260918.md`.
+
+## 82. GH-K17 source-free V2 provenance parity
+
+The private MCP now emits one atomic `github-code-context-use-v3` record for each successful
+`search_code_v2` call. It binds semantic run, provider attempt and tool-call ordinal to the existing
+request/result digests and to every returned excerpt's Repository, exact commit, graph generation,
+path, line range and content digest. It deliberately excludes questions, Evidence handles, source
+text, relationships and credentials.
+
+The MCP validates the typed V2 result again at the journal boundary, including canonical Repository
+identity, digests, excerpt content-to-digest agreement and aggregate character accounting. Invalid
+provenance fails the tool call before a success receipt is appended. V1 behavior and historical V2
+receipts remain unchanged. Provider-free component and disposable-PostgreSQL tests pass; no model or
+GitHub call occurred. Final V1 code removal remains the next isolated cleanup boundary.

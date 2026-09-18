@@ -186,10 +186,11 @@ model cannot submit a tenant, Repository, branch, pull request, commit, path, SQ
 limit.
 
 Every excerpt carries Repository ID, exact commit, graph generation, path, line range and digest.
-The journal contains two source-text-free records that join on result digest: exact excerpt
-provenance and the semantic-run/tool-call linkage. It contains neither search questions nor source
-text. Code remains noncanonical interpretation context; it cannot independently justify a State
-mutation, and existing State operations still require issued Evidence handles.
+For each successful V2 call, the journal contains one atomic source-text-free V3 use record binding
+that exact excerpt provenance to semantic run, provider attempt and tool-call ordinal. It contains
+neither search questions, Evidence handles nor source text. Code remains noncanonical interpretation
+context; it cannot independently justify a State mutation, and existing State operations still
+require issued Evidence handles.
 
 The controlled command registers every supplied default-branch Repository composition and keeps
 every result tied to its own Repository, commit and generation. Search runs only across the subset

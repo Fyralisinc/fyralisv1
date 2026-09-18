@@ -5,7 +5,7 @@ dated journey entries are append-only and preserve what happened, including mist
 
 ## Current implementation position
 
-- Last updated: 2026-09-17
+- Last updated: 2026-09-18
 - Current combined-integration position: `integration/slack-notion-mcp-search` composes current
   `main`, the tester-handoff Slack/Notion ingestion path and the Codex CLI MCP-native Search path.
   It retains both individual feature histories and introduces no production activation or provider
@@ -107,8 +107,11 @@ dated journey entries are append-only and preserve what happened, including mist
   GH-K14 composes that view into a provider-free, issued-Evidence-handle-scoped V2 MCP mode while
   keeping V1 as a mutually exclusive temporary compatibility path. GH-K15 moves the active
   company-trial code arm to per-turn V2 composition, reads only active durable overlays and proves
-  natural-language retrieval against a real disposable PostgreSQL graph. Further live-model use
-  remains gated.
+  natural-language retrieval against a real disposable PostgreSQL graph. GH-K16 passes one bounded
+  live required-tool V2 provider gate while retaining Evidence-only State authority; its audit finds
+  missing per-excerpt journal provenance. GH-K17 closes that defect provider-free with one atomic,
+  source-free V3 use receipt per V2 call. V1 removal remains a separate cleanup boundary and further
+  live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
@@ -16890,3 +16893,30 @@ Lifecycle accounting:
   artifacts, disabled production composition and the known incomplete Tree-sitter claim.
 - Deferred: V2 per-excerpt provenance parity, final V1 deletion, controlled quality comparison,
   production activation and further model egress.
+
+## 2026-09-18 — Completed GH-K17 source-free V2 provenance parity
+
+Tests first required each successful V2 tool call to bind its semantic run, provider attempt and
+tool ordinal to exact Repository/commit/generation/path/line/content-digest provenance while
+excluding the Evidence handle and source text. A negative test required malformed commit provenance
+to reject the tool call without writing a success receipt. Both tests failed against the aggregate
+GH-K16 journal and passed after the smallest MCP-boundary correction.
+
+New V2 calls now write `github-code-context-use-v3`. The boundary validates the exact V2 result
+schema, canonical Repository inventory, request/result digests, excerpt spans, content-to-digest
+agreement and character totals before one atomic append. Historical V2 records remain preserved;
+V1 behavior and receipts are unchanged. No model or GitHub call occurred.
+
+Lifecycle accounting:
+
+- Added: strict V2 per-excerpt receipt projection, malformed-provenance regression and a provider-
+  free evidence report.
+- Modified: new V2 use receipts advance from aggregate V2 to provenance-complete V3.
+- Superseded: aggregate V2 is no longer produced, but historical V2 records remain evidence.
+- Retired or deleted: nothing; inactive V1 cleanup is intentionally isolated under TODO-20260917-
+  088.
+- Schema/migration/dependency: unchanged; the journal is an external versioned JSONL artifact.
+- Preserved: model-facing `search_code_v2`, retrieval results, Evidence/State authority, historical
+  receipts and every external/production gate.
+- Deferred: V1 producer/consumer deletion, controlled quality comparison, production activation and
+  further model egress.
