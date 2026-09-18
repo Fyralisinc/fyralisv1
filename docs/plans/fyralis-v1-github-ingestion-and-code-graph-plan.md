@@ -2634,3 +2634,20 @@ handles and source text remain excluded. Historical V3 receipts remain evidence 
 rewritten. The model-facing V2 result, retrieval, prompt, persistence schema, dependencies and
 external gates do not change. This makes a future exact-PR comparison auditable; it does not itself
 measure model quality or authorize a model call.
+
+## 85. GH-K20 provider-free paired exact-PR comparison gate
+
+The evaluation-only gate now prepares a strict plan from one frozen GitHub Think preflight and one
+exact PR overlay artifact. It binds tenant/corpus/preflight, Repository/pull/head commit/head graph,
+model/reasoning and equal one-batch physical-call budgets before either live arm is considered.
+
+Post-run verification requires the control and candidate to complete the same frozen batch cleanly.
+The control journal must be empty. Every candidate V4 use must belong to its semantic run, select
+the planned unmerged pull request, return at least one excerpt and contain only the planned exact
+Repository/head commit/generation. Duplicate tool-call identities and budget excess fail closed.
+
+The immutable eligibility receipt records operational counts and explicitly sets both
+`quality_uplift_claimed=false` and `authorizes_model_calls=false`. No provider, Think, State or
+GitHub operation occurs in this boundary. Actual execution remains blocked on a provider-free
+operator route that builds/registers the exact overlay, then exact external read authority and a
+separate model-egress/call-ceiling approval.

@@ -186,11 +186,11 @@ model cannot submit a tenant, Repository, branch, pull request, commit, path, SQ
 limit.
 
 Every excerpt carries Repository ID, exact commit, graph generation, path, line range and digest.
-For each successful V2 call, the journal contains one atomic source-text-free V3 use record binding
-that exact excerpt provenance to semantic run, provider attempt and tool-call ordinal. It contains
-neither search questions, Evidence handles nor source text. Code remains noncanonical interpretation
-context; it cannot independently justify a State mutation, and existing State operations still
-require issued Evidence handles.
+For each successful V2 call, the journal contains one atomic source-text-free V4 use record binding
+that exact excerpt provenance and each need's default-versus-PR-overlay selection to semantic run,
+provider attempt and tool-call ordinal. It contains neither search questions, Evidence handles nor
+source text. Code remains noncanonical interpretation context; it cannot independently justify a
+State mutation, and existing State operations still require issued Evidence handles.
 
 The controlled command registers every supplied default-branch Repository composition and keeps
 every result tied to its own Repository, commit and generation. Search runs only across the subset
@@ -200,3 +200,31 @@ base-minus-changed plus head-changed retrieval. PR base/head custody remains the
 path for branch-specific inspection. This
 runbook must not be used to claim precise Rust/Go call graphs, automatic impact analysis, complete
 cross-file semantics or production readiness.
+
+## Exact-PR comparison preparation and verification
+
+This is not yet a command for acquiring or registering an overlay. Use it only after a separately
+qualified provider-free path has produced a sealed `github-pull-code-overlay-v1` artifact and the
+matching frozen V3 Think preflight. Preparing the plan makes zero model calls:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/verify_github_exact_pr_comparison.py prepare \
+  --preflight '/absolute/protected/control/think-preflight-receipt.json' \
+  --preflight-sha256 '<exact-sha256>' \
+  --overlay '/absolute/protected/shared/github-pull-code-overlay.json' \
+  --overlay-sha256 '<exact-sha256>' \
+  --model '<approved-model>' \
+  --reasoning-effort '<approved-effort>' \
+  --acknowledge-physical-call-ceiling '<approved-per-arm-ceiling>' \
+  --output '/absolute/protected/shared/exact-pr-comparison-plan.json'
+```
+
+The later authorized run uses separate disposable databases restored from identical composition:
+the control uses `--evidence-only-control`; the candidate uses `--require-code-context`. Each uses
+`--batch-limit 1`, the same preflight bytes, model settings and approved per-arm ceiling. Preserve
+an empty control journal rather than reusing the candidate journal.
+
+After both arms finish, run `verify` with the exact plan, control receipt, candidate receipt, empty
+control journal and candidate V4 journal plus every file's SHA-256. The output proves only that the
+pair is eligible for semantic quality adjudication. State-effect counts, code calls and excerpts do
+not by themselves prove quality improvement.

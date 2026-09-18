@@ -9600,3 +9600,18 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: new writes supersede V3 as the current receipt format without rewriting historical
   evidence. Retrieval, model-visible V2, prompts, Evidence, State, schemas and dependencies remain
   unchanged. A live A/B still requires exact PR capture plus explicit model-egress authority.
+
+## DEC-20260918-330 — Separate exact-PR comparison eligibility from quality judgment
+
+- Status: accepted and implemented provider-free for GH-K20; no live pair or quality result exists.
+- Context: equal-looking live receipts are insufficient if the arms used different batches,
+  settings or call budgets, and operational count differences do not establish better State.
+- Decision: freeze preflight, exact overlay, model/reasoning and equal one-batch budgets before the
+  pair. Verify an empty control journal and candidate V4 uses bound to its semantic run and exact
+  planned PR head. Emit only an eligibility receipt; never infer semantic uplift from call, excerpt
+  or State-effect counts.
+- Reason: this isolates code-context availability as the intended intervention while preserving a
+  separate human/oracle judgment of whether the resulting State is more correct and useful.
+- Consequences: malformed or unequal pairs fail before adjudication, and the provider-free CLI can
+  prepare/verify artifacts without model authority. Exact overlay operator composition, live model
+  egress and semantic scoring remain separate gates.

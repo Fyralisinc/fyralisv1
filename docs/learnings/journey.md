@@ -114,6 +114,8 @@ dated journey entries are append-only and preserve what happened, including mist
   coordinator surface while preserving shared V2 contracts and historical evidence. GH-K19 adds
   source-free per-need default-versus-PR-overlay provenance in new V4 use receipts so an exact-PR
   comparison can prove which snapshot the model received. Further live-model use remains gated.
+  GH-K20 adds a provider-free paired-comparison plan and verifier that binds equal frozen arms to
+  one exact overlay and labels only eligibility for later quality adjudication.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
@@ -16975,3 +16977,27 @@ Lifecycle accounting:
 - Schema/migration/dependency: unchanged.
 - Deferred: the paired exact-PR live quality comparison, provider lifecycle proof, richer Rust/Go
   semantics, production transport and activation.
+
+## 2026-09-18 — Completed GH-K20 paired exact-PR comparison gate
+
+The provider-free comparison gate now freezes one V3 GitHub Think preflight, one exact registered
+PR overlay, model/reasoning identity and equal per-arm call budget into a strict plan. Its verifier
+accepts only one clean identical batch in each arm, an empty control code journal and one or two V4
+candidate uses bound to the candidate semantic run and exact PR Repository/head commit/generation.
+
+The resulting receipt reports physical calls and State-effect counts but says only that the pair is
+eligible for later quality adjudication. It hard-codes `quality_uplift_claimed=false` and
+`authorizes_model_calls=false`; it neither runs Think nor judges State meaning. The immutable CLI
+supports plan preparation and post-run verification with exact SHA-256 checks.
+
+Lifecycle accounting:
+
+- Added: strict plan/use/eligibility contracts, pure comparison verifier, provider-free CLI,
+  sanitized tests and a closeout report.
+- Modified: the GitHub company-trial runbook now describes V4 journals and the gated paired flow.
+- Superseded, retired or deleted: nothing.
+- Preserved: live runner, retrieval, prompts, Evidence/State semantics, databases and historical
+  receipts.
+- Schema/migration/dependency: unchanged.
+- Deferred: an operator command that builds/registers an exact PR overlay from sealed custody, the
+  actual paired model run, semantic adjudication, production transport and activation.
