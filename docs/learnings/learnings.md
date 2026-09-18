@@ -6205,3 +6205,16 @@ PR need, arbitrate lexical and exact-symbol outcomes together before creating st
 excerpts. If any route reaches the changed head, remove base fallback across every route. Include a
 real PostgreSQL case where one route finds head code and another finds only a base symbol before
 authorizing a paid comparison.
+
+## LRN-20260918-CODE-INDEX-53 — Precise tool context can improve one claim while narrowing batch coverage
+
+The first eligible exact-PR pair gave the candidate only the two changed files. It then produced a
+correct implementation-grounded retry claim that Evidence alone could not support. In the same
+turn, it omitted other PR and lifecycle facts that the control retained from the identical batch.
+Cleaner retrieval solved context noise but did not guarantee balanced State selection.
+
+Future guardrail: assess tool-assisted output on two axes: correctness of the investigated claim
+and preservation of other material batch facts. Do not infer overall Think uplift from one precise
+code-grounded entry or from eligibility alone. Treat any requirement to preserve all material
+non-code facts during an investigation as an explicit model/prompt scheduling decision, not another
+retrieval-ranking tweak.

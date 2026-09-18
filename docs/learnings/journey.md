@@ -17206,3 +17206,32 @@ Lifecycle accounting:
 - Schema/migration/dependency/configuration: unchanged.
 - Deferred: any further model comparison until a new plan and explicit authority, plus the default
   parser failure, richer graph semantics and production activation.
+
+## 2026-09-18 — GH-K29 exact-PR pair passed eligibility with targeted value
+
+The owner authorized one final post-GH-K28 pair using `gpt-5.6-sol` medium with five physical calls
+per arm. Fresh identical disposable clones began with six pending Evidence routes, zero State
+effects and one active PR #3 overlay. Each arm completed in one clean physical call, consuming two
+of ten authorized aggregate calls. The authorization is consumed and closed.
+
+The candidate's required code call returned exactly the two changed PR-head files, totaling 2,675
+characters, with no default-generation fallback. The strict frozen verifier passed and emitted an
+eligibility receipt. It claims only eligibility, not quality uplift or further model authority.
+
+Read-only adjudication found that code context materially improved the selected implementation
+claim: candidate State correctly records three default attempts, 2/4-second retry delays and no
+retry after failure three. The Evidence-only control appropriately left exact behavior unresolved.
+However, control retained six entries spanning PR #1, PR #2, PR #3 purpose and all three
+lifecycles, while candidate retained only the PR #3 retry entry. This is targeted code-grounding
+value with a material batch-coverage tradeoff, not overall Think uplift.
+
+Lifecycle accounting:
+
+- Added: eligible plan/control/candidate/journal/eligibility artifacts and one closeout report.
+- Modified: plan, journey, learning and TODO records only.
+- Superseded, retired or deleted: nothing; earlier failed artifacts remain immutable evidence.
+- Preserved: source implementation, schemas, migrations, dependencies, Evidence/State contracts,
+  exact authority and every production gate.
+- Schema/migration/dependency/configuration: unchanged.
+- Deferred: owner decision on code-investigation versus broad batch coverage before any model-layer
+  semantic change; any further model run requires new explicit authority.

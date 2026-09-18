@@ -2837,3 +2837,30 @@ deletion, replacement, structural, provenance and authority tests remain green.
 GH-K28 makes no retroactive eligibility or quality claim for GH-K27. It changes no wire contract,
 schema, migration, dependency, Evidence or State behavior and makes no model call. Another paired
 run, if valuable, requires a new immutable plan and fresh explicit model-egress/call authority.
+
+## 94. GH-K29 eligible exact-PR comparison
+
+The owner authorized one post-GH-K28 pair using `gpt-5.6-sol` at medium reasoning with five
+physical calls per arm and ten aggregate. Fresh identical disposable databases each began with the
+same six pending Evidence routes, zero State effects and one active exact PR #3 overlay. Control and
+candidate each completed one clean batch in one physical call, consuming two authorized calls total
+with no retry or repair. The authorization is closed.
+
+The frozen verifier passed for the first time. The control used no code call. The candidate made one
+required `search_code_v2` call and received exactly two excerpts totaling 2,675 characters, both
+from the planned PR #3 head commit and generation. No default-generation excerpt survived. The
+immutable eligibility receipt has SHA-256
+`24e9d3c7b058c52dfb9c5810d07ef117ff51f61c084d2f3f3ebe153620fcf566` and explicitly claims no
+quality uplift and authorizes no model call.
+
+Read-only adjudication shows a real targeted benefit and a material coverage tradeoff. The control
+recorded PR #1 and PR #2 scope, every PR lifecycle and PR #3's reported qualification purpose, but
+correctly did not invent exact retry behavior. The candidate recorded that PR #3 defaults to three
+total attempts, waits 2 and 4 seconds before attempts two and three, and stops after the third
+failure. Those facts match the exact changed implementation. It omitted PR #1, PR #2, PR #3
+lifecycle and the do-not-merge/close-after-qualification context.
+
+Therefore GH-K29 proves that exact code context can improve a selected implementation claim. It
+does not prove overall Think-quality uplift for a mixed six-Evidence batch. Any change intended to
+preserve broad batch coverage while investigating code is a model-layer semantic or scheduling
+decision and remains owner-gated. Production activation and further model runs remain unauthorized.
