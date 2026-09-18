@@ -110,8 +110,9 @@ dated journey entries are append-only and preserve what happened, including mist
   natural-language retrieval against a real disposable PostgreSQL graph. GH-K16 passes one bounded
   live required-tool V2 provider gate while retaining Evidence-only State authority; its audit finds
   missing per-excerpt journal provenance. GH-K17 closes that defect provider-free with one atomic,
-  source-free V3 use receipt per V2 call. V1 removal remains a separate cleanup boundary and further
-  live-model use remains gated.
+  source-free V3 use receipt per V2 call. GH-K18 then removes the inactive V1 MCP/provider/semantic/
+  coordinator surface while preserving shared V2 contracts and historical evidence. Further live-
+  model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
@@ -16920,3 +16921,30 @@ Lifecycle accounting:
   receipts and every external/production gate.
 - Deferred: V1 producer/consumer deletion, controlled quality comparison, production activation and
   further model egress.
+
+## 2026-09-18 — Completed GH-K18 inactive V1 code-search retirement
+
+A producer/consumer search confirmed that the company-trial path had no active V1 caller after
+GH-K15. Tests first added an architecture regression requiring the old semantic export, coordinator,
+provider/server constructor parameters, MCP registration and receipt producer to be absent. That
+test failed on the retained compatibility surface and passed after deletion.
+
+The cleanup removes the model-facing V1 tool, executor contracts, provider injection, default-only
+coordinator, public snapshot entry and V1-only tests. V2 remains unchanged. Its active excerpt and
+relationship contracts retain their existing versioned names because changing those wire/data
+contracts would add unrelated schema churn. Historical V1 receipts, fixtures, reports and decisions
+remain evidence.
+
+Lifecycle accounting:
+
+- Added: one source-level retirement guard and one closeout report.
+- Modified: provider/MCP composition now has only absent-or-V2 code search; the public contract
+  snapshot no longer exports the V1 question contract.
+- Superseded: no runtime surface; V2 had already superseded V1 in GH-K15.
+- Retired or deleted: V1 semantic request/result/executor APIs, MCP tool, provider injection,
+  coordinator/reader/result/receipt producers and V1-only tests.
+- Preserved: V2 retrieval and receipts, shared excerpt/relationship contracts, historical V1
+  evidence, Evidence/State semantics and all external/production gates.
+- Schema/migration/dependency: unchanged.
+- Deferred: exact-PR live quality comparison, richer Rust/Go semantics, provider lifecycle proof,
+  production transport and activation.

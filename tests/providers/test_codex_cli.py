@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import os
 import subprocess
@@ -266,48 +267,6 @@ def test_inline_provider_uses_invocation_local_private_mcp_without_leaking_token
     assert "private read-only `search_memory`" in prompt
 
 
-def test_inline_provider_enables_code_search_only_when_trusted_executor_is_injected() -> None:
-    observed: dict[str, object] = {}
-
-    def tool_runner(command, prompt, workspace, timeout, environment):  # type: ignore[no-untyped-def]
-        del timeout, environment
-        observed.update(command=command, prompt=prompt)
-        _output_path(command).write_text(
-            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
-            encoding="utf-8",
-        )
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    provider = CodexCliProvider(
-        CodexCliConfig(),
-        tool_runner=tool_runner,
-        code_search_executor=lambda value: SimpleNamespace(
-            model_dump=lambda **_: {"questions": list(value.questions), "excerpts": []}
-        ),
-    )
-    provider.deliberate_with_search(_inline_request(), lambda _: pytest.fail("unused"))
-
-    command = observed["command"]
-    prompt = observed["prompt"]
-    assert isinstance(command, tuple)
-    assert isinstance(prompt, str)
-    assert any("enabled_tools" in item and "search_code" in item for item in command)
-    assert "`search_code` returns non-canonical implementation context" in prompt
-    assert "cannot independently justify a State mutation" in prompt
-    assert (
-        "If material GitHub Evidence makes an implementation claim" in prompt
-        and "search_code before finalizing that claim" in prompt
-    )
-    required = CodexCliProvider(
-        CodexCliConfig(),
-        code_search_executor=lambda value: SimpleNamespace(
-            model_dump=lambda **_: {"questions": list(value.questions), "excerpts": []}
-        ),
-        require_code_search=True,
-    ).render_prompt(_inline_request())
-    assert "You must call search_code at least once" in required
-
-
 def test_inline_provider_selects_only_evidence_scoped_v2_code_tool() -> None:
     observed: dict[str, object] = {}
 
@@ -379,13 +338,7 @@ def test_inline_provider_builds_v2_code_executor_from_the_exact_turn() -> None:
     )
 
 
-def test_inline_provider_rejects_competing_code_tool_versions() -> None:
-    with pytest.raises(ValueError, match="mutually exclusive"):
-        CodexCliProvider(
-            CodexCliConfig(),
-            code_search_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
-            code_search_v2_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
-        )
+def test_inline_provider_rejects_competing_fixed_and_per_turn_v2_executors() -> None:
     with pytest.raises(ValueError, match="mutually exclusive"):
         CodexCliProvider(
             CodexCliConfig(),
@@ -408,9 +361,7 @@ def test_required_code_search_fails_closed_when_model_skips_tool() -> None:
     provider = CodexCliProvider(
         CodexCliConfig(),
         tool_runner=tool_runner,
-        code_search_executor=lambda value: SimpleNamespace(
-            model_dump=lambda **_: {"questions": list(value.questions), "excerpts": []}
-        ),
+        code_search_v2_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
         require_code_search=True,
     )
 
@@ -424,25 +375,28 @@ def test_required_code_search_needs_trusted_executor() -> None:
 
 
 def test_inline_provider_model_can_request_code_and_receive_exact_context() -> None:
-    observed_questions: list[tuple[str, ...]] = []
+    observed_questions: list[str] = []
+    source_text = "fn restore_checkpoint() {}"
 
     def execute_code(value):  # type: ignore[no-untyped-def]
-        observed_questions.append(value.questions)
+        observed_questions.extend(item.question for item in value.needs)
         return SimpleNamespace(
             model_dump=lambda **_: {
-                "schema_version": "github-code-context-result-v1",
+                "schema_version": "github-effective-code-context-v2",
                 "repository_ids_searched": [501],
-                "questions": list(value.questions),
                 "excerpts": [
                     {
+                        "provider_repository_id": 501,
                         "repository_commit_sha": "a" * 40,
+                        "code_generation_id": "gix_v1_" + "b" * 64,
                         "path": "src/checkpoint.rs",
                         "start_line": 10,
                         "end_line": 18,
-                        "text": "fn restore_checkpoint() {}",
+                        "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
+                        "text": source_text,
                     }
                 ],
-                "total_excerpt_characters": 26,
+                "total_excerpt_characters": len(source_text),
                 "request_digest": "1" * 64,
                 "result_digest": "2" * 64,
             }
@@ -456,8 +410,15 @@ def test_inline_provider_model_can_request_code_and_receive_exact_context() -> N
         ):
             await session.initialize()
             result = await session.call_tool(
-                "search_code",
-                {"questions": ["Where is checkpoint recovery implemented?"]},
+                "search_code_v2",
+                {
+                    "needs": [
+                        {
+                            "question": "Where is checkpoint recovery implemented?",
+                            "evidence_handles": ["ev-pr-94"],
+                        }
+                    ]
+                },
             )
             assert not result.is_error
             assert "restore_checkpoint" in str(result.content)
@@ -479,14 +440,14 @@ def test_inline_provider_model_can_request_code_and_receive_exact_context() -> N
     provider = CodexCliProvider(
         CodexCliConfig(),
         tool_runner=tool_runner,
-        code_search_executor=execute_code,
+        code_search_v2_executor=execute_code,
         require_code_search=True,
     )
 
     response = provider.deliberate_with_search(_inline_request(), lambda _: pytest.fail("unused"))
 
     assert isinstance(response.calls[0], NoChangeCall)
-    assert observed_questions == [("Where is checkpoint recovery implemented?",)]
+    assert observed_questions == ["Where is checkpoint recovery implemented?"]
 
 
 def test_inline_provider_keeps_one_private_server_alive_for_repeated_search_calls() -> None:

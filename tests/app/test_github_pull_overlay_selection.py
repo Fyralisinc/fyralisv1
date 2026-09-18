@@ -6,10 +6,69 @@ from fyralis.app.github_pull_overlay import (
     GitHubPullOverlaySelectorV1,
 )
 from fyralis.app.github_repository_composition import GitHubRepositoryCompositionReceiptV1
+from fyralis.code_index import CodeIndexAuthorityV1
 from fyralis.foundation import AccessLabel, EvidenceId, PrincipalContext
-from fyralis.ingestion import TrustedGitHubRepositoryAccessV1
+from fyralis.ingestion import TrustedGitHubAuthorityV1, TrustedGitHubRepositoryAccessV1
 from fyralis.semantic_loop import InlineCodeSearchNeedV2, InlineCodeSearchRequestV2
-from tests.app.test_github_code_context import _code_authority, _composition, _github_authority
+from tests.connectors.test_github_normalization_adapter import trusted
+
+
+def _code_authority(repositories: tuple[int, ...] = (501, 777)) -> CodeIndexAuthorityV1:
+    return CodeIndexAuthorityV1(
+        active=True,
+        tenant_id="tenant-synthetic",
+        source_instance_id="github:synthetic",
+        connector_installation_id="installation-synthetic",
+        installation_generation=7,
+        allowed_repository_ids=repositories,
+    )
+
+
+def _composition(
+    repository: int, generation: str, commit: str
+) -> GitHubRepositoryCompositionReceiptV1:
+    return GitHubRepositoryCompositionReceiptV1(
+        tenant_id="tenant-synthetic",
+        source_instance_id="github:synthetic",
+        connector_installation_id="installation-synthetic",
+        installation_generation=7,
+        provider_repository_id=repository,
+        repository_commit_sha=commit,
+        work_receipt_digest="1" * 64,
+        work_corpus_digest="2" * 64,
+        work_evidence_count=2,
+        work_ready_routes=2,
+        code_receipt_digest="3" * 64,
+        code_generation_id=generation,
+        code_graph_digest="4" * 64,
+        code_total_files=1,
+        code_selected_files=1,
+        code_parsed_files=1,
+        code_excluded_files=0,
+        code_failed_files=0,
+        code_chunk_count=1,
+        code_symbol_count=1,
+        code_edge_count=1,
+        code_tree_sitter_complete=True,
+    )
+
+
+def _github_authority() -> TrustedGitHubAuthorityV1:
+    return trusted().model_copy(
+        update={
+            "allowed_repository_ids": (501, 777),
+            "accepted_repository_access": tuple(
+                TrustedGitHubRepositoryAccessV1(
+                    repository_id=repository_id,
+                    access=AccessLabel(
+                        tenant_id="tenant-synthetic",
+                        required_compartments=frozenset({f"github.repository:{repository_id}"}),
+                    ),
+                )
+                for repository_id in (501, 777)
+            ),
+        }
+    )
 
 
 def _principal(*repositories: int) -> PrincipalContext:

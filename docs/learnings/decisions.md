@@ -9542,9 +9542,9 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   would make model text an authority boundary.
 - Consequences: provider-free MCP can now reach default or explicitly unmerged effective views
   through lexical, exact-symbol and structural context. Canonical Evidence IDs remain internal.
-  V1 remains a compatibility path owned by the GitHub code-context runtime until every active
-  composition uses V2 and a provider-free plus authorized live regression proves equivalent
-  default-branch behavior.
+  GH-K15 moved every active composition to V2, GH-K16 passed its bounded live provider gate,
+  GH-K17 restored provenance parity and GH-K18 retired the V1 compatibility implementation.
+  Historical V1 receipts and reports remain evidence.
 
 ## DEC-20260918-327 — Bind the V2 executor from each frozen turn, not process-global handles
 
@@ -9565,8 +9565,8 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   request contract, mixed-source turns do not grant cross-source code authority, and invented
   handles fail in the resolver. The provider still exposes only one code-tool version per session.
   The live provider accepted and used the V2 schema, but the run did not prove quality uplift.
-  Final V1 deletion remains blocked on restoring source-free per-excerpt provenance parity in the
-  durable V2 journal.
+  GH-K17 restored source-free per-excerpt provenance and GH-K18 removed the inactive V1 producer and
+  consumer surface while preserving historical evidence.
 
 ## DEC-20260918-328 — Bind V2 excerpt provenance atomically to the tool-use receipt
 
@@ -9582,4 +9582,4 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
   the success boundary atomic at the existing protected append sink.
 - Consequences: future V2 calls regain V1's per-excerpt audit value without persisting source code
   or changing retrieval. The receipt's V3 is independent from the model-facing V2 tool version.
-  V1 implementation removal remains a separate producer/consumer cleanup boundary.
+  GH-K18 completes the separate V1 producer/consumer cleanup boundary.

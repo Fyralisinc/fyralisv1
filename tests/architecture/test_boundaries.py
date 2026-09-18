@@ -1,5 +1,10 @@
+import inspect
 from pathlib import Path
 
+import fyralis.app.github_code_context as github_code_context
+import fyralis.semantic_loop as semantic_loop
+from fyralis.providers.codex_cli import CodexCliProvider
+from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from scripts.check_architecture import check_file, check_tree
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -142,3 +147,13 @@ def test_constant_dynamic_donor_imports_are_rejected() -> None:
         "runtime import prefix fyraliscore is forbidden",
         "runtime import prefix services is forbidden",
     }
+
+
+def test_github_v1_code_search_compatibility_surface_is_retired() -> None:
+    assert not hasattr(semantic_loop, "InlineCodeSearchQuestions")
+    assert not hasattr(github_code_context, "GitHubCodeContextCoordinatorV1")
+    assert "execute_code_search" not in inspect.signature(CodexSearchMcpServer).parameters
+    assert "code_search_executor" not in inspect.signature(CodexCliProvider).parameters
+    mcp_source = (ROOT / "src/fyralis/providers/codex_search_mcp.py").read_text()
+    assert 'name="search_code"' not in mcp_source
+    assert '"github-code-context-use-v1"' not in mcp_source

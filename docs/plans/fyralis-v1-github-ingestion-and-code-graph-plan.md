@@ -2606,3 +2606,16 @@ identity, digests, excerpt content-to-digest agreement and aggregate character a
 provenance fails the tool call before a success receipt is appended. V1 behavior and historical V2
 receipts remain unchanged. Provider-free component and disposable-PostgreSQL tests pass; no model or
 GitHub call occurred. Final V1 code removal remains the next isolated cleanup boundary.
+
+## 83. GH-K18 retire inactive V1 code search
+
+After GH-K15 removed the last active V1 caller, GH-K16 passed bounded live V2 provider behavior and
+GH-K17 restored source-free provenance parity, the inactive V1 alternate path is deleted. The MCP
+no longer registers `search_code`; provider and semantic APIs no longer accept or export V1
+executors; and the default-only V1 coordinator and receipt producer are gone.
+
+The V2 path still uses the existing versioned excerpt and relationship data contracts, so those
+shared contracts remain. Historical V1 receipts, reports, fixtures and decisions also remain as
+evidence and are not rewritten. A source-level architecture regression prevents reintroduction of
+the removed constructor parameters, semantic export, coordinator, tool registration or receipt
+producer. No active behavior, persistence schema, dependency or external gate changes.

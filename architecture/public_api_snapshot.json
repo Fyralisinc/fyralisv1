@@ -31675,25 +31675,6 @@
       "evidence_ids"
     ]
   },
-  "fyralis.semantic_loop.api.InlineCodeSearchQuestions": {
-    "additionalProperties": false,
-    "properties": {
-      "questions": {
-        "items": {
-          "maxLength": 512,
-          "minLength": 1,
-          "type": "string"
-        },
-        "maxItems": 4,
-        "minItems": 1,
-        "title": "Questions",
-        "type": "array"
-      }
-    },
-    "required": [
-      "questions"
-    ]
-  },
   "fyralis.semantic_loop.api.InlineCodeSearchRequestV2": {
     "$defs": {
       "InlineCodeSearchNeedV2": {

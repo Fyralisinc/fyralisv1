@@ -29,7 +29,6 @@ from fyralis.semantic_loop import (
     BeliefReconciliationOutput,
     BeliefReconciliationRequest,
     ContinueInvestigationCall,
-    InlineCodeSearchExecutor,
     InlineCodeSearchExecutorV2,
     InlineSearchExecutor,
     InvestigateCall,
@@ -189,7 +188,6 @@ class CodexCliProvider:
         mcp_event_sink: Callable[[dict[str, object]], None] | None = None,
         mcp_tool_result_sink: Callable[[dict[str, object]], None] | None = None,
         mcp_event_context: dict[str, object] | None = None,
-        code_search_executor: InlineCodeSearchExecutor | None = None,
         code_search_v2_executor: InlineCodeSearchExecutorV2 | None = None,
         code_search_v2_executor_factory: InlineCodeSearchExecutorV2Factory | None = None,
         code_context_receipt_sink: Callable[[dict[str, object]], None] | None = None,
@@ -198,13 +196,12 @@ class CodexCliProvider:
         configured_code_executors = sum(
             item is not None
             for item in (
-                code_search_executor,
                 code_search_v2_executor,
                 code_search_v2_executor_factory,
             )
         )
         if configured_code_executors > 1:
-            raise ValueError("V1 and V2 code Search executors are mutually exclusive")
+            raise ValueError("fixed and per-turn V2 code Search executors are mutually exclusive")
         if require_code_search and configured_code_executors == 0:
             raise ValueError("required code Search needs an injected code Search executor")
         self.config = config
@@ -222,7 +219,6 @@ class CodexCliProvider:
         self._mcp_event_sink = mcp_event_sink
         self._mcp_tool_result_sink = mcp_tool_result_sink
         self._mcp_event_context = dict(mcp_event_context or {})
-        self._code_search_executor = code_search_executor
         self._code_search_v2_executor = code_search_v2_executor
         self._code_search_v2_executor_factory = code_search_v2_executor_factory
         self._code_context_receipt_sink = code_context_receipt_sink
@@ -257,7 +253,6 @@ class CodexCliProvider:
                 raise TypeError("V2 code Search executor factory returned a non-callable value")
         with CodexSearchMcpServer(
             execute_search,
-            execute_code_search=self._code_search_executor,
             execute_code_search_v2=execute_code_search_v2,
             event_sink=self._mcp_event_sink,
             tool_result_sink=self._mcp_tool_result_sink,
@@ -616,8 +611,6 @@ class CodexCliProvider:
             or self._code_search_v2_executor_factory is not None
         ):
             return "search_code_v2"
-        if self._code_search_executor is not None:
-            return "search_code"
         return None
 
     def render_payload(self, request: SemanticTurnRequest) -> dict[str, object]:
