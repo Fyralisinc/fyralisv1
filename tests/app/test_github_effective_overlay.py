@@ -55,7 +55,7 @@ class _Reader:
         if self.violate == "wrong_generation":
             generation = "gix_v1_" + "9" * 64
         if include:
-            if self.violate == "deleted_path":
+            if self.violate in {"deleted_path", "head_no_match", "base_changed_path"}:
                 return ()
             path = include[0]
             if self.violate == "head_unchanged_path":
@@ -133,26 +133,36 @@ def test_default_selection_queries_only_the_exact_default_snapshot() -> None:
     assert [item.path for item in result.needs[0].hits] == ["src/stable.py"]
 
 
-def test_overlay_replaces_changed_paths_and_preserves_unchanged_base() -> None:
+def test_overlay_prefers_changed_head_matches_without_base_noise() -> None:
     request = _request("Where is MCP search implemented?", "ev_pr_94")
     selection = _selector(_overlay()).select(request)
     reader = _Reader()
 
     result = GitHubEffectiveOverlaySearchV1(reader).search(request, selection, limit_per_need=8)
 
-    assert len(reader.calls) == 6
-    base = reader.calls[::2]
-    head = reader.calls[1::2]
-    assert all(item["generation_id"] == "gix_v1_" + "a" * 64 for item in base)
-    assert all(item["exclude_paths"] == ("src/provider.py",) for item in base)
-    assert all(item["generation_id"] == "gix_v1_" + "4" * 64 for item in head)
-    assert all(item["include_paths"] == ("src/provider.py",) for item in head)
-    assert [item.path for item in result.needs[0].hits] == [
-        "src/provider.py",
-        "src/stable.py",
-    ]
+    assert len(reader.calls) == 3
+    assert all(item["generation_id"] == "gix_v1_" + "4" * 64 for item in reader.calls)
+    assert all(item["include_paths"] == ("src/provider.py",) for item in reader.calls)
+    assert [item.path for item in result.needs[0].hits] == ["src/provider.py"]
     assert result.needs[0].unmerged is True
     assert result.needs[0].pull_number == 94
+
+
+def test_overlay_falls_back_to_unchanged_base_when_changed_head_has_no_match() -> None:
+    request = _request("Where is MCP search implemented?", "ev_pr_94")
+    selection = _selector(_overlay()).select(request)
+    reader = _Reader(violate="head_no_match")
+
+    result = GitHubEffectiveOverlaySearchV1(reader).search(request, selection, limit_per_need=8)
+
+    assert len(reader.calls) == 6
+    head = reader.calls[:3]
+    base = reader.calls[3:]
+    assert all(item["generation_id"] == "gix_v1_" + "4" * 64 for item in head)
+    assert all(item["include_paths"] == ("src/provider.py",) for item in head)
+    assert all(item["generation_id"] == "gix_v1_" + "a" * 64 for item in base)
+    assert all(item["exclude_paths"] == ("src/provider.py",) for item in base)
+    assert [item.path for item in result.needs[0].hits] == ["src/stable.py"]
 
 
 def test_exact_symbol_chunks_use_the_same_effective_overlay_boundaries() -> None:
@@ -164,11 +174,8 @@ def test_exact_symbol_chunks_use_the_same_effective_overlay_boundaries() -> None
         request, selection, limit_per_need=8
     )
 
-    assert len(reader.calls) == 2
-    assert [item.path for item in result.needs[0].hits] == [
-        "src/provider.py",
-        "src/stable.py",
-    ]
+    assert len(reader.calls) == 1
+    assert [item.path for item in result.needs[0].hits] == ["src/provider.py"]
 
 
 def test_overlay_deletion_removes_the_changed_path_without_hiding_unchanged_base() -> None:
@@ -297,7 +304,7 @@ def test_v2_context_composes_evidence_selection_search_symbols_and_neighbors() -
     assert result.needs[0].evidence_count == 1
     assert result.needs[0].snapshot_kind == "pull_request_head_overlay"
     assert result.needs[0].unmerged is True
-    assert {item.path for item in result.excerpts} == {"src/provider.py", "src/stable.py"}
+    assert {item.path for item in result.excerpts} == {"src/provider.py"}
     assert any("structural_graph" in item.retrieval_routes for item in result.excerpts)
     assert any(item.relationships for item in result.excerpts)
     assert result.total_excerpt_characters == sum(len(item.text) for item in result.excerpts)

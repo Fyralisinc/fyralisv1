@@ -376,13 +376,18 @@ class GitHubEffectiveOverlaySearchV1:
         *,
         exact: bool,
     ) -> tuple[CodeSearchHitV1, ...]:
-        hits: dict[tuple[str, str], CodeSearchHitV1] = {}
-        for query in self._planned_queries(question, exact=exact):
-            for hit in self._search_query(query, selection, limit, exact=exact):
-                hits.setdefault((hit.generation_id, hit.node_key), hit)
-                if len(hits) == limit:
-                    return tuple(hits.values())
-        return tuple(hits.values())
+        queries = self._planned_queries(question, exact=exact)
+        snapshot_sides = (True, False) if selection.unmerged else (True,)
+        for head in snapshot_sides:
+            hits: dict[tuple[str, str], CodeSearchHitV1] = {}
+            for query in queries:
+                for hit in self._search_query(query, selection, limit, exact=exact, head=head):
+                    hits.setdefault((hit.generation_id, hit.node_key), hit)
+                    if len(hits) == limit:
+                        return tuple(hits.values())
+            if hits:
+                return tuple(hits.values())
+        return ()
 
     @staticmethod
     def _planned_queries(question: str, *, exact: bool) -> tuple[str, ...]:
@@ -413,6 +418,7 @@ class GitHubEffectiveOverlaySearchV1:
         limit: int,
         *,
         exact: bool,
+        head: bool,
     ) -> tuple[CodeSearchHitV1, ...]:
         search = (
             self._reader.search_exact_symbol_chunks_snapshot
@@ -435,9 +441,25 @@ class GitHubEffectiveOverlaySearchV1:
             self._verify_hits(hits, selection, head=True, constrained_paths=())
             return hits[:limit]
 
+        if head:
+            hits = self._validated_hits(
+                search(
+                    query,
+                    generation_id=selection.code_generation_id,
+                    provider_repository_id=selection.provider_repository_id,
+                    repository_commit_sha=selection.repository_commit_sha,
+                    include_paths=selection.changed_paths,
+                    exclude_paths=(),
+                    limit=limit,
+                ),
+                limit=limit,
+            )
+            self._verify_hits(hits, selection, head=True, constrained_paths=selection.changed_paths)
+            return hits
+
         assert selection.base_code_generation_id is not None
         assert selection.base_repository_commit_sha is not None
-        base_hits = self._validated_hits(
+        hits = self._validated_hits(
             search(
                 query,
                 generation_id=selection.base_code_generation_id,
@@ -449,25 +471,8 @@ class GitHubEffectiveOverlaySearchV1:
             ),
             limit=limit,
         )
-        head_hits = self._validated_hits(
-            search(
-                query,
-                generation_id=selection.code_generation_id,
-                provider_repository_id=selection.provider_repository_id,
-                repository_commit_sha=selection.repository_commit_sha,
-                include_paths=selection.changed_paths,
-                exclude_paths=(),
-                limit=limit,
-            ),
-            limit=limit,
-        )
-        self._verify_hits(
-            base_hits, selection, head=False, constrained_paths=selection.changed_paths
-        )
-        self._verify_hits(
-            head_hits, selection, head=True, constrained_paths=selection.changed_paths
-        )
-        return (head_hits + base_hits)[:limit]
+        self._verify_hits(hits, selection, head=False, constrained_paths=selection.changed_paths)
+        return hits
 
     @staticmethod
     def _validated_hits(

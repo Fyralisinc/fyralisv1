@@ -17143,3 +17143,31 @@ Lifecycle accounting:
 - Schema/migration/dependency/runtime: unchanged.
 - Deferred: decide changed-head-only assay retrieval versus a versioned base-plus-head verifier,
   implement and prove that choice provider-free, then seek fresh approval for any new model pair.
+
+## 2026-09-18 — Completed GH-K26 staged PR retrieval precision
+
+Tests first changed one selected PR need from simultaneous head-plus-base merging to a staged
+effective-view search. The bounded query plan searches exact changed-head paths first and returns
+only that side when it matches. A complete changed-head miss falls back to the exact
+base-minus-changed generation, so unchanged dependencies remain discoverable without diluting a
+direct changed-code answer. Default-branch retrieval and generation-local structural expansion are
+unchanged.
+
+Focused unit and PostgreSQL tests cover lexical and exact-symbol head priority, base fallback,
+deleted/replaced paths, structural confinement and authority failures. A read-only replay against
+the retained disposable PR #3 database returned one 1,312-character exact-head implementation
+excerpt for the target retry question; GH-K25 had returned seven excerpts totaling 30,000
+characters across two generations. The replay contacted neither GitHub nor a model and wrote no
+Evidence or State.
+
+Lifecycle accounting:
+
+- Added: staged priority/fallback regressions and one closeout report.
+- Modified: PR-overlay lexical and exact-symbol retrieval policy plus plan/current records.
+- Superseded: simultaneous changed-head and unchanged-base merging for a single PR need.
+- Retired or deleted: no schema, migration, route, artifact or historical receipt.
+- Preserved: effective-view authority, changed-path exclusion, default search, structural
+  provenance, historical GH-K25 evidence and every external/model/production gate.
+- Schema/migration/dependency/configuration: unchanged.
+- Deferred: any new paired model run pending a new frozen plan and explicit authority, plus the
+  default parser failure, richer graph semantics and production activation.

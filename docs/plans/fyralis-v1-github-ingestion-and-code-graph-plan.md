@@ -2777,3 +2777,27 @@ changed-head paths for this assay, or version the comparison gate to authorize a
 effective view by binding both exact base and head generations plus changed-path partition. That
 decision and implementation are provider-free; any new model pair requires fresh explicit
 authorization.
+
+## 91. GH-K26 staged PR effective-view retrieval
+
+The provider-free correction keeps the approved default-plus-overlay architecture but changes how
+one PR-scoped need spends its retrieval budget. The complete bounded lexical or exact-symbol query
+plan runs against exact changed-head paths first. Any head match completes that retrieval route;
+unchanged base files are not merged into the result. Only a complete head miss triggers the exact
+base-minus-changed fallback. Default-branch retrieval and snapshot authority are unchanged.
+
+This policy addresses the observed GH-K25 defect without pretending the base is absent. It gives
+the changed implementation priority for PR questions while retaining access to an unchanged helper
+or dependency when no changed file matches. Structural expansion remains generation-local and
+inherits its seed's head or base side, so the correction creates no unproved cross-generation edge.
+
+Unit and disposable PostgreSQL tests cover head priority, base fallback, deletion, replacement,
+exact symbols, structural confinement and authority substitution. A read-only replay against the
+retained PR #3 database reduced the same implementation question from seven excerpts and the full
+30,000-character budget across two generations to one 1,312-character excerpt from the exact head
+implementation file. It contacted neither GitHub nor a model and wrote no Evidence or State.
+
+GH-K26 does not retroactively make GH-K25 eligible and does not claim semantic uplift. A new paired
+run would require a newly frozen plan plus explicit model-egress and physical-call authorization.
+The default graph's unrelated parser failure and all production transport/activation gates remain
+open.

@@ -6180,3 +6180,15 @@ constrain retrieval to changed head paths. A full PR effective-view assay must b
 and head identities and verify the changed-path partition. Never relax a frozen verifier after
 seeing output, and treat large unrelated default excerpts as a retrieval-quality defect even when
 their provenance is valid.
+
+## LRN-20260918-CODE-INDEX-51 — Effective-view retrieval should be staged, not indiscriminately merged
+
+An open PR's effective code view legitimately contains changed head files and unchanged base files,
+but that does not mean both sides should compete equally for every question. In the first exact-PR
+run, valid but broad base matches consumed most of the context after the changed implementation had
+already answered the need.
+
+Future guardrail: search the Evidence-selected changed head first and stop when it matches. Fall
+back to base-minus-changed only when the changed side has no result. Keep structural traversal on
+the seed's snapshot side until precise, qualified cross-generation relationships exist. Prove both
+priority and fallback with real snapshot storage before spending another model call.

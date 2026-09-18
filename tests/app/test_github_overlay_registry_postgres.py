@@ -182,9 +182,7 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     assert not any(
         item.path == "src/retry.py" and item.repository_commit_sha == "a" * 40 for item in hits
     )
-    assert any(
-        item.path != "src/retry.py" and item.repository_commit_sha == "a" * 40 for item in hits
-    )
+    assert all(item.repository_commit_sha == "b" * 40 for item in hits)
     effective_context = GitHubEffectiveCodeContextV2(
         selector=type(
             "StaticSelector",
@@ -195,7 +193,7 @@ def test_explicit_snapshot_reader_is_path_bounded_and_denies_retired_overlay(
     ).search(request)
     assert effective_context.needs[0].unmerged is True
     assert any(item.repository_commit_sha == "b" * 40 for item in effective_context.excerpts)
-    assert any(item.repository_commit_sha == "a" * 40 for item in effective_context.excerpts)
+    assert not any(item.repository_commit_sha == "a" * 40 for item in effective_context.excerpts)
     assert not any(
         item.path == "src/retry.py" and item.repository_commit_sha == "a" * 40
         for item in effective_context.excerpts

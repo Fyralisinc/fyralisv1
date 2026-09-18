@@ -9655,3 +9655,25 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: live canonical Evidence can authorize the exact overlay without weakening tenant,
   source, readiness, lifecycle or Repository checks. Missing or duplicate typed Evidence still
   fails closed. No schema, migration, normalizer or wire-contract change is required.
+
+## DEC-20260918-333 — Search a selected PR's changed head before its unchanged base
+
+- Status: accepted and implemented provider-free in GH-K26; no new model run, production
+  activation or quality-uplift claim is authorized.
+- Context: the first exact-PR candidate correctly selected PR #3 and returned its two changed head
+  files, but it also returned five broad default-generation files. Those unchanged files exhausted
+  the 30,000-character budget, weakened State focus and made the frozen all-head assay ineligible.
+- Decision: for a need selected by exact PR Evidence, execute the complete bounded lexical or
+  exact-symbol query plan against the overlay's changed head paths first. If that side returns any
+  match, return only those head results. Search the exact base-minus-changed snapshot only when the
+  changed head produces no match at all. Default-branch needs remain unchanged. Structural
+  expansion continues to inherit the selected seed's exact snapshot side.
+- Reason: a PR-scoped question should first explain what that PR changes. Simultaneously merging
+  broad base matches spends scarce context on weakly related files, while removing base lookup
+  entirely would prevent legitimate questions about unchanged dependencies. Staged fallback is the
+  smallest policy that addresses the observed failure without inventing cross-generation edges.
+- Consequences: PR-head matches cannot be diluted by lexical base noise, while unchanged code
+  remains retrievable when no changed path answers the need. The effective view, authority checks,
+  changed-path exclusion, limits and provenance stay intact. Search ranking changes without a wire,
+  schema, migration or dependency change; historical journals and the failed GH-K25 pair remain
+  immutable evidence. Any repeated model comparison still needs fresh explicit authorization.
