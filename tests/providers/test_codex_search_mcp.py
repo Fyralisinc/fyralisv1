@@ -10,7 +10,7 @@ import pytest
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
+from fyralis.providers.codex_search_mcp import CodexSearchMcpServer, _code_need_provenance
 from fyralis.semantic_loop import InlineCodeSearchToolRequestV2, InlineSearchQuestions
 
 
@@ -26,6 +26,20 @@ def _callback(calls: list[InlineSearchQuestions]):
         )
 
     return execute
+
+
+def _default_code_need() -> dict[str, object]:
+    return {
+        "need_ordinal": 1,
+        "question": "Where is checkpoint recovery?",
+        "evidence_count": 1,
+        "snapshot_kind": "default_branch",
+        "pull_number": None,
+        "unmerged": False,
+        "excerpt_count": 1,
+        "truncated": False,
+        "unavailable_reason": None,
+    }
 
 
 async def _exercise(server: CodexSearchMcpServer) -> None:
@@ -168,6 +182,19 @@ def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None
             model_dump=lambda **_: {
                 "schema_version": "github-effective-code-context-v2",
                 "repository_ids_searched": [501],
+                "needs": [
+                    {
+                        "need_ordinal": 1,
+                        "question": "What changed in retry handling?",
+                        "evidence_count": 1,
+                        "snapshot_kind": "pull_request_head_overlay",
+                        "pull_number": 94,
+                        "unmerged": True,
+                        "excerpt_count": 1,
+                        "truncated": False,
+                        "unavailable_reason": None,
+                    }
+                ],
                 "excerpts": [
                     {
                         "provider_repository_id": 501,
@@ -257,7 +284,7 @@ def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None
     assert requests[0].needs[0].evidence_handles == ("ev-pr-94",)
     assert receipts == [
         {
-            "schema_version": "github-code-context-use-v3",
+            "schema_version": "github-code-context-use-v4",
             "code_tool_version": "search_code_v2",
             "mcp_session_id": receipts[0]["mcp_session_id"],
             "tool_call_ordinal": 1,
@@ -268,6 +295,17 @@ def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None
             "code_excerpt_count": 1,
             "code_repository_count": 1,
             "code_excerpt_characters": len(source_text),
+            "code_needs": [
+                {
+                    "need_ordinal": 1,
+                    "snapshot_kind": "pull_request_head_overlay",
+                    "pull_number": 94,
+                    "unmerged": True,
+                    "excerpt_count": 1,
+                    "truncated": False,
+                    "unavailable_reason": None,
+                }
+            ],
             "code_excerpts": [
                 {
                     "provider_repository_id": 501,
@@ -283,6 +321,7 @@ def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None
     ]
     rendered = json.dumps(receipts)
     assert "ev-pr-94" not in rendered
+    assert "What changed in retry handling?" not in rendered
     assert source_text not in rendered
 
 
@@ -295,6 +334,7 @@ def test_v2_code_search_rejects_malformed_excerpt_provenance_before_receipt() ->
             model_dump=lambda **_: {
                 "schema_version": "github-effective-code-context-v2",
                 "repository_ids_searched": [501],
+                "needs": [_default_code_need()],
                 "excerpts": [
                     {
                         "provider_repository_id": 501,
@@ -305,6 +345,7 @@ def test_v2_code_search_rejects_malformed_excerpt_provenance_before_receipt() ->
                         "end_line": 18,
                         "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
                         "text": source_text,
+                        "matched_question_ordinals": [1],
                     }
                 ],
                 "total_excerpt_characters": len(source_text),
@@ -344,6 +385,62 @@ def test_v2_code_search_rejects_malformed_excerpt_provenance_before_receipt() ->
     assert receipts == []
 
 
+@pytest.mark.parametrize(
+    "needs",
+    [
+        [],
+        [{**_default_code_need(), "need_ordinal": 2}],
+        [
+            {
+                **_default_code_need(),
+                "snapshot_kind": "pull_request_head_overlay",
+                "pull_number": None,
+                "unmerged": True,
+            }
+        ],
+        [{**_default_code_need(), "excerpt_count": 0, "unavailable_reason": None}],
+        [{**_default_code_need(), "unavailable_reason": "budget_exhausted"}],
+        [{**_default_code_need(), "need_ordinal": True}],
+        [{**_default_code_need(), "unavailable_reason": []}],
+    ],
+)
+def test_v4_receipt_rejects_missing_or_incoherent_snapshot_provenance(
+    needs: list[dict[str, object]],
+) -> None:
+    with pytest.raises(ValueError, match="need provenance"):
+        _code_need_provenance({"needs": needs, "excerpts": []})
+
+
+def test_v4_receipt_rejects_need_excerpt_accounting_mismatch() -> None:
+    with pytest.raises(ValueError, match="need provenance"):
+        _code_need_provenance(
+            {
+                "needs": [_default_code_need()],
+                "excerpts": [{"matched_question_ordinals": [1, 1]}],
+            }
+        )
+
+
+def test_v4_receipt_accepts_source_free_default_no_match() -> None:
+    need = {
+        **_default_code_need(),
+        "excerpt_count": 0,
+        "unavailable_reason": "no_match",
+    }
+
+    assert _code_need_provenance({"needs": [need], "excerpts": []}) == [
+        {
+            "need_ordinal": 1,
+            "snapshot_kind": "default_branch",
+            "pull_number": None,
+            "unmerged": False,
+            "excerpt_count": 0,
+            "truncated": False,
+            "unavailable_reason": "no_match",
+        }
+    ]
+
+
 def test_code_search_fails_when_its_use_receipt_cannot_be_recorded() -> None:
     source_text = "private source"
 
@@ -352,6 +449,7 @@ def test_code_search_fails_when_its_use_receipt_cannot_be_recorded() -> None:
             model_dump=lambda **_: {
                 "schema_version": "github-effective-code-context-v2",
                 "repository_ids_searched": [501],
+                "needs": [_default_code_need()],
                 "excerpts": [
                     {
                         "provider_repository_id": 501,
@@ -362,6 +460,7 @@ def test_code_search_fails_when_its_use_receipt_cannot_be_recorded() -> None:
                         "end_line": 18,
                         "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
                         "text": source_text,
+                        "matched_question_ordinals": [1],
                     }
                 ],
                 "total_excerpt_characters": len(source_text),

@@ -111,8 +111,9 @@ dated journey entries are append-only and preserve what happened, including mist
   live required-tool V2 provider gate while retaining Evidence-only State authority; its audit finds
   missing per-excerpt journal provenance. GH-K17 closes that defect provider-free with one atomic,
   source-free V3 use receipt per V2 call. GH-K18 then removes the inactive V1 MCP/provider/semantic/
-  coordinator surface while preserving shared V2 contracts and historical evidence. Further live-
-  model use remains gated.
+  coordinator surface while preserving shared V2 contracts and historical evidence. GH-K19 adds
+  source-free per-need default-versus-PR-overlay provenance in new V4 use receipts so an exact-PR
+  comparison can prove which snapshot the model received. Further live-model use remains gated.
   GH-J13–J16 and
   GH-J18–J24 were subsequently retired from the working tree after the BYOC product boundary was made
   explicit: they implemented an uncomposed secondary admission and multi-company OIDC stack that
@@ -16948,3 +16949,29 @@ Lifecycle accounting:
 - Schema/migration/dependency: unchanged.
 - Deferred: exact-PR live quality comparison, richer Rust/Go semantics, provider lifecycle proof,
   production transport and activation.
+
+## 2026-09-18 — Completed GH-K19 exact-overlay use-receipt provenance
+
+Reviewing the next exact-PR A/B gate found that V3 receipts proved every returned excerpt's commit
+and graph generation but did not retain whether each model need selected the default branch or an
+unmerged pull-request overlay. That made an exact-PR quality claim unauditable from the protected
+journal alone.
+
+Tests first required a new source-free receipt to preserve per-need ordinal, snapshot kind, pull
+number, unmerged state, excerpt count, truncation and unavailable reason while excluding the model's
+question and Evidence handles. New successful V2 calls now emit `github-code-context-use-v4` and
+fail before their success receipt when snapshot coherence, ordinal order or per-need excerpt
+accounting is invalid. Retrieval, prompts and model-visible payloads are unchanged.
+
+Lifecycle accounting:
+
+- Added: strict per-need snapshot-provenance validation, V4 receipt fields, provider tests and one
+  closeout report.
+- Modified: new `search_code_v2` success journals use V4 instead of V3.
+- Superseded: V3 as the current writer format only.
+- Retired or deleted: no reader, schema, runtime route or historical artifact.
+- Preserved: historical V1/V2/V3 receipts and reports, V2 retrieval/tool schema, source-free excerpt
+  provenance, Evidence/State authority and every external gate.
+- Schema/migration/dependency: unchanged.
+- Deferred: the paired exact-PR live quality comparison, provider lifecycle proof, richer Rust/Go
+  semantics, production transport and activation.

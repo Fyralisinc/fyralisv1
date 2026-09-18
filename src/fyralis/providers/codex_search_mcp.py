@@ -270,6 +270,7 @@ class CodexSearchMcpServer:
                     raise ValueError("code search returned an invalid result")
                 summary = _code_result_summary(payload)
                 receipt_summary = dict(summary)
+                receipt_summary["code_needs"] = _code_need_provenance(payload)
                 receipt_summary["code_excerpts"] = _code_excerpt_provenance(payload)
                 self._emit(
                     "code_tool_call_completed",
@@ -395,7 +396,7 @@ class CodexSearchMcpServer:
         if self._code_receipt_sink is None:
             return
         value = {
-            "schema_version": "github-code-context-use-v3",
+            "schema_version": "github-code-context-use-v4",
             "code_tool_version": "search_code_v2",
             "mcp_session_id": self.session_id,
             "tool_call_ordinal": ordinal,
@@ -478,6 +479,83 @@ def _code_result_summary(payload: dict[str, object]) -> dict[str, object]:
         "code_repository_count": len(repositories) if isinstance(repositories, list) else 0,
         "code_excerpt_characters": payload.get("total_excerpt_characters", 0),
     }
+
+
+def _code_need_provenance(payload: dict[str, object]) -> list[dict[str, object]]:
+    needs = payload.get("needs")
+    excerpts = payload.get("excerpts")
+    if not isinstance(needs, list) or not 1 <= len(needs) <= 4:
+        raise ValueError("V2 code context need provenance is missing")
+    if not isinstance(excerpts, list):
+        raise ValueError("V2 code context need provenance is missing")
+    provenance: list[dict[str, object]] = []
+    expected_excerpt_counts: list[int] = []
+    for expected_ordinal, value in enumerate(needs, 1):
+        if not isinstance(value, dict):
+            raise ValueError("V2 code context need provenance is invalid")
+        ordinal = value.get("need_ordinal")
+        snapshot_kind = value.get("snapshot_kind")
+        pull_number = value.get("pull_number")
+        unmerged = value.get("unmerged")
+        excerpt_count = value.get("excerpt_count")
+        truncated = value.get("truncated")
+        unavailable_reason = value.get("unavailable_reason")
+        overlay = snapshot_kind == "pull_request_head_overlay"
+        if (
+            type(ordinal) is not int
+            or ordinal != expected_ordinal
+            or not isinstance(snapshot_kind, str)
+            or snapshot_kind not in {"default_branch", "pull_request_head_overlay"}
+            or type(unmerged) is not bool
+            or unmerged != overlay
+            or (overlay and (type(pull_number) is not int or pull_number < 1))
+            or (not overlay and pull_number is not None)
+            or type(excerpt_count) is not int
+            or excerpt_count < 0
+            or type(truncated) is not bool
+            or (
+                unavailable_reason is not None
+                and (
+                    not isinstance(unavailable_reason, str)
+                    or unavailable_reason not in {"no_match", "budget_exhausted"}
+                )
+            )
+            or (excerpt_count and unavailable_reason is not None)
+            or (not excerpt_count and unavailable_reason is None)
+        ):
+            raise ValueError("V2 code context need provenance is invalid")
+        provenance.append(
+            {
+                "need_ordinal": ordinal,
+                "snapshot_kind": snapshot_kind,
+                "pull_number": pull_number,
+                "unmerged": unmerged,
+                "excerpt_count": excerpt_count,
+                "truncated": truncated,
+                "unavailable_reason": unavailable_reason,
+            }
+        )
+        expected_excerpt_counts.append(excerpt_count)
+    observed_counts = {ordinal: 0 for ordinal in range(1, len(needs) + 1)}
+    for excerpt in excerpts:
+        if not isinstance(excerpt, dict):
+            raise ValueError("V2 code context need provenance is invalid")
+        matched = excerpt.get("matched_question_ordinals")
+        if (
+            not isinstance(matched, list)
+            or not matched
+            or matched != sorted(set(matched))
+            or any(type(value) is not int or value not in observed_counts for value in matched)
+        ):
+            raise ValueError("V2 code context need provenance is invalid")
+        for ordinal in matched:
+            observed_counts[ordinal] += 1
+    if any(
+        observed_counts[ordinal] != expected
+        for ordinal, expected in enumerate(expected_excerpt_counts, 1)
+    ):
+        raise ValueError("V2 code context need provenance is invalid")
+    return provenance
 
 
 def _code_excerpt_provenance(payload: dict[str, object]) -> list[dict[str, object]]:

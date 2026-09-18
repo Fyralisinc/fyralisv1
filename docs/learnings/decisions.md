@@ -9583,3 +9583,20 @@ the stop, State-selectivity finding, preserved evidence and authorization closur
 - Consequences: future V2 calls regain V1's per-excerpt audit value without persisting source code
   or changing retrieval. The receipt's V3 is independent from the model-facing V2 tool version.
   GH-K18 completes the separate V1 producer/consumer cleanup boundary.
+
+## DEC-20260918-329 — Preserve selected snapshot provenance per V2 code need
+
+- Status: accepted and implemented provider-free for GH-K19; exact-PR live quality remains gated.
+- Context: V3 use receipts bind exact excerpt commits and generations to a semantic call, but a
+  later auditor cannot determine from that journal alone whether each need selected the default
+  branch or an unmerged pull-request overlay. Commit identity is necessary but does not record the
+  trusted selector's reason or pull identity.
+- Decision: write new `github-code-context-use-v4` records with source-free per-need ordinal,
+  snapshot kind, pull number, unmerged state and availability accounting. Validate coherence and
+  reconcile each need's excerpt count against excerpt ordinals before the atomic success receipt.
+  Do not retain questions or Evidence handles.
+- Reason: exact-PR comparison requires proof that the candidate received PR-head context, while the
+  journal should retain no additional source or model input text.
+- Consequences: new writes supersede V3 as the current receipt format without rewriting historical
+  evidence. Retrieval, model-visible V2, prompts, Evidence, State, schemas and dependencies remain
+  unchanged. A live A/B still requires exact PR capture plus explicit model-egress authority.

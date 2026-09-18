@@ -384,6 +384,19 @@ def test_inline_provider_model_can_request_code_and_receive_exact_context() -> N
             model_dump=lambda **_: {
                 "schema_version": "github-effective-code-context-v2",
                 "repository_ids_searched": [501],
+                "needs": [
+                    {
+                        "need_ordinal": 1,
+                        "question": "Where is checkpoint recovery implemented?",
+                        "evidence_count": 1,
+                        "snapshot_kind": "default_branch",
+                        "pull_number": None,
+                        "unmerged": False,
+                        "excerpt_count": 1,
+                        "truncated": False,
+                        "unavailable_reason": None,
+                    }
+                ],
                 "excerpts": [
                     {
                         "provider_repository_id": 501,
@@ -394,6 +407,7 @@ def test_inline_provider_model_can_request_code_and_receive_exact_context() -> N
                         "end_line": 18,
                         "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
                         "text": source_text,
+                        "matched_question_ordinals": [1],
                     }
                 ],
                 "total_excerpt_characters": len(source_text),

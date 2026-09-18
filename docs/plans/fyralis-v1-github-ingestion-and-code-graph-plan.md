@@ -2619,3 +2619,18 @@ shared contracts remain. Historical V1 receipts, reports, fixtures and decisions
 evidence and are not rewritten. A source-level architecture regression prevents reintroduction of
 the removed constructor parameters, semantic export, coordinator, tool registration or receipt
 producer. No active behavior, persistence schema, dependency or external gate changes.
+
+## 84. GH-K19 exact-overlay use-receipt provenance
+
+Before an exact-PR A/B, the protected tool-use journal must prove which selected snapshot served
+each need. V3 already retained exact source-free excerpt provenance but omitted default-versus-
+unmerged-overlay selection. New successful `search_code_v2` calls therefore write
+`github-code-context-use-v4` records containing each need's ordinal, snapshot kind, pull number,
+unmerged state and bounded availability accounting.
+
+The MCP boundary validates contiguous need ordinals, coherent default/overlay fields, unavailable
+states and exact excerpt counts by matched need before recording success. Questions, Evidence
+handles and source text remain excluded. Historical V3 receipts remain evidence and are not
+rewritten. The model-facing V2 result, retrieval, prompt, persistence schema, dependencies and
+external gates do not change. This makes a future exact-PR comparison auditable; it does not itself
+measure model quality or authorize a model call.

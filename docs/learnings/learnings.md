@@ -6146,3 +6146,14 @@ Future guardrail: treat model-facing compatibility and durable audit parity as s
 questions and source text out of the journal, but retain canonical source-free provenance for every
 excerpt and bind it to the semantic run, provider attempt and tool-call ordinal. Compare replacement
 artifacts field by field before deleting a compatibility path.
+
+## LRN-20260918-CODE-INDEX-48 — Exact content identity does not explain snapshot selection
+
+An excerpt's Repository, commit and graph generation prove what bytes were returned, but not why
+that snapshot was authoritative for a model need. In a default-plus-PR-overlay design, a later audit
+must distinguish default context from a selected unmerged pull request without retaining the
+question or internal Evidence identity.
+
+Future guardrail: record source-free selection provenance per need alongside exact excerpt
+provenance, validate need-to-excerpt accounting before success, and version the writer when the
+durable receipt gains required audit meaning. Do not infer PR selection from a commit SHA alone.
